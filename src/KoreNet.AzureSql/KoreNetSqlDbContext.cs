@@ -1,4 +1,6 @@
 using KoreNet.AzureSql.Entities.Ledger;
+using KoreNet.AzureSql.Entities.Payments;
+using KoreNet.AzureSql.Entities.Reconciliation;
 using KoreNet.AzureSql.Entities.Settlement;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,6 +27,11 @@ public class KoreNetSqlDbContext : DbContext
     public DbSet<LedgerAccount> LedgerAccounts => Set<LedgerAccount>();
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
     public DbSet<JournalLine> JournalLines => Set<JournalLine>();
+
+    public DbSet<PaymentInstruction> PaymentInstructions => Set<PaymentInstruction>();
+    public DbSet<SettlementRecord> Settlements => Set<SettlementRecord>();
+    public DbSet<BankAcknowledgement> BankAcknowledgements => Set<BankAcknowledgement>();
+    public DbSet<ReconciliationBreak> ReconciliationBreaks => Set<ReconciliationBreak>();
 
     public KoreNetSqlDbContext(DbContextOptions<KoreNetSqlDbContext> options)
         : base(options)
@@ -206,6 +213,7 @@ public class KoreNetSqlDbContext : DbContext
         });
 
         ConfigureLedger(b);
+        ConfigurePaymentsAndSettlement(b);
     }
 
     private static void ConfigureLedger(ModelBuilder b)
@@ -347,6 +355,233 @@ public class KoreNetSqlDbContext : DbContext
             e.HasIndex(x => new { x.EntryPk, x.LineNumber })
                 .IsUnique().HasDatabaseName("UX_journal_lines_entry_line");
             e.HasIndex(x => x.AccountPk).HasDatabaseName("IX_journal_lines_account");
+        });
+    }
+
+    private static void ConfigurePaymentsAndSettlement(ModelBuilder b)
+    {
+        b.Entity<PaymentInstruction>(e =>
+        {
+            e.ToTable("payment_instructions", "payments", t =>
+            {
+                t.HasCheckConstraint("CK_payment_instructions_amount_positive", "[amount] > 0");
+                t.HasCheckConstraint(
+                    "CK_payment_instructions_currency_iso", "[currency] LIKE '[A-Z][A-Z][A-Z]'");
+                t.HasCheckConstraint(
+                    "CK_payment_instructions_tier", $"[tier] IN ({EvidenceTier.SqlInList()})");
+                t.HasCheckConstraint(
+                    "CK_payment_instructions_charge_bearer",
+                    $"[charge_bearer] IN ({ChargeBearer.SqlInList()})");
+                t.HasCheckConstraint(
+                    "CK_payment_instructions_bank_ref_not_internal",
+                    "[bank_reference] IS NULL OR [external_reference] IS NULL "
+                    + "OR [bank_reference] <> [external_reference]");
+                t.HasCheckConstraint(
+                    "CK_payment_instructions_provider_ref_not_internal",
+                    "[provider_reference] IS NULL OR [external_reference] IS NULL "
+                    + "OR [provider_reference] <> [external_reference]");
+            });
+
+            e.HasKey(x => x.InstructionPk);
+            e.Property(x => x.InstructionPk).HasColumnName("instruction_pk").UseIdentityColumn();
+            e.Property(x => x.IdempotencyKey).HasColumnName("idempotency_key")
+                .HasMaxLength(128).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.InstructionType).HasColumnName("instruction_type").HasMaxLength(32).IsRequired();
+            e.Property(x => x.Status).HasColumnName("status").HasMaxLength(32).IsRequired();
+            e.Property(x => x.Tier).HasColumnName("tier")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Amount).HasColumnName("amount").HasPrecision(38, 4);
+            e.Property(x => x.Currency).HasColumnName("currency")
+                .HasColumnType("char(3)").IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.SettlementAmount).HasColumnName("settlement_amount").HasPrecision(38, 4);
+            e.Property(x => x.SettlementCurrency).HasColumnName("settlement_currency")
+                .HasColumnType("char(3)").UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ChargeBearerCode).HasColumnName("charge_bearer")
+                .HasMaxLength(3).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+
+            e.Property(x => x.DebtorAccount).HasColumnName("debtor_account")
+                .HasMaxLength(64).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.DebtorName).HasColumnName("debtor_name").HasMaxLength(256);
+            e.Property(x => x.DebtorBic).HasColumnName("debtor_bic")
+                .HasMaxLength(11).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.CreditorAccount).HasColumnName("creditor_account")
+                .HasMaxLength(64).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.CreditorName).HasColumnName("creditor_name").HasMaxLength(256);
+            e.Property(x => x.CreditorBic).HasColumnName("creditor_bic")
+                .HasMaxLength(11).UseCollation(KoreNetCollations.CaseSensitive);
+
+            e.Property(x => x.ClearingRail).HasColumnName("clearing_rail").HasMaxLength(32);
+            e.Property(x => x.RemittanceInformation).HasColumnName("remittance_information").HasMaxLength(1024);
+            e.Property(x => x.ValueDate).HasColumnName("value_date");
+
+            e.Property(x => x.KoreId).HasColumnName("kore_id")
+                .HasMaxLength(64).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Uetr).HasColumnName("uetr")
+                .HasMaxLength(36).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ExternalReference).HasColumnName("external_reference")
+                .HasMaxLength(256).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.BankReference).HasColumnName("bank_reference")
+                .HasMaxLength(256).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ProviderReference).HasColumnName("provider_reference")
+                .HasMaxLength(256).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.EndToEndId).HasColumnName("end_to_end_id")
+                .HasMaxLength(64).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.InstructionId).HasColumnName("instruction_id")
+                .HasMaxLength(64).UseCollation(KoreNetCollations.CaseSensitive);
+
+            e.Property(x => x.CreatedAt).HasColumnName("created_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.CreatedBy).HasColumnName("created_by").HasMaxLength(256).IsRequired();
+            e.Property(x => x.SourceSystem).HasColumnName("source_system").HasMaxLength(64);
+
+            e.HasIndex(x => x.IdempotencyKey).IsUnique()
+                .HasDatabaseName("UX_payment_instructions_idempotency");
+            e.HasIndex(x => x.Uetr).HasDatabaseName("IX_payment_instructions_uetr")
+                .HasFilter("[uetr] IS NOT NULL");
+            e.HasIndex(x => x.CorrelationId).HasDatabaseName("IX_payment_instructions_correlation");
+            e.HasIndex(x => new { x.Tier, x.Status }).HasDatabaseName("IX_payment_instructions_tier");
+        });
+
+        b.Entity<BankAcknowledgement>(e =>
+        {
+            e.ToTable("bank_acknowledgements", "settlement", t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_bank_acks_currency_iso",
+                    "[currency] IS NULL OR [currency] LIKE '[A-Z][A-Z][A-Z]'");
+                // Evidence without source bytes is an assertion.
+                t.HasCheckConstraint("CK_bank_acks_sha256_length", "LEN([source_sha256]) = 64");
+            });
+
+            e.HasKey(x => x.AcknowledgementPk);
+            e.Property(x => x.AcknowledgementPk).HasColumnName("acknowledgement_pk").UseIdentityColumn();
+            e.Property(x => x.BankBic).HasColumnName("bank_bic")
+                .HasMaxLength(11).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.BankReference).HasColumnName("bank_reference")
+                .HasMaxLength(256).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.MessageType).HasColumnName("message_type").HasMaxLength(32).IsRequired();
+            e.Property(x => x.Status).HasColumnName("status").HasMaxLength(32).IsRequired();
+            e.Property(x => x.ReasonCode).HasColumnName("reason_code").HasMaxLength(32);
+            e.Property(x => x.AcknowledgedAmount).HasColumnName("acknowledged_amount").HasPrecision(38, 4);
+            e.Property(x => x.Currency).HasColumnName("currency")
+                .HasColumnType("char(3)").UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.SourceSha256).HasColumnName("source_sha256")
+                .HasColumnType("char(64)").IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.SourceChannel).HasColumnName("source_channel").HasMaxLength(32).IsRequired();
+            e.Property(x => x.SourceFileName).HasColumnName("source_file_name").HasMaxLength(512);
+            e.Property(x => x.IsInternallyGenerated).HasColumnName("is_internally_generated")
+                .HasDefaultValue(false);
+            e.Property(x => x.Uetr).HasColumnName("uetr")
+                .HasMaxLength(36).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.EndToEndId).HasColumnName("end_to_end_id")
+                .HasMaxLength(64).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ReceivedAt).HasColumnName("received_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.BankTimestamp).HasColumnName("bank_timestamp");
+
+            e.HasIndex(x => new { x.BankBic, x.BankReference }).IsUnique()
+                .HasDatabaseName("UX_bank_acks_identity");
+            e.HasIndex(x => x.Uetr).HasDatabaseName("IX_bank_acks_uetr")
+                .HasFilter("[uetr] IS NOT NULL");
+        });
+
+        b.Entity<SettlementRecord>(e =>
+        {
+            e.ToTable("settlements", "settlement", t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_settlements_state", $"[state] IN ({SettlementState.SqlInList()})");
+                t.HasCheckConstraint("CK_settlements_amount_positive", "[amount] > 0");
+                t.HasCheckConstraint(
+                    "CK_settlements_currency_iso", "[currency] LIKE '[A-Z][A-Z][A-Z]'");
+
+                // The constraint that matters most. Internal settlement state is not
+                // external bank posting, and may not claim to be without evidence.
+                t.HasCheckConstraint(
+                    "CK_settlements_evidence_required",
+                    $"[state] NOT IN ({SettlementState.SqlEvidenceRequiredList()}) "
+                    + "OR [acknowledgement_pk] IS NOT NULL");
+
+                t.HasCheckConstraint(
+                    "CK_settlements_finality_dated",
+                    "(CASE WHEN [state] = 'FINAL' THEN 1 ELSE 0 END) "
+                    + "= (CASE WHEN [became_final_at] IS NULL THEN 0 ELSE 1 END)");
+            });
+
+            e.HasKey(x => x.SettlementPk);
+            e.Property(x => x.SettlementPk).HasColumnName("settlement_pk").UseIdentityColumn();
+            e.Property(x => x.InstructionPk).HasColumnName("instruction_pk").IsRequired();
+            e.Property(x => x.SettlementReference).HasColumnName("settlement_reference")
+                .HasMaxLength(256).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.State).HasColumnName("state")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Amount).HasColumnName("amount").HasPrecision(38, 4);
+            e.Property(x => x.Currency).HasColumnName("currency")
+                .HasColumnType("char(3)").IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.AcknowledgementPk).HasColumnName("acknowledgement_pk");
+            e.Property(x => x.SubmittedAt).HasColumnName("submitted_at");
+            e.Property(x => x.AcknowledgedAt).HasColumnName("acknowledged_at");
+            e.Property(x => x.BecameFinalAt).HasColumnName("became_final_at");
+            e.Property(x => x.JournalEntryPk).HasColumnName("journal_entry_pk");
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.LastError).HasColumnName("last_error").HasMaxLength(1024);
+
+            e.HasOne(x => x.Acknowledgement).WithMany()
+                .HasForeignKey(x => x.AcknowledgementPk).OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(x => x.SettlementReference).IsUnique()
+                .HasDatabaseName("UX_settlements_reference");
+            e.HasIndex(x => x.InstructionPk).HasDatabaseName("IX_settlements_instruction");
+            e.HasIndex(x => x.State).HasDatabaseName("IX_settlements_state");
+        });
+
+        b.Entity<ReconciliationBreak>(e =>
+        {
+            e.ToTable("breaks", "reconciliation", t =>
+            {
+                t.HasCheckConstraint("CK_breaks_state", $"[state] IN ({BreakState.SqlInList()})");
+                // A break cannot be closed without saying why.
+                t.HasCheckConstraint(
+                    "CK_breaks_terminal_needs_resolution",
+                    $"[state] NOT IN ({BreakState.SqlTerminalList()}) "
+                    + "OR ([resolution] IS NOT NULL AND [closed_at] IS NOT NULL)");
+            });
+
+            e.HasKey(x => x.BreakPk);
+            e.Property(x => x.BreakPk).HasColumnName("break_pk").UseIdentityColumn();
+            e.Property(x => x.BreakReference).HasColumnName("break_reference")
+                .HasMaxLength(128).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.BreakType).HasColumnName("break_type").HasMaxLength(32).IsRequired();
+            e.Property(x => x.State).HasColumnName("state")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Severity).HasColumnName("severity").HasMaxLength(16).IsRequired();
+            e.Property(x => x.InstructionPk).HasColumnName("instruction_pk");
+            e.Property(x => x.SettlementPk).HasColumnName("settlement_pk");
+            e.Property(x => x.StatementEntryPk).HasColumnName("statement_entry_pk");
+            e.Property(x => x.InternalAmount).HasColumnName("internal_amount").HasPrecision(38, 4);
+            e.Property(x => x.ExternalAmount).HasColumnName("external_amount").HasPrecision(38, 4);
+            e.Property(x => x.Variance).HasColumnName("variance").HasPrecision(38, 4);
+            e.Property(x => x.Currency).HasColumnName("currency")
+                .HasColumnType("char(3)").UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.OpenedAt).HasColumnName("opened_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.FirstEscalatedAt).HasColumnName("first_escalated_at");
+            e.Property(x => x.ClosedAt).HasColumnName("closed_at");
+            e.Property(x => x.Resolution).HasColumnName("resolution").HasMaxLength(1024);
+            e.Property(x => x.AssignedTo).HasColumnName("assigned_to").HasMaxLength(256);
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Detail).HasColumnName("detail");
+
+            e.HasIndex(x => x.BreakReference).IsUnique().HasDatabaseName("UX_breaks_reference");
+            e.HasIndex(x => new { x.State, x.OpenedAt }).HasDatabaseName("IX_breaks_aging");
         });
     }
 }
