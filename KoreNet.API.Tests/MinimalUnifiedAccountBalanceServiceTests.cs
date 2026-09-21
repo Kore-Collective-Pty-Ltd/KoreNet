@@ -1,8 +1,10 @@
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 using Common.Fabric.Services.UnifiedAccount;
 using Common.Fabric.ULL;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Xunit;
 
 namespace KoreNet.API.Tests;
 
@@ -67,6 +69,9 @@ public sealed class MinimalUnifiedAccountBalanceServiceTests
             KoreId = Request.KoreId,
             AccountNumber = "99999999999",
             SwiftCode = Request.SwiftCode,
+            // Attribution is refused outright without an accountable identity, so the
+            // conflicting link must still name one to be judged on the conflict itself.
+            RequestedBy = Request.RequestedBy,
         };
 
         var result = await service.LinkBankAccountAsync(conflict);
