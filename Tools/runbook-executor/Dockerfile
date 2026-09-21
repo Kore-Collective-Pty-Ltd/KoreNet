@@ -91,6 +91,7 @@ COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml
 COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml
 COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml ./docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 COPY Scripts/rb_korebank_site_rollout_001.py ./Scripts/rb_korebank_site_rollout_001.py
+COPY Scripts/rb_paylockx_site_deploy_001.py ./Scripts/rb_paylockx_site_deploy_001.py
 COPY config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml
 COPY config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml ./config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml
 COPY config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml ./config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml
