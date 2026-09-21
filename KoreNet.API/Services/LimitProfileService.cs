@@ -23,6 +23,9 @@ namespace KoreNet.API.Services
 
     public class LimitProfileService : ILimitProfileService
     {
+        internal const string PendingApprovalStatus = "PENDING_APPROVAL";
+        internal const string ApprovedStatus = "APPROVED";
+
         private readonly ILogger<LimitProfileService> _logger;
         private readonly FabricDbContext _dbContext;
 
@@ -30,6 +33,39 @@ namespace KoreNet.API.Services
         {
             _logger = logger;
             _dbContext = dbContext;
+        }
+
+        /// <summary>
+        /// A credit line is drawable only once an approver has moved it to APPROVED; creation alone never suffices.
+        /// </summary>
+        internal static bool IsDrawable(CreditLineEntity creditLine, out string rejectionReason)
+        {
+            if (!string.Equals(creditLine.Status, ApprovedStatus, StringComparison.Ordinal))
+            {
+                rejectionReason = $"status is {creditLine.Status}, not {ApprovedStatus}";
+                return false;
+            }
+
+            if (!creditLine.IsActive)
+            {
+                rejectionReason = "credit line is not active";
+                return false;
+            }
+
+            if (!creditLine.IsSpendable)
+            {
+                rejectionReason = "credit line is not spendable";
+                return false;
+            }
+
+            if (creditLine.ExpiresAt <= DateTime.UtcNow)
+            {
+                rejectionReason = "credit line has expired";
+                return false;
+            }
+
+            rejectionReason = string.Empty;
+            return true;
         }
 
         public async Task<AccountLimitConfiguration> GetLimitConfigurationAsync(
@@ -140,10 +176,10 @@ namespace KoreNet.API.Services
                 LimitAmount = amount,
                 Currency = currency,
                 UsedAmount = 0m,
-                AvailableAmount = amount,
-                InterestRate = 0.0m, // Preferential rate for institutional clients
-                Status = "APPROVED",
-                ApprovedAt = now,
+                // Nothing is drawable until an approver moves the line to APPROVED.
+                AvailableAmount = 0m,
+                InterestRate = 0.0m,
+                Status = PendingApprovalStatus,
                 ExpiresAt = now.AddYears(5), // 5-year credit facility
                 CreatedAt = now,
                 UpdatedAt = now,
@@ -152,16 +188,17 @@ namespace KoreNet.API.Services
                 BankSwiftCode = bankSwiftCode,
                 AccountNumber = accountNumber,
                 IsActive = true,
-                IsSpendable = true,
-                IsCallable = true,
-                IsMonetisable = true,
-                IsTradable = true
+                IsSpendable = false,
+                IsCallable = false,
+                IsMonetisable = false,
+                IsTradable = false
             };
 
             _dbContext.CreditLines.Add(entity);
             await _dbContext.SaveChangesAsync();
 
-            _logger.LogInformation("Credit line persisted to database: {CreditLineId} for {Amount} {Currency}",
+            _logger.LogInformation(
+                "Credit line persisted awaiting approval: {CreditLineId} for {Amount} {Currency}",
                 creditLineId, amount, currency);
 
             return new CreditLineDetails
@@ -170,8 +207,7 @@ namespace KoreNet.API.Services
                 Amount = amount,
                 Currency = currency,
                 InterestRate = 0.0m,
-                Status = "APPROVED",
-                ApprovedAt = now,
+                Status = PendingApprovalStatus,
                 ExpiresAt = now.AddYears(5)
             };
         }
@@ -201,6 +237,30 @@ namespace KoreNet.API.Services
             if (creditLine == null)
             {
                 _logger.LogWarning("Credit line {CreditLineId} not found for drawdown", creditLineId);
+                return false;
+            }
+
+            if (!IsDrawable(creditLine, out var rejectionReason))
+            {
+                _logger.LogWarning(
+                    "Drawdown rejected for credit line {CreditLineId}: {Reason}",
+                    creditLineId, rejectionReason);
+                return false;
+            }
+
+            if (amount <= 0m)
+            {
+                _logger.LogWarning(
+                    "Drawdown rejected for credit line {CreditLineId}: non-positive amount",
+                    creditLineId);
+                return false;
+            }
+
+            if (!string.Equals(creditLine.Currency, currency, StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogWarning(
+                    "Drawdown rejected for credit line {CreditLineId}: currency mismatch",
+                    creditLineId);
                 return false;
             }
 

@@ -323,12 +323,7 @@ def run_unified_ecosystem_master(
         "correlationId": correlation_id,
         "mode": "production_live" if execute else "dry_run_probe",
         "lifeEqualsKoreNet": True,
-        "commandTriad": {
-            "quorumAuthority": "general-benjii",
-            "executionEngine": "copilot-prime",
-            "sitrepCorrelation": "mass",
-            "apexOversight": "sovereign-cloud",
-        },
+        "commandTriad": dict(load_fleet_quorum_config().get("commandTriad") or {}),
         "startedAt": _utcnow(),
         "phasesPlanned": phase_list,
         "phaseResults": {},

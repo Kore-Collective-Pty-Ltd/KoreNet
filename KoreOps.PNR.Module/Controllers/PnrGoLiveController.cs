@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreOps.PNR.Module.Controllers;
 
 /// <summary>
-/// KoreOps Unified PNR ù sovereign GO-LIVE arming (CEO non-delegable).
+/// KoreOps Unified PNR \x9d sovereign GO-LIVE arming (CEO non-delegable).
 /// </summary>
 [ApiController]
 [Route("api/v1/pnr/go-live")]
@@ -29,7 +29,7 @@ public class PnrGoLiveController : ControllerBase
     }
 
     /// <summary>
-    /// Execute sovereign GO-LIVE arming ù emits pnr.go_live.armed and unlocks execution corridors.
+    /// Execute sovereign GO-LIVE arming \x9d emits pnr.go_live.armed and unlocks execution corridors.
     /// </summary>
     [HttpPost("arm")]
     public async Task<IActionResult> Arm([FromBody] PnrGoLiveArmingRequest request, CancellationToken ct)

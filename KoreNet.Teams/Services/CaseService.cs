@@ -4,6 +4,8 @@ using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
 using System.Security.Cryptography;
+using Fabric.Data.Entities.Teams;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.Teams.Services;
 
@@ -19,6 +21,7 @@ public sealed class CaseService : ICaseService
     private readonly ITeamsRoutingPolicy _routingPolicy;
     private readonly ITeamsMessageComposer _messageComposer;
     private readonly ICaseStateMachine _stateMachine;
+    private readonly TeamsApprovalDbContext _database;
 
     public CaseService(
         IOptions<TeamsOptions> options,
@@ -26,7 +29,8 @@ public sealed class CaseService : ICaseService
         ITeamsClient teamsClient,
         ITeamsRoutingPolicy routingPolicy,
         ITeamsMessageComposer messageComposer,
-        ICaseStateMachine stateMachine)
+        ICaseStateMachine stateMachine,
+        TeamsApprovalDbContext database)
     {
         _options = options.Value;
         _logger = logger;
@@ -34,6 +38,7 @@ public sealed class CaseService : ICaseService
         _routingPolicy = routingPolicy;
         _messageComposer = messageComposer;
         _stateMachine = stateMachine;
+        _database = database;
     }
 
     /// <inheritdoc />
@@ -68,6 +73,26 @@ public sealed class CaseService : ICaseService
             CreatedAt = DateTime.UtcNow
         };
 
+        if (eventDto.CorrelationId == Guid.Empty) throw new ArgumentException("Case correlation ID is required");
+        caseDto.CaseUrl = GetCaseUrl(caseId);
+        await using (var transaction = await _database.Database.BeginTransactionAsync(cancellationToken))
+        {
+            var lockKey = BitConverter.ToInt64(SHA256.HashData(eventDto.CorrelationId.ToByteArray()));
+            await _database.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({lockKey})", cancellationToken);
+            var existing = await _database.Cases.AsNoTracking()
+                .SingleOrDefaultAsync(entry => entry.CorrelationId == eventDto.CorrelationId, cancellationToken);
+            if (existing is not null)
+            {
+                if (existing.KoreId != caseDto.KoreId || existing.Uetr != caseDto.Uetr || existing.Trn != caseDto.Trn
+                    || existing.Bank != caseDto.Bank || existing.Amount != caseDto.Amount || existing.Currency != caseDto.Currency)
+                    throw new InvalidOperationException("Case correlation reused for different input");
+                return ToDto(existing);
+            }
+            _database.Cases.Add(ToEntity(caseDto));
+            await _database.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+
         // Post root message to Teams
         var rootMessage = _messageComposer.ComposeRootCaseMessage(caseDto, eventDto);
         var postResult = await _teamsClient.PostMessageAsync(
@@ -81,6 +106,8 @@ public sealed class CaseService : ICaseService
         {
             caseDto.TeamsMessageId = postResult.MessageId;
             caseDto.TeamsWebUrl = postResult.WebUrl;
+            await UpdateTeamsThreadAsync(caseId, routing.TeamId, routing.ChannelId,
+                postResult.MessageId!, postResult.WebUrl, cancellationToken);
             _logger.LogInformation("Case {CaseId} created with Teams message {MessageId}", caseId, postResult.MessageId);
         }
         else
@@ -94,36 +121,40 @@ public sealed class CaseService : ICaseService
     }
 
     /// <inheritdoc />
-    public Task<TeamsCaseDto?> GetCaseAsync(Guid caseId, CancellationToken cancellationToken = default)
+    public async Task<TeamsCaseDto?> GetCaseAsync(Guid caseId, CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Getting case {CaseId}", caseId);
-        // In production, this would query the database
-        // For now, return null to indicate case not found in memory
-        return Task.FromResult<TeamsCaseDto?>(null);
+        var entry = await _database.Cases.AsNoTracking().SingleOrDefaultAsync(item => item.Id == caseId, cancellationToken);
+        return entry is null ? null : ToDto(entry);
     }
 
     /// <inheritdoc />
-    public Task<TeamsCaseDto?> FindCaseByKoreIdAsync(Guid koreId, CancellationToken cancellationToken = default)
+    public async Task<TeamsCaseDto?> FindCaseByKoreIdAsync(Guid koreId, CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Finding case by KoreId {KoreId}", koreId);
-        // In production, this would query the database
-        return Task.FromResult<TeamsCaseDto?>(null);
+        if (koreId == Guid.Empty) return null;
+        var entry = await _database.Cases.AsNoTracking().Where(item => item.KoreId == koreId)
+            .OrderByDescending(item => item.CreatedAt).ThenBy(item => item.Id).FirstOrDefaultAsync(cancellationToken);
+        return entry is null ? null : ToDto(entry);
     }
 
     /// <inheritdoc />
-    public Task<TeamsCaseDto?> FindCaseByUetrAsync(Guid uetr, CancellationToken cancellationToken = default)
+    public async Task<TeamsCaseDto?> FindCaseByUetrAsync(Guid uetr, CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Finding case by UETR {Uetr}", uetr);
-        // In production, this would query the database
-        return Task.FromResult<TeamsCaseDto?>(null);
+        var entry = await _database.Cases.AsNoTracking().Where(item => item.Uetr == uetr)
+            .OrderByDescending(item => item.CreatedAt).ThenBy(item => item.Id).FirstOrDefaultAsync(cancellationToken);
+        return entry is null ? null : ToDto(entry);
     }
 
     /// <inheritdoc />
-    public Task<TeamsCaseDto?> FindCaseByTrnAsync(string trn, CancellationToken cancellationToken = default)
+    public async Task<TeamsCaseDto?> FindCaseByTrnAsync(string trn, CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Finding case by TRN {Trn}", trn);
-        // In production, this would query the database
-        return Task.FromResult<TeamsCaseDto?>(null);
+        ArgumentException.ThrowIfNullOrWhiteSpace(trn);
+        var entry = await _database.Cases.AsNoTracking().Where(item => item.Trn == trn)
+            .OrderByDescending(item => item.CreatedAt).ThenBy(item => item.Id).FirstOrDefaultAsync(cancellationToken);
+        return entry is null ? null : ToDto(entry);
     }
 
     /// <inheritdoc />
@@ -184,6 +215,10 @@ public sealed class CaseService : ICaseService
         caseDto.UpdatedAt = DateTime.UtcNow;
 
         // Post update to Teams thread
+        var updated = await _database.Cases.Where(entry => entry.Id == caseId && entry.State == oldState)
+            .ExecuteUpdateAsync(update => update.SetProperty(entry => entry.State, newState)
+                .SetProperty(entry => entry.NextAction, nextAction).SetProperty(entry => entry.UpdatedAt, DateTime.UtcNow), cancellationToken);
+        if (updated != 1) throw new InvalidOperationException("Case state changed concurrently");
         if (!string.IsNullOrEmpty(caseDto.TeamsMessageId))
         {
             var updateMessage = _messageComposer.ComposeUpdateMessage(
@@ -225,6 +260,10 @@ public sealed class CaseService : ICaseService
         caseDto.TeamsMessageId = messageId;
         caseDto.TeamsWebUrl = webUrl;
         caseDto.UpdatedAt = DateTime.UtcNow;
+        await _database.Cases.Where(entry => entry.Id == caseId).ExecuteUpdateAsync(update => update
+            .SetProperty(entry => entry.TeamsTeamId, teamId).SetProperty(entry => entry.TeamsChannelId, channelId)
+            .SetProperty(entry => entry.TeamsMessageId, messageId).SetProperty(entry => entry.TeamsWebUrl, webUrl)
+            .SetProperty(entry => entry.UpdatedAt, DateTime.UtcNow), cancellationToken);
 
         return caseDto;
     }
@@ -249,6 +288,11 @@ public sealed class CaseService : ICaseService
         if (nextAction != null) caseDto.NextAction = nextAction;
         if (currentMilestone != null) caseDto.CurrentMilestone = currentMilestone;
         caseDto.UpdatedAt = DateTime.UtcNow;
+        await _database.Cases.Where(entry => entry.Id == caseId).ExecuteUpdateAsync(update => update
+            .SetProperty(entry => entry.HumanSummary, entry => humanSummary ?? entry.HumanSummary)
+            .SetProperty(entry => entry.NextAction, entry => nextAction ?? entry.NextAction)
+            .SetProperty(entry => entry.CurrentMilestone, entry => currentMilestone ?? entry.CurrentMilestone)
+            .SetProperty(entry => entry.UpdatedAt, DateTime.UtcNow), cancellationToken);
 
         return caseDto;
     }
@@ -278,6 +322,10 @@ public sealed class CaseService : ICaseService
         caseDto.UpdatedAt = DateTime.UtcNow;
 
         // Post resolution message to Teams thread
+        await _database.Cases.Where(entry => entry.Id == caseId).ExecuteUpdateAsync(update => update
+            .SetProperty(entry => entry.State, 5).SetProperty(entry => entry.CurrentMilestone, finalMilestone)
+            .SetProperty(entry => entry.ResolvedAt, DateTime.UtcNow).SetProperty(entry => entry.ResolvedBy, resolvedBy)
+            .SetProperty(entry => entry.ResolutionProof, proofRef).SetProperty(entry => entry.UpdatedAt, DateTime.UtcNow), cancellationToken);
         if (!string.IsNullOrEmpty(caseDto.TeamsMessageId))
         {
             var timeToResolve = caseDto.ResolvedAt.Value - caseDto.CreatedAt;
@@ -300,22 +348,24 @@ public sealed class CaseService : ICaseService
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<TeamsCaseDto>> GetCasesByBankAsync(
+    public async Task<IReadOnlyList<TeamsCaseDto>> GetCasesByBankAsync(
         string bank,
         int? state = null,
         CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Getting cases for bank {Bank}, state {State}", bank, state);
-        // In production, this would query the database
-        return Task.FromResult<IReadOnlyList<TeamsCaseDto>>(Array.Empty<TeamsCaseDto>());
+        var cases = await _database.Cases.AsNoTracking().Where(entry => entry.Bank == bank && (state == null || entry.State == state))
+            .OrderByDescending(entry => entry.CreatedAt).ThenBy(entry => entry.Id).ToListAsync(cancellationToken);
+        return cases.Select(ToDto).ToArray();
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<TeamsCaseDto>> GetOpenCasesAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<TeamsCaseDto>> GetOpenCasesAsync(CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Getting open cases");
-        // In production, this would query the database
-        return Task.FromResult<IReadOnlyList<TeamsCaseDto>>(Array.Empty<TeamsCaseDto>());
+        var cases = await _database.Cases.AsNoTracking().Where(entry => entry.State < 5)
+            .OrderBy(entry => entry.CreatedAt).ThenBy(entry => entry.Id).ToListAsync(cancellationToken);
+        return cases.Select(ToDto).ToArray();
     }
 
     /// <inheritdoc />
@@ -340,6 +390,37 @@ public sealed class CaseService : ICaseService
 
         caseDto.PackUrl = packUrl;
         caseDto.UpdatedAt = DateTime.UtcNow;
+        await _database.Cases.Where(entry => entry.Id == caseId).ExecuteUpdateAsync(update => update
+            .SetProperty(entry => entry.PackUrl, packUrl).SetProperty(entry => entry.UpdatedAt, DateTime.UtcNow), cancellationToken);
+    }
+
+    private static TeamsCaseEntity ToEntity(TeamsCaseDto value) => new()
+    {
+        Id = value.Id, KoreId = value.KoreId, Uetr = value.Uetr, Trn = value.Trn, Bank = value.Bank,
+        Severity = value.Severity, State = value.State, CurrentMilestone = value.CurrentMilestone,
+        TeamsTeamId = value.TeamsTeamId, TeamsChannelId = value.TeamsChannelId,
+        TeamsMessageId = value.TeamsMessageId, TeamsWebUrl = value.TeamsWebUrl,
+        Amount = value.Amount, Currency = value.Currency, HumanSummary = value.HumanSummary,
+        NextAction = value.NextAction, PackUrl = value.PackUrl, CaseUrl = value.CaseUrl,
+        CorrelationId = value.CorrelationId, EventType = value.EventType, CreatedAt = value.CreatedAt,
+        UpdatedAt = value.UpdatedAt, ResolvedAt = value.ResolvedAt, ResolvedBy = value.ResolvedBy,
+        ResolutionProof = value.ResolutionProof
+    };
+
+    private TeamsCaseDto ToDto(TeamsCaseEntity value)
+    {
+        return new TeamsCaseDto
+        {
+            Id = value.Id, KoreId = value.KoreId, Uetr = value.Uetr, Trn = value.Trn, Bank = value.Bank,
+            Severity = value.Severity, State = value.State, StateString = _stateMachine.GetStateName(value.State),
+            CurrentMilestone = value.CurrentMilestone, TeamsTeamId = value.TeamsTeamId, TeamsChannelId = value.TeamsChannelId,
+            TeamsMessageId = value.TeamsMessageId, TeamsWebUrl = value.TeamsWebUrl,
+            Amount = value.Amount, Currency = value.Currency, HumanSummary = value.HumanSummary,
+            NextAction = value.NextAction, PackUrl = value.PackUrl, CaseUrl = value.CaseUrl,
+            CorrelationId = value.CorrelationId ?? Guid.Empty, EventType = value.EventType,
+            CreatedAt = value.CreatedAt, UpdatedAt = value.UpdatedAt ?? value.CreatedAt, ResolvedAt = value.ResolvedAt,
+            ResolvedBy = value.ResolvedBy, ResolutionProof = value.ResolutionProof
+        };
     }
 
     private static int ParseSeverity(string severity)

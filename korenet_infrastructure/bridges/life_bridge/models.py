@@ -173,7 +173,9 @@ class BridgeError(Exception):
 
 
 def _new_transfer_id() -> str:
-    return f"LIFE-{uuid.uuid4().hex[:16].upper()}"
+    from korenet_infrastructure.uetr import new_uetr
+
+    return new_uetr()
 
 
 @dataclass

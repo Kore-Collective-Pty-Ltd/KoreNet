@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
+using System.Security.Claims;
 using System.Text.Json;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.DTOs;
@@ -96,6 +97,25 @@ public class TeamsWebhookController : ControllerBase
         }
     }
 
+    [HttpPost("approval-bridge/invoke")]
+    [Authorize(Policy = Teams.Integration.Module.Services.TeamsApprovalAuthentication.Policy)]
+    public Task<IActionResult> HandleApprovalBridge([FromBody] JsonElement activity)
+    {
+        if (activity.ValueKind != JsonValueKind.Object
+            || !activity.TryGetProperty("name", out var name) || name.GetString() != "adaptiveCard/action"
+            || !activity.TryGetProperty("value", out var value) || value.ValueKind != JsonValueKind.Object
+            || !value.TryGetProperty("action", out var action) || action.ValueKind != JsonValueKind.Object
+            || !action.TryGetProperty("verb", out var verb) || verb.ValueKind != JsonValueKind.String
+            || !new[] { "approve", "reject" }.Contains(verb.GetString(), StringComparer.OrdinalIgnoreCase))
+            return Task.FromResult<IActionResult>(BadRequest(new { error = "Only approval invokes are accepted" }));
+        if (!action.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object
+            || !data.TryGetProperty("actorAadId", out var actorElement) || actorElement.ValueKind != JsonValueKind.String
+            || !Guid.TryParse(actorElement.GetString(), out var actor)
+            || !Guid.TryParse(User.FindFirst("oid")?.Value, out var authenticatedActor) || actor != authenticatedActor)
+            return Task.FromResult<IActionResult>(StatusCode(403, new { error = "Delegated token actor mismatch" }));
+        return HandleInvokeActivity(activity, GenerateSecureGuid());
+    }
+
     /// <summary>
     /// Handles adaptive card action submissions from Teams.
     /// </summary>
@@ -104,13 +124,48 @@ public class TeamsWebhookController : ControllerBase
     public async Task<IActionResult> HandleCardAction([FromBody] TeamsCardActionDto action)
     {
         var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : GenerateSecureGuid();
+
+        if (string.Equals(action.Action, "APPROVE", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(action.Action, "REJECT", StringComparison.OrdinalIgnoreCase))
+        {
+            var actorId = User.FindFirst("oid")?.Value
+                ?? User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
+            if (User.Identity?.IsAuthenticated != true || !Guid.TryParse(actorId, out var authenticatedActor)
+                || !Guid.TryParse(action.ActorAadId, out var submittedActor) || authenticatedActor != submittedActor)
+            {
+                await _auditWriter.WriteRbacActionAsync(
+                    actorId ?? "UNAUTHENTICATED", "", "AUTHENTICATED_CARD_ACTOR", false,
+                    "actions/decision", correlationId);
+                return StatusCode(403, new { success = false, error = "Authenticated decision actor required", correlationId });
+            }
+
+            action.ActorGroups = User.FindAll("groups").Select(claim => claim.Value).ToArray();
+            action.ActorDisplayName = User.FindFirst("name")?.Value
+                ?? User.FindFirst(ClaimTypes.Name)?.Value ?? actorId!;
+        }
         
         _logger.LogInformation("Processing card action {Action} for case {CaseId}, correlation: {CorrelationId}",
             action.Action, action.CaseId, correlationId);
 
         try
         {
-            var tokenValidation = await _cardTokenSigner.ValidateTokenAsync(action.CardToken);
+            CardTokenValidationResult tokenValidation;
+            if (string.Equals(action.Action, "APPROVE", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(action.Action, "REJECT", StringComparison.OrdinalIgnoreCase))
+            {
+                var approval = await _approvalService.GetApprovalAsync(action.ApprovalId, HttpContext.RequestAborted);
+                var bound = action.CorrelationId != Guid.Empty && approval is not null && approval.CaseId == action.CaseId
+                    && approval.CorrelationId == action.CorrelationId;
+                if (bound)
+                    bound = _cardTokenSigner.VerifyApprovalToken(action.CardToken, approval!,
+                        Guid.Parse(action.ActorAadId)).IsValid;
+                tokenValidation = bound ? CardTokenValidationResult.Success()
+                    : CardTokenValidationResult.Failure("Card does not match a persisted approval request");
+            }
+            else
+            {
+                tokenValidation = await _cardTokenSigner.ValidateTokenAsync(action.CardToken);
+            }
             if (!tokenValidation.IsValid)
             {
                 await _auditWriter.WriteCardActionAsync(
@@ -463,7 +518,52 @@ public class TeamsWebhookController : ControllerBase
                 ? valueElement
                 : default;
 
-            if (value.ValueKind != JsonValueKind.Undefined)
+            if (value.ValueKind == JsonValueKind.Object
+                && value.TryGetProperty("action", out var executeAction)
+                && executeAction.ValueKind == JsonValueKind.Object
+                && executeAction.TryGetProperty("type", out var executeType)
+                && executeType.ValueKind == JsonValueKind.String
+                && executeType.GetString() == "Action.Execute")
+            {
+                if (!executeAction.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object
+                    || !executeAction.TryGetProperty("verb", out var verb) || verb.ValueKind != JsonValueKind.String
+                    || !new[] { "approve", "reject" }.Contains(verb.GetString(), StringComparer.OrdinalIgnoreCase))
+                    return Ok(new { statusCode = 400, type = "application/vnd.microsoft.error",
+                        value = new { code = "BadRequest", message = "Invalid approval action" } });
+
+                TeamsCardActionDto? decisionAction;
+                try
+                {
+                    decisionAction = data.Deserialize<TeamsCardActionDto>();
+                }
+                catch (JsonException)
+                {
+                    _logger.LogWarning("Invalid approval invoke payload; correlationId={CorrelationId}", correlationId);
+                    await _auditWriter.WriteRbacActionAsync(User.FindFirst("oid")?.Value ?? "UNAUTHENTICATED",
+                        "", "VALID_APPROVAL_PAYLOAD", false, "webhook/invoke", correlationId);
+                    return Ok(new { statusCode = 400, type = "application/vnd.microsoft.error",
+                        value = new { code = "BadRequest", message = "Invalid approval payload" } });
+                }
+                if (decisionAction is null || !string.Equals(decisionAction.Action, verb.GetString(), StringComparison.OrdinalIgnoreCase))
+                    return Ok(new { statusCode = 400, type = "application/vnd.microsoft.error",
+                        value = new { code = "BadRequest", message = "Approval action mismatch" } });
+
+                decisionAction.ActorAadId = User.FindFirst("oid")?.Value
+                    ?? User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value ?? "";
+                var result = await HandleCardAction(decisionAction);
+                if (result is OkObjectResult)
+                {
+                    var responseCard = _cardFactory.CreateSuccessCard("Decision recorded", decisionAction.CaseId,
+                        decisionAction.CorrelationId.ToString());
+                    return Ok(new { statusCode = 200, type = "application/vnd.microsoft.card.adaptive",
+                        value = JsonSerializer.Deserialize<JsonElement>(responseCard) });
+                }
+                return Ok(new { statusCode = (result as ObjectResult)?.StatusCode ?? 400,
+                    type = "application/vnd.microsoft.error",
+                    value = new { code = "DecisionRejected", message = "Decision was not accepted" } });
+            }
+
+            if (value.ValueKind == JsonValueKind.Object)
             {
                 var action = value.TryGetProperty("action", out var actionElement)
                     ? actionElement.Deserialize<TeamsCardActionDto>()

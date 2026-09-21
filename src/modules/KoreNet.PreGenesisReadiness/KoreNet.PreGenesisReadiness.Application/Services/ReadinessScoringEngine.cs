@@ -45,14 +45,22 @@ public sealed class ReadinessScoringEngine : IReadinessScoringEngine
         var warnings = checks.Count(c => c.Status == CheckStatus.Warning);
         var failed = checks.Count(c => c.Status == CheckStatus.Failed);
         var errors = checks.Count(c => c.Status == CheckStatus.Error);
-        var blockersFailed = checks.Count(c =>
-            (c.Status == CheckStatus.Failed || c.Status == CheckStatus.Error) && c.IsGenesisBlocker);
+        var skipped = checks.Count(c => c.Status == CheckStatus.Skipped);
+        var evaluated = total - skipped;
 
-        var score = total > 0 ? Math.Round((decimal)passed / total * 100, 2) : 0;
+        // A genesis blocker that was never evaluated is not a passing blocker.
+        var blockersUnresolved = checks.Count(c =>
+            c.IsGenesisBlocker &&
+            c.Status is CheckStatus.Failed or CheckStatus.Error or CheckStatus.Skipped);
 
-        if (blockersFailed > 0)
+        // Unevaluated checks are excluded from the denominator so they cannot inflate the score.
+        var score = evaluated > 0 ? Math.Round((decimal)passed / evaluated * 100, 2) : 0;
+
+        if (blockersUnresolved > 0)
         {
-            _logger.LogWarning("Domain has {BlockerCount} genesis blocker failures. Classification: NotReady", blockersFailed);
+            _logger.LogWarning(
+                "Domain has {BlockerCount} unresolved genesis blockers ({Skipped} unevaluated). Classification: NotReady",
+                blockersUnresolved, skipped);
             return (ReadinessClassification.NotReady, score);
         }
 
@@ -62,9 +70,11 @@ public sealed class ReadinessScoringEngine : IReadinessScoringEngine
             return (ReadinessClassification.ReadyWithMajorExceptions, score);
         }
 
-        if (warnings > 0)
+        if (warnings > 0 || skipped > 0)
         {
-            _logger.LogInformation("Domain has {WarningCount} warnings. Classification: ReadyWithControlledExceptions", warnings);
+            _logger.LogInformation(
+                "Domain has {WarningCount} warnings and {Skipped} unevaluated checks. Classification: ReadyWithControlledExceptions",
+                warnings, skipped);
             return (ReadinessClassification.ReadyWithControlledExceptions, score);
         }
 
@@ -78,8 +88,32 @@ public sealed class ReadinessScoringEngine : IReadinessScoringEngine
             return (ReadinessClassification.NotReady, 0);
 
         var totalChecks = domainResults.Sum(d => d.Checks.Count);
+        var totalSkipped = domainResults.Sum(d => d.Checks.Count(c => c.Status == CheckStatus.Skipped));
         var totalPassed = domainResults.Sum(d => d.Checks.Count(c => c.Status == CheckStatus.Passed));
-        var overallScore = totalChecks > 0 ? Math.Round((decimal)totalPassed / totalChecks * 100, 2) : 0;
+        var totalEvaluated = totalChecks - totalSkipped;
+        var overallScore = totalEvaluated > 0 ? Math.Round((decimal)totalPassed / totalEvaluated * 100, 2) : 0;
+
+        // A genesis blocker is blocking wherever it occurs. Gating this on a hardcoded list of
+        // critical domains let blockers in every other domain through: GoLiveControl was absent
+        // from that list while being the only domain able to produce a failure, so runs reported
+        // ReadyForGenesis with a non-zero blocker count.
+        var unresolvedBlockers = domainResults
+            .SelectMany(d => d.Checks)
+            .Count(c => c.IsGenesisBlocker &&
+                        c.Status is CheckStatus.Failed or CheckStatus.Error or CheckStatus.Skipped);
+
+        if (unresolvedBlockers > 0)
+        {
+            var domains = domainResults
+                .Where(d => d.Checks.Any(c => c.IsGenesisBlocker &&
+                            c.Status is CheckStatus.Failed or CheckStatus.Error or CheckStatus.Skipped))
+                .Select(d => d.Domain.ToString());
+
+            _logger.LogWarning(
+                "{BlockerCount} unresolved genesis blockers in: {Domains}. Overall: NOT_READY",
+                unresolvedBlockers, string.Join(", ", domains));
+            return (ReadinessClassification.NotReady, overallScore);
+        }
 
         // Check critical domain failures — any critical domain NOT_READY blocks Genesis
         var criticalFailures = domainResults

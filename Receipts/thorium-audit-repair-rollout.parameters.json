@@ -1,0 +1,22 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:566d0d176db6d542df8f18c21d307cc31e8ee12e614e69f05fc6a095394642ee",
+  "dryRun": false,
+  "executionIntentObject": {
+    "operation": "executor-image-rollout-only",
+    "repair": "thorium-worker-canonical-configmap-audit-reference",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:6a6d31e4e4060f2b2a976a5c0bd9fbddfed123b64798cce950c7454b4099cc46",
+    "observedDeploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+    "observedResourceVersion": "1231288664",
+    "exportCorrelationId": "22a57500-c6d8-4a4b-a588-cfa118706f5b",
+    "bundleSha256": "68253bf8ddd914916c2f7be4b653712b591801488878181593e880f2b7d05e69",
+    "recoveryItemId": "01FPYREHYYN7QVIKXAVRAISYXKGY6RIYLJ",
+    "sourceStatus": "isolated-candidate-changes-not-committed",
+    "thoriumActivationRequested": false,
+    "financialExecution": false,
+    "ledgerMigrationRequested": false,
+    "authorityChangeRequested": false
+  }
+}

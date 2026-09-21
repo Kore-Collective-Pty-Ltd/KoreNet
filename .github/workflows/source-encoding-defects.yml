@@ -1,0 +1,41 @@
+name: Source Encoding Defects
+
+# C# sources are being written with cp1252 bytes - 0x97 for an em-dash, 0x9d for a
+# closing quote - which do not decode as UTF-8. Twenty-two tracked files carry them
+# and twenty-one of those acquired the defect in a single week, so this is an active
+# source rather than legacy debt.
+#
+# It matters beyond tidiness: a naive UTF-8 round-trip rewrites an undecodable byte as
+# U+FFFD and persists the loss, which corrupted seven files on a first remediation
+# attempt. \r\r\n is in scope for the same reason - it breaks literal string matching,
+# so an edit tool silently misses the line it was asked to change.
+#
+# Ratchet, not a wall. The existing debt is recorded in the baseline and a count may
+# only decrease. A new defect fails. Requiring the 317 recorded files to be clean
+# before merging anything would make this red on arrival and it would be switched off.
+
+on:
+  pull_request:
+    paths:
+      - '**/*.cs'
+      - 'Scripts/detect_source_encoding_defects.py'
+      - 'Scripts/source_encoding_defect_baseline.json'
+      - '.github/workflows/source-encoding-defects.yml'
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan tracked C# sources for encoding and line-ending defects
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 Scripts/detect_source_encoding_defects.py

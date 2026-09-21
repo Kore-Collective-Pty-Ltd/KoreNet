@@ -1,0 +1,17 @@
+{
+  "image": "korenetsacr.azurecr.io/korenet-api@sha256:a19108b5705ec6e8074826507464bf87c4b71aab8679a5b64bbba6513d5ae567",
+  "rollbackImage": "korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50",
+  "execute": false,
+  "executionIntentObject": {
+    "runbookId": "RB-DEFAULT-KORENET-API-ROLLOUT-001",
+    "requestedAction": "DEPLOY_DEFAULT_KORENET_API",
+    "verificationOnly": false,
+    "movesMoney": false,
+    "financialExecution": false,
+    "sourceCommit": "fce141ed42233618e0fdc212aac70aee7844b26d",
+    "buildWorkflowRunId": "34858001642",
+    "target": "akskoreneet/default/deployment/korenet-korenet-api",
+    "releaseRiskDisposition": "PENDING_HUMAN_REVIEW_CI_TEST_COMMAND_FAILED",
+    "reason": "Dry-run baseline verification only. execute=false controls non-execution; verificationOnly=false is required by the deployment adapter. Image digest independently verified against source-tagged build df6cw. Broad Python CI exited 1 despite green workflow status; this packet does not waive that failure. No migration invocation or financial operation is requested. The live adapter additionally reconciles the two FNB account-secret references; their observed references already match. Live execution requires separate fresh approval after release-risk resolution."
+  }
+}

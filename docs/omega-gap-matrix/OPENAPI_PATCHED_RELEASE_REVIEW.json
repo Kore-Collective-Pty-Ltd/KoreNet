@@ -1,0 +1,98 @@
+{
+  "schema": "korenet.openapi-patched-release-review/v1",
+  "generatedAtUtc": "2026-09-14T00:18:50.293850+00:00",
+  "correlationId": "7a683c53-c85e-429f-a140-7a99f1d5f3f2",
+  "eventType": "candidate.security.remediated.approval_pending",
+  "baseCommit": "5712f4975a4321f52ca5c60e9028e6fa33ad672c",
+  "registryImage": "korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50",
+  "registryTag": "korenetsacr.azurecr.io/korenet-api:20260914-openapi-omegafinal-90610167",
+  "scanImageConfigId": "sha256:f6c79cef4305cd98d0b0af1442f79392eac7e365be3b866317185fa6eb22fb0b",
+  "scanTimestampAsReported": "2026-09-14T00:12:03.516226446Z",
+  "labels": {
+    "org.korenet.brand": "KoreNet",
+    "org.korenet.branding.profile": "omega_full",
+    "org.korenet.delivery.profile": "omegafinal",
+    "org.korenet.sovereignty": "sovereign",
+    "org.opencontainers.image.licenses": "Proprietary",
+    "org.opencontainers.image.title": "KoreNet API",
+    "org.opencontainers.image.vendor": "KoreNet",
+    "org.opencontainers.image.version": "24.04",
+    "version": "77.7.38"
+  },
+  "runtimeUser": "10001",
+  "overlaySha256": {
+    "KoreNet.API/Dockerfile": "19215cede869ce0b2058be5aad3b700ac726e09fb7fc064576a5f8cb7eca709f",
+    "KoreNet.API/Middleware/OpenApiDocumentMiddleware.cs": "ebf37dbc5caacc27e2a6c4c134dce9e0b9542fe120e631c64843987ea35fb5eb",
+    "assets/branding/korenation_branding_full_transparent.png": "5ae62b962c830cf343205abbd8cbbe479baf8f94cfed7da53241ccd8f172edca",
+    "KoreNet.API/Program.cs": "f473b2cd05bb21f1d6cfa22ade741d579608086a921c440db0b1f53b391428bf",
+    "KoreNet.API/Controllers/UnifiedAccountsController.cs": "ce9bfed9af4eb87e404871c6f145aa9b1d09135820057fe63a5733907ff28219",
+    "Directory.Build.targets": "bd31f0372ef5ab6d332042f9cccab54f74623aadd969aab91c66fc1664b74388"
+  },
+  "brandingAssetSha256": "5ae62b962c830cf343205abbd8cbbe479baf8f94cfed7da53241ccd8f172edca",
+  "approvedScope": [
+    "OpenAPI exact GET route",
+    "OmegaFinal/omega_full branding",
+    "Shared security dependency upgrades",
+    "Read-only UnifiedAccountsController model compatibility: SpendableBalance and IsVaultAttributedOnly replace removed totals; GrandTotal omitted"
+  ],
+  "patchedDependencies": {
+    "MessagePack": "2.5.302",
+    "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "10.0.11",
+    "Microsoft.OpenApi": "2.7.5",
+    "SSH.NET": "2026.0.0",
+    "Swashbuckle.AspNetCore": "10.2.3"
+  },
+  "vulnerabilityOccurrencesBySeverity": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "MEDIUM": 17,
+    "LOW": 5
+  },
+  "remainingFindingsHaveScannerListedFix": false,
+  "residualRisk": "17 MEDIUM and 5 LOW OS occurrences remain; no fixed versions reported by the scanner. Not vulnerability-free or sovereign certified.",
+  "evidence": {
+    "scan": {
+      "path": ".tmp\\openapi-patched-20260914-scan.json",
+      "sha256": "6eefd34273a271b9fb4db185834693f730619226f087e5ed82a5a54070d7b6cd"
+    },
+    "sbom": {
+      "path": ".tmp\\openapi-patched-20260914-sbom.json",
+      "sha256": "68fd91dab60f23660316f2cd89b4666f8d47cd91bd29bd7cfd863c135b24bbd4"
+    },
+    "tests": {
+      "path": ".tmp\\openapi-patched-tests\\openapi-patched.trx",
+      "sha256": "d070575b1fe5da89bc42a8a6c26a372d9afb9ac2ea3e59c0a9e120ea9fd08598",
+      "passed": 15,
+      "failed": 0
+    }
+  },
+  "rollbackImage": "korenetsacr.azurecr.io/korenet-api@sha256:7fcc4ddd52b6d6fece3c44cfb9b877fadbe6dd0f0701d7396688cd7d42e1cf7f",
+  "rollbackAttestation": "Rechecked on two Ready serving pods before requesting approval; recheck again before execution",
+  "runbookId": "RB-DEFAULT-KORENET-API-ROLLOUT-001",
+  "parameters": {
+    "image": "korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50",
+    "rollbackImage": "korenetsacr.azurecr.io/korenet-api@sha256:7fcc4ddd52b6d6fece3c44cfb9b877fadbe6dd0f0701d7396688cd7d42e1cf7f",
+    "execute": true,
+    "executionIntentObject": {
+      "runbookId": "RB-DEFAULT-KORENET-API-ROLLOUT-001",
+      "requestedAction": "DEPLOY_DEFAULT_KORENET_API",
+      "verificationOnly": false
+    }
+  },
+  "requiredConfirmation": "CONFIRM RUNBOOK EXECUTION: RB-DEFAULT-KORENET-API-ROLLOUT-001",
+  "confirmationReceived": false,
+  "approvalEnvelopeMinted": false,
+  "pnrPreflightPassed": null,
+  "registryPushed": true,
+  "deploymentPerformed": false,
+  "sovereignCertified": false,
+  "productionReady": false,
+  "ingressEgressVerification": "NOT_RUN",
+  "liveOpenApiLastObservedStatus": 403,
+  "limitations": [
+    "Compatibility tests used isolated source with patched graph, not a production-connected image instance",
+    "Full ingress/egress, release baseline comparison and post-deployment checks remain outstanding",
+    "Runtime dependency versions from restored graph; scan corroborates absence of previous fixable findings",
+    "Deployment approval request returned owner unavailable, not the required confirmation phrase"
+  ]
+}

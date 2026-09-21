@@ -3,6 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   tag: 20260429-live1
+  digest: ""
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret

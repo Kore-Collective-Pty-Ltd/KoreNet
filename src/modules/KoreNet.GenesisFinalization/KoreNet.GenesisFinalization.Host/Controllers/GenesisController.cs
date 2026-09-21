@@ -5,8 +5,12 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreNet.GenesisFinalization.Host.Controllers;
 
+// Scoped under api/genesis/finalization: api/genesis is also owned by
+// KoreOrchestrator.Module.GenesisOrchestrationController and
+// KoreNet.API.Controllers.GenesisController, whose "execute"/"status"/"health"
+// routes collided with this controller's (AmbiguousMatchException).
 [ApiController]
-[Route("api/genesis")]
+[Route("api/genesis/finalization")]
 public sealed class GenesisController : ControllerBase
 {
     private readonly IGenesisOrchestrator _orchestrator;
@@ -51,7 +55,7 @@ public sealed class GenesisController : ControllerBase
     }
 
     /// <summary>
-    /// POST /api/genesis/execute
+    /// POST /api/genesis/finalization/execute
     /// </summary>
     [HttpPost("execute")]
     public async Task<IActionResult> ExecuteFullGenesis(
@@ -79,7 +83,7 @@ public sealed class GenesisController : ControllerBase
     }
 
     /// <summary>
-    /// POST /api/genesis/execute/partial
+    /// POST /api/genesis/finalization/execute/partial
     /// </summary>
     [HttpPost("execute/partial")]
     public async Task<IActionResult> ExecutePartialGenesis(
@@ -107,7 +111,7 @@ public sealed class GenesisController : ControllerBase
     }
 
     /// <summary>
-    /// GET /api/genesis/status
+    /// GET /api/genesis/finalization/status
     /// </summary>
     [HttpGet("status")]
     public async Task<IActionResult> GetStatus(CancellationToken ct)
@@ -139,7 +143,7 @@ public sealed class GenesisController : ControllerBase
     }
 
     /// <summary>
-    /// GET /api/genesis/status/{runId}
+    /// GET /api/genesis/finalization/status/{runId}
     /// </summary>
     [HttpGet("status/{runId:guid}")]
     public async Task<IActionResult> GetStatusByRunId(Guid runId, CancellationToken ct)
@@ -172,7 +176,7 @@ public sealed class GenesisController : ControllerBase
     }
 
     /// <summary>
-    /// GET /api/genesis/report/{runId}
+    /// GET /api/genesis/finalization/report/{runId}
     /// </summary>
     [HttpGet("report/{runId:guid}")]
     public async Task<IActionResult> GetReport(Guid runId, CancellationToken ct)
@@ -199,7 +203,7 @@ public sealed class GenesisController : ControllerBase
     }
 
     /// <summary>
-    /// GET /api/genesis/audit/{runId}
+    /// GET /api/genesis/finalization/audit/{runId}
     /// </summary>
     [HttpGet("audit/{runId:guid}")]
     public async Task<IActionResult> GetAuditTrail(Guid runId, CancellationToken ct)
@@ -225,7 +229,7 @@ public sealed class GenesisController : ControllerBase
     }
 
     /// <summary>
-    /// GET /api/genesis/runs
+    /// GET /api/genesis/finalization/runs
     /// </summary>
     [HttpGet("runs")]
     public async Task<IActionResult> GetRuns([FromQuery] int limit = 50, CancellationToken ct = default)
@@ -249,7 +253,7 @@ public sealed class GenesisController : ControllerBase
     }
 
     /// <summary>
-    /// GET /api/genesis/institution
+    /// GET /api/genesis/finalization/institution
     /// </summary>
     [HttpGet("institution")]
     public async Task<IActionResult> GetInstitution(CancellationToken ct)
@@ -276,7 +280,7 @@ public sealed class GenesisController : ControllerBase
     }
 
     /// <summary>
-    /// GET /api/genesis/topology
+    /// GET /api/genesis/finalization/topology
     /// </summary>
     [HttpGet("topology")]
     public async Task<IActionResult> GetTopology(CancellationToken ct)

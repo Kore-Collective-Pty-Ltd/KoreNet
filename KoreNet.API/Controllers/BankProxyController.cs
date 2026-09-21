@@ -26,7 +26,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/bank-proxy")]
-    [AllowAnonymous]
+    [Authorize]
     public class BankProxyController : ControllerBase
     {
         private readonly ILogger<BankProxyController> _logger;

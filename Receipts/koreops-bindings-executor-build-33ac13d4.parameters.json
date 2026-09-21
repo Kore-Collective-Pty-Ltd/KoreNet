@@ -1,0 +1,13 @@
+{
+  "sourceSha": "33ac13d4505f4b2626748a794d7c27b438aed63e",
+  "execute": true,
+  "timeoutSeconds": 3600,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_EXECUTOR_WITH_BINDINGS_PHASE_SCOPE_FIX",
+    "reason": "Build the executor containing the merged fix that stops the KoreOps bindings phase from requiring unpublished application image digests. Without this the bindings phase cannot run at all. The existing self-hosted workflow also produces its standard GlobalPipelines image. This builds only those two images; it does not deploy workloads, install bindings, issue credentials or certify the platform.",
+    "movesMoney": false,
+    "deploymentPerformed": false,
+    "credentialIssuancePerformed": false
+  }
+}

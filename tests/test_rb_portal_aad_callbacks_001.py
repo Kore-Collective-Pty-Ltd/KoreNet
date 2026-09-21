@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -60,11 +61,76 @@ def test_updated_web_is_idempotent():
     assert runbook.updated_web(before)["redirectUris"] == list(runbook.REQUIRED_URIS)
 
 
+def test_crypto_selection_is_exact_and_adds_no_other_portal_callbacks():
+    expected = [
+        "https://cryptohost.korenet.cloud/auth/callback",
+        "https://cryptohostservice.korenet.cloud/auth/callback",
+    ]
+    valid = {
+        "appId": runbook.APP_ID,
+        "redirectUris": expected,
+        "executionIntentObject": {"action": "append-crypto-callbacks"},
+    }
+    runbook.validate_parameters(valid)
+    before = application(["https://crypto.korenet.cloud/auth/callback"])
+    updated = runbook.updated_web(before, tuple(expected))
+    assert updated["redirectUris"] == before["web"]["redirectUris"] + expected
+    assert updated["implicitGrantSettings"] == before["web"]["implicitGrantSettings"]
+    assert (
+        runbook.updated_web(application(updated["redirectUris"]), tuple(expected))
+        == updated
+    )
+    for rejected in (
+        expected[:1],
+        expected[::-1],
+        expected + [expected[0]],
+        expected + [runbook.REQUIRED_URIS[0]],
+        ["http://cryptohost.korenet.cloud/auth/callback", expected[1]],
+    ):
+        with pytest.raises(runbook.RunbookError, match="redirectUris"):
+            runbook.validate_parameters({**valid, "redirectUris": rejected})
+
+
 def test_required_callbacks_cover_operational_portal_hosts():
     assert "https://approvals.korenet.cloud/auth/callback" in runbook.REQUIRED_URIS
     assert "https://control.korenet.cloud/auth/callback" in runbook.REQUIRED_URIS
     assert "https://controlcenter.korenet.cloud/auth/callback" in runbook.REQUIRED_URIS
     assert "https://trading.korenet.cloud/auth/callback" in runbook.REQUIRED_URIS
+
+
+@pytest.mark.parametrize("mode", ("dry-run", "execute", "rollback"))
+def test_main_crypto_selection_stays_scoped(monkeypatch, mode):
+    monkeypatch.setenv("KORENET_RUNBOOK_ID", runbook.RUNBOOK_ID)
+    monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", runbook.CONFIRMATION)
+    monkeypatch.setenv(
+        "KORENET_RUNBOOK_PARAMETERS",
+        json.dumps(
+            {
+                "appId": runbook.APP_ID,
+                "redirectUris": list(runbook.CRYPTO_URIS),
+                "executionIntentObject": {"action": "append-crypto-callbacks"},
+                "execute": mode != "dry-run",
+            }
+        ),
+    )
+    before = application(["https://crypto.korenet.cloud/auth/callback"])
+    after = application(before["web"]["redirectUris"] + list(runbook.CRYPTO_URIS))
+    reads = iter([before, before if mode == "rollback" else after])
+    writes = []
+    monkeypatch.setattr(runbook, "graph_token", lambda: "test-token")
+    monkeypatch.setattr(runbook, "get_application", lambda token: next(reads))
+    monkeypatch.setattr(
+        runbook, "patch_web", lambda object_id, web, token: writes.append(web)
+    )
+    if mode == "rollback":
+        with pytest.raises(
+            runbook.RunbookError, match="original web configuration restored"
+        ):
+            runbook.main()
+        assert writes == [after["web"], before["web"]]
+    else:
+        assert runbook.main() == 0
+        assert writes == ([] if mode == "dry-run" else [after["web"]])
 
 
 def test_application_lookup_encodes_filter_spaces(monkeypatch):

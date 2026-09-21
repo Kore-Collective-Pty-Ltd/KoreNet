@@ -1,0 +1,9 @@
+crypto:
+  ingress:
+    enabled: false
+cryptohost:
+  ingress:
+    enabled: false
+cryptohostservice:
+  ingress:
+    enabled: false

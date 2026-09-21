@@ -1,0 +1,40 @@
+{{- if eq .Values.phase "mcp" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-koreops
+  namespace: korenet-copilot
+spec:
+  template:
+    spec:
+      containers:
+        - name: mcp-koreops
+          image: {{ .Values.mcp.image | quote }}
+          env:
+            - name: KOREOPS_API_URL
+              value: http://koreops-readonly.korenet-copilot.svc.cluster.local:8080
+              valueFrom: null
+            - name: HTTP_TIMEOUT_MS
+              value: '10000'
+              valueFrom: null
+            - name: API_TOKEN
+              value: null
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "mcp.bearerSecret.name is required" .Values.mcp.bearerSecret.name | quote }}
+                  key: {{ required "mcp.bearerSecret.key is required" .Values.mcp.bearerSecret.key | quote }}
+          readinessProbe:
+            httpGet: {path: /readyz, port: health}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 12
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-koreops
+  namespace: korenet-copilot
+spec:
+  sessionAffinity: ClientIP
+{{- end }}

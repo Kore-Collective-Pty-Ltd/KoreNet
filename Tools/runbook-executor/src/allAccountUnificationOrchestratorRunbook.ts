@@ -24,6 +24,10 @@ export async function dispatchAllAccountUnificationOrchestratorRunbook(
   if (parameters['apiBaseUrl'] !== apiBaseUrl) {
     return { status: 'FAILED', exitCode: 2, stdoutTail: '', stderrTail: 'apiBaseUrl mismatch' };
   }
+  const timeoutSeconds = parameters['timeoutSeconds'];
+  if (!Number.isInteger(timeoutSeconds) || (timeoutSeconds as number) < 300 || (timeoutSeconds as number) > 1800) {
+    return { status: 'FAILED', exitCode: 2, stdoutTail: '', stderrTail: 'timeoutSeconds must be an integer from 300 through 1800' };
+  }
   const intent = parameters['executionIntentObject'];
   if (!intent || typeof intent !== 'object' || Array.isArray(intent)) {
     return { status: 'FAILED', exitCode: 2, stdoutTail: '', stderrTail: 'executionIntentObject required' };
@@ -44,7 +48,7 @@ export async function dispatchAllAccountUnificationOrchestratorRunbook(
   );
   const processResult = await new Promise<{ exitCode: number | null; stdout: string; stderr: string }>((resolve) => {
     const child = spawn('python', [scriptPath], {
-      timeout: 180_000,
+      timeout: ((timeoutSeconds as number) + 30) * 1000,
       env: {
         ...process.env,
         KORENET_RUNBOOK_ID: runbookId,

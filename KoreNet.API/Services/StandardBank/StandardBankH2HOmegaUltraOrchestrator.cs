@@ -22,6 +22,7 @@ public sealed class StandardBankH2HOmegaUltraRequest
     public string? SwiftCode { get; set; } = "SBZAZAJJ";
     public string? SenderAccount { get; set; } = "051001645723";
     public string? BeneficiaryAccount { get; set; }
+    public string? SourceVaultId { get; set; }
     public decimal? Amount { get; set; }
     public string? Currency { get; set; } = "ZAR";
     public bool IncludeBankRail { get; set; } = true;
@@ -135,6 +136,7 @@ public sealed class StandardBankH2HOmegaUltraOrchestrator : IStandardBankH2HOmeg
                     OrderingAccountId = request.SenderAccount!,
                     SenderAccount = request.SenderAccount,
                     BeneficiaryAccount = request.BeneficiaryAccount,
+                    SourceVaultId = request.SourceVaultId,
                     Amount = request.Amount,
                     Currency = request.Currency ?? "ZAR",
                     Channel = "HOST_TO_HOST",

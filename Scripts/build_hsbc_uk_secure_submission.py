@@ -37,6 +37,8 @@ def build_bundle(
     output_dir.mkdir(parents=True, exist_ok=True)
     package_path = output_dir / "01-hsbc-uk-kore-nem-onboarding.json"
     template_path = output_dir / "02-hsbc-uk-officer-response-template.json"
+    engagement_path = output_dir / "03-kore-engagement-letter.md"
+    requirements_path = output_dir / "04-hsbc-uk-rail-requirements.json"
     manifest_path = output_dir / "00-submission-manifest.json"
     zip_path = output_dir / "hsbc-uk-kore-nem-secure-submission.zip"
 
@@ -46,7 +48,29 @@ def build_bundle(
     _write_json(package_path, package)
     _write_json(template_path, template)
 
-    payload_files = [package_path, template_path]
+    engagement_path.write_text(
+        "# Request for HSBC UK Officer Review\n\n"
+        f"Package: {package['packageId']}\n\n"
+        f"Package SHA-256: {package['sha256']}\n\n"
+        f"Correlation ID: {package['correlationId']}\n\n"
+        "Please review the attached onboarding application and return the officer "
+        "response through an approved secure channel. Account activation and rail "
+        "availability remain pending HSBC confirmation. This request does not "
+        "authorize payments or request payment initiation.\n",
+        encoding="utf-8",
+    )
+    _write_json(requirements_path, {
+        "packageId": package["packageId"],
+        "packageSha256": package["sha256"],
+        "correlationId": package["correlationId"],
+        "status": "PENDING_HSBC_RESPONSE",
+        "candidateRails": [
+            {"rail": rail, "productionAuthorized": False}
+            for rail in ("CHAPS", "SWIFT")
+        ],
+        "paymentInitiation": {"requestedInCurrentApplication": False},
+    })
+    payload_files = [package_path, template_path, engagement_path, requirements_path]
     manifest = {
         "classification": "CONFIDENTIAL_BANK_ONBOARDING",
         "purpose": "HSBC UK officer review and secure-channel response",
@@ -98,12 +122,20 @@ def verify_bundle(zip_path: Path) -> dict[str, Any]:
             "00-submission-manifest.json",
             "01-hsbc-uk-kore-nem-onboarding.json",
             "02-hsbc-uk-officer-response-template.json",
+            "03-kore-engagement-letter.md",
+            "04-hsbc-uk-rail-requirements.json",
         }
         if set(names) != expected_names or len(names) != len(expected_names):
             raise ValueError("HSBC bundle contains an unexpected file set")
         manifest = json.loads(archive.read("00-submission-manifest.json"))
         package = json.loads(archive.read("01-hsbc-uk-kore-nem-onboarding.json"))
         template = json.loads(archive.read("02-hsbc-uk-officer-response-template.json"))
+        requirements = json.loads(archive.read("04-hsbc-uk-rail-requirements.json"))
+        engagement = archive.read("03-kore-engagement-letter.md").decode("utf-8")
+        manifest_names = [item["name"] for item in manifest["files"]]
+        payload_names = expected_names - {"00-submission-manifest.json"}
+        if set(manifest_names) != payload_names or len(manifest_names) != len(payload_names):
+            raise ValueError("Bundle manifest must cover every payload file exactly once")
         for item in manifest["files"]:
             content = archive.read(item["name"])
             if len(content) != item["bytes"]:
@@ -125,6 +157,23 @@ def verify_bundle(zip_path: Path) -> dict[str, Any]:
         raise ValueError("Bundle response template correlationId does not match")
     if manifest["containsCredentials"] or manifest["containsPrivateKeys"]:
         raise ValueError("Bundle manifest permits credentials or private keys")
+    for key in ("packageId", "correlationId"):
+        if requirements.get(key) != package[key] or manifest.get(key) != package[key]:
+            raise ValueError(f"Bundle identity mismatch: {key}")
+    if requirements.get("packageSha256") != package_hash:
+        raise ValueError("Bundle rail requirements package hash does not match")
+    if package["packageId"] not in engagement or package_hash not in engagement:
+        raise ValueError("Bundle engagement letter is not bound to the package")
+    rails = requirements.get("candidateRails")
+    if (
+        requirements.get("status") != "PENDING_HSBC_RESPONSE"
+        or not isinstance(rails, list)
+        or any(not isinstance(item, dict) for item in rails)
+        or [item.get("rail") for item in rails] != ["CHAPS", "SWIFT"]
+        or any(item.get("productionAuthorized") is not False for item in rails)
+        or requirements.get("paymentInitiation") != {"requestedInCurrentApplication": False}
+    ):
+        raise ValueError("Bundle must not pre-confirm HSBC rails or request payment initiation")
     return {"verifiedFiles": len(manifest["files"]), "packageSha256": package_hash}
 
 

@@ -29,24 +29,24 @@ from korenet_infrastructure.sovereign_crypto_core import (
 # --------------------------------------------------------------------------- #
 
 
-def _blk(h: int, hash_: str, parent: str = "p") -> BlockRef:
-    return BlockRef(height=h, block_hash=hash_, parent_hash=parent)
+def _blk(height: int, block_hash: str, parent: str) -> BlockRef:
+    return BlockRef(height=height, block_hash=block_hash, parent_hash=parent)
 
 
 def test_linear_chain_no_reorg():
     mon = ReorgMonitor("ETH", max_reorg_depth=2)
-    assert mon.observe(_blk(1, "a")) is None
-    assert mon.observe(_blk(2, "b")) is None
-    assert mon.observe(_blk(3, "c")) is None
+    assert mon.observe(_blk(1, "a", "genesis")) is None
+    assert mon.observe(_blk(2, "b", "a")) is None
+    assert mon.observe(_blk(3, "c", "b")) is None
     assert mon.head_height == 3
 
 
 def test_reorg_detected_and_reported():
     mon = ReorgMonitor("ETH", max_reorg_depth=2)
-    mon.observe(_blk(1, "a"))
-    mon.observe(_blk(2, "b"))
-    mon.observe(_blk(3, "c"))
-    event = mon.observe(_blk(2, "b2"))  # fork at height 2
+    mon.observe(_blk(1, "a", "genesis"))
+    mon.observe(_blk(2, "b", "a"))
+    mon.observe(_blk(3, "c", "b"))
+    event = mon.observe(_blk(2, "b2", "a"))  # fork at height 2
     assert isinstance(event, ReorgEvent)
     assert event.fork_height == 2
     assert event.depth == 2  # heights 2 and 3 dropped
@@ -55,13 +55,16 @@ def test_reorg_detected_and_reported():
     assert mon.head_height == 2
     assert mon.is_canonical("b2", 2)
     assert not mon.is_canonical("b", 2)
+    assert not mon.is_canonical("c", 3)
+    assert mon.observe(_blk(3, "c2", "b2")) is None
+    assert mon.is_rollback_safe("a", 1)
 
 
 def test_rollback_safe_requires_burial_beyond_max_depth():
     mon = ReorgMonitor("ETH", max_reorg_depth=2)
-    mon.observe(_blk(1, "a"))
-    mon.observe(_blk(2, "b"))
-    mon.observe(_blk(3, "c"))
+    mon.observe(_blk(1, "a", "genesis"))
+    mon.observe(_blk(2, "b", "a"))
+    mon.observe(_blk(3, "c", "b"))
     # block at height 1 has 3 confirmations > max_reorg_depth 2 -> safe
     assert mon.is_rollback_safe("a", 1)
     # block at height 2 has 2 confirmations == max_reorg_depth -> NOT safe
@@ -72,12 +75,70 @@ def test_rollback_safe_requires_burial_beyond_max_depth():
 
 def test_non_canonical_block_never_safe():
     mon = ReorgMonitor("ETH", max_reorg_depth=1)
-    mon.observe(_blk(1, "a"))
-    mon.observe(_blk(2, "b"))
-    mon.observe(_blk(3, "c"))
-    mon.observe(_blk(2, "b2"))  # reorg drops b/c
+    mon.observe(_blk(1, "a", "genesis"))
+    mon.observe(_blk(2, "b", "a"))
+    mon.observe(_blk(3, "c", "b"))
+    mon.observe(_blk(2, "b2", "a"))  # reorg drops b/c
     # 'b' is no longer canonical -> never safe even if it looks buried
     assert not mon.is_rollback_safe("b", 2)
+
+
+@pytest.mark.parametrize(
+    "candidate",
+    [
+        _blk(4, "d", "unrelated"),
+        _blk(4, "d", ""),
+        _blk(5, "e", "c"),
+        _blk(2, "b2", "unrelated"),
+        _blk(2, "b", "unrelated"),
+        _blk(1, "a2", "unrelated"),
+        _blk(0, "earlier", ""),
+    ],
+)
+def test_disconnected_observation_preserves_reorg_state(candidate):
+    mon = ReorgMonitor("ETH", max_reorg_depth=2)
+    history = [_blk(1, "a", "genesis"), _blk(2, "b", "a"), _blk(3, "c", "b")]
+    for block in history:
+        mon.observe(block)
+    with pytest.raises(ReorgError):
+        mon.observe(candidate)
+    assert mon.head_height == 3
+    assert all(mon.is_canonical(block.block_hash, block.height) for block in history)
+    assert mon.confirmations(1) == 3
+    assert mon.is_rollback_safe("a", 1)
+    assert not mon.is_rollback_safe("b", 2)
+    assert mon.observe(_blk(4, "d", "c")) is None
+
+
+def test_reorg_checkpoint_and_duplicate_preserve_continuity():
+    mon = ReorgMonitor("ETH", max_reorg_depth=2)
+    mon.observe(_blk(100, "checkpoint", "prior"))
+    mon.observe(_blk(101, "head", "checkpoint"))
+    assert mon.observe(_blk(100, "checkpoint", "prior")) is None
+    assert mon.head_height == 101
+    event = mon.observe(_blk(100, "replacement", "prior"))
+    assert event is not None
+    assert event.dropped_hashes == ["checkpoint", "head"]
+    assert mon.head_height == 100
+    assert mon.observe(_blk(101, "new-head", "replacement")) is None
+
+
+def test_confirmations_require_observed_connected_history():
+    mon = ReorgMonitor("ETH", max_reorg_depth=2)
+    assert mon.confirmations(100) == 0
+    mon.observe(_blk(100, "checkpoint", "prior"))
+    mon.observe(_blk(101, "head", "checkpoint"))
+    for height in (-1, 0, 99, 102):
+        assert mon.confirmations(height) == 0
+        assert not mon.is_rollback_safe("prior", height)
+    assert mon.confirmations(100) == 2
+    with pytest.raises(ReorgError):
+        mon.observe(_blk(103, "disconnected", "head"))
+    assert mon.confirmations(100) == 2
+    assert not mon.is_rollback_safe("checkpoint", 100)
+    mon.observe(_blk(102, "connected", "head"))
+    assert mon.confirmations(100) == 3
+    assert mon.is_rollback_safe("checkpoint", 100)
 
 
 def test_invalid_max_depth_rejected():

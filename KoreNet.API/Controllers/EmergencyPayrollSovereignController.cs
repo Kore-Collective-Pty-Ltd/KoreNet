@@ -129,7 +129,7 @@ public class EmergencyPayrollSovereignController : ControllerBase
                 GateType = SovereignSignatureGateTypes.KorenetTreasuryProcessAck,
                 SubjectId = runbookId,
                 CorrelationId = correlationId,
-                AttestedBy = request?.AttestedBy ?? "Guy Vandal Ops",
+                AttestedBy = request?.AttestedBy ?? "The Operator Ops",
                 Notes = request?.Notes ?? "PROCESS_ACK sovereign override attestation",
                 Workstream = "emergency_payroll",
             },

@@ -71,7 +71,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-client-secret
+        key: MicrosoftGraph__ClientSecret
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ORCHESTRATION_LEVEL

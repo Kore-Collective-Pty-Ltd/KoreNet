@@ -8,7 +8,15 @@ import sys
 import httpx
 import pytest
 
-sys.path.insert(0, os.path.dirname(__file__))
+SERVICE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+# services/ siblings each own a top-level config.py. In a combined pytest session
+# the first suite to import wins, so purge and re-prepend before importing ours.
+for _name in ("app", "config", "eventbus", "investec_client"):
+    sys.modules.pop(_name, None)
+while SERVICE_DIR in sys.path:
+    sys.path.remove(SERVICE_DIR)
+sys.path.insert(0, SERVICE_DIR)
 
 from investec_client import InvestecClient, InvestecError  # noqa: E402
 
@@ -30,11 +38,17 @@ def _handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"access_token": "tok", "expires_in": 1800})
     if request.url.path.endswith("/za/pb/v1/accounts"):
         assert request.headers["Authorization"] == "Bearer tok"
+        assert request.headers["x-api-key"] == "apikey"
         return httpx.Response(200, json={"data": {"accounts": [{"accountId": "A1"}]}})
     if request.url.path.endswith("/balance"):
         return httpx.Response(200, json={"data": {"currentBalance": 100.0}})
     if request.url.path.endswith("/transactions"):
         return httpx.Response(200, json={"data": {"transactions": []}})
+    if request.url.path.endswith("/profiles/P1/accounts/A1/beneficiaries"):
+        return httpx.Response(
+            200,
+            json={"data": [{"beneficiaryId": "B1", "accountNumber": "1234"}]},
+        )
     return httpx.Response(404, json={"error": "not found"})
 
 
@@ -72,6 +86,12 @@ def test_get_balance_and_transactions():
         c.get_transactions("A1", "2026-01-01", "2026-02-01")["data"]["transactions"]
         == []
     )
+
+
+def test_get_beneficiaries_uses_official_profile_account_path():
+    c = _client()
+    result = c.get_beneficiaries("P1", "A1")
+    assert result["data"][0]["beneficiaryId"] == "B1"
 
 
 def test_missing_credentials_fails_closed():

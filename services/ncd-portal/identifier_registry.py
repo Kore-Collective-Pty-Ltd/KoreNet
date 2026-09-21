@@ -95,6 +95,43 @@ def validate_isin_format(isin: str) -> bool:
     return isin_validation_error(isin) is None
 
 
+# ISO 6166 requires the NSIN of a US/CA ISIN to be that security's CUSIP.
+CUSIP_EMBEDDING_COUNTRIES = frozenset({"US", "CA"})
+
+
+def isin_check_digit(country_and_nsin: str) -> Optional[str]:
+    """Return the check digit that makes ``country_and_nsin`` a valid ISIN."""
+    body = _clean(country_and_nsin)
+    if len(body) != 11:
+        return None
+    for digit in "0123456789":
+        if _isin_luhn_valid(body + digit):
+            return digit
+    return None
+
+
+def derive_isin_from_cusip(country_code: str, cusip: str) -> str:
+    """Build the ISIN whose NSIN is ``cusip``; empty when that is not possible."""
+    country = _clean(country_code)[:2]
+    nsin = _clean(cusip)
+    if len(country) != 2 or not country.isalpha() or len(nsin) != 9:
+        return ""
+    check = isin_check_digit(country + nsin)
+    if check is None:
+        return ""
+    candidate = country + nsin + check
+    return candidate if validate_isin_format(candidate) else ""
+
+
+def isin_embeds_cusip(isin: str, cusip: str) -> bool:
+    """True when ``isin`` carries ``cusip`` as its NSIN."""
+    isin_clean = _clean(isin)
+    cusip_clean = _clean(cusip)
+    return (
+        bool(cusip_clean) and len(isin_clean) == 12 and isin_clean[2:11] == cusip_clean
+    )
+
+
 def _cusip_check_digit(first_eight: str) -> Optional[str]:
     value = _clean(first_eight)
     if len(value) != 8:
@@ -504,9 +541,7 @@ class IdentifierRegistry:
             if exclude_kore_id:
                 si0 = rec.get("searchable_identifiers") or {}
                 rec_kid = _clean(
-                    rec.get("instrument_kore_id")
-                    or si0.get("instrument_kore_id")
-                    or ""
+                    rec.get("instrument_kore_id") or si0.get("instrument_kore_id") or ""
                 )
                 if rec_kid == _clean(exclude_kore_id):
                     continue
@@ -665,6 +700,7 @@ class IdentifierRegistry:
         generate_cins: Callable[[], str],
         exclude_ncd_id: str = "",
         exclude_kore_id: str = "",
+        generate_cins_for_isin: Callable[[str], str] | None = None,
     ) -> dict:
         """
         Resolution priority per identifier type:
@@ -749,22 +785,58 @@ class IdentifierRegistry:
             self.publish_public(id_type, value, params)
             return value
 
-        isin = _resolve_one(
-            "isin",
-            params.get("isin") or "",
-            generate_isin,
-            validate_isin_format,
-        )
         cusip = _resolve_one(
             "cusip",
             params.get("cusip") or "",
             generate_cusip,
             validate_cusip_format,
         )
+
+        # US/CA ISINs must carry the CUSIP as their NSIN, so the CUSIP is
+        # resolved first and the ISIN is derived from it rather than issued
+        # independently.
+        country = _clean(country_code)[:2].upper()
+        specified_isin = _clean(params.get("isin") or "")
+        if country in CUSIP_EMBEDDING_COUNTRIES and derive_isin_from_cusip(
+            country, cusip
+        ):
+
+            def _reissue_isin_with_cusip() -> str:
+                nonlocal cusip
+                cusip = _clean(generate_cusip())
+                self.publish_public("cusip", cusip, params)
+                trace.append(f"cusip: reissued {cusip} to keep ISIN consistent")
+                return derive_isin_from_cusip(country, cusip)
+
+            if not isin_embeds_cusip(specified_isin, cusip):
+                if specified_isin:
+                    trace.append(
+                        f"isin: {specified_isin} does not embed CUSIP {cusip}"
+                        " - deriving compliant ISIN"
+                    )
+                specified_isin = derive_isin_from_cusip(country, cusip)
+            isin = _resolve_one(
+                "isin",
+                specified_isin,
+                _reissue_isin_with_cusip,
+                validate_isin_format,
+            )
+        else:
+            isin = _resolve_one(
+                "isin",
+                specified_isin,
+                generate_isin,
+                validate_isin_format,
+            )
+
         cins = _resolve_one(
             "cins",
             params.get("cins") or "",
-            generate_cins,
+            (
+                (lambda: generate_cins_for_isin(isin))
+                if generate_cins_for_isin is not None
+                else generate_cins
+            ),
             validate_cins_format,
         )
 
@@ -802,11 +874,47 @@ class IdentifierRegistry:
         return result
 
 
-def generate_cins_default(swift_code: str = "") -> str:
-    """Generate a checksum-valid CINS (letter + 7 hex chars + check digit)."""
-    prefix = (swift_code or "X")[0].upper()
-    if not prefix.isalpha():
-        prefix = "A"
+# CINS first character is a country/region code (CUSIP International Numbering System).
+# Single source of truth: ncd_update_guard validates against this same table.
+CINS_COUNTRY_LETTERS = {
+    "AT": "A",
+    "BE": "B",
+    "CA": "C",
+    "DE": "D",
+    "ES": "E",
+    "FR": "F",
+    "GB": "G",
+    "CH": "H",
+    "IT": "I",
+    "JP": "J",
+    "DK": "K",
+    "LU": "L",
+    "MX": "M",
+    "NL": "N",
+    "AU": "O",
+    "NZ": "O",
+    "PT": "P",
+    "SE": "Q",
+    "ZA": "S",
+    "FI": "T",
+    "NO": "R",
+    "SG": "Y",
+    "HK": "Y",
+}
+
+
+def cins_country_letter(country_code: str = "", swift_code: str = "") -> str:
+    """CINS country letter, preferring an explicit country over the BIC country (chars 5-6)."""
+    country = (country_code or "").strip().upper()[:2]
+    if not country:
+        bic = (swift_code or "").strip().upper()
+        country = bic[4:6] if len(bic) >= 6 else ""
+    return CINS_COUNTRY_LETTERS.get(country, "X")
+
+
+def generate_cins_default(swift_code: str = "", country_code: str = "") -> str:
+    """Generate a checksum-valid CINS (country letter + 7 hex chars + check digit)."""
+    prefix = cins_country_letter(country_code=country_code, swift_code=swift_code)
     first_eight = f"{prefix}{uuid.uuid4().hex[:7].upper()}"
     check_digit = _cusip_check_digit(first_eight)
     if check_digit is None:

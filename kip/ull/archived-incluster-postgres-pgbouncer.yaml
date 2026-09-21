@@ -1,4 +1,4 @@
-# ARCHIVED — in-cluster postgres + pgbouncer removed from active deploy (2026-05).
+# ARCHIVED \x97 in-cluster postgres + pgbouncer removed from active deploy (2026-05).
 # Data must be on korenetprog before deleting live resources.
 # See docs/infra/KIP_POSTGRES_CONSOLIDATION.md
 #

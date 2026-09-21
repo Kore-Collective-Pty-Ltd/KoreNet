@@ -131,11 +131,18 @@ public class DebitedDeliveryService : IDebitedDeliveryService
 
     private async Task ExecuteDebitAsync(DebitDeliveryRequest request, string debitRef)
     {
-        _logger.LogInformation(
-            "Dispatching debit to Fabric.Data gRPC: KoreId={KoreId}, DebitRef={DebitRef}, Rail={Rail}",
-            request.KoreId, debitRef, request.Rail);
+        _logger.LogError(
+            "No live debit rail is wired: refusing to report delivery. KoreId={KoreId}, DebitRef={DebitRef}, Rail={Rail}, Amount={Amount} {Currency}",
+            request.KoreId, debitRef, request.Rail, request.Amount, request.Currency);
 
         await Task.CompletedTask;
+
+        // Previously logged "Dispatching debit to Fabric.Data gRPC" and returned,
+        // so the caller set Executed=true and Status=DELIVERED for money that never
+        // moved. Task.CompletedTask cannot throw, which also made the retry loop's
+        // failure path unreachable. Fail closed until a real dispatcher exists.
+        throw new InvalidOperationException(
+            $"No live debit rail is wired for {request.Rail}; debited delivery cannot be executed (DebitRef={debitRef})");
     }
 
     private static string GenerateDebitReference(string koreId)

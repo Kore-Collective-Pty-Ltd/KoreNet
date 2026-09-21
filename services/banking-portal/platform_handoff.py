@@ -15,6 +15,14 @@ EQUIPMENT_ENV = {
     "teamsAlerts": "TEAMS_WEBHOOK_URL",
     "portalAuthentication": "AUTH_SESSION_SECRET",
 }
+REQUIRED_CHECKS = frozenset({
+    "providerAvailability", "commercialAgreements", "securityAssessment",
+    "networkCertification", "productionReadiness",
+})
+REQUIRED_AGREEMENTS = frozenset({
+    "AGR-PAYMENT-PROVIDERS", "AGR-WIRE-SWIFT", "AGR-CARD-SCHEMES",
+    "AGR-FX-CUSTODY", "AGR-SECURITY-OPERATIONS",
+})
 
 
 def evaluate_platform_handoff(environment: dict[str, str] | None = None) -> dict:
@@ -30,11 +38,28 @@ def evaluate_platform_handoff(environment: dict[str, str] | None = None) -> dict
         }
         for name, variable in EQUIPMENT_ENV.items()
     }
-    checks = result["handoff"]["requiredChecks"]
-    agreements = result.get("agreementSupportMatrix", [])
-    agreement_blockers = [
-        item["id"] for item in agreements if item.get("status") != "PASS"
+    checks = result["handoff"].get("requiredChecks")
+    raw_agreements = result.get("agreementSupportMatrix")
+    agreements = raw_agreements if isinstance(raw_agreements, list) else []
+    agreement_ids = [
+        item.get("id") for item in agreements
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
     ]
+    coverage_blockers = []
+    if not isinstance(checks, dict) or not REQUIRED_CHECKS.issubset(checks):
+        coverage_blockers.append("REQUIRED_CHECK_COVERAGE_INCOMPLETE")
+    if (
+        not isinstance(raw_agreements, list)
+        or len(agreement_ids) != len(agreements)
+        or len(set(agreement_ids)) != len(agreement_ids)
+        or not REQUIRED_AGREEMENTS.issubset(agreement_ids)
+    ):
+        coverage_blockers.append("REQUIRED_AGREEMENT_COVERAGE_INVALID")
+    agreement_blockers = [
+        item.get("id", "INVALID_AGREEMENT") if isinstance(item, dict) else "INVALID_AGREEMENT"
+        for item in agreements if not isinstance(item, dict) or item.get("status") != "PASS"
+    ]
+    result["evidenceCoverageBlockers"] = coverage_blockers
     result["equipment"] = equipment
     result["agreementSupport"] = {
         "total": len(agreements),
@@ -47,12 +72,17 @@ def evaluate_platform_handoff(environment: dict[str, str] | None = None) -> dict
     )
     result["handoff"]["productionReady"] = (
         result["handoff"]["equipmentReady"]
+        and not coverage_blockers
         and all(value == "PASS" for value in checks.values())
         and not agreement_blockers
     )
     result["implementationStatus"] = (
         "PRODUCTION_READY"
         if result["handoff"]["productionReady"]
-        else document["implementationStatus"]
+        else (
+            "EXTERNAL_EVIDENCE_PENDING"
+            if document["implementationStatus"] == "PRODUCTION_READY"
+            else document["implementationStatus"]
+        )
     )
     return result

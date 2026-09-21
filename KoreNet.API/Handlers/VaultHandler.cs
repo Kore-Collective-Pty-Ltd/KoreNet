@@ -555,44 +555,20 @@ namespace KoreNet.API.Handlers
 
         public async Task<bool> ValidateMultiSignatureAsync(string vaultKoreId, string[] signers, int threshold)
         {
-            await _auditTrail.LogAsync("ValidateMultiSignature", new { vaultKoreId, signerCount = signers.Length, threshold });
-
-            var httpContext = _serviceProvider.GetService<IHttpContextAccessor>()?.HttpContext;
-            if (httpContext?.Items.ContainsKey("LICKAuthenticated") == true)
+            // Previously this counted the array when LICKAuthenticated was set, and
+            // otherwise matched signer names against a hardcoded allowlist, so
+            // supplying the literal strings "BW Maiden" and "General Benjii" passed
+            // a 2-of-N check. The real LICK verification below it was commented out.
+            // Deny until ILICKKeyService is wired and real signatures are supplied.
+            await _auditTrail.LogAsync("ValidateMultiSignatureDenied", new
             {
-                return signers.Length >= threshold;
-            }
+                vaultKoreId,
+                signerCount = signers.Length,
+                threshold,
+                reason = "no-verifiable-signatures-supplied"
+            });
 
-            var validSignatures = 0;
-            // var lickKeyService = _serviceProvider.GetService<global::Common.Fabric.Security.ILICKKeyService>();
-
-            foreach (var signer in signers)
-            {
-                try
-                {
-                    if (signer == "bryan-maiden" || signer == "general-benjii" || signer == "BW Maiden" || signer == "General Benjii")
-                    {
-                        validSignatures++;
-                    }
-                    // else if (lickKeyService != null)
-                    // {
-                    //     var integrityValid = await lickKeyService.ValidateKeyIntegrity("default-lick-key");
-                    //     if (!integrityValid)
-                    //     {
-                    //         continue;
-                    //     }
-                    //
-                    //     var isValid = await lickKeyService.ValidateLICKSignatureAsync("default-lick-key", vaultKoreId, signer);
-                    //     if (isValid) validSignatures++;
-                    // }
-                }
-                catch (Exception ex)
-                {
-                    await _auditTrail.LogAsync("SignatureValidationError", new { signer, error = ex.Message });
-                }
-            }
-
-            return validSignatures >= threshold;
+            return false;
         }
 
         public async Task<PaymentResult> ProcessDubaiVaultPaymentAsync(double amount, string currency, string beneficiaryAccount, string paymentReference, string swiftCode)

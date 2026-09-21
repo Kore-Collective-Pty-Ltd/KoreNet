@@ -1,0 +1,98 @@
+{
+  "schema": "korenet.openapi-candidate-review/v1",
+  "generatedAtUtc": "2026-09-13T23:05:06.004877+00:00",
+  "correlationId": "ff641a01-6976-4c99-9d1e-3c2359451ea1",
+  "source": "openapi-candidate-review",
+  "severity": "HIGH",
+  "eventType": "candidate.promotion.blocked",
+  "baseCommit": "5712f4975a4321f52ca5c60e9028e6fa33ad672c",
+  "localImage": [
+    "korenet-api:20260914-openapi-omegafinal-isolated"
+  ],
+  "localImageId": "sha256:4b4172bab2033d62058c62948bebab035fa7cf6d84acfc3a7e48160965113b57",
+  "scanImageConfigId": "sha256:ce7e113dbfa427487b04ec0735e2d86b018cc0e18e083b66ce676d4528602cae",
+  "scanTimestampAsReported": "2026-09-13T23:03:47.618750815Z",
+  "labels": {
+    "org.korenet.brand": "KoreNet",
+    "org.korenet.branding.profile": "omega_full",
+    "org.korenet.delivery.profile": "omegafinal",
+    "org.korenet.sovereignty": "sovereign",
+    "org.opencontainers.image.licenses": "Proprietary",
+    "org.opencontainers.image.title": "KoreNet API",
+    "org.opencontainers.image.vendor": "KoreNet",
+    "org.opencontainers.image.version": "24.04",
+    "version": "77.7.38"
+  },
+  "user": "10001",
+  "brandingAssetSha256": "5ae62b962c830cf343205abbd8cbbe479baf8f94cfed7da53241ccd8f172edca",
+  "brandingAssetVerified": true,
+  "overlaySha256": {
+    "KoreNet.API/Dockerfile": "19215cede869ce0b2058be5aad3b700ac726e09fb7fc064576a5f8cb7eca709f",
+    "KoreNet.API/Middleware/OpenApiDocumentMiddleware.cs": "ebf37dbc5caacc27e2a6c4c134dce9e0b9542fe120e631c64843987ea35fb5eb",
+    "assets/branding/korenation_branding_full_transparent.png": "5ae62b962c830cf343205abbd8cbbe479baf8f94cfed7da53241ccd8f172edca",
+    "KoreNet.API/Program.cs": "f473b2cd05bb21f1d6cfa22ade741d579608086a921c440db0b1f53b391428bf",
+    "KoreNet.API/Controllers/UnifiedAccountsController.cs": "ce9bfed9af4eb87e404871c6f145aa9b1d09135820057fe63a5733907ff28219"
+  },
+  "additionalPrerequisite": "Read-only UnifiedAccountsController model compatibility: SpendableBalance and IsVaultAttributedOnly replace removed totals; GrandTotal omitted",
+  "sourceInventorySha256": "54573b522f218f790688df4972b25a3730e75863ce544c3861a84a20622a70fd",
+  "scanReportSha256": "d6409178cd7b9dd66e6ff1c0fdaf9c193da8e6e3c8cb2864c6cd5f711c0a16e5",
+  "sbomSha256": "fe36cf3de168e10a9e26432e3aaed5eeb720e0442a4760dbdb82328635d06a9f",
+  "vulnerabilityOccurrencesBySeverity": {
+    "HIGH": 34,
+    "LOW": 5,
+    "MEDIUM": 89
+  },
+  "uniqueHighCriticalPackageFindings": [
+    {
+      "id": "CVE-2026-45591",
+      "package": "Microsoft.AspNetCore.SignalR.Protocols.MessagePack",
+      "installed": "10.0.3",
+      "scannerReportedFixedVersions": "8.0.28, 9.0.17, 10.0.9"
+    },
+    {
+      "id": "CVE-2026-48109",
+      "package": "MessagePack",
+      "installed": "2.5.187",
+      "scannerReportedFixedVersions": "2.5.301, 3.1.7"
+    },
+    {
+      "id": "CVE-2026-48506",
+      "package": "MessagePack",
+      "installed": "2.5.187",
+      "scannerReportedFixedVersions": "2.5.301, 3.1.7"
+    },
+    {
+      "id": "CVE-2026-48798",
+      "package": "SSH.NET",
+      "installed": "2024.2.0",
+      "scannerReportedFixedVersions": "2026.0.0"
+    },
+    {
+      "id": "CVE-2026-49451",
+      "package": "Microsoft.OpenApi",
+      "installed": "2.4.1",
+      "scannerReportedFixedVersions": "2.7.5, 3.5.4"
+    }
+  ],
+  "countingRule": "Occurrences across all scanned manifests; unique findings deduplicated by vulnerability, package, installed and fixed versions",
+  "build": "PASS",
+  "branding": "PASS",
+  "sbom": "GENERATED",
+  "containerScanGate": "FAIL",
+  "ingressEgressVerification": "NOT_RUN",
+  "candidateRuntimeIntegration": "NOT_RUN",
+  "sovereignCertified": false,
+  "productionReady": false,
+  "registryPushed": false,
+  "deploymentPerformed": false,
+  "rollbackImageObserved": "korenetsacr.azurecr.io/korenet-api@sha256:7fcc4ddd52b6d6fece3c44cfb9b877fadbe6dd0f0701d7396688cd7d42e1cf7f",
+  "rollbackLimitation": "Previously observed on two ready pods; must be re-attested immediately before rollout",
+  "liveOpenApiLastObservedStatus": 403,
+  "limitations": [
+    "Source snapshot is not proven equal to the running release",
+    "Shape validation is not full OpenAPI specification validation",
+    "Scanner results are point-in-time dependency findings, not proof of exploitability",
+    "Local image index ID differs from scan config ID; neither is a pushed registry digest",
+    "Raw scan and SBOM retained locally under .tmp; evidence not published to EventBus by this recorder"
+  ]
+}

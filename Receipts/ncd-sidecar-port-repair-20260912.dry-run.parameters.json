@@ -1,0 +1,9 @@
+{
+  "execute": false,
+  "expectedApplicationImage": "korenetsacr.azurecr.io/korenet/ncd-portal:ebc6d32615e98e1e249eadc4e3394e3de9f8f68b",
+  "executionIntentObject": {
+    "runbookId": "RB-NCD-SIDECAR-PORT-REPAIR-001",
+    "requestedAction": "REPAIR_NCD_SIDECAR_PORT",
+    "movesMoney": false
+  }
+}

@@ -118,6 +118,20 @@ namespace KoreNet.API.Services
                 }
 
                 var gatewayResult = await response.Content.ReadFromJsonAsync<GatewaySettlementResponse>();
+                if (gatewayResult is null ||
+                    string.IsNullOrWhiteSpace(gatewayResult.Reference) ||
+                    string.IsNullOrWhiteSpace(gatewayResult.Status))
+                {
+                    _logger.LogError("REAL_TIME_SETTLEMENT_INVALID_ACK settlementId={SettlementId}", settlementId);
+                    return new SettlementResult
+                    {
+                        Success = false,
+                        SettlementId = settlementId,
+                        Status = "INVALID_GATEWAY_ACK",
+                        Error = "Settlement gateway returned no reference or status acknowledgement.",
+                        Timestamp = DateTime.UtcNow.ToString("O"),
+                    };
+                }
                 var finalitySeconds = (DateTime.UtcNow - startedAt).TotalSeconds;
 
                 _logger.LogInformation(
@@ -137,11 +151,11 @@ namespace KoreNet.API.Services
                 {
                     Success              = true,
                     SettlementId         = settlementId,
-                    Reference            = gatewayResult?.Reference ?? settlementId,
-                    Status               = gatewayResult?.Status ?? "SETTLED",
+                    Reference            = gatewayResult.Reference,
+                    Status               = gatewayResult.Status,
                     Timestamp            = DateTime.UtcNow.ToString("O"),
                     FinalityTimeSeconds  = finalitySeconds,
-                    BlockchainTxHash     = gatewayResult?.BlockchainTxHash ?? string.Empty,
+                    BlockchainTxHash     = gatewayResult.BlockchainTxHash ?? string.Empty,
                 };
             }
             catch (HttpRequestException ex)

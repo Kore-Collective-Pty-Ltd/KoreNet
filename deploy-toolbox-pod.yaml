@@ -9,7 +9,7 @@ metadata:
 spec:
   containers:
   - name: toolbox
-    image: curlimages/curl:7.7.7
+    image: curlimages/curl:8.22.0
     command: ["sh", "-c", "while true; do sleep 3600; done"]
     resources:
       requests:
