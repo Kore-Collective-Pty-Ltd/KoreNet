@@ -97,7 +97,7 @@ def count_onboarded_accounts(connection_string: str) -> int:
             return int(cursor.fetchone()[0])
 
 
-def run_orchestrator(token: str, correlation_id: str) -> dict:
+def run_orchestrator(token: str, correlation_id: str, timeout_seconds: int) -> dict:
     body = json.dumps({"correlationId": correlation_id}).encode("utf-8")
     request = urllib.request.Request(
         f"{API_BASE_URL}/api/Unify/orchestrator/execute",
@@ -112,7 +112,7 @@ def run_orchestrator(token: str, correlation_id: str) -> dict:
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=120) as response:
+        with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         fail(f"Unify API returned HTTP {error.code}")
@@ -135,6 +135,9 @@ def main() -> None:
         fail("executionIntentObject mismatch")
     if parameters.get("apiBaseUrl", API_BASE_URL) != API_BASE_URL:
         fail("apiBaseUrl must equal the fixed in-cluster KoreNet API endpoint")
+    timeout_seconds = parameters.get("timeoutSeconds")
+    if not isinstance(timeout_seconds, int) or isinstance(timeout_seconds, bool) or not 300 <= timeout_seconds <= 1800:
+        fail("timeoutSeconds must be an integer from 300 through 1800")
     if parameters.get("execute") is not True:
         print(json.dumps({"status": "DRY_RUN", "runbookId": RUNBOOK_ID}))
         return
@@ -153,7 +156,7 @@ def main() -> None:
     if onboarded_count < 1:
         fail("no onboarded linked accounts were found")
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
-    result = run_orchestrator(mint_service_token(signing_key), correlation_id)
+    result = run_orchestrator(mint_service_token(signing_key), correlation_id, timeout_seconds)
     entities_processed = int(result.get("entitiesProcessed", 0))
     accounts_synced = int(result.get("accountsSynced", 0))
     failed_entities = int(result.get("failedEntities", -1))

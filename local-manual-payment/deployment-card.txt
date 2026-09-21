@@ -1,0 +1,26 @@
+Manual Payments Hold Card — 10MM   ("10MM" is a title label only)
+
+Status:   Purple Light (Hold)
+Mode:     Manual Record Only
+Logging:  LICK Logging Reference
+
+Composition:
+  Human Accountability
+  + Evidence Capture
+  + Audit Record
+  + Existing Approved Financial Workflow
+
+This card is a READ-ONLY RECORD DISPLAY. It does not execute, authorize, hold,
+release, or move any funds. All authoritative fields (amount, currency, account
+references, approver, receipt/audit/correlation/LICK IDs) are SOURCE REQUIRED
+placeholders and must be populated ONLY from the approved-workflow source record.
+
+Boundaries:
+  - No payment execution
+  - No bank connectivity
+  - No SWIFT execution
+  - No credential storage
+  - No payroll execution
+  - No transaction authorization
+
+See DEPLOYMENT_BOUNDARY.md for the full boundary statement.

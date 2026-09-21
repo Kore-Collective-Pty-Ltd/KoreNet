@@ -1,0 +1,81 @@
+{
+  "requestId": "QUORUM-RB-MASTER-SOVEREIGN-ARMED-V1",
+  "runbookId": "RB-MASTER-SOVEREIGN-ARMED-V1",
+  "status": "QUORUM_MET",
+  "createdUtc": "{{UTC_ISO8601}}",
+  "quorumPolicy": {
+    "quorumSize": 3,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "Ed25519-over-canonical-request",
+    "agentMayNotSign": true
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "bryan-maiden",
+      "role": "sovereign-signer",
+      "publicKey": "wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI="
+    },
+    {
+      "signerId": "guy",
+      "role": "sovereign-signer",
+      "publicKey": "I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI="
+    },
+    {
+      "signerId": "zaheer",
+      "role": "sovereign-signer",
+      "publicKey": "KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk="
+    },
+    {
+      "signerId": "buddy",
+      "role": "sovereign-signer",
+      "publicKey": "rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA="
+    },
+    {
+      "signerId": "millicent",
+      "role": "sovereign-signer",
+      "publicKey": "3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE="
+    }
+  ],
+  "canonicalPayloadFields": [
+    "requestId",
+    "runbookId",
+    "quorumPolicy",
+    "authorizedSigners"
+  ],
+  "signatures": [
+    {
+      "signerId": "bryan-maiden",
+      "signatureB64": "Mj7y3PXOKrPYp3jUwQw0qolDJ7L8dBv9SBWD9dzwXxak/6QmmMmDxUqjT8a1bEWEE0gBNCNlv7FHuf0E2I1mAg==",
+      "signedUtc": "2026-06-29T23:00:18.997216Z"
+    },
+    {
+      "signerId": "guy",
+      "signatureB64": "zEXnZZSwvemsE+tcFHo6LSDNh4+nnTCU2kxn8lgc4AyyH4rz2mObGkLrHOCMgs1RxcSr+bre7JKEizXRAJ0IDA==",
+      "signedUtc": "2026-06-30T09:00:02.085283Z"
+    },
+    {
+      "signerId": "millicent",
+      "signatureB64": "FKfyMpleQmfZSW9XYImL8GkQJqSZ9bcDMSDWPvXEz6nepNgQCFWsq7R3QaB1Tl6xzeWelT3jq3vBp792ubCxDQ==",
+      "signedUtc": "2026-06-30T08:59:51.789680Z"
+    },
+    {
+      "signerId": "zaheer",
+      "signatureB64": "q5mGBJ3I6ZsiAC2961B1XH7jz3QtLgUcb5qhyDB85cimpYqKkg1vPxeWJC0iBE2K4NbrT1+RU+x5iQguEfw3Aw==",
+      "signedUtc": "2026-06-30T01:10:14.211345Z"
+    }
+  ],
+  "instructions": [
+    "Each sovereign signer signs the canonical JSON of canonicalPayloadFields with their Ed25519 PRIVATE key (held only by them, in Key Vault).",
+    "The signer's Ed25519 PUBLIC key is published in their authorizedSigners entry; the verifier needs no private material.",
+    "Append an entry to signatures: { signerId, signatureB64, signedUtc }.",
+    "The executing agent MUST NOT generate, fabricate, or self-supply any signature, and holds no private keys.",
+    "Quorum is satisfied only when distinct, Ed25519-verified signatures >= quorumSize."
+  ],
+  "currentState": {
+    "signaturesPresent": 4,
+    "signaturesRequired": 3,
+    "quorumObtained": true
+  },
+  "registeredUpdatedUtc": "2026-06-29T22:58:43.324156Z"
+}

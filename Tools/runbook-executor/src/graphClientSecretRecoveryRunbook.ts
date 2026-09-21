@@ -52,9 +52,11 @@ export type KubectlRunner = (args: string[], stdin?: string) => Promise<{
 export type GraphCredential = { keyId: string; secretText: string; expiresAt: string };
 export type GraphCredentialPort = {
   validate: (secretText: string) => Promise<boolean>;
+  listRecoveryCredentials: () => Promise<string[]>;
   create: () => Promise<GraphCredential>;
   remove: (keyId: string) => Promise<void>;
 };
+export type Delay = (milliseconds: number) => Promise<void>;
 export type KeyVaultPort = {
   read: () => Promise<{ value: string; version?: string } | undefined>;
   write: (value: string) => Promise<{ version?: string }>;
@@ -110,6 +112,17 @@ function defaultKeyVaultPort(credential = new DefaultAzureCredential()): KeyVaul
   };
 }
 
+/**
+ * Error carrying the Microsoft Graph failure code so callers can branch on it
+ * without parsing the message text.
+ */
+export class GraphRequestError extends Error {
+  constructor(message: string, readonly status: number, readonly code: string) {
+    super(message);
+    this.name = 'GraphRequestError';
+  }
+}
+
 async function responseError(response: Response, operation: string): Promise<Error> {
   let code = 'unknown';
   try {
@@ -118,7 +131,11 @@ async function responseError(response: Response, operation: string): Promise<Err
   } catch {
     // The operation and status are sufficient when the response body is not JSON.
   }
-  return new Error(`${operation} failed with HTTP ${response.status}; code=${code}`);
+  return new GraphRequestError(
+    `${operation} failed with HTTP ${response.status}; code=${code}`,
+    response.status,
+    code,
+  );
 }
 
 function defaultGraphCredentialPort(credential = new DefaultAzureCredential()): GraphCredentialPort {
@@ -139,6 +156,27 @@ function defaultGraphCredentialPort(credential = new DefaultAzureCredential()): 
         signal: AbortSignal.timeout(15_000),
       });
       return response.ok;
+    },
+    listRecoveryCredentials: async () => {
+      const token = await credential.getToken('https://graph.microsoft.com/.default');
+      if (!token?.token) throw new Error('Microsoft Graph management token is unavailable');
+      const response = await fetch(
+        `https://graph.microsoft.com/v1.0/applications/` +
+          `${GRAPH_CLIENT_SECRET_RECOVERY_METADATA.applicationObjectId}` +
+          '?$select=passwordCredentials',
+        {
+          headers: { accept: 'application/json', authorization: `Bearer ${token.token}` },
+          signal: AbortSignal.timeout(15_000),
+        },
+      );
+      if (!response.ok) throw await responseError(response, 'Microsoft Graph credential listing');
+      const body = await response.json() as {
+        passwordCredentials?: Array<{ displayName?: string | null; keyId?: string }>;
+      };
+      return (body.passwordCredentials ?? [])
+        .filter((item) => item.displayName?.startsWith('korenet-graph-recovery-'))
+        .map((item) => item.keyId)
+        .filter((keyId): keyId is string => Boolean(keyId));
     },
     create: async () => {
       const token = await credential.getToken('https://graph.microsoft.com/.default');
@@ -283,6 +321,55 @@ function safeError(error: unknown, secretText?: string): string {
   return raw.split(secretText).join('[REDACTED]').split(encoded).join('[REDACTED]');
 }
 
+async function waitForCredentialValidation(
+  graph: GraphCredentialPort,
+  secretText: string,
+  delay: Delay,
+): Promise<boolean> {
+  for (let attempt = 1; attempt <= VALIDATION_ATTEMPTS; attempt += 1) {
+    if (await graph.validate(secretText)) return true;
+    if (attempt < VALIDATION_ATTEMPTS) await delay(VALIDATION_INTERVAL_MS);
+  }
+  return false;
+}
+
+const CONCURRENCY_VIOLATION_CODE = 'Directory_ConcurrencyViolation';
+const CONCURRENCY_RETRY_ATTEMPTS = 5;
+const CONCURRENCY_RETRY_BASE_MS = 2_000;
+
+// A freshly minted Entra secret is not usable the instant addPassword returns.
+// 60s proved too short in production; the exact propagation time is unmeasured,
+// so this is a wider bound rather than a tuned one.
+const VALIDATION_ATTEMPTS = 36;
+const VALIDATION_INTERVAL_MS = 5_000;
+
+function isConcurrencyViolation(error: unknown): boolean {
+  if (error instanceof GraphRequestError) return error.code === CONCURRENCY_VIOLATION_CODE;
+  // Injected ports in tests raise plain Errors; fall back to the rendered code.
+  return error instanceof Error && error.message.includes(CONCURRENCY_VIOLATION_CODE);
+}
+
+/**
+ * Entra applies optimistic concurrency to the application object, so consecutive
+ * credential writes race their own replication and fail with HTTP 409
+ * Directory_ConcurrencyViolation. The condition is transient, so retry it with a
+ * linear backoff rather than aborting the recovery midway and leaving the
+ * application without a usable credential.
+ */
+async function withConcurrencyRetry<T>(
+  operation: () => Promise<T>,
+  delay: Delay,
+): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (attempt >= CONCURRENCY_RETRY_ATTEMPTS || !isConcurrencyViolation(error)) throw error;
+      await delay(CONCURRENCY_RETRY_BASE_MS * attempt);
+    }
+  }
+}
+
 export async function dispatchGraphClientSecretRecoveryRunbook(
   correlationId: string,
   runbookId: string,
@@ -290,6 +377,7 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
   kubectl: KubectlRunner = defaultKubectlRunner,
   graph: GraphCredentialPort = defaultGraphCredentialPort(),
   keyVault: KeyVaultPort = defaultKeyVaultPort(),
+  delay: Delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
 ): Promise<GraphClientSecretRecoveryResult> {
   const validationError = validateGraphClientSecretRecoveryParameters(runbookId, parameters);
   if (validationError) return failure('parameter-validation', validationError);
@@ -298,6 +386,7 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
   let secretText: string | undefined;
   let createdCredential: GraphCredential | undefined;
   let persistedToKeyVault = false;
+  let orphanCredentialsRemoved = 0;
   try {
     const baseline = await getCurrentSecret(kubectl);
     const stored = await keyVault.read();
@@ -330,16 +419,25 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
     if (storedValid && stored) {
       secretText = stored.value;
     } else {
-      stage = 'entra-add-password';
-      createdCredential = await graph.create();
-      secretText = createdCredential.secretText;
-      stage = 'new-credential-validation';
-      if (!await graph.validate(secretText)) {
-        throw new Error('new Microsoft Graph credential failed token validation');
+      stage = 'orphan-credential-reconciliation';
+      const orphanCredentialIds = await graph.listRecoveryCredentials();
+      for (const keyId of orphanCredentialIds) {
+        await withConcurrencyRetry(() => graph.remove(keyId), delay);
+        orphanCredentialsRemoved += 1;
       }
+      stage = 'entra-add-password';
+      createdCredential = await withConcurrencyRetry(() => graph.create(), delay);
+      secretText = createdCredential.secretText;
+      // addPassword returns secretText once, so persist before validating: a
+      // credential that is merely still propagating stays recoverable instead of
+      // being discarded and reminted on the next run.
       stage = 'key-vault-write';
       await keyVault.write(secretText);
       persistedToKeyVault = true;
+      stage = 'new-credential-validation';
+      if (!await waitForCredentialValidation(graph, secretText, delay)) {
+        throw new Error('new Microsoft Graph credential failed token validation');
+      }
     }
 
     const encoded = Buffer.from(secretText, 'utf8').toString('base64');
@@ -390,6 +488,7 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
         credentialCreated: Boolean(createdCredential),
         credentialKeyId: createdCredential?.keyId,
         credentialExpiresAt: createdCredential?.expiresAt,
+        orphanCredentialsRemoved,
         keyVaultPersisted: persistedToKeyVault,
         secretVerified: true,
         unrelatedKeysPreserved: true,
@@ -408,7 +507,7 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
         cleanup = `credential cleanup failed: ${safeError(cleanupError, secretText)}`;
       }
     } else if (persistedToKeyVault) {
-      cleanup = 'validated credential retained in Key Vault for idempotent retry';
+      cleanup = 'credential retained in Key Vault for idempotent retry';
     }
     return failure(stage, safeError(error, secretText), cleanup);
   }

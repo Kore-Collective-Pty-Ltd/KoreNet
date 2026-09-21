@@ -13,6 +13,17 @@ global:
         # re-import + sync) before the cert's notAfter.
         certManagerEnabled: false
         secretName: wildcardcloudcert-fullchain
+      # A single-label wildcard (*.korenet.cloud) does NOT match two-label hosts such as
+      # cryptohostservice.module.korenet.cloud, so those need their own cert.
+      twoLevel:
+        certManagerEnabled: true
+        secretName: twolevel-wildcard-korenet-cloud-tls
+        dnsNames:
+          - "*.module.korenet.cloud"
+          - "*.kore.korenet.cloud"
+          - "*.validators.korenet.cloud"
+          - "*.data.korenet.cloud"
+          - "*.rpc.korenet.cloud"
       vip:
         certManagerEnabled: false
         secretName: korenetvip
@@ -701,7 +712,7 @@ sentinel-krpt-api:
       secretName: wildcardcloudcert-fullchain
   env:
   - name: SENTINEL_CONFIG_PATH
-    value: "/app/config/sentinel"
+    value: "/config/sentinel"
   - name: SENTINEL_ARTIFACTS_PATH
     value: "/app/artifacts"
   - name: POSTGRES_HOST
@@ -1547,14 +1558,14 @@ sentinel-worker:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel-worker
-    tag: 77.7.7
+    tag: 4e785e7e2fcb5ef93c8ea37efbed9765c458f58b
   service:
     type: ClusterIP
     httpPort: 8080
   sentinel:
     serviceBus:
       namespace: "korenet-servicebus.servicebus.windows.net"
-      topicName: "korenet-events"
+      topicName: "sentinel-events"
       subscriptionName: "sentinel-worker"
     fabricGrpc:
       # Consolidated onto the standalone fabric-data release (fabric-data.korenet.svc,

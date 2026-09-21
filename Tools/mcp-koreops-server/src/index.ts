@@ -15,12 +15,15 @@ import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { withDeadline } from './withDeadline.js';
+import { checkBackendReadiness } from './readiness.js';
 import cfg from './tools.json';
+import branding from './branding.json';
 
 type ToolParam = { name: string; in: 'path' | 'query'; required?: boolean };
 type ToolDef = { name: string; description: string; path: string; params?: ToolParam[] };
 type ServiceConfig = {
-  service: string; baseEnv: string; baseDefault: string; errorTopic: string; category: string; tools: ToolDef[];
+  service: string; displayName: string; baseEnv: string; baseDefault: string; errorTopic: string; category: string; tools: ToolDef[];
 };
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -35,7 +38,9 @@ const HTTP_TIMEOUT_MS = parseInt(process.env['HTTP_TIMEOUT_MS'] ?? '15000', 10);
 const API_TOKEN = process.env['API_TOKEN'] ?? process.env['JWT_BEARER'] ?? process.env['KORENET_PROD_TOKEN'] ?? '';
 
 const credential = new DefaultAzureCredential();
-const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential, {
+  retryOptions: { maxRetries: 1, timeoutInMs: 3000, maxRetryDelayInMs: 1000 },
+}) : undefined;
 const SAFE = /^[A-Za-z0-9_.:-]{1,128}$/;
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
@@ -66,11 +71,14 @@ async function httpGet(path: string, correlationId: string): Promise<{ status: n
   try {
     const headers: Record<string, string> = { Accept: 'application/json', 'x-correlation-id': correlationId };
     if (API_TOKEN) headers['Authorization'] = `Bearer ${API_TOKEN}`;
-    const res = await fetch(url, { method: 'GET', headers, signal: controller.signal });
+    const res = await fetch(url, { method: 'GET', headers, signal: controller.signal, redirect: 'manual' });
+    if (res.status !== 200) {
+      controller.abort();
+      throw new Error(`KoreOps backend returned HTTP ${res.status}`);
+    }
     const text = await res.text();
     let body: unknown = text;
     try { body = text ? JSON.parse(text) : null; } catch { /* keep raw */ }
-    if (res.status >= 400) throw new Error(`GET ${path} -> HTTP ${res.status}${typeof body === 'string' ? `: ${body.slice(0, 300)}` : ''}`);
     return { status: res.status, body };
   } finally {
     clearTimeout(timer);
@@ -78,7 +86,8 @@ async function httpGet(path: string, correlationId: string): Promise<{ status: n
 }
 
 function createMcpServer(): McpServer {
-  const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+  const mcpServer = new McpServer({ name: SERVICE_NAME, title: CFG.displayName, version: '1.0.0',
+    icons: branding.icons.map(({ src, mimeType, sizes }) => ({ src, mimeType, sizes })) });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tool = (mcpServer.tool as any).bind(mcpServer);
   for (const t of CFG.tools) {
@@ -105,7 +114,14 @@ function createMcpServer(): McpServer {
         return { content: [{ type: 'text' as const, text: JSON.stringify({ correlationId: corr, status: r.status, data: r.body }) }] };
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
-        await routeError(corr, `${t.name.toUpperCase()}_FAILED`, `${t.name} failed: ${message}`);
+        try {
+          await withDeadline(() => routeError(corr, `${t.name.toUpperCase()}_FAILED`, `${t.name} failed: ${message}`), 5000);
+        } catch (routingError: unknown) {
+          log(corr, 'HIGH', 'Error routing did not complete before tool response', {
+            errorCode: `${t.name.toUpperCase()}_ERROR_ROUTING_FAILED`,
+            message: routingError instanceof Error ? routingError.message : String(routingError),
+          });
+        }
         return createToolFailureResult(t.name, corr, {}, err);
       }
     });
@@ -144,8 +160,24 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBase: API_BASE, timestamp: new Date().toISOString() }));
-app.get('/readyz', (_req, res) => res.status(200).json({ status: 'ready', service: SERVICE_NAME }));
+app.get(['/health', '/healthz', '/health/live'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBase: API_BASE, timestamp: new Date().toISOString() }));
+app.get(['/readyz', '/health/ready'], async (req, res) => {
+  const correlationId = req.header('x-correlation-id') || uuidv4();
+  try {
+    const ready = await checkBackendReadiness(() => httpGet('/health/ready', correlationId));
+    res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'not-ready', service: SERVICE_NAME, correlationId });
+  } catch (err: unknown) {
+    log(correlationId, 'HIGH', 'Backend readiness failed');
+    res.status(503).json({ status: 'not-ready', service: SERVICE_NAME, correlationId });
+    try {
+      await withDeadline(() => routeError(correlationId, 'KOREOPS_BACKEND_NOT_READY', 'Backend readiness failed'), 5000);
+    } catch (routingError: unknown) {
+      log(correlationId, 'HIGH', 'Readiness error routing did not complete', {
+        message: routingError instanceof Error ? routingError.message : String(routingError),
+      });
+    }
+  }
+});
 
 async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';

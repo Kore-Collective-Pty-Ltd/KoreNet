@@ -292,10 +292,14 @@ def current_state(
 
 
 def remove_assignment(assignment_id: str) -> None:
-    graph_json(
-        "DELETE",
-        f"servicePrincipals/{EXECUTOR_SP_OBJECT_ID}/appRoleAssignments/{assignment_id}",
-    )
+    try:
+        graph_json(
+            "DELETE",
+            f"servicePrincipals/{EXECUTOR_SP_OBJECT_ID}/appRoleAssignments/{assignment_id}",
+        )
+    except BootstrapError as error:
+        if "(404)" not in str(error):
+            raise
 
 
 def remove_owner() -> None:
@@ -314,6 +318,7 @@ def reconcile_rollback(
     role_id: str,
     original_assignment: dict[str, Any] | None,
     original_owner: bool,
+    created_assignment_id: str | None = None,
 ) -> list[str]:
     errors: list[str] = []
     if not original_owner:
@@ -321,6 +326,11 @@ def reconcile_rollback(
             remove_owner()
         except Exception as error:
             errors.append(f"owner rollback failed: {error}")
+    if original_assignment is None and created_assignment_id is not None:
+        try:
+            remove_assignment(created_assignment_id)
+        except Exception as error:
+            errors.append(f"assignment rollback failed: {error}")
 
     deadline = time.monotonic() + 120
     while time.monotonic() < deadline:
@@ -344,6 +354,18 @@ def reconcile_rollback(
     if not original_owner and final_owner:
         errors.append("owner remained after reconciliation window")
     return errors
+
+
+def wait_for_authorization(
+    graph_principal: dict[str, Any], role_id: str
+) -> tuple[dict[str, Any], bool]:
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
+        assignment, is_owner = current_state(graph_principal, role_id)
+        if assignment is not None and is_owner:
+            return assignment, is_owner
+        time.sleep(5)
+    raise BootstrapError("Post-write authorization verification failed")
 
 
 def execute(
@@ -375,6 +397,7 @@ def execute(
         return result
 
     pnr_checks: list[dict[str, Any]] = []
+    created_assignment_id: str | None = None
     try:
         if original_assignment is None:
             pnr_checks.append(require_pnr())
@@ -389,6 +412,7 @@ def execute(
             )
             if not assignment or not assignment.get("id"):
                 raise BootstrapError("Graph role assignment returned no identifier")
+            created_assignment_id = assignment["id"]
 
         if not original_owner:
             pnr_checks.append(require_pnr())
@@ -401,9 +425,9 @@ def execute(
                 },
             )
 
-        verified_assignment, verified_owner = current_state(graph_principal, role_id)
-        if verified_assignment is None or not verified_owner:
-            raise BootstrapError("Post-write authorization verification failed")
+        verified_assignment, verified_owner = wait_for_authorization(
+            graph_principal, role_id
+        )
         result.update(
             {
                 "status": "VERIFIED",
@@ -416,7 +440,11 @@ def execute(
         return result
     except Exception as error:
         rollback_errors = reconcile_rollback(
-            graph_principal, role_id, original_assignment, original_owner
+            graph_principal,
+            role_id,
+            original_assignment,
+            original_owner,
+            created_assignment_id,
         )
         if rollback_errors:
             raise BootstrapError(

@@ -1,0 +1,20 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:e951eae8b8a90e072d71c06184d9cded720593eadf3c971cfeda977d73a87cdc",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "DEPLOY_EXECUTOR_WITH_BINDINGS_PHASE_SCOPE_FIX",
+    "sourceSha": "33ac13d4505f4b2626748a794d7c27b438aed63e",
+    "buildRunId": "34730338830",
+    "buildCorrelationId": "bd363e22-9c8a-4b59-800c-4ec60bcbbb7f",
+    "buildReceiptSha256": "01721b598e0e51bc171a89a15eca851c6ba1e030d4bbfc6422134397e4042bc6",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:91090c64ab52b6c7a66c11ed7bc1d1d7e961e79032a792e17e37221c9a084bb7",
+    "movesMoney": false,
+    "financialExecution": false,
+    "credentialIssuancePerformed": false,
+    "reason": "Deploy only the verified executor image containing the merged bindings phase-scope fix, so the KoreOps bindings phase can run without unpublished image digests. Do not execute any handler, change credentials, apply CSI bindings, deploy application images or claim certification. Recheck the live baseline before signing; observedPreviousImage is evidence, not an enforced compare-and-swap parameter. Preserve existing JWT and AES keys."
+  }
+}

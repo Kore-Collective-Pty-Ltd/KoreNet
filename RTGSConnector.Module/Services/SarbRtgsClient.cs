@@ -110,26 +110,27 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         }
 
         // Parse pacs.002 response
-        string? statusCode = null;
-        string? samosRef = null;
+        string statusCode;
+        string samosRef;
         string? rejectReason = null;
         try
         {
-            var xml = XDocument.Parse(body);
-            var ns = xml.Root?.GetDefaultNamespace() ?? Pacs002Ns;
-            statusCode = xml.Descendants(ns + "TxSts").FirstOrDefault()?.Value
-                      ?? xml.Descendants(ns + "GrpSts").FirstOrDefault()?.Value;
-            samosRef   = xml.Descendants(ns + "OrgnlTxId").FirstOrDefault()?.Value
-                      ?? xml.Descendants(ns + "AcctSvcrRef").FirstOrDefault()?.Value
-                      ?? messageId;
-            rejectReason = xml.Descendants(ns + "Rsn").Descendants(ns + "Cd").FirstOrDefault()?.Value
-                        ?? xml.Descendants(ns + "AddtlInf").FirstOrDefault()?.Value;
+            var acknowledgement = Pacs002Acknowledgement.Parse(body, req.Uetr);
+            statusCode = acknowledgement.Status;
+            samosRef = acknowledgement.BankReference;
+            rejectReason = acknowledgement.RejectReason;
         }
         catch (Exception ex)
         {
-            _log.LogError(ex, "SARB RTGS response parse failure, body={body}", body);
-            await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED);
-            throw new InvalidOperationException("SARB RTGS response was not valid pacs.002 (fail-closed).", ex);
+            _log.LogError("SARB RTGS acknowledgement invalid for {CorrelationId}; outcome UNKNOWN", req.Uetr);
+            await _ledger.UpdateStateAsync(req.Uetr, ApoState.UNKNOWN);
+            await _events.PublishAsync("korenet-settlement-errors", "sarb.rtgs.acknowledgement.unknown", new
+            {
+                correlationId = req.Uetr, causationId = req.Uetr, timestampUtc = DateTime.UtcNow,
+                eventType = "sarb.rtgs.acknowledgement.unknown", severity = "HIGH",
+                source = "rtgs-connector", outcome = "UNKNOWN", retryAllowed = false
+            });
+            throw new InvalidOperationException("SARB RTGS acknowledgement invalid; outcome UNKNOWN; do not retry.", ex);
         }
 
         if (!resp.IsSuccessStatusCode || string.Equals(statusCode, "RJCT", StringComparison.OrdinalIgnoreCase))
@@ -139,7 +140,7 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
             {
                 uetr = req.Uetr, samosRef, statusCode, rejectReason
             });
-            return new SarbRtgsResponse(req.Uetr, samosRef ?? messageId, ApoState.FAILED,
+            return new SarbRtgsResponse(req.Uetr, samosRef, ApoState.FAILED,
                 statusCode, DateTime.UtcNow, rejectReason ?? $"HTTP {(int)resp.StatusCode}");
         }
 
@@ -148,7 +149,7 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
         {
             "ACSC" => ApoState.AVAILABLE,   // settlement completed — still not SPENDABLE until PASA crossing
             "ACSP" => ApoState.DEPENDABLE,
-            _      => ApoState.DEPENDABLE
+            _      => throw new InvalidOperationException("Unsupported RTGS acknowledgement status.")
         };
         await _ledger.UpdateStateAsync(req.Uetr, newState, samosRef);
         await _events.PublishAsync("rtgs-events", "sarb.rtgs.settled", new
@@ -156,7 +157,7 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
             uetr = req.Uetr, samosRef, statusCode, state = newState.ToString()
         });
 
-        return new SarbRtgsResponse(req.Uetr, samosRef ?? messageId, newState,
+        return new SarbRtgsResponse(req.Uetr, samosRef, newState,
             statusCode, DateTime.UtcNow);
     }
 

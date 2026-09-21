@@ -2,6 +2,7 @@
 """Ensure every fleet agent Teams manifest declares integration validDomains."""
 from __future__ import annotations
 
+import codecs
 import json
 import re
 from pathlib import Path
@@ -16,6 +17,8 @@ CANONICAL_VALID_DOMAINS = [
     "korenet.cloud",
     "*.korenet.cloud",
     "login.microsoftonline.com",
+    # Required for the bot OAuthCard sign-in popup to complete in the Teams client.
+    "token.botframework.com",
     "graph.microsoft.com",
     "management.azure.com",
     "portal.azure.com",
@@ -71,14 +74,26 @@ def merge_domains(domains: list[str]) -> list[str]:
 
 
 def patch_manifest(path: Path) -> bool:
-    raw = path.read_text(encoding="utf-8-sig")
-    data = json.loads(raw)
+    original = path.read_bytes()
+    data = json.loads(original.decode("utf-8-sig"))
     before = list(data.get("validDomains") or [])
     after = merge_domains(before)
     if after == before:
         return False
     data["validDomains"] = after
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    # Reproduce the file's existing encoding exactly. Path.write_text would
+    # translate newlines to the host platform's, rewriting every line of an LF
+    # manifest when this runs on Windows.
+    text = json.dumps(data, indent=2, ensure_ascii=False)
+    if original.endswith(b"\n"):
+        text += "\n"
+    if b"\r\n" in original:
+        text = text.replace("\n", "\r\n")
+    encoded = text.encode("utf-8")
+    if original.startswith(codecs.BOM_UTF8):
+        encoded = codecs.BOM_UTF8 + encoded
+    path.write_bytes(encoded)
     return True
 
 

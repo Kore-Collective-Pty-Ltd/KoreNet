@@ -42,7 +42,8 @@ namespace KoreNet.API.Services
             IVaultHandler vaultHandler,
             IULLBroadcastService ullBroadcastService,
             IUniversalLickService universalLickService,
-            IEscrowEngineService escrowEngineService)
+            IEscrowEngineService escrowEngineService,
+            SecretClient? secretClient = null)
         {
             _httpClient = httpClient;
             _configuration = configuration;
@@ -54,7 +55,7 @@ namespace KoreNet.API.Services
             _escrowEngineService = escrowEngineService;
 
             var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-            _secretClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
+            _secretClient = secretClient ?? new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
 
             _baseUrl = _configuration["WellsFargoApi:BaseUrl"] ?? "https://api.wellsfargo.com";
         }
@@ -172,18 +173,47 @@ namespace KoreNet.API.Services
                 if (response.IsSuccessStatusCode)
                 {
                     var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    paymentId = responseJson.TryGetProperty("paymentId", out var pid)
-                        ? pid.GetString() ?? $"WF-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}"
-                        : $"WF-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                    traceNumber = responseJson.TryGetProperty("traceNumber", out var tn)
-                        ? tn.GetString() ?? $"WF-TRC-{DateTime.UtcNow:yyyyMMddHHmmss}"
-                        : $"WF-TRC-{DateTime.UtcNow:yyyyMMddHHmmss}";
+
+                    // A 2xx without a payment id, trace number or status is an
+                    // ambiguous outcome, not an accepted payment. Synthesising
+                    // WF-PAY-/WF-TRC- here produced a reference no bank issued and
+                    // recorded it as ACCEPTED, so the caller could never tell a real
+                    // ACH entry from one Wells Fargo never confirmed.
+                    var bankPaymentId = responseJson.TryGetProperty("paymentId", out var pid) ? pid.GetString() : null;
+                    var bankTraceNumber = responseJson.TryGetProperty("traceNumber", out var tn) ? tn.GetString() : null;
+                    var bankStatus = responseJson.TryGetProperty("status", out var st) ? st.GetString() : null;
+
+                    if (string.IsNullOrWhiteSpace(bankPaymentId)
+                        || string.IsNullOrWhiteSpace(bankTraceNumber)
+                        || string.IsNullOrWhiteSpace(bankStatus))
+                    {
+                        _logger.LogError(
+                            "[WF-ACH] Direct debit response is incomplete: PaymentId={PaymentId}, TraceNumber={TraceNumber}, Status={Status}, Response={Response}",
+                            bankPaymentId, bankTraceNumber, bankStatus, responseContent);
+
+                        await _auditTrail.LogAsync("WellsFargoAchDirectDebitAmbiguous", new
+                        {
+                            operationKoreId,
+                            statusCode = (int)response.StatusCode,
+                            response = responseContent,
+                            amount = request.Amount,
+                            currency = request.Currency
+                        });
+
+                        return new WellsFargoAchDirectDebitResult
+                        {
+                            Success = false,
+                            OperationKoreId = operationKoreId,
+                            Error = "Wells Fargo ACH API returned success without a payment id, trace number and status; outcome is UNKNOWN and requires bank inquiry"
+                        };
+                    }
+
+                    paymentId = bankPaymentId;
+                    traceNumber = bankTraceNumber;
+                    status = bankStatus;
                     achBatchId = responseJson.TryGetProperty("batchId", out var bid)
                         ? bid.GetString() ?? ""
                         : "";
-                    status = responseJson.TryGetProperty("status", out var st)
-                        ? st.GetString() ?? "ACCEPTED"
-                        : "ACCEPTED";
 
                     _logger.LogInformation(
                         "[WF-ACH] Direct debit accepted: PaymentId={PaymentId}, TraceNumber={TraceNumber}",
@@ -455,12 +485,19 @@ namespace KoreNet.API.Services
         {
             try
             {
+                var sourceVaultId = _configuration["WellsFargoApi:VaultSourceVaultId"];
+                if (string.IsNullOrWhiteSpace(sourceVaultId)
+                    || !string.Equals(sourceVaultId, request.VaultId, StringComparison.Ordinal))
+                    throw new InvalidOperationException("Requested vault is not bound to the Wells Fargo source account");
+                var sourceAccount = await GetVaultSourceAccountAsync();
+                if (string.IsNullOrWhiteSpace(sourceAccount))
+                    throw new InvalidOperationException("Wells Fargo source account is empty");
+
                 _logger.LogInformation(
                     "[WF-ACH] Vault-to-Account transfer: VaultId={VaultId}, Amount={Amount} {Currency}, Beneficiary={Beneficiary}",
                     request.VaultId, request.Amount, request.Currency, request.BeneficiaryName);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                var uetr = Guid.NewGuid().ToString();
 
                 // Create escrow for the vault-to-account transfer
                 var escrowRequest = new EscrowCreationRequest
@@ -498,7 +535,7 @@ namespace KoreNet.API.Services
                 // Submit ACH direct debit via Wells Fargo API
                 var achResult = await SubmitDirectDebitAsync(new WellsFargoAchDirectDebitRequest
                 {
-                    SourceAccountNumber = await GetVaultSourceAccountAsync(),
+                    SourceAccountNumber = sourceAccount,
                     SourceRoutingNumber = WF_ROUTING,
                     BeneficiaryName = request.BeneficiaryName,
                     BeneficiaryAccountNumber = request.BeneficiaryAccountNumber,
@@ -512,30 +549,26 @@ namespace KoreNet.API.Services
 
                 if (!achResult.Success)
                 {
-                    // Release escrow since ACH payment failed — prevent funds from being locked
-                    try
+                    await _auditTrail.LogAsync("WellsFargoVaultToAccountReconciliationRequired", new
                     {
-                        await _escrowEngineService.ReleaseEscrowAsync(new global::Common.Fabric.Models.EscrowReleaseRequest
-                        {
-                            EscrowId = escrowResult.EscrowId,
-                            Reason = $"ACH payment failed: {achResult.Error}"
-                        });
-                        _logger.LogInformation("[WF-ACH] Released escrow {EscrowId} after ACH payment failure", escrowResult.EscrowId);
-                    }
-                    catch (Exception releaseEx)
-                    {
-                        _logger.LogError(releaseEx, "[WF-ACH] Failed to release escrow {EscrowId} after ACH payment failure", escrowResult.EscrowId);
-                    }
+                        correlationId = operationKoreId,
+                        escrowId = escrowResult.EscrowId,
+                        status = "UNKNOWN",
+                        escrowRetained = true
+                    });
 
                     return new WellsFargoVaultToAccountResult
                     {
                         Success = false,
                         OperationKoreId = operationKoreId,
                         VaultId = request.VaultId,
+                        EscrowId = escrowResult.EscrowId,
+                        Status = "UNKNOWN",
                         Error = achResult.Error
                     };
                 }
 
+                var uetr = achResult.Uetr;
                 await _auditTrail.LogAsync("WellsFargoVaultToAccountCompleted", new
                 {
                     operationKoreId,

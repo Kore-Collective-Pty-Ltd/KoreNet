@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Timor-Leste",
+  "iso2": "TL",
+  "iso3": "TLS",
+  "region": "Asia",
+  "capital": "Dili",
+  "centralBank": "Central Bank of Timor-Leste",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "50000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "d42dfc31009c067e5913d10ecd83c678329d2fceaf4171dee96878127492fd0b",
+      "sizeBytes": 3753
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "0cbc97fb3bad07b78c0eb28c412219b1bc93e19a1e2b7d6271db6cd800c3369b",
+      "sizeBytes": 4108
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "3b8789b2710ce4f1fcaffd91884f57233129fbbd7fac982059b051edb8b2bc43",
+      "sizeBytes": 3816
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "afcb1e99a57722d9c005dfff211215c515780997ba681b56e170bccd59cfbf1e",
+      "sizeBytes": 3922
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "1b8692d59579bf836a6d47f7adaca732cad803411df8c130a7427bdeed145cd8",
+      "sizeBytes": 3814
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "b8229c15c91894f6c59af00caa6e4768b227b8acc16f1d2d4c893c7784d83e1a",
+      "sizeBytes": 4965
+    }
+  ]
+}

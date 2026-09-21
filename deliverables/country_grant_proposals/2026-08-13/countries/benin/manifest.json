@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Benin",
+  "iso2": "BJ",
+  "iso3": "BEN",
+  "region": "Africa",
+  "capital": "Porto-Novo",
+  "centralBank": "BCEAO (Benin)",
+  "currency": "XOF",
+  "configuredFxRate": "605.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "30250000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "ce3dc0ed64f54e041215b11bebc30d15c3212d639629957a00e252d1518ef34c",
+      "sizeBytes": 3773
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "1c5e813d99df63d898eb663f62148da703c77a66cd8d800ae839b8af13ecf2cd",
+      "sizeBytes": 4119
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "9b77cc38f8461832a53cdff340bc7aaf23c53bdfb34b4607f590113e92213743",
+      "sizeBytes": 3831
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "0ab67b6704bc7439e33e3676bfb933a07a07b7e1d2761d1a406f86167cf61ab9",
+      "sizeBytes": 3926
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "e742b67df65877f41e65f3a6196c6d1b958d95234df96b690bc4929a71fd6fca",
+      "sizeBytes": 3807
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "e2e25c1549d47b60796b4e30151c3b291ff79ec9c410978f7a3fed0ea8a158de",
+      "sizeBytes": 4957
+    }
+  ]
+}

@@ -66,8 +66,9 @@ public class KoreChainSearchUetrSearchService : IKoreChainSearchUetrSearchServic
             Uetr = uetr,
             SearchSource = "KoreChainSearch",
             SearchStatus = "Initiated",
-            TransactionStoreQueried = true,
-            GraphApiQueried = true,
+            // Emitted before any query runs - neither store has been touched yet.
+            TransactionStoreQueried = false,
+            GraphApiQueried = false,
             CorrelationId = Guid.NewGuid().ToString(),
             Source = "KoreChainSearch"
         };

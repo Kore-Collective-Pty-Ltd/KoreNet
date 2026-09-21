@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Oman",
+  "iso2": "OM",
+  "iso3": "OMN",
+  "region": "Asia",
+  "capital": "Muscat",
+  "centralBank": "Central Bank of Oman",
+  "currency": "OMR",
+  "configuredFxRate": "0.385",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "19250000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "30a7dea8333e1dcdb36a653e5b047c74c0bd5e3aea0236d91e28eedb3be3ed10",
+      "sizeBytes": 3750
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "97e721fb785807baebfb7c14b2a47ccb0227b3af29a0cef182c161e2ba6e893d",
+      "sizeBytes": 4102
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "805df5e9d4cda0650b7a9692db6bca7cd15827a3d8046f14685468a82e29a814",
+      "sizeBytes": 3814
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "4f0e9f8002bae54b21d1aec470c85bb506e23f32d28f91455f42935ba926435e",
+      "sizeBytes": 3910
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "a17ba900197f58ed35de718ce781ed4efbe368d9172725e2d0f56cbb7872e0da",
+      "sizeBytes": 3802
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "4087576146edd248cbe405fd42edda3b9a8d67db5d07cc27e9beab0d4f15b7e6",
+      "sizeBytes": 4942
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "United States",
+  "iso2": "US",
+  "iso3": "USA",
+  "region": "Americas",
+  "capital": "Washington, D.C.",
+  "centralBank": "Federal Reserve System",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "200000000000.00",
+  "calculatedLocalEquivalent": "200000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "8868960ffd134f6355320dfb420c81ee8512ea9c6b883c8b9152297e6441c9db",
+      "sizeBytes": 3784
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "d8a4fedb1dec3db7da7756366218a1ed344c64bb2a9416e53bf49e61a0cf6d54",
+      "sizeBytes": 4141
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "1ed34f4e3208e32a28db520b10bcb91d8f6fe840398c7812e22128ac36fe4e78",
+      "sizeBytes": 3854
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "92b5296161d0de8aeb528f1caab826dd94e4b513bac40cc5e4ea951e7c3a9093",
+      "sizeBytes": 3953
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "5a5aba9daa495fa5d2e418cc9b05f867f64df6c629ff8fd4cf539f0ac75cb25d",
+      "sizeBytes": 3825
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "e7f36a7b31af82b5486c7c1bdaefcec86fb6486315cfbbeed95cf80268184914",
+      "sizeBytes": 4993
+    }
+  ]
+}

@@ -91,16 +91,17 @@ public class PASAAdapter : MessagingRailAdapterBase
     protected override async Task<UetrCorrelationResult> CorrelateByUetrCoreAsync(
         string uetr, CancellationToken ct)
     {
-        var response = await _httpClient.GetAsync(
+        using var response = await _httpClient.GetAsync(
             $"{_gatewayUrl}/api/v1/correlation/uetr/{Uri.EscapeDataString(uetr)}", ct);
 
-        if (!response.IsSuccessStatusCode)
-            return new UetrCorrelationResult(false, uetr, new List<CorrelatedMessage>());
+        response.EnsureSuccessStatusCode();
 
         var content = await response.Content.ReadAsStringAsync(ct);
         var result = JsonSerializer.Deserialize<UetrCorrelationResult>(content,
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        return result ?? new UetrCorrelationResult(false, uetr, new List<CorrelatedMessage>());
+        if (result is null || result.Messages is null || result.Uetr != uetr || result.Found != (result.Messages.Count > 0))
+            throw new JsonException("Invalid PASA correlation response");
+        return result;
     }
 
     protected override async Task<RailArtifactResult> ExtractArtifactsCoreAsync(
@@ -129,13 +130,11 @@ public class PASAAdapter : MessagingRailAdapterBase
         if (query.ToDate.HasValue) queryParams += $"toDate={query.ToDate:yyyy-MM-dd}&";
         queryParams += $"maxResults={query.MaxResults}";
 
-        var response = await _httpClient.GetAsync($"{_gatewayUrl}/api/v1/messages{queryParams}", ct);
-
-        if (!response.IsSuccessStatusCode)
-            return new List<RailMessage>();
+        using var response = await _httpClient.GetAsync($"{_gatewayUrl}/api/v1/messages{queryParams}", ct);
+        response.EnsureSuccessStatusCode();
 
         var content = await response.Content.ReadAsStringAsync(ct);
         return JsonSerializer.Deserialize<List<RailMessage>>(content,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<RailMessage>();
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new JsonException("Missing PASA message list");
     }
 }

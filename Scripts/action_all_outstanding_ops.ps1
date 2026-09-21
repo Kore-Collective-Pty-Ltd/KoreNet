@@ -16,6 +16,25 @@ Set-Location $Root
 $CorrelationId = "OUTSTANDING-OPS-$(Get-Date -Format 'yyyyMMddHHmmss')"
 Write-Host "=== Action all outstanding ops ($CorrelationId) ===" -ForegroundColor Cyan
 
+# The module k8s.yaml manifests are templates. kubectl records the file verbatim in
+# last-applied-configuration, so applying one raw sets the placeholder as the literal
+# value - koresafe-sa still carries "${WORKLOAD_IDENTITY_CLIENT_ID}" there from a
+# previous run of this script, which breaks workload-identity federation.
+function Invoke-ManifestApply {
+    param([Parameter(Mandatory)][string]$Path)
+
+    $placeholders = [regex]::Matches((Get-Content -Raw -LiteralPath $Path), '\$\{[A-Za-z_][A-Za-z0-9_]*\}') |
+        ForEach-Object { $_.Value } | Sort-Object -Unique
+    if ($placeholders) {
+        throw ("Refusing to apply {0}: unsubstituted placeholder(s) {1}. " -f $Path, ($placeholders -join ', ')) +
+            'Render the manifest with real values first; applying it raw stores the placeholder literally ' +
+            'and replaces the live pod template.'
+    }
+
+    kubectl apply -f $Path
+    if ($LASTEXITCODE -ne 0) { throw "kubectl apply failed for $Path" }
+}
+
 if (-not $SkipCluster) {
     if (-not (Get-Command kubectl -ErrorAction SilentlyContinue)) {
         Write-Warning 'kubectl not found; skipping cluster steps'
@@ -26,19 +45,19 @@ if (-not $SkipCluster) {
         } else {
             Write-Host "`n[1/6] KoreSafe wallet rollout..." -ForegroundColor Yellow
             if (Test-Path (Join-Path $Root 'KoreSafe.Module/k8s.yaml')) {
-                kubectl apply -f (Join-Path $Root 'KoreSafe.Module/k8s.yaml')
+                Invoke-ManifestApply (Join-Path $Root 'KoreSafe.Module/k8s.yaml')
                 kubectl set image deployment/koresafe koresafe=korenetsacr.azurecr.io/koresafe:7.7.8 -n default 2>$null
                 kubectl rollout status deployment/koresafe -n default --timeout=180s 2>$null
             }
 
             Write-Host "`n[2/6] Banking portal ingress..." -ForegroundColor Yellow
             if (Test-Path (Join-Path $Root 'services/banking-portal/k8s.yaml')) {
-                kubectl apply -f (Join-Path $Root 'services/banking-portal/k8s.yaml')
+                Invoke-ManifestApply (Join-Path $Root 'services/banking-portal/k8s.yaml')
             }
 
             Write-Host "`n[3/6] FastAPI gateway (live GBCC/Sentinel proxy)..." -ForegroundColor Yellow
             if (Test-Path (Join-Path $Root 'api/fastapi/deployment.yaml')) {
-                kubectl apply -f (Join-Path $Root 'api/fastapi/deployment.yaml')
+                Invoke-ManifestApply (Join-Path $Root 'api/fastapi/deployment.yaml')
                 kubectl set env deployment/korenet-fastapi -n default `
                     KORENET_API_UPSTREAM=http://korenet-korenet-api.korenet.svc.cluster.local:8080 2>$null
                 if (-not $SkipRollout) {

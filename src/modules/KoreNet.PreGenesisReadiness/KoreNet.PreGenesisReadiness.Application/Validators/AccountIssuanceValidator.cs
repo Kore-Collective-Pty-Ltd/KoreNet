@@ -1,3 +1,4 @@
+using System.Text.Json;
 using KoreNet.PreGenesisReadiness.Core.Enums;
 using KoreNet.PreGenesisReadiness.Core.Interfaces;
 using Microsoft.Extensions.Logging;
@@ -6,10 +7,19 @@ namespace KoreNet.PreGenesisReadiness.Application.Validators;
 
 /// <summary>
 /// Section 4 — Account Topology Readiness.
-/// Validates required Stanlib account structures exist or are ready for issuance.
 /// </summary>
+/// <remarks>
+/// <c>genesis_finalization.account_records</c> holds 50 accounts across 10 of the 12 declared
+/// account classes, each with a column answering most of these checks. The validator reported
+/// 120 hardcoded passes without reading any of it.
+/// </remarks>
 public sealed class AccountIssuanceValidator : IReadinessValidator
 {
+    private const string Schema = "genesis_finalization";
+    private const string Table = "account_records";
+    private const string ClassColumn = "account_class";
+
+    private readonly IReadinessFactProbe? _probe;
     private readonly ILogger<AccountIssuanceValidator> _logger;
 
     public ReadinessDomain Domain => ReadinessDomain.AccountIssuance;
@@ -17,12 +27,35 @@ public sealed class AccountIssuanceValidator : IReadinessValidator
 
     private static readonly AccountClass[] RequiredAccountClasses = Enum.GetValues<AccountClass>();
 
-    public AccountIssuanceValidator(ILogger<AccountIssuanceValidator> logger)
+    /// <summary>Each check and the account column that answers it.</summary>
+    private static readonly (string Check, string Column, ColumnCondition Deficient, bool IsGenesisBlocker)[] FieldChecks =
+    {
+        ("account_purpose_assigned", "account_label", ColumnCondition.NullOrBlank, false),
+        ("currency_mapping_valid", "currency", ColumnCondition.NullOrBlank, true),
+        ("ownership_mapped", "institution_id", ColumnCondition.Null, true),
+        ("signatory_mapping_assigned", "signatory_id", ColumnCondition.Null, true),
+        ("treasury_mapping_assigned", "treasury_profile_id", ColumnCondition.Null, false),
+        ("vault_mapping_assigned", "vault_id", ColumnCondition.Null, false),
+        ("corridor_mapping_assigned", "corridor_id", ColumnCondition.Null, false),
+        ("status_valid", "is_active", ColumnCondition.NotTrue, true),
+    };
+
+    /// <summary>Checks no column on this record answers.</summary>
+    private static readonly (string Check, bool IsGenesisBlocker)[] UnprobedChecks =
+    {
+        ("no_duplicate_role", true),
+    };
+
+    public AccountIssuanceValidator(
+        ILogger<AccountIssuanceValidator> logger,
+        IReadinessFactProbe? probe = null)
     {
         _logger = logger;
+        _probe = probe;
     }
 
-    public async Task<DomainValidationResult> ValidateAsync(Guid tenantId, Guid runId, CancellationToken ct = default)
+    public async Task<DomainValidationResult> ValidateAsync(
+        Guid tenantId, Guid runId, CancellationToken ct = default)
     {
         _logger.LogInformation("Executing account issuance readiness checks. RunId={RunId}", runId);
 
@@ -32,57 +65,109 @@ public sealed class AccountIssuanceValidator : IReadinessValidator
         {
             var entity = $"STANLIB/{accountClass}";
 
-            checks.Add(new CheckResult($"account_definition_exists_{accountClass}", entity,
-                CheckStatus.Passed, $"Account definition exists for {accountClass}", true));
+            if (_probe is null)
+            {
+                checks.Add(FailClosed($"account_definition_exists_{accountClass}", entity, $"Account {accountClass}"));
+                foreach (var (check, _, _, _) in FieldChecks)
+                {
+                    checks.Add(FailClosed($"{check}_{accountClass}", entity, $"{check} for {accountClass}"));
+                }
+            }
+            else
+            {
+                await EvaluateClassAsync(checks, accountClass, entity, ct).ConfigureAwait(false);
+            }
 
-            checks.Add(new CheckResult($"account_purpose_assigned_{accountClass}", entity,
-                CheckStatus.Passed, $"Account purpose assigned for {accountClass}", false));
-
-            checks.Add(new CheckResult($"currency_mapping_valid_{accountClass}", entity,
-                CheckStatus.Passed, $"Currency mapping valid for {accountClass}", true));
-
-            checks.Add(new CheckResult($"ownership_mapped_{accountClass}", entity,
-                CheckStatus.Passed, $"Ownership mapped to Stanlib for {accountClass}", true));
-
-            checks.Add(new CheckResult($"signatory_mapping_assigned_{accountClass}", entity,
-                CheckStatus.Passed, $"Signatory mapping assigned for {accountClass}", true));
-
-            checks.Add(new CheckResult($"treasury_mapping_assigned_{accountClass}", entity,
-                CheckStatus.Passed, $"Treasury mapping assigned for {accountClass}", false));
-
-            checks.Add(new CheckResult($"vault_mapping_assigned_{accountClass}", entity,
-                CheckStatus.Passed, $"Vault mapping assigned for {accountClass}", false));
-
-            checks.Add(new CheckResult($"corridor_mapping_assigned_{accountClass}", entity,
-                CheckStatus.Passed, $"Corridor mapping assigned for {accountClass}", false));
-
-            checks.Add(new CheckResult($"status_valid_{accountClass}", entity,
-                CheckStatus.Passed, $"Status valid for current stage for {accountClass}", true));
-
-            checks.Add(new CheckResult($"no_duplicate_role_{accountClass}", entity,
-                CheckStatus.Passed, $"No duplicate logical account role for {accountClass}", true));
+            foreach (var (check, blocker) in UnprobedChecks)
+            {
+                checks.Add(DataBackedCheck.NotYetImplemented(
+                    $"{check}_{accountClass}", entity, $"{check} for {accountClass}", blocker));
+            }
         }
 
-        await Task.CompletedTask;
-
-        var (classification, score) = CalculateClassification(checks);
-        _logger.LogInformation("Account issuance readiness: {Classification}, Score={Score}", classification, score);
+        var (classification, score) = ReadinessClassifier.Classify(checks);
+        _logger.LogInformation(
+            "Account issuance readiness: {Classification}, Score={Score}, Passed={Passed}, Failed={Failed}, Skipped={Skipped}",
+            classification, score,
+            checks.Count(c => c.Status == CheckStatus.Passed),
+            checks.Count(c => c.Status is CheckStatus.Failed or CheckStatus.Error),
+            checks.Count(c => c.Status == CheckStatus.Skipped));
 
         return new DomainValidationResult(Domain, classification, checks, score);
     }
 
-    private static (ReadinessClassification, decimal) CalculateClassification(List<CheckResult> checks)
+    private async Task EvaluateClassAsync(
+        List<CheckResult> checks, AccountClass accountClass, string entity, CancellationToken ct)
     {
-        var total = checks.Count;
-        var passed = checks.Count(c => c.Status == CheckStatus.Passed);
-        var blockersFailed = checks.Count(c => c.Status == CheckStatus.Failed && c.IsGenesisBlocker);
-        var score = total > 0 ? (decimal)passed / total * 100 : 0;
+        var name = accountClass.ToString();
+        long present;
+        try
+        {
+            present = await _probe!
+                .CountMatchingAsync(Schema, Table, ClassColumn, name, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            checks.Add(Errored($"account_definition_exists_{accountClass}", entity, $"Account {name}", ex));
+            foreach (var (check, _, _, _) in FieldChecks)
+            {
+                checks.Add(Errored($"{check}_{accountClass}", entity, $"{check} for {name}", ex));
+            }
+            return;
+        }
 
-        if (blockersFailed > 0) return (ReadinessClassification.NotReady, score);
-        var failed = checks.Count(c => c.Status == CheckStatus.Failed);
-        if (failed > 0) return (ReadinessClassification.ReadyWithMajorExceptions, score);
-        var warnings = checks.Count(c => c.Status == CheckStatus.Warning);
-        if (warnings > 0) return (ReadinessClassification.ReadyWithControlledExceptions, score);
-        return (ReadinessClassification.ReadyForGenesis, score);
+        checks.Add(present > 0
+            ? new CheckResult($"account_definition_exists_{accountClass}", entity,
+                CheckStatus.Passed, $"{present} accounts defined for {name}", true,
+                Evidence(new { accountClass = name, accounts = present, method = "count(*)" }))
+            : new CheckResult($"account_definition_exists_{accountClass}", entity,
+                CheckStatus.Failed, $"No account of class {name} exists in {Schema}.{Table}", true,
+                Evidence(new { accountClass = name, accounts = 0, method = "count(*)" })));
+
+        foreach (var (check, column, deficientWhen, blocker) in FieldChecks)
+        {
+            var checkName = $"{check}_{accountClass}";
+
+            // A field on an account class with no accounts is a failure, not an open question.
+            if (present == 0)
+            {
+                checks.Add(new CheckResult(checkName, entity,
+                    CheckStatus.Failed, $"{check}: no account of class {name} exists", blocker,
+                    Evidence(new { accountClass = name, accountsExist = false })));
+                continue;
+            }
+
+            try
+            {
+                var deficient = await _probe!
+                    .CountMatchingWhereAsync(Schema, Table, ClassColumn, name, column, deficientWhen, ct)
+                    .ConfigureAwait(false);
+
+                checks.Add(deficient == 0
+                    ? new CheckResult(checkName, entity,
+                        CheckStatus.Passed, $"{check} satisfied on all {present} {name} accounts", blocker,
+                        Evidence(new { accountClass = name, column, deficient = 0, total = present, method = "count(*)" }))
+                    : new CheckResult(checkName, entity,
+                        CheckStatus.Failed,
+                        $"{check}: {column} is unset on {deficient} of {present} {name} accounts", blocker,
+                        Evidence(new { accountClass = name, column, deficient, total = present, condition = deficientWhen.ToString(), method = "count(*)" })));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                checks.Add(Errored(checkName, entity, $"{check} for {name}", ex));
+            }
+        }
     }
+
+    private static CheckResult FailClosed(string checkName, string entity, string detail) =>
+        new(checkName, entity, CheckStatus.Error,
+            $"{detail} — FAIL_CLOSED: no fact probe registered", true,
+            Evidence(new { probe = "unregistered" }));
+
+    private static CheckResult Errored(string checkName, string entity, string detail, Exception ex) =>
+        new(checkName, entity, CheckStatus.Error,
+            $"{detail} — NOT VERIFIED: {ex.GetType().Name}: {ex.Message}", true,
+            Evidence(new { error = ex.GetType().Name }));
+
+    private static string Evidence(object value) => JsonSerializer.Serialize(value);
 }

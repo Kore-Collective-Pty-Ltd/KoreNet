@@ -90,7 +90,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/update")]
-        [AllowAnonymous]
         public async Task<IActionResult> UpdateBalance(string vaultId, [FromBody] UpdateBalanceRequest request)
         {
             try
@@ -113,7 +112,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("paylockx")]
-        [AllowAnonymous]
         public async Task<IActionResult> CreatePayLockXVault([FromBody] CreatePayLockXVaultRequest request)
         {
             try
@@ -334,7 +332,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/issue-card")]
-        [AllowAnonymous]
         public async Task<IActionResult> IssueCard(string vaultId, [FromBody] IssueCardRequest request)
         {
             try
@@ -364,7 +361,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/pair-existing-card")]
-        [AllowAnonymous]
         public async Task<IActionResult> PairExistingCard(string vaultId, [FromBody] PairExistingCardRequest request)
         {
             try
@@ -394,7 +390,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/sync-card")]
-        [AllowAnonymous]
         public async Task<IActionResult> SyncCard(string vaultId, [FromBody] SyncCardRequest request)
         {
             try
@@ -428,7 +423,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/initialize-card-features")]
-        [AllowAnonymous]
         public async Task<IActionResult> InitializeCardFeatures(string vaultId, [FromBody] InitializeCardFeaturesRequest request)
         {
             try
@@ -480,7 +474,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-institutional")]
-        [AllowAnonymous]
         public async Task<IActionResult> CreateInstitutionalVault([FromBody] CreateInstitutionalVaultRequest request)
         {
             try
@@ -513,7 +506,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/pair-bank-account")]
-        [AllowAnonymous]
         public async Task<IActionResult> PairBankAccount(string vaultId, [FromBody] BankAccountPairingRequest request)
         {
             try
@@ -676,7 +668,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sasfin-vault")]
-        [AllowAnonymous]
         public async Task<IActionResult> CreateSasfinVault([FromBody] SasfinVaultCreationRequest request)
         {
             try
@@ -699,7 +690,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("setup-with-deployment-config")]
-        [AllowAnonymous]
         public async Task<IActionResult> SetupVaultWithDeploymentConfig([FromBody] VaultSetupRequest request)
         {
             var configuration = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
@@ -764,7 +754,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("store-deployment-config")]
-        [AllowAnonymous]
         public async Task<IActionResult> StoreDeploymentConfig([FromBody] KoreNowDeploymentConfig config)
         {
             try
@@ -858,7 +847,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("release")]
-        [AllowAnonymous]
         public async Task<IActionResult> ReleaseFunds([FromBody] ReleaseFundsRequest request)
         {
             try
@@ -891,7 +879,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("dissolve-pairings")]
-        [AllowAnonymous]
         public async Task<IActionResult> DissolvePairings([FromBody] DissolvePairingsRequest request)
         {
             try
@@ -924,7 +911,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("master-sync")]
-        [AllowAnonymous]
         public async Task<IActionResult> MasterSync([FromBody] MasterSyncRequest request)
         {
             try
@@ -958,7 +944,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("reinstate-pairings")]
-        [AllowAnonymous]
         public async Task<IActionResult> ReinstatePairings([FromBody] ReinstatePairingsRequest request)
         {
             try
@@ -991,7 +976,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create")]
-        [AllowAnonymous]
         public async Task<IActionResult> CreateVault([FromBody] CreateVaultGenericRequest request)
         {
             try
@@ -1031,7 +1015,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("sync-master")]
-        [AllowAnonymous]
         public async Task<IActionResult> SyncMaster([FromBody] MasterSyncRequest request)
         {
             try
@@ -1485,7 +1468,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("cross-integration/status")]
-        [AllowAnonymous]
         [HttpPost("payment/cross-integration/status")]
     public async Task<IActionResult> GetCrossIntegrationStatus(CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "payment/cross-integration/status", null, ct);

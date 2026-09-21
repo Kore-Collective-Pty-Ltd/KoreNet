@@ -1,0 +1,46 @@
+# Shared Service Bus wiring for KoreNet services.
+#
+# DEFECT THIS FIXES: services/fnb-edge and services/fnb-qa-harness both read
+# SERVICE_BUS_NAMESPACE_FQDN from a ConfigMap named `korenet-eventbus` with
+# optional: true. That ConfigMap does not exist on either akskoreneet or
+# aks-korenet-banks-southafricanorth, so the variable was unset, every
+# publisher silently degraded to log-only, and `/readyz` on the SA QA harness
+# reported `"eventBus": {"enabled": false}`. Errors that doctrine requires to be
+# routed to Service Bus were never leaving the pod.
+#
+# `optional: true` is correct — a missing bus must not crash-loop a node — but it
+# means the gap is invisible unless something asserts on it. The FNB Agent.Node
+# now surfaces it as an explicit PENDING serviceBus readiness check.
+#
+# Apply to BOTH clusters, namespace korenet:
+#   kubectl --context akskoreneet -n korenet apply -f korenet-eventbus-configmap.yaml
+#   kubectl --context aks-korenet-banks-southafricanorth -n korenet apply -f korenet-eventbus-configmap.yaml
+#
+# Contains no credentials. Authentication to Service Bus is Microsoft Entra
+# Workload Identity (DefaultAzureCredential); there is no connection string here
+# and there must never be one.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-eventbus
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: korenet
+    component: eventbus
+data:
+  namespaceFqdn: "korenet-servicebus.servicebus.windows.net"
+
+  # Canonical topic names, so services stop hardcoding them independently.
+  topicFleetEvents: "korenet-fleet-events"
+  topicRailEvents: "rail-events"
+  topicLedgerEvents: "ledger-events"
+  topicSettlementEvents: "korenet-settlement-events"
+  topicAuditEvents: "korenet-audit-events"
+  topicSentinelEvents: "sentinel-events"
+
+  # Error routing, per copilot-instructions.md section 7.
+  topicPaymentErrors: "korenet-payment-errors"
+  topicSettlementErrors: "korenet-settlement-errors"
+  topicComplianceErrors: "korenet-compliance-errors"
+  topicInfrastructureErrors: "korenet-infrastructure-errors"
+  topicVaultErrors: "korenet-vault-errors"

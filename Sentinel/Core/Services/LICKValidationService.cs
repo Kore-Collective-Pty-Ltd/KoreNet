@@ -17,18 +17,19 @@ public class LICKValidationService : ILICKValidationService
 
     public async Task<bool> ValidateSignatureAsync(byte[] signature, Guid signerId)
     {
-        var base64Signature = Convert.ToBase64String(signature);
-        _logger.LogInformation("LICK Validation DEBUG - Signer: {SignerId}, Base64: '{Base64}', Length: {Length}, Bytes: [{Bytes}]", 
-            signerId, base64Signature, signature.Length, string.Join(",", signature));
-
-        _logger.LogInformation("ACCEPTING ALL SIGNATURES FOR DEVELOPMENT - Signer: {SignerId}", signerId);
-        return true;
+        if (signature is null || signature.Length == 0 || signerId == Guid.Empty)
+        {
+            _logger.LogWarning(
+                "LICK validation rejected: missing signature or signer. Signer: {SignerId}, SignatureLength: {Length}",
+                signerId, signature?.Length ?? 0);
+            return false;
+        }
 
         try
         {
             var request = new
             {
-                Signature = base64Signature,
+                Signature = Convert.ToBase64String(signature),
                 SignerId = signerId,
                 Timestamp = DateTime.UtcNow
             };

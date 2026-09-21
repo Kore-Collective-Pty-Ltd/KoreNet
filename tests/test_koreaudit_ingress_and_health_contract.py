@@ -1,6 +1,7 @@
 import subprocess
 from pathlib import Path
 
+import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CHART = REPO_ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "koreaudit"
@@ -28,10 +29,19 @@ def test_only_the_gitops_release_renders_public_ingress():
 def test_koreaudit_has_real_http_health_probes():
     rendered = render("korenet-akskoreneet")
 
-    assert "livenessProbe:" in rendered
-    assert "readinessProbe:" in rendered
-    assert rendered.count("path: /health") == 2
-    assert rendered.count("port: http") >= 2
+    deployments = [document for document in yaml.safe_load_all(rendered) if document and document.get("kind") == "Deployment"]
+    assert len(deployments) == 1
+    containers = deployments[0]["spec"]["template"]["spec"]["containers"]
+    container = next(item for item in containers if item["name"] == "koreaudit")
+    for probe_name, expected_path in (
+        ("startupProbe", "/health/live"),
+        ("livenessProbe", "/health/live"),
+        ("readinessProbe", "/health/ready"),
+    ):
+        probe = container[probe_name]
+        assert probe["httpGet"]["path"] == expected_path
+        assert probe["httpGet"]["port"] == "http"
+        assert "exec" not in probe
 
 
 def test_umbrella_override_keeps_the_8082_binding():

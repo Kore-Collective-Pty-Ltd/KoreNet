@@ -38,9 +38,9 @@ namespace KoreNet.API.Services
             var flowId = request.IdempotencyKey ?? Guid.NewGuid().ToString("N");
             var initiatedBy = request.InitiatedBy ?? _configuration["FnbApi:ServicePrincipal"] ?? "KORENET_API";
             var treasuryAccountId = _configuration["FNB:TreasuryAccountId"]
-                ?? throw new InvalidOperationException("FNB:TreasuryAccountId is not configured.");
+                ?? throw new FnbAccountBindingException("FNB:TreasuryAccountId is not configured.");
             var corporateAccountId = _configuration["FNB:CorporateAccountId"]
-                ?? throw new InvalidOperationException("FNB:CorporateAccountId is not configured.");
+                ?? throw new FnbAccountBindingException("FNB:CorporateAccountId is not configured.");
 
             _logger.LogInformation(
                 "[FNB-FLOW:{FlowId}] Starting two-leg treasury flow. Amount={Amount} {Currency} DryRun={DryRun}",
@@ -175,6 +175,24 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "[FNB-FLOW:{FlowId}] Unhandled exception during treasury flow.", flowId);
                 throw;
             }
+        }
+
+        public Task<FnbTreasuryFlowResult> ExecuteBoundVaultToTreasuryToCorporateAsync(
+            FnbBoundTreasuryFlowRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            var treasuryAccountId = _configuration["FNB:TreasuryAccountId"]
+                ?? throw new InvalidOperationException("FNB:TreasuryAccountId is not configured.");
+            var corporateAccountId = _configuration["FNB:CorporateAccountId"]
+                ?? throw new InvalidOperationException("FNB:CorporateAccountId is not configured.");
+            if (!string.Equals(request.ExpectedTreasuryAccountId, treasuryAccountId, StringComparison.Ordinal) ||
+                !string.Equals(request.ExpectedCorporateAccountId, corporateAccountId, StringComparison.Ordinal))
+            {
+                throw new FnbAccountBindingException("FNB treasury account binding mismatch.");
+            }
+
+            request.DryRun = false;
+            return ExecuteVaultToTreasuryToCorporateAsync(request, cancellationToken);
         }
 
         /// <summary>

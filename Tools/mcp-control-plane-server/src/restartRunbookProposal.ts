@@ -1,7 +1,18 @@
 export const BITCOIN_HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
 export const BITCOIN_HEALTH_RESTART_SERVICE_ID = 'korenet-akskoreneet-bitcoin-node';
 
-export type RestartRunbookProposal =
+type ProposalProvenance = {
+  registered: false;
+  executed: false;
+  provenance: {
+    source: 'mcp-control-plane-server';
+    basis: 'LOCAL_STATIC_MAPPING';
+    liveRegistrationChecked: false;
+    note: string;
+  };
+};
+
+export type RestartRunbookProposal = ProposalProvenance & (
   | {
       status: 'PROPOSED';
       runbookId: typeof BITCOIN_HEALTH_RESTART_RUNBOOK_ID;
@@ -31,18 +42,35 @@ export type RestartRunbookProposal =
       stateChanged: false;
       note: string;
       correlationId: string;
-    };
+    });
 
 export function buildRestartRunbookProposal(
   serviceId: string,
   reason: string,
   correlationId: string
 ): RestartRunbookProposal {
+  const normalizedReason = reason.trim();
+  if (!normalizedReason) {
+    throw new Error('Restart proposal reason must not be blank.');
+  }
+
+  const metadata: ProposalProvenance = {
+    registered: false,
+    executed: false,
+    provenance: {
+      source: 'mcp-control-plane-server',
+      basis: 'LOCAL_STATIC_MAPPING',
+      liveRegistrationChecked: false,
+      note: 'This builder neither registers nor executes runbooks. Registration flags describe this proposal only, not the live registry. Listed runbook IDs are local mappings, not verified live registrations.',
+    },
+  };
+
   if (serviceId === BITCOIN_HEALTH_RESTART_SERVICE_ID) {
     return {
+      ...metadata,
       status: 'PROPOSED',
       runbookId: BITCOIN_HEALTH_RESTART_RUNBOOK_ID,
-      parameters: { serviceId, reason },
+      parameters: { serviceId, reason: normalizedReason },
       expectedOutcome: 'Replace only the stale Bitcoin StatefulSet ordinal after its fixed preconditions pass',
       confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${BITCOIN_HEALTH_RESTART_RUNBOOK_ID}`,
       executionTool: 'runbooks_execute',
@@ -53,9 +81,10 @@ export function buildRestartRunbookProposal(
 
   if (serviceId === 'korepulse') {
     return {
+      ...metadata,
       status: 'BLOCKED_SERVICE_REQUIRES_DETERMINISTIC_ROLLOUT',
       serviceId,
-      reason,
+      reason: normalizedReason,
       requiredRunbooks: [
         {
           runbookId: 'RB-KOREPULSE-IMAGE-BUILD-001',
@@ -73,11 +102,12 @@ export function buildRestartRunbookProposal(
   }
 
   return {
+    ...metadata,
     status: 'BLOCKED_UNSUPPORTED_SERVICE',
     serviceId,
-    reason,
+    reason: normalizedReason,
     stateChanged: false,
-    note: `No reviewed restart runbook is registered for serviceId ${serviceId}.`,
+    note: `No local restart mapping exists for serviceId ${serviceId}. Live runbook registration has not been checked.`,
     correlationId,
   };
 }

@@ -1271,17 +1271,45 @@ public class MASSOrchestrationService
         }
     }
 
+    /// <summary>
+    /// Feeds AuthorityValidationResult.IsValid for ULTRA_CRITICAL operations, so it must deny on
+    /// every path it cannot positively verify. The verifier answers 200 for both outcomes and
+    /// carries the verdict in the body, so a status-code test accepted signatures it had just
+    /// declared INVALID.
+    /// </summary>
     public async Task<bool> ValidateLICKSignatureAsync(byte[] signature)
     {
+        if (signature is null || signature.Length == 0)
+        {
+            _logger.LogWarning("LICK denied: no signature supplied");
+            return false;
+        }
+
+        if (!Uri.TryCreate(_config.LICKVerifyUrl, UriKind.Absolute, out var verifyUri))
+        {
+            _logger.LogError("LICK denied: LICKVerifyUrl is not an absolute URI, so no verification can occur");
+            return false;
+        }
+
         try
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, _config.LICKVerifyUrl)
+            var request = new HttpRequestMessage(HttpMethod.Post, verifyUri)
             {
                 Content = new ByteArrayContent(signature)
             };
             
             var response = await _httpClient.SendAsync(request);
-            return response.IsSuccessStatusCode;
+            if (!response.IsSuccessStatusCode)
+            {
+                return false;
+            }
+
+            var body = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(
+                await response.Content.ReadAsStringAsync());
+            return body.ValueKind == System.Text.Json.JsonValueKind.Object
+                && body.TryGetProperty("status", out var status)
+                && status.ValueKind == System.Text.Json.JsonValueKind.String
+                && string.Equals(status.GetString(), "VERIFIED", StringComparison.Ordinal);
         }
         catch (Exception ex)
         {

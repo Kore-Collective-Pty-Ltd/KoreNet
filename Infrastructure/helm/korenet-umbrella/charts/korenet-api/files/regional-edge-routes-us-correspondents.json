@@ -210,6 +210,33 @@
       "latencyTargetMs": 200
     },
     {
+      "from": "edge-usa-eastus",
+      "to": "edge-us-bancorp-eastus",
+      "corridor": "US-USBKUS44",
+      "rail": "Fedwire",
+      "vaultId": "USBKUS44_CORRIDOR",
+      "bic": "USBKUS44",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-us-bancorp-eastus",
+      "to": "edge-usa-eastus",
+      "corridor": "USBKUS44-US",
+      "rail": "Fedwire",
+      "vaultId": "USBKUS44_CORRIDOR",
+      "bic": "USBKUS44",
+      "latencyTargetMs": 200
+    },
+    {
+      "from": "edge-us-bancorp-eastus",
+      "to": "edge-citibank-ny-eastus",
+      "corridor": "USBKUS44-CITI",
+      "rail": "SWIFT",
+      "vaultId": "USBKUS44_CORRIDOR",
+      "bic": "USBKUS44",
+      "latencyTargetMs": 200
+    },
+    {
       "from": "edge-citibank-ny-eastus",
       "to": "edge-barclays-westeurope",
       "corridor": "CITI-BARCGB22",

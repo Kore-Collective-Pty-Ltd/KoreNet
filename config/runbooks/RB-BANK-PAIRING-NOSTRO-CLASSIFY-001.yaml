@@ -1,0 +1,76 @@
+runbookId: RB-BANK-PAIRING-NOSTRO-CLASSIFY-001
+version: "1.0.0"
+status: ACTIVE
+title: Consolidated Ledger Nostro Pairing Classification Backfill
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BANK-PAIRING-NOSTRO-CLASSIFY-001"
+summary: >
+  Sets CollateralAccountType to NOSTRO_ACCOUNT on the bank pairings that are
+  currently untyped and already carry IsNostroAccount = true. The classification
+  is derived from an authoritative flag on the same row, not inferred from a
+  join, so no position is guessed. Balances, vaults, links and settlement values
+  are untouched.
+problem: >
+  CollateralAccountType is null on 97 of 100 pairings. The vault plane is
+  designed as a consolidated multi-bank ledger — 34 banks, 20 SWIFT codes, 10
+  jurisdictions, 36 nostro positions — but without a type the consolidated view
+  can enumerate accounts and cannot roll them up by position type.
+derivation:
+  rule: IsNostroAccount = true implies a nostro position
+  eligibleRows: 36
+  source: the pairing row itself
+  rejectedAlternative: >
+    Deriving a type from linked_bank_accounts.role was considered and rejected.
+    19 pairings carry AccountNumber = 'PENDING-ASSIGNMENT', which normalises to
+    zero digits and cross-joins every zero-digit link row, manufacturing a false
+    match against five different roles. A join-derived type would have been a
+    guess wearing the appearance of evidence.
+  leftUntyped: 61
+  leftUntypedRationale: >
+    19 are PENDING-ASSIGNMENT placeholders with no account number; the remainder
+    carry no field from which a position type can be derived. They stay null and
+    are reported, rather than being assigned a plausible-looking default.
+contract:
+  movesMoney: false
+  assertsBalance: false
+  touchesVaults: false
+  touchesLinkedAccounts: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  atomic: true
+parameters:
+  required:
+    - expectedRowCount
+    - executionIntentObject
+  optional:
+    - execute
+  expectedRowCount: >
+    The approver pins the number of eligible rows. If the live count has moved
+    since measurement the runbook refuses, so an approval cannot silently apply
+    to a larger set than was reviewed.
+persistence:
+  database: korenet_fabric
+  table: public.BankAccountPairings
+  column: CollateralAccountType
+  writtenValue: NOSTRO_ACCOUNT
+implementation:
+  executionPath: fixed-scope-atomic-postgres
+  scriptPath: Scripts/rb_bank_pairing_nostro_classify_001.py
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_BANK_PAIRING_NOSTRO_CLASSIFY
+refusals:
+  - live eligible count does not equal expectedRowCount
+  - update affects a different number of rows than expected
+  - any eligible row remains untyped after the update
+  - the typed-row total moves by more than the eligible set
+  - any non-nostro pairing carries NOSTRO_ACCOUNT after the update
+acceptance:
+  - only rows with IsNostroAccount true and no existing type are modified
+  - an existing non-empty CollateralAccountType is never overwritten
+  - all changes commit in one PostgreSQL transaction or none do
+  - no vault, linked account, balance or settlement value is read or written
+  - remaining untyped rows are reported rather than defaulted

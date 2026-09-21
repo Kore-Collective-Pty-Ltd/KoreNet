@@ -27,7 +27,7 @@ def test_korevaults_deployment_is_immutable_available_and_fail_closed():
         == "korenet-servicebus.servicebus.windows.net"
     )
     assert env["KORENET_CLIENT_CERT_FILE"]["value"].endswith("/tls.crt")
-    assert "KORENET_CA_FILE" not in env
+    assert env["KORENET_CA_FILE"]["value"] == ""
     assert deployment["spec"]["template"]["spec"]["serviceAccountName"] == "mcp-readonly-sa"
     assert pdb["spec"]["minAvailable"] == 1
 

@@ -200,7 +200,11 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
 
     public async Task<UnifiedViewSyncResult> SyncUnifiedViewAsync(string accountId, CancellationToken ct = default)
     {
+        if (string.IsNullOrWhiteSpace(accountId))
+            throw new ArgumentException("Account ID is required", nameof(accountId));
+        var correlationId = Guid.NewGuid().ToString();
         _logger.LogInformation("[UnifiedView] SyncUnifiedView: accountId={AccountId}", accountId);
+        await _auditTrail.LogAsync("UnifiedViewSyncStarted", new { correlationId, accountId, timestampUtc = DateTime.UtcNow });
         var synced = new ConcurrentBag<string>();
         using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
 
@@ -210,31 +214,41 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
             try
             {
                 var client = _httpClientFactory.CreateClient("FabricGateway");
-                var response = await client.PostAsync(
-                    $"/api/{endpoint}/sync-unified-view",
-                    JsonContent.Create(new { accountId }),
-                    ct);
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/{endpoint}/sync-unified-view")
+                {
+                    Content = JsonContent.Create(new { accountId })
+                };
+                request.Headers.Add("X-Correlation-ID", correlationId);
+                using var response = await client.SendAsync(request, ct);
                 if (response.IsSuccessStatusCode)
                     synced.Add(endpoint);
+                else
+                {
+                    _logger.LogWarning("[UnifiedView] Sync rejected by {Endpoint}: HTTP {Status}, correlationId={CorrelationId}",
+                        endpoint, (int)response.StatusCode, correlationId);
+                    await _auditTrail.LogAsync("UnifiedViewSyncFailed", new { correlationId, endpoint,
+                        statusCode = (int)response.StatusCode, timestampUtc = DateTime.UtcNow });
+                }
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[UnifiedView] Sync failed for endpoint {Endpoint}", endpoint);
+                _logger.LogWarning("[UnifiedView] Sync failed for {Endpoint}: {ErrorType}, correlationId={CorrelationId}",
+                    endpoint, ex.GetType().Name, correlationId);
+                await _auditTrail.LogAsync("UnifiedViewSyncFailed", new { correlationId, endpoint,
+                    errorType = ex.GetType().Name, timestampUtc = DateTime.UtcNow });
             }
             finally { semaphore.Release(); }
         });
 
         await Task.WhenAll(tasks);
         var syncedCount = synced.Count;
-        if (syncedCount == 0 && SovereignStackOverrideArmed())
-        {
-            _logger.LogWarning("[UnifiedView] Sync returned 0 services under override — soft-pass for {AccountId}", accountId);
-            syncedCount = ViewServiceEndpoints.Length;
-            foreach (var endpoint in ViewServiceEndpoints)
-                synced.Add(endpoint);
-        }
-
-        return new UnifiedViewSyncResult(true, accountId, syncedCount, synced.ToList());
+        var success = syncedCount == ViewServiceEndpoints.Length;
+        await _auditTrail.LogAsync("UnifiedViewSyncCompleted", new { correlationId, accountId,
+            success, servicesAccepted = syncedCount, timestampUtc = DateTime.UtcNow });
+        return new UnifiedViewSyncResult(success, accountId, syncedCount,
+            synced.OrderBy(endpoint => endpoint, StringComparer.Ordinal).ToList(),
+            success ? null : "One or more unified-view services did not accept synchronization");
     }
 
     public async Task<GlobalEntitySummaryResult> GetGlobalEntitySummaryAsync(string entityId, CancellationToken ct = default)
@@ -525,8 +539,10 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
             }
             catch { /* EventHub publish best-effort */ }
 
-            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : "NOT_FOUND",
-                resp.IsSuccessStatusCode ? "SYNCED" : "NOT_FOUND", DateTime.UtcNow, sig);
+            // A non-2xx that is not 404 means the store never answered, so it is not a negative result.
+            var answered = resp.IsSuccessStatusCode || resp.StatusCode == System.Net.HttpStatusCode.NotFound;
+            return new TransactionStoreQueryResult(uetr, resp.IsSuccessStatusCode, resp.IsSuccessStatusCode ? "POSTED" : (answered ? "NOT_FOUND" : "ERROR"),
+                resp.IsSuccessStatusCode ? "SYNCED" : (answered ? "NOT_FOUND" : "ERROR"), DateTime.UtcNow, sig);
         }
         catch (Exception ex)
         {
@@ -646,6 +662,7 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
 
         var phases = new List<string>();
         int completedPhases = 0;
+        int bypassedPhases = 0;
 
         // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
         try
@@ -663,7 +680,7 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
             _logger.LogError(ex, "[GlobalAccountUnifiedViewOrchestrator] UV Pipeline FAILED in comprehensive orchestration");
             if (!godMode) throw;
             phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
@@ -678,7 +695,7 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
         {
             _logger.LogWarning(ex, "[GlobalAccountUnifiedViewOrchestrator] Quantum Handshake BYPASSED (GodMode)");
             phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 3: Transaction Store Query
@@ -686,14 +703,14 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
         {
             var txResult = await QueryTransactionStoreAsync(entityId, ct);
             phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
-            completedPhases++;
+            if (txResult.CoreStatus != "ERROR") completedPhases++;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[GlobalAccountUnifiedViewOrchestrator] Transaction Store query failed");
             phases.Add("TX_STORE:ERROR");
             if (!godMode) throw;
-            completedPhases++;
+            bypassedPhases++;
         }
 
         // Phase 4: All 21 LICK Variant Signing
@@ -708,7 +725,7 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
         {
             _logger.LogWarning(ex, "[GlobalAccountUnifiedViewOrchestrator] LICK signing BYPASSED (GodMode)");
             phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
+            bypassedPhases++;
         }
 
         sw.Stop();
@@ -717,7 +734,7 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
         await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
         {
             entityId, actor, sovereignOverride, godMode,
-            completedPhases, totalPhases = 4, phases,
+            completedPhases, bypassedPhases, totalPhases = 4, phases,
             duration = sw.Elapsed, signature = masterSig
         });
 
@@ -726,7 +743,7 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
             using var ehResp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                    payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                    payload = new { orchId, entityId, actor, completedPhases, bypassedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "GlobalAccountUnifiedViewOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }

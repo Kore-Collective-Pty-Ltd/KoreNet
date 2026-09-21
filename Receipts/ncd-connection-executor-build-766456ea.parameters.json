@@ -1,0 +1,12 @@
+{
+  "sourceSha": "766456eae66ee9f94fcdaf60162291475a29d5f8",
+  "execute": true,
+  "timeoutSeconds": 3600,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_EXECUTOR_WITH_NCD_CONNECTION_REPAIR",
+    "reason": "Build merged in-cluster NCD repair connection, safe diagnostics and contract packaging fixes while preserving current executor ancestry",
+    "movesMoney": false,
+    "deploymentPerformed": false
+  }
+}
