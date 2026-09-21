@@ -23,5 +23,20 @@
     <PackageReference Include="Azure.Identity" Version="1.14.2" />
     <!-- Pinned to the version Microsoft.Data.SqlClient binds for Entra auth. -->
     <PackageReference Include="Microsoft.Identity.Client" Version="4.73.1" />
+    <PackageReference Include="Grpc.AspNetCore" Version="2.66.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
+    <PackageReference Include="Grpc.Tools" Version="2.67.0" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="Protos/korenet_data.proto" GrpcServices="Both" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KoreNet.AzureSql.Tests" />
   </ItemGroup>
 </Project>
