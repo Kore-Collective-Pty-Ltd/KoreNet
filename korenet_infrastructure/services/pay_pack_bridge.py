@@ -99,6 +99,8 @@ def build_template_tx(ctx: Any, profile: BankIssuerProfile) -> Dict[str, Any]:
     color = _BANK_COLORS.get(profile.code, "#003087")
     date_compact = now.strftime("%Y%m%d")
     seed = f"{kore_id}:{uetr}:{ctx.amount}".encode()
+    settlement_confirmed = bool(getattr(ctx, "settlement_confirmed", False))
+    blockchain_anchor = str(getattr(ctx, "blockchain_anchor", "") or "")
 
     return {
         "transfer_id": pid,
@@ -145,10 +147,10 @@ def build_template_tx(ctx: Any, profile: BankIssuerProfile) -> Dict[str, Any]:
         "gpi_status": "ACSC",
         "gpi_status_description": "Accepted Settlement Completed",
         "apo_state": "SPENDABLE",
-        "settlement_status": "SETTLED",
-        "confirmed_settlement": True,
-        "reconciliation_status": "CONFIRMED",
-        "reconciliation_passed": True,
+        "settlement_status": "SETTLED" if settlement_confirmed else "PENDING",
+        "confirmed_settlement": settlement_confirmed,
+        "reconciliation_status": "CONFIRMED" if settlement_confirmed else "PENDING",
+        "reconciliation_passed": settlement_confirmed,
         "bank_ack": f"ACK-{trn}",
         "transfer_track_ok": True,
         "uetr_search_ok": True,
@@ -160,7 +162,7 @@ def build_template_tx(ctx: Any, profile: BankIssuerProfile) -> Dict[str, Any]:
         "primary_pid": f"PID-P-{hashlib.sha256(seed + b'p').hexdigest()[:12].upper()}",
         "secondary_pid": f"PID-S-{hashlib.sha256(seed + b's').hexdigest()[:12].upper()}",
         "verification_hash": hashlib.sha256(seed + b"verify").hexdigest(),
-        "blockchain_anchor": hashlib.sha256(seed + b"chain").hexdigest(),
+        "blockchain_anchor": blockchain_anchor,
         "gfo_id": f"GFO777-{date_compact}-{hashlib.sha256(seed + b'gfo').hexdigest()[:8].upper()}",
         "kip_resync_id": f"KIPRESYNC-{date_compact}-{hashlib.sha256(seed + b'kip').hexdigest()[:8].upper()}",
     }
