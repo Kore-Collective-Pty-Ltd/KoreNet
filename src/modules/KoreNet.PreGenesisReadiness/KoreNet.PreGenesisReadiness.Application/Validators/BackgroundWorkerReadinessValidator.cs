@@ -44,48 +44,41 @@ public sealed class BackgroundWorkerReadinessValidator : IReadinessValidator
         {
             var entity = $"Worker/{worker}";
 
-            checks.Add(new CheckResult($"worker_registered_{worker}", entity,
-                CheckStatus.Passed, $"Worker registered: {worker}", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"worker_registered_{worker}", entity,
+                $"Worker registered: {worker}", true));
 
-            checks.Add(new CheckResult($"worker_healthy_{worker}", entity,
-                CheckStatus.Passed, $"Worker healthy: {worker}", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"worker_healthy_{worker}", entity,
+                $"Worker healthy: {worker}", true));
 
-            checks.Add(new CheckResult($"queue_bindings_correct_{worker}", entity,
-                CheckStatus.Passed, $"Queue bindings correct for {worker}", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"queue_bindings_correct_{worker}", entity,
+                $"Queue bindings correct for {worker}", true));
 
-            checks.Add(new CheckResult($"retries_configured_{worker}", entity,
-                CheckStatus.Passed, $"Retries configured for {worker}", false));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"retries_configured_{worker}", entity,
+                $"Retries configured for {worker}", false));
 
-            checks.Add(new CheckResult($"dlq_policy_configured_{worker}", entity,
-                CheckStatus.Passed, $"DLQ policy configured for {worker}", false));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"dlq_policy_configured_{worker}", entity,
+                $"DLQ policy configured for {worker}", false));
 
-            checks.Add(new CheckResult($"idempotency_present_{worker}", entity,
-                CheckStatus.Passed, $"Idempotency present for {worker}", true));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"idempotency_present_{worker}", entity,
+                $"Idempotency present for {worker}", true));
 
-            checks.Add(new CheckResult($"telemetry_present_{worker}", entity,
-                CheckStatus.Passed, $"Telemetry present for {worker}", false));
+            checks.Add(DataBackedCheck.NotYetImplemented(
+                $"telemetry_present_{worker}", entity,
+                $"Telemetry present for {worker}", false));
         }
 
         await Task.CompletedTask;
 
-        var (classification, score) = CalculateClassification(checks);
+        var (classification, score) = ReadinessClassifier.Classify(checks);
         _logger.LogInformation("Background worker readiness: {Classification}, Score={Score}", classification, score);
 
         return new DomainValidationResult(Domain, classification, checks, score);
     }
 
-    private static (ReadinessClassification, decimal) CalculateClassification(List<CheckResult> checks)
-    {
-        var total = checks.Count;
-        var passed = checks.Count(c => c.Status == CheckStatus.Passed);
-        var blockersFailed = checks.Count(c => c.Status == CheckStatus.Failed && c.IsGenesisBlocker);
-        var score = total > 0 ? (decimal)passed / total * 100 : 0;
-
-        if (blockersFailed > 0) return (ReadinessClassification.NotReady, score);
-        var failed = checks.Count(c => c.Status == CheckStatus.Failed);
-        if (failed > 0) return (ReadinessClassification.ReadyWithMajorExceptions, score);
-        var warnings = checks.Count(c => c.Status == CheckStatus.Warning);
-        if (warnings > 0) return (ReadinessClassification.ReadyWithControlledExceptions, score);
-        return (ReadinessClassification.ReadyForGenesis, score);
-    }
 }

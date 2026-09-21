@@ -214,7 +214,7 @@ if ($ApplyKeyVaultCsi) {
 }
 
 Write-Host @"
-FNB OAuth helper ù no action selected.
+FNB OAuth helper [byte 0x9d] no action selected.
 
   -VerifyOnly              Check pod env (SET/MISSING only)
   -SetKorenetSecrets       Patch korenet-secrets + env (prompts for creds)

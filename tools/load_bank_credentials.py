@@ -16,10 +16,12 @@ Usage:
     python tools/load_bank_credentials.py --bank all --check
     python tools/load_bank_credentials.py --bank citibank --self-test
 """
+
 from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -118,7 +120,176 @@ BANKS: Dict[str, BankSpec] = {
             CredentialSpec("FNB_CLIENT_SECRET", ("FNB-CLIENT-SECRET",)),
         ],
     ),
+    # ČSOB Slovakia MultiCash host-to-host (SFTP file exchange).
+    # Every value is bank-issued; none has a default. The host-key fingerprint is
+    # mandatory because an unpinned SSH channel is a man-in-the-middle exposure.
+    "csob_sk": BankSpec(
+        key="csob_sk",
+        display="CSOB Slovakia (CEKOSKBX) - MultiCash H2H",
+        connector_module="korenet_infrastructure.banking_rails.csob_sk_connector",
+        connector_class="CsobSkConnector",
+        credentials=[
+            CredentialSpec("CSOB_SK_SFTP_HOST", ("CSOB-SK-SFTP-HOST",)),
+            CredentialSpec("CSOB_SK_SFTP_PORT", ("CSOB-SK-SFTP-PORT",), required=False),
+            CredentialSpec("CSOB_SK_SFTP_USERNAME", ("CSOB-SK-SFTP-USERNAME",)),
+            # The measured endpoint advertises password auth only; a registered
+            # key is accepted instead where the server offers publickey.
+            CredentialSpec("CSOB_SK_SFTP_PASSWORD", ("CSOB-SK-SFTP-PASSWORD",)),
+            CredentialSpec(
+                "CSOB_SK_SFTP_PRIVATE_KEY",
+                ("CSOB-SK-SFTP-PRIVATE-KEY",),
+                required=False,
+            ),
+            CredentialSpec(
+                "CSOB_SK_SFTP_PRIVATE_KEY_PASSPHRASE",
+                ("CSOB-SK-SFTP-PRIVATE-KEY-PASSPHRASE",),
+                required=False,
+            ),
+            CredentialSpec(
+                "CSOB_SK_SFTP_HOST_KEY_SHA256", ("CSOB-SK-SFTP-HOST-KEY-SHA256",)
+            ),
+            CredentialSpec("CSOB_SK_SFTP_OUTBOUND_DIR", ("CSOB-SK-SFTP-OUTBOUND-DIR",)),
+            CredentialSpec("CSOB_SK_SFTP_INBOUND_DIR", ("CSOB-SK-SFTP-INBOUND-DIR",)),
+            CredentialSpec(
+                "CSOB_SK_SFTP_ACK_DIR",
+                ("CSOB-SK-ACK-DIR", "CSOB-SK-SFTP-ACK-DIR"),
+                required=False,
+            ),
+            CredentialSpec(
+                "CSOB_SK_ORIGINATOR_IBAN",
+                ("CSOB-SK-ACCOUNT-NUMBER", "CSOB-SK-ORIGINATOR-IBAN"),
+            ),
+            CredentialSpec(
+                "CSOB_SK_ORIGINATOR_NAME",
+                ("CSOB-SK-ACCOUNT-NAME", "CSOB-SK-ORIGINATOR-NAME"),
+            ),
+            CredentialSpec("CSOB_SK_BIC", ("CSOB-SK-SWIFT",), required=False),
+        ],
+    ),
+    # Same bank, same pain.001, different transport. FTPS pins the server
+    # certificate because FTP has no host-key equivalent.
+    "csob_sk_ftps": BankSpec(
+        key="csob_sk_ftps",
+        display="CSOB Slovakia (CEKOSKBX) - MultiCash FTPS",
+        connector_module="korenet_infrastructure.banking_rails.csob_sk_connector",
+        connector_class="CsobSkConnector",
+        credentials=[
+            CredentialSpec("CSOB_SK_FTPS_HOST", ("CSOB-SK-FTPS-HOST",)),
+            CredentialSpec("CSOB_SK_FTPS_PORT", ("CSOB-SK-FTPS-PORT",), required=False),
+            CredentialSpec("CSOB_SK_FTPS_USERNAME", ("CSOB-SK-FTPS-USERNAME",)),
+            CredentialSpec("CSOB_SK_FTPS_PASSWORD", ("CSOB-SK-FTPS-PASSWORD",)),
+            CredentialSpec("CSOB_SK_FTPS_CERT_SHA256", ("CSOB-SK-FTPS-CERT-SHA256",)),
+            CredentialSpec(
+                "CSOB_SK_FTPS_TLS_MODE", ("CSOB-SK-FTPS-TLS-MODE",), required=False
+            ),
+            CredentialSpec("CSOB_SK_FTPS_OUTBOUND_DIR", ("CSOB-SK-FTPS-OUTBOUND-DIR",)),
+            CredentialSpec("CSOB_SK_FTPS_INBOUND_DIR", ("CSOB-SK-FTPS-INBOUND-DIR",)),
+            CredentialSpec(
+                "CSOB_SK_FTPS_ACK_DIR", ("CSOB-SK-FTPS-ACK-DIR",), required=False
+            ),
+            CredentialSpec("CSOB_SK_ORIGINATOR_IBAN", ("CSOB-SK-ORIGINATOR-IBAN",)),
+            CredentialSpec("CSOB_SK_ORIGINATOR_NAME", ("CSOB-SK-ORIGINATOR-NAME",)),
+        ],
+    ),
+    # EBICS is XML over HTTPS, not file transfer: subscriber triple plus the
+    # A006/X002/E002 keystore, and the HPB bank-key hash confirmed out of band.
+    "csob_sk_ebics": BankSpec(
+        key="csob_sk_ebics",
+        display="CSOB Slovakia (CEKOSKBX) - MultiCash EBICS",
+        connector_module="korenet_infrastructure.banking_rails.csob_sk_connector",
+        connector_class="CsobSkConnector",
+        credentials=[
+            CredentialSpec("CSOB_SK_EBICS_URL", ("CSOB-SK-EBICS-URL",)),
+            CredentialSpec("CSOB_SK_EBICS_HOST_ID", ("CSOB-SK-EBICS-HOST-ID",)),
+            CredentialSpec("CSOB_SK_EBICS_PARTNER_ID", ("CSOB-SK-EBICS-PARTNER-ID",)),
+            CredentialSpec("CSOB_SK_EBICS_USER_ID", ("CSOB-SK-EBICS-USER-ID",)),
+            CredentialSpec(
+                "CSOB_SK_EBICS_VERSION", ("CSOB-SK-EBICS-VERSION",), required=False
+            ),
+            CredentialSpec(
+                "CSOB_SK_EBICS_KEYSTORE_P12", ("CSOB-SK-EBICS-KEYSTORE-P12",)
+            ),
+            CredentialSpec(
+                "CSOB_SK_EBICS_KEYSTORE_PASSWORD", ("CSOB-SK-EBICS-KEYSTORE-PASSWORD",)
+            ),
+            CredentialSpec(
+                "CSOB_SK_EBICS_BANK_KEY_HASH", ("CSOB-SK-EBICS-BANK-KEY-HASH",)
+            ),
+            CredentialSpec(
+                "CSOB_SK_EBICS_UPLOAD_ORDER_TYPE",
+                ("CSOB-SK-EBICS-UPLOAD-ORDER-TYPE",),
+                required=False,
+            ),
+            CredentialSpec(
+                "CSOB_SK_EBICS_DOWNLOAD_ORDER_TYPE",
+                ("CSOB-SK-EBICS-DOWNLOAD-ORDER-TYPE",),
+                required=False,
+            ),
+            CredentialSpec("CSOB_SK_ORIGINATOR_IBAN", ("CSOB-SK-ORIGINATOR-IBAN",)),
+            CredentialSpec("CSOB_SK_ORIGINATOR_NAME", ("CSOB-SK-ORIGINATOR-NAME",)),
+        ],
+    ),
+    # Standard Bank inbound statement collection (SFTP). Distinct from the H2H
+    # payment-rail aliases; collection is read-only with its own credentials.
+    # No default host: every previously recorded SB host is NXDOMAIN, so the
+    # endpoint must come from Standard Bank's onboarding pack.
+    "standard_bank_collector": BankSpec(
+        key="standard_bank_collector",
+        display="Standard Bank (SBZAZAJJ) - statement collection",
+        connector_module="korenet_infrastructure.banking_rails.standard_bank_collector",
+        connector_class="StandardBankCollector",
+        credentials=[
+            CredentialSpec("STANDARD_BANK_SFTP_HOST", ("STANDARD-BANK-SFTP-HOST",)),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_PORT", ("STANDARD-BANK-SFTP-PORT",), required=False
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_USERNAME", ("STANDARD-BANK-SFTP-USERNAME",)
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_PASSWORD",
+                ("STANDARD-BANK-SFTP-PASSWORD",),
+                required=False,
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_PRIVATE_KEY",
+                ("STANDARD-BANK-SFTP-PRIVATE-KEY",),
+                required=False,
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_PRIVATE_KEY_PASSPHRASE",
+                ("STANDARD-BANK-SFTP-PRIVATE-KEY-PASSPHRASE",),
+                required=False,
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_HOST_KEY_SHA256",
+                ("STANDARD-BANK-SFTP-HOST-KEY-SHA256",),
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_INBOUND_DIR", ("STANDARD-BANK-SFTP-INBOUND-DIR",)
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_SFTP_ACK_DIR",
+                ("STANDARD-BANK-SFTP-ACK-DIR",),
+                required=False,
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_ACCOUNT_NUMBER", ("STANDARD-BANK-ACCOUNT-NUMBER",)
+            ),
+            CredentialSpec(
+                "STANDARD_BANK_ACCOUNT_NAME",
+                ("STANDARD-BANK-ACCOUNT-NAME",),
+                required=False,
+            ),
+        ],
+    ),
 }
+
+
+def _az_executable() -> str:
+    """Resolve the az CLI. On Windows it is az.cmd, which a list-form
+    subprocess call will not find by bare name."""
+    return shutil.which("az") or "az"
 
 
 def _get_secret(vault: str, name: str) -> Optional[str]:
@@ -138,7 +309,7 @@ def _get_secret(vault: str, name: str) -> Optional[str]:
     try:
         proc = subprocess.run(
             [
-                "az",
+                _az_executable(),
                 "keyvault",
                 "secret",
                 "show",

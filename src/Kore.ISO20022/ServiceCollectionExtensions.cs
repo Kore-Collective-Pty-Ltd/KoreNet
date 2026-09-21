@@ -33,4 +33,5 @@ public class Iso20022Options
     public bool SchemaValidationEnabled { get; set; } = true;
     public string UetrNamespace { get; set; } = "urn:iso:std:iso:20022:tech:xsd";
     public string SchemaDirectory { get; set; } = "XmlSchemas";
+    public Dictionary<string, string> SchemaVersions { get; set; } = new(StringComparer.Ordinal);
 }

@@ -223,7 +223,11 @@ public class KoreNationService : IKoreNationService
 
     public Task<bool> ValidateCrossBorderTransferAsync(CrossBorderValidationRequest request)
     {
-        return Task.FromResult(true);
+        // No corridor/sanctions verification source is wired; deny rather than assert an unverified pass.
+        _logger.LogWarning(
+            "ValidateCrossBorderTransferAsync has no verification source; denying. {Source}->{Destination} {Amount} {Currency}, purpose: {Purpose}",
+            request.SourceNationId, request.DestinationNationId, request.Amount, request.Currency, request.Purpose);
+        return Task.FromResult(false);
     }
 
     // Tax & Reporting

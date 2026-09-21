@@ -19,6 +19,9 @@ namespace KoreNet.API.Models
         public string Environment { get; set; } = "production";
         public string Priority { get; set; } = "Critical";
 
+        /// <summary>Overrides the configured master treasury vault for this currency.</summary>
+        public string? SourceVaultId { get; set; }
+
         /// <summary>
         /// Enable auto-approval for internal KoreNet operations.
         /// When true, bypasses manual validation requirements and auto-generates compliance documentation IDs.

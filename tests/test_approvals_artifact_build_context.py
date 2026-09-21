@@ -24,11 +24,15 @@ def _rules() -> list[str]:
 
 
 def test_approvals_proof_is_the_only_final_artifact_reinclude():
-    assert _rules()[-3:] == [
+    rules = _rules()
+    artifact_rules = [rule for rule in rules if rule.lstrip("!").startswith("artifacts/")]
+    assert artifact_rules[-3:] == [
         "!artifacts/",
         "artifacts/*",
         f"!{PROOF_PATH}",
     ]
+    reset = max(index for index, rule in enumerate(rules) if rule == "artifacts/*")
+    assert [rule for rule in rules[reset + 1:] if rule.startswith("!artifacts/")] == [f"!{PROOF_PATH}"]
 
 
 def test_approvals_host_dependency_exists_and_matches_allowlist():

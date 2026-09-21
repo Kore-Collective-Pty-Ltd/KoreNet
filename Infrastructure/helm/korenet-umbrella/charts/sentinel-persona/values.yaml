@@ -1,5 +1,10 @@
 replicaCount: 1
 
+containerPort: 8080
+startupProbe: {}
+readinessProbe: {}
+livenessProbe: {}
+
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: IfNotPresent

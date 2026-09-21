@@ -1,0 +1,1 @@
+C:\Code\korenetnew>  "C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\\..\python.exe" -IBm azure.cli account get-access-token --resource-type ms-graph --query {expiresOn:expiresOn,tenant:tenant,subscription:subscription,tokenPresent:length(accessToken) -o json

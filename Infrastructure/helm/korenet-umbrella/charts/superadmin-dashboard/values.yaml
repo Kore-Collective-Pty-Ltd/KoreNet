@@ -541,9 +541,11 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 livenessProbe: {}
+# /health/ready is a static stub added after the deployed image was built, so it
+# 404s there; /health is the same static check and is served by every build.
 readinessProbe:
   httpGet:
-    path: /health/ready
+    path: /health
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5

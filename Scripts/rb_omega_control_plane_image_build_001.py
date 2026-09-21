@@ -232,6 +232,10 @@ def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, 
 def validate_receipt(
     receipt: dict[str, Any], source_sha: str, correlation_id: str
 ) -> dict[str, Any]:
+    if not isinstance(source_sha, str) or not COMMIT_RE.fullmatch(source_sha):
+        raise RunbookError("Receipt source must be an exact lowercase commit SHA", 14)
+    if not isinstance(correlation_id, str) or not github.CORRELATION_RE.fullmatch(correlation_id):
+        raise RunbookError("Receipt correlation must be a UUID", 14)
     try:
         timestamp = datetime.fromisoformat(
             receipt["timestampUtc"].replace("Z", "+00:00")
@@ -288,6 +292,19 @@ def validate_receipt(
     return {
         "images": {name: images[name] for name in IMAGE_PATTERNS},
         "supplyChain": supply_chain,
+        "gitopsValues": {
+            chart: {
+                "image": {
+                    "repository": images[image_key].split("@", 1)[0],
+                    "digest": images[image_key].split("@", 1)[1],
+                    "tag": source_sha,
+                }
+            }
+            for chart, image_key in (
+                ("koreorchestrator", "orchestratorImage"),
+                ("koreaudit", "auditImage"),
+            )
+        },
     }
 
 
@@ -347,6 +364,7 @@ def main() -> int:
             sourceSha=parameters["sourceSha"],
             images=evidence["images"],
             supplyChain=evidence["supplyChain"],
+            gitopsValues=evidence["gitopsValues"],
         )
         return 0
     except (RunbookError, github.RunbookError) as error:

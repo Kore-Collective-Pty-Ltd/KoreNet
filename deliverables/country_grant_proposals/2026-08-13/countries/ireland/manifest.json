@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Ireland",
+  "iso2": "IE",
+  "iso3": "IRL",
+  "region": "Europe",
+  "capital": "Dublin",
+  "centralBank": "Central Bank of Ireland",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "2efa3547cdeca9124c4028e91c77485137cf0434775b30ceab9da73df487659d",
+      "sizeBytes": 3760
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "099e8d99f1055f6addf8ffc4ff02fec5df0f60a9e6e7f5cc87303824ffadaae3",
+      "sizeBytes": 4114
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "4f95a6b6890f74fe8dc158612d962a3bf07e2d5bbdd2430f2857a88e4bb9e3a9",
+      "sizeBytes": 3824
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "2a753ce2acbc2e92de63df6ce96452b30891643d1f68296601665c58c3fa19eb",
+      "sizeBytes": 3919
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "d64a30d7805585c7162569c9be3b5c3591fa85d8dcb31750ad6112094bff839d",
+      "sizeBytes": 3808
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "e5ff42da57e8293252c0864a0d4d434925edd101dfaf5069e662eb0cf447d1c9",
+      "sizeBytes": 4953
+    }
+  ]
+}

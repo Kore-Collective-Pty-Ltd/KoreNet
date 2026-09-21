@@ -23,8 +23,10 @@ const ALLOWED_STATEFUL_SET = 'ncd-portal';
 const ALLOWED_CONTAINER = 'ncd-portal';
 const IMAGE_PREFIX = 'korenetsacr.azurecr.io/korenet/ncd-portal:';
 const TARGET_IMAGE_PATTERN = /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal:([0-9a-f]{40})$/;
-const ROLLBACK_IMAGE =
-  'korenetsacr.azurecr.io/korenet/ncd-portal:581fcda5ae35ea9b6c07cb7b62959b04fa249828';
+const ROLLBACK_DIGEST_PATTERN = /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal@sha256:[0-9a-f]{64}$/;
+const SOURCE_IMAGE_PATTERN = /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$/;
+const BASELINE_JSON_PATH = 'jsonpath={.metadata.uid}{"\\t"}{.metadata.generation}{"\\t"}{.status.observedGeneration}{"\\t"}{.spec.replicas}{"\\t"}{.status.readyReplicas}{"\\t"}{.status.updatedReplicas}{"\\t"}{.status.currentRevision}{"\\t"}{.status.updateRevision}{"\\t"}{.spec.template.spec.containers[?(@.name=="ncd-portal")].image}';
+const POD_DIGEST_JSON_PATH = 'jsonpath={range .items[*]}{.metadata.name}{"\\t"}{.metadata.ownerReferences[?(@.controller==true)].uid}{"\\t"}{.metadata.deletionTimestamp}{"\\t"}{.metadata.labels.controller-revision-hash}{"\\t"}{.spec.containers[?(@.name=="ncd-portal")].image}{"\\t"}{.status.containerStatuses[?(@.name=="ncd-portal")].imageID}{"\\t"}{.status.containerStatuses[?(@.name=="ncd-portal")].ready}{"\\n"}{end}';
 const VERIFICATION_URLS = [
   'https://ncd.korenet.cloud/health',
   'https://ncd.korenet.cloud/ready',
@@ -121,8 +123,20 @@ function validateParameters(parameters: Record<string, unknown>): string | null 
   if (parameters['sourceCommit'] !== imageMatch[1]) {
     return 'sourceCommit must exactly match the 40-character image commit tag';
   }
-  if (parameters['rollbackImage'] !== ROLLBACK_IMAGE) {
-    return `rollbackImage must be ${ROLLBACK_IMAGE}`;
+  const rollbackImage = parameters['rollbackImage'];
+  if (typeof rollbackImage !== 'string'
+    || (!TARGET_IMAGE_PATTERN.test(rollbackImage) && !ROLLBACK_DIGEST_PATTERN.test(rollbackImage))
+    || rollbackImage === image) {
+    return 'rollbackImage must be a distinct commit-addressed or SHA-256 digest NCD Portal image';
+  }
+  const rollbackSourceImage = parameters['rollbackSourceImage'];
+  if (ROLLBACK_DIGEST_PATTERN.test(rollbackImage)) {
+    if (typeof rollbackSourceImage !== 'string' || !SOURCE_IMAGE_PATTERN.test(rollbackSourceImage)
+      || rollbackSourceImage === image) {
+      return 'rollbackSourceImage must bind the current NCD Portal tag for digest rollback';
+    }
+  } else if (rollbackSourceImage !== undefined) {
+    return 'rollbackSourceImage is permitted only for digest rollback';
   }
   if (parameters['rollbackOnFailure'] !== true) {
     return 'rollbackOnFailure must be true';
@@ -149,6 +163,38 @@ function readCurrentImage(runner: NcdPortalKubectlRunner): {
   return { image: result.stdout.trim(), result };
 }
 
+function verifyRollbackDigest(
+  runner: NcdPortalKubectlRunner, sourceImage: string, digestImage: string,
+): string | null {
+  const args = ['-n', ALLOWED_NAMESPACE, 'get', 'statefulset', ALLOWED_STATEFUL_SET, '-o', BASELINE_JSON_PATH];
+  const baseline = runner(args);
+  const fields = baseline.stdout.trim().split('\t');
+  const [uid, generation, observed, desired, ready, updated, revision, updateRevision, image] = fields;
+  if (baseline.status !== 0 || fields.length !== 9 || !uid || !revision
+    || !/^\d+$/.test(generation) || generation !== observed
+    || !/^[1-9]\d*$/.test(desired) || desired !== ready || desired !== updated
+    || revision !== updateRevision || image !== sourceImage) {
+    return 'rollback baseline must be a stable, fully ready StatefulSet matching the bound source image';
+  }
+  const pods = runner(['-n', ALLOWED_NAMESPACE, 'get', 'pods', '-l', 'app=ncd-portal', '-o', POD_DIGEST_JSON_PATH]);
+  if (pods.status !== 0) return 'rollback baseline pod evidence is unavailable';
+  const rows = pods.stdout.trim().split('\n').filter(Boolean).map(line => line.replace(/\r$/, '').split('\t'));
+  if (rows.some(row => row.length !== 7)) return 'rollback baseline pod evidence is malformed';
+  const owned = rows.filter(row => row[1] === uid);
+  if (owned.length !== Number(desired) || new Set(owned.map(row => row[0])).size !== owned.length
+    || owned.some(([name, , deleting, podRevision, podImage, imageId, podReady]) => (
+      !name || deleting !== '' || podRevision !== revision || podImage !== sourceImage || podReady !== 'true'
+      || imageId.replace(/^(docker-pullable|containerd):\/\//, '') !== digestImage
+    ))) {
+    return 'rollback baseline requires every owned NCD pod to be ready on the approved digest';
+  }
+  const after = runner(args);
+  if (after.status !== 0 || after.stdout.trim() !== baseline.stdout.trim()) {
+    return 'rollback baseline changed during digest verification';
+  }
+  return null;
+}
+
 function setImage(runner: NcdPortalKubectlRunner, image: string): NcdPortalCommandResult {
   return runner([
     '-n',
@@ -157,15 +203,6 @@ function setImage(runner: NcdPortalKubectlRunner, image: string): NcdPortalComma
     'image',
     `statefulset/${ALLOWED_STATEFUL_SET}`,
     `${ALLOWED_CONTAINER}=${image}`,
-  ]);
-}
-
-function setAccess(runner: NcdPortalKubectlRunner, allowAll: boolean): NcdPortalCommandResult {
-  return runner([
-    '-n', ALLOWED_NAMESPACE, 'set', 'env', `statefulset/${ALLOWED_STATEFUL_SET}`,
-    `--containers=${ALLOWED_CONTAINER}`,
-    `AUTH_ALLOW_ALL_M365_USERS=${allowAll ? 'true' : 'false'}`,
-    ...(allowAll ? ['AUTH_REQUIRE_M365_DOMAIN-'] : ['AUTH_REQUIRE_M365_DOMAIN=korenet.cloud']),
   ]);
 }
 
@@ -235,14 +272,17 @@ function verifyPublicSurface(http: NcdPortalHttpRunner): { ok: boolean; detail: 
   return { ok: true, detail: 'health and readiness verified' };
 }
 
-function rollback(runner: NcdPortalKubectlRunner): { ok: boolean; detail: string; output: string } {
-  const access = setAccess(runner, false);
-  const restored = setImage(runner, ROLLBACK_IMAGE);
-  if (access.status !== 0 || restored.status !== 0) {
+function rollback(runner: NcdPortalKubectlRunner, rollbackImage: string, targetImage: string): { ok: boolean; detail: string; output: string } {
+  const before = readCurrentImage(runner);
+  if (before.result.status !== 0 || before.image !== targetImage) {
+    return { ok: false, detail: 'rollback refused: current image is unreadable or changed concurrently', output: '' };
+  }
+  const restored = setImage(runner, rollbackImage);
+  if (restored.status !== 0) {
     return {
       ok: false,
-      detail: `rollback mutation failed: ${tail(access.stderr || restored.stderr || restored.stdout, 500)}`,
-      output: [access.stdout, restored.stdout].filter(Boolean).join('\n'),
+      detail: `rollback mutation failed: ${tail(restored.stderr || restored.stdout, 500)}`,
+      output: restored.stdout,
     };
   }
   const rollout = waitForRollout(runner);
@@ -254,16 +294,20 @@ function rollback(runner: NcdPortalKubectlRunner): { ok: boolean; detail: string
     };
   }
   const current = readCurrentImage(runner);
-  if (current.result.status !== 0 || current.image !== ROLLBACK_IMAGE) {
+  if (current.result.status !== 0 || current.image !== rollbackImage) {
     return {
       ok: false,
       detail: `rollback image verification failed: ${tail(current.result.stderr || current.image, 500)}`,
       output: [restored.stdout, rollout.stdout, current.result.stdout].filter(Boolean).join('\n'),
     };
   }
+  if (ROLLBACK_DIGEST_PATTERN.test(rollbackImage)) {
+    const invalid = verifyRollbackDigest(runner, rollbackImage, rollbackImage);
+    if (invalid) return { ok: false, detail: `rollback digest verification failed: ${invalid}`, output: '' };
+  }
   return {
     ok: true,
-    detail: `rollback succeeded to ${ROLLBACK_IMAGE}`,
+    detail: `rollback succeeded to ${rollbackImage}`,
     output: [restored.stdout, rollout.stdout, current.result.stdout].filter(Boolean).join('\n'),
   };
 }
@@ -273,8 +317,10 @@ function failAfterMutation(
   detail: string,
   runner: NcdPortalKubectlRunner,
   output: string,
+  rollbackImage: string,
+  targetImage: string,
 ): NcdPortalRolloutResult {
-  const restored = rollback(runner);
+  const restored = rollback(runner, rollbackImage, targetImage);
   return failed(
     correlationId,
     `${detail}; ${restored.detail}`,
@@ -296,6 +342,9 @@ export function dispatchNcdPortalRolloutRunbook(
   if (invalid) return failed(correlationId, invalid);
 
   const targetImage = parameters['image'] as string;
+  const rollbackImage = parameters['rollbackImage'] as string;
+  const digestRollback = ROLLBACK_DIGEST_PATTERN.test(rollbackImage);
+  const rollbackSourceImage = digestRollback ? parameters['rollbackSourceImage'] as string : rollbackImage;
   const current = readCurrentImage(kubectlRunner);
   if (current.result.status !== 0) {
     return failed(
@@ -303,24 +352,21 @@ export function dispatchNcdPortalRolloutRunbook(
       `failed to read current image: ${tail(current.result.stderr || current.result.stdout, 500)}`,
     );
   }
-  if (current.image !== ROLLBACK_IMAGE && current.image !== targetImage) {
+  if (current.image !== rollbackImage && current.image !== rollbackSourceImage && current.image !== targetImage) {
     return failed(correlationId, `refusing unexpected current image ${current.image}`);
+  }
+  if (digestRollback && current.image !== targetImage) {
+    const invalidBaseline = verifyRollbackDigest(kubectlRunner, current.image, rollbackImage);
+    if (invalidBaseline) return failed(correlationId, invalidBaseline);
   }
 
   if (parameters['dryRun'] === true || parameters['dry_run'] === true) {
     return completed(correlationId, 'DRY_RUN', current.image, `target=${targetImage}`);
   }
 
-  const access = setAccess(kubectlRunner, true);
-  if (access.status !== 0) {
-    setAccess(kubectlRunner, false);
-    return failed(correlationId, `set-env failed before image mutation: ${tail(access.stderr || access.stdout, 500)}`);
-  }
-
   if (current.image === targetImage) {
     const rollout = waitForRollout(kubectlRunner);
     if (rollout.status !== 0) {
-      setAccess(kubectlRunner, false);
       return failed(
         correlationId,
         `target image is already configured but rollout verification failed: ${tail(rollout.stderr || rollout.stdout, 500)}`,
@@ -329,19 +375,17 @@ export function dispatchNcdPortalRolloutRunbook(
     }
     const publicCheck = verifyPublicSurface(httpRunner);
     if (!publicCheck.ok) {
-      setAccess(kubectlRunner, false);
       return failed(
         correlationId,
         `target image is already configured but public verification failed: ${publicCheck.detail}`,
         rollout.stdout,
       );
     }
-    return completed(correlationId, 'IDEMPOTENT', targetImage, `tenant-wide M365 access applied; ${publicCheck.detail}`);
+    return completed(correlationId, 'IDEMPOTENT', targetImage, publicCheck.detail);
   }
 
   const applied = setImage(kubectlRunner, targetImage);
   if (applied.status !== 0) {
-    setAccess(kubectlRunner, false);
     return failed(
       correlationId,
       `set-image failed before mutation was established: ${tail(applied.stderr || applied.stdout, 500)}`,
@@ -357,6 +401,8 @@ export function dispatchNcdPortalRolloutRunbook(
       `target rollout failed: ${tail(rollout.stderr || rollout.stdout, 500)}`,
       kubectlRunner,
       applyOutput,
+      rollbackImage,
+      targetImage,
     );
   }
 
@@ -367,6 +413,8 @@ export function dispatchNcdPortalRolloutRunbook(
       `post-rollout image verification failed: expected ${targetImage}, got ${verifiedImage.image || '<unreadable>'}`,
       kubectlRunner,
       [applyOutput, verifiedImage.result.stdout].filter(Boolean).join('\n'),
+      rollbackImage,
+      targetImage,
     );
   }
 
@@ -377,8 +425,10 @@ export function dispatchNcdPortalRolloutRunbook(
       `public verification failed: ${publicCheck.detail}`,
       kubectlRunner,
       [applyOutput, verifiedImage.result.stdout].filter(Boolean).join('\n'),
+      rollbackImage,
+      targetImage,
     );
   }
 
-  return completed(correlationId, 'APPLIED', targetImage, `tenant-wide M365 access applied; ${publicCheck.detail}`);
+  return completed(correlationId, 'APPLIED', targetImage, publicCheck.detail);
 }

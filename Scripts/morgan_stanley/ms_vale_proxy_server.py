@@ -2,18 +2,17 @@
 """Minimal in-cluster Morgan Stanley OAuth + PACS.008 shim for GFO-36 jobs."""
 from __future__ import annotations
 
-import json
 import os
+import sys
 import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any, Dict, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
-try:
-    import psycopg2
-except ImportError:
-    psycopg2 = None  # type: ignore
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+
+from korenet_infrastructure.fabric import FabricDataClient  # noqa: E402
 
 
 def _truthy(val: str) -> bool:
@@ -63,40 +62,6 @@ def _parse_pacs008(payload: Dict[str, Any]) -> Optional[Tuple[str, str, float, s
         return None
 
 
-def _pg_connect():
-    if psycopg2 is None:
-        raise RuntimeError("psycopg2 not installed")
-    conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    if not conn_str:
-        raise RuntimeError("KORENET_PG_CONNECTION_STRING required")
-    db = os.environ.get("KORENET_DB_PERSISTENCE", "korenet_fabric").strip()
-    kwargs: Dict[str, Any] = {}
-    if conn_str.startswith("postgresql://") or conn_str.startswith("postgres://"):
-        kwargs["dsn"] = conn_str
-    else:
-        for pair in conn_str.split(";"):
-            if "=" not in pair:
-                continue
-            k, _, v = pair.partition("=")
-            key = k.strip().lower()
-            if key in ("host", "server"):
-                kwargs["host"] = v.strip()
-            elif key in ("database", "initial catalog"):
-                kwargs["dbname"] = v.strip()
-            elif key in ("username", "user id", "uid"):
-                kwargs["user"] = v.strip()
-            elif key == "password":
-                kwargs["password"] = v.strip()
-            elif key in ("ssl mode", "sslmode"):
-                kwargs["sslmode"] = v.strip().lower()
-            elif key == "port":
-                kwargs["port"] = v.strip()
-        if db:
-            kwargs["dbname"] = db
-        kwargs.setdefault("sslmode", "require")
-    return psycopg2.connect(**kwargs)
-
-
 def _upsert_settlement(
     *,
     kore_id: str,
@@ -106,66 +71,34 @@ def _upsert_settlement(
     beneficiary_name: str,
     beneficiary_account: str,
     beneficiary_bic: str,
-    ms_reference: str,
     gl_posted: bool,
+    ms_reference: str,
 ) -> None:
-    conn = _pg_connect()
-    conn.autocommit = True
-    cur = conn.cursor()
-    cur.execute(
-        "SELECT id FROM settlement_transactions WHERE uetr = %s OR payment_id = %s LIMIT 1",
-        (uetr, kore_id),
-    )
-    row = cur.fetchone()
-    meta = json.dumps(
-        {
-            "rail": "SWIFT_PACS008",
+    """Record the settlement through Fabric.
+
+    This shim holds no database credentials. Fabric owns the upsert, the posting
+    decision and the institution behind the BIC -- naming the bank here is what
+    previously allowed a hardcoded name to disagree with the BIC on the wire.
+    """
+    client = FabricDataClient()
+    client.create_settlement(
+        transaction_ids=[kore_id],
+        settlement_type="SWIFT_PACS008",
+        currency=currency,
+        total_amount=f"{amount:.2f}",
+        parameters={
+            "payment_id": kore_id,
+            "uetr": uetr,
+            "settlement_reference": ms_reference,
+            "beneficiary_name": beneficiary_name,
+            "beneficiary_account": beneficiary_account,
+            "beneficiary_bic": beneficiary_bic,
             "message_type": "pacs.008.001.08",
             "channel": "ms-vale-proxy",
-            "glPosted": gl_posted,
-        }
+            "gl_post_requested": "true" if gl_posted else "false",
+            "submitted_at": datetime.now(timezone.utc).isoformat(),
+        },
     )
-    if row:
-        cur.execute(
-            """
-            UPDATE settlement_transactions
-            SET gl_posted = (gl_posted OR %s),
-                status = CASE WHEN %s THEN 'POSTED' ELSE status END,
-                posted_at = COALESCE(posted_at, CASE WHEN %s THEN NOW() ELSE NULL END),
-                settlement_reference = COALESCE(settlement_reference, %s)
-            WHERE uetr = %s OR payment_id = %s
-            """,
-            (gl_posted, gl_posted, gl_posted, ms_reference, uetr, kore_id),
-        )
-    else:
-        cur.execute(
-            """
-            INSERT INTO settlement_transactions
-            (id, payment_id, status, gl_posted, amount, currency, customer_name,
-             bank_name, bank_swift, account_number, settlement_reference, uetr,
-             description, created_at, settled_at, posted_at, metadata)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NOW(),NOW(),%s,%s)
-            """,
-            (
-                str(uuid.uuid4()),
-                kore_id,
-                "POSTED" if gl_posted else "ACCEPTED_SETTLEMENT_IN_PROCESS",
-                gl_posted,
-                amount,
-                currency,
-                beneficiary_name,
-                "Morgan Stanley Bank, N.A.",
-                beneficiary_bic or "MSNYUS33",
-                beneficiary_account,
-                ms_reference,
-                uetr,
-                "GFO-36 PACS.008 via ms-vale-proxy",
-                datetime.now(timezone.utc) if gl_posted else None,
-                meta,
-            ),
-        )
-    cur.close()
-    conn.close()
 
 
 class Handler(BaseHTTPRequestHandler):

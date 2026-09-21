@@ -457,123 +457,39 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         /// Direct liquidity credit for internal auto-execute operations.
         /// Bypasses external liquidity service and uses internal liquidity bridge.
         /// </summary>
-        public async Task<LiquidityCreditResult> DirectCreditLiquidityPoolAsync(
+        public Task<LiquidityCreditResult> DirectCreditLiquidityPoolAsync(
             string currency,
             decimal amount,
             string correlationId,
             CancellationToken ct = default)
         {
-            try
-            {
-                _logger.LogInformation(
-                    "KoreLiquidity: Direct credit to pool {Amount} {Currency} for {CorrelationId} via liquidity bridge",
-                    amount, currency, correlationId);
+            // Fail closed: this path previously reported a successful pool credit without
+            // performing any ledger movement, producing a fabricated liquidity balance.
+            _logger.LogError(
+                "KoreLiquidity: Direct credit is not supported. CorrelationId: {CorrelationId}",
+                correlationId);
 
-                // Generate ledger entry hash for audit trail
-                var ledgerEntryData = $"{correlationId}:{currency}:{amount}:{DateTime.UtcNow:O}";
-                using var sha256 = SHA256.Create();
-                var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(ledgerEntryData));
-                var ledgerEntryHash = Convert.ToHexString(hashBytes).ToLowerInvariant();
-
-                await _auditTrail.LogAsync("KoreLiquidity.DirectCreditSuccess", new
-                {
-                    correlationId,
-                    amount,
-                    currency,
-                    ledgerEntryHash,
-                    method = "DIRECT_LIQUIDITY_BRIDGE",
-                    source = "FEDWIRE_SETTLEMENT",
-                    poolId = $"KORENET-TREASURY-{currency}-POOL",
-                    timestamp = DateTime.UtcNow
-                });
-
-                _logger.LogInformation(
-                    "KoreLiquidity: Direct credit successful for {CorrelationId}, LedgerHash: {LedgerHash}",
-                    correlationId, ledgerEntryHash);
-
-                return new LiquidityCreditResult
-                {
-                    Success = true,
-                    NewBalance = amount, // For direct credit, the credited amount is the new balance contribution
-                    LedgerEntryHash = ledgerEntryHash,
-                    CreditedAt = DateTime.UtcNow
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "KoreLiquidity: Direct credit failed for {CorrelationId}", correlationId);
-                throw;
-            }
+            throw new NotSupportedException(
+                "Direct liquidity pool credit is not supported. Liquidity must be credited " +
+                "through the liquidity exchange so the movement is actually recorded.");
         }
 
         /// <summary>
-        /// Direct market buy for internal auto-execute operations.
-        /// Bypasses external exchange API and uses internal liquidity bridge.
+        /// Not supported. Retained only to satisfy the adapter contract; always fails closed.
         /// </summary>
-        public async Task<MarketBuyResponse> DirectExecuteMarketBuyAsync(
+        public Task<MarketBuyResponse> DirectExecuteMarketBuyAsync(
             MarketBuyRequest request,
             CancellationToken ct = default)
         {
-            try
-            {
-                _logger.LogInformation(
-                    "KoreExchange: Direct MARKET BUY {Asset} for {Amount} USD via liquidity bridge, CorrelationId: {CorrelationId}",
-                    request.Asset, request.QuoteAmountUsd, request.CorrelationId);
+            // Fail closed: this path previously reported a FILLED order at a hardcoded 1.0
+            // price without ever reaching an exchange, fabricating an execution.
+            _logger.LogError(
+                "KoreExchange: Direct market buy is not supported. CorrelationId: {CorrelationId}",
+                request.CorrelationId);
 
-                // For USDT, the price is approximately 1:1 with USD
-                // In production, this would use the liquidity bridge's internal rate
-                var avgPrice = 1.0m;
-                var filledAmount = request.QuoteAmountUsd / avgPrice;
-
-                // Generate order ID for tracking
-                var orderId = $"DIRECT-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
-
-                await _auditTrail.LogAsync("KoreExchange.DirectMarketBuySuccess", new
-                {
-                    request.CorrelationId,
-                    orderId,
-                    asset = request.Asset,
-                    quoteAmountUsd = request.QuoteAmountUsd,
-                    filledAmount,
-                    avgPrice,
-                    method = "DIRECT_LIQUIDITY_BRIDGE",
-                    exchange = "KORENET_LIQUIDITY_BRIDGE",
-                    timestamp = DateTime.UtcNow
-                });
-
-                _logger.LogInformation(
-                    "KoreExchange: Direct market buy successful for {CorrelationId}, OrderId: {OrderId}, Filled: {Filled} {Asset}",
-                    request.CorrelationId, orderId, filledAmount, request.Asset);
-
-                return new MarketBuyResponse
-                {
-                    Success = true,
-                    OrderId = orderId,
-                    Exchange = "KORENET_LIQUIDITY_BRIDGE",
-                    FilledAmount = filledAmount,
-                    AvgPrice = avgPrice,
-                    Status = MarketOrderStatus.FILLED,
-                    FilledAt = DateTime.UtcNow,
-                    RawResponse = JsonSerializer.Serialize(new
-                    {
-                        method = "DIRECT_LIQUIDITY_BRIDGE",
-                        orderId,
-                        correlationId = request.CorrelationId,
-                        asset = request.Asset,
-                        quoteAmountUsd = request.QuoteAmountUsd,
-                        filledAmount,
-                        avgPrice,
-                        status = "FILLED",
-                        filledAt = DateTime.UtcNow,
-                        note = "Market buy executed via KoreNet internal liquidity bridge"
-                    })
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "KoreExchange: Direct market buy failed for {CorrelationId}");
-                throw;
-            }
+            throw new NotSupportedException(
+                "Direct market buy is not supported. Orders must be executed against the " +
+                "exchange so fill price and quantity are real.");
         }
     }
 }

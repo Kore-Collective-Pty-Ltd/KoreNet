@@ -1,0 +1,37 @@
+{
+  "receiptType": "ACTION_HANDOFF_EVIDENCE_SUPPLEMENT",
+  "sourceReceiptId": "KORE-BRYAN-HANDOFF-20260908-001",
+  "timestampUtc": "2026-09-08T12:45:50Z",
+  "correlationId": "06d8ac32-2db2-4e2d-9c57-b9b4a61f238d",
+  "status": "INVESTIGATION_OPEN",
+  "subscriptionId": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+  "backend": {
+    "controller": "nginx",
+    "service": "default/ncd-portal:8080",
+    "applicationGateway": "NOT_DISCOVERED_IN_VISIBLE_SCOPE",
+    "initialEndpointsResourceVersion": "1196630073",
+    "latestEndpointsResourceVersion": "1196633487",
+    "observation": "ncd-portal-1 readiness timed out and later recovered",
+    "rootCause": "UNDETERMINED"
+  },
+  "privateDns": {
+    "configurationEvidence": "PrivateDNS-VNetLinks.json",
+    "runtimeResolution": "NOT_TESTED",
+    "ncdDependencyCoverage": "UNVERIFIED"
+  },
+  "development": {
+    "focusedExistingTests": "PASS",
+    "completeAcceptance": "NOT_ESTABLISHED",
+    "auditTrailEndToEnd": "NOT_VERIFIED",
+    "affectedRecordReproduction": "BLOCKED_MISSING_PORTAL_RECORD",
+    "newImplementation": "NOT_APPLIED"
+  },
+  "originalBackendAnalysisScript": "NOT_EXECUTED_UNRESOLVED_RESOURCE_PARAMETERS",
+  "authorityEvidence": "NOT_CRYPTOGRAPHICALLY_VERIFIED",
+  "secretExposureAlert": {
+    "topic": "korenet-vault-errors",
+    "published": true,
+    "rotationStatus": "OWNER_REVIEW_REQUIRED"
+  },
+  "productionMutations": false
+}

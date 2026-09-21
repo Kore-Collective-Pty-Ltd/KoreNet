@@ -19,6 +19,7 @@ _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
+from fabricated_write_guard import unimplemented_write  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
@@ -1292,108 +1293,45 @@ def api_liquidity():
 
 @app.route("/api/v1/treasury/transfer", methods=["POST"])
 def api_transfer():
-    data = request.get_json() or {}
-    now = datetime.now(timezone.utc)
-    tx_hash = (
-        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    payload, status = unimplemented_write(
+        "treasury.transfer",
+        "KoreTreasury / ULL settlement service",
+        previously="EXECUTED, with a minted KORE-TXN transaction id and T+0 settlement",
     )
-    suffix = hashlib.sha256(f"{now.timestamp()}".encode()).hexdigest()[:4].upper()
-    return jsonify(
-        {
-            "status": "EXECUTED",
-            "transactionId": f"KORE-TXN-{tx_hash}-{suffix}",
-            "amount": data.get("amount", 1000000),
-            "currency": data.get("currency", "ZAR"),
-            "from": data.get("from", "KoreVault Primary"),
-            "to": data.get("to", "USD Pool"),
-            "settlement": "T+0",
-            "timestamp": now.isoformat(),
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/treasury/fx", methods=["POST"])
 def api_fx():
-    data = request.get_json() or {}
-    now = datetime.now(timezone.utc)
-    trade_hash = (
-        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    payload, status = unimplemented_write(
+        "treasury.fx.trade",
+        "KoreOracle for rates and the FX execution venue",
+        previously="EXECUTED, priced off a hardcoded rate table with a minted FX- trade id",
     )
-    amount = data.get("amount", 10000000)
-    buy = data.get("buy", "USD")
-    sell = data.get("sell", "ZAR")
-    rates = {
-        "USD/ZAR": 18.42,
-        "EUR/USD": 1.0842,
-        "GBP/USD": 1.2645,
-        "EUR/ZAR": 19.97,
-        "GBP/ZAR": 23.29,
-        "USD/QAR": 3.64,
-    }
-    pair = f"{buy}/{sell}"
-    rate = rates.get(pair, rates.get(f"{sell}/{buy}", 1.0))
-    return jsonify(
-        {
-            "status": "EXECUTED",
-            "tradeId": f"FX-{trade_hash}",
-            "buy": buy,
-            "sell": sell,
-            "buyAmount": (
-                f"{amount / rate:,.2f}" if pair in rates else f"{amount * rate:,.2f}"
-            ),
-            "sellAmount": f"{amount:,.2f}",
-            "rate": str(rate),
-            "type": data.get("type", "Spot"),
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/treasury/reconcile", methods=["POST"])
 def api_reconcile():
-    data = request.get_json() or {}
-    acct = data.get("account", "ABSA - SARB (ZAR)")
-    balances = {
-        "ABSA - SARB (ZAR)": "R1,200,000,000",
-        "FNB - Reserve (ZAR)": "R890,000,000",
-        "Barclays - London (GBP)": "GBP 240,000,000",
-        "Citi - New York (USD)": "$580,000,000",
-        "ABN AMRO - Amsterdam (EUR)": "EUR 310,000,000",
-        "QNB - Doha (QAR)": "QAR 180,000,000",
-    }
-    balance = balances.get(acct, "$0")
-    return jsonify(
-        {
-            "status": "RECONCILED",
-            "account": acct,
-            "bookBalance": balance,
-            "bankBalance": balance,
-            "discrepancies": "0",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
+    payload, status = unimplemented_write(
+        "treasury.reconciliation",
+        "the nostro statement store and the bank statement feed",
+        previously=(
+            "RECONCILED, reporting a hardcoded balance as BOTH the book and the bank "
+            "balance so discrepancies were always 0"
+        ),
     )
+    return jsonify(payload), status
 
 
 @app.route("/api/v1/treasury/bonds", methods=["POST"])
 def api_bonds():
-    data = request.get_json() or {}
-    now = datetime.now(timezone.utc)
-    trade_hash = (
-        hashlib.sha256(f"{data}{now.isoformat()}".encode()).hexdigest()[:8].upper()
+    payload, status = unimplemented_write(
+        "treasury.bond.trade",
+        "the fixed-income execution venue and custody settlement",
+        previously="EXECUTED, with a minted BND- trade id and a computed T+2 settlement value",
     )
-    face = data.get("faceValue", 10000000)
-    price = data.get("price", 100)
-    return jsonify(
-        {
-            "status": "EXECUTED",
-            "tradeId": f"BND-{trade_hash}",
-            "action": data.get("action", "BUY"),
-            "isin": data.get("isin", "ZAG000106990"),
-            "faceValue": f"${face:,.2f}",
-            "price": f"{price}%",
-            "settlementValue": f"${face * price / 100:,.2f}",
-            "settlement": "T+2",
-        }
-    )
+    return jsonify(payload), status
 
 
 @app.route("/health")

@@ -9,6 +9,12 @@ public class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        var verifyOnly = args.Length == 3 && args[0] == "--verify-only" && args[1] == "--mapping-file";
+        if (args.Length > 0 && !verifyOnly)
+        {
+            Console.Error.WriteLine("Usage: KoreNet.Data.Migrator --verify-only --mapping-file <reviewed-mappings.json>");
+            return 64;
+        }
         var configuration = new ConfigurationBuilder()
             .AddJsonFile("appsettings.json", optional: true)
             .AddEnvironmentVariables("MIGRATOR_")
@@ -39,6 +45,21 @@ public class Program
 
         try
         {
+            if (verifyOnly)
+            {
+                var mappings = JsonSerializer.Deserialize<LedgerTableDef[]>(await File.ReadAllTextAsync(args[2]))
+                    ?? throw new InvalidOperationException("Mapping file must contain a nonempty JSON array.");
+                LedgerHashValidator.ValidateMappings(mappings);
+                report.ComparedMappings = mappings;
+                report.VerificationScope = "Explicit mapped tables in one PostgreSQL snapshot: row counts, exact values, columns, defaults, constraints and index definitions. "
+                    + "Does not certify source-system migration, sequence state, views, triggers, routines, access policies, or estate-wide coverage. "
+                    + "Definition differences require review; referenced table and sequence names are not rewritten.";
+                var verifier = new LedgerHashValidator(pgCs, loggerFactory.CreateLogger<LedgerHashValidator>(), mappings);
+                report.HashValidationResult = await verifier.ValidateAsync();
+                report.Status = report.HashValidationResult.AllPassed ? "MAPPED_TABLE_PARITY_PASSED" : "MAPPED_TABLE_PARITY_FAILED";
+                await WriteReport(report, reportDir);
+                return report.HashValidationResult.AllPassed ? 0 : 4;
+            }
             // PHASE 1: Pre-flight validation
             logger.LogInformation("=== PHASE 1: PRE-FLIGHT VALIDATION ===");
             var preflight = new PreFlightValidator(pgCs, loggerFactory.CreateLogger<PreFlightValidator>());
@@ -107,7 +128,7 @@ public class Program
     private static async Task WriteReport(MigrationReport report, string reportDir)
     {
         report.CompletedAt ??= DateTime.UtcNow;
-        var timestamp = report.StartedAt.ToString("yyyyMMdd_HHmmss");
+        var timestamp = report.StartedAt.ToString("yyyyMMdd_HHmmss_fffffff") + "_" + Guid.NewGuid().ToString("N");
 
         var jsonPath = Path.Combine(reportDir, $"migration_report_{timestamp}.json");
         var json = JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true });

@@ -1,0 +1,46 @@
+tenantId: prologis
+displayName: Prologis CA LLC
+status: DECLARED_PARTIALLY_PROVISIONED
+createdAt: "2026-08-08"
+
+identity:
+  authorizedPrincipal:
+    principalId: shaun-johannes
+    displayName: Shaun Johannes
+    operatingLocation:
+      country: South Africa
+      countryCode: ZA
+      classification: OPERATIONAL_LOCATION_ONLY
+    authentication:
+      mode: MTLS
+      certificateSecret: koreconfigsa/shaun-johannes-superadmin-mtls-cert
+  tenantSigning:
+    algorithm: HMAC-SHA256
+    keySecret: koreconfigsa/LICK-KEY-PROLOGIS
+  personalSigning:
+    keySecret: koreconfigsa/LICK-KEY-SHAUN-JOHANNES
+    enabled: false
+    note: Personal LICK signing remains disabled; tenant traffic uses the Prologis key.
+
+hosts:
+  production:
+    host: prologis.bank.korenet.cloud
+    ingress: korenet/bofa-prologis-edge
+    tlsSecret: korenet/bank-wildcard-korenet-cloud-tls
+    canonicalPathPrefix: /api/v1/prologis
+    operationalPathPrefix: /api/prologis-bofa
+
+counterparty:
+  institution: Bank of America
+  bic: BOFAUS3N
+  channel: HOST_TO_HOST
+  apiHost: api.bankofamerica.com
+  endpointMetadataStatus: PENDING_BANK_ISSUED_METADATA
+
+invariants:
+  - Shaun Johannes is the authorized human principal for the Prologis tenant.
+  - Prologis tenant signing and Shaun human authentication use distinct credentials.
+  - Shaun's South African location is operational context, not bank authority or legal domicile.
+  - No personal or tenant credential value is stored in this file.
+  - No route may target a stock nginx, synthetic 7.7.7, or placeholder responder.
+  - H2H submission remains confirmation-gated and disabled until bank-issued metadata exists.

@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Fiji",
+  "iso2": "FJ",
+  "iso3": "FJI",
+  "region": "Oceania",
+  "capital": "Suva",
+  "centralBank": "Reserve Bank of Fiji",
+  "currency": "FJD",
+  "configuredFxRate": "2.25",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "112500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "4cd02bcd779082bd2ba4d80947b50fcb0a2fc3c4dc476e19d093351ce702e5f1",
+      "sizeBytes": 3752
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "911526358cbf75987b062a2c440c157bdfccbf51c4fbaddd336af9445fa8b03c",
+      "sizeBytes": 4103
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "6d1b68bfc18c08752305333cbef6ae25cabb6e52ee81d5c9a655b9abda519854",
+      "sizeBytes": 3815
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "966dbc4a10d04ab57d8542591c0597ff9a45c6071d9ad16b526f4a83d2d1c24d",
+      "sizeBytes": 3913
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "4ef5d1a69344e830e61da3dfa3aca28dae6c348dfe47deb6fd663be9c7a63b56",
+      "sizeBytes": 3802
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "f449e655bf9b40c45dd4670e1f208435eef52cb7418bc09ed8af0628e24723c1",
+      "sizeBytes": 4946
+    }
+  ]
+}

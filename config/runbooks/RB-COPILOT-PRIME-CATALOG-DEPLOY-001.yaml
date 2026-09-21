@@ -1,6 +1,6 @@
 runbook:
   id: RB-COPILOT-PRIME-CATALOG-DEPLOY-001
-  title: Copilot Prime 111.1.3 Teams/M365 Copilot Catalog Deploy
+  title: Copilot Prime 90014.0.0 Teams/M365 Copilot Catalog Deploy
   owner: copilot-prime
   risk: HIGH
   movesMoney: false
@@ -17,9 +17,9 @@ runbook:
     executionIntent: true
   fixedTarget:
     slug: copilot-prime
-    version: 111.1.3
+    version: 90014.0.0
     externalId: 6479bf13-bfc5-4524-ac92-229400f56156
     teamsAppId: a058afb0-287f-45ba-8f85-82e4b841d54b
-    zipSha256: 30396e5d8ca7f61abc7694a3d9f01abc2ab7cd65fe977a00fa013bb7f09dc806
+    zipSha256: 073288790c7ea2697c4dbf130430df0fb4a58800aca172933d2d10f13cdc684c
     teamName: KoreNet Docs
   dispatcher: Scripts/rb_copilot_prime_catalog_deploy_001.py

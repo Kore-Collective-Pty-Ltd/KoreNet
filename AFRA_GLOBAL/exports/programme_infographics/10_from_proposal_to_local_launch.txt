@@ -1,0 +1,76 @@
+10_from_proposal_to_local_launch
+================================
+AFRA-AID
+KoreNation
+10 / WHAT MUST BE READY BEFORE BENEFITS BEGIN
+The path from idea to delivery.
+The offering is a proposed package, not a launch announcement. Progress should be described through
+evidence-based decisions, not an invented date or a promise that every country will participate.
+HOW THE PARTS CONNECT
+DEFINE
+Agree scope and local eligibility
+Publish what is and is not included
+RESOURCE
+Verify the full commitment horizon
+Secure accountable delivery capacity
+TEST
+Exercise access, safeguards and handovers
+Review independent evidence
+AUTHORISE + REVIEW
+Release only the adopted local scope
+Re-test funding and service outcomes
+This sequence is a proposed readiness model, not a dated rollout schedule, confirmation of approval or prediction of launch.
+Define the local offer precisely
+Set the geography, eligible cohort, proposed benefit level, local
+currency basis, covered care, learning provision and duration.
+Explain the passport's limited programme role. People should be
+able to distinguish the citizen package from investment
+participation, employment recruitment or a government travel
+document.
+Resource the whole promise
+Demonstrate suitable funding for the stated commitment,
+including delivery, protection and continuity costs. Verify provider
+permissions, places and accountable staff. The proposed
+monthly US$500 headline is not sufficient evidence to enrol a
+cohort or advertise free services in a particular locality.
+Test a real service journey
+Rehearse accessible enquiries, proportionate verification, referral
+acceptance, corrections, independent complaints and interruption
+handling. Use controlled evidence and protect personal
+information. Record failed tests and unresolved dependencies; a
+polished publication or successful website demonstration does
+not establish operational readiness.
+Communicate the decision and keep reviewing
+Only an authorised local release should announce dates and
+application routes. Thereafter, review the funding basis each
+period, keep coverage changes clear and publish evidenced
+outcomes. Before then, citizen discussion should seek views
+without collecting unnecessary sensitive data or implying a
+reserved benefit.
+THE PRACTICAL DISTINCTIONS
+Citizen-facing statement
+When it becomes appropriate
+This is the proposal
+Now: describe the design and disclose unresolved terms without implying enrolment.
+Applications open here on this date
+Only after the actual local release and tested access route are evidenced.
+People received these benefits
+Only with source evidence for the stated cohort, period and service outcome.
+SOURCE BASIS / programme design, not independently verified operating results
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md | I: 12_Economic_Development/UBI_IMPLEMENTATION.md | F: 08_Financial_Models/MODEL_GOVERNANCE.md | O: 29_Operations/OPERATIONS_MANUAL.md | H:
+10_Healthcare/SERVICE_MODEL.md | E: 11_Education/EDUCATION_STRATEGY.md
+PROPOSED CITIZEN BENEFITS PACKAGE
+Subject to funding, local approvals, eligibility and service availability.
+Design edition 01 / 09 SEP 2026 | Sources: U C I F O H E (see source notes)
+
+DIAGRAM DESCRIPTION
+PROPOSED PROGRAMME. This sequence is a proposed readiness model, not a dated rollout schedule, confirmation of approval or prediction of launch. Source U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+
+SOURCES
+U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md
+I: 12_Economic_Development/UBI_IMPLEMENTATION.md
+F: 08_Financial_Models/MODEL_GOVERNANCE.md
+O: 29_Operations/OPERATIONS_MANUAL.md
+H: 10_Healthcare/SERVICE_MODEL.md
+E: 11_Education/EDUCATION_STRATEGY.md

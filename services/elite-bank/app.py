@@ -638,7 +638,7 @@ a{color:#4da6ff}
 <div class="card"><h2>FNB OAuth (issued by FNB Integration Channel)</h2>
 <p class="note">{{ pack.oauth.note or 'Register at FNB Integration Channel; store credentials in KoreNet Key Vault only.' }}</p>
 <ul>
-<li>Token URL: <code>{{ pack.oauth.fnbTokenUrl or 'https://api.fnb.co.za/auth/oauth2/token' }}</code></li>
+<li>Token URL: <code>{{ pack.oauth.fnbTokenUrl or 'https://api.p.fnb.co.za/apigateway/oauth2/token/v2' }}</code></li>
 <li>Scope: <code>{{ pack.oauth.scope or 'cross_border_payment iso20022' }}</code></li>
 </ul>
 {% if pack.oauth.fnbRegistrationLinks %}<p>FNB registration:</p><ul>{% for link in pack.oauth.fnbRegistrationLinks %}<li><a href="{{ link }}">{{ link }}</a></li>{% endfor %}</ul>{% endif %}
@@ -690,7 +690,7 @@ pre{background:#0a0e17;padding:12px;border-radius:8px;font-size:12px;overflow:au
   <label>FNB client_secret</label>
   <input id="clientSecret" type="password" autocomplete="off">
   <label>FNB API base URL (optional)</label>
-  <input id="baseUrl" value="https://api.fnb.co.za">
+  <input id="baseUrl" value="https://api.p.fnb.co.za/apigateway">
   <label>Confirmation phrase (exact)</label>
   <input id="confirmPhrase" value="CONFIRM FNB PORTAL CREDENTIALS">
   <button type="button" onclick="submitCreds()">Store in Key Vault</button>
@@ -1495,7 +1495,7 @@ def _fnb_integration_pack_fallback(error: str | None = None) -> dict:
         },
         "oauth": {
             "note": "Register at FNB Integration Channel; store credentials in KoreNet Key Vault only.",
-            "fnbTokenUrl": "https://api.fnb.co.za/auth/oauth2/token",
+            "fnbTokenUrl": "https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
             "scope": "cross_border_payment iso20022",
             "fnbRegistrationLinks": [
                 "https://www.fnb.co.za/integration-channel/index.html",

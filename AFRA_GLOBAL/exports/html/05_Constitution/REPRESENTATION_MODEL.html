@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Representation Model</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT — pending Owner approval</p><a href="../../../05_Constitution/REPRESENTATION_MODEL.md">Source manuscript: 05_Constitution/REPRESENTATION_MODEL.md</a></header><main><h1 id="representation-model">Representation Model</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>Representation Model — Assembly, Constituencies and Tiers</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-05-REPRESENTATION-MODEL</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Status</strong></td>
+<td>DRAFT — pending Owner approval</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Operationalise Constitution Articles 10–11 and 15–19: who is represented, at what tier, and with what actual power.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>Assembly composition, constituency design, and the regional/country/provincial tiers. Excludes ballot mechanics (<a href="VOTING_SYSTEM.html">VOTING_SYSTEM.md</a>).</td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 2.5, 5.1, 5.2, 7</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Company Secretary</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Audit Branch</td>
+</tr>
+<tr><td><strong>Generated</strong></td>
+<td>2026-09-07</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="1-the-problem-this-solves">1. THE PROBLEM THIS SOLVES</h2>
+<p>Development programmes routinely create participant councils that meet, are<br>
+photographed, and decide nothing. The council exists so the programme can say it<br>
+consults. Participants learn within two cycles that attendance changes nothing,<br>
+and stop attending — which is then reported as low engagement rather than as the<br>
+predictable response to a body without power.</p>
+<p>This model is built so that the Assembly has <strong>specific, enumerated powers that<br>
+bind</strong>, listed in §4. If those powers were removed, the Assembly would be<br>
+decoration and this document would be dishonest.</p>
+<hr><h2 id="2-tiers">2. TIERS</h2>
+<pre><code>flowchart TD
+    G[Global Assembly] --- R[Regional Assemblies]
+    R --- C[Country Assemblies]
+    C --- P[Provincial Assemblies]
+    P --- L[Local Participant Forums]
+    L -.-&gt;|elect| P
+    P -.-&gt;|elect| C
+    C -.-&gt;|elect| R
+    R -.-&gt;|elect| G
+</code></pre><div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Tier</th>
+<th scope="col">Exists where</th>
+<th scope="col">Elected by</th>
+<th scope="col">Primary concern</th>
+</tr>
+</thead>
+<tbody><tr><td>Local Forum</td>
+<td>Each delivery community</td>
+<td>Direct, all members</td>
+<td>Service reality on the ground</td>
+</tr>
+<tr><td>Provincial</td>
+<td>Each active province (PE-01..07 passed)</td>
+<td>Local Forums</td>
+<td>Provincial delivery and priorities</td>
+</tr>
+<tr><td>Country</td>
+<td>Each active country (CE-01..08 passed)</td>
+<td>Provincial Assemblies</td>
+<td>Country strategy, national law interface</td>
+</tr>
+<tr><td>Regional</td>
+<td>Each active region</td>
+<td>Country Assemblies</td>
+<td>Cross-border coordination</td>
+</tr>
+<tr><td>Global</td>
+<td>Programme-wide</td>
+<td>Regional Assemblies + direct seats</td>
+<td>Programme accountability</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="21-subsidiarity">2.1 Subsidiarity</h3>
+<p>Constitution Article 19 governs: <strong>a decision is taken at the lowest tier capable<br>
+of taking it.</strong> A higher tier may only take a decision if it can state why the<br>
+lower tier cannot.</p>
+<p>This is enforced, not aspirational. Any member may challenge a decision to the<br>
+Judicial Branch on the ground that it was taken at the wrong tier, and the<br>
+challenged body carries the burden of justifying escalation.</p>
+<hr><h2 id="3-global-assembly-composition">3. GLOBAL ASSEMBLY COMPOSITION</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Seat class</th>
+<th scope="col">Seats</th>
+<th scope="col">Selected by</th>
+<th scope="col">Rationale</th>
+</tr>
+</thead>
+<tbody><tr><td>Regional representatives</td>
+<td>Proportional to enrolled membership</td>
+<td>Regional Assemblies</td>
+<td>Delivery voice</td>
+</tr>
+<tr><td>Direct participant seats</td>
+<td>Minimum 20% of total</td>
+<td>Direct ballot of all members</td>
+<td>Guards against tier capture</td>
+</tr>
+<tr><td>Reserved — under-served</td>
+<td>Minimum 10%</td>
+<td>Direct ballot within designated cohorts</td>
+<td>See §3.1</td>
+</tr>
+<tr><td>Independent members</td>
+<td>Maximum 15%</td>
+<td>Owner appointment</td>
+<td>External expertise</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Constraints.</strong> Elected seats must exceed appointed seats at all times. No single<br>
+country may hold more than 25% of seats regardless of membership share.</p>
+<h3 id="31-reserved-seats">3.1 Reserved seats</h3>
+<p>Reserved seats exist for cohorts that structurally lose in open ballots — commonly<br>
+including people with disabilities, displaced people, and remote rural<br>
+populations. Designation is made by the Owner on Audit&#x27;s recommendation, reviewed<br>
+each term, and published with reasons.</p>
+<blockquote><p>Reserved seats are a blunt instrument and are deliberately time-limited. They<br>
+are reviewed every term and removed when the cohort achieves representation<br>
+without them. A permanent reservation is an admission that the open system was<br>
+never fixed.</p>
+</blockquote>
+<h3 id="32-the-25-country-cap">3.2 The 25% country cap</h3>
+<p>Without it, the largest participating country&#x27;s delegation could dominate a<br>
+programme operating in many others. The cap is a stability mechanism, and it is<br>
+entrenched against ordinary amendment for that reason.</p>
+<hr><h2 id="4-assembly-powers--what-actually-binds">4. ASSEMBLY POWERS — WHAT ACTUALLY BINDS</h2>
+<p>These are the enumerated powers referred to in §1. Each is binding, not advisory.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">#</th>
+<th scope="col">Power</th>
+<th scope="col">Effect</th>
+</tr>
+</thead>
+<tbody><tr><td>A1</td>
+<td><strong>Question</strong> any branch officer on the record</td>
+<td>Officer must answer in writing within 30 days</td>
+</tr>
+<tr><td>A2</td>
+<td><strong>Require production</strong> of any non-personal programme record</td>
+<td>Refusal is referable to Audit</td>
+</tr>
+<tr><td>A3</td>
+<td><strong>Veto</strong> a service change materially reducing participant benefit</td>
+<td>Suspends the change pending Owner review</td>
+</tr>
+<tr><td>A4</td>
+<td><strong>Trigger</strong> an Audit investigation by resolution</td>
+<td>Audit must investigate and report</td>
+</tr>
+<tr><td>A5</td>
+<td><strong>Refer</strong> a constitutional question to the Judicial Branch</td>
+<td>Judicial must hear it</td>
+</tr>
+<tr><td>A6</td>
+<td><strong>Recall</strong> its own members by constituency petition</td>
+<td>Per VOTING_SYSTEM §5</td>
+</tr>
+<tr><td>A7</td>
+<td><strong>Publish</strong> a dissenting opinion alongside any programme report</td>
+<td>Published unedited, with equal prominence</td>
+</tr>
+<tr><td>A8</td>
+<td><strong>Propose</strong> a constitutional amendment</td>
+<td>Enters the process in AMENDMENT_PROCESS.md</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="41-what-the-assembly-cannot-do">4.1 What the Assembly cannot do</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">#</th>
+<th scope="col">Limit</th>
+<th scope="col">Reason</th>
+</tr>
+</thead>
+<tbody><tr><td>B1</td>
+<td>Move, approve or direct money</td>
+<td>Charter 2.5 separation</td>
+</tr>
+<tr><td>B2</td>
+<td>Direct the Executive&#x27;s day-to-day operations</td>
+<td>Would collapse accountability</td>
+</tr>
+<tr><td>B3</td>
+<td>Direct the Audit or Judicial branches (beyond A4&#x27;s trigger)</td>
+<td>Independence</td>
+</tr>
+<tr><td>B4</td>
+<td>Amend an entrenched provision</td>
+<td>Charter A5</td>
+</tr>
+<tr><td>B5</td>
+<td>Override national law</td>
+<td>Charter S5</td>
+</tr>
+<tr><td>B6</td>
+<td>Authorise an irreversible or financial action</td>
+<td>That path is the gate</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="42-on-a3-the-veto">4.2 On A3, the veto</h3>
+<p>A3 is the Assembly&#x27;s sharpest power and is deliberately narrow. It suspends —<br>
+it does not cancel. A suspended change goes to the Owner, who decides. This gives<br>
+participants a genuine brake on benefit reduction without giving them<br>
+operational control they are not accountable for.</p>
+<h3 id="43-on-a7-dissent">4.3 On A7, dissent</h3>
+<p>A programme that publishes only its own account of itself is not transparent. A7<br>
+guarantees that a participant body which disagrees can say so <strong>in the same<br>
+document</strong>, unedited. It is the cheapest and most reliable transparency mechanism<br>
+in this model.</p>
+<hr><h2 id="5-constituency-design">5. CONSTITUENCY DESIGN</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Rule</th>
+<th scope="col">Requirement</th>
+</tr>
+</thead>
+<tbody><tr><td>Boundaries</td>
+<td>Follow existing administrative boundaries wherever possible</td>
+</tr>
+<tr><td>Source</td>
+<td>Single declared authoritative boundary source (Charter ATL-03)</td>
+</tr>
+<tr><td>Disputed areas</td>
+<td>Shown as disputed; constituency drawn to avoid taking a position (ATL-04)</td>
+</tr>
+<tr><td>Size tolerance</td>
+<td>±15% of mean membership per seat</td>
+</tr>
+<tr><td>Review</td>
+<td>Every term, against enrolled membership</td>
+</tr>
+<tr><td>Redistribution</td>
+<td>By independent commission, never by a branch</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="51-why-an-independent-commission">5.1 Why an independent commission</h3>
+<p>Boundaries drawn by anyone with an interest in the result is the textbook route to<br>
+gerrymandering. The commission is appointed by the Owner, contains no serving<br>
+branch officer or Assembly member, and publishes its method and workings in full.</p>
+<h3 id="52-boundaries-and-sovereignty">5.2 Boundaries and sovereignty</h3>
+<p>Constituency boundaries are <strong>internal programme administrative units only</strong>. They<br>
+carry no territorial claim, do not imply jurisdiction, and are never rendered in a<br>
+way that could be read as a border assertion (Charter ATL-04, ATL-09, S2).</p>
+<hr><h2 id="6-tier-responsibilities">6. TIER RESPONSIBILITIES</h2>
+<h3 id="61-local-participant-forum">6.1 Local Participant Forum</h3>
+<ul><li><p>Direct membership of all participants in the community.</p>
+</li>
+<li><p>Meets at least quarterly, in the community, at a time participants can attend.</p>
+</li>
+<li><p>Raises service issues directly to the Provincial Assembly and to Audit.</p>
+</li>
+<li><p>Elects provincial representatives.</p>
+</li>
+</ul>
+<p>The Forum is where the programme finds out whether what it designed actually<br>
+works. A directorate that never receives a Forum minute is not being told the<br>
+truth about its own service.</p>
+<h3 id="62-provincial-assembly">6.2 Provincial Assembly</h3>
+<ul><li><p>Oversees provincial delivery against the provincial model (<code>27_Provincial_Models</code>).</p>
+</li>
+<li><p>Confirms that PE-01..07 remain satisfied; escalates where one lapses.</p>
+</li>
+<li><p>Holds the Regional Director to account for the province.</p>
+</li>
+</ul>
+<h3 id="63-country-assembly">6.3 Country Assembly</h3>
+<ul><li><p>Oversees country-level delivery and the national law interface.</p>
+</li>
+<li><p>Confirms CE-01..08 remain satisfied; escalates immediately where CE-03<br>
+(sanctions) or CE-04 (lawful transmission) is in doubt.</p>
+</li>
+<li><p>Is the formal counterpart for government engagement alongside the Executive.</p>
+</li>
+</ul>
+<h3 id="64-regional-assembly">6.4 Regional Assembly</h3>
+<ul><li><p>Coordinates cross-border matters and shared services.</p>
+</li>
+<li><p>Elects representatives to the Global Assembly.</p>
+</li>
+</ul>
+<h3 id="65-global-assembly">6.5 Global Assembly</h3>
+<ul><li><p>Exercises A1–A8 programme-wide.</p>
+</li>
+<li><p>Receives the annual audited report and publishes its own opinion on it (A7).</p>
+</li>
+</ul>
+<hr><h2 id="7-standing-duty--eligibility-lapse">7. STANDING DUTY — ELIGIBILITY LAPSE</h2>
+<p>Any Assembly at any tier that becomes aware that an eligibility gate has lapsed —<br>
+a licence expired, a sanctions designation made, a lawful payment channel closed —<br>
+<strong>must</strong> report it to Audit immediately, without routing through the Executive.</p>
+<p>Continuing to deliver in a country whose CE gates have lapsed is a Charter breach<br>
+regardless of how much delivery is in flight.</p>
+<hr><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Dependency</th>
+<th scope="col">Source</th>
+</tr>
+</thead>
+<tbody><tr><td>Charter Articles 2.5, 5.1, 5.2, 7</td>
+<td><code>00_Programme_Governance</code></td>
+</tr>
+<tr><td>Constitution Articles 10–11, 15–19</td>
+<td><a href="GLOBAL_CONSTITUTION.html">GLOBAL_CONSTITUTION.md</a></td>
+</tr>
+<tr><td>Country eligibility CE-01..08</td>
+<td>Charter Article 7.1</td>
+</tr>
+<tr><td>Provincial eligibility PE-01..07</td>
+<td>Charter Article 7.2</td>
+</tr>
+<tr><td>Boundary source</td>
+<td><code>19_GIS</code></td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ol start="1"><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a></p>
+</li>
+<li><p><a href="GLOBAL_CONSTITUTION.html">Global Constitution</a></p>
+</li>
+<li><p><a href="VOTING_SYSTEM.html">Voting System</a></p>
+</li>
+<li><p><a href="GOVERNANCE_BRANCHES.html">Governance Branches</a></p>
+</li>
+</ol>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Name</th>
+<th scope="col">Status</th>
+<th scope="col">Date</th>
+</tr>
+</thead>
+<tbody><tr><td>Programme Owner</td>
+<td>Bryan Wayne Maiden</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Company Secretary</td>
+<td>—</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Audit Branch</td>
+<td>—</td>
+<td>NOT YET CONSTITUTED</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-07</td>
+<td>Benjii Prime</td>
+<td>Initial draft operationalising Constitution Articles 10–11, 15–19</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Target</th>
+<th scope="col">Relationship</th>
+</tr>
+</thead>
+<tbody><tr><td><a href="VOTING_SYSTEM.html">VOTING_SYSTEM.md</a></td>
+<td>How these seats are filled</td>
+</tr>
+<tr><td><a href="GOVERNANCE_BRANCHES.html">GOVERNANCE_BRANCHES.md</a></td>
+<td>Bodies held to account under A1–A4</td>
+</tr>
+<tr><td><a href="JUDICIAL_FRAMEWORK.html">JUDICIAL_FRAMEWORK.md</a></td>
+<td>Forum for A5 references and subsidiarity challenges</td>
+</tr>
+<tr><td><code>../27_Provincial_Models/</code></td>
+<td>Provincial tier delivery</td>
+</tr>
+<tr><td><code>../26_Country_Proposals/</code></td>
+<td>Country tier eligibility</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="appendix-a--seat-allocation-worked-example">APPENDIX A — SEAT ALLOCATION WORKED EXAMPLE</h2>
+<p>Illustrative only. Classified <code>ASSUMPTION</code> under Charter 3.3 — no membership<br>
+figures exist yet (Charter parameter POP-05 is <code>UNSET</code>).</p>
+<p>For a Global Assembly of 60 seats:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Class</th>
+<th scope="col">Calculation</th>
+<th scope="col">Seats</th>
+</tr>
+</thead>
+<tbody><tr><td>Direct participant</td>
+<td>20% minimum</td>
+<td>12</td>
+</tr>
+<tr><td>Reserved — under-served</td>
+<td>10% minimum</td>
+<td>6</td>
+</tr>
+<tr><td>Independent</td>
+<td>15% maximum</td>
+<td>9</td>
+</tr>
+<tr><td>Regional representatives</td>
+<td>Remainder</td>
+<td>33</td>
+</tr>
+<tr><td><strong>Elected total</strong></td>
+<td>12 + 6 + 33</td>
+<td><strong>51</strong></td>
+</tr>
+<tr><td><strong>Appointed total</strong></td>
+<td>9</td>
+<td><strong>9</strong></td>
+</tr>
+</tbody>
+</table>
+</div><p>Elected (51) exceeds appointed (9), satisfying §3. No country may hold more than<br>
+15 of the 60 seats (25% cap).</p>
+<h2 id="appendix-b--tests-for-a-real-assembly">APPENDIX B — TESTS FOR A REAL ASSEMBLY</h2>
+<p>If any answer is &quot;no&quot;, the Assembly is decoration:</p>
+<ol start="1"><li><p>Can it compel a written answer from an officer? — Yes, A1.</p>
+</li>
+<li><p>Can it see the records? — Yes, A2.</p>
+</li>
+<li><p>Can it stop a benefit cut, even temporarily? — Yes, A3.</p>
+</li>
+<li><p>Can it start an investigation it did not need permission for? — Yes, A4.</p>
+</li>
+<li><p>Can it publish disagreement in the programme&#x27;s own report? — Yes, A7.</p>
+</li>
+<li><p>Can members remove their own representatives? — Yes, A6.</p>
+</li>
+<li><p>Is it protected from having its powers quietly reduced? — Yes, entrenchment.</p>
+</li>
+</ol>
+</main><footer>Source SHA-256: 3032e63a396ae13917bd94fecc156f17bac26c95fb48b4ab71b6b3c21803fbed<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

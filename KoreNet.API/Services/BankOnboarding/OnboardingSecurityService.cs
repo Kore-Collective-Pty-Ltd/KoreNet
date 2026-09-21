@@ -42,18 +42,19 @@ namespace KoreNet.API.Services.BankOnboarding
             try
             {
                 var secret = _configuration["Onboarding:SigningSecret"] ?? _configuration["LICK:HmacSecret"] ?? "";
-                if (string.IsNullOrEmpty(secret))
+                if (string.IsNullOrWhiteSpace(secret))
                 {
-                    _logger.LogWarning("No signing secret configured, skipping signature validation");
-                    return Task.FromResult(true);
+                    _logger.LogWarning("No signing secret configured, rejecting signature validation");
+                    return Task.FromResult(false);
                 }
 
                 var dataToSign = $"{payload}\n{timestamp}";
                 using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
                 var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign));
-                var computedSignature = Convert.ToHexString(computedHash).ToLower();
-
-                var isValid = string.Equals(computedSignature, signature, StringComparison.OrdinalIgnoreCase);
+                if (string.IsNullOrEmpty(signature) || signature.Length != computedHash.Length * 2)
+                    return Task.FromResult(false);
+                var suppliedHash = Convert.FromHexString(signature);
+                var isValid = CryptographicOperations.FixedTimeEquals(computedHash, suppliedHash);
                 if (!isValid)
                 {
                     _logger.LogWarning("Signature validation failed");

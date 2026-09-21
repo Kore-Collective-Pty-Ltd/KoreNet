@@ -4,10 +4,11 @@ import time
 from dataclasses import replace
 from decimal import Decimal
 
-from scripts.emergency_payroll_run import (
+from Scripts.emergency_payroll_run import (
     FULL_SOVEREIGN_AUTH_TIERS,
     FULL_SOVEREIGN_LICK_VARIANTS,
     FULL_SOVEREIGN_UV_MODES,
+    ApprovalAuthorityRefs,
     DocumentBundle,
     EmergencyExecutionEnvelope,
     EmergencyPayrollCoordinator,
@@ -25,6 +26,12 @@ from scripts.emergency_payroll_run import (
     StaticEmergencyPayrollPolicy,
     calculate_input_hash,
 )
+
+# Taken from the module default so the fixture cannot drift from the authority
+# the envelope actually validates against.
+PROCESS_ACK_AUTHORITY = ApprovalAuthorityRefs.full_default().process_ack_authority_refs[
+    0
+]
 
 
 class FakeVault:
@@ -208,6 +215,9 @@ def envelope_for(schedule, final_release=True, concurrency=25, whitelist=()):
             signing_key_ref="keyvault://signing-key",
         ),
         process_ack=gate("The Operator Ops", "OPS", "sig-ref-ops"),
+        approval_authorities=ApprovalAuthorityRefs(
+            ("Zaheer Sheikh CFO", "Bryan Maiden CEO"), ("The Operator Ops",)
+        ),
         constraints=EnvelopeConstraints(
             bounded_concurrency=concurrency,
             max_retry_attempts_per_payment=2,
@@ -236,6 +246,29 @@ def coordinator(
             "jwt-ref", "lick-envelope-hash-ref", "sovereign-envelope-hash-ref"
         ),
     )
+
+
+def test_unlisted_process_ack_authority_blocks_before_submission(tmp_path):
+    schedule = [payment()]
+    envelope = replace(
+        envelope_for(schedule),
+        process_ack=gate("Unlisted Test Operator", "OPS", "sig-ref-unlisted"),
+    )
+    envelope = envelope.with_input_hash(calculate_input_hash(envelope, schedule))
+    gateway = FakeGateway()
+    escrow = FakeEscrow()
+
+    result = coordinator(gateway=gateway, escrow=escrow).run(
+        envelope, schedule, tmp_path
+    )
+
+    assert result.run_status == "BLOCKED"
+    summary = json.loads((tmp_path / "RunSummary.json").read_text(encoding="utf-8"))
+    assert summary["failureCode"] == "PROCESS_ACK_AUTHORITY_MISMATCH"
+    assert result.payment_records == ()
+    assert gateway.prepared == []
+    assert gateway.submitted == []
+    assert escrow.initialize_calls == []
 
 
 def test_idempotency_skips_duplicate_without_submission(tmp_path):
@@ -423,25 +456,34 @@ def test_approval_authority_and_process_ack_are_enforced(tmp_path):
     missing_ack = missing_ack.with_input_hash(
         calculate_input_hash(missing_ack, schedule)
     )
+    wrong_ack = replace(
+        envelope_for(schedule), process_ack=gate("Unlisted Ops", "OPS", "sig-ref-ops")
+    )
+    wrong_ack = wrong_ack.with_input_hash(calculate_input_hash(wrong_ack, schedule))
 
     wrong_result = coordinator().run(wrong_approval, schedule, tmp_path / "wrong")
     missing_written_result = coordinator().run(
         missing_written_approval, schedule, tmp_path / "written"
     )
     missing_ack_result = coordinator().run(missing_ack, schedule, tmp_path / "ack")
+    wrong_ack_result = coordinator().run(wrong_ack, schedule, tmp_path / "ackauth")
 
     assert wrong_result.run_status == "BLOCKED"
     assert missing_written_result.run_status == "BLOCKED"
     assert missing_ack_result.run_status == "BLOCKED"
+    assert wrong_ack_result.run_status == "BLOCKED"
     with open(wrong_result.summary_path, "r", encoding="utf-8") as handle:
         wrong_summary = json.load(handle)
     with open(missing_written_result.summary_path, "r", encoding="utf-8") as handle:
         written_summary = json.load(handle)
     with open(missing_ack_result.summary_path, "r", encoding="utf-8") as handle:
         ack_summary = json.load(handle)
+    with open(wrong_ack_result.summary_path, "r", encoding="utf-8") as handle:
+        ack_authority_summary = json.load(handle)
     assert wrong_summary["failureCode"] == "APPROVAL_AUTHORITY_MISMATCH"
     assert written_summary["failureCode"] == "WRITTEN_APPROVAL_REQUIRED"
     assert ack_summary["failureCode"] == "PROCESS_ACK_REQUIRED"
+    assert ack_authority_summary["failureCode"] == "PROCESS_ACK_AUTHORITY_MISMATCH"
 
 
 def test_kip_resync_handoff_requires_policy_approval(tmp_path):

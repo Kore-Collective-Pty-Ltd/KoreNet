@@ -177,7 +177,7 @@ def bootstrap_payment_api_bearer() -> Optional[str]:
                 os.getenv("PNR_OPS_NAMESPACE", "korenet"),
                 "get",
                 "secret",
-                os.getenv("PNR_OPS_SECRET", "pnr-ops-auth"),
+                os.environ['PNR_OPS_SECRET'],
                 "-o",
                 "jsonpath={.data.SENTINEL_BEARER}",
             ],

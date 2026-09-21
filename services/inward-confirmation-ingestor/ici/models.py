@@ -12,6 +12,13 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, Optional, Tuple
 
+from .provenance import (
+    ProvenanceError,
+    exact_money,
+    require_genuine_statement_source,
+    statement_channel,
+)
+
 
 def _utcnow() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -41,6 +48,7 @@ class AckSource(str, Enum):
     MT940 = "MT940"  # Customer Statement Message
     MT942 = "MT942"  # Interim Transaction Report
     MT950 = "MT950"  # Statement Message (bank-to-bank)
+    CAMT_052 = "camt.052"
     CAMT_053 = "camt.053"  # Bank-to-Customer Statement
 
     # --- pulled from a bank's own API, NOT a delivered bank message ---
@@ -140,6 +148,16 @@ class StatementEntry:
     narrative: Optional[str] = None  # :86: / AddtlNtryInf
     uetr: Optional[str] = None  # only when the bank stated one
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "amount", exact_money(self.amount, field="entry amount"))
+        if self.credit_debit is not None:
+            side = str(self.credit_debit).strip().upper()
+            if side not in ("CRDT", "DBIT"):
+                raise ProvenanceError(
+                    f"entry creditDebit must be CRDT or DBIT, got {self.credit_debit!r}"
+                )
+            object.__setattr__(self, "credit_debit", side)
+
     def to_dict(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {}
         for key, val in (
@@ -188,11 +206,33 @@ class InwardStatement:
     captured_at: str = field(default_factory=_utcnow)
     evidence_ref: Optional[str] = None
 
+    def __post_init__(self) -> None:
+        # Chokepoint: a statement may only ever be constructed from a source a
+        # bank actually produced. Refused here, so no store or caller can bypass.
+        require_genuine_statement_source(self.source)
+        if not str(self.statement_reference or "").strip():
+            raise ProvenanceError("statement_reference is required (never synthesised)")
+        if not str(self.account or "").strip():
+            raise ProvenanceError("account is required (never synthesised)")
+        object.__setattr__(
+            self, "opening_balance", exact_money(self.opening_balance, field="openingBalance")
+        )
+        object.__setattr__(
+            self, "closing_balance", exact_money(self.closing_balance, field="closingBalance")
+        )
+
+    @property
+    def channel(self) -> str:
+        """How this statement reached us — delivered bank message or API pull."""
+        return statement_channel(self.source)
+
     def to_dict(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {
             "statementReference": self.statement_reference,
             "account": self.account,
             "source": self.source.value,
+            "messageType": self.source.value,
+            "channel": self.channel,
             "capturedAt": self.captured_at,
             "entryCount": len(self.entries),
             "entries": [e.to_dict() for e in self.entries],

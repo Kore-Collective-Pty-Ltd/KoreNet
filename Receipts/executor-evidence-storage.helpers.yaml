@@ -1,0 +1,107 @@
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: executor-evidence-import
+      namespace: korenet-copilot
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      activeDeadlineSeconds: 14400
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchFields:
+                  - key: metadata.name
+                    operator: In
+                    values: [aks-bytescache-38197709-vmss000022]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: evidence
+          image: korenetsacr.azurecr.io/mcp/runbook-executor@sha256:a5b40cf15136baa477e6440245eedc7335f8d5480555f0bfa862e5e1dd87c51f
+          imagePullPolicy: IfNotPresent
+          command: [tail, -f, /dev/null]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 2Gi
+          volumeMounts:
+            - name: evidence
+              mountPath: /var/lib/runbook-executor/evidence
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: evidence
+          persistentVolumeClaim:
+            claimName: runbook-executor-evidence
+        - name: tmp
+          emptyDir: {}
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: executor-evidence-verify
+      namespace: korenet-copilot
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      activeDeadlineSeconds: 14400
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchFields:
+                  - key: metadata.name
+                    operator: In
+                    values: [aks-newpool-56181919-vmss00006w]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: evidence
+          image: korenetsacr.azurecr.io/mcp/runbook-executor@sha256:a5b40cf15136baa477e6440245eedc7335f8d5480555f0bfa862e5e1dd87c51f
+          imagePullPolicy: IfNotPresent
+          command: [tail, -f, /dev/null]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 2Gi
+          volumeMounts:
+            - name: evidence
+              mountPath: /var/lib/runbook-executor/evidence
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: evidence
+          persistentVolumeClaim:
+            claimName: runbook-executor-evidence
+        - name: tmp
+          emptyDir: {}
