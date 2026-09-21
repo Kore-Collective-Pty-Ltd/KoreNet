@@ -160,57 +160,69 @@ class CsobSkSftpCollector:
                 "inbound directory is not configured; refusing to guess a path "
                 "on the bank server"
             )
-        try:
-            names = self._sftp.listdir(directory)
-        except Exception as exc:
-            raise CollectionError(
-                f"cannot list {directory!r} on the bank server: {type(exc).__name__}"
-            ) from exc
-
-        collected: List[CollectedFile] = []
-        for name in select_files(names, patterns):
-            remote_path = f"{directory.rstrip('/')}/{name}"
-            content = self._download(remote_path)
-            collected.append(
-                CollectedFile(
-                    name=name,
-                    remote_path=remote_path,
-                    content=content,
-                    sha256=hashlib.sha256(content).hexdigest(),
-                    size=len(content),
-                )
-            )
-        logger.info(
-            '{"eventType":"CsobSkInboundCollected","directory":"%s","fileCount":%d}',
-            directory,
-            len(collected),
-        )
-        return tuple(collected)
+        return collect_matching_files(self._sftp, directory, patterns)
 
     def _download(self, remote_path: str) -> bytes:
-        try:
-            size = int(getattr(self._sftp.stat(remote_path), "st_size", 0) or 0)
-        except Exception as exc:
-            raise CollectionError(
-                f"cannot stat {remote_path!r}: {type(exc).__name__}"
-            ) from exc
-        if size > MAX_FILE_BYTES:
-            raise CollectionError(
-                f"{remote_path!r} is {size} bytes, above the {MAX_FILE_BYTES} limit"
+        return download_file(self._sftp, remote_path)
+
+
+def download_file(sftp: SftpLike, remote_path: str) -> bytes:
+    """Download one file, refusing a partial read. Bank-agnostic."""
+    try:
+        size = int(getattr(sftp.stat(remote_path), "st_size", 0) or 0)
+    except Exception as exc:
+        raise CollectionError(
+            f"cannot stat {remote_path!r}: {type(exc).__name__}"
+        ) from exc
+    if size > MAX_FILE_BYTES:
+        raise CollectionError(
+            f"{remote_path!r} is {size} bytes, above the {MAX_FILE_BYTES} limit"
+        )
+    try:
+        with sftp.open(remote_path, "rb") as handle:
+            content = handle.read()
+    except Exception as exc:
+        raise CollectionError(
+            f"cannot read {remote_path!r}: {type(exc).__name__}"
+        ) from exc
+    if size and len(content) != size:
+        raise CollectionError(
+            f"{remote_path!r} short read: expected {size} bytes, got {len(content)}; "
+            "treating as a partial upload rather than a complete bank file"
+        )
+    return content
+
+
+def collect_matching_files(
+    sftp: SftpLike, directory: str, patterns: Sequence[str]
+) -> Tuple[CollectedFile, ...]:
+    """List a remote directory and download every file matching ``patterns``."""
+    try:
+        names = sftp.listdir(directory)
+    except Exception as exc:
+        raise CollectionError(
+            f"cannot list {directory!r} on the bank server: {type(exc).__name__}"
+        ) from exc
+
+    collected: List[CollectedFile] = []
+    for name in select_files(names, patterns):
+        remote_path = f"{directory.rstrip('/')}/{name}"
+        content = download_file(sftp, remote_path)
+        collected.append(
+            CollectedFile(
+                name=name,
+                remote_path=remote_path,
+                content=content,
+                sha256=hashlib.sha256(content).hexdigest(),
+                size=len(content),
             )
-        try:
-            with self._sftp.open(remote_path, "rb") as handle:
-                content = handle.read()
-        except Exception as exc:
-            raise CollectionError(
-                f"cannot read {remote_path!r}: {type(exc).__name__}"
-            ) from exc
-        if size and len(content) != size:
-            raise CollectionError(
-                f"{remote_path!r} short read: expected {size} bytes, got {len(content)}; "
-                "treating as a partial upload rather than a complete bank file"
-            )
-        return content
+        )
+    logger.info(
+        '{"eventType":"InboundFilesCollected","directory":"%s","fileCount":%d}',
+        directory,
+        len(collected),
+    )
+    return tuple(collected)
 
 
 def open_pinned_sftp(config: CsobSkH2HConfig, *, timeout: int = 30):
