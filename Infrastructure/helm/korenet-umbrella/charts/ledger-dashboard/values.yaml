@@ -32,13 +32,16 @@ ingress:
       hosts:
         - ledger-dashboard.korenet.cloud
 
+# korenet-api workloads in this namespace sit at 326-416Mi in steady state, so a
+# 256Mi limit OOM-killed this pod before it could finish starting. Matches the
+# sibling charts running the same image.
 resources:
   limits:
-    cpu: 250m
-    memory: 256Mi
+    cpu: 1000m
+    memory: 4Gi
   requests:
-    cpu: 50m
-    memory: 128Mi
+    cpu: 100m
+    memory: 256Mi
 
 podSecurityContext:
   runAsNonRoot: true
