@@ -3,6 +3,9 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
+from types import ModuleType
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ADMIN_SERVICE = REPO_ROOT / "services" / "admin-portal"
@@ -17,7 +20,13 @@ def load_gateway(monkeypatch):
     monkeypatch.setenv("ADMIN_STATIC_ROOT", str(REPO_ROOT / "AdminPortal" / "dist"))
     monkeypatch.syspath_prepend(str(ADMIN_SERVICE))
 
-    sys.modules.pop("korenet_auth", None)
+    auth_spec = importlib.util.spec_from_file_location(
+        "korenet_auth", ADMIN_SERVICE / "korenet_auth.py"
+    )
+    assert auth_spec and auth_spec.loader
+    auth_module = importlib.util.module_from_spec(auth_spec)
+    monkeypatch.setitem(sys.modules, "korenet_auth", auth_module)
+    auth_spec.loader.exec_module(auth_module)
     spec = importlib.util.spec_from_file_location(
         "admin_portal_spa_gateway_test",
         ADMIN_SERVICE / "spa_gateway.py",
@@ -27,6 +36,21 @@ def load_gateway(monkeypatch):
     spec.loader.exec_module(module)
     module.app.config.update(TESTING=True)
     return module.app
+
+
+@pytest.mark.parametrize("preloaded", [False, True])
+def test_gateway_loader_restores_auth_module(monkeypatch, preloaded):
+    if preloaded:
+        monkeypatch.setitem(sys.modules, "korenet_auth", ModuleType("korenet_auth"))
+    else:
+        monkeypatch.delitem(sys.modules, "korenet_auth", raising=False)
+    previous = sys.modules.get("korenet_auth")
+    with monkeypatch.context() as isolated:
+        load_gateway(isolated)
+        assert Path(sys.modules["korenet_auth"].__file__).resolve() == (
+            ADMIN_SERVICE / "korenet_auth.py"
+        )
+    assert sys.modules.get("korenet_auth") is previous
 
 
 def test_auth_session_is_json_not_spa(monkeypatch):
