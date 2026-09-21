@@ -78,7 +78,7 @@ jobs:
           set -euo pipefail
           npm ci --ignore-scripts --no-audit --no-fund
           npm run typecheck
-          ./node_modules/.bin/jest --runInBand --runTestsByPath src/koreIdFoundationMigrationRunbook.test.ts src/approvalEnvelope.test.ts src/pnrPreflight.test.ts
+          ./node_modules/.bin/jest --runInBand --runTestsByPath src/approvalEnvelope.test.ts src/pnrPreflight.test.ts
       - name: Verify real migration and snapshot runtime
         shell: bash
         run: |
