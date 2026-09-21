@@ -87,9 +87,9 @@ def test_market_panel_uses_workload_identity_and_koreoracle_summary(monkeypatch)
     credential = Credential()
     session = Session(get_response=Response({"markets": []}))
 
-    result = TierOneUpstreamAdapter(
-        session=session, credential=credential
-    ).read_panel("markets", "corr-market")
+    result = TierOneUpstreamAdapter(session=session, credential=credential).read_panel(
+        "markets", "corr-market"
+    )
 
     method, url, options = session.calls[0]
     assert method == "GET"
