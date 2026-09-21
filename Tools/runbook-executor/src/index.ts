@@ -120,7 +120,10 @@ import {
 import { executeFnbR1Eft, FNB_R1_EFT_RUNBOOK_ID, type FnbR1EftResult } from './fnbR1EftRunbook';
 import { dispatchFnbR1ProvisionRunbook, FNB_R1_PROVISION_RUNBOOK_ID } from './fnbR1ProvisionRunbook';
 import { dispatchThoriumActivation, FNB_THORIUM_ACTIVATION_RUNBOOK_ID } from './fnbThoriumActivation';
-import { executorDnsKube, executorDnsPreflight, verifyExecutorConfigurationHandoff } from './executorPnrDnsRepairRunbook';
+import { dispatchExecutorPnrDnsRepair, executorDnsKube, executorDnsPreflight, verifyExecutorConfigurationHandoff,
+  verifyExecutorDnsHandoff } from './executorPnrDnsRepairRunbook';
+import { EXECUTOR_PNR_DNS_REPAIR_ID } from './executorPnrDnsRepairPlan';
+import { dispatchTeamsR1ReviewRelease, TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID } from './teamsR1ReviewReleaseRunbook';
 import { executeThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID, type FnbThoriumEftResult } from './fnbThoriumEftRunbook';
 import { createExecutorPersistence, type ExecutorPersistence } from './executorPersistence';
 import {
@@ -2770,6 +2773,52 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Dry-run by default. Changes only Thorium enablement flags on the fixed executor, preserving its approved running image and canonical QA credential references. Requires signed verified-empty evidence matching current pods and recovery/quiescence attestations. Detached worker repeats approval expiry/signature, PNR and snapshot checks. No financial submission, RBAC, credentials, image or storage mutation; guarded flags-only rollback refuses concurrent drift. Each payment still requires its own approval.',
+  },
+  {
+    runbookId: EXECUTOR_PNR_DNS_REPAIR_ID,
+    title: 'Executor PNR Absolute DNS Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EXECUTOR_PNR_DNS_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'fixed-scope-executor-dns-repair-job',
+    requiredParams: ['expectedClusterUid', 'expectedDeploymentUid', 'expectedResourceVersion', 'expectedSpecSha256',
+      'expectedImage', 'emptyEvidenceBundle', 'bundleSha256', 'exportCorrelationId', 'executionQuiesced',
+      'recoveryCopyVerified', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default. Appends the trailing DNS root label to the executor PNR preflight URL only, leaving every other environment value, image and credential reference unchanged. Requires signed verified-empty evidence bound to the current deployment UID, resourceVersion and spec checksum, plus quiescence and recovery attestations. A detached fixed-identity Job repeats approval, PNR and snapshot checks and restores the prior value on failure. No payment, RBAC, secret or image mutation.',
+  },
+  {
+    runbookId: TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID,
+    title: 'Teams Durable R1 Review Service and Delegated Bot Bridge Release',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_TEAMS_R1_REVIEW_RELEASE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-teams-r1-review-release',
+    requiredParams: ['sourceSha', 'serviceImage', 'botImage', 'serviceRollbackImage', 'botRollbackImage',
+      'expectedClusterUid', 'service', 'bot', 'expectedDatabaseHost', 'expectedDatabaseName', 'migrationSha256',
+      'backupEvidenceSha256', 'authenticationConfigurationSha256', 'configuration', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Disabled by default and excluded from change-freeze exemption. Rolls the reviewed Teams review service and delegated bot to immutable digests with an additive korenet_fabric migration, requiring matching cluster/deployment UID, resourceVersion and template checksums, protected database URLs and checksum-bound restore evidence no older than 24 hours. Does not activate R1, create identities, routes or secrets, sign approvals or move money; rollback images must stay immutable.',
   },
   {
     runbookId: FNB_THORIUM_EFT_RUNBOOK_ID,
@@ -11624,6 +11673,26 @@ function createMcpServer(): McpServer {
       result = { status: dispatched.status, message: 'Thorium configuration activation; no payment submitted',
         runbookId, correlationId: corrId, executedAt: new Date().toISOString(),
         script: { status: dispatched.status, exitCode: 0, stdoutTail: JSON.stringify(dispatched), stderrTail: '' } };
+    } else if (runbookId === EXECUTOR_PNR_DNS_REPAIR_ID) {
+      const dispatched = await dispatchExecutorPnrDnsRepair(corrId, confirmationPhrase, parameters, approvalEnvelope, {
+        kube: executorDnsKube, preflight: executorDnsPreflight,
+        authorize: () => verifyExecutorDnsHandoff(approvalEnvelope, parameters, corrId, getTrustedAuthorities()),
+        audit: async (eventType, status) => {
+          log(corrId, 'HIGH', eventType, { status, runbookId, paymentSubmitted: false });
+          await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+            event: eventType, eventType, status, runbookId, causationId: corrId,
+            timestampUtc: new Date().toISOString(), paymentSubmitted: false,
+          });
+        },
+      });
+      result = { status: dispatched.status, message: 'Executor PNR DNS repair; no payment submitted',
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+    } else if (runbookId === TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID) {
+      const dispatched = await dispatchTeamsR1ReviewRelease(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
     } else if (runbookId === FNB_R1_PROVISION_RUNBOOK_ID) {
       const dispatched = await dispatchFnbR1ProvisionRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
