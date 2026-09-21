@@ -784,3 +784,28 @@ def test_health_service_name_satisfies_ncd_rollout_verifier(monkeypatch):
 
     with open(os.path.join(NCD_PORTAL_DIR, "app.py"), encoding="utf-8") as handle:
         assert 'observability_service="ncd-portal"' in handle.read()
+
+def test_certified_instruments_do_not_offer_an_unlock_that_always_fails(ncd_app):
+    """Unlock 403s on any certified instrument, so it must not be offered as one.
+
+    Every instrument in the live register is certified, which made the active
+    button a guaranteed dead end: it collected a reason and an exact
+    confirmation phrase before the server refused it.
+    """
+    script = _script_body(_rendered_html(ncd_app))
+    unlock_choice = re.search(
+        r"\(!m\.sovereign_certified && m\.status !== 'CERTIFIED'\s*"
+        r"\?\s*'<button[^\n]*?unlockIdentifiers[^\n]*?'\s*"
+        r":\s*'<button[^\n]*?disabled[^\n]*?'\)",
+        script,
+        re.S,
+    )
+    assert unlock_choice, "Unlock must be gated on certification like the Certify button"
+
+    certified_branch = unlock_choice.group(0).split(":", 1)[1]
+    assert "unlockIdentifiers" not in certified_branch
+    assert "Repair" in certified_branch, "the disabled button must name the real route"
+    assert "do not require unlocking" in certified_branch
+
+    # Repair stays reachable for every row - it is the supported path.
+    assert "repairIdentifiers" in script
