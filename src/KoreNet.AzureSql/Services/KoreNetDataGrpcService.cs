@@ -5,8 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 // The generated proto types share names with the entities; alias to keep both readable.
+using Cert = KoreNet.AzureSql.Entities.Certification;
 using Db = KoreNet.AzureSql.Entities.Settlement;
 using Ev = KoreNet.AzureSql.Entities.Evidence;
+using Kr = KoreNet.AzureSql.Entities.Krpt;
 using Pay = KoreNet.AzureSql.Entities.Payments;
 
 namespace KoreNet.AzureSql.Services;
@@ -33,13 +35,12 @@ public sealed class KoreNetDataGrpcService : KoreNetDataService.KoreNetDataServi
         _logger = logger;
     }
 
-    /// <summary>Domains still served by PostgreSQL, with the migration each awaits.</summary>
+    /// <summary>
+    /// Domains still served by PostgreSQL. Empty: every domain now has a table on
+    /// Azure SQL, so no RPC returns UNIMPLEMENTED.
+    /// </summary>
     internal static readonly IReadOnlyDictionary<string, string> PendingMigration =
-        new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["compliance"] = "certification.compliance_checks",
-            ["krpt"] = "krpt.trigger_runs",
-        };
+        new Dictionary<string, string>(StringComparer.Ordinal);
 
     private static RpcException NotYetMigrated(string domain)
     {
@@ -583,19 +584,194 @@ public sealed class KoreNetDataGrpcService : KoreNetDataService.KoreNetDataServi
                 System.Text.Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
     }
 
-    // ---------- carried over, pending migration ----------
+    // ---------- compliance (certification.*) ----------
 
-    public override Task<ComplianceCheckResponse> RunComplianceCheck(ComplianceCheckRequest r, ServerCallContext c)
-        => throw NotYetMigrated("compliance");
+    public override async Task<ComplianceCheckResponse> RunComplianceCheck(
+        ComplianceCheckRequest request, ServerCallContext context)
+    {
+        var reference = request.Parameters.TryGetValue("check_reference", out var r)
+            && !string.IsNullOrWhiteSpace(r) ? r : $"CHK-{Guid.NewGuid():N}";
 
-    public override Task<ComplianceReportResponse> GetComplianceReport(ComplianceReportRequest r, ServerCallContext c)
-        => throw NotYetMigrated("compliance");
+        var existing = await _db.ComplianceChecks.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.CheckReference == reference, context.CancellationToken);
+        if (existing is not null)
+        {
+            return await BuildComplianceResponseAsync(existing.CheckPk, context);
+        }
 
-    public override Task<StatusResponse> TriggerKRPT(KRPTTriggerRequest r, ServerCallContext c)
-        => throw NotYetMigrated("krpt");
+        // Recorded as PENDING. A screening result is the screener's to report;
+        // this call registers that one was requested, not that it passed.
+        var entity = new Cert.ComplianceCheck
+        {
+            CheckReference = reference,
+            Regulation = request.Regulations.FirstOrDefault() ?? "UNSPECIFIED",
+            EntityType = request.EntityType,
+            EntityId = request.EntityId,
+            Status = Cert.ComplianceStatus.Pending,
+            BlockingViolationCount = 0,
+            PerformedAt = DateTimeOffset.UtcNow,
+            PerformedBy = ResolveCaller(context),
+            CorrelationId = request.Parameters.TryGetValue("correlation_id", out var cid)
+                && !string.IsNullOrWhiteSpace(cid) ? cid : Guid.NewGuid().ToString(),
+        };
 
-    public override Task<KRPTStatusResponse> GetKRPTStatus(KRPTStatusRequest r, ServerCallContext c)
-        => throw NotYetMigrated("krpt");
+        _db.ComplianceChecks.Add(entity);
+        await _db.SaveChangesAsync(context.CancellationToken);
+        return await BuildComplianceResponseAsync(entity.CheckPk, context);
+    }
+
+    public override async Task<ComplianceReportResponse> GetComplianceReport(
+        ComplianceReportRequest request, ServerCallContext context)
+    {
+        var q = _db.ComplianceChecks.AsNoTracking().AsQueryable();
+
+        if (request.Regulations.Count > 0)
+        {
+            q = q.Where(x => request.Regulations.Contains(x.Regulation));
+        }
+
+        if (Instant(request.DateFrom) is { } from)
+        {
+            q = q.Where(x => x.PerformedAt >= from);
+        }
+
+        if (Instant(request.DateTo) is { } to)
+        {
+            q = q.Where(x => x.PerformedAt <= to);
+        }
+
+        var total = await q.CountAsync(context.CancellationToken);
+        var passed = await q.CountAsync(x => x.Status == Cert.ComplianceStatus.Pass,
+            context.CancellationToken);
+        var blocked = await q.CountAsync(x => x.BlockingViolationCount > 0,
+            context.CancellationToken);
+
+        return new ComplianceReportResponse
+        {
+            ReportId = $"RPT-{Guid.NewGuid():N}",
+            // Counts, not a verdict. A report that a screen ran is not a clearance.
+            Status = $"checks={total} passed={passed} withBlockingViolations={blocked}",
+            GeneratedAt = Text(DateTimeOffset.UtcNow),
+        };
+    }
+
+    // ---------- KRPT (krpt.*) ----------
+
+    public override async Task<StatusResponse> TriggerKRPT(
+        KRPTTriggerRequest request, ServerCallContext context)
+    {
+        var krptId = request.Parameters.TryGetValue("krpt_id", out var k)
+            && !string.IsNullOrWhiteSpace(k) ? k : $"KRPT-{Guid.NewGuid():N}";
+
+        if (await _db.KrptRuns.AsNoTracking()
+                .AnyAsync(x => x.KrptId == krptId, context.CancellationToken))
+        {
+            return new StatusResponse { Success = true, Message = $"{krptId} already exists" };
+        }
+
+        if (!int.TryParse(request.Parameters.GetValueOrDefault("signature_threshold"),
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var threshold)
+            || threshold < 1)
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument,
+                "parameters['signature_threshold'] must be a positive integer."));
+        }
+
+        // Always DRAFT. Authorisation requires signatures that do not exist yet,
+        // and the database refuses AUTHORISED below threshold regardless.
+        var entity = new Kr.KrptRun
+        {
+            KrptId = krptId,
+            Issuer = ResolveCaller(context),
+            VaultId = request.EntityId,
+            InstructionType = request.TriggerType,
+            Amount = Money(request.Parameters.GetValueOrDefault("amount", "0"), "amount"),
+            Currency = request.Parameters.GetValueOrDefault("currency", "EUR"),
+            TargetVaultId = Nullable(request.Parameters.GetValueOrDefault("target_vault_id")),
+            OperationReference = request.Parameters.GetValueOrDefault("operation_reference", krptId),
+            SignatureThreshold = threshold,
+            Status = Kr.KrptStatus.Draft,
+            CreatedAt = DateTimeOffset.UtcNow,
+            CorrelationId = request.Parameters.GetValueOrDefault("correlation_id")
+                ?? Guid.NewGuid().ToString(),
+        };
+
+        _db.KrptRuns.Add(entity);
+        await _db.SaveChangesAsync(context.CancellationToken);
+
+        return new StatusResponse
+        {
+            Success = true,
+            Message = $"{krptId} created as DRAFT; {threshold} signature(s) required",
+        };
+    }
+
+    public override async Task<KRPTStatusResponse> GetKRPTStatus(
+        KRPTStatusRequest request, ServerCallContext context)
+    {
+        var run = await _db.KrptRuns.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.KrptId == request.TriggerId, context.CancellationToken)
+            ?? throw new RpcException(new Status(StatusCode.NotFound,
+                $"No KRPT '{request.TriggerId}'."));
+
+        var signatures = await _db.KrptSignatures.AsNoTracking()
+            .Where(x => x.RunPk == run.RunPk)
+            .ToListAsync(context.CancellationToken);
+
+        var response = new KRPTStatusResponse
+        {
+            TriggerId = run.KrptId,
+            Status = run.Status,
+            TriggerType = run.InstructionType,
+            CreatedAt = Text(run.CreatedAt),
+            CompletedAt = run.ExecutedAt is null ? string.Empty : Text(run.ExecutedAt.Value),
+        };
+
+        response.Results.Add("signature_threshold",
+            run.SignatureThreshold.ToString(CultureInfo.InvariantCulture));
+        response.Results.Add("signatures_collected",
+            signatures.Count.ToString(CultureInfo.InvariantCulture));
+        // Distinguished so an automated signature is not read as human approval.
+        response.Results.Add("human_signatures",
+            signatures.Count(s => s.SignerKind == Kr.SignerKind.Human)
+                .ToString(CultureInfo.InvariantCulture));
+        response.Results.Add("vault_id", run.VaultId);
+        response.Results.Add("amount", Text(run.Amount));
+        response.Results.Add("currency", run.Currency);
+        response.Results.Add("correlation_id", run.CorrelationId);
+        return response;
+    }
+
+    private async Task<ComplianceCheckResponse> BuildComplianceResponseAsync(
+        long checkPk, ServerCallContext context)
+    {
+        var check = await _db.ComplianceChecks.AsNoTracking()
+            .FirstAsync(x => x.CheckPk == checkPk, context.CancellationToken);
+        var violations = await _db.ComplianceViolations.AsNoTracking()
+            .Where(x => x.CheckPk == checkPk)
+            .ToListAsync(context.CancellationToken);
+
+        var response = new ComplianceCheckResponse
+        {
+            CheckId = check.CheckReference,
+            Status = check.Status,
+            CompletedAt = Text(check.PerformedAt),
+            ComplianceScore = (double?)check.Score ?? 0d,
+        };
+
+        foreach (var v in violations)
+        {
+            response.Violations.Add(new ComplianceViolation
+            {
+                Regulation = v.Regulation,
+                ViolationType = v.ViolationType,
+                Description = v.Description,
+                Severity = v.Severity,
+            });
+        }
+
+        return response;
+    }
 
     public override async Task<HealthCheckResponse> HealthCheck(
         HealthCheckRequest request, ServerCallContext context)

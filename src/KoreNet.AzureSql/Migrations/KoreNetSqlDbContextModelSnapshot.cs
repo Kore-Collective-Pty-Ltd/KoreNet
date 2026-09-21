@@ -22,6 +22,171 @@ namespace KoreNet.AzureSql.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Certification.ComplianceCheck", b =>
+                {
+                    b.Property<long>("CheckPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("check_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("CheckPk"));
+
+                    b.Property<int>("BlockingViolationCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0)
+                        .HasColumnName("blocking_violation_count");
+
+                    b.Property<string>("CheckReference")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("check_reference")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("correlation_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("detail");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("entity_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<long?>("EvidenceArtefactPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("evidence_artefact_pk");
+
+                    b.Property<DateTimeOffset>("PerformedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("performed_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("PerformedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("performed_by");
+
+                    b.Property<string>("Regulation")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("regulation");
+
+                    b.Property<decimal?>("Score")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("decimal(9,4)")
+                        .HasColumnName("score");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("status")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.HasKey("CheckPk");
+
+                    b.HasIndex("CheckReference")
+                        .IsUnique()
+                        .HasDatabaseName("UX_compliance_checks_reference");
+
+                    b.HasIndex("EntityType", "EntityId")
+                        .HasDatabaseName("IX_compliance_checks_entity");
+
+                    b.ToTable("compliance_checks", "certification", t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_checks_blocking_nonneg", "[blocking_violation_count] >= 0");
+
+                            t.HasCheckConstraint("CK_compliance_checks_pass_has_no_blocker", "[status] <> 'PASS' OR [blocking_violation_count] = 0");
+
+                            t.HasCheckConstraint("CK_compliance_checks_status", "[status] IN ('PENDING','PASS','FAIL','ERROR')");
+                        });
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Certification.ComplianceViolation", b =>
+                {
+                    b.Property<long>("ViolationPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("violation_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ViolationPk"));
+
+                    b.Property<long>("CheckPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("check_pk");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)")
+                        .HasColumnName("description");
+
+                    b.Property<DateTimeOffset>("RaisedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("raised_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("Regulation")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("regulation");
+
+                    b.Property<string>("Resolution")
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)")
+                        .HasColumnName("resolution");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("severity")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("ViolationType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("violation_type");
+
+                    b.HasKey("ViolationPk");
+
+                    b.HasIndex("CheckPk", "Severity")
+                        .HasDatabaseName("IX_compliance_violations_check");
+
+                    b.ToTable("compliance_violations", "certification", t =>
+                        {
+                            t.HasCheckConstraint("CK_compliance_violations_resolution_paired", "CASE WHEN [resolved_at] IS NULL THEN 1 ELSE 0 END = CASE WHEN [resolution] IS NULL THEN 1 ELSE 0 END");
+
+                            t.HasCheckConstraint("CK_compliance_violations_severity", "[severity] IN ('BLOCKING','HIGH','MEDIUM','LOW')");
+                        });
+                });
+
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Evidence.AuditEvent", b =>
                 {
                     b.Property<long>("EventPk")
@@ -252,6 +417,192 @@ namespace KoreNet.AzureSql.Migrations
                             t.HasCheckConstraint("CK_evidence_artefacts_reporting_state", "[reporting_state] IN ('CODE_DEFINED','RESOURCE_DISCOVERED','RESOURCE_PROVISIONED','RESOURCE_HEALTHY','RESOURCE_CERTIFIED','BLOCKED_BY_EXTERNAL_DEPENDENCY')");
 
                             t.HasCheckConstraint("CK_evidence_artefacts_sha256_length", "LEN([source_sha256]) = 64");
+                        });
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Krpt.KrptRun", b =>
+                {
+                    b.Property<long>("RunPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("run_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RunPk"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(38, 2)
+                        .HasColumnType("decimal(38,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("correlation_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("detail");
+
+                    b.Property<DateTimeOffset?>("ExecutedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("executed_at");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("InstructionType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("instruction_type");
+
+                    b.Property<string>("Issuer")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("issuer");
+
+                    b.Property<string>("KrptId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("krpt_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("OperationReference")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("operation_reference")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<int>("SignatureThreshold")
+                        .HasColumnType("int")
+                        .HasColumnName("signature_threshold");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)")
+                        .HasColumnName("status")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("TargetVaultId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("target_vault_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("VaultId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("vault_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("version");
+
+                    b.HasKey("RunPk");
+
+                    b.HasIndex("KrptId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_krpt_runs_krpt_id");
+
+                    b.HasIndex("VaultId", "Status")
+                        .HasDatabaseName("IX_krpt_runs_vault_status");
+
+                    b.ToTable("trigger_runs", "krpt", t =>
+                        {
+                            t.HasCheckConstraint("CK_krpt_runs_amount_nonneg", "[amount] >= 0");
+
+                            t.HasCheckConstraint("CK_krpt_runs_currency_iso", "[currency] LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("CK_krpt_runs_executed_dated", "CASE WHEN [status] = 'EXECUTED' THEN 1 ELSE 0 END = CASE WHEN [executed_at] IS NULL THEN 0 ELSE 1 END");
+
+                            t.HasCheckConstraint("CK_krpt_runs_status", "[status] IN ('DRAFT','AWAITING_SIGNATURES','AUTHORISED','EXECUTED','REJECTED','EXPIRED')");
+
+                            t.HasCheckConstraint("CK_krpt_runs_target_differs", "[target_vault_id] IS NULL OR [target_vault_id] <> [vault_id]");
+
+                            t.HasCheckConstraint("CK_krpt_runs_threshold_positive", "[signature_threshold] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Krpt.KrptSignature", b =>
+                {
+                    b.Property<long>("SignaturePk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("signature_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("SignaturePk"));
+
+                    b.Property<long>("RunPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("run_pk");
+
+                    b.Property<string>("SignatureValue")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasColumnName("signature_value")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<DateTimeOffset>("SignedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("signed_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("Signer")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("signer")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("SignerKind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("signer_kind")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("SignerRole")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("signer_role");
+
+                    b.HasKey("SignaturePk");
+
+                    b.HasIndex("RunPk", "Signer")
+                        .IsUnique()
+                        .HasDatabaseName("UX_krpt_signatures_run_signer");
+
+                    b.ToTable("signatures", "krpt", t =>
+                        {
+                            t.HasCheckConstraint("CK_krpt_signatures_kind", "[signer_kind] IN ('HUMAN','AUTOMATED')");
+
+                            t.HasCheckConstraint("CK_krpt_signatures_signer_present", "LEN(LTRIM([signer])) > 0");
                         });
                 });
 
@@ -1410,6 +1761,28 @@ namespace KoreNet.AzureSql.Migrations
                         });
                 });
 
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Certification.ComplianceViolation", b =>
+                {
+                    b.HasOne("KoreNet.AzureSql.Entities.Certification.ComplianceCheck", "Check")
+                        .WithMany("Violations")
+                        .HasForeignKey("CheckPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Check");
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Krpt.KrptSignature", b =>
+                {
+                    b.HasOne("KoreNet.AzureSql.Entities.Krpt.KrptRun", "Run")
+                        .WithMany("Signatures")
+                        .HasForeignKey("RunPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Run");
+                });
+
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Ledger.JournalLine", b =>
                 {
                     b.HasOne("KoreNet.AzureSql.Entities.Ledger.LedgerAccount", "Account")
@@ -1448,6 +1821,16 @@ namespace KoreNet.AzureSql.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Acknowledgement");
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Certification.ComplianceCheck", b =>
+                {
+                    b.Navigation("Violations");
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Krpt.KrptRun", b =>
+                {
+                    b.Navigation("Signatures");
                 });
 
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Ledger.JournalEntry", b =>
