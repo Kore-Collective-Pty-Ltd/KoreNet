@@ -109,7 +109,7 @@ export const VaultManagementDashboard: React.FC<VaultManagementDashboardProps> =
       </div>
 
       <div className="dashboard-actions">
-        <button 
+        <button
           className="primary-action"
           onClick={handleCreateVault}
           disabled={isCreatingVault}
@@ -118,7 +118,7 @@ export const VaultManagementDashboard: React.FC<VaultManagementDashboardProps> =
           {isCreatingVault ? 'Creating Vault...' : 'Create New Vault'}
         </button>
 
-        <button 
+        <button
           className="secondary-action"
           onClick={() => onUserAction('Reviewing vault configurations')}
         >
@@ -126,7 +126,7 @@ export const VaultManagementDashboard: React.FC<VaultManagementDashboardProps> =
           Review Security Settings
         </button>
 
-        <button 
+        <button
           className="secondary-action"
           onClick={() => onUserAction('Generating compliance report')}
         >
@@ -140,7 +140,7 @@ export const VaultManagementDashboard: React.FC<VaultManagementDashboardProps> =
           <h3>🔐 Vault Operations</h3>
           <div className="vault-list">
             {['VAULT-001-TREASURY', 'VAULT-002-OPERATIONS', 'VAULT-003-RESERVES'].map(vault => (
-              <div 
+              <div
                 key={vault}
                 className={`vault-item ${selectedVault === vault ? 'selected' : ''}`}
                 onClick={() => handleVaultSelection(vault)}
@@ -171,13 +171,13 @@ export const VaultManagementDashboard: React.FC<VaultManagementDashboardProps> =
                   <p>Requested by: {approval.requester}</p>
                 </div>
                 <div className="approval-actions">
-                  <button 
+                  <button
                     className="approve-btn"
                     onClick={() => handleApprovalAction(approval.id, 'approve')}
                   >
                     Approve
                   </button>
-                  <button 
+                  <button
                     className="reject-btn"
                     onClick={() => handleApprovalAction(approval.id, 'reject')}
                   >
