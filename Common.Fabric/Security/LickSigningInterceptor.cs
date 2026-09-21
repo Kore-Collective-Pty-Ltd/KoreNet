@@ -9,9 +9,9 @@ namespace Common.Fabric.Security
 {
     public class LickSigningInterceptor : Interceptor
     {
-        readonly LickSigner _signer;
+        readonly ILickSigner _signer;
 
-        public LickSigningInterceptor(LickSigner signer)
+        public LickSigningInterceptor(ILickSigner signer)
         {
             _signer = signer;
         }

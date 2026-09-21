@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Fleet sovereign stack — cross-integrate, orchestrate, validate, monitor, and deploy
+/// Fleet sovereign stack \x97 cross-integrate, orchestrate, validate, monitor, and deploy
 /// Event Hub, Service Bus, Graph, MCP, Fabric, Teams, Copilot agents, and full audit tiers.
 /// </summary>
 [ApiController]

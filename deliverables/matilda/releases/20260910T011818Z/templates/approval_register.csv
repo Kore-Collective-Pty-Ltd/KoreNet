@@ -1,0 +1,12 @@
+﻿decision_scope,status,evidence_id,maker,checker,authority_evidence,parameters_hash,approved_at,expires_at,receipt,independent_check
+LEGAL_IDENTITY,NOT_APPROVED,,,,,,,,,
+PARTNER_MANDATE,NOT_APPROVED,,,,,,,,,
+VAULT_A_CREATE,NOT_APPROVED,,,,,,,,,
+VAULT_B_CREATE,NOT_APPROVED,,,,,,,,,
+VAULT_A_ACCOUNT_LINK,NOT_APPROVED,,,,,,,,,
+VAULT_B_LEDGER_ASSOCIATION,NOT_APPROVED,,,,,,,,,
+EUR_ALLOCATION,NOT_APPROVED,,,,,,,,,
+TOKEN_ALLOCATION,NOT_APPROVED,,,,,,,,,
+TRUST_SECURITY,NOT_APPROVED,,,,,,,,,
+BANK_ACCEPTANCE,NOT_APPROVED,,,,,,,,,
+PRODUCTION_RELEASE,NOT_APPROVED,,,,,,,,,

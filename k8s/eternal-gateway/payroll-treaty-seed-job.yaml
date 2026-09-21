@@ -19,7 +19,7 @@ data:
         -H "Content-Type: application/json" -H "X-Sovereign-Id: ${A_ID}" -H "X-Target-Sovereign-Id: ${B_ID}" -H "X-Sovereign-Scope: SETTLEMENT" -d "$BODY")
       if [ "$CODE" = "201" ] || [ "$CODE" = "200" ]; then echo "OK ${A_ID} <-> ${B_ID}"; else echo "WARN ${A_ID} <-> ${B_ID} HTTP ${CODE}"; cat /tmp/out.json; fi
     }
-    [ -f "$LINES" ] || { echo "Missing $LINES — run python Scripts/seed_payroll_employee_treaties.py first"; exit 1; }
+    [ -f "$LINES" ] || { echo "Missing $LINES [invalid-byte] run python Scripts/seed_payroll_employee_treaties.py first"; exit 1; }
     n=0
     while IFS='|' read -r E_ID E_JUR E_NAME; do
       [ -z "$E_ID" ] && continue
@@ -27,7 +27,7 @@ data:
       register_pair sovereign/kore-collective ZA "Kore Collective" "$E_ID" "$E_JUR" "$E_NAME"
       n=$((n + 1))
     done < "$LINES"
-    echo "Done — $n employees (2 hub treaties each)."
+    echo "Done [invalid-byte] $n employees (2 hub treaties each)."
 ---
 apiVersion: batch/v1
 kind: Job

@@ -1,0 +1,44 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260820095443",
+  "kind": "verification-suite",
+  "correlationId": "033b70f3-b90d-45e9-ad21-95c01bde8408",
+  "startedUtc": "2026-08-20T07:54:40.2154796Z",
+  "finishedUtc": "2026-08-20T07:54:43.2957003Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "Verify Banking public endpoint and evidence without mutation",
+  "counts": {
+    "PASS": 1
+  },
+  "results": [
+    {
+      "priority": 3,
+      "domain": "Banking",
+      "key": "banking-site-validator",
+      "tool": "Banking Site Validator",
+      "status": "PASS",
+      "evidence": {
+        "note": "banking site availability",
+        "host": "bank.korenet.cloud",
+        "timeMs": 36.0,
+        "path": "/health",
+        "httpCode": 200,
+        "ingress": "korenet/bank-dashboard"
+      },
+      "correlationId": "033b70f3-b90d-45e9-ad21-95c01bde8408",
+      "atUtc": "2026-08-20T07:54:43.2300274Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Lithuania",
+  "iso2": "LT",
+  "iso3": "LTU",
+  "region": "Europe",
+  "capital": "Vilnius",
+  "centralBank": "Lietuvos Bankas",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "a428c0ad9dfe7e39f449d524cec826dc44172c03bc22599048afd5550b50fc12",
+      "sizeBytes": 3773
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "1c68e04d3b7085fe21db18bfa411da8b1ba546a3811f5078f3d57979bbf140cb",
+      "sizeBytes": 4118
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "f92e1614ff1beea7c4fd0a0d77872e8a83f45639f2fc82ba3503edc5a3cc0a9b",
+      "sizeBytes": 3830
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "ae557afeb6fe15a8f56f867f51be13bc4a2945ce04da5855731942a78c9cd179",
+      "sizeBytes": 3921
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "4a7367a2e19616b2b3eb3dc6463cbb0c053a08685c73c4808a040aee4c2ee9f4",
+      "sizeBytes": 3812
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "942518c3840d7f9c681730c9e4c442769de041846270d758cde7cc8863d5f9f5",
+      "sizeBytes": 4962
+    }
+  ]
+}

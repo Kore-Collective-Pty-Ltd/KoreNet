@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/sovereign/emergency-payroll")]
-[AllowAnonymous]
+[Authorize]
 public class EmergencyPayrollSovereignController : ControllerBase
 {
     private const string DefaultPairingConfig = "config/vaults/emergency-payroll-sovereign-vault-pairing.yaml";
@@ -129,7 +129,7 @@ public class EmergencyPayrollSovereignController : ControllerBase
                 GateType = SovereignSignatureGateTypes.KorenetTreasuryProcessAck,
                 SubjectId = runbookId,
                 CorrelationId = correlationId,
-                AttestedBy = request?.AttestedBy ?? "Guy Vandal Ops",
+                AttestedBy = request?.AttestedBy ?? "The Operator Ops",
                 Notes = request?.Notes ?? "PROCESS_ACK sovereign override attestation",
                 Workstream = "emergency_payroll",
             },

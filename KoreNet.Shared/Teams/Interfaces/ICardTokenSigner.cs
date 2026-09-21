@@ -29,6 +29,11 @@ public interface ICardTokenSigner
     /// <returns>Signed token string</returns>
     string CreateToken(CardTokenPayload payload);
 
+    string CreateApprovalToken(TeamsApprovalDto approval);
+
+    CardTokenVerificationResponse VerifyApprovalToken(
+        string token, TeamsApprovalDto approval, Guid authenticatedActorId);
+
     /// <summary>
     /// Verifies a card token.
     /// </summary>

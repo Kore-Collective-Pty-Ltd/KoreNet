@@ -1,0 +1,100 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260815112931",
+  "kind": "verification-suite",
+  "correlationId": "c6a1ae2a-25e0-40f9-b97c-758c38d1a27c",
+  "startedUtc": "2026-08-15T09:29:26.4082223Z",
+  "finishedUtc": "2026-08-15T09:29:31.8967992Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "Evaluate RB-KCM1-PAYROLL-READINESS-001 readiness only. Do not execute payroll or mutate state.",
+  "counts": [
+    {
+      "PASS": 1
+    },
+    {
+      "PROTECTED": 3
+    }
+  ],
+  "results": [
+    {
+      "priority": 1,
+      "domain": "KCM1",
+      "key": "kcm1-health",
+      "tool": "KCM1 Health",
+      "status": "PASS",
+      "evidence": {
+        "note": "KCM1 launch/financial platform",
+        "host": "kcm1.korenet.cloud",
+        "httpCode": 200,
+        "timeMs": 33.0,
+        "path": "/health",
+        "ingress": "default/korenet-kcm1"
+      },
+      "correlationId": "c6a1ae2a-25e0-40f9-b97c-758c38d1a27c",
+      "atUtc": "2026-08-15T09:29:31.6182656Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "payroll-readiness",
+      "tool": "Payroll Readiness",
+      "status": "PROTECTED",
+      "evidence": {
+        "note": "payroll policy/readiness API (authentication expected)",
+        "host": "crm.korenet.cloud",
+        "httpCode": 401,
+        "timeMs": 34.0,
+        "path": "/api/payroll/config",
+        "ingress": "default/crm-portal"
+      },
+      "correlationId": "c6a1ae2a-25e0-40f9-b97c-758c38d1a27c",
+      "atUtc": "2026-08-15T09:29:31.7166926Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "employee-record-checker",
+      "tool": "Employee Record Checker",
+      "status": "PROTECTED",
+      "evidence": {
+        "note": "employee record API (authentication expected)",
+        "host": "crm.korenet.cloud",
+        "httpCode": 401,
+        "timeMs": 39.0,
+        "path": "/api/payroll?status=ACTIVE&limit=1&page=1",
+        "ingress": "default/crm-portal"
+      },
+      "correlationId": "c6a1ae2a-25e0-40f9-b97c-758c38d1a27c",
+      "atUtc": "2026-08-15T09:29:31.7923527Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "benefits-link-checker",
+      "tool": "Benefits Link Checker",
+      "status": "PROTECTED",
+      "evidence": {
+        "note": "benefits summary API (authentication expected)",
+        "host": "crm.korenet.cloud",
+        "httpCode": 401,
+        "timeMs": 33.0,
+        "path": "/api/payroll/benefits/summary",
+        "ingress": "default/crm-portal"
+      },
+      "correlationId": "c6a1ae2a-25e0-40f9-b97c-758c38d1a27c",
+      "atUtc": "2026-08-15T09:29:31.8630571Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

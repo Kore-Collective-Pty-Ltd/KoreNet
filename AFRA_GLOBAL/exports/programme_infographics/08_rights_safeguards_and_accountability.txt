@@ -1,0 +1,76 @@
+08_rights_safeguards_and_accountability
+=======================================
+AFRA-AID
+KoreNation
+08 / DIGNITY, PRIVACY, FAIRNESS AND EVIDENCE
+Protection belongs inside the offer.
+Benefits should be understandable, accessible and accountable. The proposed programme must protect people
+when they enquire, receive support, question a decision or report harm.
+HOW THE PARTS CONNECT
+CLEAR TERMS
+Published eligibility and coverage
+No hidden participation conditions
+SAFE PARTICIPATION
+Safeguarding before contact
+Independent routes for concerns
+DATA DIGNITY
+Minimum necessary information
+Purpose, access and correction
+VISIBLE ACCOUNTABILITY
+Reasons, review and evidence
+Report poor outcomes honestly
+CITIZEN
+DIGNITY / ACCESS
+These are programme requirements and proposed protections. Their inclusion in a graphic does not prove that local systems are operating.
+Free should not conceal a charge
+The Charter sets free membership and covered care and
+education at the point of delivery. Publish the actual scope and
+any excluded options clearly. The campaign must not imply that
+paying an intermediary, recruiting others or buying a product
+secures admission to the proposed benefit.
+Safety is a delivery requirement
+Healthcare and education need appropriate professional and
+safeguarding arrangements before contact or enrolment.
+Reporting routes should not depend solely on the person being
+complained about. This collection does not invent a hotline or
+claim that a local protection team is staffed and reachable.
+A report deserves a careful response
+Distinguish an allegation, an investigation and an established
+finding. Do not publish personal information or infer wrongdoing
+from a missing record. Safeguarding concerns require
+appropriate protection and qualified escalation; they should not
+be presented as ordinary customer-service statistics or publicity
+risks.
+Measure without exposing people
+Publish evidenced access and outcome information, including
+limitations and poor results. Missing data is not zero, and few
+reports do not prove safety. Independent review should
+challenge unsupported claims without turning confidential
+beneficiary, clinical or learner records into public campaign
+material.
+THE PRACTICAL DISTINCTIONS
+What a person should be able to ask
+What an accountable design supplies
+Why was this decision made?
+A clear reason, the applicable rule and a route to request correction or review.
+Who can see my information?
+A purpose-specific explanation of access, sharing and retention.
+How do I raise a concern?
+An actually tested, accessible route before the service is described as live.
+SOURCE BASIS / programme design, not independently verified operating results
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md | P: 30_Policies/DATA_PROTECTION_POLICY.md | O: 29_Operations/OPERATIONS_MANUAL.md | H: 10_Healthcare/SERVICE_MODEL.md | E:
+11_Education/EDUCATION_STRATEGY.md
+PROPOSED CITIZEN BENEFITS PACKAGE
+Subject to funding, local approvals, eligibility and service availability.
+Design edition 01 / 09 SEP 2026 | Sources: U C P O H E (see source notes)
+
+DIAGRAM DESCRIPTION
+PROPOSED PROGRAMME. These are programme requirements and proposed protections. Their inclusion in a graphic does not prove that local systems are operating. Source U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+
+SOURCES
+U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md
+P: 30_Policies/DATA_PROTECTION_POLICY.md
+O: 29_Operations/OPERATIONS_MANUAL.md
+H: 10_Healthcare/SERVICE_MODEL.md
+E: 11_Education/EDUCATION_STRATEGY.md

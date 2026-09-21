@@ -272,9 +272,14 @@ PublishFn = Callable[[str, Mapping[str, Any]], None]
 
 
 def _default_publish(topic: str, payload: Mapping[str, Any]) -> None:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as eb
+    from korenet_infrastructure.middleware.event_bus_singleton import get_event_bus
 
-    eb(topic, dict(payload))
+    bus = get_event_bus()
+    if bus is None:
+        raise RuntimeError("Statement event publisher is unavailable")
+    acknowledgement = bus.publish(topic, dict(payload))
+    if not isinstance(acknowledgement, dict) or acknowledgement.get("status") != "OK":
+        raise RuntimeError("Statement event publication was not acknowledged")
 
 
 class BankLedgerIngestor:
@@ -407,6 +412,7 @@ class BankLedgerIngestor:
                 "FAIL-GATE [ledger-ingest] publish dropped topic=%s eventType=%s: %s",
                 topic, payload.get("eventType"), exc,
             )
+            raise
 
 
 def ingest_ledgers_parallel(

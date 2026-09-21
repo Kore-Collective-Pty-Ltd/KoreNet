@@ -7,14 +7,23 @@ export type SelfRolloutJobInput = {
   deployment: string;
   container: string;
   previousImage: string;
+  previousRestartMarker: string;
   targetImage: string;
 };
 
 const ROLLOUT_SCRIPT = `
 set -eu
 sleep "$HANDOFF_DELAY_SECONDS"
+restore_restart_marker() {
+  if [ -n "$PREVIOUS_RESTART_MARKER" ]; then
+    kubectl -n "$TARGET_NAMESPACE" patch "deployment/$TARGET_DEPLOYMENT" --type=merge -p "$(printf '{"spec":{"template":{"metadata":{"annotations":{"korenet.cloud/self-rollout-id":"%s"}}}}}' "$PREVIOUS_RESTART_MARKER")"
+  else
+    kubectl -n "$TARGET_NAMESPACE" patch "deployment/$TARGET_DEPLOYMENT" --type=json -p='[{"op":"remove","path":"/spec/template/metadata/annotations/korenet.cloud~1self-rollout-id"}]' || true
+  fi
+}
 rollback() {
   kubectl -n "$TARGET_NAMESPACE" set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$PREVIOUS_IMAGE"
+  restore_restart_marker
   kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s
 }
 rollout_failed() {
@@ -22,9 +31,12 @@ rollout_failed() {
   exit 1
 }
 kubectl -n "$TARGET_NAMESPACE" set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$TARGET_IMAGE" || rollout_failed
+kubectl -n "$TARGET_NAMESPACE" patch "deployment/$TARGET_DEPLOYMENT" --type=merge -p "$(printf '{"spec":{"template":{"metadata":{"annotations":{"korenet.cloud/self-rollout-id":"%s"}}}}}' "$CORRELATION_ID")" || rollout_failed
 kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s || rollout_failed
 ACTUAL_IMAGE="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.spec.containers[?(@.name=='$TARGET_CONTAINER')].image}")"
 test "$ACTUAL_IMAGE" = "$TARGET_IMAGE" || rollout_failed
+ACTUAL_RESTART_MARKER="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.metadata.annotations.korenet\\.cloud/self-rollout-id}")"
+test "$ACTUAL_RESTART_MARKER" = "$CORRELATION_ID" || rollout_failed
 printf 'rollout verified: %s\n' "$ACTUAL_IMAGE"
 `.trim();
 
@@ -41,6 +53,9 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
   }
   if (!EXECUTOR_IMAGE.test(input.targetImage)) {
     throw new Error('targetImage must be an immutable runbook-executor digest');
+  }
+  if (input.previousRestartMarker && !/^[a-f0-9-]{36}$/i.test(input.previousRestartMarker)) {
+    throw new Error('previousRestartMarker must be empty or a UUID');
   }
   if (!/^[a-f0-9-]{36}$/i.test(input.correlationId)) {
     throw new Error('correlationId must be a UUID');
@@ -93,7 +108,9 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
               { name: 'TARGET_DEPLOYMENT', value: input.deployment },
               { name: 'TARGET_CONTAINER', value: input.container },
               { name: 'PREVIOUS_IMAGE', value: input.previousImage },
+              { name: 'PREVIOUS_RESTART_MARKER', value: input.previousRestartMarker },
               { name: 'TARGET_IMAGE', value: input.targetImage },
+              { name: 'CORRELATION_ID', value: input.correlationId },
               { name: 'HANDOFF_DELAY_SECONDS', value: '20' },
             ],
             securityContext: {

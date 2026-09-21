@@ -9,6 +9,18 @@ Verifies the two genuine fake-data/stub paths flagged by the audit are repaired:
 from __future__ import annotations
 
 import asyncio
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def external_services_namespace(monkeypatch):
+    package = types.ModuleType("services")
+    package.__path__ = [str(Path(__file__).resolve().parents[1] / "services")]
+    monkeypatch.setitem(sys.modules, "services", package)
 
 
 def test_unsupported_exchange_is_fail_closed_not_fake_zeros():
@@ -16,28 +28,50 @@ def test_unsupported_exchange_is_fail_closed_not_fake_zeros():
         CryptoExchangeManager,
     )
 
-    rates = CryptoExchangeManager._unsupported_exchange_rates("mystery", ["BTC/USD"])
-    entry = rates["BTC/USD"]
-    assert entry["available"] is False
-    assert entry["error"] == "unsupported_exchange"
+    manager = CryptoExchangeManager(None)
+    result = asyncio.run(manager.get_exchange_rates("mystery", ["BTC/USD"]))
+    assert result["success"] is False
+    assert result["exchange"] == "mystery"
+    assert "not integrated" in result["error"]
     # No fabricated numeric prices may be present.
-    assert "last" not in entry and "bid" not in entry and "ask" not in entry
-    assert "not implemented" not in str(entry).lower()
-    assert CryptoExchangeManager._has_live_rate(rates) is False
+    assert "last" not in result and "bid" not in result and "ask" not in result
+    assert not result.get("rates")
+    assert "not implemented" not in str(result).lower()
 
 
-def test_has_live_rate_true_for_real_quote():
+def test_supported_exchange_preserves_provider_quote():
     from services.external_integrations.providers.crypto_exchanges import (
         CryptoExchangeManager,
     )
 
-    assert CryptoExchangeManager._has_live_rate({"BTC/USD": {"last": 50000.0}}) is True
-    assert (
-        CryptoExchangeManager._has_live_rate(
-            {"BTC/USD": {"available": False, "error": "unsupported_exchange"}}
-        )
-        is False
-    )
+    class Response:
+        status = 200
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def json(self):
+            return {"bid": "49999", "ask": "50001", "price": "50000", "volume": "2"}
+
+    requests = []
+
+    class Session:
+        def get(self, url):
+            requests.append(url)
+            return Response()
+
+    manager = CryptoExchangeManager(None)
+    manager.sessions["coinbase"] = Session()
+    result = asyncio.run(manager.get_exchange_rates("coinbase", ["BTC/USD"]))
+    assert result["success"] is True
+    quote = result["rates"]["BTC/USD"]
+    assert {key: quote[key] for key in ("bid", "ask", "last", "volume")} == {
+        "bid": 49999.0, "ask": 50001.0, "last": 50000.0, "volume": 2.0,
+    }
+    assert requests == ["https://api.pro.coinbase.com/products/BTC-USD/ticker"]
 
 
 def test_generic_processor_diagnostic_is_real_not_stub(monkeypatch):

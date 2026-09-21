@@ -34,7 +34,7 @@ jobs:
       - name: Test Vector Zulu public proxy contract
         run: |
           python -m pip install --disable-pip-version-check -r api/fastapi/requirements.txt pytest
-          python -m pytest -q api/fastapi/test_vector_zulu_proxy_routes.py
+          python -m pytest -q --import-mode=importlib -o "pythonpath=api/fastapi ." api/fastapi/test_vector_zulu_proxy_routes.py
 
       - name: Azure login (OIDC)
         uses: azure/login@v2

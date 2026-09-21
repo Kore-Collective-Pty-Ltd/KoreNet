@@ -55,6 +55,8 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { runWithDeadline } from './boundedOperation.js';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { notificationMessageId, webhookDeliveryStatus } from './webhookDelivery.js';
+import { graphSigningReady, signGraphEnvelope } from './lickEnvelope.js';
 import { v4 as uuidv4 } from 'uuid';
 
 import {
@@ -780,6 +782,9 @@ app.get('/readyz', (_req, res) => {
   if (!OPS_MAILBOX_UPN) {
     return res.status(503).json({ status: 'not ready', reason: 'OPS_MAILBOX_UPN env var not set' });
   }
+  if (!graphSigningReady(process.env['LICK__HmacKey'] ?? process.env['KORE_LICK_HMAC_KEY'])) {
+    return res.status(503).json({ status: 'not ready', reason: 'Graph LICK signing configuration unavailable' });
+  }
   return res.status(200).json({ status: 'ready', service: 'mcp-graph-server' });
 });
 
@@ -797,9 +802,7 @@ app.get('/readyz', (_req, res) => {
 //      Accepted items are published to the `korenet-graph-events` Service
 //      Bus topic verbatim (minus clientState).
 //
-// We always respond 202 Accepted after at-most-one publish attempt per item
-// so Graph doesn't retry-storm us; downstream consumer agents handle event
-// processing via the eventbus.receive / complete / abandon flow (Slice D).
+// A failed publish returns 503 so Graph can redeliver the notification batch.
 
 app.post(
   '/api/graph/notifications',
@@ -837,14 +840,19 @@ app.post(
     for (const notification of accepted) {
       const envelope = buildBusEnvelope(notification, uuidv4());
       try {
+        const signed = signGraphEnvelope(envelope,
+          process.env['LICK__HmacKey'] ?? process.env['KORE_LICK_HMAC_KEY'],
+          Math.floor(Date.now() / 1000));
         // Graph drops the webhook if we don't answer in ~10s, so bound the publish.
         await runWithDeadline(
           graphEventsSender.sendMessages({
+            messageId: notificationMessageId(notification),
             body: envelope,
             contentType: 'application/json',
             correlationId: envelope.correlationId,
             subject: `graph.${envelope.changeType}`,
             applicationProperties: {
+              ...signed.properties,
               correlationId: envelope.correlationId,
               source: envelope.source,
               topic: envelope.topic,
@@ -873,10 +881,7 @@ app.post(
       publishErrors: publishErrors.length,
     });
 
-    // 202 — we've accepted the batch even if some publishes failed; Graph
-    // shouldn’t retry the whole batch over our backend issues. The per-item
-    // errors are logged at CRITICAL above for downstream alerting.
-    res.status(202).json({
+    res.status(webhookDeliveryStatus(publishErrors.length)).json({
       correlationId: corrId,
       accepted: accepted.length,
       rejected: rejected.length,

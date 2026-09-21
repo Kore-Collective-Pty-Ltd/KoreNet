@@ -33,10 +33,10 @@ public record WalletInfo(
 
 public record WalletBalance(
     string WalletId,
-    decimal Confirmed,
-    decimal Unconfirmed,
-    decimal Immature,
-    decimal Total);
+    decimal? Confirmed,
+    decimal? Unconfirmed,
+    decimal? Immature,
+    decimal? Total);
 
 public record BitcoinAddress(
     string Address,
@@ -53,18 +53,20 @@ public record SendRequest(
     string? Comment,
     bool SubtractFeeFromAmount);
 
+// Fee is nullable: the broadcast RPCs return only a txid, so the settled fee is unknown
+// at that point and must be reported as null rather than estimated.
 public record TransactionResult(
     bool Success,
     string TxId,
     string Message,
-    decimal Fee,
+    decimal? Fee,
     DateTime CreatedAt);
 
 public record BitcoinTransaction(
     string TxId,
     string WalletId,
     decimal Amount,
-    decimal Fee,
+    decimal? Fee,
     int Confirmations,
     string Category,
     DateTime Time,
@@ -79,10 +81,12 @@ public record Utxo(
     int Confirmations,
     bool Spendable);
 
+// Null FeeRate/EstimatedFee means Bitcoin Core had insufficient data for the target; it is
+// never replaced with a default rate.
 public record FeeEstimate(
     int TargetBlocks,
-    decimal FeeRate,
-    decimal EstimatedFee,
+    decimal? FeeRate,
+    decimal? EstimatedFee,
     string FeeUnit);
 
 public record BlockInfo(
@@ -94,19 +98,22 @@ public record BlockInfo(
     long Size,
     string PreviousBlockHash);
 
+// Every field below is populated only from a Bitcoin Core RPC response. Null means the node
+// did not supply it (or was unreachable) - it does not mean zero.
 public record NetworkInfo(
-    string Network,
-    int Version,
-    string SubVersion,
-    int ProtocolVersion,
-    int Connections,
-    bool NetworkActive,
-    decimal RelayFee);
+    string? Network,
+    int? Version,
+    string? SubVersion,
+    int? ProtocolVersion,
+    int? Connections,
+    bool? NetworkActive,
+    decimal? RelayFee);
 
+// IsHealthy means "the Bitcoin node answered", not "the platform is healthy".
 public record BitcoinServiceHealth(
     bool IsHealthy,
-    string Network,
-    int BlockHeight,
-    int Connections,
-    bool IsSynced,
-    decimal TotalBalance);
+    string? Network,
+    int? BlockHeight,
+    int? Connections,
+    bool? IsSynced,
+    decimal? TotalBalance);

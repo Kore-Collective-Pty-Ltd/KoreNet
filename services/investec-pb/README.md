@@ -14,6 +14,7 @@ simply reads what Investec's Open API reports.
 | GET | `/api/v1/accounts` | List accounts (`/za/pb/v1/accounts`). |
 | GET | `/api/v1/accounts/{id}/balance` | Account balance. |
 | GET | `/api/v1/accounts/{id}/transactions?fromDate=&toDate=` | Transaction feed. |
+| GET | `/api/v1/profiles/{profileId}/accounts/{accountId}/beneficiary-readiness?accountLast4=&bank=` | Verify one saved beneficiary through Investec's profile beneficiaries endpoint. Returns masked readiness only; never returns names, full account numbers, or `beneficiaryId`. |
 
 Money-movement endpoints (transfers/pay) are **deliberately not implemented** —
 any value-moving action must go through the gated runbook executor.

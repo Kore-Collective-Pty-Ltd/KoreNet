@@ -46,7 +46,7 @@ namespace KoreChain.Validators.Services
             var combinedResult = new ValidationResult
             {
                 IsValid = results.All(r => r.IsValid),
-                ConfidenceScore = results.Any() ? results.Average(r => r.ConfidenceScore) : 1.0
+                ConfidenceScore = MeanMeasuredConfidence(results)
             };
 
             foreach (var error in results.SelectMany(r => r.Errors))
@@ -63,12 +63,23 @@ namespace KoreChain.Validators.Services
             combinedResult.IsValid &= blockValidation.IsValid;
             combinedResult.Errors.AddRange(blockValidation.Errors);
             combinedResult.Warnings.AddRange(blockValidation.Warnings);
-            combinedResult.ConfidenceScore = Math.Min(combinedResult.ConfidenceScore, blockValidation.ConfidenceScore);
+            combinedResult.ConfidenceScore = LowerConfidence(combinedResult.ConfidenceScore, blockValidation.ConfidenceScore);
 
             _logger.LogInformation("Parallel validation completed for block {BlockHash}. Valid: {IsValid}, Confidence: {ConfidenceScore}", 
                 block.BlockHash, combinedResult.IsValid, combinedResult.ConfidenceScore);
 
             return combinedResult;
+        }
+
+        /// <summary>Lowest measured confidence; null when neither side measured one.</summary>
+        private static double? LowerConfidence(double? left, double? right) =>
+            left.HasValue && right.HasValue ? Math.Min(left.Value, right.Value) : left ?? right;
+
+        /// <summary>Averages only the layers that actually produced a score; null when none did.</summary>
+        private static double? MeanMeasuredConfidence(IEnumerable<ValidationResult> results)
+        {
+            var measured = results.Where(r => r.ConfidenceScore.HasValue).Select(r => r.ConfidenceScore!.Value).ToList();
+            return measured.Count == 0 ? null : measured.Average();
         }
     }
 
@@ -94,7 +105,7 @@ namespace KoreChain.Validators.Services
             var combinedResult = new ValidationResult
             {
                 IsValid = results.All(r => r.IsValid),
-                ConfidenceScore = results.Any() ? results.Average(r => r.ConfidenceScore) : 1.0
+                ConfidenceScore = MeanMeasuredConfidence(results)
             };
 
             foreach (var error in results.SelectMany(r => r.Errors))
@@ -111,6 +122,13 @@ namespace KoreChain.Validators.Services
                 block.BlockHash, combinedResult.IsValid, combinedResult.ConfidenceScore);
 
             return combinedResult;
+        }
+
+        /// <summary>Averages only the layers that actually produced a score; null when none did.</summary>
+        private static double? MeanMeasuredConfidence(IEnumerable<ValidationResult> results)
+        {
+            var measured = results.Where(r => r.ConfidenceScore.HasValue).Select(r => r.ConfidenceScore!.Value).ToList();
+            return measured.Count == 0 ? null : measured.Average();
         }
     }
 }

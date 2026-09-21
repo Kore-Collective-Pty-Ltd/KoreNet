@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
@@ -34,38 +35,22 @@ public class ServiceBusEventBus : IEventBus
         _options = new ServiceBusOptions();
         configuration.GetSection("Messaging:ServiceBus").Bind(_options);
 
-        var connectionString = _options.ConnectionString
-            ?? configuration["ServiceBus:ConnectionString"]
-            ?? configuration["MessageBus:ServiceBusConnectionString"]
-            ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
-
-        if (!string.IsNullOrEmpty(connectionString))
+        var authentication = ServiceBusAuthenticationConfiguration.Resolve(configuration);
+        var clientOptions = new ServiceBusClientOptions
         {
-            try
+            TransportType = ServiceBusTransportType.AmqpTcp,
+            RetryOptions = new ServiceBusRetryOptions
             {
-                _client = new ServiceBusClient(connectionString, new ServiceBusClientOptions
-                {
-                    TransportType = ServiceBusTransportType.AmqpTcp,
-                    RetryOptions = new ServiceBusRetryOptions
-                    {
-                        Mode = ServiceBusRetryMode.Exponential,
-                        MaxRetries = 5,
-                        Delay = TimeSpan.FromSeconds(1),
-                        MaxDelay = TimeSpan.FromSeconds(30)
-                    }
-                });
-                _logger.LogInformation("ServiceBusEventBus: Connected to Azure Service Bus successfully");
+                Mode = ServiceBusRetryMode.Exponential,
+                MaxRetries = 5,
+                Delay = TimeSpan.FromSeconds(1),
+                MaxDelay = TimeSpan.FromSeconds(30)
             }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "ServiceBusEventBus: Failed to connect to Azure Service Bus");
-                _client = null;
-            }
-        }
-        else
-        {
-            throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ServiceBus connection string must be configured. Set Messaging:ServiceBus:ConnectionString, ServiceBus:ConnectionString, MessageBus:ServiceBusConnectionString, or SERVICEBUS_CONNECTION_STRING.");
-        }
+        };
+        _client = authentication.NamespaceFqdn is not null
+            ? new ServiceBusClient(authentication.NamespaceFqdn, new DefaultAzureCredential(), clientOptions)
+            : new ServiceBusClient(authentication.ConnectionString, clientOptions);
+        _logger.LogInformation("ServiceBusEventBus: Client configured; authentication is deferred until the first operation");
     }
 
     public async Task PublishAsync<T>(T @event, CancellationToken cancellationToken = default) where T : KoreNetEvent
@@ -341,7 +326,7 @@ public class ServiceBusEventBus : IEventBus
 public class ServiceBusOptions
 {
     /// <summary>
-    /// Azure Service Bus connection string (REQUIRED in production).
+    /// Azure Service Bus connection string fallback when no namespace FQDN is configured.
     /// </summary>
     public string? ConnectionString { get; set; }
     

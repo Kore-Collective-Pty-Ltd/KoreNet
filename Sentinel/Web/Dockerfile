@@ -4,12 +4,14 @@ LABEL version="77.7.30"
 WORKDIR /src
 
 # Copy project files and restore dependencies
-COPY Core/Sentinel.Core.csproj Sentinel.Core/
+# Destination must mirror the on-disk Core/ layout so the csproj ProjectReference
+# resolves identically for local, solution and container builds (matches API/Dockerfile).
+COPY Core/Sentinel.Core.csproj Core/
 COPY Web/SentinelWebApp.csproj Web/
 RUN dotnet restore Web/SentinelWebApp.csproj
 
 # Copy source code and build
-COPY Core/ Sentinel.Core/
+COPY Core/ Core/
 COPY Web/ Web/
 WORKDIR /src/Web
 RUN dotnet build -c Release -o /app/build

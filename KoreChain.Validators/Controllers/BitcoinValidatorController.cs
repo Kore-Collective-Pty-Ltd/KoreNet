@@ -91,7 +91,8 @@ namespace KoreChain.Validators.Controllers
             {
                 validatorRunning = isRunning,
                 nodeHealthy = nodeHealthy,
-                status = isRunning && nodeHealthy ? "healthy" : "degraded"
+                status = isRunning && nodeHealthy ? "healthy" : "degraded",
+                evidence_basis = "Live Bitcoin Core RPC probe of the configured node (validator reachability + node health)"
             });
         }
 
@@ -115,7 +116,8 @@ namespace KoreChain.Validators.Controllers
                     return Ok(new
                     {
                         status = "unhealthy",
-                        blockHeight = 0
+                        blockHeight = (long?)null,
+                        evidence_basis = "Bitcoin Core RPC health probe failed; block height not read"
                     });
                 }
 
@@ -126,7 +128,8 @@ namespace KoreChain.Validators.Controllers
                 {
                     status = "healthy",
                     blockHeight = blockCount,
-                    bestBlockHash = bestBlockHash
+                    bestBlockHash = bestBlockHash,
+                    evidence_basis = "Bitcoin Core RPC getblockcount/getbestblockhash on the configured node"
                 });
             }
             catch (Exception ex)
@@ -135,7 +138,8 @@ namespace KoreChain.Validators.Controllers
                 {
                     status = "error",
                     error = ex.Message,
-                    blockHeight = 0
+                    blockHeight = (long?)null,
+                    evidence_basis = "Bitcoin Core RPC call threw; no node state was read"
                 });
             }
         }

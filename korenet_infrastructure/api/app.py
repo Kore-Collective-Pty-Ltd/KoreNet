@@ -71654,6 +71654,16 @@ def _github_api_post(path: str, body: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ── agents/posture/* — live LICK / JWT / Devin posture ──────────────
+def _superadmin_principals() -> list[str]:
+    """Reported only — nothing in the codebase authorises against this value."""
+    raw = os.environ.get(
+        "KORENET_SUPERADMIN_PRINCIPALS"
+    ) or os.environ.get(
+        "KORENET_SUPERADMIN_PRINCIPAL"
+    ) or "bryan@korenet.cloud,shaun@korenet.cloud"
+    return [p.strip() for p in raw.split(",") if p.strip()]
+
+
 @app.get("/api/v1/agents/posture/lick-superadmin")
 async def agent_posture_lick_superadmin():
     """Return the LICK platform (superadmin) signing posture from runtime config."""
@@ -71664,9 +71674,8 @@ async def agent_posture_lick_superadmin():
         "algorithm": "HMAC-SHA256",
         "keyRef": "koreconfigsa/KORE-LICK-HMAC-KEY",
         "runtimeConfigured": bool(lick_key),
-        "superadminPrincipal": os.environ.get(
-            "KORENET_SUPERADMIN_PRINCIPAL", "bryan@korenet.cloud"
-        ),
+        "superadminPrincipal": _superadmin_principals()[0],
+        "superadminPrincipals": _superadmin_principals(),
         "failClosed": not bool(lick_key),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -71723,9 +71732,8 @@ async def agent_posture_jwt_superadmin():
         "audience": os.environ.get("KORENET_JWT_AUDIENCE", "korenet-fleet"),
         "algorithm": os.environ.get("KORENET_JWT_ALG", "RS256"),
         "runtimeConfigured": signing_configured,
-        "superadminPrincipal": os.environ.get(
-            "KORENET_SUPERADMIN_PRINCIPAL", "bryan@korenet.cloud"
-        ),
+        "superadminPrincipal": _superadmin_principals()[0],
+        "superadminPrincipals": _superadmin_principals(),
         "failClosed": not signing_configured,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -72618,10 +72626,19 @@ async def pipeline_project_route(
     correlation_id = correlationId or str(uuid.uuid4())
     payload_path = Path("/app/config/pipeline-project-m365.json")
     if not payload_path.exists():
-        payload_path = Path(__file__).resolve().parents[2] / "config" / "pipeline-project-m365.json"
+        payload_path = (
+            Path(__file__).resolve().parents[2]
+            / "config"
+            / "pipeline-project-m365.json"
+        )
     try:
         payload = json.loads(payload_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
+            load_pipeline_project_operational_topology,
+        )
+
+        operational_topology = load_pipeline_project_operational_topology()
+    except (OSError, json.JSONDecodeError, RuntimeError) as exc:
         _emit_tool_error(
             "pipeline-project",
             "PIPELINE_PROJECT_GROUNDING_FAILED",
@@ -72636,6 +72653,7 @@ async def pipeline_project_route(
         "correlationId": correlation_id,
         "source": "config/pipeline-project-m365.json",
         "payload": payload,
+        "operationalTopology": operational_topology,
     }
 
 

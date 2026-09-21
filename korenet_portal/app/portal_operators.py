@@ -12,7 +12,7 @@ UGANDA_TENANT_IDS = frozenset({"stanbic-uganda", "absa-uganda", "ncba-uganda"})
 FLEET_OPERATOR_DOMAINS = frozenset(
     {
         "korenet.cloud",
-        "korecollective.co.za",
+        "korenet.cloud",
         "korenet.vip",
         "korechain.cloud",
     }

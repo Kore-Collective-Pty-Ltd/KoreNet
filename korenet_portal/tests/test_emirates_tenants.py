@@ -21,10 +21,13 @@ def test_emirates_tenants_are_fail_closed():
 
 
 def test_emirates_document_routes_are_tenant_scoped(app_client):
-    response = app_client.get("/documents", headers={"host": "nbd.korenet.cloud"})
-    assert response.status_code == 200
-    assert "Emirates NBD Bank PJSC" in response.text
-    assert "complete welcome pack" in response.text.lower()
+    response = app_client.get(
+        "/documents",
+        headers={"host": "nbd.korenet.cloud"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/signin"
 
     traversal = app_client.get(
         "/documents/..%2Femirates-islamic%2Fpdf%2F01-welcome-executive-overview.pdf",

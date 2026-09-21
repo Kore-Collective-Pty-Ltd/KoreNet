@@ -1,0 +1,72 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260823105031",
+  "kind": "verification-suite",
+  "correlationId": "5b862036-abaf-4d81-9c5c-f564a46b0966",
+  "startedUtc": "2026-08-23T08:49:35.7186798Z",
+  "finishedUtc": "2026-08-23T08:50:31.7691958Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "Verify Genesis Block 07 chain continuity, Sentinel status, sovereign cutover/arming evidence, Eternal Seal and Sovereign Seal without changing state",
+  "counts": {
+    "PASS": 3
+  },
+  "results": [
+    {
+      "priority": 6,
+      "domain": "NCD",
+      "key": "chain-continuity",
+      "tool": "Chain Continuity Tool",
+      "status": "PASS",
+      "evidence": {
+        "httpCode": 200,
+        "note": "ledger/genesis chain continuity surface",
+        "timeMs": 42.0,
+        "ingress": "korenet-umbrella/korenet-akskoreneet-genesisblock07",
+        "host": "genesisblock07.korenet.cloud",
+        "path": "/health"
+      },
+      "correlationId": "5b862036-abaf-4d81-9c5c-f564a46b0966",
+      "atUtc": "2026-08-23T08:49:38.9621154Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-status-monitor",
+      "tool": "Agent Status Monitor",
+      "status": "PASS",
+      "evidence": {
+        "running": 174,
+        "mcpPods": 174,
+        "fullyReady": 174
+      },
+      "correlationId": "5b862036-abaf-4d81-9c5c-f564a46b0966",
+      "atUtc": "2026-08-23T08:50:06.0496943Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-evidence-collector",
+      "tool": "Agent Evidence Collector",
+      "status": "PASS",
+      "evidence": {
+        "notReady": 0,
+        "totalAgents": 174,
+        "notReadyList": null
+      },
+      "correlationId": "5b862036-abaf-4d81-9c5c-f564a46b0966",
+      "atUtc": "2026-08-23T08:50:31.7358161Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

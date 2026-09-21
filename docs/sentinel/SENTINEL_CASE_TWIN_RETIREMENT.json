@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "3.0.0",
+  "supersedes": [
+    "1.0.0 - used `git rev-parse :<path>`, which case-aliases on this filesystem",
+    "2.0.0 - concluded 26 lowercase entries held live content and removal was UNSAFE"
+  ],
+  "subject": "sentinel/ (lowercase case-twin index entries)",
+  "action": "RETIRED from the git index - no working-tree file deleted or modified",
+  "environment": {
+    "coreIgnorecase": "false",
+    "coreAutocrlf": "false",
+    "coreEol": "lf",
+    "filesystem": "case-insensitive (Windows)",
+    "physicalDirectory": "Sentinel (uppercase) - the only one on disk",
+    "branch": "fix/bank-mcp-router-registration"
+  },
+  "finding": {
+    "lowercaseEntries": 69,
+    "pathsUniqueToLowercase": 0,
+    "blobIdenticalToUppercase": 43,
+    "blobDifferingFromUppercase": 26,
+    "natureOfDifference": "line endings only",
+    "evidence": "git diff --ignore-cr-at-eol between the two blobs is EMPTY; the raw diff reports 156 insertions / 156 deletions on a 156-line file, i.e. every line changed, which is the signature of CRLF vs LF. Example: Sentinel/API/Controllers/AgentOrchestrationController.cs - uppercase blob 13f62d0ef2 is 6059 bytes (CRLF), lowercase blob d9d82eb1d5 is 5903 bytes (LF).",
+    "conclusion": "No content was ever at risk. The uppercase entries carry the same source with CRLF endings, and git reports the working tree clean against them. Removing the lowercase entries loses nothing and leaves one canonical casing."
+  },
+  "correctionNote": "An earlier revision of this file claimed the lowercase entries held live content and that removing them would silently revert 26 files. That was produced by comparing `git hash-object` output (which normalises line endings) against index blobs (which here store CRLF). The claim was wrong and is withdrawn.",
+  "result": {
+    "lowercaseEntriesAfter": 0,
+    "uppercaseEntriesAfter": 394,
+    "uppercaseEntriesBefore": 394,
+    "workingTreeFilesDeleted": 0,
+    "workingTreeFilesModified": 0
+  },
+  "recoverableFrom": {
+    "commit": "c46ef98982b09070b89d392f8c4dc2e3e858dd57",
+    "note": "git show <commit>:sentinel/<path> restores any retired index entry"
+  }
+}

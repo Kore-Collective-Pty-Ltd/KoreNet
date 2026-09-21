@@ -8,7 +8,7 @@ public class StandardBankIso20022AckStore : IStandardBankIso20022AckStore
     private readonly ConcurrentDictionary<string, StandardBankIso20022AckState> _byUetr =
         new(StringComparer.OrdinalIgnoreCase);
 
-    public void RegisterInitiation(string uetr, string? runbookId, string? standardBankPaymentId)
+    public void RegisterInitiation(string uetr, string? runbookId, string? standardBankPaymentId, string? reservationId = null)
     {
         _byUetr.AddOrUpdate(
             uetr,
@@ -17,6 +17,7 @@ public class StandardBankIso20022AckStore : IStandardBankIso20022AckStore
                 Uetr = uetr,
                 RunbookId = runbookId,
                 StandardBankPaymentId = standardBankPaymentId,
+                ReservationId = reservationId,
                 InitiationStatus = "SUBMITTED",
                 UpdatedAtUtc = DateTime.UtcNow
             },
@@ -24,6 +25,7 @@ public class StandardBankIso20022AckStore : IStandardBankIso20022AckStore
             {
                 existing.RunbookId ??= runbookId;
                 existing.StandardBankPaymentId ??= standardBankPaymentId;
+                existing.ReservationId ??= reservationId;
                 existing.InitiationStatus = "SUBMITTED";
                 existing.UpdatedAtUtc = DateTime.UtcNow;
                 return existing;
