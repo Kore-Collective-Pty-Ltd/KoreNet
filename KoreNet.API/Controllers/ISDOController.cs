@@ -37,10 +37,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] ISDORegisterRequest request)
-        {
-            return Ok(new { success = true, isdoId = $"ISDO-{Guid.NewGuid().ToString()[..8].ToUpper()}", name = request.Name, jurisdiction = request.Jurisdiction ?? "ZA", status = "REGISTERED", timestamp = DateTime.UtcNow.ToString("O") });
-        }
+        public Task<IActionResult> Register([FromBody] ISDORegisterRequest request)
+            => ProductionEndpointHelper.ResolveAsync(this, "isdo/register", request);
         /// <summary>
         /// Get.
         /// </summary>
@@ -51,7 +49,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{isdoId}")]
-        public async Task<IActionResult> Get(string isdoId) => Ok(new { success = true, isdoId, status = "ACTIVE", timestamp = DateTime.UtcNow.ToString("O") });
+        public Task<IActionResult> Get(string isdoId)
+            => ProductionEndpointHelper.ResolveAsync(this, "isdo/get", new { isdoId });
         /// <summary>
         /// Compliance Check.
         /// </summary>
@@ -62,10 +61,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("compliance/check")]
-        public async Task<IActionResult> ComplianceCheck([FromBody] ISDOComplianceRequest request)
-        {
-            return Ok(new { success = true, checkId = $"ISDO-CHK-{Guid.NewGuid().ToString()[..8].ToUpper()}", entityId = request.EntityId, compliant = true, timestamp = DateTime.UtcNow.ToString("O") });
-        }
+        public Task<IActionResult> ComplianceCheck([FromBody] ISDOComplianceRequest request)
+            => ProductionEndpointHelper.ResolveAsync(this, "compliance/check", request);
         /// <summary>
         /// List Standards.
         /// </summary>

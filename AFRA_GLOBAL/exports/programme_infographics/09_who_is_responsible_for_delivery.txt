@@ -1,0 +1,74 @@
+09_who_is_responsible_for_delivery
+==================================
+AFRA-AID
+KoreNation
+09 / PROGRAMME, LOCAL DELIVERY AND INDEPENDENT ASSURANCE
+A clear owner for every promise.
+The programme spans citizen benefits, local services and funding controls. Clear responsibilities help prevent an
+attractive proposal from being mistaken for a delivered or verified service.
+HOW THE PARTS CONNECT
+PROGRAMME DESIGN
+Define proposed scope and standards
+Record adoption and unresolved decisions
+LOCAL READINESS
+Verify authority, capacity and resources
+Publish place-specific terms
+ACCOUNTABLE DELIVERY
+Fulfil the adopted service commitment
+Keep handovers and evidence traceable
+INDEPENDENT ASSURANCE
+Review funding, access and outcomes
+Require correction where evidence fails
+Boxes describe responsibilities, not appointed officials, established legal powers or evidence of institutional endorsement.
+Design authority is not public authority
+Documents can propose standards and responsibilities without
+granting legal powers. The relevant operating party, local
+permissions and competent authority must be evidenced for the
+activity. A programme passport or governance chart must not be
+used to imply citizenship, regulatory status or territorial
+jurisdiction.
+Local delivery needs accountable providers
+Healthcare requires properly authorised practitioners and
+accepted clinical responsibility. Education requires applicable
+teaching and recognition arrangements. Housing and
+infrastructure require lawful site and delivery conditions. A
+provider name on a draft list is not an executed agreement or
+confirmation of capacity.
+Funding and approval need separation
+Finance prepares the affordability and restriction evidence for the
+adopted scope. Authorised people approve commitments under
+applicable controls, while independent reviewers examine the
+evidence. This infographic provides no payment instruction and
+changes no human, AI or automation authority.
+Assurance should reach the public claim
+Before publication, test whether every claim is supported by the
+relevant record and period. A successful process check is not
+proof of improved livelihoods, health or learning. Where evidence
+is incomplete, qualify the claim and assign the unresolved
+decision rather than publishing a green status.
+THE PRACTICAL DISTINCTIONS
+Responsibility
+Evidence before a claim of delivery
+Programme and local adoption
+A versioned decision, competent approval and defined service scope.
+Provider and financial fulfilment
+Source records showing the exact service stage or receipt being reported.
+Independent review
+A reviewer disposition with findings, limitations and follow-up actions.
+SOURCE BASIS / programme design, not independently verified operating results
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md | O: 29_Operations/OPERATIONS_MANUAL.md | F: 08_Financial_Models/MODEL_GOVERNANCE.md | H: 10_Healthcare/SERVICE_MODEL.md | E:
+11_Education/EDUCATION_STRATEGY.md
+PROPOSED CITIZEN BENEFITS PACKAGE
+Subject to funding, local approvals, eligibility and service availability.
+Design edition 01 / 09 SEP 2026 | Sources: U C O F H E (see source notes)
+
+DIAGRAM DESCRIPTION
+PROPOSED PROGRAMME. Boxes describe responsibilities, not appointed officials, established legal powers or evidence of institutional endorsement. Source U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+
+SOURCES
+U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md
+O: 29_Operations/OPERATIONS_MANUAL.md
+F: 08_Financial_Models/MODEL_GOVERNANCE.md
+H: 10_Healthcare/SERVICE_MODEL.md
+E: 11_Education/EDUCATION_STRATEGY.md

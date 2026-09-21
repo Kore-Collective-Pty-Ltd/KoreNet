@@ -1,0 +1,70 @@
+{
+  "eventType": "sentinel.arm.readiness.rehearsal",
+  "causationId": "RB-SENTINEL-ARM-001",
+  "correlationId": "7cb10188-3bb1-4b8a-89c3-404c5566b562",
+  "timestampUtc": "2026-07-27T07:16:33.388388+00:00",
+  "runbookId": "RB-SENTINEL-ARM-001",
+  "mode": "SHADOW",
+  "shadowMode": true,
+  "armed": false,
+  "executeMode": false,
+  "armPerformed": false,
+  "failClosed": true,
+  "armReadiness": "NOT_READY",
+  "blockingGates": [
+    "pnr-preflight",
+    "kill-switch"
+  ],
+  "gates": [
+    {
+      "id": "shadow-rehearsal-attestation",
+      "status": "PASS",
+      "detail": "attestation quorum obtained=True (1/1) exit=0"
+    },
+    {
+      "id": "policy-parse",
+      "status": "PASS",
+      "detail": "armed=False failClosed=True executeMode=gated proposeOnly=True"
+    },
+    {
+      "id": "pnr-preflight",
+      "status": "UNVERIFIED",
+      "detail": "PNR HTTP 404 (token missing/invalid?) -- UNVERIFIED"
+    },
+    {
+      "id": "quorum",
+      "status": "PASS",
+      "detail": "distinctVerified=5 required=3 exit=0"
+    },
+    {
+      "id": "witness-roles",
+      "status": "PASS",
+      "detail": "signedRoles=['gbcc-chair', 'scribe', 'sentinel-witness']"
+    },
+    {
+      "id": "kill-switch",
+      "status": "UNVERIFIED",
+      "detail": "kill-switch state unverified (PNR unread) -- fail-closed"
+    },
+    {
+      "id": "confirmation-phrase",
+      "status": "INFO",
+      "detail": "exact phrase required at execute time: 'CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-ARM-001' (never typed by this tool)"
+    },
+    {
+      "id": "executor-dispatch",
+      "status": "SHADOW",
+      "detail": "SIMULATED ONLY -- no PUT /sentinel/arm issued; no envelope minted; no signature created."
+    }
+  ],
+  "shadowSimulation": {
+    "wouldDispatch": "PUT /sentinel/arm (arming-control-plane, korenetprod)",
+    "requiredHeadersAtExecute": [
+      "authorization (sovereign Bearer)",
+      "x-lick-signature"
+    ],
+    "requiresHumanExecuteModeFlip": true,
+    "requiresFreshRs256ApprovalEnvelope": true,
+    "note": "This rehearsal issued nothing. Real arming is a human, out-of-band, gated action."
+  }
+}

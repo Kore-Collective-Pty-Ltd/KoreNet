@@ -22,6 +22,7 @@ namespace KoreNet.API.Models
 
     public class InsuranceWrapResult
     {
+        public bool FinancialExecution => false;
         public bool Success { get; set; }
         public string Status { get; set; } = string.Empty;
         public string SubrogationId { get; set; } = string.Empty;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -667,9 +668,13 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
         return new UniversalLedgerBridgeRunAllResult(true, null, null, correlationId, phases);
     }
 
+    // Scale matches the numeric(28,8) column; trailing zeros are trimmed so the digest
+    // stays stable against values written before the column left double precision.
+    private static string CanonicalAmount(decimal value) =>
+        value.ToString("0.########", CultureInfo.InvariantCulture);
+
     private async Task<ResolvedLedgerSource> ResolveLedgerSourceAsync(UniversalLedgerBridgeRequest request, CancellationToken ct)
-    {
-        if (string.IsNullOrWhiteSpace(KoreChainEndpoint()))
+    {        if (string.IsNullOrWhiteSpace(KoreChainEndpoint()))
             return ResolvedLedgerSource.Fail("KORECHAIN_NOT_CONFIGURED", "KoreChain:Endpoint is not configured");
 
         LedgerEntryEntity? shadow = null;
@@ -695,7 +700,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
         if (shadow != null)
         {
             var uetr = request.Uetr ?? $"UETR-{shadow.EntryId}";
-            var canonical = $"{shadow.EntryId}|{shadow.KoreId}|{shadow.VaultId}|{shadow.Amount}|{shadow.Currency}|{shadow.EntryHash}|{shadow.CreatedAt:O}";
+            var canonical = $"{shadow.EntryId}|{shadow.KoreId}|{shadow.VaultId}|{CanonicalAmount(shadow.Amount)}|{shadow.Currency}|{shadow.EntryHash}|{shadow.CreatedAt:O}";
             var (storedAnchor, storedLedger) = await GetStoredAnchorsFromSettlementAsync(request, shadow.KoreId, ct);
             return ResolvedLedgerSource.Ok(
                 shadow.EntryId,
@@ -870,7 +875,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
         if (entryId.Length > 50)
             entryId = entryId[..50];
 
-        var amount = 0.0;
+        var amount = 0m;
         var currency = "USD";
         SettlementTransactionEntity? settlement = null;
         if (request.SettlementTransactionId.HasValue)
@@ -891,7 +896,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
 
         if (settlement != null)
         {
-            amount = (double)settlement.Amount;
+            amount = settlement.Amount;
             currency = string.IsNullOrWhiteSpace(settlement.Currency) ? "USD" : settlement.Currency;
             if (!string.IsNullOrWhiteSpace(settlement.VaultId))
                 vaultId = settlement.VaultId;
@@ -904,7 +909,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
             .Select(e => e.EntryHash)
             .FirstOrDefaultAsync(ct);
 
-        var hashData = $"{entryId}:{koreId}:{amount}:{currency}:CREDIT:{createdAt:O}:{previousHash ?? ""}";
+        var hashData = $"{entryId}:{koreId}:{CanonicalAmount(amount)}:{currency}:CREDIT:{createdAt:O}:{previousHash ?? ""}";
         var entryHash = ComputeSha256(hashData);
 
         var entity = new LedgerEntryEntity

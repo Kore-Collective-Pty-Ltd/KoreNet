@@ -75,6 +75,7 @@ namespace Common.Fabric.Services.UnifiedAccount
                 if (linked != null)
                 {
                     result.BankAccountLinked    = true;
+                    result.Currency             = linked.Currency;
                     result.BankName             = linked.BankName;
                     result.BankAccountNumber    = linked.AccountNumber;
                     result.BankSwiftCode        = linked.SwiftCode;
@@ -102,14 +103,19 @@ namespace Common.Fabric.Services.UnifiedAccount
                 _logger.LogWarning(ex, "UNIFIED_ACCOUNT: Could not fetch treasury reserve for {VaultId}", vaultId);
             }
 
+            // §8 — a bank-confirmed figure may only exist where a bank account is linked.
+            VaultSubledgerConstraints.AssertNoFabricatedBankBalance(
+                result.BankAccountLinked, result.BankAvailableBalance);
+
             await _auditTrail.LogAsync("UnifiedBalanceQueried", new
             {
                 vaultId,
                 currency,
-                koreNetAvailable = result.KoreNetAvailableBalance,
-                bankAvailable    = result.BankAvailableBalance,
-                treasuryReserve  = result.TreasuryReserveBalance,
-                bankLinked       = result.BankAccountLinked
+                vaultAttributedAvailable = result.KoreNetAvailableBalance,
+                bankConfirmedAvailable   = result.BankAvailableBalance,
+                treasuryReserve          = result.TreasuryReserveBalance,
+                spendable                = result.SpendableBalance,
+                bankLinked               = result.BankAccountLinked
             });
 
             return result;
@@ -141,10 +147,32 @@ namespace Common.Fabric.Services.UnifiedAccount
 
             try
             {
+                // Attribution must be traceable to an accountable identity — 'unknown' is refused.
+                VaultSubledgerConstraints.AssertAccountableIdentity(
+                    request.RequestedBy, nameof(request.RequestedBy));
+
+                var existing = await _bankAccountStore.GetByVaultIdAsync(request.VaultId, ct);
+                if (existing != null)
+                {
+                    var sameLink = string.Equals(existing.AccountNumber, request.AccountNumber, StringComparison.Ordinal)
+                        && string.Equals(existing.SwiftCode, request.SwiftCode, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(existing.KoreId, request.KoreId, StringComparison.OrdinalIgnoreCase);
+
+                    return new LinkBankAccountResult
+                    {
+                        Success = sameLink,
+                        VaultId = request.VaultId,
+                        NostroAccountId = existing.Id,
+                        Role = existing.Role,
+                        Error = sameLink ? null : "Vault is already linked to a different bank account."
+                    };
+                }
+
                 var entry = new LinkedBankAccountEntry
                 {
                     VaultId       = request.VaultId,
                     KoreId        = request.KoreId,
+                    AccountName   = request.AccountName,
                     BankName      = request.BankName,
                     SwiftCode     = request.SwiftCode,
                     AccountNumber = request.AccountNumber,
@@ -169,6 +197,20 @@ namespace Common.Fabric.Services.UnifiedAccount
                     VaultId        = request.VaultId,
                     NostroAccountId = id,
                     Role           = request.Role
+                };
+            }
+            catch (VaultSubledgerViolationException ex)
+            {
+                _logger.LogWarning(
+                    "UNIFIED_ACCOUNT: Bank link refused for {VaultId}: {Reason}",
+                    request.VaultId, ex.Message);
+
+                return new LinkBankAccountResult
+                {
+                    Success = false,
+                    VaultId = request.VaultId,
+                    Role    = request.Role,
+                    Error   = ex.Message
                 };
             }
             catch (Exception ex)

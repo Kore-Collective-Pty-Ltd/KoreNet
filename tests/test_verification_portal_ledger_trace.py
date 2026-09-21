@@ -89,7 +89,7 @@ def test_returns_real_entries_only_no_fabrication():
     assert trace["success"] is True
     assert trace["authoritative"] is True
     assert trace["data_provenance"] == "korenet-ledger-api"
-    # Exactly the real entries — none of the old fabricated values.
+    # Exactly the real entries \x97 none of the old fabricated values.
     assert trace["ledger_entries"] == real["entries"]
     blob = str(trace)
     assert "850123" not in blob  # old fake block height

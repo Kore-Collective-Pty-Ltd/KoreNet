@@ -65,7 +65,7 @@ namespace KoreChain.Validators.Services
                         overallResult.Success = false;
                         overallResult.Errors.AddRange(layerResult.Errors);
                         overallResult.Warnings.AddRange(layerResult.Warnings);
-                        overallResult.ConfidenceScore = Math.Min(overallResult.ConfidenceScore, layerResult.ConfidenceScore);
+                        overallResult.ConfidenceScore = LowerConfidence(overallResult.ConfidenceScore, layerResult.ConfidenceScore);
 
                         _logger.LogWarning("Validation layer {LayerName} failed with {ErrorCount} errors", 
                             layer.LayerName, layerResult.Errors.Count);
@@ -115,7 +115,7 @@ namespace KoreChain.Validators.Services
                         overallResult.Success = false;
                         overallResult.Errors.AddRange(layerResult.Errors);
                         overallResult.Warnings.AddRange(layerResult.Warnings);
-                        overallResult.ConfidenceScore = Math.Min(overallResult.ConfidenceScore, layerResult.ConfidenceScore);
+                        overallResult.ConfidenceScore = LowerConfidence(overallResult.ConfidenceScore, layerResult.ConfidenceScore);
 
                         if (_config.FailFast) break;
                     }
@@ -155,5 +155,9 @@ namespace KoreChain.Validators.Services
             _validationLayers.Insert(index, layer);
             _logger.LogInformation("Inserted validation layer {LayerName} at index {Index}", layer.LayerName, index);
         }
+
+        /// <summary>Lowest measured confidence; null when neither side measured one.</summary>
+        private static double? LowerConfidence(double? left, double? right) =>
+            left.HasValue && right.HasValue ? Math.Min(left.Value, right.Value) : left ?? right;
     }
 }

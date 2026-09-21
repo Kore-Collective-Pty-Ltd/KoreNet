@@ -1,7 +1,7 @@
 namespace Common.Fabric.Configuration
 {
     /// <summary>
-    /// Canonical managed Azure endpoints — use in appsettings placeholders and Helm values.
+    /// Canonical managed Azure endpoints â€” use in appsettings placeholders and Helm values.
     /// No in-cluster Redis, PostgreSQL, or RabbitMQ pods.
     /// </summary>
     public static class ManagedServiceEndpoints

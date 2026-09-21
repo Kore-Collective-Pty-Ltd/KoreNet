@@ -179,7 +179,11 @@ namespace KoreNet.API.Services
 
         private async Task<bool> CheckGovernanceCompliance(string transactionId)
         {
-            return true;
+            // No governance rule source is wired; report non-compliant rather than assert compliance.
+            _logger.LogWarning(
+                "Governance rule source not configured; reporting transaction {TransactionId} as non-compliant",
+                transactionId);
+            return await Task.FromResult(false);
         }
     }
 }

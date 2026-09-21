@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Policies — DEPENDENCY GRAPH</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: Source status not recorded</p><a href="../../../30_Policies/DEPENDENCY_GRAPH.md">Source manuscript: 30_Policies/DEPENDENCY_GRAPH.md</a></header><main><h1 id="policies--dependency-graph">Policies — DEPENDENCY GRAPH</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>Policies — DEPENDENCY GRAPH</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-30-DEPENDENCY_GRAPH</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Show this directory&#x27;s position in the programme dependency graph.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>Directory <code>30_Policies</code></td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 3, 4.7, 5.1, 6</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Company Secretary</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Audit Branch</td>
+</tr>
+<tr><td><strong>Generated</strong></td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="graph">Graph</h2>
+<pre><code>flowchart LR
+    C[&quot;Charter of Assumptions&quot;]:::charter --&gt; N30
+    N00[&quot;00 Programme Governance&quot;] --&gt; N30[&quot;30 Policies&quot;]
+    N05[&quot;05 Global Constitution&quot;] --&gt; N30[&quot;30 Policies&quot;]
+    N09[&quot;09 Operational Governance&quot;] --&gt; N30[&quot;30 Policies&quot;]
+    classDef charter fill:#163f34,color:#fffdf8,stroke:#cda349
+</code></pre><h2 id="upstream-must-exist-first">Upstream (must exist first)</h2>
+<ul><li><p><a href="../00_Programme_Governance/README.html"><code>00_Programme_Governance</code></a> — Programme Governance</p>
+</li>
+<li><p><a href="../05_Constitution/README.html"><code>05_Constitution</code></a> — Global Constitution</p>
+</li>
+<li><p><a href="../09_Governance/README.html"><code>09_Governance</code></a> — Operational Governance</p>
+</li>
+</ul>
+<h2 id="downstream-affected-by-changes-here">Downstream (affected by changes here)</h2>
+<p>All programme directories.</p>
+<h2 id="change-propagation">Change propagation</h2>
+<p>A material change here requires:</p>
+<ol start="1"><li><p>Reviewing every downstream directory listed above.</p>
+</li>
+<li><p>Notifying each downstream owner.</p>
+</li>
+<li><p>Logging the change and its propagation in <code>GENERATION_LOG.md</code>.</p>
+</li>
+<li><p>Re-review of downstream documents that relied on the changed content.</p>
+</li>
+</ol>
+<h2 id="cycle-check">Cycle check</h2>
+<p>The programme dependency graph is <strong>acyclic</strong> by construction. The Charter has no<br>
+upstream dependency; every other directory reaches it. If a change would create a<br>
+cycle, the dependency is wrong — resolve it by extracting the shared definition<br>
+upstream rather than creating a mutual dependency.</p>
+<h2 id="fail-closed-rule">Fail-closed rule</h2>
+<p>Where an upstream dependency&#x27;s state is unknown, it is treated as <strong>unsatisfied</strong><br>
+(Charter RISK-07). Downstream work does not proceed on an assumed dependency.</p>
+</main><footer>Source SHA-256: d8e782a9bc5e54d5ecb0d5bb5326a146d73aa77d77c18a417b79021fe6956b60<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

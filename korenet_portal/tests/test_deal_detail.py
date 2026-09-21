@@ -11,6 +11,19 @@ from app import deal_detail
 from app import portal_bank
 from app.deals import deals_feed_payload, load_deals
 from app.settlement_reconciliation import normalize_reconciliation
+def _operator_signin(client, monkeypatch) -> None:
+    monkeypatch.setenv("KORENET_PORTAL_KORENET_CLOUD_PASSWORD", "shared-pass")
+    response = client.post(
+        "/signin",
+        data={
+            "operator_email": "bryan@korenet.cloud",
+            "operator_password": "shared-pass",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+
+
 
 
 @pytest.fixture
@@ -82,7 +95,8 @@ def test_deals_feed_payload_shape():
     assert payload["feed"].endswith("/api/v1/tenants/deals/feed")
 
 
-def test_deals_feed_route(app_client):
+def test_deals_feed_route(app_client, monkeypatch):
+    _operator_signin(app_client, monkeypatch)
     resp = app_client.get("/api/v1/tenants/deals/feed?limit=1")
     assert resp.status_code == 200
     body = resp.json()
@@ -90,7 +104,8 @@ def test_deals_feed_route(app_client):
     assert body["count"] >= 0
 
 
-def test_deal_detail_page_includes_documents_and_audit(app_client):
+def test_deal_detail_page_includes_documents_and_audit(app_client, monkeypatch):
+    _operator_signin(app_client, monkeypatch)
     rows = load_deals("tenants.korenet.cloud", limit=1)
     if not rows:
         pytest.skip("visibility_settlements registry unavailable in test env")
@@ -110,14 +125,16 @@ def test_redeem_m1_validation(app_client):
     assert resp.status_code == 404
 
 
-def test_por_pdf_endpoint(app_client):
+def test_por_pdf_endpoint(app_client, monkeypatch):
+    _operator_signin(app_client, monkeypatch)
     resp = app_client.get("/api/v1/tenants/portal/proof-of-reserves/pdf")
     assert resp.status_code == 200
     assert resp.headers["content-type"].startswith("application/pdf")
     assert resp.content.startswith(b"%PDF")
 
 
-def test_settlements_stream_ndjson(app_client):
+def test_settlements_stream_ndjson(app_client, monkeypatch):
+    _operator_signin(app_client, monkeypatch)
     resp = app_client.get("/api/v1/tenants/portal/settlements/stream?limit=2")
     assert resp.status_code == 200
     assert "application/x-ndjson" in resp.headers.get("content-type", "")
@@ -127,7 +144,8 @@ def test_settlements_stream_ndjson(app_client):
     assert meta["type"] == "stream-meta"
 
 
-def test_bank_settlements_stream_alias(app_client):
+def test_bank_settlements_stream_alias(app_client, monkeypatch):
+    _operator_signin(app_client, monkeypatch)
     resp = app_client.get("/api/v1/bank/settlements/stream?limit=1")
     assert resp.status_code == 200
     assert resp.text.strip()

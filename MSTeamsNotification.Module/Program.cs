@@ -62,6 +62,9 @@ builder.Services.AddHttpClient<ILinearTicketService, LinearTicketService>(client
 // same handler whichever bot is registered as the active IBot.
 builder.Services.AddSingleton<SentinelCardAuditPublisher>();
 builder.Services.AddSingleton<NcdCardInvokeHandler>();
+builder.Services.AddSingleton<TeamsApprovalInvokeHandler>();
+builder.Services.AddHttpClient("TeamsApprovalBridge", client => client.Timeout = TimeSpan.FromSeconds(20))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
 // KoreOps Comms secured inbound webhook: LICK (HMAC) + JWT (HS256) + mTLS
 // gate, plus multi-channel fan-out to the app-only Graph notifier.

@@ -1,4 +1,4 @@
-# KoreOps PNR ù Sovereign GO-LIVE arming (CEO non-delegable).
+# KoreOps PNR \x9d Sovereign GO-LIVE arming (CEO non-delegable).
 # Records attestation, provisions Service Bus entities, emits pnr.go_live.armed when connected.
 param(
     [string]$SignedByName = "Bryan Maiden",
@@ -57,7 +57,7 @@ if ([string]::IsNullOrWhiteSpace($conn)) {
     $conn = $env:AZURE_SERVICEBUS_CONNECTION_STRING
 }
 if ([string]::IsNullOrWhiteSpace($conn)) {
-    Write-Warning "No Service Bus connection string ù event emission skipped (offline). Attestation on disk is authoritative record."
+    Write-Warning "No Service Bus connection string [byte 0x9d] event emission skipped (offline). Attestation on disk is authoritative record."
 } else {
     try {
         Add-Type -AssemblyName "Azure.Messaging.ServiceBus" -ErrorAction SilentlyContinue
@@ -87,7 +87,7 @@ if ([string]::IsNullOrWhiteSpace($conn)) {
     if ($LASTEXITCODE -eq 0) {
         Write-Host "Emitted pnr.go_live.armed to Service Bus queue $queue"
     } else {
-        Write-Warning "Could not emit via az servicebus ù deploy API and POST /api/v1/pnr/go-live/arm"
+        Write-Warning "Could not emit via az servicebus [byte 0x9d] deploy API and POST /api/v1/pnr/go-live/arm"
     }
 }
 

@@ -1,0 +1,44 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260912135956",
+  "kind": "verification-suite",
+  "correlationId": "47a9b1ca-3ff7-44f5-adc4-f46b004c0a2d",
+  "startedUtc": "2026-09-12T11:59:52.9938932Z",
+  "finishedUtc": "2026-09-12T11:59:56.9761833Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "",
+  "counts": {
+    "PROTECTED": 1
+  },
+  "results": [
+    {
+      "priority": 5,
+      "domain": "Escrow",
+      "key": "escrow-validation",
+      "tool": "Escrow Validation",
+      "status": "PROTECTED",
+      "evidence": {
+        "note": "escrow read-plane health",
+        "httpCode": 401,
+        "ingress": "korenet/korenet-akskoreneet-escrow",
+        "path": "/health",
+        "host": "escrow.korenet.cloud",
+        "timeMs": 54.0
+      },
+      "correlationId": "47a9b1ca-3ff7-44f5-adc4-f46b004c0a2d",
+      "atUtc": "2026-09-12T11:59:56.9054845Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

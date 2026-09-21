@@ -27,8 +27,11 @@ describe('all-account unification orchestrator runbook', () => {
   it('uses one global API call and fail-closes on incomplete account coverage', () => {
     expect(script).toContain('/api/Unify/orchestrator/execute');
     expect(script).toContain('FROM public.linked_bank_accounts');
+    expect(script).toContain('return psycopg2.connect(raw)');
+    expect(script).toContain('return psycopg2.connect(**parse_connection_string(raw))');
     expect(script).toContain('failed_entities != 0');
     expect(script).toContain('accounts_synced < onboarded_count');
+    expect(script).toContain('timeout=timeout_seconds');
     expect(script).toContain('"movesMoney": False');
     expect(script).toContain('"mutatesBalances": False');
     expect(dockerfile).toContain('Scripts/rb_all_account_unification_orchestrator_001.py');
@@ -39,8 +42,15 @@ describe('all-account unification orchestrator runbook', () => {
     expect(source).toContain('dispatchAllAccountUnificationOrchestratorRunbook(');
   });
 
-  it('rejects endpoint drift before starting Python', () => {
-    const result = dispatchAllAccountUnificationOrchestratorRunbook(
+  it('keeps the health server event loop responsive during orchestration', () => {
+    const dispatcher = fs.readFileSync(path.join(__dirname, 'allAccountUnificationOrchestratorRunbook.ts'), 'utf8');
+    expect(dispatcher).toContain("spawn('python'");
+    expect(dispatcher).not.toContain('spawnSync');
+    expect(source).toContain('await dispatchAllAccountUnificationOrchestratorRunbook(');
+  });
+
+  it('rejects endpoint drift before starting Python', async () => {
+    const result = await dispatchAllAccountUnificationOrchestratorRunbook(
       '50be6205-0062-4a5b-9d80-4340cc7d6552',
       `CONFIRM RUNBOOK EXECUTION: ${ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID}`,
       ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
@@ -54,5 +64,27 @@ describe('all-account unification orchestrator runbook', () => {
       },
     );
     expect(result).toMatchObject({ status: 'FAILED', exitCode: 2, stderrTail: 'apiBaseUrl mismatch' });
+  });
+
+  it('rejects an unbounded orchestration timeout before starting Python', async () => {
+    const result = await dispatchAllAccountUnificationOrchestratorRunbook(
+      '50be6205-0062-4a5b-9d80-4340cc7d6552',
+      `CONFIRM RUNBOOK EXECUTION: ${ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID}`,
+      ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
+      {
+        apiBaseUrl: 'http://korenet-api.default.svc.cluster.local',
+        timeoutSeconds: 1801,
+        executionIntentObject: {
+          runbookId: ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID,
+          requestedAction: 'RUN_ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR',
+          verificationOnly: false,
+        },
+      },
+    );
+    expect(result).toMatchObject({
+      status: 'FAILED',
+      exitCode: 2,
+      stderrTail: 'timeoutSeconds must be an integer from 300 through 1800',
+    });
   });
 });

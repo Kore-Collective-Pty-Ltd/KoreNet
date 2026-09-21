@@ -483,24 +483,15 @@ public class EscrowSmartContractService : IEscrowSmartContractService
 
         try
         {
-            // Generate valid Ethereum address format (40 hex chars = 20 bytes)
-            // Using SHA256 hash of GUID to ensure proper length
-            using var sha256 = System.Security.Cryptography.SHA256.Create();
-            var guidBytes = Guid.NewGuid().ToByteArray();
-            var hashBytes = sha256.ComputeHash(guidBytes);
-            var hash40Chars = BitConverter.ToString(hashBytes).Replace("-", "").Substring(0, 40).ToLower();
-            
             var escrowAddress = _configuration[$"Blockchain:{request.Blockchain}:EscrowContractAddress"];
-            if (string.IsNullOrEmpty(escrowAddress))
+            if (string.IsNullOrWhiteSpace(escrowAddress))
             {
-                escrowAddress = request.Blockchain.ToUpper() switch
+                _logger.LogError("Escrow contract configuration missing; no funds were locked");
+                return new EscrowLockResponse
                 {
-                    "ETHEREUM" => "0x" + hash40Chars,
-                    "TRON" => "T" + hash40Chars.Substring(0, 33),
-                    "POLYGON" => "0x" + hash40Chars,
-                    "BSC" => "0x" + hash40Chars,
-                    "KORECHAIN" => "0x" + hash40Chars,
-                    _ => "0x" + hash40Chars
+                    Status = "CONTRACT_NOT_CONFIGURED",
+                    Blockchain = request.Blockchain,
+                    ErrorMessage = "An authoritative escrow contract address must be configured."
                 };
             }
             
@@ -518,9 +509,11 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             if (useKoreChain)
             {
                 // Use KoreChain HTTP client for anchoring - avoids Ethereum RPC eth_estimateGas errors
-                var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var pid = $"PID-ESCROW-{DateTime.UtcNow:yyyyMMddHHmmss}-{hash40Chars[..8]}";
-                var koreId = request.KoreId ?? $"KORE-ESC-{hash40Chars[..16].ToUpper()}";
+                if (string.IsNullOrWhiteSpace(request.CorrelationId) || string.IsNullOrWhiteSpace(request.KoreId))
+                    return new EscrowLockResponse { Status = "INVALID_REFERENCE", ErrorMessage = "CorrelationId and KoreId are required." };
+                var uetr = request.CorrelationId;
+                var pid = request.KoreId;
+                var koreId = request.KoreId;
                 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
                 {
@@ -566,11 +559,13 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             
             var response = new EscrowLockResponse
             {
-                Status = "LOCKED",
+                Status = useKoreChain ? "ANCHORED_ONLY" : "TRANSFER_CONFIRMED",
                 ContractAddress = escrowAddress,
                 TransactionHash = transactionHash,
                 Blockchain = useKoreChain ? "KORECHAIN" : request.Blockchain,
-                ErrorMessage = null
+                ErrorMessage = useKoreChain
+                    ? "Metadata anchoring does not prove funds are locked or an escrow contract is deployed."
+                    : "A confirmed transfer does not attest escrow contract lock state."
             };
 
             _logger.LogInformation("Escrow: Funds {Status} at contract {Contract}, tx {Tx}",
@@ -640,12 +635,14 @@ public class EscrowSmartContractService : IEscrowSmartContractService
 
     public async Task<EscrowLockResponse> CreateEscrowAsync(global::Common.Fabric.Services.CreateEscrowRequest request, CancellationToken ct = default)
     {
+        if (string.IsNullOrWhiteSpace(request.Currency))
+            return new EscrowLockResponse { Status = "INVALID_CURRENCY", ErrorMessage = "Explicit escrow currency is required." };
         var lockRequest = new EscrowLockRequest
         {
             CorrelationId = request.EscrowId,
             KoreId = request.EscrowId,
             Amount = request.Amount,
-            Currency = "USD",
+            Currency = request.Currency,
             BeneficiaryId = request.Beneficiary,
             Blockchain = request.Chain,
             TimeoutMinutes = 120,

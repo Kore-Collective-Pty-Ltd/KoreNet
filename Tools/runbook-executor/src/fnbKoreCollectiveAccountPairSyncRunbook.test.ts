@@ -40,6 +40,8 @@ describe('FNB Kore Collective account pair sync runbook', () => {
       'utf8',
     );
     expect(script).toContain('LOCK TABLE public."BankAccountPairings", public.linked_bank_accounts');
+    expect(script).toContain('return psycopg2.connect(raw)');
+    expect(script).toContain('return psycopg2.connect(**parse_connection_string(raw))');
     expect(script).toContain('ON CONFLICT ("Id") DO UPDATE');
     expect(script).toContain('ON CONFLICT (id) DO UPDATE');
     expect(script).toContain("VALUES (%s,%s,%s,'TREASURY'");

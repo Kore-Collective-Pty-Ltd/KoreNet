@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-enterprise-operations
+  namespace: korenet-copilot
+  labels: { app: mcp-enterprise-operations, app.kubernetes.io/name: mcp-enterprise-operations, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-enterprise-operations } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  template:
+    metadata:
+      labels: { app: mcp-enterprise-operations, app.kubernetes.io/name: mcp-enterprise-operations, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-readonly-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp/enterprise-operations:1.0.1-20260721-mcpfleet
+          ports: [{ name: health, containerPort: 8080 }]
+          env:
+            - { name: MCP_HTTP_ENABLED, value: "true" }
+            - { name: HEALTH_PORT, value: "8080" }
+            - { name: OPS_API_PRIMARY_URL, value: "http://korenet-akskoreneet-unified-account-view.korenet.svc.cluster.local:80" }
+            - { name: OPS_API_FALLBACK_URLS, value: "https://api.korenet.cloud" }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "256Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-enterprise-operations, namespace: korenet-copilot }
+spec:
+  sessionAffinity: ClientIP
+  selector: { app: mcp-enterprise-operations }
+  ports: [{ name: health, port: 8080, targetPort: health }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-enterprise-operations
+  namespace: korenet-copilot
+  annotations:
+    korenet.cloud/integration-boundary: machine-to-machine
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-enterprise-operations.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: mcp-enterprise-operations, port: { number: 8080 } } }
+  tls:
+    - hosts: [mcp-enterprise-operations.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain

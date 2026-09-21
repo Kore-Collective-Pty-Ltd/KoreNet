@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Paraguay",
+  "iso2": "PY",
+  "iso3": "PRY",
+  "region": "Americas",
+  "capital": "Asuncion",
+  "centralBank": "Central Bank of Paraguay",
+  "currency": "PYG",
+  "configuredFxRate": "7300.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "365000000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "0ac510ff90c74472284cee0e71515cda68fd2593adc75caf7d7f40670f4090ad",
+      "sizeBytes": 3767
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "3b2dd348c3c59c8e402c551226ad23d28b939af559a52b0be99925b1baf32a9d",
+      "sizeBytes": 4117
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "b0c04412e4b3e59796650724d2b0afb082fce219cb072b0f037991064fdfb674",
+      "sizeBytes": 3828
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "34311eba156a82ec9801960732fc81b79eea17d215688a3fd6c7cfbdccfebf5c",
+      "sizeBytes": 3920
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "3e6313152ecc8665a108ec1c1b515b633592f52eb3ebbf8e84219dcfd53e20e3",
+      "sizeBytes": 3812
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "e9bb6be26989e73afe185130c8eef5df8df9392fba3e46a1c974267bf420dfbf",
+      "sizeBytes": 4956
+    }
+  ]
+}

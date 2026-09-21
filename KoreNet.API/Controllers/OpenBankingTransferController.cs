@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/openbanking")]
-    [AllowAnonymous]
+    [Authorize]
     public class OpenBankingTransferController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;

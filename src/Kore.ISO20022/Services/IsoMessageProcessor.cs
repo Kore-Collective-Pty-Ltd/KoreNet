@@ -29,18 +29,14 @@ public class IsoMessageProcessor : IIsoMessageProcessor
                 return ProcessingResult.Failure($"Schema validation failed: {string.Join(", ", validationResult.Errors)}");
             }
 
-            return await ProcessValidatedMessageAsync(messageXml, messageType);
+            return ProcessingResult.Failure("Schema validation passed, but no ISO message processing adapter is configured. No submission was performed.");
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            _logger.LogError(ex, "Failed to process ISO 20022 message of type {MessageType}", messageType);
-            return ProcessingResult.Failure($"Processing error: {ex.Message}");
+            _logger.LogError("ISO processing failed; source=iso-message-processor severity=HIGH correlationId={CorrelationId} timestampUtc={TimestampUtc}",
+                System.Diagnostics.Activity.Current?.TraceId.ToString() ?? "unavailable", DateTimeOffset.UtcNow);
+            return ProcessingResult.Failure("ISO message processing could not be completed.");
         }
-    }
-
-    private Task<ProcessingResult> ProcessValidatedMessageAsync(string messageXml, string messageType)
-    {
-        return Task.FromResult(ProcessingResult.Success($"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"));
     }
 }
 

@@ -9,6 +9,7 @@ const staging = fs.readFileSync(path.join(root, 'Scripts', 'deploy', 'stage-runb
 for (const [runbookId, constant] of [
   ['RB-KOREVAULTS-IMAGE-BUILD-001', 'KOREVAULTS_IMAGE_BUILD_RUNBOOK_ID'],
   ['RB-KOREVAULTS-ROLLOUT-001', 'KOREVAULTS_ROLLOUT_RUNBOOK_ID'],
+  ['RB-MTLS-TRUST-BUNDLE-ROTATE-001', 'MTLS_TRUST_BUNDLE_ROTATE_RUNBOOK_ID'],
 ]) {
   test(`${runbookId} is active and dispatched`, () => {
     expect(executor).toContain(`const ${constant}`);
@@ -20,6 +21,7 @@ test('KoreVaults adapters are packaged and staged', () => {
   for (const script of [
     'rb_korevaults_image_build_001.py',
     'rb_korevaults_rollout_001.py',
+    'rb_mtls_trust_bundle_rotate_001.py',
   ]) {
     expect(dockerfile).toContain(`Scripts/${script}`);
     expect(staging).toContain(script);
@@ -27,6 +29,7 @@ test('KoreVaults adapters are packaged and staged', () => {
   for (const spec of [
     'RB-KOREVAULTS-IMAGE-BUILD-001.yaml',
     'RB-KOREVAULTS-ROLLOUT-001.yaml',
+    'RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml',
   ]) {
     expect(dockerfile).toContain(spec);
     expect(staging).toContain(spec);

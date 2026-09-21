@@ -106,7 +106,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: tier-one-trading
-          image: korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:7e55612427a34acf7112019e31530496de10bba74e9746c833a186a008c1f464
+          image: korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:a392166eb9e150633f8adb036df4d31aa8b5395c68be7eb8e578eaca8f1a2d58
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -149,10 +149,6 @@ spec:
               value: /readyz,/identityz
             - name: TIER_ONE_UPSTREAM_TIMEOUT_SECONDS
               value: "5"
-            - name: TIER_ONE_UPSTREAM_CLIENT_ID
-              valueFrom:
-                fieldRef:
-                  fieldPath: metadata.annotations['azure.workload.identity/client-id']
             - name: TIER_ONE_REQUIRE_PERSISTENCE
               value: "true"
             - name: TIER_ONE_REQUIRE_EVENTBUS

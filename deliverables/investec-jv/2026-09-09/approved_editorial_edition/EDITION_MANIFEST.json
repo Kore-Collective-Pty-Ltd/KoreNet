@@ -1,0 +1,302 @@
+{
+  "eventType": "investec.approved_editorial_edition.built",
+  "correlationId": "4f07e532-64f9-41e2-b922-384ea5d3571f",
+  "causationId": "owner-approved-design-proof",
+  "timestampUtc": "2026-09-09T05:33:33.608836+00:00",
+  "authored_pages": 65,
+  "total_pages": 89,
+  "country_count": 197,
+  "ncd_count": 47,
+  "chapter_count": 26,
+  "brand": {
+    "navy": "#0B1F3A",
+    "gold": "#C6A15B",
+    "reference": "C:\\Code\\korenetnew\\Scripts\\generate_uganda_grant_docs_korenation_branding.py",
+    "crest_sha256": "336366ad10674c50b823e9d781bfe0bceab8e2d53e7ca6a5e15fb86439c99aba"
+  },
+  "annexures": [
+    {
+      "title": "Opening funds acknowledgement condition",
+      "source": "C:\\Code\\korenetnew\\deliverables\\investec-jv\\2026-09-09\\OPENING_FUNDS_ACKNOWLEDGEMENT_ADDENDUM.pdf",
+      "copy": "original_annexures\\Opening_funds_condition_ORIGINAL.pdf",
+      "sha256": "9ee3a1b1fd549d1f202263db507bab2b5d0218d75ad738ca1ccfb34cebcde4ea",
+      "start_page": 67,
+      "pages": 4
+    },
+    {
+      "title": "26.07.04 ACE Global B.V. Portfolio Registered Mine Concessions.pdf",
+      "source": "C:\\Users\\BryanMaiden\\Downloads\\26.07.04 ACE Global B.V. Portfolio Registered Mine Concessions.pdf",
+      "copy": "original_annexures\\ACE_A_Mine_Concessions_ORIGINAL.pdf",
+      "sha256": "bb5f0cdfcfb87a8a8b1000688e41f6a8fc82aa9ca5401f40c39dc473d1b81b49",
+      "start_page": 72,
+      "pages": 10
+    },
+    {
+      "title": "26.07.04 Addendum F-A2 version 6, 04 July 2026.pdf",
+      "source": "C:\\Users\\BryanMaiden\\Downloads\\26.07.04 Addendum F-A2 version 6, 04 July 2026.pdf",
+      "copy": "original_annexures\\ACE_B_Fixed_Assets_ORIGINAL.pdf",
+      "sha256": "273047109ea5eef228d1934deaa9dcdb2366ce3d957e00a3a93d1f4f320626a4",
+      "start_page": 83,
+      "pages": 7
+    }
+  ],
+  "contents": [
+    [
+      "Executive cover",
+      1
+    ],
+    [
+      "Executive proposition",
+      4
+    ],
+    [
+      "Opening engagement",
+      5
+    ],
+    [
+      "The executive decision",
+      6
+    ],
+    [
+      "The immediate liquidity request",
+      7
+    ],
+    [
+      "Existing credit-line alternative",
+      8
+    ],
+    [
+      "Bank evidence before engagement",
+      10
+    ],
+    [
+      "The proposed institution",
+      11
+    ],
+    [
+      "Ownership and governance negotiation",
+      12
+    ],
+    [
+      "Visual brief: ownership and responsibilities",
+      13
+    ],
+    [
+      "Four complementary operating divisions",
+      14
+    ],
+    [
+      "What Kore brings to the table",
+      16
+    ],
+    [
+      "KoreNation and AFRA-AID",
+      17
+    ],
+    [
+      "Kingdom financial advisory service",
+      18
+    ],
+    [
+      "Kingdom mandates and ACB treasury",
+      19
+    ],
+    [
+      "Priority projects and country pathways",
+      20
+    ],
+    [
+      "Capital formation and strategic targets",
+      21
+    ],
+    [
+      "The 130% placement proposal",
+      22
+    ],
+    [
+      "Visual brief: exact funding allocations",
+      24
+    ],
+    [
+      "Distribution controls and counterparties",
+      25
+    ],
+    [
+      "Replenishment and liquidity facilities",
+      26
+    ],
+    [
+      "Optional debt transfer and write-off",
+      27
+    ],
+    [
+      "ACE portfolio: scope and admission",
+      28
+    ],
+    [
+      "Visual brief: asset admission",
+      29
+    ],
+    [
+      "Instruments, NCDs and credit lines",
+      30
+    ],
+    [
+      "Accounts, payroll and KoreOne cards",
+      31
+    ],
+    [
+      "Full bank integration blueprint",
+      32
+    ],
+    [
+      "Visual brief: bank integration architecture",
+      33
+    ],
+    [
+      "Genesis Block 07 and the monetary layer",
+      34
+    ],
+    [
+      "China, correspondents and Ajax",
+      35
+    ],
+    [
+      "Risk, conduct and asset protection",
+      36
+    ],
+    [
+      "A practical engagement programme",
+      37
+    ],
+    [
+      "Term sheet: decisions to conclude",
+      38
+    ],
+    [
+      "ACE evidence reconciliation",
+      39
+    ],
+    [
+      "Country proposal inventory",
+      40
+    ],
+    [
+      "Corporate NCD candidate inventory",
+      56
+    ],
+    [
+      "Requested annexures: actual status",
+      64
+    ],
+    [
+      "Source register and preparation limits",
+      65
+    ],
+    [
+      "Opening funds acknowledgement condition",
+      66
+    ],
+    [
+      "26.07.04 ACE Global B.V. Portfolio Registered Mine Concessions.pdf",
+      71
+    ],
+    [
+      "26.07.04 Addendum F-A2 version 6, 04 July 2026.pdf",
+      82
+    ]
+  ],
+  "checks": [
+    "Every original chapter paragraph retained",
+    "All country and NCD rows retained",
+    "Exact allocation amounts",
+    "No clipped or overlapping authored text",
+    "Original annexure bytes and rendered pixels unchanged",
+    "Printed contents match bookmarks"
+  ],
+  "unresolved": [
+    "Exact sovereign licences/projects original not located",
+    "Authoritative NCD snapshot not confirmed",
+    "Professional review and bank acceptance remain pending"
+  ],
+  "sources": {
+    "U": {
+      "reference": "Owner instructions and supplied framework/comments in this conversation, 9 September 2026; not independently authenticated Investec correspondence."
+    },
+    "C": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\country_grant_proposals\\2026-08-13\\collection-manifest.json",
+      "sha256": "b19ff1a7a13960014dc9654db6fb4ac4293406d8b39133fb714b9b9923537f94",
+      "bytes": 385928
+    },
+    "A": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\00_Programme_Governance\\CHARTER_OF_ASSUMPTIONS.md",
+      "sha256": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+      "bytes": 42315
+    },
+    "F": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\08_Financial_Models\\MODEL_GOVERNANCE.md",
+      "sha256": "793ef547ee8062d4d434bc0cc1778aeec601700fd2e98ded8684a5e035d69dac",
+      "bytes": 11363
+    },
+    "G": {
+      "path": "C:\\Code\\korenetnew\\docs\\Genesis_Block_07_Architecture.md",
+      "sha256": "0917aecf89602d7785c3292f981833df8cc754c99c76de88e444527add375b5a",
+      "bytes": 23971
+    },
+    "L": {
+      "path": "C:\\Code\\korenetnew\\docs\\Genesis_Block_07_LIFE_Sovereign_Monetary_Layer_Top100.md",
+      "sha256": "60aee36d63a4a2d63a4da4718a356ad4cb6c7c7819b108edf7d800acdd19f29f",
+      "bytes": 62553
+    },
+    "N": {
+      "path": "C:\\Code\\korenetnew\\corporate_ncds_pdf_20260524_190529\\corporate_ncds_por_annex_20260524_190529.json",
+      "sha256": "98e6a57a38bc1cbc2e120fa3548df72581a509aa30773426c0968edad6740a7b",
+      "bytes": 25242
+    },
+    "P": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\sa-bank-master-sovereign-proposals\\2026-08-27\\investec-private-bank\\KORENATION_INVESTEC-PRIVATE-BANK_MASTER_SOVEREIGN_PROPOSAL_20260827.md",
+      "sha256": "7cda18ccdc46fa72abf46aa2ad5149e1a9b5c92f9476d7fab8ee65672fba1cbf",
+      "bytes": 15380
+    },
+    "H": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\10_Healthcare\\SERVICE_MODEL.md",
+      "sha256": "477a136ee6eb032dc852e5b25840c26ecf9af831d10572b2c5404782b72b6c87",
+      "bytes": 16904
+    },
+    "E": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\11_Education\\EDUCATION_STRATEGY.md",
+      "sha256": "b9ee5ddb2cefe3ae304829e625530be40184f54884954dc85d33dcd82a1010cf",
+      "bytes": 21553
+    },
+    "I": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\12_Economic_Development\\UBI_IMPLEMENTATION.md",
+      "sha256": "3a2fa4f230a76c4d512799efa2a4d9e5d07fedc10abd84c29b83e528cf9bcbbf",
+      "bytes": 28827
+    },
+    "B": {
+      "path": "C:\\Code\\korenetnew\\branding\\kore_collective_branding.py",
+      "sha256": "4d2c91c6d26fbf25f576b94c7f22bf10425bcb2d0872c88778ff1d4f85040c68",
+      "bytes": 1336
+    },
+    "K": {
+      "path": "C:\\Code\\korenetnew\\AFRA_GLOBAL\\_tooling\\brand.py",
+      "sha256": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+      "bytes": 12737
+    }
+  },
+  "files": {
+    "ALL_AUTHORED_PAGES.png": "2783904cc5af03ff3f2961443ef0a665b5aa4bda131a8963f20172d7e3b75387",
+    "CORPORATE_NCD_CANDIDATE_INVENTORY.csv": "cd49db2e4d34bcb713356814388d2df1c37bbbc174c3a6075c83a9fbf6f6ae37",
+    "INVESTEC_PROPOSAL_EDITABLE_SOURCE.md": "2c13d490c37c15b54f6923a2ce82dea6f394643443ff7b802c60618aa94dfee2",
+    "KORENATION_INVESTEC_EXECUTIVE_PROPOSAL_EDITORIAL.pdf": "d5b842d6c6f1afc087a0007bd31b4d487dd4275524d102acb0e9db39a3cad6bd",
+    "KORENATION_INVESTEC_SOVEREIGN_BINDER_EDITORIAL.pdf": "15c4ffb0d741c7b0a89cd5f01dcbe35291e0a3762c062d858bb621a13778d11b",
+    "PREVIEW_01.png": "a5858c1b50c40cfc3d6c60dab01f27bc9f7305ad162ad6cfb5004a8aefcb4d5d",
+    "PREVIEW_02.png": "387e49df36938bacd36573c60bdc5dc7c4add5df9e90b732c2b4089b8274cffe",
+    "PREVIEW_03.png": "f868b36cabaae0b29ac1fb56aa029d60a26b387c6015b55d1db1e582ef1b82a2",
+    "PREVIEW_04.png": "f8b69569efeb1ef2bc73eddcb197cd362ab1a34d76be4bc21f0d915306c4f2d1",
+    "PREVIEW_05.png": "65976ce41ec291775ff1813b22d02ec49e4a51b0827177012b82589bcf7d893f",
+    "PREVIEW_06.png": "b8455a53ca888d75969c36ac809af7c18b5c3b920684ecfbd6fec5b8cf9a75fb",
+    "PREVIEW_07.png": "5be83ab0b68fae0395332e0bf19def16460b731d9a7cb0d12fb8cf6875da31b4",
+    "URGENT_USD10M_EXECUTIVE_REQUEST_EDITORIAL.pdf": "50c957ea3ee01fdf32afaecbaee2cb853553eb2e8615f1aac3e1e2993d74899c"
+  }
+}

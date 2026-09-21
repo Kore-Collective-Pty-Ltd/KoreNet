@@ -17,14 +17,16 @@ RUN echo '<Project Sdk="Microsoft.NET.Sdk.Web">' > UmbrellaPdfRenderer.csproj &&
     echo '  </PropertyGroup>' >> UmbrellaPdfRenderer.csproj && \
     echo '</Project>' >> UmbrellaPdfRenderer.csproj
 
-RUN echo 'var builder = WebApplication.CreateBuilder(args);' > Program.cs && \
+RUN echo 'if (args.SequenceEqual(new[] { "--healthcheck" })) { using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false }; using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(5) }; try { using var response = await client.GetAsync("http://127.0.0.1:8080/health/live"); Environment.ExitCode = response.IsSuccessStatusCode ? 0 : 1; } catch (Exception error) when (error is HttpRequestException or TaskCanceledException) { Environment.ExitCode = 1; } return; }' > Program.cs && \
+    echo 'var builder = WebApplication.CreateBuilder(args);' >> Program.cs && \
     echo 'builder.Services.AddHealthChecks();' >> Program.cs && \
     echo 'var app = builder.Build();' >> Program.cs && \
     echo 'app.MapHealthChecks("/health/live");' >> Program.cs && \
-    echo 'app.MapHealthChecks("/health/ready");' >> Program.cs && \
-    echo 'app.MapGet("/", () => new { service = "umbrella-pdf-renderer", version = "7.7.7", status = "running", mode = "PRODUCTION" });' >> Program.cs && \
-    echo 'app.MapGet("/pdf/queue", () => new { pendingRender = 0, pendingApproval = 0, completed = 0 });' >> Program.cs && \
-    echo 'app.MapGet("/pdf/render", () => new { message = "PDF rendering endpoint - requires approval gate" });' >> Program.cs && \
+    echo 'app.MapGet("/health/ready", Unavailable);' >> Program.cs && \
+    echo 'app.MapGet("/", Unavailable);' >> Program.cs && \
+    echo 'app.MapGet("/pdf/queue", Unavailable);' >> Program.cs && \
+    echo 'app.MapGet("/pdf/render", Unavailable);' >> Program.cs && \
+    echo 'IResult Unavailable(HttpContext context) => Results.Json(new { service = "umbrella-pdf-renderer", status = "NOT_IMPLEMENTED", error = "PDF rendering and queue backends are not implemented", correlationId = context.TraceIdentifier, executionPerformed = false }, statusCode: 503);' >> Program.cs && \
     echo 'app.Run();' >> Program.cs
 
 RUN dotnet restore
@@ -34,6 +36,8 @@ FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 
+USER 1654
 ENV ASPNETCORE_URLS=http://+:8080
 
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 CMD ["dotnet", "UmbrellaPdfRenderer.dll", "--healthcheck"]
 ENTRYPOINT ["dotnet", "UmbrellaPdfRenderer.dll"]

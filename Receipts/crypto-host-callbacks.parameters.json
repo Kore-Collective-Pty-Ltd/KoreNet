@@ -1,0 +1,19 @@
+{
+  "appId": "806affba-91cf-427b-b5bd-2442e24b4961",
+  "redirectUris": [
+    "https://cryptohost.korenet.cloud/auth/callback",
+    "https://cryptohostservice.korenet.cloud/auth/callback"
+  ],
+  "execute": true,
+  "executionIntentObject": {
+    "runbookId": "RB-PORTAL-AAD-CALLBACKS-001",
+    "requestedAction": "ADD_CRYPTOHOST_ENTRA_CALLBACKS",
+    "verificationOnly": false,
+    "movesMoney": false,
+    "purpose": "Add only the allow-listed CryptoHost callback pair while preserving all existing redirects and the complete Entra web configuration",
+    "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "changesPermissions": false,
+    "changesCryptoIngress": false,
+    "financialExecution": false
+  }
+}

@@ -17,13 +17,14 @@ using KoreNet.API.Models;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// Global Force Release Controller - Version 7.7.7
-    /// Provides endpoints for global force release operations with override auth/ack.
+    /// Global Release Controller - Version 7.7.7
+    /// Provides authenticated endpoints for globally coordinated release operations.
     /// Supports all vault types: Standard, PayLockX, Institutional, Sovereign, Reserve,
     /// Perpetual, Callable, Infinity, Exchange, Mirror, CryptoWallet, FiatWallet, Escrow, Nostro, Bridge.
     /// </summary>
     [ApiController]
     [Route("api/v1/global-force-release")]
+    [Authorize]
     public partial class GlobalForceReleaseController : ControllerBase
     {
         private readonly IGlobalForceReleaseService _globalForceReleaseService;
@@ -31,9 +32,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<GlobalForceReleaseController> _logger;
         private readonly IAuditTrail _auditTrail;
-
-        private const string ForceHeaderName = "X-Kore-Force";
-        private const string ForceHeaderValue = "true";
 
         public GlobalForceReleaseController(
             IGlobalForceReleaseService globalForceReleaseService,
@@ -49,33 +47,31 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
         }
         /// <summary>
-        /// Execute global force release with override auth/ack for all vault types.
-        /// Requires X-Kore-Force: true header for force operations.
+        /// Execute global release for all supported vault types without bypassing controls.
+        /// All preservation, gate, acknowledgement, LICK, and idempotency controls remain mandatory.
         /// </summary>
         [HttpPost("execute")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<GlobalForceReleaseOperationResult>> ExecuteGlobalForceRelease(
             [FromBody] GlobalForceReleaseApiRequest request,
             CancellationToken ct)
         {
-            var forceHeader = Request.Headers[ForceHeaderName].ToString();
-            var isForceRequest = string.Equals(forceHeader, ForceHeaderValue, StringComparison.OrdinalIgnoreCase);
-
-            if (!isForceRequest && (request.Force || request.OverrideAuth || request.OverrideAck))
+            if (request.Force || request.OverrideAuth || request.OverrideAck ||
+                request.BypassPreservation || request.BypassLickValidation || request.BypassIdempotency)
             {
                 _logger.LogWarning(
-                    "GLOBAL_FORCE_RELEASE: Force flags set but X-Kore-Force header missing");
+                    "GLOBAL_FORCE_RELEASE: Caller-controlled bypass flags rejected");
 
                 return BadRequest(new
                 {
-                    error = "ForceHeaderRequired",
-                    message = "Force operations require X-Kore-Force: true header"
+                    error = "BypassFlagsForbidden",
+                    message = "Gate, acknowledgement, LICK, preservation, and idempotency controls cannot be bypassed"
                 });
             }
 
-            if (string.IsNullOrEmpty(request.Actor))
+            var actor = User.Identity?.Name ?? User.FindFirst("sub")?.Value;
+            if (string.IsNullOrWhiteSpace(actor))
             {
                 return BadRequest(new
                 {
@@ -98,12 +94,12 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "GLOBAL_FORCE_RELEASE: Starting operation {OperationId} - Actor: {Actor}, " +
                 "Force: {Force}, OverrideAuth: {OverrideAuth}, OverrideAck: {OverrideAck}",
-                operationId, request.Actor, request.Force, request.OverrideAuth, request.OverrideAck);
+                operationId, actor, request.Force, request.OverrideAuth, request.OverrideAck);
 
             await _auditTrail.LogAsync("GlobalForceReleaseApiRequest", new
             {
                 operationId,
-                actor = request.Actor,
+                actor,
                 actorRole = request.ActorRole,
                 force = request.Force,
                 overrideAuth = request.OverrideAuth,
@@ -112,20 +108,19 @@ namespace KoreNet.API.Controllers
                 targetVaultTypes = request.TargetVaultTypes,
                 targetVaultIds = request.TargetVaultIds,
                 currencies = request.Currencies,
-                forceHeaderPresent = isForceRequest,
                 clientIp = HttpContext.Connection.RemoteIpAddress?.ToString(),
                 timestamp = DateTime.UtcNow
             });
 
             var forceContext = new ForceOverrideContext
             {
-                BypassPreservation = request.Force || request.BypassPreservation,
-                BypassGate = request.Force || request.OverrideAuth,
-                BypassHumanAck = request.Force || request.OverrideAck,
-                BypassLickValidation = request.Force || request.BypassLickValidation,
-                BypassIdempotency = request.Force || request.BypassIdempotency,
+                BypassPreservation = false,
+                BypassGate = false,
+                BypassHumanAck = false,
+                BypassLickValidation = false,
+                BypassIdempotency = false,
                 OverrideReason = request.OverrideReason,
-                Actor = request.Actor,
+                Actor = actor,
                 ActorRole = request.ActorRole ?? "superadmin",
                 RequestedAt = DateTime.UtcNow
             };
@@ -194,25 +189,21 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
-        /// Execute force release for a single vault with override auth/ack.
+        /// Execute release for a single vault without bypassing mandatory controls.
         /// </summary>
         [HttpPost("execute-single")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<VaultReleaseResult>> ExecuteSingleVaultForceRelease(
             [FromBody] SingleVaultForceReleaseRequest request,
             CancellationToken ct)
         {
-            var forceHeader = Request.Headers[ForceHeaderName].ToString();
-            var isForceRequest = string.Equals(forceHeader, ForceHeaderValue, StringComparison.OrdinalIgnoreCase);
-
-            if (!isForceRequest && request.Force)
+            if (request.Force || request.OverrideAuth || request.OverrideAck)
             {
                 return BadRequest(new
                 {
-                    error = "ForceHeaderRequired",
-                    message = "Force operations require X-Kore-Force: true header"
+                    error = "BypassFlagsForbidden",
+                    message = "Gate, acknowledgement, LICK, preservation, and idempotency controls cannot be bypassed"
                 });
             }
 
@@ -225,7 +216,8 @@ namespace KoreNet.API.Controllers
                 });
             }
 
-            if (string.IsNullOrEmpty(request.Actor))
+            var actor = User.Identity?.Name ?? User.FindFirst("sub")?.Value;
+            if (string.IsNullOrWhiteSpace(actor))
             {
                 return BadRequest(new
                 {
@@ -245,17 +237,17 @@ namespace KoreNet.API.Controllers
 
             _logger.LogInformation(
                 "GLOBAL_FORCE_RELEASE: Single vault release - VaultId: {VaultId}, Actor: {Actor}",
-                request.VaultId, request.Actor);
+                request.VaultId, actor);
 
             var forceContext = new ForceOverrideContext
             {
-                BypassPreservation = request.Force,
-                BypassGate = request.Force || request.OverrideAuth,
-                BypassHumanAck = request.Force || request.OverrideAck,
-                BypassLickValidation = request.Force,
-                BypassIdempotency = request.Force,
+                BypassPreservation = false,
+                BypassGate = false,
+                BypassHumanAck = false,
+                BypassLickValidation = false,
+                BypassIdempotency = false,
                 OverrideReason = request.OverrideReason,
-                Actor = request.Actor,
+                Actor = actor,
                 ActorRole = request.ActorRole ?? "superadmin",
                 RequestedAt = DateTime.UtcNow
             };

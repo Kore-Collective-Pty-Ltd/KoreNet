@@ -42,8 +42,8 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
 
         var candidates = new[]
         {
-            "/app/config/sentinel",
             "/config/sentinel",
+            "/app/config/sentinel",
             Path.Combine(AppContext.BaseDirectory, "config", "sentinel"),
             Path.Combine(Directory.GetCurrentDirectory(), "config", "sentinel"),
             Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", "..", "..", "config", "sentinel")
@@ -100,12 +100,19 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
             }
         }
 
-        var krptPath = Path.Combine(Path.GetDirectoryName(_configBasePath) ?? _configBasePath, "krpt", "triggers.yaml");
+        var krptPath = ResolveKrptTriggersPath();
         if (File.Exists(krptPath))
         {
             _logger.LogDebug("Loading KRPT triggers from: {Path}", krptPath);
             var krptYaml = File.ReadAllText(krptPath);
             merged.KrptTriggers = LoadKrptTriggers(krptYaml);
+        }
+        else
+        {
+            _logger.LogWarning(
+                "KRPT trigger file not found: {FilePath} (derived from SENTINEL_CONFIG_PATH={ConfigBasePath})",
+                krptPath,
+                _configBasePath);
         }
 
         Validate(merged);
@@ -455,6 +462,13 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
         return null;
     }
 
+    /// <summary>
+    /// The KRPT registry is mounted as a sibling of the sentinel config directory, so the
+    /// deployment's krpt volumeMount must equal dirname(SENTINEL_CONFIG_PATH)/krpt.
+    /// </summary>
+    private string ResolveKrptTriggersPath() =>
+        Path.Combine(Path.GetDirectoryName(_configBasePath) ?? _configBasePath, "krpt", "triggers.yaml");
+
     public void Validate(MergedSentinelConfig config)
     {
         var errors = new List<string>();
@@ -500,6 +514,21 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
         if (sla.Tier2Hours <= 0) errors.Add("Default SLA tier_2_hours must be positive");
         if (sla.Tier3Hours <= 0) errors.Add("Default SLA tier_3_hours must be positive");
         if (sla.Tier4Hours <= 0) errors.Add("Default SLA tier_4_hours must be positive");
+
+        // An empty registry means nothing is armed. In LIVE mode refuse to start rather than report healthy.
+        if (config.Core.Mode == "LIVE")
+        {
+            if (tiers.Count == 0)
+                errors.Add("LIVE mode requires at least one escalation tier; none were loaded");
+
+            if (config.KrptTriggers.Krpt.Triggers.Count == 0)
+            {
+                var krptPath = ResolveKrptTriggersPath();
+                errors.Add(
+                    $"LIVE mode requires at least one KRPT trigger; none were loaded from {krptPath} " +
+                    $"(SENTINEL_CONFIG_PATH={_configBasePath}, file present: {File.Exists(krptPath)})");
+            }
+        }
 
         if (errors.Count > 0)
         {

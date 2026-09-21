@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Cartographic Standard</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed publication requirements</p><a href="../../../19_GIS/CARTOGRAPHIC_STANDARD.md">Source manuscript: 19_GIS/CARTOGRAPHIC_STANDARD.md</a></header><main><h1 id="cartographic-standard">Cartographic Standard</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global Map Composition and Review Standard</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-19-CARTOGRAPHIC-STANDARD</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed publication requirements</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Make map evidence readable without concealing uncertainty.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Static and interactive maps, legends, captions and accessible alternatives.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3 and 9</td>
+</tr>
+<tr><td>Owner</td>
+<td>Data Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Research Lead</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>A map is an argument about a particular source, period and geography. This draft<br>
+specifies how to expose that argument for inspection; it certifies no existing map.</p>
+<h2 id="scope">SCOPE</h2>
+<h3 id="required-composition">Required composition</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Element</th>
+<th scope="col">Content and acceptance test</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>Name the variable and observation period, not a claim of programme success</td>
+</tr>
+<tr><td>Geography</td>
+<td>Administrative level, selected boundary source and vintage</td>
+</tr>
+<tr><td>CRS</td>
+<td>Declared CRS and projection; scale limitations visible</td>
+</tr>
+<tr><td>Legend</td>
+<td>Units, class limits, interval inclusion rules and missingness categories</td>
+</tr>
+<tr><td>Evidence note</td>
+<td>Publisher, series, vintage, retrieval record and transformation description</td>
+</tr>
+<tr><td>Rights note</td>
+<td>Attribution and notices required for the exact layers used</td>
+</tr>
+<tr><td>Dispute note</td>
+<td>Distinct representation and no-position wording</td>
+</tr>
+<tr><td>Accessible equivalent</td>
+<td>Linked table and text explanation with the same exclusions</td>
+</tr>
+<tr><td>Edition</td>
+<td>Product ID, version, preparation date and correction route</td>
+</tr>
+</tbody>
+</table>
+</div><p>Add scale and orientation indicators only when they remain valid for the displayed<br>
+projection and extent; explain variable scale rather than implying uniformity.<br>
+Inset frames must identify their own scale and relationship to the main view.</p>
+<h3 id="encoding-decisions">Encoding decisions</h3>
+<p>Use counts for count questions and denominated rates for rate questions; do not<br>
+switch between them to make an area appear more prominent. Record the denominator<br>
+definition and period. For a choropleth, declare classification method and preserve<br>
+breaks across comparable panels unless a documented purpose requires otherwise.<br>
+Data-driven breaks are calculated from the approved extract, never selected from<br>
+memory. Diverging colour requires a meaningful, documented reference value.</p>
+<p>Use the sourced KoreNation tokens in <a href="../../../_tooling/brand.py">../_tooling/brand.py</a><br>
+and <a href="../../../../AFRA.Module/wwwroot/css/site.css">../../AFRA.Module/wwwroot/css/site.css</a>.<br>
+This is an <code>INTERNAL</code> visual-source reference, not measured accessibility evidence.<br>
+Use patterns, line styles and labels as well as colour. Missing data uses the<br>
+tooling&#x27;s missing fill and hatch, but distinguish not returned, withheld, not<br>
+applicable and unresolved where the source supports those categories. Zero is<br>
+shown only for a recorded zero.</p>
+<h3 id="labels-and-geometry">Labels and geometry</h3>
+<p>Keep source names in metadata and record translation or transliteration separately.<br>
+Label placement must not erase disputed edges or suggest which competing label is<br>
+legally preferred. Resolve collisions by moving labels with leaders or providing<br>
+an inset, not by deleting inconvenient entities. Generalisation must preserve<br>
+feature identity and topology relevant to the question; tiny areas may need an<br>
+inset or a table instead of misleading enlargement.</p>
+<h3 id="publication-review-and-failures">Publication review and failures</h3>
+<p>Inspect final-size print proofs, grayscale and the accessible table together.<br>
+For interactive maps test keyboard operation, focus, zoom, tooltips and a failed<br>
+layer request. A tooltip cannot be the only place a limitation appears. Review<br>
+small screens for cropped attribution and missing legends. Do not claim WCAG<br>
+conformance from a palette name; retain measured checks for rendered states.</p>
+<p>An illegible legend, mismatched denominator, lost dispute layer or clipped rights<br>
+notice blocks release. Record defect, product version and affected outputs;<br>
+repair the source composition, rerender and repeat evidence and visual review.<br>
+If already public, issue a versioned correction and notify downstream consumers.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<ul><li><p><a href="BOUNDARY_SOURCE_POLICY.html">BOUNDARY_SOURCE_POLICY.md</a>: source and dispute decisions.</p>
+</li>
+<li><p><a href="CRS_STANDARD.html">CRS_STANDARD.md</a>: transformation and scale validity.</p>
+</li>
+</ul>
+<h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, ATL and BR standards: <code>INTERNAL</code> control basis.</p>
+</li>
+<li><p><a href="../34_Data/SOURCE_LICENSING.html">../34_Data/SOURCE_LICENSING.md</a>: attribution review inputs, not final clearance.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Decision</th>
+<th scope="col">Evidence/date</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>PENDING cartographic review</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Research Lead</td>
+<td>PENDING evidence review</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>PENDING external publication review</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>PENDING approval</td>
+<td>Not recorded in this draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Encoding, composition, accessible alternatives and proof acceptance.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="GIS_ARCHITECTURE.html">GIS_ARCHITECTURE.md</a>: immutable product package.</p>
+</li>
+<li><p><a href="../35_Dashboards/README.html">../35_Dashboards/README.md</a>: interactive handoff.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="appendix-a---map-proof-sheet">Appendix A - Map proof sheet</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Review field</th>
+<th scope="col">Record</th>
+</tr>
+</thead>
+<tbody><tr><td>Analytical fidelity</td>
+<td>Sample feature IDs traced to source values; units and denominator checked</td>
+</tr>
+<tr><td>Spatial fidelity</td>
+<td>Boundary release, CRS and generalisation matched to manifest</td>
+</tr>
+<tr><td>Interpretation</td>
+<td>Classification method, missingness and disputes understandable without colour</td>
+</tr>
+<tr><td>Rights</td>
+<td>Visible source-specific notices match approved use</td>
+</tr>
+<tr><td>Accessibility</td>
+<td>Final-size proof and table/keyboard results with defects</td>
+</tr>
+<tr><td>Disposition</td>
+<td>Pass, revise or withdraw; reviewer, date and version</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="appendix-b---no-position-notice">Appendix B - No-position notice</h3>
+<p>Proposed map wording: &quot;Boundaries follow the source and edition identified here.<br>
+Disputed representations are identified in the legend. AFRA Global takes no<br>
+position on territorial disputes; this map does not establish programme jurisdiction.&quot;<br>
+The notice cannot compensate for geometry that silently removes disputes.# Cartographic Standard</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>Evidence-Led Map Design and Publication</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-19-CARTOGRAPHIC-STANDARD</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed production standard</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Make maps readable without hiding missingness, uncertainty or contested geography.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Static plates and interactive maps; excludes data acquisition and territorial determinations.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3 and 9</td>
+</tr>
+<tr><td>Owner</td>
+<td>Data Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Research Lead</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose-1">PURPOSE</h2>
+<p>A map is an argument about recorded geography and data. Its legend, title and<br>
+caption must support no stronger inference than its source and method. Rules in<br>
+this draft specify production behavior; they do not certify any existing plate.</p>
+<h2 id="scope-1">SCOPE</h2>
+<h3 id="required-map-furniture">Required map furniture</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Element</th>
+<th scope="col">Content and check</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>Indicator or geographic subject, unit and observation period; no outcome claim inferred from colour</td>
+</tr>
+<tr><td>Boundary note</td>
+<td>Single declared administrative source, product, version and dispute treatment</td>
+</tr>
+<tr><td>Indicator note</td>
+<td>Publisher, series, vintage, retrieval date and method of any derivation</td>
+</tr>
+<tr><td>CRS note</td>
+<td>Source and display projection; analytical method if measuring area or distance</td>
+</tr>
+<tr><td>Legend</td>
+<td>Exact class definitions, units, missingness, suppression and dispute symbols</td>
+</tr>
+<tr><td>Scale/orientation</td>
+<td>Valid for the projection/extent; state limitation rather than display a misleading universal scale</td>
+</tr>
+<tr><td>Release strip</td>
+<td>Product ID, version, draft/release state, preparation date and correction route</td>
+</tr>
+<tr><td>Accessible companion</td>
+<td>Text account of the map and a source-linked table with the same values and exclusions</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="visual-grammar">Visual grammar</h3>
+<p>Use the KoreNation tokens recorded in <a href="../../../_tooling/brand.py">brand.py</a> and<br>
+<a href="../../../../AFRA.Module/wwwroot/css/site.css">site.css</a>. These are <code>INTERNAL</code> source<br>
+facts: forest <code>#163f34</code>, gold <code>#cda349</code>, copper <code>#b85c38</code>, muted <code>#66716b</code> and<br>
+forest-deep <code>#0c2c25</code> occur in the categorical sequence; missing fill is<br>
+paper-deep <code>#e9e4d8</code> with <code>///</code> hatch in the tooling. Do not treat that categorical<br>
+sequence as a perceptually ordered numeric scale. Use labelled classes and<br>
+non-colour cues, then test the actual rendering for readability.</p>
+<p>Represent missing, suppressed, not applicable and measured zero separately.<br>
+Disputed-area hatch must be distinguishable from missing-data hatch by pattern and<br>
+legend label. Avoid colouring an entire area as participating when the evidence<br>
+describes a proposal or a single institution. A georeferenced point is not proof of<br>
+service reach.</p>
+<h3 id="statistical-presentation">Statistical presentation</h3>
+<p>Choose class breaks before composing a favourable narrative. Record the method,<br>
+break values and inclusion rules; reuse breaks when comparing equivalent periods<br>
+or visibly disclose why they differ. Do not map counts as rates, average rates<br>
+without their denominators, or rank places from non-equivalent observation years.<br>
+If observations use different vintages, show their years in the companion table<br>
+and describe the map as mixed-vintage rather than a current-year snapshot.</p>
+<p>Do not derive a provincial value by applying a national number to each polygon.<br>
+For small or sensitive populations, ask the disclosure reviewer to specify<br>
+suppression and residual-inference controls; cosmetic point displacement alone<br>
+does not establish anonymity. Retain suppressed values only in protected evidence,<br>
+not hidden public tooltips or downloadable layers.</p>
+<h3 id="proofing-and-failures">Proofing and failures</h3>
+<p>The cartographer checks actual output at intended print size and on narrow-screen<br>
+display, including labels, tiny units, multipart shapes, insets and disputed edges.<br>
+The independent reviewer compares selected feature values with the source-linked<br>
+table and checks the full exception report for omissions. Rights review covers<br>
+basemap, imagery, data, fonts and marks separately.</p>
+<p>A clipped attribution, merged missing/zero class, inaccessible legend or lost<br>
+dispute symbol blocks publication. Record product/version, correlation ID,<br>
+evidence and responsible owner; correct the design or data, rerender and repeat<br>
+proofing. A correction after release must reach the same channels as the original,<br>
+with the old edition retained as superseded where retention and rights permit.</p>
+<h2 id="dependencies-1">DEPENDENCIES</h2>
+<ul><li><p><a href="BOUNDARY_SOURCE_POLICY.html">BOUNDARY_SOURCE_POLICY.md</a>: approved source representation.</p>
+</li>
+<li><p><a href="CRS_STANDARD.html">CRS_STANDARD.md</a>: spatial measurement and display declarations.</p>
+</li>
+<li><p><a href="../34_Data/SOURCE_LICENSING.html">SOURCE_LICENSING.md</a>: attribution and use review.</p>
+</li>
+</ul>
+<h2 id="references-1">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, ATL and BR rules: <code>INTERNAL</code> requirements.</p>
+</li>
+<li><p><a href="../../../_tooling/brand.py">brand.py</a>, HEX, SEQUENCE and MISSING constants: palette provenance.</p>
+</li>
+<li><p><a href="../../../../AFRA.Module/wwwroot/css/site.css">site.css</a>, root variables: web palette provenance.</p>
+</li>
+</ul>
+<h2 id="approvals-1">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Review</th>
+<th scope="col">Status</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>Cartographic implementation</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Research Lead</td>
+<td>Independent values and geography proof</td>
+<td>PENDING</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>Publication rights and context</td>
+<td>PENDING</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>Standard release</td>
+<td>PENDING</td>
+</tr>
+</tbody>
+</table>
+</div><p>No completed review or sign-off is represented here.</p>
+<h2 id="revision-history-1">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Draft legend, comparability and proofing requirements.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references-1">CROSS REFERENCES</h2>
+<ul><li><p><a href="GEOSPATIAL_PIPELINE.html">GEOSPATIAL_PIPELINE.md</a>: product generation and lineage.</p>
+</li>
+<li><p><a href="../18_Atlas/README.html">../18_Atlas/README.md</a>: Atlas delivery scope.</p>
+</li>
+</ul>
+<h2 id="appendices-1">APPENDICES</h2>
+<h3 id="appendix-a---proof-sheet">Appendix A - Proof sheet</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Check</th>
+<th scope="col">Evidence to attach</th>
+<th scope="col">Disposition</th>
+</tr>
+</thead>
+<tbody><tr><td>Geography and disputes</td>
+<td>Boundary release comparison and edge inspection</td>
+<td>Pass/block with reason</td>
+</tr>
+<tr><td>Indicators</td>
+<td>Source rows, joins, units, periods and missingness comparison</td>
+<td>Pass/block with reason</td>
+</tr>
+<tr><td>Visual access</td>
+<td>Print/screen proofs, legend and companion-table test</td>
+<td>Pass/block with reason</td>
+</tr>
+<tr><td>Rights</td>
+<td>Asset-specific permission and attribution proof</td>
+<td>Pass/block with reason</td>
+</tr>
+<tr><td>Release</td>
+<td>Candidate checksum, reviewer and publication decision</td>
+<td>Approve/return/withdraw</td>
+</tr>
+</tbody>
+</table>
+</div></main><footer>Source SHA-256: ef3508c475db89e11b92ba8301bea421bc6da61a74e749f6bbf0c69554370686<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>
