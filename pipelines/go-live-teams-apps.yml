@@ -156,33 +156,61 @@ stages:
 
                 az acr login --name $(REGISTRY)
 
+                DIGEST_FILE="$(Build.ArtifactStagingDirectory)/published-image-digests.txt"
+                mkdir -p "$(Build.ArtifactStagingDirectory)"
+                : > "${DIGEST_FILE}"
+
                 SERVICES=(korenet-msteams teams-approval-integration)
-                BUILT=0
                 for SVC in "${SERVICES[@]}"; do
-                  DOCKERFILE=""
-                  for CANDIDATE in \
-                    "services/${SVC}/Dockerfile" \
-                    "korenet_infrastructure/governance/Dockerfile" \
-                    "Infrastructure/helm/korenet-umbrella/charts/${SVC}/Dockerfile"; do
-                    if [ -f "${CANDIDATE}" ]; then
-                      DOCKERFILE="${CANDIDATE}"
-                      break
-                    fi
-                  done
-                  if [ -z "${DOCKERFILE}" ]; then
-                    echo "WARN: No Dockerfile for ${SVC}, skipping build"
-                    continue
+                  # Explicit service-to-Dockerfile mapping. A missing mapping or a
+                  # missing file fails the stage: deploying a tag that was never
+                  # built is worse than not deploying.
+                  case "${SVC}" in
+                    korenet-msteams)
+                      DOCKERFILE="MSTeamsNotification.Module/Dockerfile"
+                      ;;
+                    teams-approval-integration)
+                      DOCKERFILE="Teams.Integration.Module/Dockerfile"
+                      ;;
+                    *)
+                      echo "ERROR: no Dockerfile mapping for ${SVC}" >&2
+                      exit 1
+                      ;;
+                  esac
+
+                  if [ ! -f "${DOCKERFILE}" ]; then
+                    echo "ERROR: mapped Dockerfile ${DOCKERFILE} for ${SVC} does not exist" >&2
+                    exit 1
                   fi
-                  echo "Building ${SVC}:${TAG}"
+
+                  echo "Building ${SVC}:${TAG} from ${DOCKERFILE}"
                   az acr build \
                     --registry "$(REGISTRY)" \
                     --image "${SVC}:${TAG}" \
                     --file "${DOCKERFILE}" \
-                    . || echo "WARN: Build failed for ${SVC}"
-                  BUILT=$((BUILT + 1))
+                    .
+
+                  DIGEST="$(az acr repository show \
+                    --name "$(REGISTRY)" \
+                    --image "${SVC}:${TAG}" \
+                    --query digest -o tsv)"
+                  if [ -z "${DIGEST}" ]; then
+                    echo "ERROR: ${SVC}:${TAG} is absent from $(REGISTRY) after build" >&2
+                    exit 1
+                  fi
+
+                  echo "Published $(REGISTRY_FQDN)/${SVC}:${TAG} digest ${DIGEST}"
+                  echo "$(REGISTRY_FQDN)/${SVC}:${TAG} ${DIGEST}" >> "${DIGEST_FILE}"
                 done
-                echo "Built ${BUILT} Teams app image(s)"
+
+                echo "Built ${#SERVICES[@]} Teams app image(s)"
+                cat "${DIGEST_FILE}"
             name: buildStep
+          - task: PublishBuildArtifacts@1
+            displayName: Publish built image digests
+            inputs:
+              PathtoPublish: $(Build.ArtifactStagingDirectory)/published-image-digests.txt
+              ArtifactName: teams-app-image-digests
 
   # ---------------------------------------------------------------
   # Stage 3: Deploy via Helm umbrella

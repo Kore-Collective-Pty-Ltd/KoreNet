@@ -1,0 +1,957 @@
+{
+  "_comment": "Recorded debt in tracked sources. A count may only DECREASE. Regenerate with: python Scripts/detect_source_encoding_defects.py --update-baseline",
+  "pattern": "*.cs",
+  "files": {
+    "Common.Fabric/Services/QuantumInfiniteOrchestrator.cs": {
+      "replacement": 7
+    },
+    "Common.Fabric/Services/SwiftUniversalSettlementOrchestrator.cs": {
+      "replacement": 3
+    },
+    "Fabric.Data/Data/Models/KoreCurrency.cs": {
+      "crcrlf": 16
+    },
+    "Fabric.Data/Data/Models/KoreIdType.cs": {
+      "crcrlf": 15
+    },
+    "Fabric.Data/Data/Models/KoreNetwork.cs": {
+      "crcrlf": 15
+    },
+    "Fabric.Data/Data/Models/KoreNetworkCurrent.cs": {
+      "crcrlf": 15
+    },
+    "Fabric.Data/Data/Models/KoreTreasury.cs": {
+      "crcrlf": 15
+    },
+    "Fabric.Data/Migrations/EF/20260525173000_Link4one7VirtualCardToBryanMaiden.cs": {
+      "invalid_utf8": 1
+    },
+    "Genesys.Module/Controllers/GenesysController.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreBridge.Module/Controllers/SovereignStackController.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreNet.API/Controllers/AccountController.cs": {
+      "crcrlf": 441
+    },
+    "KoreNet.API/Controllers/AccountOrchestrationController.cs": {
+      "crcrlf": 340
+    },
+    "KoreNet.API/Controllers/AcquisitionBondController.cs": {
+      "crcrlf": 539
+    },
+    "KoreNet.API/Controllers/AdminConsoleController.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreNet.API/Controllers/AdminVaultController.cs": {
+      "crcrlf": 578
+    },
+    "KoreNet.API/Controllers/ApexSovereignController.cs": {
+      "crcrlf": 532
+    },
+    "KoreNet.API/Controllers/ApiCompatibilityController.cs": {
+      "crcrlf": 344
+    },
+    "KoreNet.API/Controllers/ApoController.cs": {
+      "crcrlf": 260
+    },
+    "KoreNet.API/Controllers/ApprovalController.cs": {
+      "crcrlf": 530
+    },
+    "KoreNet.API/Controllers/ArchitecturalWorkflowController.cs": {
+      "crcrlf": 341
+    },
+    "KoreNet.API/Controllers/AssetLifecycleController.cs": {
+      "crcrlf": 1427
+    },
+    "KoreNet.API/Controllers/AtomicSettlementController.cs": {
+      "crcrlf": 398
+    },
+    "KoreNet.API/Controllers/AtomicSwapController.cs": {
+      "crcrlf": 241
+    },
+    "KoreNet.API/Controllers/AutoApprovalController.cs": {
+      "crcrlf": 262
+    },
+    "KoreNet.API/Controllers/BankDocumentationController.cs": {
+      "crcrlf": 539
+    },
+    "KoreNet.API/Controllers/BankOfAmericaController.cs": {
+      "crcrlf": 451
+    },
+    "KoreNet.API/Controllers/BankOnboardingAdminController.cs": {
+      "crcrlf": 598
+    },
+    "KoreNet.API/Controllers/BankOnboardingController.cs": {
+      "crcrlf": 664
+    },
+    "KoreNet.API/Controllers/BankOnboardingEnhancedController.cs": {
+      "crcrlf": 1017
+    },
+    "KoreNet.API/Controllers/BankRegistrationController.cs": {
+      "crcrlf": 797
+    },
+    "KoreNet.API/Controllers/BankStatementController.cs": {
+      "crcrlf": 1091
+    },
+    "KoreNet.API/Controllers/BarclaysBankController.cs": {
+      "crcrlf": 392
+    },
+    "KoreNet.API/Controllers/BeneficiaryAckController.cs": {
+      "crcrlf": 575
+    },
+    "KoreNet.API/Controllers/BhbBankController.cs": {
+      "crcrlf": 392
+    },
+    "KoreNet.API/Controllers/BinanceExchangeController.cs": {
+      "crcrlf": 276
+    },
+    "KoreNet.API/Controllers/BitcoinController.cs": {
+      "crcrlf": 837
+    },
+    "KoreNet.API/Controllers/BitcoinSwiftBridgeController.cs": {
+      "crcrlf": 431
+    },
+    "KoreNet.API/Controllers/BitcoinWalletController.cs": {
+      "crcrlf": 450
+    },
+    "KoreNet.API/Controllers/BlockchainController.cs": {
+      "crcrlf": 779
+    },
+    "KoreNet.API/Controllers/BondController.cs": {
+      "crcrlf": 676
+    },
+    "KoreNet.API/Controllers/BondManagementController.cs": {
+      "crcrlf": 518
+    },
+    "KoreNet.API/Controllers/BondPortalController.cs": {
+      "crcrlf": 1122
+    },
+    "KoreNet.API/Controllers/BondsExtendedController.cs": {
+      "crcrlf": 527
+    },
+    "KoreNet.API/Controllers/BunkerVaultController.cs": {
+      "crcrlf": 299
+    },
+    "KoreNet.API/Controllers/CISController.cs": {
+      "crcrlf": 425
+    },
+    "KoreNet.API/Controllers/CardTokenVaultController.cs": {
+      "crcrlf": 207
+    },
+    "KoreNet.API/Controllers/CelestialController.cs": {
+      "crcrlf": 1139
+    },
+    "KoreNet.API/Controllers/CentralOrchestrationController.cs": {
+      "crcrlf": 246
+    },
+    "KoreNet.API/Controllers/ChatController.cs": {
+      "crcrlf": 509
+    },
+    "KoreNet.API/Controllers/ClaimImageAnalysisController.cs": {
+      "crcrlf": 224
+    },
+    "KoreNet.API/Controllers/ClaimProcessingController.cs": {
+      "crcrlf": 316
+    },
+    "KoreNet.API/Controllers/ClearingResolutionController.cs": {
+      "crcrlf": 669
+    },
+    "KoreNet.API/Controllers/ClearstreamController.cs": {
+      "crcrlf": 807
+    },
+    "KoreNet.API/Controllers/ClientAppsController.cs": {
+      "crcrlf": 280
+    },
+    "KoreNet.API/Controllers/CoinbaseController.cs": {
+      "crcrlf": 239
+    },
+    "KoreNet.API/Controllers/ComplianceController.cs": {
+      "crcrlf": 468
+    },
+    "KoreNet.API/Controllers/ComplianceDigestController.cs": {
+      "crcrlf": 489
+    },
+    "KoreNet.API/Controllers/CompliancePolicyController.cs": {
+      "crcrlf": 248
+    },
+    "KoreNet.API/Controllers/ComplianceScreeningController.cs": {
+      "crcrlf": 238
+    },
+    "KoreNet.API/Controllers/CoreLedgerAccountsController.cs": {
+      "crcrlf": 677
+    },
+    "KoreNet.API/Controllers/CoreLedgerController.cs": {
+      "crcrlf": 537
+    },
+    "KoreNet.API/Controllers/CoreLedgerDepositController.cs": {
+      "crcrlf": 431
+    },
+    "KoreNet.API/Controllers/CredentialLifecycleController.cs": {
+      "crcrlf": 245
+    },
+    "KoreNet.API/Controllers/CreditController.cs": {
+      "crcrlf": 558
+    },
+    "KoreNet.API/Controllers/CreditFacilitiesController.cs": {
+      "crcrlf": 588
+    },
+    "KoreNet.API/Controllers/CreditLineActivationController.cs": {
+      "crcrlf": 429
+    },
+    "KoreNet.API/Controllers/CrossChainController.cs": {
+      "crcrlf": 276
+    },
+    "KoreNet.API/Controllers/CrossModuleIntegrationController.cs": {
+      "crcrlf": 294
+    },
+    "KoreNet.API/Controllers/CryptoController.cs": {
+      "crcrlf": 339
+    },
+    "KoreNet.API/Controllers/CryptoWithdrawalController.cs": {
+      "crcrlf": 311
+    },
+    "KoreNet.API/Controllers/DashboardController.cs": {
+      "crcrlf": 408
+    },
+    "KoreNet.API/Controllers/DeployController.cs": {
+      "crcrlf": 226
+    },
+    "KoreNet.API/Controllers/DeploymentConfigController.cs": {
+      "crcrlf": 308
+    },
+    "KoreNet.API/Controllers/DstarBankOfAmericaController.cs": {
+      "crcrlf": 392
+    },
+    "KoreNet.API/Controllers/EcosystemApexController.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreNet.API/Controllers/ElectronicSovereignCloudsController.cs": {
+      "crcrlf": 254
+    },
+    "KoreNet.API/Controllers/EmiratesIslamicBankController.cs": {
+      "crcrlf": 482
+    },
+    "KoreNet.API/Controllers/EnterpriseController.cs": {
+      "crcrlf": 261
+    },
+    "KoreNet.API/Controllers/EnterpriseMasterController.cs": {
+      "crcrlf": 447
+    },
+    "KoreNet.API/Controllers/EntityAdminController.cs": {
+      "crcrlf": 772
+    },
+    "KoreNet.API/Controllers/EntityOnboardingController.cs": {
+      "crcrlf": 618
+    },
+    "KoreNet.API/Controllers/EntryToEntryController.cs": {
+      "crcrlf": 253
+    },
+    "KoreNet.API/Controllers/EscrowController.cs": {
+      "crcrlf": 466
+    },
+    "KoreNet.API/Controllers/EscrowSettlementController.cs": {
+      "crcrlf": 393
+    },
+    "KoreNet.API/Controllers/EvidencePackOpsController.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreNet.API/Controllers/ExpertModeController.cs": {
+      "crcrlf": 722
+    },
+    "KoreNet.API/Controllers/FXController.cs": {
+      "crcrlf": 208
+    },
+    "KoreNet.API/Controllers/FinancialTruthController.cs": {
+      "crcrlf": 553
+    },
+    "KoreNet.API/Controllers/FlashLoanController.cs": {
+      "crcrlf": 351
+    },
+    "KoreNet.API/Controllers/FlashMintController.cs": {
+      "crcrlf": 436
+    },
+    "KoreNet.API/Controllers/FleetSovereignStackController.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreNet.API/Controllers/FnbEWalletController.cs": {
+      "crcrlf": 341
+    },
+    "KoreNet.API/Controllers/ForcedCreditController.cs": {
+      "crcrlf": 664
+    },
+    "KoreNet.API/Controllers/ForensicsController.cs": {
+      "crcrlf": 360
+    },
+    "KoreNet.API/Controllers/ForumPayController.cs": {
+      "crcrlf": 150
+    },
+    "KoreNet.API/Controllers/FrontlinersController.cs": {
+      "crcrlf": 249
+    },
+    "KoreNet.API/Controllers/GBCCController.cs": {
+      "crcrlf": 573
+    },
+    "KoreNet.API/Controllers/GBCCOperationalAuthorityController.cs": {
+      "crcrlf": 788
+    },
+    "KoreNet.API/Controllers/GBCCOpsDashboardController.cs": {
+      "crcrlf": 664
+    },
+    "KoreNet.API/Controllers/GbccAuthorityController.cs": {
+      "crcrlf": 326
+    },
+    "KoreNet.API/Controllers/GenesisCelestialPortalController.cs": {
+      "crcrlf": 1053
+    },
+    "KoreNet.API/Controllers/GenesisController.cs": {
+      "crcrlf": 466
+    },
+    "KoreNet.API/Controllers/GfoController.cs": {
+      "crcrlf": 735
+    },
+    "KoreNet.API/Controllers/GfoProtocolController.cs": {
+      "crcrlf": 840
+    },
+    "KoreNet.API/Controllers/GlobalBankLedgerSyncController.cs": {
+      "crcrlf": 417
+    },
+    "KoreNet.API/Controllers/GlobalClearingResolutionController.cs": {
+      "crcrlf": 526
+    },
+    "KoreNet.API/Controllers/GlobalCompletePostTransferController.cs": {
+      "crcrlf": 469
+    },
+    "KoreNet.API/Controllers/GlobalForceReleaseController.cs": {
+      "crcrlf": 640
+    },
+    "KoreNet.API/Controllers/GlobalKIPResetEscrowOmnifinalController.cs": {
+      "crcrlf": 442
+    },
+    "KoreNet.API/Controllers/GlobalLastMileClosingController.cs": {
+      "crcrlf": 619
+    },
+    "KoreNet.API/Controllers/GlobalMeshController.cs": {
+      "crcrlf": 258
+    },
+    "KoreNet.API/Controllers/GlobalPaymentEscrowOpsController.cs": {
+      "crcrlf": 186
+    },
+    "KoreNet.API/Controllers/GlobalReleaseController.cs": {
+      "crcrlf": 469
+    },
+    "KoreNet.API/Controllers/GlobalRestrictionImportController.cs": {
+      "crcrlf": 574
+    },
+    "KoreNet.API/Controllers/GlobalRestrictionRemovalController.cs": {
+      "crcrlf": 846
+    },
+    "KoreNet.API/Controllers/GlobalRestrictionRevocationController.cs": {
+      "crcrlf": 393
+    },
+    "KoreNet.API/Controllers/GovernanceAuditController.cs": {
+      "crcrlf": 288
+    },
+    "KoreNet.API/Controllers/GovernanceController.cs": {
+      "crcrlf": 222
+    },
+    "KoreNet.API/Controllers/GuardController.cs": {
+      "crcrlf": 318
+    },
+    "KoreNet.API/Controllers/HSBCIntegrationController.cs": {
+      "crcrlf": 352
+    },
+    "KoreNet.API/Controllers/HealthController.cs": {
+      "crcrlf": 211
+    },
+    "KoreNet.API/Controllers/HistoricalOpsController.cs": {
+      "crcrlf": 482
+    },
+    "KoreNet.API/Controllers/HummingbirdController.cs": {
+      "crcrlf": 277
+    },
+    "KoreNet.API/Controllers/ISDOController.cs": {
+      "crcrlf": 199
+    },
+    "KoreNet.API/Controllers/IdentityController.cs": {
+      "crcrlf": 225
+    },
+    "KoreNet.API/Controllers/InfinityAccountController.cs": {
+      "crcrlf": 206
+    },
+    "KoreNet.API/Controllers/InstitutionalVaultController.cs": {
+      "crcrlf": 1115
+    },
+    "KoreNet.API/Controllers/InvestecEnhancedController.cs": {
+      "crcrlf": 276
+    },
+    "KoreNet.API/Controllers/InvestecFundRecallController.cs": {
+      "crcrlf": 557
+    },
+    "KoreNet.API/Controllers/InvestecOnboardingController.cs": {
+      "crcrlf": 444
+    },
+    "KoreNet.API/Controllers/InvestecOpenBankingController.cs": {
+      "crcrlf": 871
+    },
+    "KoreNet.API/Controllers/JpmBankController.cs": {
+      "crcrlf": 392
+    },
+    "KoreNet.API/Controllers/KRPTCleanupController.cs": {
+      "crcrlf": 449
+    },
+    "KoreNet.API/Controllers/KipController.cs": {
+      "crcrlf": 351
+    },
+    "KoreNet.API/Controllers/KipPaymentController.cs": {
+      "crcrlf": 369
+    },
+    "KoreNet.API/Controllers/KmaController.cs": {
+      "crcrlf": 352
+    },
+    "KoreNet.API/Controllers/KoreBridgeController.cs": {
+      "crcrlf": 264
+    },
+    "KoreNet.API/Controllers/KoreBridgeRelayController.cs": {
+      "crcrlf": 766
+    },
+    "KoreNet.API/Controllers/KoreDoctorController.cs": {
+      "crcrlf": 523
+    },
+    "KoreNet.API/Controllers/KoreGuardController.cs": {
+      "crcrlf": 383
+    },
+    "KoreNet.API/Controllers/KoreHQController.cs": {
+      "crcrlf": 272
+    },
+    "KoreNet.API/Controllers/KoreIdController.cs": {
+      "crcrlf": 227
+    },
+    "KoreNet.API/Controllers/KoreNationController.cs": {
+      "crcrlf": 228
+    },
+    "KoreNet.API/Controllers/KoreNationGoLiveController.cs": {
+      "replacement": 3
+    },
+    "KoreNet.API/Controllers/KoreNationGovernanceController.cs": {
+      "crcrlf": 242
+    },
+    "KoreNet.API/Controllers/KoreNationMasterPromptController.cs": {
+      "crcrlf": 645
+    },
+    "KoreNet.API/Controllers/KoreNowController.cs": {
+      "crcrlf": 529
+    },
+    "KoreNet.API/Controllers/KoreOracleController.cs": {
+      "crcrlf": 281
+    },
+    "KoreNet.API/Controllers/KorePayController.cs": {
+      "crcrlf": 224
+    },
+    "KoreNet.API/Controllers/KorePayXController.cs": {
+      "crcrlf": 240
+    },
+    "KoreNet.API/Controllers/KorePulseController.cs": {
+      "crcrlf": 318
+    },
+    "KoreNet.API/Controllers/KoreRouterController.cs": {
+      "crcrlf": 280
+    },
+    "KoreNet.API/Controllers/KoreTradexQFSController.cs": {
+      "crcrlf": 350
+    },
+    "KoreNet.API/Controllers/KoreTransferController.cs": {
+      "crcrlf": 601
+    },
+    "KoreNet.API/Controllers/KoreTunnelController.cs": {
+      "crcrlf": 1024
+    },
+    "KoreNet.API/Controllers/KoreVaultDAOController.cs": {
+      "crcrlf": 222
+    },
+    "KoreNet.API/Controllers/KrakenController.cs": {
+      "crcrlf": 275
+    },
+    "KoreNet.API/Controllers/LastMileClosingController.cs": {
+      "crcrlf": 603
+    },
+    "KoreNet.API/Controllers/LedgerController.cs": {
+      "crcrlf": 591
+    },
+    "KoreNet.API/Controllers/LedgerFinalityController.cs": {
+      "crcrlf": 1017
+    },
+    "KoreNet.API/Controllers/LedgerSyncOrchestratorController.cs": {
+      "crcrlf": 606
+    },
+    "KoreNet.API/Controllers/LickApiController.cs": {
+      "crcrlf": 356
+    },
+    "KoreNet.API/Controllers/LickAuthController.cs": {
+      "crcrlf": 1556
+    },
+    "KoreNet.API/Controllers/LickDissolutionController.cs": {
+      "crcrlf": 374
+    },
+    "KoreNet.API/Controllers/LickOrchestrationController.cs": {
+      "crcrlf": 410
+    },
+    "KoreNet.API/Controllers/LickSealController.cs": {
+      "crcrlf": 276
+    },
+    "KoreNet.API/Controllers/LickUniversalOrchestratorController.cs": {
+      "crcrlf": 734
+    },
+    "KoreNet.API/Controllers/LiquidityCardController.cs": {
+      "crcrlf": 230
+    },
+    "KoreNet.API/Controllers/MT199NudgeController.cs": {
+      "crcrlf": 237
+    },
+    "KoreNet.API/Controllers/MetricsController.cs": {
+      "crcrlf": 183
+    },
+    "KoreNet.API/Controllers/MigrationDeploymentController.cs": {
+      "crcrlf": 283
+    },
+    "KoreNet.API/Controllers/MigrationMonitoringController.cs": {
+      "crcrlf": 316
+    },
+    "KoreNet.API/Controllers/MigrationOrchestrationController.cs": {
+      "crcrlf": 431
+    },
+    "KoreNet.API/Controllers/MigrationValidationController.cs": {
+      "crcrlf": 290
+    },
+    "KoreNet.API/Controllers/MilitarySovereignController.cs": {
+      "crcrlf": 489
+    },
+    "KoreNet.API/Controllers/MobileAppController.cs": {
+      "crcrlf": 277
+    },
+    "KoreNet.API/Controllers/MobileOrchestrationController.cs": {
+      "crcrlf": 260
+    },
+    "KoreNet.API/Controllers/ModulesController.cs": {
+      "crcrlf": 313
+    },
+    "KoreNet.API/Controllers/MonitoringController.cs": {
+      "crcrlf": 376
+    },
+    "KoreNet.API/Controllers/MorrisonController.cs": {
+      "crcrlf": 628
+    },
+    "KoreNet.API/Controllers/MuntahaDepositController.cs": {
+      "crcrlf": 595
+    },
+    "KoreNet.API/Controllers/NostroAccountController.cs": {
+      "crcrlf": 426
+    },
+    "KoreNet.API/Controllers/NostroController.cs": {
+      "crcrlf": 406
+    },
+    "KoreNet.API/Controllers/NvcTrustBankController.cs": {
+      "crcrlf": 392
+    },
+    "KoreNet.API/Controllers/OfacScreeningApiController.cs": {
+      "crcrlf": 322
+    },
+    "KoreNet.API/Controllers/OkxController.cs": {
+      "crcrlf": 279
+    },
+    "KoreNet.API/Controllers/OmegaEscrowController.cs": {
+      "crcrlf": 569
+    },
+    "KoreNet.API/Controllers/OmegaUltraController.cs": {
+      "crcrlf": 827
+    },
+    "KoreNet.API/Controllers/OmniViewApiController.cs": {
+      "crcrlf": 261
+    },
+    "KoreNet.API/Controllers/OmniversalIntegrationController.cs": {
+      "crcrlf": 544
+    },
+    "KoreNet.API/Controllers/OmniversalSettlementController.cs": {
+      "crcrlf": 583
+    },
+    "KoreNet.API/Controllers/OmniviewController.cs": {
+      "crcrlf": 378
+    },
+    "KoreNet.API/Controllers/OnOffRampController.cs": {
+      "crcrlf": 206
+    },
+    "KoreNet.API/Controllers/OnboardingController.cs": {
+      "crcrlf": 1028
+    },
+    "KoreNet.API/Controllers/OneKoreNetController.cs": {
+      "crcrlf": 257
+    },
+    "KoreNet.API/Controllers/OpenBankingController.cs": {
+      "crcrlf": 797
+    },
+    "KoreNet.API/Controllers/OpsController.cs": {
+      "crcrlf": 387
+    },
+    "KoreNet.API/Controllers/OptimizationController.cs": {
+      "crcrlf": 232
+    },
+    "KoreNet.API/Controllers/OrchestrationController.cs": {
+      "crcrlf": 235
+    },
+    "KoreNet.API/Controllers/OvexController.cs": {
+      "crcrlf": 253
+    },
+    "KoreNet.API/Controllers/PacsController.cs": {
+      "crcrlf": 382
+    },
+    "KoreNet.API/Controllers/Parallel10ExecutionController.cs": {
+      "crcrlf": 721
+    },
+    "KoreNet.API/Controllers/Parallel30ExecutionController.cs": {
+      "crcrlf": 634
+    },
+    "KoreNet.API/Controllers/PartnerAdminController.cs": {
+      "crcrlf": 1253
+    },
+    "KoreNet.API/Controllers/PartnerOnboardingController.cs": {
+      "crcrlf": 551
+    },
+    "KoreNet.API/Controllers/PartnerPortalController.cs": {
+      "crcrlf": 656
+    },
+    "KoreNet.API/Controllers/PasaBridgeController.cs": {
+      "crcrlf": 247
+    },
+    "KoreNet.API/Controllers/PayBlockXController.cs": {
+      "crcrlf": 207
+    },
+    "KoreNet.API/Controllers/PayLockXController.cs": {
+      "crcrlf": 221
+    },
+    "KoreNet.API/Controllers/PayShapController.cs": {
+      "crcrlf": 187
+    },
+    "KoreNet.API/Controllers/PaymentController.cs": {
+      "crcrlf": 518
+    },
+    "KoreNet.API/Controllers/PaymentGatewayController.cs": {
+      "crcrlf": 395
+    },
+    "KoreNet.API/Controllers/PaymentOpsController.cs": {
+      "crcrlf": 407
+    },
+    "KoreNet.API/Controllers/PaymentsController.cs": {
+      "crcrlf": 260
+    },
+    "KoreNet.API/Controllers/PaystackController.cs": {
+      "crcrlf": 184
+    },
+    "KoreNet.API/Controllers/PlaybookController.cs": {
+      "crcrlf": 247
+    },
+    "KoreNet.API/Controllers/PostCertificateExecutionController.cs": {
+      "crcrlf": 613
+    },
+    "KoreNet.API/Controllers/PostPaymentReportController.cs": {
+      "crcrlf": 220
+    },
+    "KoreNet.API/Controllers/PostSettlementController.cs": {
+      "crcrlf": 938
+    },
+    "KoreNet.API/Controllers/PostingController.cs": {
+      "crcrlf": 311
+    },
+    "KoreNet.API/Controllers/PriorityServiceController.cs": {
+      "crcrlf": 515
+    },
+    "KoreNet.API/Controllers/ProductionCryptoController.cs": {
+      "crcrlf": 195
+    },
+    "KoreNet.API/Controllers/PrologisBankOfAmericaController.cs": {
+      "crcrlf": 392
+    },
+    "KoreNet.API/Controllers/PrologisBofAController.cs": {
+      "crcrlf": 374
+    },
+    "KoreNet.API/Controllers/QuantumDNSController.cs": {
+      "crcrlf": 222
+    },
+    "KoreNet.API/Controllers/QuantumInfiniteController.cs": {
+      "crcrlf": 613
+    },
+    "KoreNet.API/Controllers/QuantumPostmanController.cs": {
+      "crcrlf": 284
+    },
+    "KoreNet.API/Controllers/QuestController.cs": {
+      "crcrlf": 229
+    },
+    "KoreNet.API/Controllers/RailMaturityController.cs": {
+      "crcrlf": 294
+    },
+    "KoreNet.API/Controllers/RailsController.cs": {
+      "crcrlf": 327
+    },
+    "KoreNet.API/Controllers/RecognitionController.cs": {
+      "crcrlf": 356
+    },
+    "KoreNet.API/Controllers/ReconcileController.cs": {
+      "crcrlf": 1088
+    },
+    "KoreNet.API/Controllers/ReliabilityController.cs": {
+      "crcrlf": 231
+    },
+    "KoreNet.API/Controllers/ReportingController.cs": {
+      "crcrlf": 347
+    },
+    "KoreNet.API/Controllers/RevolutController.cs": {
+      "crcrlf": 282
+    },
+    "KoreNet.API/Controllers/RiskEngineController.cs": {
+      "crcrlf": 216
+    },
+    "KoreNet.API/Controllers/SAPaymentsReconciliationController.cs": {
+      "crcrlf": 510
+    },
+    "KoreNet.API/Controllers/SaharaSandsController.cs": {
+      "crcrlf": 293
+    },
+    "KoreNet.API/Controllers/SecurityEnforcementController.cs": {
+      "crcrlf": 264
+    },
+    "KoreNet.API/Controllers/SecurityModuleController.cs": {
+      "crcrlf": 208
+    },
+    "KoreNet.API/Controllers/SentinelApiController.cs": {
+      "crcrlf": 450
+    },
+    "KoreNet.API/Controllers/SentinelChatController.cs": {
+      "crcrlf": 317
+    },
+    "KoreNet.API/Controllers/SentinelForceLocalPostingController.cs": {
+      "crcrlf": 1132
+    },
+    "KoreNet.API/Controllers/SettlementAuthorityController.cs": {
+      "crcrlf": 2350
+    },
+    "KoreNet.API/Controllers/SettlementCallbacksController.cs": {
+      "crcrlf": 244
+    },
+    "KoreNet.API/Controllers/SettlementController.cs": {
+      "crcrlf": 866
+    },
+    "KoreNet.API/Controllers/SmartContractController.cs": {
+      "crcrlf": 298
+    },
+    "KoreNet.API/Controllers/SovereignSignoffOverrideController.cs": {
+      "invalid_utf8": 2
+    },
+    "KoreNet.API/Controllers/SpectraCoinController.cs": {
+      "crcrlf": 140
+    },
+    "KoreNet.API/Controllers/SsoAuthController.cs": {
+      "crcrlf": 454
+    },
+    "KoreNet.API/Controllers/StablecoinApiController.cs": {
+      "crcrlf": 351
+    },
+    "KoreNet.API/Controllers/StripeWebhookController.cs": {
+      "crcrlf": 434
+    },
+    "KoreNet.API/Controllers/SurvivableFinancialOSController.cs": {
+      "crcrlf": 245
+    },
+    "KoreNet.API/Controllers/SwiftComplianceController.cs": {
+      "crcrlf": 340
+    },
+    "KoreNet.API/Controllers/SwiftController.cs": {
+      "crcrlf": 877
+    },
+    "KoreNet.API/Controllers/TeamsIntegrationController.cs": {
+      "crcrlf": 1201
+    },
+    "KoreNet.API/Controllers/TenantIdentityController.cs": {
+      "crcrlf": 259
+    },
+    "KoreNet.API/Controllers/TenantProvisioningController.cs": {
+      "crcrlf": 271
+    },
+    "KoreNet.API/Controllers/ThreatDefenseController.cs": {
+      "crcrlf": 230
+    },
+    "KoreNet.API/Controllers/TokenController.cs": {
+      "crcrlf": 343
+    },
+    "KoreNet.API/Controllers/TransactionCaseDashboardController.cs": {
+      "crcrlf": 654
+    },
+    "KoreNet.API/Controllers/TransactionDisplayController.cs": {
+      "crcrlf": 339
+    },
+    "KoreNet.API/Controllers/TransactionLookupController.cs": {
+      "crcrlf": 310
+    },
+    "KoreNet.API/Controllers/TransactionProcessorController.cs": {
+      "crcrlf": 321
+    },
+    "KoreNet.API/Controllers/TranscendentUniversalController.cs": {
+      "crcrlf": 535
+    },
+    "KoreNet.API/Controllers/TreasuryBookingController.cs": {
+      "crcrlf": 434
+    },
+    "KoreNet.API/Controllers/TreasuryCryptoController.cs": {
+      "crcrlf": 801
+    },
+    "KoreNet.API/Controllers/TreasuryCryptoPurchaseController.cs": {
+      "crcrlf": 572
+    },
+    "KoreNet.API/Controllers/TreasuryOpsContactController.cs": {
+      "crcrlf": 1013
+    },
+    "KoreNet.API/Controllers/TreasuryRecipientsController.cs": {
+      "crcrlf": 234
+    },
+    "KoreNet.API/Controllers/TreasuryReservationsController.cs": {
+      "crcrlf": 361
+    },
+    "KoreNet.API/Controllers/TreasuryTransferOrchestratorController.cs": {
+      "crcrlf": 540
+    },
+    "KoreNet.API/Controllers/TreasuryTransfersController.cs": {
+      "crcrlf": 388
+    },
+    "KoreNet.API/Controllers/TreasuryWebhookController.cs": {
+      "crcrlf": 252
+    },
+    "KoreNet.API/Controllers/TwoPhaseTransactionsController.cs": {
+      "crcrlf": 238
+    },
+    "KoreNet.API/Controllers/ULLBroadcastController.cs": {
+      "crcrlf": 241
+    },
+    "KoreNet.API/Controllers/ULLComplianceBroadcastController.cs": {
+      "crcrlf": 444
+    },
+    "KoreNet.API/Controllers/UMAController.cs": {
+      "crcrlf": 629
+    },
+    "KoreNet.API/Controllers/UllHubBroadcastController.cs": {
+      "crcrlf": 255
+    },
+    "KoreNet.API/Controllers/UnifyController.cs": {
+      "crcrlf": 447
+    },
+    "KoreNet.API/Controllers/UniversalLiquidityLedgerController.cs": {
+      "crcrlf": 441
+    },
+    "KoreNet.API/Controllers/UserManagementController.cs": {
+      "crcrlf": 488
+    },
+    "KoreNet.API/Controllers/UserMigrationController.cs": {
+      "crcrlf": 583
+    },
+    "KoreNet.API/Controllers/ValeBridgeController.cs": {
+      "crcrlf": 281
+    },
+    "KoreNet.API/Controllers/ValidationController.cs": {
+      "crcrlf": 507
+    },
+    "KoreNet.API/Controllers/ValidationGateController.cs": {
+      "crcrlf": 204
+    },
+    "KoreNet.API/Controllers/ValidatorController.cs": {
+      "crcrlf": 607
+    },
+    "KoreNet.API/Controllers/VaultController.cs": {
+      "crcrlf": 1758
+    },
+    "KoreNet.API/Controllers/VerifyController.cs": {
+      "crcrlf": 434
+    },
+    "KoreNet.API/Controllers/VisaDirectCardFundingController.cs": {
+      "crcrlf": 988
+    },
+    "KoreNet.API/Controllers/VisibilityController.cs": {
+      "crcrlf": 303
+    },
+    "KoreNet.API/Controllers/WalletController.cs": {
+      "crcrlf": 261
+    },
+    "KoreNet.API/Controllers/WiseWebhookController.cs": {
+      "crcrlf": 327
+    },
+    "KoreNet.API/Controllers/WorkflowsController.cs": {
+      "crcrlf": 233
+    },
+    "KoreNet.API/Controllers/WorldExpertController.cs": {
+      "crcrlf": 255
+    },
+    "KoreNet.API/Controllers/ZimbabweNostroController.cs": {
+      "crcrlf": 312
+    },
+    "KoreNet.API/Handlers/IBankRegistrationHandler.cs": {
+      "crcrlf": 14
+    },
+    "KoreNet.API/Models/BankOfCommonwealthConfig.cs": {
+      "crcrlf": 104
+    },
+    "KoreNet.API/Models/BankTransferResult.cs": {
+      "crcrlf": 18
+    },
+    "KoreNet.API/Models/LedgerVerificationRequest.cs": {
+      "crcrlf": 16
+    },
+    "KoreNet.API/Services/Ecosystem/EcosystemSitrepNotifier.cs": {
+      "invalid_utf8": 3
+    },
+    "KoreNet.API/Services/Ecosystem/EcosystemWorkflowPhaseHandler.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreNet.API/Services/Ecosystem/IEcosystemApexOrchestrationService.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreNet.API/Services/EscrowSettlementService.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreNet.API/Services/FabricVisibilityMetricsDataService.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreNet.API/Services/KoreNowGlobalPatchService.cs": {
+      "crcrlf": 1
+    },
+    "KoreOps.PNR.Module/Controllers/PnrGoLiveController.cs": {
+      "invalid_utf8": 2
+    },
+    "KoreOps.PNR.Module/Controllers/PnrKillSwitchController.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreOps.PNR.Module/Models/CampaignModels.cs": {
+      "invalid_utf8": 1
+    },
+    "KoreOps.PNR.Module/Services/PnrCrmGoLiveAnchoringClient.cs": {
+      "invalid_utf8": 2
+    },
+    "KoreOps.PNR.Module/Services/PnrDay1AttestationService.cs": {
+      "invalid_utf8": 2
+    },
+    "KoreOps.PNR.Module/Services/PnrEmergencyPayrollOrchestrator.cs": {
+      "replacement": 1
+    },
+    "KoreOps.PNR.Module/Services/PnrExecutionGateService.cs": {
+      "invalid_utf8": 6
+    },
+    "KoreOps.PNR.Module/Services/PnrKillSwitchService.cs": {
+      "invalid_utf8": 1
+    },
+    "RailSync.Module/Services/SwiftGpiExternalTracker.cs": {
+      "invalid_utf8": 2
+    },
+    "src/KoreNet.Activation/ActivationPortalHtml.cs": {
+      "invalid_utf8": 5
+    },
+    "test-koreid-generation.cs": {
+      "crcrlf": 135
+    }
+  }
+}

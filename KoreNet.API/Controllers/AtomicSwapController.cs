@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Services;
 using System;
 using System.Threading.Tasks;
 
@@ -15,15 +16,18 @@ namespace KoreNet.API.Controllers
         {
     
         private readonly ILogger<AtomicSwapController> _logger;
+    private readonly IBlockchainAtomicSwapService _swapService;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
 
         public AtomicSwapController(
         ILogger<AtomicSwapController> logger,
+        IBlockchainAtomicSwapService swapService,
         global::Common.Fabric.Services.IUniversalLickService lickService,
         global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
             _logger = logger;
+        _swapService = swapService ?? throw new ArgumentNullException(nameof(swapService));
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         }
@@ -37,7 +41,25 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("initiate")]
-        public async Task<IActionResult> Initiate([FromBody] SwapInitiateRequest request) => Ok(new { success = true, swapId = $"ASWP-{Guid.NewGuid().ToString()[..8].ToUpper()}", initiator = request.Initiator, counterparty = request.Counterparty, offerAsset = request.OfferAsset, offerAmount = request.OfferAmount, wantAsset = request.WantAsset, wantAmount = request.WantAmount, status = "INITIATED", hashLock = $"0x{Guid.NewGuid():N}", timeLockExpiry = DateTime.UtcNow.AddHours(24).ToString("O"), timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> Initiate([FromBody] SwapInitiateRequest request, CancellationToken ct)
+        {
+            if (request.OfferAmount <= 0 || string.IsNullOrWhiteSpace(request.OfferAsset) || string.IsNullOrWhiteSpace(request.WantAsset))
+                return BadRequest(new { success = false, error = "offerAmount, offerAsset, and wantAsset are required" });
+
+            var result = await _swapService.ExecuteSwapAsync(new AtomicSwapRequest
+            {
+                GiveAsset = request.OfferAsset,
+                GiveAmount = (double)request.OfferAmount,
+                ReceiveAsset = request.WantAsset,
+                FromAddress = request.Counterparty,
+                CorrelationId = HttpContext.TraceIdentifier
+            }, ct);
+
+            if (!result.Success || string.IsNullOrWhiteSpace(result.TransactionHash))
+                return StatusCode(StatusCodes.Status502BadGateway, new { success = false, result.SwapId, result.Status, result.Error });
+
+            return Ok(new { success = true, result.SwapId, result.Status, transactionHash = result.TransactionHash, result.Details });
+        }
         /// <summary>
         /// Accept.
         /// </summary>
@@ -48,7 +70,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{swapId}/accept")]
-        public async Task<IActionResult> Accept(string swapId) => Ok(new { success = true, swapId, status = "ACCEPTED", acceptedAt = DateTime.UtcNow.ToString("O") });
+        public IActionResult Accept(string swapId) => Conflict(new { success = false, swapId, error = "Atomic swaps execute as one governed operation; no separate accept state is persisted." });
         /// <summary>
         /// Claim.
         /// </summary>
@@ -60,7 +82,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{swapId}/claim")]
-        public async Task<IActionResult> Claim(string swapId, [FromBody] SwapClaimRequest request) => Ok(new { success = true, swapId, status = "CLAIMED", secret = request.Secret, claimedAt = DateTime.UtcNow.ToString("O") });
+        public IActionResult Claim(string swapId, [FromBody] SwapClaimRequest request) => Conflict(new { success = false, swapId, error = "No persisted HTLC claim provider is registered for this API." });
         /// <summary>
         /// Refund.
         /// </summary>
@@ -71,7 +93,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{swapId}/refund")]
-        public async Task<IActionResult> Refund(string swapId) => Ok(new { success = true, swapId, status = "REFUNDED", refundedAt = DateTime.UtcNow.ToString("O") });
+        public IActionResult Refund(string swapId) => Conflict(new { success = false, swapId, error = "No persisted HTLC refund provider is registered for this API." });
         /// <summary>
         /// Get Swap.
         /// </summary>
@@ -82,7 +104,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{swapId}")]
-        public async Task<IActionResult> GetSwap(string swapId) => Ok(new { success = true, swapId, status = "PENDING", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult GetSwap(string swapId) => StatusCode(StatusCodes.Status501NotImplemented, new { success = false, swapId, error = "A durable atomic-swap query provider is not registered." });
         /// <summary>
         /// List Active.
         /// </summary>
@@ -92,7 +114,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("active")]
-        public async Task<IActionResult> ListActive([FromQuery] int limit = 50) => Ok(new { success = true, swaps = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult ListActive([FromQuery] int limit = 50) => StatusCode(StatusCodes.Status501NotImplemented, new { success = false, error = "A durable atomic-swap query provider is not registered." });
         /// <summary>
         /// Health.
         /// </summary>

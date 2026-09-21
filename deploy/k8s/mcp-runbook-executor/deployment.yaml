@@ -57,6 +57,10 @@ spec:
                 name: mcp-common-config
 
           env:
+            - name: RUNBOOK_DISABLE_FNB_THORIUM_EFT
+              value: "false"
+            - name: FNB_THORIUM_ALLOW_SEND
+              value: "true"
             - name: AZURE_CONFIG_DIR
               value: "/tmp/.azure"
             - name: AZURE_SUBSCRIPTION_ID
@@ -141,6 +145,8 @@ spec:
               value: "false"
             - name: RUNBOOK_DISABLE_MANAGED_DB_SECRET_SYNC
               value: "false"
+            - name: RUNBOOK_DISABLE_GRAPH_CLIENT_SECRET_RECOVERY
+              value: "false"
             - name: RUNBOOK_DISABLE_CRM_MAIL_SENDER_PROVISION
               value: "false"
             # Present on the live deployment but previously undeclared here, so a
@@ -151,7 +157,7 @@ spec:
             # the literal "true", runbooks_execute fails CLOSED (AGENTS.md, Slice E) -
             # so losing it takes the executor offline rather than opening a gate.
             - name: PNR_PREFLIGHT_URL
-              value: "http://koreops-pnr.korenet.svc.cluster.local:8080"
+              value: "http://koreops-pnr.korenet.svc.cluster.local.:8080"
             # Emergency payroll is money movement; keep it closed unless deliberately
             # re-enabled in a reviewed commit rather than by an apply side effect.
             - name: RUNBOOK_DISABLE_EMERGENCY_PAYROLL
@@ -176,6 +182,41 @@ spec:
             - name: KORENET_APPROVAL_NONCE_TABLE_NAME
               value: "RunbookApprovalNonces"
             # Durable KoreID issuance must never fall back to volatile storage.
+            - name: EXECUTOR_TENANT_ID
+              value: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+            - name: FNB_R1_ALLOW_SEND
+              value: "true"
+            - name: RUNBOOK_DISABLE_FNB_R1_EFT
+              value: "false"
+            - name: FNB_R1_BINDING_PATH
+              value: "/mnt/fnb-r1/binding.json"
+            - name: FNB_QA_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-fnb-r1-qa
+                  key: client-id
+            - name: FNB_QA_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-fnb-r1-qa
+                  key: client-secret
+            - name: FNB_QA_ACCOUNT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-fnb-r1-qa
+                  key: account-id
+            - name: FNB_QA_SCOPE
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-fnb-r1-qa
+                  key: scope
+                  optional: true
+            - name: FNB_QA_AUTH_CODE
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-fnb-r1-qa
+                  key: auth-code
+                  optional: true
             - name: KORENET_PG_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -201,6 +242,44 @@ spec:
                   name: korenet-api-jwt
                   key: jwt-secret
                   optional: true
+            # mint_service_jwt()'s highest-priority fallback. Self-minted service
+            # JWTs (e.g. RB-KORENET-GO-LIVE-PROD-001 calling kors-golive's
+            # [Authorize]) must be signed with the SAME secret the validating
+            # service checks against. kors-golive validates against
+            # korenet-secrets/jwt-secret in the DEFAULT namespace (platform-
+            # canonical, ~100+ services); that name is namespace-scoped and does
+            # NOT exist in THIS namespace (korenet-copilot). Verified by SHA256
+            # comparison (never by reading the raw value) that Key Vault object
+            # JWT--SecretKey already holds the IDENTICAL value — the same object
+            # that already feeds korenet-api-jwt below via the already-mounted
+            # runbook-executor-governance SecretProviderClass. Sourced from that
+            # same secret explicitly (rather than relying on JWT_SECRET's lower
+            # fallback priority) so the correct key is used deterministically.
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-jwt
+                  key: jwt-secret
+                  optional: true
+            # Internal cluster-local kors-golive endpoint. Without this, the
+            # dispatcher's default falls back to the external, zero-trust-gated
+            # https://kors-golive.korenet.cloud hostname, which nginx itself
+            # rejects for any anonymous/service caller before the request ever
+            # reaches the app's [Authorize] JWT check. Previously configured on
+            # this exact deployment (see deploy/staging/prod-ns-korenet-copilot.yaml)
+            # and since dropped; restoring it, matching the PNR_PREFLIGHT_URL pattern.
+            - name: GOLIVE_API_URL
+              value: "http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"
+            # loadFnbFourOne7Config() (RB-FNB-4ONE7-R10M-001) already falls back to
+            # this exact value in code when unset, so this changes no behavior -
+            # it just pins the in-cluster target explicitly rather than relying on
+            # an implicit default. dispatchPath/balancePath are appended by the
+            # runbook itself; execution stays fully gated behind the confirmation
+            # phrase, signed approval envelope, and PNR preflight regardless.
+            - name: FNB_FOURONE7_API_BASE_URL
+              value: "http://korenet-korenet-api.default.svc.cluster.local:8080"
+            - name: FNB_FOURONE7_ALLOWED_HOSTS
+              value: "korenet-korenet-api.default.svc.cluster.local"
             - name: KORE_LICK_HMAC_KEY
               value: null
               valueFrom:
@@ -225,13 +304,10 @@ spec:
                   name: korenet-life-ladder
                   key: STD_BANK_LEDGER_BALANCE_ZAR
                   optional: true
-            # Sovereign evidence root. The container rootfs is read-only, so the
-            # default relative path (/app/deployments/sovereign_evidence) is not
-            # writable and runbooks that persist an evidence pack fail with
-            # PermissionError (observed: RB-GOLIVE-REMEDIATION-VALIDATE-001). Point
-            # it at the dedicated writable emptyDir mounted below.
             - name: KORENET_SOVEREIGN_EVIDENCE_DIR
-              value: "/app/deployments/sovereign_evidence"
+              value: "/var/lib/runbook-executor/evidence"
+            - name: RUNBOOK_EVIDENCE_DIR
+              value: "/var/lib/runbook-executor/evidence"
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -267,11 +343,14 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
-            # Writable evidence root (rootfs is read-only). Ephemeral per pod;
-            # the authoritative audit trail is the EventBus event stream, this
-            # only holds the local working evidence pack a runbook assembles.
+            - name: fnb-r1-qa-credentials
+              mountPath: /mnt/fnb-r1-qa-credentials
+              readOnly: true
+            - name: fnb-r1-binding
+              mountPath: /mnt/fnb-r1
+              readOnly: true
             - name: sovereign-evidence
-              mountPath: /app/deployments/sovereign_evidence
+              mountPath: /var/lib/runbook-executor/evidence
             - name: runbook-executor-kv
               mountPath: /mnt/runbook-executor-kv
               readOnly: true
@@ -282,8 +361,22 @@ spec:
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: fnb-r1-qa-credentials
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: runbook-executor-fnb-r1-qa
+        - name: fnb-r1-binding
+          secret:
+            secretName: runbook-executor-fnb-r1
+            defaultMode: 288
+            items:
+              - key: binding.json
+                path: binding.json
         - name: sovereign-evidence
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: runbook-executor-evidence
         - name: runbook-executor-kv
           csi:
             driver: secrets-store.csi.k8s.io

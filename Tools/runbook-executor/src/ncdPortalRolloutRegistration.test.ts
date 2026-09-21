@@ -44,6 +44,7 @@ describe('NCD Portal StatefulSet rollout runbook registration', () => {
     expect(requiredParamsEnd).toBeGreaterThan(requiredParamsStart);
     const requiredParams = registration.slice(requiredParamsStart, requiredParamsEnd);
     expect(requiredParams).toContain("'executionIntentObject'");
+    expect(registration).toContain("optionalParams: ['dryRun', 'dry_run', 'rollbackSourceImage']");
   });
 
   it('dispatches the rollout and routes failures to the infrastructure error topic', () => {
@@ -72,14 +73,20 @@ describe('NCD Portal StatefulSet rollout runbook registration', () => {
       'const TARGET_IMAGE_PATTERN = /^korenetsacr\\.azurecr\\.io\\/korenet\\/ncd-portal:([0-9a-f]{40})$/'
     );
     expect(handler).toContain(
-      "'korenetsacr.azurecr.io/korenet/ncd-portal:581fcda5ae35ea9b6c07cb7b62959b04fa249828'"
+      '(!TARGET_IMAGE_PATTERN.test(rollbackImage) && !ROLLBACK_DIGEST_PATTERN.test(rollbackImage))'
     );
+    expect(handler).toContain('current.image !== rollbackImage && current.image !== rollbackSourceImage && current.image !== targetImage');
+    expect(handler).toContain('verifyRollbackDigest(kubectlRunner, current.image, rollbackImage)');
+    expect(handler).toContain('verifyRollbackDigest(runner, rollbackImage, rollbackImage)');
+    expect(handler).toContain('const restored = setImage(runner, rollbackImage)');
+    expect(handler).not.toContain('setAccess');
+    expect(handler).not.toContain('AUTH_ALLOW_ALL_M365_USERS');
+    expect(handler).not.toContain('AUTH_REQUIRE_M365_DOMAIN');
     expect(handler).toContain("'set',\n    'image'");
     expect(handler).toContain("'rollout',\n    'status'");
 
     const mutationTargets = handler.match(/`statefulset\/\$\{[^`]+`/g) ?? [];
     expect(mutationTargets).toEqual([
-      '`statefulset/${ALLOWED_STATEFUL_SET}`',
       '`statefulset/${ALLOWED_STATEFUL_SET}`',
       '`statefulset/${ALLOWED_STATEFUL_SET}`',
     ]);

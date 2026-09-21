@@ -1,0 +1,73 @@
+04_passport_access_and_privacy
+==============================
+AFRA-AID
+KoreNation
+04 / THE SOVEREIGN PROGRAMME PASSPORT CONCEPT
+Connect services. Limit exposure.
+A programme passport could help people navigate income, care and education. It should not become a reason to
+collect every part of a person's life in one place.
+HOW THE PARTS CONNECT
+PERSON
+Understand the purpose
+Ask for assistance or correction
+PROGRAMME ACCESS
+Proportionate identity linkage
+Service-specific eligibility
+LOCAL PROVIDERS
+Clinical and learning responsibilities
+Only the necessary handover
+INDEPENDENT REVIEW
+Audit access and decisions
+Protect confidential information
+Proposed design boundaries only. No credential is issued here; no government identity, visa, citizenship or travel right is created.
+A service-access concept, not a border pass
+A sovereign programme passport is part of the proposed offering.
+This collection presents it as a programme-access concept.
+Issuer, recognition, verification method and implementation
+require decisions; the name does not establish legal nationality,
+diplomatic status or permission to cross a border.
+Separate the purpose of each record
+UBI needs relevant eligibility and account-control evidence. Care
+records belong under clinical confidentiality arrangements.
+Education needs appropriate learner and assessment records.
+The design should exchange the minimum needed for each
+authorised purpose, rather than treating a shared identifier as
+permission for unrestricted access.
+Privacy is part of the benefit
+Explain the purpose, required information, retention and
+correction route before collection. Optional research needs a
+separate assessment and must not become a benefit condition.
+The source data policy prohibits a central beneficiary register by
+design; this passport concept does not override that constraint.
+Keep a human route open
+People may need assisted access, a way to correct mistaken
+linkage, or review of a disputed decision. A lost credential or
+unavailable device should have a reviewed recovery process.
+This graphic proposes those requirements; it does not assert that
+recovery systems or reporting channels are live.
+THE PRACTICAL DISTINCTIONS
+Connection
+Boundary that must remain
+Income + identity
+Verify receiving-account control without obtaining passwords, PINs or private keys.
+Care + education
+Do not share diagnoses or sensitive learner records merely because services connect.
+Membership + passport
+Free membership does not establish passport fees, legal recognition or travel rights.
+SOURCE BASIS / programme design, not independently verified operating results
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md | P: 30_Policies/DATA_PROTECTION_POLICY.md | I: 12_Economic_Development/UBI_IMPLEMENTATION.md | H: 10_Healthcare/SERVICE_MODEL.md | E:
+11_Education/EDUCATION_STRATEGY.md
+PROPOSED CITIZEN BENEFITS PACKAGE
+Subject to funding, local approvals, eligibility and service availability.
+Design edition 01 / 09 SEP 2026 | Sources: U C P I H E (see source notes)
+
+DIAGRAM DESCRIPTION
+PROPOSED PROGRAMME. Proposed design boundaries only. No credential is issued here; no government identity, visa, citizenship or travel right is created. Source U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+
+SOURCES
+U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md
+P: 30_Policies/DATA_PROTECTION_POLICY.md
+I: 12_Economic_Development/UBI_IMPLEMENTATION.md
+H: 10_Healthcare/SERVICE_MODEL.md
+E: 11_Education/EDUCATION_STRATEGY.md

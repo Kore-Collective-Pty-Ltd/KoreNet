@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Qatar",
+  "iso2": "QA",
+  "iso3": "QAT",
+  "region": "Asia",
+  "capital": "Doha",
+  "centralBank": "Qatar Central Bank",
+  "currency": "QAR",
+  "configuredFxRate": "3.64",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "182000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "2ac83b50c8b968357cd06daa8d4e1fd304a26dff723e59b9a45b8ede22741c0c",
+      "sizeBytes": 3753
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "696798bd1da0df15da93781f4cd168524e21c2b1a92b96cc12f3eb936ceeeef9",
+      "sizeBytes": 4095
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "0e9b9b8be5a8e01554ba75e01ce1470285037bf20d13ccc05bb23806a6fc3a32",
+      "sizeBytes": 3808
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "c6cf917d02f91f286c4c02cf875998a0fa1d417ff253cf90d3a23e27e7885b2b",
+      "sizeBytes": 3905
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "bb51bdfe7ca69b1664099ed758b0524d9651f844e02e62582862296ac966f8e7",
+      "sizeBytes": 3806
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "8f97c1271430573dddc34194693da1f24659957bba85e4ae5fc5be1ba8fe1d97",
+      "sizeBytes": 4938
+    }
+  ]
+}

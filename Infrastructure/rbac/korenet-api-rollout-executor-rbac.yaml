@@ -1,6 +1,6 @@
 # Scoped RBAC allowing the runbook-executor service account
 # (system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa) to perform a
-# rolling image update of ONLY the live KoreNet API deployment in the korenet
+# rolling image update of ONLY the live KoreNet API deployment in the default
 # namespace, including the watch access required by `kubectl rollout status`,
 # and to reconcile ONLY the Vector Zulu SecretProviderClass that rollout binds.
 #
@@ -9,7 +9,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: korenet-api-rollout-executor
-  namespace: korenet
+  namespace: default
   labels:
     app.kubernetes.io/managed-by: runbook-executor
     korenet.io/purpose: api-deployment-rollout
@@ -17,17 +17,17 @@ rules:
   - apiGroups: ["apps"]
     resources: ["deployments"]
     verbs: ["get", "patch", "watch"]
-    resourceNames: ["korenet-akskoreneet-korenet-api"]
+    resourceNames: ["korenet-korenet-api"]
   - apiGroups: ["secrets-store.csi.x-k8s.io"]
     resources: ["secretproviderclasses"]
     verbs: ["get", "patch"]
-    resourceNames: ["korenet-akskoreneet-korenet-api-vector-zulu-credentials"]
+    resourceNames: ["korenet-api-vector-zulu-credentials"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: korenet-api-rollout-executor
-  namespace: korenet
+  namespace: default
   labels:
     app.kubernetes.io/managed-by: runbook-executor
     korenet.io/purpose: api-deployment-rollout

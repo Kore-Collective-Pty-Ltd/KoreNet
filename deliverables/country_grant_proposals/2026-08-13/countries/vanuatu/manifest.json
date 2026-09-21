@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Vanuatu",
+  "iso2": "VU",
+  "iso3": "VUT",
+  "region": "Oceania",
+  "capital": "Port Vila",
+  "centralBank": "Reserve Bank of Vanuatu",
+  "currency": "VUV",
+  "configuredFxRate": "119.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "5950000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "073a3c06cab6c7ddeb003a57af3917ef6de8a60c40e339d73fb75e294e18aa03",
+      "sizeBytes": 3765
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "9576daff0c2ee7016db7383794d1ecfa65859104b275f075cfa0e599358a068b",
+      "sizeBytes": 4114
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "d4ea10946117abbf9b2e083b687fff4aa6922cef8bd15473abd21ca300c22511",
+      "sizeBytes": 3825
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "58ce0a595dc16f6f184051e8a71f4ac7563c481deac4e24765ee52aac7d4efef",
+      "sizeBytes": 3923
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "d31ebaae07efdfacc612d6e4055e15a68b7c89501322997b663c7c1b4531d80f",
+      "sizeBytes": 3811
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "f21109ec0f1bd3aade1312d994151610fd999574313c93f38aba5cafcb04c4b4",
+      "sizeBytes": 4956
+    }
+  ]
+}

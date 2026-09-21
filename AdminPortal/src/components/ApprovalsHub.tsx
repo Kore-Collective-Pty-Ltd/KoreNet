@@ -90,7 +90,7 @@ export const ApprovalsHub: React.FC<ApprovalsHubProps> = ({ user, token }) => {
     <div className="approvals-hub">
       <div className="hub-header">
         <div>
-          <h1>Approvals &amp; Error Command — approvals.korenet.cloud</h1>
+          <h1>Approvals &amp; Error Command - approvals.korenet.cloud</h1>
           <p>{SOVEREIGN_TIER_LABEL}</p>
         </div>
         <div className="hub-header-actions">
@@ -113,11 +113,11 @@ export const ApprovalsHub: React.FC<ApprovalsHubProps> = ({ user, token }) => {
         </div>
         <div className="approval-metric success">
           <span className="approval-metric__label">M365 Certified Agents</span>
-          <strong>{m365 ? `${m365.certifiedAgents}/${m365.totalAgents}` : '—'}</strong>
+          <strong>{m365 ? `${m365.certifiedAgents}/${m365.totalAgents}` : '-'}</strong>
         </div>
         <div className="approval-metric">
           <span className="approval-metric__label">M365 Score</span>
-          <strong>{m365 ? `${Math.round(m365.certificationScore)}%` : '—'}</strong>
+          <strong>{m365 ? `${Math.round(m365.certificationScore)}%` : '-'}</strong>
         </div>
       </div>
 

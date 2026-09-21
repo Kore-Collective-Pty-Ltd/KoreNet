@@ -23,14 +23,46 @@ SUPERADMIN_VALUES = (
 )
 FLEET_INGRESS = ROOT / "Infrastructure/k8s/ingress/fleet-portals-canonical.yaml"
 CRM_TEMPLATE = ROOT / "services/crm-portal/templates/index.html"
+VERIFY_ALTERNATE_MANIFESTS = (
+    ROOT / "_manifests/verify-module.yaml",
+    ROOT / "services/verification-portal/deployment-prod.yaml",
+    ROOT / "services/verification-portal/deployment.yaml",
+    ROOT / "services/verification-portal/k8s.yaml",
+)
+
+
+def _root_owners(path: Path, host: str) -> list[str]:
+    owners = []
+    for document in yaml.safe_load_all(path.read_text(encoding="utf-8")):
+        if not document or document.get("kind") != "Ingress":
+            continue
+        for rule in document.get("spec", {}).get("rules", []):
+            if rule.get("host") != host:
+                continue
+            if any(
+                route.get("path") == "/"
+                for route in rule.get("http", {}).get("paths", [])
+            ):
+                owners.append(document["metadata"]["name"])
+    return owners
+
+
+def test_verify_host_has_one_canonical_root_owner() -> None:
+    assert _root_owners(FLEET_INGRESS, "verify.korenet.cloud") == [
+        "fleet-portals-canonical"
+    ]
+    for manifest in VERIFY_ALTERNATE_MANIFESTS:
+        assert _root_owners(manifest, "verify.korenet.cloud") == []
 
 
 def test_admin_and_approvals_hosts_have_distinct_canonical_owners() -> None:
     fleet = yaml.safe_load(FLEET_INGRESS.read_text(encoding="utf-8"))
     fleet_rules = {rule["host"]: rule for rule in fleet["spec"]["rules"]}
-    assert fleet_rules["admin.korenet.cloud"]["http"]["paths"][0]["backend"][
-        "service"
-    ] == {"name": "admin-portal", "port": {"number": 8080}}
+    for host, api_service in [("admin.korenet.cloud", "admin-portal"), ("superadmin.korenet.cloud", "superadmin-dashboard"), ("unify.korenet.cloud", "command-dashboard")]:
+        paths = {entry["path"]: entry["backend"]["service"] for entry in fleet_rules[host]["http"]["paths"]}
+        assert paths["/"] == {"name": "korenet-admin-portal", "port": {"number": 80}}
+        assert paths["/auth"] == {"name": "admin-portal", "port": {"number": 8080}}
+        assert paths["/api"] == {"name": api_service, "port": {"number": 8080}}
     assert "approvals.korenet.cloud" not in fleet_rules
 
     values = yaml.safe_load(ADMIN_VALUES.read_text(encoding="utf-8"))

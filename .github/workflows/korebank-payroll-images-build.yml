@@ -109,7 +109,12 @@ jobs:
           az acr build --registry "${ACR_NAME}" --image "korenet/kcm1-frontend:${SOURCE_SHA}" --file frontend/Dockerfile --build-arg PORTAL_VARIANT=kcm1 frontend
           az acr build --registry "${ACR_NAME}" --image "banking-portal:${SOURCE_SHA}" --file services/banking-portal/Dockerfile services/banking-portal
           az acr build --registry "${ACR_NAME}" --image "compliance-dashboard:${SOURCE_SHA}" --file services/compliance-dashboard/Dockerfile services/compliance-dashboard
-          az acr build --registry "${ACR_NAME}" --image "treasury-dashboard:${SOURCE_SHA}" --file services/treasury-dashboard/Dockerfile services/treasury-dashboard
+          treasury_context="$(mktemp -d "${RUNNER_TEMP}/treasury-build.XXXXXX")"
+          trap 'rm -rf -- "${treasury_context}"' EXIT
+          mkdir -p "${treasury_context}/services/treasury-dashboard" "${treasury_context}/services/shared"
+          cp services/treasury-dashboard/Dockerfile services/treasury-dashboard/requirements.txt services/treasury-dashboard/*.py "${treasury_context}/services/treasury-dashboard/"
+          cp services/shared/fabricated_write_guard.py "${treasury_context}/services/shared/"
+          az acr build --registry "${ACR_NAME}" --image "treasury-dashboard:${SOURCE_SHA}" --file "${treasury_context}/services/treasury-dashboard/Dockerfile" "${treasury_context}"
           az acr build --registry "${ACR_NAME}" --image "settlements-dashboard:${SOURCE_SHA}" --file services/settlements-dashboard/Dockerfile services/settlements-dashboard
           az acr build --registry "${ACR_NAME}" --image "kma:${SOURCE_SHA}" --file KMA.Module/Dockerfile .
           az acr build --registry "${ACR_NAME}" --image "uma:${SOURCE_SHA}" --file UMA.Module/Dockerfile .

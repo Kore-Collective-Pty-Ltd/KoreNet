@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Belize",
+  "iso2": "BZ",
+  "iso3": "BLZ",
+  "region": "Americas",
+  "capital": "Belmopan",
+  "centralBank": "Central Bank of Belize",
+  "currency": "BZD",
+  "configuredFxRate": "2.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "100000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "64b35c23a09ac0c819985110283137d15e6cf2d87e7fe0c1bb85ae0027c6e745",
+      "sizeBytes": 3760
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "a48753c72d6058bb8e4f4c46bcf38d4686b3016db73dfa6acfda8a97b08c820a",
+      "sizeBytes": 4114
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "b65c4bf49cf5ece6c621dd29cc4e96a55d4133666265cbf600ce82023cb0206b",
+      "sizeBytes": 3823
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "a49c76270387dbc7ed4e09a13e07ce8c03aa5b7088f6d9388dbafcb710f7c68b",
+      "sizeBytes": 3923
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "6cc30a5b436a2fe6b4e29d170480bdd7cf9bc98bdefdc107c7411e73104b4753",
+      "sizeBytes": 3805
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "f13f84bbf34fdbeec21019bae9297107298f6998a2459aa76378b15ebd6bbeff",
+      "sizeBytes": 4958
+    }
+  ]
+}

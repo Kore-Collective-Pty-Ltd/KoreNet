@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Payment Rails</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed interface; no payment instruction or rail certification</p><a href="../../../16_Digital_Transformation/PAYMENT_RAILS.md">Source manuscript: 16_Digital_Transformation/PAYMENT_RAILS.md</a></header><main><h1 id="payment-rails">Payment Rails</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global - Payment Rails and Reconciliation Design</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-16-PAYMENT-RAILS</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed interface; no payment instruction or rail certification</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Specify evidence-backed regulated rail selection, human financial handoffs and end-to-end reconciliation.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Interface and control design; excludes executing transactions, asserting balances or granting AI authority.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 2.5, 3, 4.5-4.8, 6.1, 7 and 8</td>
+</tr>
+<tr><td>Accountable role</td>
+<td>Chief Technology Officer for interface; Finance Director for financial decisions; appointments require evidence</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Security and Audit; counsel reviews lawful channel evidence</td>
+</tr>
+<tr><td>Classification</td>
+<td>INTERNAL requirements; ASSUMPTION proposed workflow</td>
+</tr>
+<tr><td>Review</td>
+<td>Before adoption; rail, counterparty, jurisdiction, account or obligation change</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Input</th>
+<th scope="col">Required evidence</th>
+<th scope="col">Missing/conflicting response</th>
+</tr>
+</thead>
+<tbody><tr><td>Lawful regulated channel</td>
+<td>Applicable licence scope, provider-issued acceptance, contract and counsel assessment</td>
+<td>Hold reliance on that channel; HTTP success is not acceptance</td>
+</tr>
+<tr><td>Funding and obligation</td>
+<td>Finance-approved horizon, restrictions and source evidence; UBI yield basis</td>
+<td>No commitment from a pledge, corpus or new contributions</td>
+</tr>
+<tr><td>Participant account</td>
+<td>Lawful verification of participant control and permitted local payout arrangement</td>
+<td>Refer for assisted review; membership is insufficient</td>
+</tr>
+<tr><td>Human authority</td>
+<td>Valid delegated limits, distinct maker/approver/executor identities</td>
+<td>Reject unauthorised or self-approved instruction</td>
+</tr>
+<tr><td>Rail completion evidence</td>
+<td>Provider acknowledgements, status definitions and reconciliation records</td>
+<td>Outcome UNKNOWN until resolved</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="DIGITAL_STRATEGY.html">Digital strategy</a>: architecture and human/AI separation.</p>
+</li>
+<li><p><a href="../29_Operations/OPERATIONS_MANUAL.html">Operations manual</a>: financial exception handoff.</p>
+</li>
+<li><p><a href="../02_Strategy/OPERATING_MODEL.html">Operating model</a>: accountable Finance and independent assurance.</p>
+</li>
+<li><p><a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: regulated rails and reconciliation.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Decision</th>
+<th scope="col">Proposed role</th>
+<th scope="col">Status</th>
+<th scope="col">Required record</th>
+</tr>
+</thead>
+<tbody><tr><td>Financial state and reconciliation contract</td>
+<td>Finance Director</td>
+<td>PENDING</td>
+<td>Reviewed accounting and obligation mapping</td>
+</tr>
+<tr><td>Lawful route and security</td>
+<td>Competent counsel; Security and Audit</td>
+<td>PENDING</td>
+<td>Provider evidence and independent tests</td>
+</tr>
+<tr><td>Design adoption</td>
+<td>Programme Owner</td>
+<td>PENDING</td>
+<td>Version-bound adoption</td>
+</tr>
+<tr><td>Individual transaction</td>
+<td>Authenticated humans under applicable delegation</td>
+<td>Not supplied by this document</td>
+<td>Maker, approval and execution records</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Proposed rail handoff, reconciliation, exception and acceptance contracts</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="DIGITAL_IDENTITY.html">Digital identity</a>: separate identity and account-control evidence.</p>
+</li>
+<li><p><a href="SECURITY_STANDARD.html">Security standard</a>: access, evidence and recovery.</p>
+</li>
+<li><p><a href="../29_Operations/BUSINESS_CONTINUITY.html">Business continuity</a>: outage recovery without duplicate financial action.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="a-human-financial-workflow">A. Human Financial Workflow</h3>
+<p>PROPOSED / ASSUMPTION: preserve separate obligation, instruction, provider status and reconciliation records. The basis is Charter UBI-07 and Article 2.5; review before adoption. These are interface requirements, not executable instructions or evidence that any provider, credential, funds or rail is available.</p>
+<ol start="1"><li><p>Finance maker creates an obligation using current eligibility, funded horizon, currency, participant-controlled account reference and restriction evidence. For UBI, only distributable yield may fund the obligation; a sustainability failure routes to Finance under UBI-02/SUS-05.</p>
+</li>
+<li><p>A different authenticated human approver checks delegated amount/currency limits, purpose, recipient, evidence and conflicts. Approval binds an immutable payload version/hash, expiry and scope. Missing authority fails the protected decision.</p>
+</li>
+<li><p>A distinct authenticated human executor verifies the approved payload and current authority before using the authorised regulated channel. Any changed amount, currency, destination or purpose invalidates the approval and returns to review. This documentation performs none of those steps.</p>
+</li>
+<li><p>Record provider acceptance separately from execution and completion. A transport acknowledgement, local ledger entry, generated PDF or chain anchor does not prove bank settlement or beneficiary credit.</p>
+</li>
+<li><p>Reconciler compares the approved obligation, submitted instruction, provider-issued result and applicable bank/account evidence. Independent reviewer closes discrepancies; delivery cannot certify a paid benefit from its own status field.</p>
+</li>
+<li><p>Notify the participant only of the evidenced state, using a safe accessible channel. Link complaint, returned payment and correction records without hiding the original failure.</p>
+</li>
+</ol>
+<p>Human paths use RBAC, delegated authority and maker-checker separation, not AI/runbook/PNR phrases. Existing AI/automation governance remains unchanged and confers no permission through this document.</p>
+<h3 id="b-interface-schema">B. Interface Schema</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field group</th>
+<th scope="col">Contract</th>
+<th scope="col">Validation</th>
+</tr>
+</thead>
+<tbody><tr><td>obligation_id, instruction_id, attempt_id</td>
+<td>Stable obligation, unique instruction, separately identified transport attempt</td>
+<td>Retries retain the instruction identity; attempts are not extra benefits</td>
+</tr>
+<tr><td>tenant, geography, purpose, cohort_version</td>
+<td>Scoped references, sourced geographic code and eligibility decision</td>
+<td>No cross-tenant access or implied jurisdiction</td>
+</tr>
+<tr><td>amount, currency</td>
+<td>Exact decimal string and ISO 4217 code; authorised precision rule</td>
+<td>Reject invalid precision; no silent rounding</td>
+</tr>
+<tr><td>recipient_ref, account_control_ref</td>
+<td>Restricted account token/reference and supporting evidence</td>
+<td>Never include bank details in broad events</td>
+</tr>
+<tr><td>funding_ref, restriction_ref</td>
+<td>Finance-reviewed evidence, source category and committed period</td>
+<td>Commitments and bank-confirmed receipts remain separate</td>
+</tr>
+<tr><td>approval_binding</td>
+<td>Payload version/hash, maker, approver, executor, delegation, expiry</td>
+<td>Distinct humans; server-side checks at each protected step</td>
+</tr>
+<tr><td>rail_contract</td>
+<td>Provider, service, schema version, status mapping, country/currency scope</td>
+<td>Map each external state explicitly; unmapped becomes UNKNOWN</td>
+</tr>
+<tr><td>idempotency</td>
+<td>Key, payload hash, provider support and retention contract</td>
+<td>Same key/different payload rejected; no invented retention duration</td>
+</tr>
+<tr><td>evidence</td>
+<td>Issuer, record ID, event time/zone, received time, restricted locator and hash</td>
+<td>Integrity is not independent verification of content</td>
+</tr>
+<tr><td>reconciliation</td>
+<td>Obligation amount, provider amount, credited evidence, fees, discrepancy reason, reviewer</td>
+<td>Compare like currency/basis; disclose FX source/type/time</td>
+</tr>
+<tr><td>audit</td>
+<td>correlationId, causationId, timestampUtc, eventType, actor, state version</td>
+<td>Append corrections; no credentials or raw financial identifiers</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="c-state-and-exception-handling">C. State and Exception Handling</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">State/trigger</th>
+<th scope="col">Required behaviour</th>
+<th scope="col">Resolution evidence</th>
+</tr>
+</thead>
+<tbody><tr><td>PREPARED / APPROVED</td>
+<td>Not submitted; human approvals bound to version</td>
+<td>Applicable human decision</td>
+</tr>
+<tr><td>SUBMITTED / PROVIDER_ACCEPTED</td>
+<td>Submission or acknowledgement only, not PAID</td>
+<td>Authoritative provider/account outcome</td>
+</tr>
+<tr><td>Timeout after submission</td>
+<td>OUTCOME_UNKNOWN; no blind retry or alternate-rail resubmission</td>
+<td>Query/reconciliation proves outcome or non-execution before authorised next action</td>
+</tr>
+<tr><td>Duplicate callback</td>
+<td>Record receipt, apply once to the same instruction</td>
+<td>Event ID/payload and prior applied version</td>
+</tr>
+<tr><td>Callback out of order</td>
+<td>Preserve both events; do not regress final state by arrival time</td>
+<td>Provider ordering/version rules and reconciliation</td>
+</tr>
+<tr><td>Partial amount, fees or FX difference</td>
+<td>EXCEPTION; no automatic write-off or rounding</td>
+<td>Explained difference and competent human disposition</td>
+</tr>
+<tr><td>RETURNED or REVERSED</td>
+<td>New linked event, not deletion of original completion</td>
+<td>Provider evidence and separate human decision for any new instruction</td>
+</tr>
+<tr><td>Evidence agrees</td>
+<td>RECONCILED for the defined evidence scope</td>
+<td>Independent review; credit claim only where beneficiary-credit evidence exists</td>
+</tr>
+</tbody>
+</table>
+</div><p>A new rail after an outage requires renewed lawful scope, duplicate exposure and recipient-control checks. Do not equate unavailable evidence with a failed transaction or missing funds.</p>
+<h3 id="d-rail-acceptance-and-verification-form">D. Rail Acceptance and Verification Form</h3>
+<p>One form per provider/service/country/currency/version: contract and licence evidence; receiving-account scope; local accessibility; settlement calendar and cut-off source; fee/FX disclosure; status mapping; idempotency semantics; recovery method; reconciliation source; named Finance/security reviewers; unresolved defects; human release decision. Timings and fee values are UNSET here.</p>
+<p>Test unauthorised maker, self-approval, approver acting as executor, expired approval, payload change, duplicate instruction, timeout after acceptance, late return, amount mismatch, wrong currency, missing callback and unavailable statement. Record expected/observed outcome and independent replay/reconciliation evidence. Use isolated test records that cannot transmit value; any real transaction test belongs to the separately authorised human process. Acceptance needs provider-scoped evidence and completed tests, never a design document or screenshot alone.# Payment Rails</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global - Payment and Reconciliation Rails</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-16-PAYMENT-RAILS</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed interface; no financial action authorised or performed</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Specify human-controlled payment handoffs and independently verifiable end-to-end reconciliation.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Rail qualification, instruction/evidence contracts and exception handling; excludes executable payment code, bank instructions and AI governance changes.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>, Articles 2.4-2.5, 3, 4.5-4.6, 6.1, 7 and 8</td>
+</tr>
+<tr><td>Accountable role</td>
+<td>Chief Technology Officer for interface design; Finance for financial decisions</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Security and Audit, Finance reconciliation and competent legal review</td>
+</tr>
+<tr><td>Classification</td>
+<td>INTERNAL Charter controls; ASSUMPTION for proposed interface design</td>
+</tr>
+<tr><td>Review trigger</td>
+<td>Before adoption; rail, destination, amount, currency, mandate or jurisdiction change</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="dependencies-1">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Requirement</th>
+<th scope="col">Evidence required before reliance</th>
+</tr>
+</thead>
+<tbody><tr><td>Lawful regulated channel</td>
+<td>Provider-issued agreement, applicable licence/permission evidence, supported service and jurisdiction, counsel review</td>
+</tr>
+<tr><td>Participant-controlled destination</td>
+<td>Proportionate provider/source evidence and validated destination reference; a membership ID alone is insufficient</td>
+</tr>
+<tr><td>Obligation and resources</td>
+<td>Eligibility, lawful purpose, Finance-reviewed restriction checks and funded committed horizon</td>
+</tr>
+<tr><td>Human authority</td>
+<td>Current RBAC/delegations for separate maker, approver and executor, conflict checks and authentication</td>
+</tr>
+<tr><td>Reconciliation</td>
+<td>Source-system ledger, provider status and independent statement/confirmation access, tested exception process</td>
+</tr>
+</tbody>
+</table>
+</div><p>No provider, account, funds, credentials or rail readiness is established by these requirements. Missing evidence holds the affected action and is not proof of absence.</p>
+<h2 id="references-1">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter</a>: UBI-01..08, CUR-01..06, ACC-04..07, CE-04 and PE-05.</p>
+</li>
+<li><p><a href="SCOPE.html">SCOPE.md</a> and <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: regulated rails and reconciliation.</p>
+</li>
+<li><p><a href="../29_Operations/OPERATIONS_MANUAL.html">Operations manual</a>: human financial handoffs and uncertain outcomes.</p>
+</li>
+<li><p><a href="../02_Strategy/OPERATING_MODEL.html">Operating model</a>: competent financial authority and independent assurance.</p>
+</li>
+</ul>
+<h2 id="approvals-1">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Decision</th>
+<th scope="col">Proposed role</th>
+<th scope="col">Status</th>
+<th scope="col">Required record</th>
+</tr>
+</thead>
+<tbody><tr><td>Interface and reconciliation</td>
+<td>Chief Technology Officer and Finance</td>
+<td>PENDING</td>
+<td>Contract tests and source-matching review</td>
+</tr>
+<tr><td>Lawfulness and separation</td>
+<td>Competent counsel, Security and Audit</td>
+<td>PENDING</td>
+<td>Scoped review and resolved conditions</td>
+</tr>
+<tr><td>Document adoption</td>
+<td>Programme Owner</td>
+<td>PENDING</td>
+<td>Version-specific decision</td>
+</tr>
+<tr><td>Individual payment</td>
+<td>Separately authenticated authorised humans</td>
+<td>Not granted here</td>
+<td>Instruction-specific approvals under applicable delegation</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history-1">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Proposed rail qualification, human handoff and reconciliation contracts</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references-1">CROSS REFERENCES</h2>
+<ul><li><p><a href="DIGITAL_IDENTITY.html">DIGITAL_IDENTITY.md</a>: purpose-specific identity evidence.</p>
+</li>
+<li><p><a href="SECURITY_STANDARD.html">SECURITY_STANDARD.md</a>: access isolation and integrity.</p>
+</li>
+<li><p><a href="DIGITAL_INCLUSION.html">DIGITAL_INCLUSION.md</a>: assisted access without loss of entitlement.</p>
+</li>
+</ul>
+<h2 id="appendices-1">APPENDICES</h2>
+<h3 id="a-financial-boundary-and-rail-qualification">A. Financial Boundary and Rail Qualification</h3>
+<p>Financial paths are authenticated HUMAN workflows with RBAC, amount/currency/scope-based delegated authority, maker-checker and a distinct executor. No AI gate or runbook phrase is added to ordinary human actions. Existing AI/automation controls remain separate and unchanged. Technical staff, dashboard users and document authors gain no execution authority from this specification.</p>
+<p>Finance distinguishes corpus, restricted funds, realised distributable yield, commitments and bank-confirmed receipts. UBI may use yield only, never corpus, borrowing or new participant contributions. Insufficient evidence of available lawful funding means hold and investigate, not a fabricated zero balance. No return, distribution amount or fee assumption is set here.</p>
+<p>Qualification form: rail_id; provider legal identity/evidence; service and geographic scope; currency support; licence/permission reference and validity; executed contract; destination-control method; fees and payer; cutoff/time zone; status semantics; finality/reversal rules; statement source; idempotency capability; reconciliation identifiers; complaint/escalation route; offline access method; test results; reviewer and expiry. Every field needs a source or explicit UNKNOWN. An HTTP success, sandbox test or internal PDF cannot prove bank acceptance, funds or settlement.</p>
+<h3 id="b-instruction-and-evidence-contracts">B. Instruction and Evidence Contracts</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Contract</th>
+</tr>
+</thead>
+<tbody><tr><td>obligation_id, instruction_id, version</td>
+<td>Stable distinct references; a revised instruction links to its predecessor</td>
+</tr>
+<tr><td>tenant_scope, service_ref, cohort_ref</td>
+<td>Authorised scope; eligibility and obligation sources must resolve</td>
+</tr>
+<tr><td>participant_ref, destination_ref</td>
+<td>Restricted purpose-bound references; no raw account details in general logs</td>
+</tr>
+<tr><td>amount, currency</td>
+<td>Exact decimal string plus ISO 4217 code; validate source precision without silent rounding</td>
+</tr>
+<tr><td>funding_basis_refs</td>
+<td>Finance evidence for yield, restrictions, liquidity and horizon; separate from projected returns</td>
+</tr>
+<tr><td>approval_binding</td>
+<td>Hash of canonical instruction fields including destination, amount, currency, purpose and version</td>
+</tr>
+<tr><td>human_decisions</td>
+<td>Maker, approver, executor identities, authentication context, delegation, decision time and reasons; pairwise distinct</td>
+</tr>
+<tr><td>idempotency_key</td>
+<td>Stable per intended instruction; retry cannot create a new economic obligation</td>
+</tr>
+<tr><td>provider_evidence</td>
+<td>Provider reference, raw status, authenticated origin, event time, receipt time, statement locator and evidence hash</td>
+</tr>
+<tr><td>reconciliation_record</td>
+<td>Obligation/instruction/ledger/provider/statement references, matched fields, exceptions, reviewer and decision</td>
+</tr>
+<tr><td>audit</td>
+<td>correlationId, causationId, timestampUtc, eventType, source, version; protected evidence stored separately</td>
+</tr>
+</tbody>
+</table>
+</div><p>An FX conversion additionally carries both original and reporting amounts, rate direction/type/source/time, calculation version and disclosed rounding. Fees remain explicit; do not reconcile a gross instruction to net receipt by silently subtracting an assumed fee.</p>
+<h3 id="c-human-workflow-and-state-semantics">C. Human Workflow and State Semantics</h3>
+<ol start="1"><li><p>Maker prepares a sourced obligation; Finance checks eligibility, funding horizon, restrictions, destination control and rail qualification. Invalid or unknown mandatory inputs hold the instruction.</p>
+</li>
+<li><p>A different authenticated approver checks the exact bound version under an applicable delegation. A changed destination, amount, currency or purpose invalidates the old approval and restarts review.</p>
+</li>
+<li><p>A third authorised human executor verifies the unchanged binding and approval before using the approved regulated channel. This document provides no invocation mechanism.</p>
+</li>
+<li><p>Retain submission receipt and raw provider status. SUBMITTED is not ACCEPTED; ACCEPTED is not SETTLED. A timeout is OUTCOME_UNKNOWN, not FAILED or safe to repeat.</p>
+</li>
+<li><p>Reconciler compares obligation, instruction, ledger and independent provider/statement evidence on identifiers, exact amount/currency, date semantics and fees. Define settlement finality from that rail&#x27;s approved contract, not a generic status label.</p>
+</li>
+<li><p>Independent reviewer accepts MATCHED, or assigns a break with owner and next action. Beneficiary-facing confirmation uses only the scope supported by evidence, not a generated proof asserting more.</p>
+</li>
+</ol>
+<p>Transport states: PREPARED, HELD, HUMAN_APPROVED, SUBMITTED, ACKNOWLEDGED, OUTCOME_UNKNOWN, REJECTED, PROVIDER_CONFIRMED. Reconciliation states are separate: NOT_DUE, PENDING, MATCHED, BREAK, DISPUTED. A later reversal is a new linked event, not deletion of the earlier status. Provider finality and posting status remain distinct dimensions.</p>
+<h3 id="d-exception-and-reconciliation-form">D. Exception and Reconciliation Form</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Exception</th>
+<th scope="col">Required action</th>
+<th scope="col">Closure evidence</th>
+</tr>
+</thead>
+<tbody><tr><td>Timeout after submission</td>
+<td>Query/reconcile using existing reference; no blind resend</td>
+<td>Provider/statement evidence and human disposition</td>
+</tr>
+<tr><td>Duplicate acknowledgement</td>
+<td>Deduplicate by authenticated provider event key; retain duplicate receipt history</td>
+<td>One logical event, no duplicate ledger obligation</td>
+</tr>
+<tr><td>Amount, currency or fee mismatch</td>
+<td>Hold reconciliation; investigate original records</td>
+<td>Explained adjustment through separately authorised human process</td>
+</tr>
+<tr><td>Destination change or suspected compromise</td>
+<td>Suspend affected instruction review and follow security incident process</td>
+<td>Verified control, refreshed approvals and independent review</td>
+</tr>
+<tr><td>Reversal or returned funds</td>
+<td>Link original transaction and new evidence; Finance reviews obligation status</td>
+<td>Reconciled return and distinct human decision on any new payment</td>
+</tr>
+<tr><td>Statement unavailable</td>
+<td>Keep PENDING/UNKNOWN; disclose age and coverage</td>
+<td>Authenticated statement evidence, not a substitute internal receipt</td>
+</tr>
+</tbody>
+</table>
+</div><p>Break form: break_id; linked references; first_detected_at; expected/observed values in restricted store; classification; source references; owner; severity basis; investigation; next_review_at; corrective decision; reviewer; closure proof. Never auto-clear a break at period end or invent a balancing entry.</p>
+<h3 id="e-verification">E. Verification</h3>
+<p>Use a provider-authorised non-production environment and clearly labelled test fixtures. Test self-approval rejection, approver-as-executor rejection, changed-instruction approval invalidation, revoked authority, duplicate submission, timeout-after-acceptance, delayed callback, forged callback, partial posting, reversal, missing statement and gross/net mismatch. Expected results must preserve the distinction between submission, provider evidence and reconciliation.</p>
+<p>The acceptance record contains scenario, expected/observed result, evidence, environment, human test roles, independent reviewer, unresolved defect and retest. No test transfers value or claims a production rail is proven here. Country/provincial operational acceptance needs its own lawful, scoped evidence. Real funds, counterparties, cutoffs, fees, finality terms and transaction states cannot be determined from these design documents.</p>
+</main><footer>Source SHA-256: 04a6c5205aef5612ea1a4af749bc28adffb89b32acddcfdfaa2390b1fbcce1c3<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

@@ -210,11 +210,35 @@ def test_reconciliation_manifest_limits_forced_field_ownership():
     ]
     deployment = documents[3]
     container = deployment["spec"]["template"]["spec"]["containers"][0]
-    assert set(container) == {"name", "image", "envFrom"}
+    assert set(container) == {"name", "image", "envFrom", "env"}
     assert container["image"] == IMAGE
+    assert [item["name"] for item in container["env"]] == [
+        "M365_CLIENT_ID",
+        "M365_CLIENT_SECRET",
+        "M365_TENANT_ID",
+    ]
     assert documents[1]["spec"] == {
         "parameters": {"clientID": "11111111-1111-4111-8111-111111111111"}
     }
+
+
+def test_remaining_manifest_excludes_scoped_reconciliation_resources():
+    module = load_runbook_module()
+    manifest = (ROOT / "deploy/k8s/tier-one-trading/deployment.yaml").read_text()
+    rendered = module.render_manifest(
+        manifest, IMAGE, "11111111-1111-4111-8111-111111111111"
+    )
+    documents = [
+        document
+        for document in yaml.safe_load_all(module.build_remaining_manifest(rendered))
+        if document
+    ]
+
+    assert [document["kind"] for document in documents] == [
+        "NetworkPolicy",
+        "Service",
+        "Ingress",
+    ]
 
 
 def test_rollout_removes_only_legacy_azure_credentials():

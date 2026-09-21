@@ -294,7 +294,7 @@ foreach ($def in $channels) {
             $entry.status = 'failed'
             $entry.error = $_.Exception.Message
             $failed++
-            Write-Host "  [fail] $displayName ù $($_.Exception.Message)" -ForegroundColor Red
+            Write-Host "  [fail] $displayName [byte 0x9d] $($_.Exception.Message)" -ForegroundColor Red
         }
     }
 

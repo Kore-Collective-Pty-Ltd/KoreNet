@@ -8,6 +8,11 @@ on:
       - 'EdgeNode.Service.Tests/**'
       - 'Infrastructure/edge-nodes/**'
       - 'Tools/mcp-bank-server/**'
+      - 'KoreNet.API/Services/Gateway/SovereignEndpointRegistry.cs'
+      - 'config/fleet/mcp-hub.json'
+      - 'MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-openapi.json'
+      - 'MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-plugin.json'
+      - 'tests/test_bank_mcp_router_registration.py'
       - '.github/workflows/edge-node-deploy.yml'
   pull_request:
     branches: [main]
@@ -16,6 +21,11 @@ on:
       - 'EdgeNode.Service.Tests/**'
       - 'Infrastructure/edge-nodes/**'
       - 'Tools/mcp-bank-server/**'
+      - 'KoreNet.API/Services/Gateway/SovereignEndpointRegistry.cs'
+      - 'config/fleet/mcp-hub.json'
+      - 'MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-openapi.json'
+      - 'MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-plugin.json'
+      - 'tests/test_bank_mcp_router_registration.py'
       - '.github/workflows/edge-node-deploy.yml'
   workflow_dispatch:
     inputs:
@@ -82,6 +92,19 @@ jobs:
 
       - name: Build BIC-scoped read-only bank MCP
         run: npm run build --prefix Tools/mcp-bank-server
+
+      - name: Lint bank MCP
+        run: npm run lint --prefix Tools/mcp-bank-server
+
+      - name: Test bank MCP contracts
+        run: npm test --prefix Tools/mcp-bank-server
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate bank MCP router parity
+        run: python -m pytest tests/test_bank_mcp_router_registration.py -q
 
       - name: Docker meta
         id: meta

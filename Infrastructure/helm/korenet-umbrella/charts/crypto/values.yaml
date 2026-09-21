@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/korenet/cryptohost
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: real-c3c2e6419446
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

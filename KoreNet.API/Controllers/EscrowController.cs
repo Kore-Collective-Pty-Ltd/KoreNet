@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
@@ -30,6 +31,19 @@ namespace KoreNet.API.Controllers
             _escrowService = escrowService;
             _logger = logger;
         }
+        private async Task<IActionResult> ExecuteEscrowOperationAsync(
+            string operation,
+            Dictionary<string, object> parameters,
+            CancellationToken ct)
+        {
+            var result = await _escrowService.ExecuteAsync(operation, parameters, ct);
+            var payload = JsonSerializer.SerializeToElement(result);
+            if (payload.ValueKind == JsonValueKind.Object &&
+                payload.TryGetProperty("success", out var success) &&
+                success.ValueKind == JsonValueKind.True)
+                return Ok(payload);
+            return StatusCode(StatusCodes.Status502BadGateway, payload);
+        }
         /// <summary>
         /// Create Escrow.
         /// </summary>
@@ -40,25 +54,16 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create")]
-        public async Task<IActionResult> CreateEscrow([FromBody] CreateEscrowApiRequest request)
-        {
-            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var contractHash = $"0x{Guid.NewGuid():N}";
-            return Ok(new
+        public Task<IActionResult> CreateEscrow([FromBody] CreateEscrowApiRequest request, CancellationToken ct)
+            => ExecuteEscrowOperationAsync("create", new Dictionary<string, object>
             {
-                success = true,
-                escrowId,
-                escrowAddress = $"KESC-{Guid.NewGuid().ToString()[..12].ToUpper()}",
-                contractHash,
-                amount = request.Amount,
-                currency = request.Currency,
-                status = "CREATED",
-                requiredSigners = request.RequiredSigners,
-                releaseConditions = request.ReleaseConditions,
-                disputeWindow = "24h",
-                createdAt = DateTime.UtcNow.ToString("O")
-            });
-        }
+                ["amount"] = request.Amount,
+                ["currency"] = request.Currency,
+                ["requiredSigners"] = request.RequiredSigners,
+                ["signerIds"] = request.SignerIds,
+                ["releaseConditions"] = request.ReleaseConditions,
+                ["beneficiaryAccount"] = request.BeneficiaryAccount
+            }, ct);
         /// <summary>
         /// Fund Escrow.
         /// </summary>
@@ -70,19 +75,13 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{escrowId}/fund")]
-        public async Task<IActionResult> FundEscrow(string escrowId, [FromBody] FundEscrowRequest request)
-        {
-            return Ok(new
+        public Task<IActionResult> FundEscrow(string escrowId, [FromBody] FundEscrowRequest request, CancellationToken ct)
+            => ExecuteEscrowOperationAsync("fund", new Dictionary<string, object>
             {
-                success = true,
-                escrowId,
-                treasuryHoldId = $"THD-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                amount = request.Amount,
-                status = "FUNDED",
-                ledgerStatus = "Escrow-Pending",
-                fundedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
+                ["escrowId"] = escrowId,
+                ["amount"] = request.Amount,
+                ["sourceVault"] = request.SourceVault
+            }, ct);
         /// <summary>
         /// Release Escrow.
         /// </summary>
@@ -94,20 +93,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{escrowId}/release")]
-        public async Task<IActionResult> ReleaseEscrow(string escrowId, [FromBody] ReleaseEscrowApiRequest request)
-        {
-            return Ok(new
+        public Task<IActionResult> ReleaseEscrow(string escrowId, [FromBody] ReleaseEscrowApiRequest request, CancellationToken ct)
+            => ExecuteEscrowOperationAsync("release", new Dictionary<string, object>
             {
-                success = true,
-                escrowId,
-                releaseCode = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                settlementId = $"STL-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                signaturesCollected = request.Signatures?.Length ?? 0,
-                requiredSignatures = 2,
-                released = true,
-                releasedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
+                ["escrowId"] = escrowId,
+                ["signatures"] = request.Signatures
+            }, ct);
         /// <summary>
         /// Conclude Escrow (finalize and close smart contract).
         /// </summary>
@@ -118,25 +109,15 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("conclude")]
-        [AllowAnonymous]
-        public async Task<IActionResult> ConcludeEscrow([FromBody] ConcludeEscrowRequest request)
-        {
-            _logger.LogInformation("[ESCROW] Conclude escrow {EscrowId}", request.EscrowId);
-            return Ok(new
+        public Task<IActionResult> ConcludeEscrow([FromBody] ConcludeEscrowRequest request, CancellationToken ct)
+            => ExecuteEscrowOperationAsync("conclude", new Dictionary<string, object>
             {
-                success = true,
-                escrowId = request.EscrowId,
-                conclusionId = $"CONC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                koreId = request.KoreId,
-                status = "CONCLUDED",
-                smartContractFinalized = true,
-                fundsReleased = true,
-                anchoredOnChain = true,
-                anchorChain = "KoreChain",
-                concludedAt = DateTime.UtcNow.ToString("O"),
-                message = "Escrow smart contract concluded and finalized"
-            });
-        }
+                ["escrowId"] = request.EscrowId,
+                ["koreId"] = request.KoreId,
+                ["uetr"] = request.Uetr,
+                ["reason"] = request.Reason,
+                ["finalizeSmartContract"] = request.FinalizeSmartContract
+            }, ct);
         /// <summary>
         /// Get Escrow.
         /// </summary>
@@ -147,26 +128,15 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{escrowId}")]
-        public async Task<IActionResult> GetEscrow(string escrowId)
+        public async Task<IActionResult> GetEscrow(string escrowId, CancellationToken ct)
         {
-            return Ok(new
-            {
-                success = true,
-                escrowId,
-                status = "ACTIVE",
-                platform = "KoreNet Escrow Framework",
-                contractType = "Multisig Escrow with on-chain anchor + off-chain bank settlement",
-                settlementPolicy = "T+0 subject to bank confirmation",
-                requiredSigners = 2,
-                conditions = new[]
-                {
-                    new { condition = "bank_credit_confirmation_received", status = "PENDING" },
-                    new { condition = "treasury_release_approved", status = "PENDING" },
-                    new { condition = "client_portal_visibility_flag_set", status = "PENDING" }
-                },
-                auditTrail = "always-on, immutable, LICK signature",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            var result = await _escrowService.GetStatusAsync(escrowId, ct);
+            var payload = JsonSerializer.SerializeToElement(result);
+            if (payload.ValueKind == JsonValueKind.Object &&
+                payload.TryGetProperty("reason", out var reason) &&
+                reason.GetString() == "service_unavailable")
+                return StatusCode(StatusCodes.Status502BadGateway, payload);
+            return Ok(payload);
         }
         /// <summary>
         /// Verify Condition.
@@ -179,18 +149,13 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{escrowId}/verify-condition")]
-        public async Task<IActionResult> VerifyCondition(string escrowId, [FromBody] VerifyConditionRequest request)
-        {
-            return Ok(new
+        public Task<IActionResult> VerifyCondition(string escrowId, [FromBody] VerifyConditionRequest request, CancellationToken ct)
+            => ExecuteEscrowOperationAsync("verify-condition", new Dictionary<string, object>
             {
-                success = true,
-                escrowId,
-                conditionId = request.ConditionId,
-                conditionHash = request.ConditionHash,
-                verified = true,
-                verifiedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
+                ["escrowId"] = escrowId,
+                ["conditionId"] = request.ConditionId,
+                ["conditionHash"] = request.ConditionHash
+            }, ct);
         /// <summary>
         /// Raise Dispute.
         /// </summary>
@@ -202,19 +167,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{escrowId}/dispute")]
-        public async Task<IActionResult> RaiseDispute(string escrowId, [FromBody] DisputeRequest request)
-        {
-            return Ok(new
+        public Task<IActionResult> RaiseDispute(string escrowId, [FromBody] DisputeRequest request, CancellationToken ct)
+            => ExecuteEscrowOperationAsync("dispute", new Dictionary<string, object>
             {
-                success = true,
-                escrowId,
-                disputeId = $"DSP-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                reason = request.Reason,
-                status = "UNDER_REVIEW",
-                escalatedTo = new[] { "Compliance", "Executive" },
-                raisedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
+                ["escrowId"] = escrowId,
+                ["reason"] = request.Reason
+            }, ct);
         /// <summary>
         /// Rollback Escrow.
         /// </summary>
@@ -226,19 +184,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{escrowId}/rollback")]
-        public async Task<IActionResult> RollbackEscrow(string escrowId, [FromBody] EscrowControllerRollbackRequest request)
-        {
-            return Ok(new
+        public Task<IActionResult> RollbackEscrow(string escrowId, [FromBody] EscrowControllerRollbackRequest request, CancellationToken ct)
+            => ExecuteEscrowOperationAsync("rollback", new Dictionary<string, object>
             {
-                success = true,
-                escrowId,
-                incidentId = $"INC-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                reason = request.Reason,
-                fundsUnreserved = true,
-                notified = new[] { "Compliance", "Executive", "Treasury" },
-                rolledBackAt = DateTime.UtcNow.ToString("O")
-            });
-        }
+                ["escrowId"] = escrowId,
+                ["reason"] = request.Reason
+            }, ct);
         /// <summary>
         /// Get Stats.
         /// </summary>
@@ -248,19 +199,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("stats")]
-        public async Task<IActionResult> GetStats()
-        {
-            return Ok(new
-            {
-                success = true,
-                totalEscrows = 0,
-                activeEscrows = 0,
-                releasedEscrows = 0,
-                disputedEscrows = 0,
-                totalValueLocked = 0m,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
+        public Task<IActionResult> GetStats(CancellationToken ct)
+            => ExecuteEscrowOperationAsync("stats", new Dictionary<string, object>(), ct);
         /// <summary>
         /// Health.
         /// </summary>
@@ -457,7 +397,13 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{escrowId}/multisig-approve")]
-        public async Task<IActionResult> MultisigApprove(string escrowId, [FromBody] MultisigApproveRequest request) => Ok(new { success = true, escrowId, signerId = request.SignerId, signatureHash = $"0x{Guid.NewGuid():N}", approvalsReceived = 1, approvalsRequired = 2, status = "PENDING_APPROVAL", approvedAt = DateTime.UtcNow.ToString("O") });
+        public Task<IActionResult> MultisigApprove(string escrowId, [FromBody] MultisigApproveRequest request, CancellationToken ct)
+            => ExecuteEscrowOperationAsync("multisig-approve", new Dictionary<string, object>
+            {
+                ["escrowId"] = escrowId,
+                ["signerId"] = request.SignerId,
+                ["signature"] = request.Signature
+            }, ct);
 
 }
 

@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Teams.Integration.Module\Teams.Integration.Module.csproj" />
     <ProjectReference Include="..\KoreNet.Teams\KoreNet.Teams.csproj" />
     <ProjectReference Include="..\KoreNet.Shared\KoreNet.Shared.csproj" />
     <ProjectReference Include="..\KoreNet.Config\KoreNet.Config.csproj" />

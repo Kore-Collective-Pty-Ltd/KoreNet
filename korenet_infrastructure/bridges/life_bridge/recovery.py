@@ -76,6 +76,20 @@ def resume_transfer(transfer_id: str) -> Dict[str, Any]:
             "reason": f"Status {status.value} is not resumable.",
         }
 
+    identifier_field = {
+        BridgeTransferStatus.EXCHANGE_ORDER_SUBMITTED: "exchangeOrderId",
+        BridgeTransferStatus.EXCHANGE_WITHDRAWAL_SUBMITTED: "exchangeWithdrawalRef",
+    }.get(status)
+    if identifier_field is not None:
+        identifier = snap.get(identifier_field)
+        if not isinstance(identifier, str) or not identifier.strip():
+            return {
+                "transferId": transfer_id,
+                "action": "HALT",
+                "reason": f"Missing or invalid {identifier_field}; manual operator review required.",
+                "status": status.value,
+            }
+
     cfg = load_config()
     executor = ValeExchangeExecutor(cfg, state_store=get_state_store())
     request = BridgeRequest(
@@ -102,6 +116,6 @@ def resume_transfer(transfer_id: str) -> Dict[str, Any]:
     return {
         "transferId": transfer_id,
         "action": "HALT",
-        "reason": "Ambiguous resume point — manual operator review required.",
+        "reason": "Ambiguous resume point - manual operator review required.",
         "status": status.value,
     }

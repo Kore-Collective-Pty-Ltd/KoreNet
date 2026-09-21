@@ -73,18 +73,24 @@ spec:
               containerPort: {{ .Values.service.http.targetPort | default 8080 }}
               protocol: TCP
           {{- if kindIs "slice" .Values.env }}
+          {{- range .Values.env }}
+          {{- $normalizedName := lower (replace "__" ":" .name) }}
+          {{- if has $normalizedName (list "redis_connection_string" "connectionstrings:redis" "redis:connectionstring") }}
+          {{- fail "Redis configuration aliases are managed by the korenet-api template and must not be supplied in env" }}
+          {{- end }}
+          {{- end }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: Events__ServiceBus__BondConnectionString
               valueFrom:
                 secretKeyRef:
@@ -298,6 +304,18 @@ spec:
                   name: {{ $fnbCredSecret }}
                   key: {{ $fnbClientSecretKey }}
                   optional: {{ .Values.fnbBankCredentials.optional }}
+            - name: FNB__TreasuryAccountId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: FNB__TreasuryAccountId
+                  optional: true
+            - name: FNB__CorporateAccountId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: FNB__CorporateAccountId
+                  optional: true
             {{- if and .Values.fnbBankCredentials.useKeyVaultCsi .Values.fnbBankCredentials.baseUrlKey }}
             - name: FnbApi__BaseUrl
               valueFrom:
@@ -581,7 +599,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             {{- end }}
             - name: FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN
               valueFrom:

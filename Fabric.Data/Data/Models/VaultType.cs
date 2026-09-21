@@ -8,6 +8,7 @@ namespace Fabric.Data.Data.Models
         Sovereign = 3,
         Reserve = 4,
         Perpetual = 5,
-        Callable = 6
+        Callable = 6,
+        Operational = 7
     }
 }

@@ -1,0 +1,78 @@
+name: Teams Approval Persistence CI
+
+on:
+  pull_request:
+    paths:
+      - 'KoreNet.Teams/**'
+      - 'KoreNet.Teams.Tests/**'
+      - 'KoreNet.Shared/Teams/**'
+      - 'Teams.Integration.Module/**'
+      - 'MSTeamsNotification.Module/**'
+      - 'MSTeamsNotification.Module.Tests/**'
+      - 'Tools/runbook-executor/src/teamsR1ReviewReleaseRunbook*'
+      - 'config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml'
+      - 'deploy/k8s/mcp-runbook-executor/teams-review-prerequisites.patch.yaml'
+      - 'deploy/k8s/mcp-runbook-executor/rbac-teams-r1-review-release.yaml'
+      - 'Scripts/deploy/stage-teams-review-context.ps1'
+      - 'Fabric.Data/Entities/Teams/**'
+      - 'Fabric.Data/Migrations/*Teams*'
+      - '.github/workflows/teams-approval-persistence-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  persistence:
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: teams_approval_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --publish 127.0.0.1::5432
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run Teams tests with PostgreSQL
+        shell: bash
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          endpoint="$(docker port "$POSTGRES_CONTAINER" 5432/tcp)"
+          test "${endpoint%:*}" = "127.0.0.1"
+          export TEAMS_APPROVAL_TEST_CONNECTION="Host=127.0.0.1;Port=${endpoint##*:};Database=teams_approval_test;Username=postgres;SSL Mode=Disable;Timeout=5"
+          dotnet test KoreNet.Teams.Tests/KoreNet.Teams.Tests.csproj --nologo --logger trx --results-directory TestResults/teams-approval
+      - name: Test delegated Teams bot bridge
+        run: dotnet test MSTeamsNotification.Module.Tests/MSTeamsNotification.Module.Tests.csproj --nologo --logger trx --results-directory TestResults/teams-approval
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install executor test dependencies
+        run: npm ci --prefix Tools/runbook-executor --ignore-scripts
+      - name: Verify release adapter with PostgreSQL
+        shell: bash
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          endpoint="$(docker port "$POSTGRES_CONTAINER" 5432/tcp)"
+          test "${endpoint%:*}" = "127.0.0.1"
+          export TEAMS_RELEASE_TEST_PORT="${endpoint##*:}"
+          node Tools/runbook-executor/node_modules/jest/bin/jest.js --config Tools/runbook-executor/jest.config.js --runInBand --runTestsByPath Tools/runbook-executor/src/teamsR1ReviewReleaseRunbook.test.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: teams-approval-test-results
+          path: TestResults/teams-approval
+          if-no-files-found: warn

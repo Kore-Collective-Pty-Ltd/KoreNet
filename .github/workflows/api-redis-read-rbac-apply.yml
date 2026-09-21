@@ -1,0 +1,196 @@
+name: Redis - Install Approved Verification Reads
+run-name: Redis verification RBAC ${{ inputs.correlationId }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact reviewed main commit
+        required: true
+        type: string
+      manifestSha256:
+        description: SHA256 of the approved four-object read grant
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact Redis read grant runbook confirmation
+        required: true
+        type: string
+      correlationId:
+        description: UUID linking approval and result
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: api-redis-read-rbac
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    env:
+      KORENET_RUNBOOK_ID: RB-API-REDIS-READ-RBAC-APPLY-001
+      KORENET_CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+      KORENET_CORRELATION_ID: ${{ inputs.correlationId }}
+      SOURCE_SHA: ${{ inputs.sourceSha }}
+      MANIFEST_SHA256: ${{ inputs.manifestSha256 }}
+      RECEIPT_PATH: ''
+      PNR_PREFLIGHT_DISABLED: 'false'
+      PNR_PREFLIGHT_URL: http://127.0.0.1:28082
+    steps:
+      - name: Initialize isolated paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "AZURE_CONFIG_DIR=$RUNNER_TEMP/az-redis-rbac-$GITHUB_RUN_ID" >> "$GITHUB_ENV"
+          echo "KUBECONFIG=$RUNNER_TEMP/kube-redis-rbac-$GITHUB_RUN_ID" >> "$GITHUB_ENV"
+          echo "RECEIPT_PATH=$RUNNER_TEMP/redis-rbac-$GITHUB_RUN_ID.json" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate immutable source and confirmation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          [[ "$SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$MANIFEST_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          test "$KORENET_CONFIRMATION_PHRASE" = 'CONFIRM RUNBOOK EXECUTION: RB-API-REDIS-READ-RBAC-APPLY-001'
+          test "$MANIFEST_SHA256" = "$(sha256sum deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml | cut -d' ' -f1)"
+
+      - name: Install reporting dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/redis-rbac-venv-$GITHUB_RUN_ID"
+          "$RUNNER_TEMP/redis-rbac-venv-$GITHUB_RUN_ID/bin/pip" install PyYAML azure-identity azure-servicebus
+          echo "$RUNNER_TEMP/redis-rbac-venv-$GITHUB_RUN_ID/bin" >> "$GITHUB_PATH"
+
+      - name: Azure login through OIDC
+        id: azure-login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - uses: azure/aks-set-context@v4
+        with:
+          resource-group: korenetprod
+          cluster-name: akskoreneet
+          admin: 'false'
+          use-kubelogin: 'true'
+
+      - name: Require result reporting configuration
+        shell: bash
+        env:
+          SERVICE_BUS_NAMESPACE_FQDN: ${{ vars.SERVICE_BUS_NAMESPACE_FQDN }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: |
+          python - <<'PY'
+          import os, re
+          from urllib.parse import urlparse
+          from uuid import UUID
+          UUID(os.environ['KORENET_CORRELATION_ID'])
+          if not re.fullmatch(r'[a-z0-9-]+\.servicebus\.windows\.net', os.environ['SERVICE_BUS_NAMESPACE_FQDN']):
+              raise SystemExit('Service Bus namespace required')
+          webhook = urlparse(os.environ['TEAMS_WEBHOOK_URL'])
+          if webhook.scheme != 'https' or not webhook.hostname or webhook.username or webhook.password:
+              raise SystemExit('HTTPS Teams reporting required')
+          PY
+
+      - name: Verify PNR and install only approved read grants
+        shell: bash
+        run: |
+          set -euo pipefail
+          export KORENET_RUNBOOK_PARAMETERS="$(python -c 'import json,os; print(json.dumps({"sourceSha":os.environ["SOURCE_SHA"],"manifestSha256":os.environ["MANIFEST_SHA256"],"execute":True,"executionIntentObject":{"runbookId":os.environ["KORENET_RUNBOOK_ID"],"requestedAction":"INSTALL_APPROVED_REDIS_READ_GRANTS","financialExecution":False}}))')"
+          kubectl --context akskoreneet -n korenet port-forward service/koreops-pnr 28082:8080 >"$RUNNER_TEMP/redis-pnr-$GITHUB_RUN_ID.log" 2>&1 &
+          FORWARD_PID=$!
+          trap 'kill "$FORWARD_PID" 2>/dev/null || true' EXIT
+          export FORWARD_PID
+          python - <<'PY'
+          import os, socket, time
+          for attempt in range(20):
+              os.kill(int(os.environ['FORWARD_PID']), 0)
+              try:
+                  with socket.create_connection(('127.0.0.1', 28082), timeout=1):
+                      break
+              except OSError:
+                  if attempt == 19:
+                      raise
+                  time.sleep(0.5)
+          PY
+          PNR_PREFLIGHT_TOKEN="$(kubectl --context akskoreneet -n korenet-copilot get secret pnr-ops-auth -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "$PNR_PREFLIGHT_TOKEN"
+          echo "::add-mask::$PNR_PREFLIGHT_TOKEN"
+          export PNR_PREFLIGHT_TOKEN
+          python Scripts/rb_api_redis_read_rbac_apply_001.py --workflow-apply
+
+      - name: Publish correlated result
+        if: always() && steps.azure-login.outcome == 'success'
+        shell: bash
+        env:
+          SERVICE_BUS_NAMESPACE_FQDN: ${{ vars.SERVICE_BUS_NAMESPACE_FQDN }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from azure.identity import AzureCliCredential
+          from azure.servicebus import ServiceBusClient, ServiceBusMessage
+          receipt = Path(os.environ['RECEIPT_PATH'])
+          event = json.loads(receipt.read_text()) if receipt.exists() else {
+              'status': 'FAILED', 'correlationId': os.environ['KORENET_CORRELATION_ID'],
+              'causationId': os.environ['KORENET_CORRELATION_ID'], 'runbookId': os.environ['KORENET_RUNBOOK_ID'],
+              'eventType': 'redis.read.rbac.result', 'source': 'redis-read-rbac-workflow',
+              'severity': 'HIGH', 'timestampUtc': datetime.now(timezone.utc).isoformat()}
+          event['workflowStatus'] = os.environ['JOB_STATUS']
+          receipt.write_text(json.dumps(event, indent=2))
+          print(json.dumps(event))
+          failures = []
+          try:
+              with ServiceBusClient(os.environ['SERVICE_BUS_NAMESPACE_FQDN'], AzureCliCredential()) as client:
+                  with client.get_topic_sender('korenet-infrastructure-errors') as sender:
+                      sender.send_messages(ServiceBusMessage(json.dumps(event), correlation_id=event['correlationId'], content_type='application/json'))
+          except Exception:
+              failures.append('Service Bus delivery failed')
+          try:
+              body = json.dumps({'text': f"Redis read grants: {event['status']}; correlationId={event['correlationId']}; no Redis activation"}).encode()
+              with urllib.request.urlopen(urllib.request.Request(os.environ['TEAMS_WEBHOOK_URL'], data=body, headers={'Content-Type':'application/json'}), timeout=15) as response:
+                  if not 200 <= response.status < 300:
+                      raise RuntimeError('Teams rejected')
+          except Exception:
+              failures.append('Teams delivery failed')
+          if failures:
+              raise SystemExit('; '.join(failures))
+          PY
+
+      - name: Retain verification receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redis-read-rbac-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Remove ephemeral authentication files
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$KUBECONFIG"
+          rm -rf "$AZURE_CONFIG_DIR"

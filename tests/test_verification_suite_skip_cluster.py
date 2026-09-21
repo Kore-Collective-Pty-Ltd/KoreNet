@@ -51,3 +51,33 @@ def test_skip_cluster_capability_fallback_returns_an_fqdn():
     assert "$primary = $Candidates[0]" in source
     assert 'return $(if ($primary -like \'*.*\') { $primary } else { "$primary.$Domain" })' in source
     assert "return $Candidates[0]" not in source
+
+
+def test_catalog_accepts_complete_supersets_without_hiding_missing_domains():
+    source = (
+        REPO_ROOT / "Scripts" / "Invoke-KoreNetVerificationSuite.ps1"
+    ).read_text(encoding="utf-8")
+
+    assert "$records.Count -ge $script:ExpectedSearchDomains.Count" in source
+    assert "$records.Count -eq $script:ExpectedSearchDomains.Count" not in source
+    assert "Where-Object { $_.status -ne 'PASS' }" in source
+
+
+def test_idle_completed_treasury_migration_is_healthy():
+    source = (
+        REPO_ROOT / "Scripts" / "Invoke-KoreNetVerificationSuite.ps1"
+    ).read_text(encoding="utf-8")
+
+    assert "$want -eq 0 -or $ready -ge $want" in source
+    assert "scaled to 0 (idle/complete)" in source
+
+
+def test_search_visibility_probes_the_service_liveness_contract_first():
+    source = (
+        REPO_ROOT / "Scripts" / "Invoke-KoreNetVerificationSuite.ps1"
+    ).read_text(encoding="utf-8")
+
+    search_line = next(
+        line for line in source.splitlines() if "Key='search-bar-visibility'" in line
+    )
+    assert "Paths=@('/healthz','/health','/','/search')" in search_line

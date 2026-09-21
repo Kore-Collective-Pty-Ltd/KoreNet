@@ -12,6 +12,7 @@ Usage:
   export FABRIC_DB_CONN='Host=...;Port=5432;Database=korenet_fabric;Username=...;Password=...'
   python Scripts/run_migration_orchestration.py
   python Scripts/run_migration_orchestration.py --verify-only
+    python Scripts/run_migration_orchestration.py --plan
   python Scripts/run_migration_orchestration.py --probe-orchestrate --swift SBZAZAJJ
 """
 from __future__ import annotations
@@ -29,26 +30,51 @@ from typing import Any, Dict, List
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
-
-def _load_apply_module():
-    """Load _apply_pending_migrations so apply and verify share one migration list."""
+def migration_registry():
     spec = importlib.util.spec_from_file_location(
-        "korenet_apply_pending_migrations", REPO_ROOT / "_apply_pending_migrations.py"
+        "fabric_migration_registry", REPO_ROOT / "_apply_pending_migrations.py"
     )
     if spec is None or spec.loader is None:
-        raise RuntimeError("Cannot load _apply_pending_migrations.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
+        raise RuntimeError("Fabric migration registry unavailable")
+    registry = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(registry)
+    registry.assert_migration_coverage()
+    return registry
 
 
-# Verify exactly what apply applies. This used to be a hand-maintained copy that had
-# drifted to 18 of the 33 applied migrations, so verification passed while silently
-# checking half the set.
-_APPLY = _load_apply_module()
-MIGRATION_IDS: List[str] = list(dict.fromkeys(_APPLY.MIGRATION_IDS))
-DEFERRED_MIGRATIONS: Dict[str, str] = dict(_APPLY.DEFERRED_MIGRATIONS)
+def migration_plan() -> Dict[str, Any]:
+    registry = migration_registry()
+    return {
+        "status": "PLAN_ONLY",
+        "executionAuthorized": False,
+        "databaseInspected": False,
+        "migrations": list(registry.MIGRATION_IDS),
+        "deferredMigrations": dict(registry.DEFERRED_MIGRATIONS),
+        "verificationRunbook": {
+            "runbookId": "RB-FABRICDB-ORCHESTRATION-001",
+            "mode": "verify",
+            "requiredMigrationIds": list(registry.MIGRATION_IDS),
+            "tenantIdRequired": True,
+            "approvalRequired": True,
+            "liveRegistrationVerified": False,
+            "executionIntentObject": {
+                "runbookId": "RB-FABRICDB-ORCHESTRATION-001",
+                "requestedAction": "VERIFY_FABRICDB_MIGRATION_HISTORY",
+                "verificationOnly": True,
+                "movesMoney": False,
+            },
+        },
+        "separateGovernedMigrations": [
+            {
+                "runbookId": "RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001",
+                "artifact": "Tools/runbook-executor/ledger-freeze.sql",
+                "includedInApply": False,
+                "readiness": "NOT_EVALUATED",
+                "requiredEvidence": ["RECOVERY", "AZURE_ACCEPTANCE", "ROLE_REVIEW", "QUIESCENCE"],
+                "executionPath": "approved-runbook-executor",
+            }
+        ],
+    }
 
 VERIFY_CHECKS: List[Dict[str, str]] = [
     {
@@ -174,41 +200,41 @@ def phase_apply() -> Dict[str, Any]:
 
 
 def phase_verify() -> Dict[str, Any]:
+    registry = migration_registry()
+    migration_ids = list(registry.MIGRATION_IDS)
     conn = _connect()
-    cur = conn.cursor()
     results: Dict[str, Any] = {
-        "ok": True,
-        "migrations": {},
-        "checks": [],
-        "deferred": DEFERRED_MIGRATIONS,
-        "counts": {
-            "expected": len(MIGRATION_IDS),
-            "deferred": len(DEFERRED_MIGRATIONS),
-        },
+        "ok": True, "migrations": {}, "checks": [],
+        "scope": "registered_fabric_migrations_only",
+        "deferredMigrations": dict(registry.DEFERRED_MIGRATIONS),
+        "ledgerFreezeReadiness": "NOT_EVALUATED",
     }
+    try:
+        conn.set_session(readonly=True, autocommit=False)
+        with conn.cursor() as cur:
+            cur.execute(
+                'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
+                (migration_ids,),
+            )
+            applied = {row[0] for row in cur.fetchall()}
+            for migration_id in migration_ids:
+                ok = migration_id in applied
+                results["migrations"][migration_id] = ok
+                if not ok:
+                    results["ok"] = False
 
-    cur.execute(
-        'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
-        (MIGRATION_IDS,),
-    )
-    applied = {r[0] for r in cur.fetchall()}
-    for mid in MIGRATION_IDS:
-        ok = mid in applied
-        results["migrations"][mid] = ok
-        if not ok:
-            results["ok"] = False
-
-    for check in VERIFY_CHECKS:
-        cur.execute(check["sql"])
-        exists = bool(cur.fetchone()[0])
-        entry = {"migration": check["migration"], "ok": exists, "sql": check["sql"]}
-        results["checks"].append(entry)
-        if not exists:
-            results["ok"] = False
-
-    cur.close()
-    conn.close()
-    return results
+            for check in VERIFY_CHECKS:
+                if check["migration"] not in migration_ids:
+                    continue
+                cur.execute(check["sql"])
+                exists = bool(cur.fetchone()[0])
+                entry = {"migration": check["migration"], "ok": exists, "sql": check["sql"]}
+                results["checks"].append(entry)
+                if not exists:
+                    results["ok"] = False
+        return results
+    finally:
+        conn.close()
 
 
 def phase_probe_orchestrate(swift: str, correlation_id: str | None) -> Dict[str, Any]:
@@ -227,12 +253,19 @@ def phase_probe_orchestrate(swift: str, correlation_id: str | None) -> Dict[str,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="KoreNet FabricDb migration orchestration")
+    parser.add_argument("--plan", action="store_true", help="List registry and governed handoffs without loading credentials or connecting")
     parser.add_argument("--verify-only", action="store_true", help="Skip apply; verify history + schema only")
     parser.add_argument("--skip-verify", action="store_true", help="Apply only; skip post-verify")
     parser.add_argument("--probe-orchestrate", action="store_true", help="Probe sovereign stack orchestrate-all after migrations")
     parser.add_argument("--swift", default="SBZAZAJJ", help="SWIFT for orchestrate-all probe")
     parser.add_argument("--correlation-id", default=None)
     args = parser.parse_args()
+
+    if args.plan:
+        if args.probe_orchestrate or args.skip_verify or args.verify_only:
+            parser.error("--plan cannot be combined with execution or verification modes")
+        print(json.dumps(migration_plan(), indent=2))
+        return 0
 
     _load_dotenv()
     report: Dict[str, Any] = {

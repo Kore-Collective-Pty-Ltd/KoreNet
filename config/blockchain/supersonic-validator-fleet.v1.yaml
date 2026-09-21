@@ -1,0 +1,68 @@
+apiVersion: korenet.cloud/v1
+kind: SupersonicValidatorFleetReadiness
+metadata:
+  name: supersonic-validator-fleet
+  version: v1
+spec:
+  requestedUniversalCount: 177
+  mode: NON_SIGNING_VALIDATION_GATEWAY
+  activation: BLOCKED
+  supersonic:
+    enabled: true
+  requiredZones:
+    count: 3
+    distribution:
+      - zone: REQUIRED_ZONE_1
+        replicas: 59
+      - zone: REQUIRED_ZONE_2
+        replicas: 59
+      - zone: REQUIRED_ZONE_3
+        replicas: 59
+  sourceAuditDesiredAdapterReplicas:
+    classification: DESIRED_ADAPTER_REPLICAS_NOT_CHAIN_NATIVE_VALIDATOR_ADMISSION
+    source: Infrastructure/k8s/validators-deployment.yaml
+    total: 161
+    distribution:
+      KoreChain: 77
+      ethereum: 12
+      bitcoin: 12
+      bsc: 12
+      polygon: 12
+      tron: 12
+      avalanche: 12
+      arbitrum: 12
+  rollout:
+    waves: [3, 9, 27, 59, 118, 177]
+    progression: MANUAL_EVIDENCE_GATED
+  mandatoryGates:
+    capacity:
+      status: MISSING
+      requirement: Verified per-zone schedulable capacity and storage headroom for every wave
+    immutableImage:
+      status: MISSING
+      requirement: Reviewed source SHA bound to signed image digest, SBOM, and provenance
+    hsmNonExportableKey:
+      status: MISSING
+      requirement: Per-validator non-exportable HSM key and attested signer integration
+    antiEquivocation:
+      status: MISSING
+      requirement: Durable anti-equivocation and slashing-protection database with restore test
+    chainAdmission:
+      status: MISSING
+      requirement: Chain-specific admission, stake, identity, and protocol conformance evidence
+    pdbAndSpread:
+      status: MISSING
+      requirement: Three verified zones, required anti-affinity, topology spread, and PDB behavior
+    backupRestore:
+      status: MISSING
+      requirement: Per-chain snapshot, backup, restore, and recovery-time evidence
+    slashingDatabase:
+      status: MISSING
+      requirement: HA slashing database with fencing, consistency, and disaster recovery evidence
+    observability:
+      status: MISSING
+      requirement: ServiceMonitor, chain-specific alerts, quorum/finality metrics, logs, and traces
+  prohibitedClaims:
+    - Adapter replica count proves chain-native validator admission
+    - Supersonic optimization enables signing authority
+    - Desired state proves live capacity, stake, identity, endpoint, or regional readiness

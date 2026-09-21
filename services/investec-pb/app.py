@@ -1,7 +1,8 @@
 """Investec Programmable Banking integration — HTTP surface (FastAPI).
 
 READ-ONLY observability over a real, Investec-issued Programmable Banking
-account: list accounts, read balance, read transactions. Investec is the
+account: list accounts, read balance, read transactions, and verify saved
+beneficiary readiness. Investec is the
 licensed issuer; this service never issues cards, never moves money, and never
 fabricates a balance or funding state. Value-moving actions (transfers/pay) are
 intentionally absent and remain gated behind the runbook executor.
@@ -131,6 +132,56 @@ def transactions(
         "get_transactions",
         lambda: _get_client().get_transactions(account_id, fromDate, toDate),
     )
+
+
+@app.get("/api/v1/profiles/{profile_id}/accounts/{account_id}/beneficiary-readiness")
+def beneficiary_readiness(
+    profile_id: str,
+    account_id: str,
+    accountLast4: str,  # noqa: N803 (public API query parameter)
+    bank: str,
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
+    if len(accountLast4) != 4 or not accountLast4.isdigit():
+        raise HTTPException(status_code=400, detail="accountLast4 must be four digits")
+
+    cid = _corr(x_correlation_id)
+
+    def check() -> Dict[str, Any]:
+        response = _get_client().get_beneficiaries(profile_id, account_id)
+        beneficiaries = response.get("data", [])
+        normalized_bank = bank.strip().casefold()
+
+        def bank_matches(item: Dict[str, Any]) -> bool:
+            bank_name = str(item.get("bank", "")).strip()
+            bank_initials = "".join(
+                word[0] for word in bank_name.split() if word and word[0].isalnum()
+            ).casefold()
+            return (
+                normalized_bank in bank_name.casefold()
+                or normalized_bank == bank_initials
+            )
+
+        matches = [
+            item
+            for item in beneficiaries
+            if str(item.get("accountNumber", "")).endswith(accountLast4)
+            and bank_matches(item)
+        ]
+        return {
+            "beneficiaryFound": len(matches) == 1,
+            "matchCount": len(matches),
+            "accountNumberMasked": f"*******{accountLast4}",
+            "bank": bank.strip(),
+            "beneficiaryIdPresent": len(matches) == 1
+            and bool(matches[0].get("beneficiaryId")),
+            "priorPaymentRecorded": len(matches) == 1
+            and bool(matches[0].get("lastPaymentDate")),
+            "fasterPaymentAllowed": len(matches) == 1
+            and matches[0].get("fasterPaymentAllowed") is True,
+        }
+
+    return _handle(cid, "get_beneficiary_readiness", check)
 
 
 @app.exception_handler(Exception)

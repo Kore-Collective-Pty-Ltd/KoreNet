@@ -1,0 +1,10 @@
+Source: pod describe, akskoreneet/default/ncd-portal-1; app container ncd-portal.
+Readiness: GET :8080/ready; initialDelay=5s; timeout=5s; period=5s; failureThreshold=6.
+Liveness: GET :8080/health; initialDelay=30s; timeout=10s; period=30s; failureThreshold=3.
+Startup: GET :8080/ready; initialDelay=5s; timeout=5s; period=5s; failureThreshold=36.
+Observed event: Readiness probe failed: context deadline exceeded (Client.Timeout exceeded while awaiting headers).
+App restartCount: 1. Previous termination: Reason=Error, exitCode=137. This alone does not prove OOM.
+App image: korenetsacr.azurecr.io/korenet/ncd-portal:7473178e36a43a7fda640132d061dc1b762b8615.
+App imageID: sha256:fed02ea3f178e3068ce09b61d39a9c84957baee841ccc89cef8c5085bd660668.
+Raw pod describe is deliberately excluded because it exposed a literal session secret.
+Application Gateway health probes: NOT_APPLICABLE_TO_DISCOVERED_ROUTE.

@@ -7,6 +7,10 @@ metadata:
     app.kubernetes.io/name: mcp-postgres-crm
     app.kubernetes.io/part-of: korenet-mcp
 spec:
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800
   selector:
     app: mcp-postgres-crm
   type: ClusterIP

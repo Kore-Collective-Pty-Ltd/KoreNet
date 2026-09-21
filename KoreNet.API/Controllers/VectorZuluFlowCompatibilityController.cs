@@ -1,6 +1,5 @@
 using Fabric.Data.Data;
 using Common.Fabric.Security;
-using KoreNet.API.Handlers;
 using KoreNet.API.Messaging;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -15,49 +14,17 @@ namespace KoreNet.API.Controllers;
 public sealed class VectorZuluFlowCompatibilityController : ControllerBase
 {
     private readonly FabricDbContext _db;
-    private readonly IVaultHandler _vaultHandler;
     private readonly ILickKeyService _lickKeys;
     private readonly IEventPublisher _eventPublisher;
 
     public VectorZuluFlowCompatibilityController(
         FabricDbContext db,
-        IVaultHandler vaultHandler,
         ILickKeyService lickKeys,
         IEventPublisher eventPublisher)
     {
         _db = db;
-        _vaultHandler = vaultHandler;
         _lickKeys = lickKeys;
         _eventPublisher = eventPublisher;
-    }
-
-    [HttpGet("/api/v1/vaults/{vaultId}/balance")]
-    [HttpGet("/api/v1/vault/{vaultId}/balance")]
-    [HttpGet("/v1/vaults/{vaultId}/balance")]
-    public async Task<IActionResult> GetVaultBalance(string vaultId)
-    {
-        try
-        {
-            var balance = await _vaultHandler.GetBalanceAsync(vaultId);
-            return Ok(new
-            {
-                success = true,
-                vaultId,
-                balance,
-                source = "fabric-vault",
-                timestampUtc = DateTimeOffset.UtcNow
-            });
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound(new
-            {
-                success = false,
-                vaultId,
-                status = "NOT_FOUND",
-                timestampUtc = DateTimeOffset.UtcNow
-            });
-        }
     }
 
     [HttpGet("/api/ull/status/{uetr}")]

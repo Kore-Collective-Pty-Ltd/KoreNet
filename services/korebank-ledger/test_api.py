@@ -17,7 +17,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import app  # noqa: E402
+from unittest.mock import patch
+from store import EventStore, EventPublisher
+
+with patch("store.EventStore", side_effect=lambda: EventStore(memory=True)), \
+    patch("store.EventPublisher", side_effect=lambda: EventPublisher(local=True)):
+    from app import app
 
 client = TestClient(app)
 

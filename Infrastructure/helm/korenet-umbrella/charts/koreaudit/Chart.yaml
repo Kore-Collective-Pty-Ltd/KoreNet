@@ -4,7 +4,6 @@ description: KoreAudit - Approval, Compliance, and Stamp Service for KYC/AML/OFA
 type: application
 version: 7.7.7
 appVersion: "7.7.7"
-category: compliance
 maintainers:
   - name: KoreNet Team
     email: bryan@korenet.cloud

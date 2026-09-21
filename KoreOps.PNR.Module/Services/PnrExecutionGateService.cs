@@ -36,21 +36,21 @@ public sealed class PnrExecutionGateService : IPnrExecutionGateService
     public PnrExecutionGateResult Evaluate(PnrDomain domain, bool hasExplicitApproval, bool hasVerification = false)
     {
         if (_state.IsKillSwitchArmed)
-            return Deny(domain, "GLOBAL KILL-SWITCH ARMED — all ExecutionAgents HALT");
+            return Deny(domain, "GLOBAL KILL-SWITCH ARMED [byte 0x97] all ExecutionAgents HALT");
 
         if (!_state.IsGoLiveArmed)
-            return Deny(domain, "GO-LIVE NOT ARMED — execution corridors locked");
+            return Deny(domain, "GO-LIVE NOT ARMED [byte 0x97] execution corridors locked");
 
         return domain switch
         {
             PnrDomain.Payment when !hasExplicitApproval =>
-                Deny(domain, "PAYMENTS ZERO TRUST — explicit approval required for every payment"),
+                Deny(domain, "PAYMENTS ZERO TRUST [byte 0x97] explicit approval required for every payment"),
             PnrDomain.Release when !hasExplicitApproval =>
-                Deny(domain, "RELEASES — approval mandatory"),
+                Deny(domain, "RELEASES [byte 0x97] approval mandatory"),
             PnrDomain.Release when !hasVerification =>
-                Deny(domain, "RELEASES — verification mandatory"),
+                Deny(domain, "RELEASES [byte 0x97] verification mandatory"),
             PnrDomain.Dev when RequiresDevApproval() && !hasExplicitApproval =>
-                Deny(domain, "DEV — approval required for code/infra changes"),
+                Deny(domain, "DEV [byte 0x97] approval required for code/infra changes"),
             _ => new PnrExecutionGateResult { Allowed = true, Domain = domain, Reason = "Corridor allows execution" }
         };
     }

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreOps.PNR.Module.Services;
 
 /// <summary>
-/// Anchors PNR control-plane state to CRM (GoLiveStatus field). Best-effort — arming does not fail if CRM is unreachable.
+/// Anchors PNR control-plane state to CRM (GoLiveStatus field). Best-effort \x97 arming does not fail if CRM is unreachable.
 /// </summary>
 public interface IPnrCrmGoLiveAnchoringClient
 {
@@ -46,7 +46,7 @@ public sealed class PnrCrmGoLiveAnchoringClient : IPnrCrmGoLiveAnchoringClient
     {
         if (!IsConfigured)
         {
-            _logger.LogWarning("CRM not configured — GoLiveStatus={Status} not anchored", status);
+            _logger.LogWarning("CRM not configured [byte 0x97] GoLiveStatus={Status} not anchored", status);
             return false;
         }
 

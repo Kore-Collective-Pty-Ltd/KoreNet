@@ -1,4 +1,4 @@
-{{- if .Values.ingress.enabled -}}
+{{- if and .Values.ingress.enabled (or (not .Values.ingress.ownerRelease) (eq .Release.Name .Values.ingress.ownerRelease)) -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -44,7 +44,7 @@ spec:
           {{- end }}
     {{- end }}
 {{- end }}
-{{- if .Values.grpcIngress.enabled }}
+{{- if and .Values.grpcIngress.enabled (or (not .Values.grpcIngress.ownerRelease) (eq .Release.Name .Values.grpcIngress.ownerRelease)) }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress

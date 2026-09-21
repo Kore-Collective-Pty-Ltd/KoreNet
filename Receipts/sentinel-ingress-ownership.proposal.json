@@ -1,0 +1,353 @@
+{
+  "correlationId": "e32a90c0-28c5-4d69-b86b-7e50080d7f07",
+  "observedAtUtc": "2026-09-19T00:41:25.837Z",
+  "context": "akskoreneet",
+  "status": "OFFLINE_RENDER_VERIFIED_LIVE_OWNERSHIP_REVIEW_REQUIRED",
+  "executionAuthorized": false,
+  "liveChangesPerformed": false,
+  "argo": {
+    "name": "korenet-akskoreneet",
+    "namespace": "argocd",
+    "uid": "f941d587-3024-4fe9-9067-a4d07d2aedd6",
+    "resourceVersion": "1247118675",
+    "revision": "5e5a6b5ea599a4efe81283144ebb28310456d0ed",
+    "helmValues": {
+      "parameters": [
+        {
+          "name": "kore-aegis.image.tag",
+          "value": "77.7.39"
+        },
+        {
+          "name": "kore-praetor.image.tag",
+          "value": "77.7.39"
+        },
+        {
+          "name": "kore-veritas.image.tag",
+          "value": "77.7.39"
+        },
+        {
+          "name": "kore-diplomat.image.tag",
+          "value": "77.7.39"
+        },
+        {
+          "name": "sentinel-enforce.service.http.targetPort",
+          "value": "80"
+        },
+        {
+          "name": "microsoftfabric-integration.serviceAccount.workloadIdentityClientId",
+          "value": "153559a8-cfd1-4b80-b370-44b03a2ba721"
+        }
+      ],
+      "valueFiles": [
+        "values.yaml",
+        "values-prod.yaml",
+        "values-prod-tls.yaml",
+        "values-prod-endpoints.yaml",
+        "values-eastus.yaml"
+      ]
+    },
+    "sync": "OutOfSync",
+    "health": "Degraded",
+    "operationPresent": true,
+    "operationPhase": "Running",
+    "readyForScopedSourceChange": false
+  },
+  "overlay": {
+    "path": "deploy/helm/sentinel-ingress-ownership/duplicate-owner-values.yaml",
+    "sha256": "99b9190e8517d87b8c0404938f062001a5e5dd584d0f27031fc27ab79738653a",
+    "applied": false
+  },
+  "renderVerification": {
+    "before": 1438,
+    "after": 1434,
+    "removedIngressNames": [
+      "korenet-akskoreneet-sentinel",
+      "korenet-akskoreneet-sentinel-ledger-finality",
+      "korenet-akskoreneet-sentinel-persona",
+      "sentinelcli"
+    ],
+    "retainedResourcesUnchanged": true,
+    "addedResources": 0,
+    "grpcIngressPreserved": true,
+    "limitations": [
+      "Inherited duplicate YAML mapping keys parsed with existing last-value semantics; not strict YAML certification.",
+      "Local Helm rendering; Argo renderer version and API capabilities not attested."
+    ]
+  },
+  "duplicateGroups": [
+    [
+      {
+        "namespace": "default",
+        "name": "korenet-sentinel",
+        "uid": "7f695e14-bdb0-402a-98e9-1478fde294d0",
+        "resourceVersion": "1042025308",
+        "host": "sentinel.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "korenet-sentinel",
+          "port": {
+            "number": 80
+          }
+        },
+        "argo": null,
+        "helmRelease": "korenet"
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-sentinel",
+        "uid": "5dfbc48c-540e-4973-97d4-4f2757edc5f1",
+        "resourceVersion": "1080587192",
+        "host": "sentinel.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "korenet-akskoreneet-sentinel",
+          "port": {
+            "number": 80
+          }
+        },
+        "argo": "korenet-akskoreneet:networking.k8s.io/Ingress:korenet/korenet-akskoreneet-sentinel",
+        "helmRelease": null
+      }
+    ],
+    [
+      {
+        "namespace": "default",
+        "name": "korenet-sentinel-grpc",
+        "uid": "e810529e-3fbf-4d7a-95a9-b37b4536a473",
+        "resourceVersion": "834848216",
+        "host": "sentinel-grpc.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "korenet-sentinel",
+          "port": {
+            "number": 80
+          }
+        },
+        "argo": null,
+        "helmRelease": "korenet"
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-sentinel-grpc",
+        "uid": "cd53b837-4d10-49cb-ace9-6c77c21c8f2b",
+        "resourceVersion": "1080587169",
+        "host": "sentinel-grpc.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "korenet-akskoreneet-sentinel",
+          "port": {
+            "number": 50051
+          }
+        },
+        "argo": "korenet-akskoreneet:networking.k8s.io/Ingress:korenet/korenet-akskoreneet-sentinel-grpc",
+        "helmRelease": null
+      }
+    ],
+    [
+      {
+        "namespace": "default",
+        "name": "korenet-sentinel-persona",
+        "uid": "25f85f6d-843b-438b-9c77-c95829aeebbd",
+        "resourceVersion": "965676786",
+        "host": "sentinel-persona.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "korenet-sentinel-persona",
+          "port": {
+            "number": 80
+          }
+        },
+        "argo": null,
+        "helmRelease": "korenet"
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-sentinel-persona",
+        "uid": "13296b5e-cf50-45fa-abf2-2d2aaad30a15",
+        "resourceVersion": "1080587212",
+        "host": "sentinel-persona.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "korenet-akskoreneet-sentinel-persona",
+          "port": {
+            "number": 80
+          }
+        },
+        "argo": "korenet-akskoreneet:networking.k8s.io/Ingress:korenet/korenet-akskoreneet-sentinel-persona",
+        "helmRelease": null
+      },
+      {
+        "namespace": "korenet",
+        "name": "sentinel-persona-sentinel-persona",
+        "uid": "842e8485-ca47-45a2-8a09-65fd1508ae56",
+        "resourceVersion": "965738217",
+        "host": "sentinel-persona.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "sentinel-persona-sentinel-persona",
+          "port": {
+            "number": 80
+          }
+        },
+        "argo": null,
+        "helmRelease": "sentinel-persona"
+      }
+    ],
+    [
+      {
+        "namespace": "default",
+        "name": "sentinelcli",
+        "uid": "76d7b39d-2468-4d25-8829-78980e95f918",
+        "resourceVersion": "965712925",
+        "host": "sentinelcli.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "sentinelcli",
+          "port": {
+            "number": 80
+          }
+        },
+        "argo": null,
+        "helmRelease": "korenet"
+      },
+      {
+        "namespace": "korenet",
+        "name": "sentinelcli",
+        "uid": "1302869a-8cce-465e-b12f-e7ea6aba49b0",
+        "resourceVersion": "1080587778",
+        "host": "sentinelcli.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "sentinelcli",
+          "port": {
+            "number": 80
+          }
+        },
+        "argo": "korenet-akskoreneet:networking.k8s.io/Ingress:korenet/sentinelcli",
+        "helmRelease": null
+      },
+      {
+        "namespace": "korenetprod",
+        "name": "sentinelcli",
+        "uid": "450c5230-3568-42eb-95bf-1ce94bccceb1",
+        "resourceVersion": "833863182",
+        "host": "sentinelcli.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "sentinelcli",
+          "port": {
+            "number": 80
+          }
+        },
+        "argo": null,
+        "helmRelease": null
+      }
+    ],
+    [
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-sentinel-ledger-finality",
+        "uid": "643f8fdc-bb9a-49d6-b823-4367af62e4d4",
+        "resourceVersion": "1080587180",
+        "host": "ledger-finality.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "korenet-akskoreneet-sentinel-ledger-finality",
+          "port": {
+            "number": 8080
+          }
+        },
+        "argo": "korenet-akskoreneet:networking.k8s.io/Ingress:korenet/korenet-akskoreneet-sentinel-ledger-finality",
+        "helmRelease": null
+      },
+      {
+        "namespace": "korenet",
+        "name": "sentinel-ledger-finality",
+        "uid": "4a4f3b34-7e0c-4ee1-bbe9-94acc46de1ec",
+        "resourceVersion": "963737683",
+        "host": "ledger-finality.korenet.cloud",
+        "path": "/",
+        "pathType": "Prefix",
+        "class": "nginx",
+        "backend": {
+          "name": "sentinel-ledger-finality",
+          "port": {
+            "number": 8080
+          }
+        },
+        "argo": null,
+        "helmRelease": "sentinel-ledger-finality"
+      }
+    ]
+  ],
+  "remainingOwnerActions": [
+    {
+      "namespace": "default",
+      "release": "korenet",
+      "proposedIngress": "korenet-sentinel-grpc",
+      "intent": "Do not upgrade default/korenet to remove this ingress: the current release does not declare it. Establish any external reconciler and approve exact-UID retirement after verifying the retained korenet gRPC backend.",
+      "releaseMetadata": {"chart": "sentinel-enforce", "version": "7.7.7", "revision": 26, "status": "deployed"},
+      "declaredByCurrentReleaseManifest": false,
+      "currentReleaseIngresses": ["korenet-sentinel-enforce"],
+      "staleOwnershipLabelSuspected": true,
+      "verifiedInstalledChart": false
+    },
+    {
+      "namespace": "korenet",
+      "release": "sentinel-persona",
+      "proposedIngress": "sentinel-persona-sentinel-persona",
+      "intent": "Disable standalone duplicate ingress only; preserve default HTTP persona owner and all workloads.",
+      "releaseMetadata": {"chart": "sentinel-persona", "version": "7.7.7", "revision": 2, "status": "deployed"},
+      "declaredByCurrentReleaseManifest": true,
+      "exactInstalledChartArchiveVerified": false,
+      "verifiedInstalledChart": false
+    },
+    {
+      "namespace": "korenetprod",
+      "proposedIngress": "sentinelcli",
+      "intent": "Establish declaring owner and retirement approval before any UID-bound deletion; preserve default HTTP owner.",
+      "ownerReferences": [],
+      "observedFieldManagers": ["kubectl", "nginx-ingress-controller", "kubectl-patch", "kubectl-annotate"],
+      "declaringOwnerVerified": false
+    }
+  ],
+  "proposedRetainedOwners": {
+    "sentinel.korenet.cloud": "default/korenet-sentinel",
+    "sentinel-grpc.korenet.cloud": "korenet/korenet-akskoreneet-sentinel-grpc",
+    "sentinel-persona.korenet.cloud": "default/korenet-sentinel-persona",
+    "sentinelcli.korenet.cloud": "default/sentinelcli",
+    "ledger-finality.korenet.cloud": "korenet/sentinel-ledger-finality"
+  },
+  "retainedOwnerSelectionApproved": false,
+  "retainedGrpcFunctionalityVerified": false,
+  "retirementSubmitted": false,
+  "requirements": [
+    "Review retained route ownership and backend protocol/health before retirement.",
+    "Resolve Argo degradation/drift or use separately approved scoped reconciliation; no broad sync or revision advance.",
+    "Remove duplicate declarations at their actual owners before approved exact-UID retirement.",
+    "Standalone ledger-finality ingress remains owner and requires the separately tested HTTP health/gRPC protocol repair.",
+    "No changes to workloads, services, credentials, RBAC, financial arming or unrelated ingresses."
+  ]
+}

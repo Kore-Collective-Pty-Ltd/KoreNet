@@ -11,6 +11,8 @@ interface AsyncProcessOptions {
   cwd: string;
   env: NodeJS.ProcessEnv;
   timeoutMs: number;
+  stdoutMaximumLength?: number;
+  stderrMaximumLength?: number;
 }
 
 function appendTail(current: string, chunk: Buffer, maximumLength: number): string {
@@ -33,17 +35,19 @@ export function runAsyncProcess(
     let stderrTail = '';
     let timedOut = false;
     let settled = false;
+    const stdoutMaximumLength = options.stdoutMaximumLength ?? 8000;
+    const stderrMaximumLength = options.stderrMaximumLength ?? 3000;
 
     child.stdout.on('data', (chunk: Buffer) => {
-      stdoutTail = appendTail(stdoutTail, chunk, 8000);
+      stdoutTail = appendTail(stdoutTail, chunk, stdoutMaximumLength);
     });
     child.stderr.on('data', (chunk: Buffer) => {
-      stderrTail = appendTail(stderrTail, chunk, 3000);
+      stderrTail = appendTail(stderrTail, chunk, stderrMaximumLength);
     });
 
     const timeout = setTimeout(() => {
       timedOut = true;
-      stderrTail = `${stderrTail}\nProcess timed out after ${options.timeoutMs}ms`.slice(-3000);
+      stderrTail = `${stderrTail}\nProcess timed out after ${options.timeoutMs}ms`.slice(-stderrMaximumLength);
       child.kill('SIGKILL');
     }, options.timeoutMs);
 
@@ -60,7 +64,7 @@ export function runAsyncProcess(
     };
 
     child.on('error', (error) => {
-      stderrTail = appendTail(stderrTail, Buffer.from(error.message), 3000);
+      stderrTail = appendTail(stderrTail, Buffer.from(error.message), stderrMaximumLength);
       finish(null);
     });
     child.on('close', (exitCode) => finish(exitCode));

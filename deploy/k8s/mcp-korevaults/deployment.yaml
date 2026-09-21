@@ -1,0 +1,112 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-korevaults
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-korevaults
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: mcp-korevaults
+  template:
+    metadata:
+      labels:
+        app: mcp-korevaults
+        app.kubernetes.io/name: mcp-korevaults
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-readonly-sa
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-korevaults
+          image: korenetsacr.azurecr.io/mcp/korevaults@sha256:eebaeac0839f17b1646832f4b8c6de1b015eaba93ba888c9e6aaebcecc90445d
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: mcp-readonly-config
+          env:
+            - name: KORENET_API_URL
+              value: https://api.korenet.cloud
+            - name: KORENET_API_SCOPE
+              value: api://korenet-api/.default
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
+            - name: KORENET_SOURCE_ID
+              value: mcp-korevaults-server
+            - name: KORENET_CLIENT_CERT_FILE
+              value: /var/run/secrets/korenet-mtls/tls.crt
+            - name: KORENET_CLIENT_KEY_FILE
+              value: /var/run/secrets/korenet-mtls/tls.key
+            - name: KORENET_CA_FILE
+              value: ""
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kore-lick-hmac
+                  key: KORE_LICK_HMAC_KEY
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          startupProbe:
+            httpGet: { path: /readyz, port: health }
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /healthz, port: health }
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /readyz, port: health }
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: client-mtls
+              mountPath: /var/run/secrets/korenet-mtls
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: client-mtls
+          secret:
+            secretName: mcp-korevaults-client-mtls
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-korevaults
+  namespace: korenet-copilot
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-korevaults

@@ -249,9 +249,8 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("korenation-golive/phases/execute")]
-        public async Task<IActionResult> ExecuteKoreNationGoLivePhases(
-            [FromBody] KoreNationGoLivePhasesRequest request,
-            CancellationToken ct)
+        public IActionResult ExecuteKoreNationGoLivePhases(
+            [FromBody] KoreNationGoLivePhasesRequest request)
         {
             var fromPhase = request.FromPhase <= 0 ? 1 : request.FromPhase;
             var toPhase = request.ToPhase <= 0 ? 22 : request.ToPhase;
@@ -277,42 +276,24 @@ namespace KoreNet.API.Controllers
                 });
             }
 
+            var phases = Enumerable.Range(fromPhase, toPhase - fromPhase + 1)
+                .Select(phase => new { phase, name = KoreNationGoLivePhaseNames[phase] });
             _logger.LogWarning(
-                "[{V}] KoreNationGoLive phases {From}-{To} requested by {Actor}",
+                "[{V}] Direct KoreNationGoLive execution blocked for phases {From}-{To}; actor={Actor}",
                 VERSION, fromPhase, toPhase, actor);
 
-            var executionId = $"GOLIVE-PHASES-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var results = new List<GoLivePhaseResult>();
-            var failed = 0;
-
-            for (var phase = fromPhase; phase <= toPhase; phase++)
+            return StatusCode(StatusCodes.Status409Conflict, new
             {
-                if (!KoreNationGoLivePhaseNames.TryGetValue(phase, out var phaseName))
-                {
-                    return BadRequest(new { success = false, orchestrator = "KoreNationGoLive", error = $"Unknown phase {phase}" });
-                }
-
-                var result = await _koreNationGoLive.ExecuteGoLivePhaseAsync(phase, phaseName, ct);
-                results.Add(result);
-                if (!result.Success)
-                {
-                    failed++;
-                }
-            }
-
-            return Ok(new
-            {
-                success = failed == 0,
-                executionId,
+                success = false,
                 orchestrator = "KoreNationGoLive",
+                error = "Direct go-live phase execution is disabled. Use an approved registered runbook with PNR preflight, the exact confirmation phrase, and an RS256 approval envelope.",
                 actor,
                 fromPhase,
                 toPhase,
-                phasesExecuted = results.Count,
-                phasesFailed = failed,
+                phases,
                 includeEternalSeal = request.IncludeEternalSeal,
-                results,
-                executedAt = DateTimeOffset.UtcNow,
+                stateChanged = false,
+                timestamp = DateTimeOffset.UtcNow,
             });
         }
 

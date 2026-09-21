@@ -1,7 +1,9 @@
+import os
+
 from web3 import Web3
 
 rpc='https://rpc.korenet.cloud'
-from_pk='0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80'
+from_pk=os.environ["KORECHAIN_DEPLOYER_KEY"]
 to_addr='0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524'
 amount_eth=5
 

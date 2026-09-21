@@ -85,7 +85,7 @@ app.MapGet("/", () => new
     roles = new[] { "Commander", "Operator", "Treasurer" },
     moneySupplyLayers = new[] { "M0", "M1", "M2", "M3", "M4" },
     grpcEnabled = true,
-    productionReady = true
+    productionReady = false
 });
 
 // Health Endpoints
@@ -94,14 +94,18 @@ app.MapGet("/health", () => Results.Ok(new
     status = "healthy",
     module = "GenesisBlock07",
     version = "7.7.7",
-    state = "sovereign-operational"
+    state = "unverified",
+    productionReady = false
 }));
-app.MapGet("/health/ready", () => Results.Ok(new
+app.MapGet("/health/ready", () => Results.Problem(
+    statusCode: StatusCodes.Status503ServiceUnavailable,
+    title: "Genesis readiness unresolved",
+    detail: "No authoritative persisted genesis state and independent verification are configured.",
+    extensions: new Dictionary<string, object?>
 {
-    status = "ready",
-    module = "GenesisBlock07",
-    version = "7.7.7",
-    signatoryChain = "active"
+    ["module"] = "GenesisBlock07",
+    ["productionReady"] = false,
+    ["code"] = "GENESIS_EVIDENCE_UNRESOLVED"
 }));
 app.MapGet("/health/live", () => Results.Ok(new
 {

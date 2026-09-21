@@ -1,6 +1,8 @@
 # OMEGA Certification
 
 Production ready: **false**
+Assessment: **Internal evidence review only; external accreditation not established.**
+
 Verdict: **NOT_CERTIFIED**
 
 | Gate | Status | Evidence | Detail |

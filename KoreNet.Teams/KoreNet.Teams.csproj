@@ -52,6 +52,7 @@
 
   <ItemGroup>
     <!-- Project references -->
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
     <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
     <ProjectReference Include="..\KoreNet.Shared\KoreNet.Shared.csproj" />
     <ProjectReference Include="..\KoreNet.Config\KoreNet.Config.csproj" />

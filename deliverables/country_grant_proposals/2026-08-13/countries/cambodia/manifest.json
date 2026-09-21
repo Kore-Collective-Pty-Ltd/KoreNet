@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Cambodia",
+  "iso2": "KH",
+  "iso3": "KHM",
+  "region": "Asia",
+  "capital": "Phnom Penh",
+  "centralBank": "National Bank of Cambodia",
+  "currency": "KHR",
+  "configuredFxRate": "4100.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "205000000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "7133315c84db26ea44fb94af9beaa34ca716435efcf3428c468ff7a65e533713",
+      "sizeBytes": 3770
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "12342bbaa063387629fa3157a25950f203c39d15e9c8f371e53e30ccca1cff92",
+      "sizeBytes": 4122
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "ff2cc12b35c1fa6462b0206070aac1d890b39c88e8fd212732c7b000e5942bd2",
+      "sizeBytes": 3835
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "0b9a1b732a37a0a26f579e533425f85d092c62f1b71fe3b4e4ded29c1894f6ea",
+      "sizeBytes": 3924
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "8a1a8579e6a5351248e427abd62f1de9b1798f7b80a2058741ec95463bfaeab4",
+      "sizeBytes": 3810
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "d2f06a0ebc82e18c24d22b4af778ab0e488081368c25a1dd5759acc365b40017",
+      "sizeBytes": 4960
+    }
+  ]
+}

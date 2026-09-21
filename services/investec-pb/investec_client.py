@@ -6,6 +6,7 @@ with token caching, and the READ-ONLY resource calls:
     GET /za/pb/v1/accounts
     GET /za/pb/v1/accounts/{accountId}/balance
     GET /za/pb/v1/accounts/{accountId}/transactions
+    GET /za/pb/v1/profiles/{profileId}/accounts/{accountId}/beneficiaries
 
 DOCTRINE — observability only. Money-movement endpoints (e.g. transfermultiple,
 pay) are deliberately NOT implemented here; any value-moving action must go
@@ -87,6 +88,7 @@ class InvestecClient:
             f"{self._config.api_base}{path}",
             headers={
                 "Authorization": f"Bearer {self._token_value()}",
+                "x-api-key": self._config.api_key,
                 "Accept": "application/json",
             },
             params=params or {},
@@ -116,6 +118,11 @@ class InvestecClient:
         if to_date:
             params["toDate"] = to_date
         return self._get(f"/za/pb/v1/accounts/{account_id}/transactions", params=params)
+
+    def get_beneficiaries(self, profile_id: str, account_id: str) -> Dict[str, Any]:
+        return self._get(
+            f"/za/pb/v1/profiles/{profile_id}/accounts/{account_id}/beneficiaries"
+        )
 
     def close(self) -> None:
         self._client.close()

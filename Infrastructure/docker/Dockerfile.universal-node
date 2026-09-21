@@ -29,7 +29,7 @@ ENV ASPNETCORE_URLS=http://+:8080;http://+:50051
 ENV ENABLE_GRPC=true
 ENV ENABLE_HTTP2=true
 ENV SERVICE_TYPE=universal-node
-ENV MULTI_CHAIN_SYNC=fast
-ENV SUPERSONIC_SYNC=enabled
+ENV NODE_ROLE=universal-node
 
+USER 10001:10001
 ENTRYPOINT ["dotnet", "UniversalBridges.Module.dll"]

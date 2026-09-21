@@ -20,6 +20,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 ALLOCATION_PATH = ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
 CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-109.yaml"
+RUNTIME_CONFIG_PATH = ROOT / "config/fleet/universal-node-runtime.omegafinal.yaml"
+CHAIN_SERVICES_PATH = ROOT / "config/fleet/universal-chain-services.omegafinal.yaml"
 CENTRAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
 REGIONAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-validator-regional.template.yaml"
 REGIONAL_CORE_ALLOCATION_PATH = ROOT / "config/fleet/universal-core-regional-allocation.omegafinal.json"
@@ -27,8 +29,15 @@ REGIONAL_CORE_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-core-r
 CLIENT_ID_PATTERN = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
 KOREID_PATTERN = re.compile(r"^KID-[A-Z0-9]+-[A-Z0-9]+-[0-9]{8}-[A-F0-9]{16}$")
 PLACEHOLDER_PATTERN = re.compile(r"__[A-Z0-9_]+__")
+IMAGE_REFERENCE_PATTERN = re.compile(
+    r"^(?P<registry>[a-z0-9][a-z0-9.-]*\.[a-z]{2,})/(?P<repository>universal-core|universal-node|universal-validator)@sha256:[a-f0-9]{64}$"
+)
 EXPECTED_VALIDATORS = 77
 REQUESTED_MAINNETS = 109
+REQUIRED_NATIVE_SERVICES = {
+    "bitcoin", "ethereum", "korechain", "binance_smart_chain",
+    "polygon", "tron", "avalanche", "arbitrum_one",
+}
 EXPECTED_REGIONAL_CORE_GROUPS = 6
 EXPECTED_REGIONAL_CORE_REPLICAS = 6
 EXPECTED_REGIONAL_NODE_REPLICAS = 42
@@ -49,6 +58,63 @@ def load_inputs() -> tuple[dict[str, Any], dict[str, Any], str, str, str]:
     central_template = CENTRAL_TEMPLATE_PATH.read_text(encoding="utf-8")
     regional_template = REGIONAL_TEMPLATE_PATH.read_text(encoding="utf-8")
     return allocation, catalogue, catalogue_text, central_template, regional_template
+
+
+def load_runtime_config() -> dict[str, Any]:
+    config = yaml.safe_load(RUNTIME_CONFIG_PATH.read_text(encoding="utf-8"))
+    if not isinstance(config, dict) or config.get("schema") != "korenet.universal-node-runtime/v1":
+        raise ValueError("universal node runtime configuration schema is invalid")
+    endpoints = config.get("endpoints")
+    supersonic = config.get("supersonic")
+    registry = config.get("registry")
+    if not isinstance(endpoints, dict) or not isinstance(supersonic, dict) or not isinstance(registry, dict):
+        raise ValueError("universal node runtime registry, endpoints, and Supersonic profiles are required")
+    if registry != {"environmentVariable": "ACR_NAME", "requireRemoteDigest": True}:
+        raise ValueError("universal node runtime registry policy is invalid")
+    required_endpoints = {
+        "workflowEngine", "serviceBusNamespace", "eventHubNamespace", "eventGridTopic",
+        "dependencyHealth", "korechain", "vectorMesh",
+    }
+    if set(endpoints) != required_endpoints or any(not str(value).strip() for value in endpoints.values()):
+        raise ValueError("universal node runtime endpoint configuration is incomplete")
+    for name in ("universalCore", "universalNode", "universalValidator"):
+        profile = supersonic.get(name)
+        if not isinstance(profile, dict) or set(profile) != {"profile", "parallelism", "cacheMiB"}:
+            raise ValueError(f"Supersonic profile is incomplete: {name}")
+        if int(profile["parallelism"]) < 1 or int(profile["cacheMiB"]) < 512:
+            raise ValueError(f"Supersonic profile is undersized: {name}")
+    return config
+
+
+def validate_chain_services() -> tuple[list[dict[str, Any]], list[str]]:
+    catalogue = yaml.safe_load(CHAIN_SERVICES_PATH.read_text(encoding="utf-8"))
+    if not isinstance(catalogue, dict) or catalogue.get("schema") != "korenet.universal-chain-services/v1":
+        return [], ["universal chain service catalogue schema is invalid"]
+    if catalogue.get("mode") != "FAIL_CLOSED":
+        return [], ["universal chain service catalogue must be fail-closed"]
+    services = catalogue.get("services")
+    if not isinstance(services, list):
+        return [], ["universal chain service catalogue has no services"]
+    names = [service.get("chain") for service in services if isinstance(service, dict)]
+    blockers: list[str] = []
+    if len(names) != len(set(names)):
+        blockers.append("universal chain service catalogue contains duplicate chains")
+    missing = REQUIRED_NATIVE_SERVICES.difference(names)
+    if missing:
+        blockers.append(f"universal chain service catalogue is missing: {', '.join(sorted(missing))}")
+    for service in services:
+        if not isinstance(service, dict):
+            blockers.append("universal chain service catalogue contains an invalid record")
+            continue
+        chain = service.get("chain")
+        status = service.get("status")
+        if status != "READY":
+            detail = service.get("blocker") or "blocker detail is missing"
+            blockers.append(f"chain service {chain} is not ready: {status} ({detail})")
+            continue
+        if not service.get("implementationPath") or not service.get("serviceName"):
+            blockers.append(f"chain service {chain} claims READY without implementation and service identity")
+    return services, blockers
 
 
 def validate_inputs(allocation: dict[str, Any], catalogue: dict[str, Any]) -> list[str]:
@@ -239,49 +305,90 @@ def validate_live_regional_cores(
     return blockers
 
 
-def validate_live_images(image_tag: str) -> list[str]:
+def validate_live_images(acr_name: str, image_references: tuple[str, str, str]) -> list[str]:
     blockers: list[str] = []
-    for repository in ("universal-core", "universal-node", "universal-validator"):
+    registry_result = subprocess.run(
+        [
+            azure_cli(), "acr", "show", "--name", acr_name,
+            "--query", "loginServer", "--output", "tsv",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    login_server = registry_result.stdout.strip()
+    if registry_result.returncode != 0 or not login_server:
+        return [f"ACR login server is unavailable: {acr_name}"]
+    for reference in image_references:
+        registry_and_repository, digest = reference.rsplit("@", 1)
+        registry, repository = registry_and_repository.split("/", 1)
+        if registry != login_server:
+            blockers.append(
+                f"ACR image registry does not match {acr_name}: {registry}"
+            )
+            continue
         result = subprocess.run(
             [
                 azure_cli(),
                 "acr",
-                "repository",
-                "show-tags",
-                "--name",
-                "korenetsacr",
-                "--repository",
-                repository,
+                "manifest",
+                "show-metadata",
+                "--registry", acr_name,
+                "--name", f"{repository}@{digest}",
+                "--query", "digest",
                 "--output",
-                "json",
+                "tsv",
             ],
-            check=True,
+            check=False,
             capture_output=True,
             text=True,
         )
-        if image_tag not in json.loads(result.stdout):
-            blockers.append(f"ACR image tag is missing: {repository}:{image_tag}")
+        if result.returncode != 0 or result.stdout.strip() != digest:
+            blockers.append(f"ACR image digest is unavailable: {repository}@{digest}")
     return blockers
 
 
 def render(args: argparse.Namespace) -> dict[str, Any]:
     allocation, catalogue, catalogue_text, central_template, regional_template = load_inputs()
     regional_core_allocation, regional_core_template = load_regional_core_inputs()
+    runtime_config = load_runtime_config()
+    chain_services, chain_service_blockers = validate_chain_services()
     blockers = validate_inputs(allocation, catalogue)
+    blockers.extend(chain_service_blockers)
     blockers.extend(validate_regional_core_allocation(regional_core_allocation))
     live_clusters: dict[str, dict[str, Any]] | None = None
     if args.live_discovery:
         live_clusters = discover_live_clusters()
         blockers.extend(validate_live_allocation(allocation, live_clusters))
         blockers.extend(validate_live_regional_cores(regional_core_allocation, live_clusters))
-        blockers.extend(validate_live_images(args.image_tag))
+        blockers.extend(validate_live_images(args.acr_name, (args.core_image, args.node_image, args.validator_image)))
 
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
+    endpoints = runtime_config["endpoints"]
+    supersonic = runtime_config["supersonic"]
     common = {
         "UNIVERSAL_NODE_CLIENT_ID": args.client_id,
         "UNIVERSAL_NODE_KOREID": args.koreid,
-        "UNIVERSAL_IMAGE_TAG": args.image_tag,
+        "UNIVERSAL_CORE_IMAGE": args.core_image,
+        "UNIVERSAL_NODE_IMAGE": args.node_image,
+        "UNIVERSAL_VALIDATOR_IMAGE": args.validator_image,
+        "WORKFLOW_ENGINE_ENDPOINT": str(endpoints["workflowEngine"]),
+        "SERVICE_BUS_NAMESPACE_FQDN": str(endpoints["serviceBusNamespace"]),
+        "EVENT_HUB_NAMESPACE_FQDN": str(endpoints["eventHubNamespace"]),
+        "EVENTGRID_TOPIC_ENDPOINT": str(endpoints["eventGridTopic"]),
+        "DEPENDENCY_HEALTH_ENDPOINTS": str(endpoints["dependencyHealth"]),
+        "KORECHAIN_ENDPOINT": str(endpoints["korechain"]),
+        "VECTORMESH_ENDPOINT": str(endpoints["vectorMesh"]),
+        "CORE_SUPERSONIC_PROFILE": str(supersonic["universalCore"]["profile"]),
+        "CORE_SUPERSONIC_PARALLELISM": str(supersonic["universalCore"]["parallelism"]),
+        "CORE_SUPERSONIC_CACHE_MIB": str(supersonic["universalCore"]["cacheMiB"]),
+        "NODE_SUPERSONIC_PROFILE": str(supersonic["universalNode"]["profile"]),
+        "NODE_SUPERSONIC_PARALLELISM": str(supersonic["universalNode"]["parallelism"]),
+        "NODE_SUPERSONIC_CACHE_MIB": str(supersonic["universalNode"]["cacheMiB"]),
+        "VALIDATOR_SUPERSONIC_PROFILE": str(supersonic["universalValidator"]["profile"]),
+        "VALIDATOR_SUPERSONIC_PARALLELISM": str(supersonic["universalValidator"]["parallelism"]),
+        "VALIDATOR_SUPERSONIC_CACHE_MIB": str(supersonic["universalValidator"]["cacheMiB"]),
     }
     central = replace_tokens(central_template, common)
     central = "\n---\n".join(
@@ -349,6 +456,8 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
         "regionalClusters": len(rendered_regions),
         "declaredMainnets": len(catalogue.get("mainnets", [])),
         "requestedMainnets": REQUESTED_MAINNETS,
+        "nativeChainServices": len(chain_services),
+        "readyNativeChainServices": sum(service.get("status") == "READY" for service in chain_services),
         "regionalCoreGroups": len(rendered_core_groups),
         "regionalCoreReplicas": len(rendered_core_groups),
         "regionalUniversalNodeReplicas": len(rendered_core_groups) * 7,
@@ -403,7 +512,10 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--client-id", required=True)
     parser.add_argument("--koreid", required=True)
-    parser.add_argument("--image-tag", required=True)
+    parser.add_argument("--acr-name", required=True)
+    parser.add_argument("--core-image", required=True)
+    parser.add_argument("--node-image", required=True)
+    parser.add_argument("--validator-image", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--live-discovery", action="store_true")
     args = parser.parse_args()
@@ -411,8 +523,19 @@ def parse_args() -> argparse.Namespace:
         parser.error("--client-id must be a GUID")
     if not KOREID_PATTERN.fullmatch(args.koreid):
         parser.error("--koreid must match KID-<TYPE>-<DOMAIN>-<YYYYMMDD>-<HASH16>")
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", args.image_tag):
-        parser.error("--image-tag is invalid")
+    if not re.fullmatch(r"[a-zA-Z0-9]{5,50}", args.acr_name):
+        parser.error("--acr-name is invalid")
+    expected_repositories = ("universal-core", "universal-node", "universal-validator")
+    registries: set[str] = set()
+    for argument, repository in zip(
+        (args.core_image, args.node_image, args.validator_image), expected_repositories, strict=True
+    ):
+        match = IMAGE_REFERENCE_PATTERN.fullmatch(argument)
+        if match is None or match.group("repository") != repository:
+            parser.error(f"immutable ACR image reference is invalid: {repository}")
+        registries.add(match.group("registry"))
+    if len(registries) != 1:
+        parser.error("all immutable image references must use the same registry")
     return args
 
 

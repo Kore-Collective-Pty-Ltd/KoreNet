@@ -1,0 +1,129 @@
+{
+  "schema": "korenet.pipeline-activity-review/v1",
+  "receiptType": "Pipeline Activity Review",
+  "receiptId": "KORE-PIPELINE-REVIEW-20260728-STANDARD-BANK-COMMON-ACCOUNT",
+  "correlationId": "ec0a6c96-a3aa-4dcf-94de-af1fa502b8cb",
+  "reviewedAtUtc": "2026-07-28T00:00:00Z",
+  "institution": "Standard Bank",
+  "accountType": "Common Settlement Account",
+  "receiptStatus": "REVIEW_COMPLETED_PARTIALLY_VERIFIED",
+  "generatedPurpose": "Evidence and coordination summary",
+  "scope": [
+    "Pipeline Activity Framework",
+    "Settlement Evidence Review",
+    "Treasury Controls Review",
+    "Audit Controls Review",
+    "Compliance Controls Review",
+    "Multi-Currency Evidence Review",
+    "Governance Evidence Review"
+  ],
+  "evidenceSummary": {
+    "pipelineFramework": "DOCUMENTED",
+    "settlementEvidence": "PRESENT_NOT_BANK_VERIFIED",
+    "treasuryControls": "PRESENT",
+    "auditControls": "PRESENT",
+    "multiCurrencyEvidence": "OBSERVED_NOT_ROUTE_AUTHORIZED",
+    "humanGovernanceEvidence": "PRESENT",
+    "complianceControls": {
+      "KYC": true,
+      "AML": true,
+      "Authorization": true,
+      "Finality": true,
+      "assessmentBasis": "Reviewed records; not a bank-side attestation or live transaction certification."
+    }
+  },
+  "currenciesObserved": [
+    "EUR",
+    "USD",
+    "GBP",
+    "ZAR"
+  ],
+  "repositoryVerification": {
+    "verificationStatus": "PARTIALLY_VERIFIED",
+    "verified": [
+      {
+        "claim": "A repository-declared Standard Bank ZAR routing path exists.",
+        "evidence": [
+          "nostro_settlement_routing.py: STDBANK_VOSTRO_MAIN",
+          "nostro_settlement_routing.py: SETTLE_ZAR_RTGS",
+          "nostro_settlement_routing.py: ZAR/FINAL_SETTLEMENT -> SETTLE_ZAR_RTGS"
+        ],
+        "limit": "Repository declarations do not prove bank provisioning, balance, ownership, connectivity, or live settlement."
+      },
+      {
+        "claim": "The Standard Bank connector is designed to fail closed when bank credentials are absent.",
+        "evidence": [
+          "korenet_infrastructure/banking_rails/standard_bank_connector.py",
+          "docs/banking-rails/standard-bank-settlement-provisioning.md"
+        ],
+        "limit": "The provisioning record reports that production credentials and a whitelisted payment channel are absent."
+      }
+    ],
+    "notVerified": [
+      "A bank-designated Standard Bank Common Settlement Account",
+      "Standard Bank authorization for EUR, USD, GBP, or ZAR common-account routing",
+      "Production Standard Bank rail credentials or mTLS enrolment",
+      "A bank-issued receipt or acknowledgement",
+      "A live settlement confirmation"
+    ]
+  },
+  "pipelineDisposition": {
+    "documentation": "COMPLETED",
+    "readOnlyVerification": "COMPLETED_PARTIALLY_VERIFIED",
+    "integrationChange": "BLOCKED_PENDING_BANK_AND_SYSTEM_OF_RECORD_INPUTS",
+    "liveTransferOrSettlement": "NOT_EXECUTED_NOT_AUTHORIZED",
+    "failClosed": true,
+    "reason": "No verified bank-designated common account, approved currency routing matrix, production credential set, bank instruction, or settlement confirmation is present."
+  },
+  "requiredMissingItems": [
+    {
+      "claim_or_task": "Designate the Standard Bank Common Settlement Account",
+      "current_evidence": "The repository declares ZAR nostro and SARB RTGS routing keys but no verified Common Settlement Account designation.",
+      "verification_status": "DECLARED_NOT_VERIFIED",
+      "exact_missing_item": "Bank-issued account designation and approved account identifier supplied through the authorized system of record.",
+      "required_permission_or_owner": "Standard Bank and an authorized KoreNet human treasury operator",
+      "system_of_record": "Standard Bank account and channel administration record",
+      "blocking_effect": "Blocks account configuration and all common-account routing.",
+      "correlation_id": "ec0a6c96-a3aa-4dcf-94de-af1fa502b8cb"
+    },
+    {
+      "claim_or_task": "Authorize the multi-currency routing matrix",
+      "current_evidence": "EUR, USD, GBP, and ZAR are observed in reviewed records only.",
+      "verification_status": "DECLARED_NOT_VERIFIED",
+      "exact_missing_item": "Bank-approved currency, rail, debit-account, beneficiary, limit, and finality matrix for each currency.",
+      "required_permission_or_owner": "Standard Bank channel owner and authorized KoreNet treasury operator",
+      "system_of_record": "Standard Bank channel onboarding and treasury mandate records",
+      "blocking_effect": "Blocks treating observed currencies as executable routes.",
+      "correlation_id": "ec0a6c96-a3aa-4dcf-94de-af1fa502b8cb"
+    },
+    {
+      "claim_or_task": "Provision Standard Bank connectivity",
+      "current_evidence": "Connector and fail-closed credential resolution are implemented; production credentials and whitelisting are reported absent.",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "exact_missing_item": "Bank-issued per-rail OAuth/API credentials, approved H2H channel, mTLS enrolment, account whitelisting, and a successful authenticated connectivity receipt.",
+      "required_permission_or_owner": "Standard Bank, Key Vault administrator, and authorized platform operator",
+      "system_of_record": "Standard Bank developer/channel portal, Azure Key Vault references, and deployment evidence",
+      "blocking_effect": "Connector remains fail-closed and cannot transmit.",
+      "correlation_id": "ec0a6c96-a3aa-4dcf-94de-af1fa502b8cb"
+    },
+    {
+      "claim_or_task": "Execute and verify live settlement",
+      "current_evidence": "No bank receipt or live settlement confirmation was supplied.",
+      "verification_status": "UNAVAILABLE",
+      "exact_missing_item": "Authorized bank instruction, applicable registered runbook, exact human confirmation, successful PNR preflight, immutable audit event, and bank-originated MT910, camt.054, or pacs.002 ACSC confirmation with external settlement reference.",
+      "required_permission_or_owner": "Authorized humans, bank operators, and governed runbook operator",
+      "system_of_record": "Runbook executor, PNR, audit event store, and Standard Bank settlement records",
+      "blocking_effect": "Blocks any claim of transfer, settlement, finality, or bank acknowledgement.",
+      "correlation_id": "ec0a6c96-a3aa-4dcf-94de-af1fa502b8cb"
+    }
+  ],
+  "overallAssessment": "Substantial operational, governance, compliance, treasury, settlement, audit, and multi-currency evidence is present in reviewed records. The evidence does not verify a Standard Bank Common Settlement Account, an executable multi-currency route, a bank receipt, or live settlement.",
+  "bankReceiptVerified": false,
+  "liveSettlementVerified": false,
+  "authority": {
+    "receiptGrantsAuthority": false,
+    "agentMoneyMovementAuthority": false,
+    "humanAndBankAuthorizationRequired": true,
+    "stateChangeGateRequired": true
+  }
+}
