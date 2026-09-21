@@ -25,7 +25,7 @@ https://alie-grpc.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,no,az
 https://alie.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,no,azure,back-end,korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3,default/alie,1,yes,3,valid
 https://aml.korenet.cloud/,400,4xx:400,no,no,no,yes,no,no,n/a,,no,no,no,unknown,unknown,korenetsacr.azurecr.io/omega30-aml-intelligence:1.0.0-20260720-037b082,default/omega30-aml-intelligence,2,no,1,valid
 https://apex.korenet.cloud/,200,no,no,yes,no,no,yes,no,n/a,,yes,no,no,unknown,unknown,korenetsacr.azurecr.io/apex-elite-console:apex-console-20260724-1,default/apex-elite-console,1,no,1,valid
-https://api.korenet.cloud/,ERR,ConnectionError,no,no,no,yes,no,no,n/a,,no,no,yes,azure,back-end,korenetsacr.azurecr.io/korenet-api:zt-validate-20260703,default/korenet-api,2,yes,3,error:gaierror
+https://api.korecollective.co.za/,ERR,ConnectionError,no,no,no,yes,no,no,n/a,,no,no,yes,azure,back-end,korenetsacr.azurecr.io/korenet-api:zt-validate-20260703,default/korenet-api,2,yes,3,error:gaierror
 https://api.korenet.cloud/,404,4xx:404,no,no,yes,yes,no,no,n/a,,no,yes,yes,azure,back-end,korenetsacr.azurecr.io/korenet-api:zt-validate-20260703,default/korenet-api,2,yes,16,valid
 https://apicontract.korenet.cloud/,400,4xx:400,no,no,no,yes,no,no,n/a,,no,no,no,unknown,back-end,korenetsacr.azurecr.io/omega20-api-contract-intelligence:1.0.0-20260720-037b082,default/omega20-api-contract-intelligence,2,no,1,valid
 https://apikoremesh.korenet.cloud/,200,no,no,yes,yes,no,no,no,n/a,,no,yes,no,unknown,back-end,korenetsacr.azurecr.io/apikoremesh:77.7.38,default/apikoremesh,1,yes,3,valid
