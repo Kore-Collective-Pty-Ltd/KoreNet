@@ -176,6 +176,10 @@ import {
   dispatchKoreBankSiteRolloutRunbook,
   KOREBANK_SITE_ROLLOUT_RUNBOOK_ID,
 } from './korebankSiteRolloutRunbook';
+import {
+  dispatchPayLockXSiteDeployRunbook,
+  PAYLOCKX_SITE_DEPLOY_RUNBOOK_ID,
+} from './paylockxSiteDeployRunbook';
 import { dispatchApiDeploymentRolloutRunbook } from './apiDeploymentRolloutRunbook';
 import {
   DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
@@ -3845,6 +3849,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Moves the VIP universal portal exclusively to korenet.cloud, removes www/vip aliases and tenant-ingress claims, requires M365 Business login, preserves Entra callbacks, and rolls back all mutations on failure.',
+  },
+  {
+    runbookId: PAYLOCKX_SITE_DEPLOY_RUNBOOK_ID,
+    title: 'PayLockX Site Deploy',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PAYLOCKX_SITE_DEPLOY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'operatorIdentity', 'reason', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-PAYLOCKX-SITE-DEPLOY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Gives paylockx.korenet.cloud a real backend. Applies only default/paylockx-frontend at an immutable digest, health-gates the rollout then Service endpoints, creates the ingress last as the single customer-visible step, verifies the host no longer serves the KoreNet.API default backend, asserts the extra-s paylocksx and monitor ingresses are unchanged, and deletes ingress then Service then Deployment on any failure. No financial execution.',
   },
   {
     runbookId: KOREBANK_SITE_ROLLOUT_RUNBOOK_ID,
@@ -10021,6 +10045,27 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${HEALTH_RESTART_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review stale pod revision and PVC preservation evidence.`);
+      }
+    } else if (runbookId === PAYLOCKX_SITE_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchPayLockXSiteDeployRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(PAYLOCKX_SITE_DEPLOY_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${PAYLOCKX_SITE_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review paylockx image digest, rollout and endpoint gates, ingress admission, public host verification, and rollback diagnostics.`);
       }
     } else if (runbookId === KOREBANK_SITE_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchKoreBankSiteRolloutRunbook(
