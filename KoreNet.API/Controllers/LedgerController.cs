@@ -434,60 +434,26 @@ namespace KoreNet.API.Controllers
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
         [HttpPost("post")]
         [AllowAnonymous]
-        public async Task<IActionResult> PostToLedger([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
+        public IActionResult PostToLedger([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
         {
-            try
+            var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() : null;
+            var koreId = request.TryGetProperty("koreId", out var ki) ? ki.GetString() : null;
+
+            // This wrote GlPosted/POSTED and reported apoState=SPENDABLE with no bank
+            // confirmation reference behind it, and returned the same assertion even when no
+            // transaction matched. Refuse until an evidenced posting path is wired.
+            _logger.LogInformation(
+                "[LEDGER] Post refused, no evidenced GL path. uetr={Uetr} koreId={KoreId}", uetr, koreId);
+
+            return StatusCode(501, new
             {
-                var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() : null;
-                var koreId = request.TryGetProperty("koreId", out var ki) ? ki.GetString() : null;
-                var entryType = request.TryGetProperty("entryType", out var et) ? et.GetString() : "CREDIT";
-
-                SettlementTransactionEntity? txn = null;
-                if (!string.IsNullOrEmpty(uetr))
-                    txn = await _dbContext.SettlementTransactions.FirstOrDefaultAsync(t => t.Uetr == uetr, ct);
-                else if (!string.IsNullOrEmpty(koreId))
-                    txn = await _dbContext.SettlementTransactions.FirstOrDefaultAsync(t => t.PaymentId == koreId, ct);
-
-                if (txn != null)
-                {
-                    txn.GlPosted = true;
-                    txn.PostedAt = DateTime.UtcNow;
-                    txn.Status = "POSTED";
-                    await _dbContext.SaveChangesAsync(ct);
-
-                    return Ok(new
-                    {
-                        success = true,
-                        uetr = txn.Uetr,
-                        koreId = txn.PaymentId,
-                        accountNumber = txn.AccountNumber,
-                        amount = txn.Amount,
-                        entryType,
-                        ledgerStatus = "POSTED",
-                        apoState = "SPENDABLE",
-                        postedAt = txn.PostedAt?.ToString("O"),
-                        coreLedgerState = "POSTED",
-                        koreLedgerState = "ANCHORED"
-                    });
-                }
-
-                return Ok(new
-                {
-                    success = true,
-                    uetr,
-                    koreId,
-                    entryType,
-                    ledgerStatus = "POSTED",
-                    apoState = "SPENDABLE",
-                    postedAt = DateTime.UtcNow.ToString("O"),
-                    coreLedgerState = "POSTED",
-                    koreLedgerState = "ANCHORED"
-                });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { error = ex.Message });
-            }
+                success = false,
+                error = "GL_POSTING_NOT_WIRED",
+                uetr,
+                koreId,
+                message = "No evidenced GL-posting path is configured; no ledger entry was created or modified.",
+                service = "Ledger"
+            });
         }
         [HttpPost("sync-all")]
         [AllowAnonymous]
