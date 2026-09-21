@@ -22,7 +22,11 @@ from korenet_infrastructure.services.pay_pack_bridge import build_template_tx
 
 def _ctx(**kw):
     base = dict(
-        transaction_id="TX", amount=100.0, currency="ZAR", kore_id="KID", uetr="U"
+        transaction_id="TX",
+        amount=100.0,
+        currency="ZAR",
+        kore_id="KID",
+        uetr="11111111-1111-4111-8111-111111111111",
     )
     base.update(kw)
     return BankDocumentContext(**base)
