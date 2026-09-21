@@ -40,7 +40,7 @@ Full per-host table (all columns): `docs\audits\ingress-audit-20260726.csv`
 | https://alie-grpc.korenet.cloud/ | 404 | 4xx:404 | no | valid | yes | default/alie |
 | https://alie.korenet.cloud/ | 404 | 4xx:404 | no | valid | yes | default/alie |
 | https://aml.korenet.cloud/ | 400 | 4xx:400 | no | valid | no | default/omega30-aml-intelligence |
-| https://api.korenet.cloud/ | ERR | ConnectionError | no | error:gaierror | yes | default/korenet-api |
+| https://api.korecollective.co.za/ | ERR | ConnectionError | no | error:gaierror | yes | default/korenet-api |
 | https://api.korenet.cloud/ | 404 | 4xx:404 | no | valid | yes | default/korenet-api |
 | https://apicontract.korenet.cloud/ | 400 | 4xx:400 | no | valid | no | default/omega20-api-contract-intelligence |
 | https://atomic-settlement-grpc.korenet.cloud/ | 403 | 4xx:403 | no | valid | yes | default/atomic-settlement |
@@ -487,7 +487,7 @@ Full per-host table (all columns): `docs\audits\ingress-audit-20260726.csv`
 | alie.korenet.cloud | 404 | 4xx:404 | no | no | no | yes | no | no | n/a | - | no | no | no | azure |
 | aml.korenet.cloud | 400 | 4xx:400 | no | no | no | yes | no | no | n/a | - | no | no | no | unknown |
 | apex.korenet.cloud | 200 | no | no | yes | no | no | yes | no | n/a | - | yes | no | no | unknown |
-| api.korenet.cloud | ERR | ConnectionError | no | no | no | yes | no | no | n/a | - | no | no | yes | azure |
+| api.korecollective.co.za | ERR | ConnectionError | no | no | no | yes | no | no | n/a | - | no | no | yes | azure |
 | api.korenet.cloud | 404 | 4xx:404 | no | no | yes | yes | no | no | n/a | - | no | yes | yes | azure |
 | apicontract.korenet.cloud | 400 | 4xx:400 | no | no | no | yes | no | no | n/a | - | no | no | no | unknown |
 | apikoremesh.korenet.cloud | 200 | no | no | yes | yes | no | no | no | n/a | - | no | yes | no | unknown |
