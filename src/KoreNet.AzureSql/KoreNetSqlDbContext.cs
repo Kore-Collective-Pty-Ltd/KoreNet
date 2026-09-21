@@ -1,4 +1,6 @@
+using KoreNet.AzureSql.Entities.Certification;
 using KoreNet.AzureSql.Entities.Evidence;
+using KoreNet.AzureSql.Entities.Krpt;
 using KoreNet.AzureSql.Entities.Ledger;
 using KoreNet.AzureSql.Entities.Payments;
 using KoreNet.AzureSql.Entities.Reconciliation;
@@ -36,6 +38,11 @@ public class KoreNetSqlDbContext : DbContext
 
     public DbSet<EvidenceArtefact> EvidenceArtefacts => Set<EvidenceArtefact>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+
+    public DbSet<KrptRun> KrptRuns => Set<KrptRun>();
+    public DbSet<KrptSignature> KrptSignatures => Set<KrptSignature>();
+    public DbSet<ComplianceCheck> ComplianceChecks => Set<ComplianceCheck>();
+    public DbSet<ComplianceViolation> ComplianceViolations => Set<ComplianceViolation>();
 
     public KoreNetSqlDbContext(DbContextOptions<KoreNetSqlDbContext> options)
         : base(options)
@@ -219,6 +226,159 @@ public class KoreNetSqlDbContext : DbContext
         ConfigureLedger(b);
         ConfigurePaymentsAndSettlement(b);
         ConfigureEvidence(b);
+        ConfigureKrptAndCompliance(b);
+    }
+
+    private static void ConfigureKrptAndCompliance(ModelBuilder b)
+    {
+        b.Entity<KrptRun>(e =>
+        {
+            e.ToTable("trigger_runs", "krpt", t =>
+            {
+                t.HasCheckConstraint("CK_krpt_runs_status", $"[status] IN ({KrptStatus.SqlInList()})");
+                t.HasCheckConstraint("CK_krpt_runs_currency_iso", "[currency] LIKE '[A-Z][A-Z][A-Z]'");
+                t.HasCheckConstraint("CK_krpt_runs_amount_nonneg", "[amount] >= 0");
+                t.HasCheckConstraint("CK_krpt_runs_threshold_positive", "[signature_threshold] > 0");
+                // A transfer that points at itself is a no-op dressed as a movement.
+                t.HasCheckConstraint(
+                    "CK_krpt_runs_target_differs",
+                    "[target_vault_id] IS NULL OR [target_vault_id] <> [vault_id]");
+                t.HasCheckConstraint(
+                    "CK_krpt_runs_executed_dated",
+                    "CASE WHEN [status] = 'EXECUTED' THEN 1 ELSE 0 END = "
+                    + "CASE WHEN [executed_at] IS NULL THEN 0 ELSE 1 END");
+            });
+
+            e.HasKey(x => x.RunPk);
+            e.Property(x => x.RunPk).HasColumnName("run_pk").UseIdentityColumn();
+            e.Property(x => x.KrptId).HasColumnName("krpt_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Version).HasColumnName("version").HasMaxLength(16).IsRequired();
+            e.Property(x => x.Issuer).HasColumnName("issuer").HasMaxLength(64).IsRequired();
+            e.Property(x => x.VaultId).HasColumnName("vault_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.InstructionType).HasColumnName("instruction_type").HasMaxLength(32).IsRequired();
+            e.Property(x => x.Amount).HasColumnName("amount").HasPrecision(38, 2);
+            e.Property(x => x.Currency).HasColumnName("currency")
+                .HasColumnType("char(3)").IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.TargetVaultId).HasColumnName("target_vault_id")
+                .HasMaxLength(64).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.OperationReference).HasColumnName("operation_reference")
+                .HasMaxLength(140).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.SignatureThreshold).HasColumnName("signature_threshold").IsRequired();
+            e.Property(x => x.Status).HasColumnName("status")
+                .HasMaxLength(24).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at");
+            e.Property(x => x.ExecutedAt).HasColumnName("executed_at");
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Detail).HasColumnName("detail");
+
+            e.HasIndex(x => x.KrptId).IsUnique().HasDatabaseName("UX_krpt_runs_krpt_id");
+            e.HasIndex(x => new { x.VaultId, x.Status }).HasDatabaseName("IX_krpt_runs_vault_status");
+        });
+
+        b.Entity<KrptSignature>(e =>
+        {
+            e.ToTable("signatures", "krpt", t =>
+            {
+                t.HasCheckConstraint("CK_krpt_signatures_kind", $"[signer_kind] IN ({SignerKind.SqlInList()})");
+                t.HasCheckConstraint("CK_krpt_signatures_signer_present", "LEN(LTRIM([signer])) > 0");
+            });
+
+            e.HasKey(x => x.SignaturePk);
+            e.Property(x => x.SignaturePk).HasColumnName("signature_pk").UseIdentityColumn();
+            e.Property(x => x.RunPk).HasColumnName("run_pk").IsRequired();
+            e.Property(x => x.Signer).HasColumnName("signer")
+                .HasMaxLength(140).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.SignerRole).HasColumnName("signer_role").HasMaxLength(64).IsRequired();
+            e.Property(x => x.SignerKind).HasColumnName("signer_kind")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.SignatureValue).HasColumnName("signature_value")
+                .HasMaxLength(512).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.SignedAt).HasColumnName("signed_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+            e.HasOne(x => x.Run).WithMany(x => x.Signatures)
+                .HasForeignKey(x => x.RunPk).OnDelete(DeleteBehavior.Cascade);
+
+            // One signature per signer per run; a signer cannot make quorum alone.
+            e.HasIndex(x => new { x.RunPk, x.Signer })
+                .IsUnique().HasDatabaseName("UX_krpt_signatures_run_signer");
+        });
+
+        b.Entity<ComplianceCheck>(e =>
+        {
+            e.ToTable("compliance_checks", "certification", t =>
+            {
+                t.HasCheckConstraint("CK_compliance_checks_status",
+                    $"[status] IN ({ComplianceStatus.SqlInList()})");
+                t.HasCheckConstraint("CK_compliance_checks_blocking_nonneg",
+                    "[blocking_violation_count] >= 0");
+                // §18A.3: screening is in-path and blocking. A PASS carrying an open
+                // blocking violation would let a sanctions hit be written away.
+                t.HasCheckConstraint(
+                    "CK_compliance_checks_pass_has_no_blocker",
+                    "[status] <> 'PASS' OR [blocking_violation_count] = 0");
+            });
+
+            e.HasKey(x => x.CheckPk);
+            e.Property(x => x.CheckPk).HasColumnName("check_pk").UseIdentityColumn();
+            e.Property(x => x.CheckReference).HasColumnName("check_reference")
+                .HasMaxLength(140).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Regulation).HasColumnName("regulation").HasMaxLength(64).IsRequired();
+            e.Property(x => x.EntityType).HasColumnName("entity_type").HasMaxLength(64).IsRequired();
+            e.Property(x => x.EntityId).HasColumnName("entity_id")
+                .HasMaxLength(140).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Status).HasColumnName("status")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.BlockingViolationCount)
+                .HasColumnName("blocking_violation_count").HasDefaultValue(0);
+            e.Property(x => x.Score).HasColumnName("score").HasPrecision(9, 4);
+            e.Property(x => x.PerformedAt).HasColumnName("performed_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.PerformedBy).HasColumnName("performed_by").HasMaxLength(256).IsRequired();
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.EvidenceArtefactPk).HasColumnName("evidence_artefact_pk");
+            e.Property(x => x.Detail).HasColumnName("detail");
+
+            e.HasIndex(x => x.CheckReference).IsUnique().HasDatabaseName("UX_compliance_checks_reference");
+            e.HasIndex(x => new { x.EntityType, x.EntityId }).HasDatabaseName("IX_compliance_checks_entity");
+        });
+
+        b.Entity<ComplianceViolation>(e =>
+        {
+            e.ToTable("compliance_violations", "certification", t =>
+            {
+                t.HasCheckConstraint("CK_compliance_violations_severity",
+                    $"[severity] IN ({ViolationSeverity.SqlInList()})");
+                t.HasCheckConstraint(
+                    "CK_compliance_violations_resolution_paired",
+                    "CASE WHEN [resolved_at] IS NULL THEN 1 ELSE 0 END = "
+                    + "CASE WHEN [resolution] IS NULL THEN 1 ELSE 0 END");
+            });
+
+            e.HasKey(x => x.ViolationPk);
+            e.Property(x => x.ViolationPk).HasColumnName("violation_pk").UseIdentityColumn();
+            e.Property(x => x.CheckPk).HasColumnName("check_pk").IsRequired();
+            e.Property(x => x.Regulation).HasColumnName("regulation").HasMaxLength(64).IsRequired();
+            e.Property(x => x.ViolationType).HasColumnName("violation_type").HasMaxLength(64).IsRequired();
+            e.Property(x => x.Description).HasColumnName("description").HasMaxLength(1024).IsRequired();
+            e.Property(x => x.Severity).HasColumnName("severity")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.RaisedAt).HasColumnName("raised_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.ResolvedAt).HasColumnName("resolved_at");
+            e.Property(x => x.Resolution).HasColumnName("resolution").HasMaxLength(1024);
+
+            e.HasOne(x => x.Check).WithMany(x => x.Violations)
+                .HasForeignKey(x => x.CheckPk).OnDelete(DeleteBehavior.Cascade);
+
+            e.HasIndex(x => new { x.CheckPk, x.Severity }).HasDatabaseName("IX_compliance_violations_check");
+        });
     }
 
     private static void ConfigureEvidence(ModelBuilder b)
