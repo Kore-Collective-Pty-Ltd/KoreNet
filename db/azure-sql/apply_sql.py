@@ -49,7 +49,8 @@ def main():
     print(f"=== {mode} against {SERVER}/{DB} ===\n")
 
     for path in paths:
-        text = open(path, encoding="utf-8").read()
+        # utf-8-sig: `dotnet ef migrations script` emits a BOM that ODBC rejects.
+        text = open(path, encoding="utf-8-sig").read()
         bs = batches(text)
         print(f"{path}  ({len(bs)} batch(es))")
         for i, b in enumerate(bs, 1):
