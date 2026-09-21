@@ -49,3 +49,17 @@ implementation:
   executionPath: registration-only
   manifestPath: config/releases/omega-control-plane-production.v1.yaml
   disabledReason: Argo-owned targets require GitOps desired-state promotion; direct Kubernetes mutation is prohibited.
+
+gitopsHandoff:
+  buildRunbookId: RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001
+  buildResultField: gitopsValues
+  valuesKeys: [koreorchestrator.image, koreaudit.image]
+  promotionRunbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
+  prerequisites:
+    - verified immutable image-build receipt and supply-chain evidence
+    - reviewed Git revision containing the generated digest values and health-probe repairs
+    - fresh live rollback revision and unavailable-deployment baseline
+    - configured operations-bridge credential-file bindings
+    - fresh parameter-bound approval envelope and exact promotion confirmation phrase
+  changesLiveState: false
+  grantsExecutionAuthority: false

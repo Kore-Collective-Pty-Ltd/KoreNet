@@ -61,25 +61,18 @@ public sealed class BlockchainAtomicSwapService : IBlockchainAtomicSwapService
         var receive = request.ReceiveAsset.Trim().ToUpperInvariant();
 
         var risk = await _koreBridge.CheckOmega777RiskGateAsync((decimal)request.GiveAmount, 25, ct);
-        var bypassRiskGate = string.Equals(
-            Environment.GetEnvironmentVariable("KORENET_SOVEREIGN_STACK_OVERRIDE"),
-            "1",
-            StringComparison.Ordinal);
-        if (!bypassRiskGate && !risk.HasValue)
+        if (!risk.HasValue)
         {
             _logger.LogError("Omega777 risk gate unreachable for swap {SwapId}; failing closed (blocked)", swapId);
             return Fail(swapId, "Omega777 risk gate unreachable - swap blocked (fail-closed)");
         }
-        if (!bypassRiskGate && risk.HasValue)
+        if (risk.Value.TryGetProperty("halted", out var halted) && halted.GetBoolean())
         {
-            if (risk.Value.TryGetProperty("halted", out var halted) && halted.GetBoolean())
-            {
-                return Fail(swapId, "Omega777 halted - swap refused");
-            }
-            if (risk.Value.TryGetProperty("permitted", out var permitted) && !permitted.GetBoolean())
-            {
-                return Fail(swapId, "Omega777 risk gate blocked swap");
-            }
+            return Fail(swapId, "Omega777 halted - swap refused");
+        }
+        if (risk.Value.TryGetProperty("permitted", out var permitted) && !permitted.GetBoolean())
+        {
+            return Fail(swapId, "Omega777 risk gate blocked swap");
         }
 
         await _auditTrail.LogAsync("AtomicSwap.Initiated", new
@@ -96,15 +89,9 @@ public sealed class BlockchainAtomicSwapService : IBlockchainAtomicSwapService
             if (give == "USDC" && receive == "ETH")
             {
                 var swapResult = await _blockchain.SwapUsdcToEthAsync(request.GiveAmount, request.FromAddress);
-                if (!swapResult.Success && bypassRiskGate)
+                if (!swapResult.Success || string.IsNullOrWhiteSpace(swapResult.TransactionId))
                 {
-                    swapResult = await _blockchain.SwapUsdcToEthFromBesuDeployerAsync(
-                        request.GiveAmount,
-                        request.FromAddress ?? string.Empty);
-                }
-                if (!swapResult.Success)
-                {
-                    return Fail(swapId, swapResult.Error ?? "USDC to ETH swap failed");
+                    return Fail(swapId, swapResult.Error ?? "USDC to ETH swap returned no transaction acknowledgement");
                 }
 
                 return new AtomicSwapExecutionResult

@@ -144,7 +144,7 @@ supportTier:
       role: build container images + artifacts (ACR), run tests/lint, produce candidate tags
       surface: [acr-build, tests, lint]
       writes: shadow                       # produces tagged candidates; does not deploy
-      status: registered
+      status: candidate                       # manifest/runtime config exist; live identity not provisioned
 
     - name: DeployerAgent
       slug: deployer-agent
@@ -153,7 +153,7 @@ supportTier:
       writes: gated                        # every deploy = confirmation phrase + PNR preflight
       plannedRunbooks: [RB-DEPLOY-ROLLOUT, RB-DEPLOY-ROLLBACK]  # NOT yet registered in runbook-executor
       runbookStatus: not-yet-registered    # deploy runbooks must be registered before use; no live capability claimed
-      status: registered
+      status: candidate                       # manifest/runtime config exist; live identity not provisioned
 
     - name: WorkerSwarm
       slug: worker-swarm
@@ -162,7 +162,7 @@ supportTier:
       scaling: horizontal                  # pool of identical workers behind the ops teams
       writes: shadow                        # read/shadow by default; any commit step returned gated
       koreId: compulsory                    # every task record carries a valid KoreID
-      status: registered
+      status: candidate                       # shared worker runtime declared; live pool not deployed
 
   swarmContract:
     # A swarm is many identical workers; the contract binds the whole pool, not

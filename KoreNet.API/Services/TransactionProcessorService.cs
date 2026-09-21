@@ -1,4 +1,4 @@
-﻿using KoreNet.API.Models;
+using KoreNet.API.Models;
 using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -649,6 +649,31 @@ namespace KoreNet.API.Services
             return confirmationResult;
         }
 
+        // A bank returning 2xx without a reference is NOT an acknowledged submission.
+        internal static BankSubmissionResult InterpretBankResponse(
+            string bankName,
+            Dictionary<string, object>? responseData,
+            string referenceKey,
+            string transactionIdKey)
+        {
+            var reference = responseData?.GetValueOrDefault(referenceKey)?.ToString();
+            if (string.IsNullOrWhiteSpace(reference))
+            {
+                return new BankSubmissionResult
+                {
+                    Success = false,
+                    ErrorMessage = $"{bankName} returned success without a payment reference; refusing to fabricate a submission acknowledgment."
+                };
+            }
+
+            return new BankSubmissionResult
+            {
+                Success = true,
+                Reference = reference,
+                TransactionId = responseData?.GetValueOrDefault(transactionIdKey, "")?.ToString() ?? ""
+            };
+        }
+
         private async Task<BankSubmissionResult> SubmitToCitibankAsync(TransactionItem transaction, Dictionary<string, string> bankConfig)
         {
             var apiKey = bankConfig.GetValueOrDefault("citibank", "");
@@ -672,12 +697,7 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
-                return new BankSubmissionResult
-                {
-                    Success = true,
-                    Reference = responseData?.GetValueOrDefault("reference_id", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData?.GetValueOrDefault("bank_transaction_id", "")?.ToString() ?? ""
-                };
+                return InterpretBankResponse("Citibank", responseData, "reference_id", "bank_transaction_id");
             }
             
             return new BankSubmissionResult { Success = false, ErrorMessage = $"Citibank API error: {result}" };
@@ -706,12 +726,7 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
-                return new BankSubmissionResult
-                {
-                    Success = true,
-                    Reference = responseData?.GetValueOrDefault("paymentId", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData?.GetValueOrDefault("bankTransactionId", "")?.ToString() ?? ""
-                };
+                return InterpretBankResponse("Deutsche Bank", responseData, "paymentId", "bankTransactionId");
             }
             
             return new BankSubmissionResult { Success = false, ErrorMessage = $"Deutsche Bank API error: {result}" };
@@ -740,12 +755,7 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
-                return new BankSubmissionResult
-                {
-                    Success = true,
-                    Reference = responseData?.GetValueOrDefault("payment_id", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData?.GetValueOrDefault("transaction_id", "")?.ToString() ?? ""
-                };
+                return InterpretBankResponse("Standard Bank", responseData, "payment_id", "transaction_id");
             }
             
             return new BankSubmissionResult { Success = false, ErrorMessage = $"Standard Bank API error: {result}" };
@@ -774,12 +784,7 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
-                return new BankSubmissionResult
-                {
-                    Success = true,
-                    Reference = responseData?.GetValueOrDefault("paymentReference", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData?.GetValueOrDefault("absaTransactionId", "")?.ToString() ?? ""
-                };
+                return InterpretBankResponse("ABSA", responseData, "paymentReference", "absaTransactionId");
             }
             
             return new BankSubmissionResult { Success = false, ErrorMessage = $"ABSA API error: {result}" };
@@ -808,12 +813,7 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
-                return new BankSubmissionResult
-                {
-                    Success = true,
-                    Reference = responseData?.GetValueOrDefault("fnb_reference", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData?.GetValueOrDefault("transaction_number", "")?.ToString() ?? ""
-                };
+                return InterpretBankResponse("FNB", responseData, "fnb_reference", "transaction_number");
             }
             
             return new BankSubmissionResult { Success = false, ErrorMessage = $"FNB API error: {result}" };
@@ -842,12 +842,7 @@ namespace KoreNet.API.Services
             if (response.IsSuccessStatusCode)
             {
                 var responseData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(result);
-                return new BankSubmissionResult
-                {
-                    Success = true,
-                    Reference = responseData?.GetValueOrDefault("capitec_ref", $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}")?.ToString() ?? $"REF-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
-                    TransactionId = responseData?.GetValueOrDefault("transaction_id", "")?.ToString() ?? ""
-                };
+                return InterpretBankResponse("Capitec", responseData, "capitec_ref", "transaction_id");
             }
             
             return new BankSubmissionResult { Success = false, ErrorMessage = $"Capitec API error: {result}" };

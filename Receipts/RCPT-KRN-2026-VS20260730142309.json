@@ -1,0 +1,78 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260730142309",
+  "kind": "verification-suite",
+  "correlationId": "0f6cbd51-6c1e-416a-bdeb-b7b7d664cea3",
+  "startedUtc": "2026-07-30T12:23:09.0623775Z",
+  "finishedUtc": "2026-07-30T12:23:09.8676297Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": false,
+  "query": "EMP-001 Bryan Wayne Maiden initial payroll 2026-07",
+  "counts": {
+    "NOTROUTE": 3
+  },
+  "results": [
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "payroll-readiness",
+      "tool": "Payroll Readiness",
+      "status": "NOTROUTE",
+      "evidence": {
+        "note": "payroll readiness surface",
+        "httpCode": 404,
+        "path": "/health",
+        "ingress": null,
+        "timeMs": 32.0,
+        "host": "payroll"
+      },
+      "correlationId": "0f6cbd51-6c1e-416a-bdeb-b7b7d664cea3",
+      "atUtc": "2026-07-30T12:23:09.4018426Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "employee-record-checker",
+      "tool": "Employee Record Checker",
+      "status": "NOTROUTE",
+      "evidence": {
+        "note": "employee record store reachability (counts require auth)",
+        "httpCode": 404,
+        "path": "/health",
+        "ingress": null,
+        "timeMs": 32.0,
+        "host": "crm"
+      },
+      "correlationId": "0f6cbd51-6c1e-416a-bdeb-b7b7d664cea3",
+      "atUtc": "2026-07-30T12:23:09.6287841Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "benefits-link-checker",
+      "tool": "Benefits Link Checker",
+      "status": "NOTROUTE",
+      "evidence": {
+        "note": "benefits links surface",
+        "httpCode": 404,
+        "path": "/health",
+        "ingress": null,
+        "timeMs": 34.0,
+        "host": "benefits"
+      },
+      "correlationId": "0f6cbd51-6c1e-416a-bdeb-b7b7d664cea3",
+      "atUtc": "2026-07-30T12:23:09.8329299Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

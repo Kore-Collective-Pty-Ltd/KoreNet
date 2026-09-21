@@ -1,0 +1,268 @@
+{
+  "schema": "korenet.os-remediation-review/v1",
+  "generatedAtUtc": "2026-09-14T01:06:29.659427+00:00",
+  "correlationId": "4e3df582-4d41-400b-b5b2-9e10acbce6b0",
+  "parallelReviewWorkers": 10,
+  "localCandidate": "korenet-api:20260914-os-final-v2",
+  "integrity": {
+    "imageId": "sha256:b00e875800f2c3fcde8ec05cc74e44e41b27af55d50f16b1c46f7b9594568966",
+    "parent": "korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50",
+    "applicationUnchanged": true,
+    "applicationEntryCount": 2948,
+    "applicationManifestSha256": "55db8d2e0bc57f1189d651c8fbf5d8d7b336fbd7f671fa392617341eda2469c9",
+    "runtimeSmoke": "PASS 15 probe and runtime smoke checks",
+    "requiredPackageMetadataPresent": true,
+    "duplicatePackageRecords": false,
+    "removedUtilitiesVerified": true,
+    "brandingLabelsPreserved": true,
+    "runtimeUser": "10001",
+    "entrypointPreserved": true,
+    "deploymentPerformed": false
+  },
+  "scanner": "aquasec/trivy@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c",
+  "databaseMetadata": {
+    "Version": 2,
+    "NextUpdate": "2026-09-14T19:03:02.879390028Z",
+    "UpdatedAt": "2026-09-13T19:03:02.879390299Z",
+    "DownloadedAt": "2026-09-14T00:50:32.146250725Z"
+  },
+  "comparisonUsesSameDatabase": true,
+  "scanOptions": "vuln scanner, all severities, no ignore-unfixed, no VEX or exclusions, shared cache with skip-db-update",
+  "results": {
+    "parent": {
+      "severityCounts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 17,
+        "LOW": 5
+      },
+      "osPackages": 112,
+      "scanConfigId": "sha256:f6c79cef4305cd98d0b0af1442f79392eac7e365be3b866317185fa6eb22fb0b",
+      "scanTimestamp": "2026-09-14T01:05:35.397644555Z",
+      "findings": [
+        {
+          "VulnerabilityID": "CVE-2026-13608",
+          "PkgName": "curl",
+          "InstalledVersion": "8.5.0-2ubuntu10.13",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-18924",
+          "PkgName": "curl",
+          "InstalledVersion": "8.5.0-2ubuntu10.13",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-19931",
+          "PkgName": "curl",
+          "InstalledVersion": "8.5.0-2ubuntu10.13",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-80230",
+          "PkgName": "curl",
+          "InstalledVersion": "8.5.0-2ubuntu10.13",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-82209",
+          "PkgName": "curl",
+          "InstalledVersion": "8.5.0-2ubuntu10.13",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-18374",
+          "PkgName": "libc-bin",
+          "InstalledVersion": "2.39-0ubuntu8.9",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-18374",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.39-0ubuntu8.9",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-13608",
+          "PkgName": "libcurl4t64",
+          "InstalledVersion": "8.5.0-2ubuntu10.13",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-18924",
+          "PkgName": "libcurl4t64",
+          "InstalledVersion": "8.5.0-2ubuntu10.13",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-19931",
+          "PkgName": "libcurl4t64",
+          "InstalledVersion": "8.5.0-2ubuntu10.13",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-80230",
+          "PkgName": "libcurl4t64",
+          "InstalledVersion": "8.5.0-2ubuntu10.13",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-82209",
+          "PkgName": "libcurl4t64",
+          "InstalledVersion": "8.5.0-2ubuntu10.13",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-5222",
+          "PkgName": "libicu74",
+          "InstalledVersion": "74.2-1ubuntu3.1",
+          "FixedVersion": null,
+          "Severity": "LOW"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-40228",
+          "PkgName": "libsystemd0",
+          "InstalledVersion": "255.4-1ubuntu8.17",
+          "FixedVersion": null,
+          "Severity": "LOW"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-40228",
+          "PkgName": "libudev1",
+          "InstalledVersion": "255.4-1ubuntu8.17",
+          "FixedVersion": null,
+          "Severity": "LOW"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-56433",
+          "PkgName": "login",
+          "InstalledVersion": "1:4.13+dfsg1-4ubuntu3.2",
+          "FixedVersion": null,
+          "Severity": "LOW"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-56433",
+          "PkgName": "passwd",
+          "InstalledVersion": "1:4.13+dfsg1-4ubuntu3.2",
+          "FixedVersion": null,
+          "Severity": "LOW"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-15534",
+          "PkgName": "perl-base",
+          "InstalledVersion": "5.38.2-3.2ubuntu0.4",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-19487",
+          "PkgName": "perl-base",
+          "InstalledVersion": "5.38.2-3.2ubuntu0.4",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-18477",
+          "PkgName": "tar",
+          "InstalledVersion": "1.35+dfsg-3ubuntu0.4",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-18508",
+          "PkgName": "tar",
+          "InstalledVersion": "1.35+dfsg-3ubuntu0.4",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-85091",
+          "PkgName": "zlib1g",
+          "InstalledVersion": "1:1.3.dfsg-3.1ubuntu2.2",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        }
+      ]
+    },
+    "candidate": {
+      "severityCounts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 2,
+        "LOW": 1
+      },
+      "osPackages": 21,
+      "scanConfigId": "sha256:0b5b3255202459df1a979f45534ac2ae26bd3578bc41da6c820d76e3b247c46e",
+      "scanTimestamp": "2026-09-14T01:01:41.321677746Z",
+      "findings": [
+        {
+          "VulnerabilityID": "CVE-2026-18374",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.39-0ubuntu8.9",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-5222",
+          "PkgName": "libicu74",
+          "InstalledVersion": "74.2-1ubuntu3.1",
+          "FixedVersion": null,
+          "Severity": "LOW"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-85091",
+          "PkgName": "zlib1g",
+          "InstalledVersion": "1:1.3.dfsg-3.1ubuntu2.2",
+          "FixedVersion": null,
+          "Severity": "MEDIUM"
+        }
+      ]
+    }
+  },
+  "removedPackageCveOccurrences": 19,
+  "newPackageCveOccurrences": 0,
+  "evidence": {
+    "parent": {
+      "path": ".tmp\\openapi-os-parent-comparison-scan.json",
+      "sha256": "1934202469463ef2cdbd6d4bae9c3e09c13842ada9d6f0cfca9101588c5c7769"
+    },
+    "candidate": {
+      "path": ".tmp\\openapi-os-final-v2-scan.json",
+      "sha256": "2442851b73cf616ba49e4701bf9d9d1aa77e561e3e97fdd72adb685acaf64fb8"
+    }
+  },
+  "integrityEvidenceSha256": "7908ba3bef23fc31844ed626e27c15ffc426d32ba5838d36ed7eb881cd76d843",
+  "vendorSources": [
+    "https://ubuntu.com/security/CVE-2026-18374",
+    "https://ubuntu.com/security/CVE-2026-85091",
+    "https://ubuntu.com/security/CVE-2025-5222"
+  ],
+  "vendorStatus": "Noble glibc and zlib fixes deferred; ICU vulnerable with no fixed Noble version verified",
+  "managedProbeTestsPassed": 10,
+  "runtimeSmokeChecksPassed": 15,
+  "deploymentPerformed": false,
+  "registryPushed": false,
+  "allFindingsCleared": false,
+  "sovereignCertified": false,
+  "limitations": [
+    "Local candidate only; production remains on the previously verified OpenAPI image",
+    "PDF native loading verified, not full PDF rendering or licensed-font availability",
+    "CA-store presence verified, not a live TLS/mTLS handshake",
+    "Full API startup and integration regression remain unverified on the changed OS",
+    "glibc, ICU and zlib remain required for existing functionality and are not claimed patched",
+    "Existing Python subprocess paths are not proven operational in the parent or candidate",
+    "OS inventory retained and deduplicated; no package metadata removed to conceal retained libraries"
+  ]
+}

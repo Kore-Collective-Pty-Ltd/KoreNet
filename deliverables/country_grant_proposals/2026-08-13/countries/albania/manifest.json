@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Albania",
+  "iso2": "AL",
+  "iso3": "ALB",
+  "region": "Europe",
+  "capital": "Tirana",
+  "centralBank": "Bank of Albania",
+  "currency": "ALL",
+  "configuredFxRate": "98.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "4900000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "10c9709ee87779a6065921a92e42448682faf7e0e40696c2e56ff98f1fd1e5a3",
+      "sizeBytes": 3754
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "8d4a7f5d6500101f16a0fea511558d18928821653fcce4bdabb02d3990c31b3c",
+      "sizeBytes": 4110
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "9b7c2d06acedc340488fa8e8faa022b0009999313e03bd1980090ab1c3d72c55",
+      "sizeBytes": 3820
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "d1b0dbc51641326f16d2be20e67b69ecbdedb2a13e2b6e7bf7f63f9e58f5768f",
+      "sizeBytes": 3912
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "a0036e876550d49062a45ee8e849ee7f2540dde9f829f4fc0ccf559407a1641d",
+      "sizeBytes": 3801
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "193183cf533885b67409f8fa02c9dd10cf81678a05f21575d7b5e2623983fde3",
+      "sizeBytes": 4950
+    }
+  ]
+}

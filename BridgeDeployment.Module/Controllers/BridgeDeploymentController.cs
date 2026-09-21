@@ -72,6 +72,8 @@ public class BridgeDeploymentController : ControllerBase
     public async Task<IActionResult> GetHealthAsync()
     {
         var healthy = await _service.GetHealthAsync();
-        return healthy ? Ok(new { status = "healthy", version = "7.7.7" }) : StatusCode(503);
+        return healthy
+            ? Ok(new { status = "healthy", version = "7.7.7", evidence_basis = "process liveness only; no KoreChain or bridge-contract dependency is probed" })
+            : StatusCode(503);
     }
 }

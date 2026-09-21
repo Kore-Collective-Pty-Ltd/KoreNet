@@ -1,4 +1,5 @@
 using Common.Fabric;
+using Common.Fabric.Messaging;
 using KorePaymentMirror.Module.Config;
 using KorePaymentMirror.Module.Events;
 using KorePaymentMirror.Module.Integration;

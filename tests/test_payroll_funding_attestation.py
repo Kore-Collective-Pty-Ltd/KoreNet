@@ -39,12 +39,11 @@ def test_format_dotenv_value_quotes_spaces():
 
 
 def test_attest_payroll_funding_all_currencies(tmp_path, monkeypatch):
-    os.environ["LICK_HMAC_KEY"] = "0123456789abcdef0123456789abcdef"
-    monkeypatch.setenv("LICK_HMAC_KEY", os.environ["LICK_HMAC_KEY"])
+    monkeypatch.setenv("LICK_HMAC_KEY", "0123456789abcdef0123456789abcdef")
     artifacts = tmp_path / "artifacts"
     evidence = tmp_path / "evidence"
-    monkeypatch.setattr(
-        "korenet_infrastructure.sovereign.payroll_funding_attestation.REPO",
+    monkeypatch.setitem(
+        attest_payroll_funding.__globals__, "REPO",
         tmp_path,
     )
     (tmp_path / "config" / "payments").mkdir(parents=True)

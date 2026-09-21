@@ -66,8 +66,30 @@ public class KoreBridgeService : IKoreBridgeService
         _bridgeApiKey = Environment.GetEnvironmentVariable("BRIDGE_VALIDATOR_API_KEY") ?? "";
     }
 
+    /// <summary>
+    /// Reports whether the upstream endpoints this service depends on are
+    /// configured. It previously returned <c>IsHealthy: true</c> with
+    /// <c>ActiveBridges: 0, PendingTransfers: 0</c> unconditionally, so a
+    /// deployment with no Fabric.Data or bridge-validator endpoint still
+    /// answered healthy — including over gRPC via KoreBridgeGrpcService.
+    /// Bridge and transfer counts are null: nothing here queries them.
+    /// </summary>
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
+    {
+        var fabricConfigured = !string.IsNullOrWhiteSpace(_fabricDataEndpointRaw);
+        var validatorConfigured = !string.IsNullOrWhiteSpace(_bridgeValidatorEndpointRaw);
+
+        return Task.FromResult(new HealthCheckResult(
+            IsHealthy: fabricConfigured && validatorConfigured,
+            Version: "7.7.7",
+            Timestamp: DateTime.UtcNow,
+            ActiveBridges: null,
+            PendingTransfers: null,
+            FabricDataState: fabricConfigured ? "CONFIGURED" : "UNCONFIGURED",
+            BridgeValidatorState: validatorConfigured ? "CONFIGURED" : "UNCONFIGURED",
+            EvidenceBasis: "configuration presence only — no endpoint was contacted and no " +
+                           "bridge or transfer count was queried"));
+    }
 
     // Bridge Management
     public async Task<Bridge> CreateBridgeAsync(CreateBridgeRequest request)

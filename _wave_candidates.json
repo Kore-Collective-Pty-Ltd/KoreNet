@@ -1,0 +1,302 @@
+[
+  {
+    "ns": "default",
+    "name": "africa-dashboard",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [],
+    "mixed": true,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "azureeventgrid-integration",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "azureeventgrid-integration.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "cardtokenvault",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "cardtokenvault.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": true,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "cryptohostservice",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "cryptohostservice.korenet.cloud",
+      "cryptohostservice.module.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": true,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "devinai-integration",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "devinai-integration.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "email-service",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "email-service.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "escrow",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "escrow.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": true,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "flashloan",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "flashloan.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": true,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "genesis-reconcile",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "genesis-reconcile.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "globalmesh",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "globalmesh.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "hummingbird",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "hummingbird.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "inspectorgadget-web",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "inspectorgadget-web.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "international-receptors",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "international-receptors.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "itt-dashboard",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "itt-dashboard.korenet.cloud"
+    ],
+    "mixed": true,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "korebridge",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "korebridge.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": true,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "koreexchange",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "koreexchange.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": true,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "koreglobal",
+    "ready": 3,
+    "replicas": 3,
+    "hosts": [
+      "koreglobal-grpc.korenet.cloud",
+      "koreglobal.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "koreguard",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "koreguard.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "koreid",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "koreid.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": true,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "korenation",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "korenation.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "korenet-accounts-orchestrator",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "accounts-orchestrator-grpc.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": true,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "korenet-data",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "korenet.data.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "default",
+    "name": "korenet-koremesh",
+    "ready": 1,
+    "replicas": 1,
+    "hosts": [
+      "koremesh.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": false,
+    "argocd": false
+  },
+  {
+    "ns": "korenetprod",
+    "name": "card-pairing-portal",
+    "ready": 2,
+    "replicas": 2,
+    "hosts": [
+      "card-pairing.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": true,
+    "argocd": false
+  },
+  {
+    "ns": "korenetprod",
+    "name": "cards-portal",
+    "ready": 2,
+    "replicas": 2,
+    "hosts": [
+      "cards-portal.korenet.cloud"
+    ],
+    "mixed": false,
+    "financial": true,
+    "argocd": false
+  }
+]

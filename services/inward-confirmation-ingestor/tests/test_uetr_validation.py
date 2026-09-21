@@ -88,3 +88,37 @@ def test_statement_entry_survives_a_bad_uetr_without_storing_it():
     assert entry.account_owner_reference == "OUR-REF-1"
     assert entry.amount == "100000000.00"
     assert entry.uetr is None  # the bad value is dropped, never stored as a UETR
+
+
+def test_camt054_conflicting_explicit_uetr_is_rejected():
+    with pytest.raises(ParseError, match="conflicts"):
+        parse_camt054(_camt054(GOOD_UETR), explicit_uetr="ab581b09-f2f7-4897-b0e3-8e1294a7f41d")
+
+
+def test_camt054_debit_remains_debit_evidence():
+    raw = _camt054(GOOD_UETR).replace("CRDT", "DBIT")
+    assert parse_camt054(raw).ack_status == "DBIT/PDNG"
+
+
+def test_camt054_absent_status_is_not_invented():
+    raw = _camt054(GOOD_UETR).replace("<Sts>PDNG</Sts>", "")
+    assert parse_camt054(raw).ack_status is None
+
+
+def test_pacs002_conflicting_override_and_multiple_transactions_rejected():
+    from .test_ack_formats import PACS002_SAMPLE
+
+    with pytest.raises(ParseError, match="conflicts"):
+        parse_pacs002(PACS002_SAMPLE, explicit_uetr="ab581b09-f2f7-4897-b0e3-8e1294a7f41d")
+    multiple = PACS002_SAMPLE.replace("</TxInfAndSts>", "</TxInfAndSts><TxInfAndSts/>")
+    with pytest.raises(ParseError, match="exactly one"):
+        parse_pacs002(multiple)
+
+
+def test_pacs002_prefers_account_servicer_reference():
+    from .test_ack_formats import PACS002_SAMPLE
+
+    raw = PACS002_SAMPLE.replace("</TxInfAndSts>", "<AcctSvcrRef>TEST-SERVICER-REF</AcctSvcrRef></TxInfAndSts>")
+    conf = parse_pacs002(raw)
+    assert conf.bank_reference == "TEST-SERVICER-REF"
+    assert conf.evidence_ref == "pacs.002:TEST-SERVICER-REF"

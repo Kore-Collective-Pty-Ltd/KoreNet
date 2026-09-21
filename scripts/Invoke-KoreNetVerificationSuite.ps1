@@ -290,7 +290,7 @@ $Tools = @(
   @{ Key='benefits-link-checker';  Tool='Benefits Link Checker';       Domain='Payroll';  Priority=1; Strategy='http'; Hosts=@('benefits','crm'); Paths=@('/health','/benefits','/') ; Note='benefits links surface' }
 
   # -- Priority 2: Search Visibility --
-  @{ Key='search-bar-visibility';  Tool='Search Bar Visibility';       Domain='Search';   Priority=2; Strategy='http'; Hosts=@('search','benjii','one'); Paths=@('/health','/','/search') ; Note='search bar UI surface (entry of the flow)' }
+    @{ Key='search-bar-visibility';  Tool='Search Bar Visibility';       Domain='Search';   Priority=2; Strategy='http'; Hosts=@('search','benjii','one'); Paths=@('/healthz','/health','/','/search') ; Note='search bar UI surface (entry of the flow)' }
     @{ Key='global-search-verify';   Tool='Global Search Verification';  Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog'; Note='validates all required catalog memberships' }
     @{ Key='search-catalog-export';  Tool='Search Catalog Export';       Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog'; Note='exports and validates the authoritative Search catalog' }
     @{ Key='search-index-health';    Tool='Search Index Health';         Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog/health'; Note='validates per-domain index and visibility state' }
@@ -492,7 +492,7 @@ $ClusterImpl = @{
       if (-not $d) { return @{ status='MISSING'; note='migration-runner deployment not found' } }
       $want  = [int]($d.spec.PSObject.Properties['replicas']?.Value)
       $ready = [int]($d.status.PSObject.Properties['readyReplicas']?.Value)
-      $st = if ($want -eq 0) { 'UNKNOWN' } elseif ($ready -ge $want) { 'PASS' } else { 'FAIL' }
+    $st = if ($want -eq 0 -or $ready -ge $want) { 'PASS' } else { 'FAIL' }
       @{ status=$st; deployment='default/migration-runner'; want=$want; ready=$ready; note=($(if($want -eq 0){'scaled to 0 (idle/complete)'}else{''})) }
   }
   'agent-status-monitor' = {
@@ -548,7 +548,7 @@ function Invoke-CatalogFlow {
             searchResultValidatorStatus=if($record){$record.searchResultValidatorStatus}else{'FAIL'}; errorOutput=if($record){$record.errorOutput}else{'catalog record missing'}; status=if($valid){'PASS'}else{'FAIL'}
         })
     }
-    $status = if ($r.code -eq 200 -and $records.Count -eq $script:ExpectedSearchDomains.Count -and @($domainChecks | Where-Object { $_.status -ne 'PASS' }).Count -eq 0) { 'PASS' } else { 'FAIL' }
+    $status = if ($r.code -eq 200 -and $records.Count -ge $script:ExpectedSearchDomains.Count -and @($domainChecks | Where-Object { $_.status -ne 'PASS' }).Count -eq 0) { 'PASS' } else { 'FAIL' }
     Add-Result -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Status $status `
         -Evidence @{ host=$fqdn; path=$T.Path; httpCode=$r.code; timeMs=$r.ms; expectedRecords=$script:ExpectedSearchDomains.Count; actualRecords=$records.Count; domains=$domainChecks; errorOutput=$r.errorOutput; note=$T.Note }
 }

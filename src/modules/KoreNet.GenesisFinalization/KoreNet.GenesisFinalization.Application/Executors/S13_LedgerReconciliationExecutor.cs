@@ -8,8 +8,13 @@ namespace KoreNet.GenesisFinalization.Application.Executors;
 
 /// <summary>
 /// Section 13 — Genesis Ledger Reconciliation.
-/// Validates ledger integrity, debit/credit parity, orphan entries, balances.
+/// Records measured ledger integrity: chain continuity, duplicate hashes, entry counts.
 /// </summary>
+/// <remarks>
+/// Debit/credit sum parity is deliberately NOT asserted. The shadow ledger mirrors the
+/// counterparty side, so an outbound payment appears only as the bank's credit; requiring
+/// matching debits would fail a correct ledger.
+/// </remarks>
 public sealed class S13_LedgerReconciliationExecutor : ISectionExecutor
 {
     public GenesisSection Section => GenesisSection.GenesisLedgerReconciliation;
@@ -17,15 +22,18 @@ public sealed class S13_LedgerReconciliationExecutor : ISectionExecutor
 
     private readonly ILedgerMergeJobRepository _mergeJobRepo;
     private readonly IGenesisAuditRepository _auditRepo;
+    private readonly IGenesisLedgerEvidence _evidence;
     private readonly ILogger<S13_LedgerReconciliationExecutor> _logger;
 
     public S13_LedgerReconciliationExecutor(
         ILedgerMergeJobRepository mergeJobRepo,
         IGenesisAuditRepository auditRepo,
+        IGenesisLedgerEvidence evidence,
         ILogger<S13_LedgerReconciliationExecutor> logger)
     {
         _mergeJobRepo = mergeJobRepo;
         _auditRepo = auditRepo;
+        _evidence = evidence;
         _logger = logger;
     }
 
@@ -33,11 +41,70 @@ public sealed class S13_LedgerReconciliationExecutor : ISectionExecutor
     {
         _logger.LogInformation("Section 13: Executing Genesis ledger reconciliation for STANLIB");
 
+        var evidence = await _evidence.GetEvidenceAsync(ct);
+        if (evidence is null)
+        {
+            _logger.LogError("Section 13 failed: no ledger evidence source is reachable");
+            await _auditRepo.AddAsync(GenesisAuditEntry.Create(
+                context.TenantId, context.RunId, Section,
+                "LedgerReconciliationEvidenceUnavailable", "LedgerMergeJob", null,
+                "ledger_evidence_unavailable", false,
+                JsonSerializer.Serialize(new { reason = "no reachable ledger evidence source" }),
+                context.CorrelationId), ct);
+            await _auditRepo.SaveChangesAsync(ct);
+
+            return new SectionExecutionResult
+            {
+                Section = Section,
+                Status = SectionStatus.Failed,
+                ErrorCount = 1,
+                ErrorJson = JsonSerializer.Serialize(new { error = "ledger_evidence_unavailable" })
+            };
+        }
+
+        if (!evidence.ChainIntact)
+        {
+            _logger.LogError("Section 13 failed: ledger chain is not intact ({Orphans} orphans, {Dupes} duplicates)",
+                evidence.OrphanChainLinks, evidence.DuplicateEntryHashes);
+            await _auditRepo.AddAsync(GenesisAuditEntry.Create(
+                context.TenantId, context.RunId, Section,
+                "LedgerChainBroken", "LedgerMergeJob", null,
+                "ledger_chain_broken", false,
+                JsonSerializer.Serialize(new { evidence.OrphanChainLinks, evidence.DuplicateEntryHashes, evidence.EntryCount }),
+                context.CorrelationId), ct);
+            await _auditRepo.SaveChangesAsync(ct);
+
+            return new SectionExecutionResult
+            {
+                Section = Section,
+                Status = SectionStatus.Failed,
+                ErrorCount = Math.Max(1, evidence.OrphanChainLinks + evidence.DuplicateEntryHashes),
+                ErrorJson = JsonSerializer.Serialize(new { error = "ledger_chain_broken", evidence.OrphanChainLinks, evidence.DuplicateEntryHashes })
+            };
+        }
+
         var ledgerTypes = Enum.GetValues<LedgerType>();
         var jobs = new List<LedgerMergeJob>();
 
         // Hoist query outside loop to avoid N+1 round-trips
         var existingJobs = await _mergeJobRepo.GetByRunIdAsync(context.RunId, ct);
+
+        if (existingJobs.Any(job => job.TenantId != context.TenantId || job.RunId != context.RunId
+                || !Enum.IsDefined(job.LedgerType) || job.Status != LedgerMergeStatus.Completed)
+            || existingJobs.Select(job => job.LedgerType).Distinct().Count() != existingJobs.Count)
+        {
+            _logger.LogError("Section 13: conflicting reconciliation records for {CorrelationId}", context.CorrelationId);
+            await _auditRepo.AddAsync(GenesisAuditEntry.Create(
+                context.TenantId, context.RunId, Section, "LedgerReconciliationRetryBlocked",
+                "LedgerMergeJob", null, "existing_reconciliation_incomplete_or_conflicting", false,
+                null, context.CorrelationId), ct);
+            await _auditRepo.SaveChangesAsync(ct);
+            return new SectionExecutionResult
+            {
+                Section = Section, Status = SectionStatus.Failed, ErrorCount = 1,
+                ErrorJson = JsonSerializer.Serialize(new { error = "existing_reconciliation_incomplete_or_conflicting" })
+            };
+        }
 
         foreach (var ledgerType in ledgerTypes)
         {
@@ -59,11 +126,14 @@ public sealed class S13_LedgerReconciliationExecutor : ISectionExecutor
             var reconciliationResult = JsonSerializer.Serialize(new
             {
                 ledgerType = ledgerType.ToString(),
-                integrityValid = true,
-                debitCreditParity = true,
-                orphanEntries = 0,
-                balancesConfirmed = true,
-                validatedAt = DateTime.UtcNow
+                evidenceSource = evidence.Source,
+                entryCount = evidence.EntryCount,
+                orphanEntries = evidence.OrphanChainLinks,
+                duplicateEntryHashes = evidence.DuplicateEntryHashes,
+                chainIntact = evidence.ChainIntact,
+                checksum = evidence.Checksum,
+                debitCreditParity = "not_applicable_one_directional_mirror",
+                observedAt = evidence.ObservedAtUtc
             });
 
             job.Complete(0, 0, 0, 0, reconciliationResult);

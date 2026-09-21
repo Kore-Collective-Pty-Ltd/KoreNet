@@ -22,6 +22,11 @@ def test_load_workforce_roster_includes_every_unique_employee(tmp_path, monkeypa
                     "full_name": "Guy R Vandal",
                     "email": "guy@korenet.cloud",
                 },
+                {
+                    "employee_id": "EMP-TEST-999",
+                    "full_name": "Synthetic Test Employee",
+                    "email": "TEST@EXAMPLE.INVALID",
+                },
             ]
         ),
         encoding="utf-8",
@@ -32,7 +37,7 @@ def test_load_workforce_roster_includes_every_unique_employee(tmp_path, monkeypa
 
     assert users == [
         {
-            "slug": "employee-emp-001",
+            "slug": "bryan-maiden",
             "name": "Bryan Wayne Maiden",
             "employee_id": "EMP-001",
             "email": "bryan@korenet.cloud",
@@ -42,6 +47,12 @@ def test_load_workforce_roster_includes_every_unique_employee(tmp_path, monkeypa
             "name": "Guy R Vandal",
             "employee_id": "EMP-005",
             "email": "guy@korenet.cloud",
+        },
+        {
+            "slug": "employee-emp-test-999",
+            "name": "Synthetic Test Employee",
+            "employee_id": "EMP-TEST-999",
+            "email": "test@example.invalid",
         },
     ]
 

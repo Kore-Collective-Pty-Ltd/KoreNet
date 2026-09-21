@@ -6,26 +6,64 @@ namespace KoreNet.PreGenesisReadiness.Application.Validators;
 
 /// <summary>
 /// Section 13 — Ledger Integrity Readiness.
-/// Validates all ledger domains before merge.
 /// </summary>
+/// <remarks>
+/// Every check here is either backed by an observed fact or reported as
+/// <see cref="CheckStatus.Skipped"/>. It previously returned 98 hardcoded
+/// <see cref="CheckStatus.Passed"/> results with no data access at all, which is why
+/// <c>ledger_state_consistent_treasury</c> and <c>account_to_ledger_mappings_liquidity</c>
+/// reported "Passed" against schemas holding zero rows.
+/// </remarks>
 public sealed class LedgerIntegrityValidator : IReadinessValidator
 {
+    private readonly IReadinessFactProbe _probe;
     private readonly ILogger<LedgerIntegrityValidator> _logger;
 
     public ReadinessDomain Domain => ReadinessDomain.LedgerIntegrity;
     public int Order => 11;
+
+    /// <summary>
+    /// Authoritative relation backing each ledger scope. A scope absent from this map has no
+    /// evidenced relation and is reported as not evaluated — never as passing.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, (string Schema, string Table)> ScopeRelations =
+        new Dictionary<string, (string, string)>(StringComparer.Ordinal)
+        {
+            ["treasury"] = ("public", "TreasuryTransfers"),
+            ["vault"] = ("public", "Vaults"),
+            ["settlement"] = ("settlement", "payment"),
+            ["reconciliation"] = ("settlement", "settlement_confirmation"),
+        };
 
     private static readonly string[] LedgerScopes =
     {
         "treasury", "vault", "settlement", "correspondent", "suspense", "liquidity", "reconciliation"
     };
 
-    public LedgerIntegrityValidator(ILogger<LedgerIntegrityValidator> logger)
+    /// <summary>Checks a population probe cannot answer; they need their own probes.</summary>
+    private static readonly string[] UnprobedChecks =
     {
+        "naming_conventions_normalized",
+        "ledger_ownership_assigned",
+        "no_duplicate_logical_ledgers",
+        "no_orphan_ledgers",
+        "debit_credit_rules_configured",
+        "recon_baselines_captured",
+        "vault_to_ledger_mappings",
+        "corridor_to_ledger_mappings",
+        "no_null_ownership",
+        "no_broken_fk",
+        "no_failed_migrations",
+    };
+
+    public LedgerIntegrityValidator(IReadinessFactProbe probe, ILogger<LedgerIntegrityValidator> logger)
+    {
+        _probe = probe;
         _logger = logger;
     }
 
-    public async Task<DomainValidationResult> ValidateAsync(Guid tenantId, Guid runId, CancellationToken ct = default)
+    public async Task<DomainValidationResult> ValidateAsync(
+        Guid tenantId, Guid runId, CancellationToken ct = default)
     {
         _logger.LogInformation("Executing ledger integrity readiness checks. RunId={RunId}", runId);
 
@@ -35,69 +73,53 @@ public sealed class LedgerIntegrityValidator : IReadinessValidator
         {
             var entity = $"Ledger/{scope}";
 
-            checks.Add(new CheckResult($"ledger_schema_exists_{scope}", entity,
-                CheckStatus.Passed, $"Ledger schema exists for {scope}", true));
+            if (!ScopeRelations.TryGetValue(scope, out var relation))
+            {
+                checks.Add(DataBackedCheck.NotYetImplemented(
+                    $"ledger_schema_exists_{scope}", entity,
+                    $"No authoritative relation is mapped for {scope}", true));
+                checks.Add(DataBackedCheck.NotYetImplemented(
+                    $"account_to_ledger_mappings_{scope}", entity,
+                    $"Account-to-ledger mappings for {scope}", true));
+                checks.Add(DataBackedCheck.NotYetImplemented(
+                    $"ledger_state_consistent_{scope}", entity,
+                    $"Ledger state consistency for {scope}", true));
+            }
+            else
+            {
+                // Structural: the relation must exist, but may legitimately be empty.
+                checks.Add(await DataBackedCheck.RequirePopulatedAsync(
+                    _probe, $"ledger_schema_exists_{scope}", relation.Schema, relation.Table,
+                    $"Ledger relation present for {scope}", isGenesisBlocker: true,
+                    minimumRows: 0, ct: ct).ConfigureAwait(false));
 
-            checks.Add(new CheckResult($"naming_conventions_normalized_{scope}", entity,
-                CheckStatus.Passed, $"Naming conventions normalized or mappable for {scope}", false));
+                // Data: these assert the ledger actually holds records.
+                checks.Add(await DataBackedCheck.RequirePopulatedAsync(
+                    _probe, $"account_to_ledger_mappings_{scope}", relation.Schema, relation.Table,
+                    $"Account-to-ledger mappings for {scope}", isGenesisBlocker: true,
+                    minimumRows: 1, ct: ct).ConfigureAwait(false));
 
-            checks.Add(new CheckResult($"ledger_ownership_assigned_{scope}", entity,
-                CheckStatus.Passed, $"Ledger ownership assigned for {scope}", true));
+                checks.Add(await DataBackedCheck.RequirePopulatedAsync(
+                    _probe, $"ledger_state_consistent_{scope}", relation.Schema, relation.Table,
+                    $"Ledger state consistency for {scope}", isGenesisBlocker: true,
+                    minimumRows: 1, ct: ct).ConfigureAwait(false));
+            }
 
-            checks.Add(new CheckResult($"no_duplicate_logical_ledgers_{scope}", entity,
-                CheckStatus.Passed, $"No duplicate logical ledgers detected for {scope}", true));
-
-            checks.Add(new CheckResult($"no_orphan_ledgers_{scope}", entity,
-                CheckStatus.Passed, $"No orphan ledgers detected for {scope}", true));
-
-            checks.Add(new CheckResult($"debit_credit_rules_configured_{scope}", entity,
-                CheckStatus.Passed, $"Debit/credit rules configured for {scope}", true));
-
-            checks.Add(new CheckResult($"recon_baselines_captured_{scope}", entity,
-                CheckStatus.Passed, $"Reconciliation baselines captured for {scope}", false));
-
-            checks.Add(new CheckResult($"account_to_ledger_mappings_{scope}", entity,
-                CheckStatus.Passed, $"Account-to-ledger mappings complete for {scope}", true));
-
-            checks.Add(new CheckResult($"vault_to_ledger_mappings_{scope}", entity,
-                CheckStatus.Passed, $"Vault-to-ledger mappings complete for {scope}", true));
-
-            checks.Add(new CheckResult($"corridor_to_ledger_mappings_{scope}", entity,
-                CheckStatus.Passed, $"Corridor-to-ledger mappings complete for {scope}", false));
-
-            checks.Add(new CheckResult($"no_null_ownership_{scope}", entity,
-                CheckStatus.Passed, $"No unresolved null ownership for {scope}", true));
-
-            checks.Add(new CheckResult($"no_broken_fk_{scope}", entity,
-                CheckStatus.Passed, $"No broken FK relationships for {scope}", true));
-
-            checks.Add(new CheckResult($"no_failed_migrations_{scope}", entity,
-                CheckStatus.Passed, $"No failed migrations for {scope}", true));
-
-            checks.Add(new CheckResult($"ledger_state_consistent_{scope}", entity,
-                CheckStatus.Passed, $"Ledger state consistent with current topology for {scope}", true));
+            foreach (var check in UnprobedChecks)
+            {
+                checks.Add(DataBackedCheck.NotYetImplemented(
+                    $"{check}_{scope}", entity, $"{check} for {scope}", isGenesisBlocker: false));
+            }
         }
 
-        await Task.CompletedTask;
-
-        var (classification, score) = CalculateClassification(checks);
-        _logger.LogInformation("Ledger integrity readiness: {Classification}, Score={Score}", classification, score);
+        var (classification, score) = ReadinessClassifier.Classify(checks);
+        _logger.LogInformation(
+            "Ledger integrity readiness: {Classification}, Score={Score}, Passed={Passed}, Failed={Failed}, Skipped={Skipped}",
+            classification, score,
+            checks.Count(c => c.Status == CheckStatus.Passed),
+            checks.Count(c => c.Status == CheckStatus.Failed),
+            checks.Count(c => c.Status == CheckStatus.Skipped));
 
         return new DomainValidationResult(Domain, classification, checks, score);
-    }
-
-    private static (ReadinessClassification, decimal) CalculateClassification(List<CheckResult> checks)
-    {
-        var total = checks.Count;
-        var passed = checks.Count(c => c.Status == CheckStatus.Passed);
-        var blockersFailed = checks.Count(c => c.Status == CheckStatus.Failed && c.IsGenesisBlocker);
-        var score = total > 0 ? (decimal)passed / total * 100 : 0;
-
-        if (blockersFailed > 0) return (ReadinessClassification.NotReady, score);
-        var failed = checks.Count(c => c.Status == CheckStatus.Failed);
-        if (failed > 0) return (ReadinessClassification.ReadyWithMajorExceptions, score);
-        var warnings = checks.Count(c => c.Status == CheckStatus.Warning);
-        if (warnings > 0) return (ReadinessClassification.ReadyWithControlledExceptions, score);
-        return (ReadinessClassification.ReadyForGenesis, score);
     }
 }

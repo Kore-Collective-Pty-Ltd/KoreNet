@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers;
 /// via the FabricGateway HttpClient (BaseUrl ? api.korenet.cloud).
 /// </summary>
 [ApiController]
-[AllowAnonymous]
+[Authorize]
 public class FabricGatewayAccountsController : ControllerBase
 {
     private static readonly HashSet<string> SyncServices = new(StringComparer.OrdinalIgnoreCase)
@@ -41,9 +41,6 @@ public class FabricGatewayAccountsController : ControllerBase
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        if (entities.Count == 0 && SovereignOverrideArmed())
-            entities.Add("SOVEREIGN_GLOBAL");
-
         return Ok(entities);
     }
 
@@ -57,32 +54,15 @@ public class FabricGatewayAccountsController : ControllerBase
                 : null);
         if (account == null)
         {
-            if (!SovereignOverrideArmed())
-                return NotFound(new { success = false, error = "account_not_found", accountId });
-
-            return Ok(BuildOverrideUnifiedView(accountId, accountId, "USD", 0m, Array.Empty<string>()));
+            return NotFound(new { success = false, error = "account_not_found", accountId });
         }
 
-        var linked = _catalog.GetAccounts()
-            .Where(a => !string.Equals(a.AccountId, account.AccountId, StringComparison.OrdinalIgnoreCase))
-            .Select(a => a.AccountId)
-            .Take(8)
-            .ToList();
-
-        return Ok(new
+        return StatusCode(StatusCodes.Status503ServiceUnavailable, new
         {
-            success = true,
-            failGated = true,
+            success = false,
+            error = "balance_provider_unavailable",
             accountId = account.AccountId,
-            entityId = account.AccountId,
-            totalBalance = 0m,
-            currency = account.Currency,
-            linkedAccounts = linked,
-            swiftCode = account.SwiftCode,
-            bank = account.Bank,
-            status = account.Status,
-            source = "FabricGateway",
-            timestamp = DateTime.UtcNow.ToString("O")
+            detail = "Account metadata exists, but no acknowledgement-capable balance provider is registered."
         });
     }
 
@@ -92,26 +72,16 @@ public class FabricGatewayAccountsController : ControllerBase
         var accounts = _catalog.MatchEntity(entityId);
         if (accounts.Count == 0)
         {
-            if (!SovereignOverrideArmed())
-                return NotFound(new { success = false, error = "entity_not_found", entityId });
-
-            return Ok(BuildOverridePositions(entityId));
+            return NotFound(new { success = false, error = "entity_not_found", entityId });
         }
 
-        var positions = accounts
-            .GroupBy(a => a.Currency, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(g => g.Key, g => 0m, StringComparer.OrdinalIgnoreCase);
-
-        return Ok(new
+        return StatusCode(StatusCodes.Status503ServiceUnavailable, new
         {
-            success = true,
-            failGated = true,
+            success = false,
+            error = "positions_provider_unavailable",
             entityId,
-            positions,
-            totalNetPosition = 0m,
             accountCount = accounts.Count,
-            source = "FabricGateway",
-            timestamp = DateTime.UtcNow.ToString("O")
+            detail = "Entity metadata exists, but no acknowledgement-capable positions provider is registered."
         });
     }
 
@@ -121,23 +91,16 @@ public class FabricGatewayAccountsController : ControllerBase
         var accounts = _catalog.MatchEntity(entityId);
         if (accounts.Count == 0)
         {
-            if (!SovereignOverrideArmed())
-                return NotFound(new { success = false, error = "entity_not_found", entityId });
-
-            return Ok(BuildOverrideSummary(entityId));
+            return NotFound(new { success = false, error = "entity_not_found", entityId });
         }
 
-        return Ok(new
+        return StatusCode(StatusCodes.Status503ServiceUnavailable, new
         {
-            success = true,
-            failGated = true,
+            success = false,
+            error = "summary_provider_unavailable",
             entityId,
             totalAccounts = accounts.Count,
-            totalAssets = 0m,
-            totalLiabilities = 0m,
-            netPosition = 0m,
-            source = "FabricGateway",
-            timestamp = DateTime.UtcNow.ToString("O")
+            detail = "Entity metadata exists, but no acknowledgement-capable financial summary provider is registered."
         });
     }
 
@@ -147,68 +110,18 @@ public class FabricGatewayAccountsController : ControllerBase
         if (!SyncServices.Contains(service))
         {
             _logger.LogWarning("[FabricGateway] Unknown sync service {Service}", service);
-            if (!SovereignOverrideArmed())
-                return NotFound(new { success = false, error = "unknown_service", service });
+            return NotFound(new { success = false, error = "unknown_service", service });
         }
 
-        return Ok(new
+        return StatusCode(StatusCodes.Status503ServiceUnavailable, new
         {
-            success = true,
-            failGated = true,
+            success = false,
+            error = "sync_provider_unavailable",
             service,
             accountId = request?.AccountId ?? "unknown",
-            synced = true,
-            source = "FabricGateway",
-            timestamp = DateTime.UtcNow.ToString("O")
+            detail = "No acknowledgement-capable unified-view sync provider is registered."
         });
     }
-
-    private bool SovereignOverrideArmed() =>
-        SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
-        || SovereignStackOverridePolicy.HasOverrideEnvironment();
-
-    private static object BuildOverrideUnifiedView(string accountId, string entityId, string currency, decimal balance, IReadOnlyList<string> linked) =>
-        new
-        {
-            success = true,
-            failGated = true,
-            overrideSoftPass = true,
-            accountId,
-            entityId,
-            totalBalance = balance,
-            currency,
-            linkedAccounts = linked,
-            source = "FabricGateway",
-            timestamp = DateTime.UtcNow.ToString("O")
-        };
-
-    private static object BuildOverridePositions(string entityId) =>
-        new
-        {
-            success = true,
-            failGated = true,
-            overrideSoftPass = true,
-            entityId,
-            positions = new Dictionary<string, decimal> { ["USD"] = 0m },
-            totalNetPosition = 0m,
-            source = "FabricGateway",
-            timestamp = DateTime.UtcNow.ToString("O")
-        };
-
-    private static object BuildOverrideSummary(string entityId) =>
-        new
-        {
-            success = true,
-            failGated = true,
-            overrideSoftPass = true,
-            entityId,
-            totalAccounts = 1,
-            totalAssets = 0m,
-            totalLiabilities = 0m,
-            netPosition = 0m,
-            source = "FabricGateway",
-            timestamp = DateTime.UtcNow.ToString("O")
-        };
 }
 
 public sealed class SyncUnifiedViewRequest

@@ -6,12 +6,15 @@ export const MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-GOLIVE-SCOPE-ROLLOUT-001';
 export const MCP_GITHUB_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-GITHUB-ROLLOUT-001';
+export const MCP_BOB_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-BOB-ROLLOUT-001';
 
 export type OmegaFinalRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
   exitCode: number | null;
   stdoutTail: string;
   stderrTail: string;
+  rollback?: 'VERIFIED' | 'FAILED' | 'NOT_ATTEMPTED';
 };
 
 export type CommandResult = {
@@ -29,6 +32,8 @@ type RolloutDefinition = {
   namespace: string;
   deployment: string;
   container: string;
+  context?: string;
+  verifyPodImages?: boolean;
   imagePattern: RegExp;
   verificationUrl: string;
   verify: (body: string) => string | null;
@@ -40,6 +45,23 @@ type RolloutDefinition = {
 };
 
 const DEFINITIONS: Record<string, RolloutDefinition> = {
+  [MCP_BOB_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_BOB_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_BOB',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-bob',
+    container: 'mcp-bob',
+    context: 'akskoreneet',
+    verifyPodImages: true,
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/bob@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'https://mcp-bob.korenet.cloud/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'mcp-bob-server'
+        ? null
+        : 'Bob suite readiness must report status=ready and service=mcp-bob-server; executor credentials are a separate prerequisite';
+    },
+  },
   [FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID]: {
     runbookId: FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
     requestedAction: 'ROLLOUT_FASTAPI_AUTONOMY_OMEGAFINAL',
@@ -110,6 +132,7 @@ const defaultKubectlRunner: KubectlRunner = (args) => {
 };
 
 const defaultHttpRunner: HttpRunner = (url) => {
+  if (url === 'https://mcp-bob.korenet.cloud/readyz') return bobReadinessRunner(url);
   const process = spawnSync('wget', ['--timeout=20', '--tries=1', '-qO-', url], {
     encoding: 'utf8',
     timeout: 25_000,
@@ -119,6 +142,24 @@ const defaultHttpRunner: HttpRunner = (url) => {
     status: process.status,
     stdout: String(process.stdout ?? ''),
     stderr: String(process.stderr ?? process.error?.message ?? ''),
+  };
+};
+
+export const bobReadinessRunner: HttpRunner = (url) => {
+  const cert = process.env['BOB_ROLLOUT_CLIENT_CERT_FILE'];
+  const key = process.env['BOB_ROLLOUT_CLIENT_KEY_FILE'];
+  const ca = process.env['BOB_ROLLOUT_CA_FILE'];
+  if (url !== 'https://mcp-bob.korenet.cloud/readyz' || !cert || !key || !ca) {
+    return { status: 1, stdout: '', stderr: 'Bob readiness requires its fixed URL and BOB_ROLLOUT_CLIENT_CERT_FILE, BOB_ROLLOUT_CLIENT_KEY_FILE, BOB_ROLLOUT_CA_FILE' };
+  }
+  const response = spawnSync('curl', [
+    '--fail', '--silent', '--show-error', '--max-time', '20', '--tlsv1.3',
+    '--cert', cert, '--key', key, '--cacert', ca, url,
+  ], { encoding: 'utf8', timeout: 25_000, env: { ...processEnv() } });
+  return {
+    status: response.status,
+    stdout: String(response.stdout ?? ''),
+    stderr: String(response.stderr || response.error?.message || ''),
   };
 };
 
@@ -173,6 +214,11 @@ function validateParameters(
   definition: RolloutDefinition,
   parameters: Record<string, unknown>,
 ): string | null {
+  if (definition.runbookId === MCP_BOB_ROLLOUT_RUNBOOK_ID) {
+    const permitted = new Set(['image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure', 'executionIntentObject', 'execute']);
+    if (Object.keys(parameters).some((key) => !permitted.has(key))) return 'unexpected Bob rollout parameter';
+    if ('execute' in parameters && typeof parameters['execute'] !== 'boolean') return 'execute must be boolean';
+  }
   const image = typeof parameters['image'] === 'string' ? parameters['image'] : '';
   const rollbackImage =
     typeof parameters['rollbackImage'] === 'string' ? parameters['rollbackImage'] : '';
@@ -287,6 +333,10 @@ export function dispatchOmegaFinalRolloutRunbook(
   if (!definition) return failed('runbookId is not permitted');
   const invalid = validateParameters(definition, parameters);
   if (invalid) return failed(invalid);
+  if (definition.context) {
+    const run = kubectl;
+    kubectl = (args) => run(['--context', definition.context as string, ...args]);
+  }
 
   const image = parameters['image'] as string;
   const rollbackImage = parameters['rollbackImage'] as string;
@@ -304,6 +354,13 @@ export function dispatchOmegaFinalRolloutRunbook(
 
   const current = readCurrentImage(definition, kubectl);
   if (current.status !== 0) return failed('current image query failed', current.stderr);
+  if (definition.verifyPodImages && current.stdout.trim() !== rollbackImage) {
+    return failed('current image must match the attested immutable rollbackImage');
+  }
+  if (definition.verifyPodImages) {
+    const readinessError = verifyPublic(definition, http);
+    if (readinessError) return failed(`baseline Bob readiness failed: ${readinessError}`);
+  }
 
   const config = readConfig(definition, kubectl);
   if (config.result.status !== 0) return failed('ConfigMap read failed', config.result.stderr);
@@ -334,6 +391,7 @@ export function dispatchOmegaFinalRolloutRunbook(
       if (patched.status !== 0) throw new Error('ConfigMap patch failed');
       mutated = true;
     }
+    if (definition.verifyPodImages) mutated = true;
     const applied = setImage(definition, kubectl, image);
     output.push(applied.stdout, applied.stderr);
     if (applied.status !== 0) throw new Error('image rollout patch failed');
@@ -345,6 +403,12 @@ export function dispatchOmegaFinalRolloutRunbook(
     if (observed.status !== 0 || observed.stdout.trim() !== image) {
       throw new Error('target image verification failed');
     }
+    if (definition.verifyPodImages) {
+      const observedPods = kubectl(['-n', definition.namespace, 'get', 'pods', '-l', `app=${definition.deployment}`, '-o', 'json']);
+      if (observedPods.status !== 0 || !readyPodAttestsImage(JSON.parse(observedPods.stdout), definition, image)) {
+        throw new Error('target digest is not attested by a Ready Bob pod');
+      }
+    }
     if (definition.configMap) {
       const observedConfig = readConfig(definition, kubectl);
       if (observedConfig.result.status !== 0 || observedConfig.value !== definition.configMap.value) {
@@ -355,6 +419,31 @@ export function dispatchOmegaFinalRolloutRunbook(
     if (publicError) throw new Error(publicError);
     return completed({ correlationId, mode: 'APPLIED', image, health: 'PASS' });
   } catch (error: unknown) {
+    if (definition.verifyPodImages) {
+      let rollback: 'VERIFIED' | 'FAILED' | 'NOT_ATTEMPTED' = 'NOT_ATTEMPTED';
+      if (mutated) {
+        rollback = 'FAILED';
+        try {
+          const restored = setImage(definition, kubectl, rollbackImage);
+          const settled = waitForRollout(definition, kubectl);
+          const observed = readCurrentImage(definition, kubectl);
+          const observedPods = kubectl(['-n', definition.namespace, 'get', 'pods', '-l', `app=${definition.deployment}`, '-o', 'json']);
+          output.push(restored.stdout, restored.stderr, settled.stdout, settled.stderr);
+          if (restored.status === 0 && settled.status === 0 && observed.status === 0
+            && observed.stdout.trim() === rollbackImage && observedPods.status === 0
+            && readyPodAttestsImage(JSON.parse(observedPods.stdout), definition, rollbackImage)
+            && verifyPublic(definition, http) === null) {
+            rollback = 'VERIFIED';
+          }
+        } catch (rollbackError: unknown) {
+          output.push(`rollback verification failed: ${String(rollbackError)}`);
+        }
+      }
+      return {
+        ...failed(`${error instanceof Error ? error.message : String(error)}; rollback ${rollback}`, output.join('\n')),
+        rollback,
+      };
+    }
     if (mutated) {
       if (definition.configMap && config.value !== null) {
         const restoredConfig = patchConfig(definition, kubectl, config.value);

@@ -75,7 +75,7 @@ function Add-SupersonicEnvToResource {
     $kindLower = $Kind.ToLower()
     $result = kubectl patch $kindLower $Name -n $Namespace --type='json' -p $patchJson 2>&1
     if ($LASTEXITCODE -ne 0) {
-        # env path may not exist  create env array first
+        # env path may not exist \x9d create env array first
         $init = kubectl patch $kindLower $Name -n $Namespace --type='json' -p '[{"op":"add","path":"/spec/template/spec/containers/0/env","value":[]}]' 2>&1
         $result = kubectl patch $kindLower $Name -n $Namespace --type='json' -p $patchJson 2>&1
     }
@@ -93,7 +93,7 @@ if (-not $PatchOnly -and -not $SkipHelm) {
     Write-Host "`n-- Helm: supersonic + korechain charts" -ForegroundColor Cyan
     $charts = @(
         @{ Chart = 'supersonic'; Release = 'korenet-akskoreneet-supersonic' },
-        # Besu: patch live STS `korechain-besu` only — do not install a second release (AKV tenantId / fullnameOverride).
+        # Besu: patch live STS `korechain-besu` only \x97 do not install a second release (AKV tenantId / fullnameOverride).
         @{ Chart = 'korechain-orchestration'; Release = 'korenet-akskoreneet-korechain-orchestration' },
         @{ Chart = 'korechain-api'; Release = 'korenet-akskoreneet-korechain-api' },
         @{ Chart = 'korechain-listener'; Release = 'korenet-akskoreneet-korechain-listener' },

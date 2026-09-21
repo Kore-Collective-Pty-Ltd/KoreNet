@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "Euroclear",
+  "abbreviation": "Euroclear",
+  "registryType": "CSD/Settlement",
+  "registryHeadquarters": "Brussels",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedCurrencyEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "8408d0ad04e2d1962a081acee396e19653f7cdcf10a35a295a08dd7e16c5cbcc",
+      "sizeBytes": 3694
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "961fc2775ef83822c2622a0658a8c42a7807872dfe6b84208fa60b2958066bda",
+      "sizeBytes": 4073
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "e36c6f8af933843c8ca35984d6faddaf976d1a471c0a03921d797ce0afc938b0",
+      "sizeBytes": 3679
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "8115e89e847ee8a8b895f6599a3217318e7e70b347a50491daad2cd8da60ff0f",
+      "sizeBytes": 3854
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "de04b6890efb3d454ab9629f25fb26144bf563a44bfc34d1e23f0a9d5a120a62",
+      "sizeBytes": 3736
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "100abe18248c9c008632f4fbec667a6ec6c0b99481e405b4c207a26635c33f29",
+      "sizeBytes": 4896
+    }
+  ]
+}

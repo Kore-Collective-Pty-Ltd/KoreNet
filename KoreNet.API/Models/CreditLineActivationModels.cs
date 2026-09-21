@@ -12,7 +12,6 @@ namespace KoreNet.API.Models
         public string Currency { get; set; } = string.Empty;
         public string VaultId { get; set; } = string.Empty;
         public string PairingId { get; set; } = string.Empty;
-        public bool ForceActivation { get; set; } = false;
     }
 
     public class CreditLineActivationResult
@@ -35,7 +34,6 @@ namespace KoreNet.API.Models
     public class BulkCreditLineActivationRequest
     {
         public List<string> Banks { get; set; } = new();
-        public bool ForceActivation { get; set; } = false;
     }
 
     public class BulkCreditLineActivationResult

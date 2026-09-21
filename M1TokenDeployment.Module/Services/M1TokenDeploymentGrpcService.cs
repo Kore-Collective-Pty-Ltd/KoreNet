@@ -364,12 +364,14 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
 
     public override Task<HealthResponse> GetHealthStatus(HealthRequest request, ServerCallContext context)
     {
+        // ProductionReady is false: no EVM signer or JSON-RPC transport is wired into the
+        // deployment service, so every on-chain operation fails closed.
         return Task.FromResult(new HealthResponse
         {
             Status = "healthy",
             Version = "7.7.7",
             Module = "M1TokenDeployment",
-            ProductionReady = true,
+            ProductionReady = false,
             Timestamp = DateTime.UtcNow.Ticks
         });
     }

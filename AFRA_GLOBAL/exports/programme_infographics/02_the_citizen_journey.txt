@@ -1,0 +1,73 @@
+02_the_citizen_journey
+======================
+AFRA-AID
+KoreNation
+02 / ONE JOURNEY, SEVERAL SERVICES
+From enquiry to ongoing support.
+A clear route matters as much as the benefit itself. Income, healthcare and education require connected
+administration without making one optional service a condition of another.
+HOW THE PARTS CONNECT
+01 / UNDERSTAND
+Read local terms
+Ask questions without commitment
+02 / ASSESS
+Check published eligibility
+Request accessible assistance
+03 / CONNECT
+Confirm the service decision
+Arrange provider or account access
+04 / CONTINUE
+Track support and changes
+Correct records or seek review
+An enquiry is not enrolment. An administrative approval is not a bank credit, treatment outcome or learning achievement.
+Start with understandable terms
+People need the location, eligibility rules, covered services, costs
+and complaint route before deciding whether to apply. Proposed
+assisted, telephone and offline access should complement digital
+access where available. No actual contact point or live
+application process is established by this graphic.
+Verify fairly, collect proportionately
+Assess the evidence required for the specific service. A missing
+document should lead to a reasoned pending decision or an
+approved alternative-evidence route, not an accusation. Shared
+names, addresses or phones alone do not establish that two
+records identify the same person.
+Keep the pathways separate
+UBI administration would verify the individual's receiving
+arrangement. Healthcare coordination would seek provider
+acceptance of a referral. Education would establish an available
+place and recognised course scope. These decisions may be
+connected administratively, but their evidence and responsible
+professionals remain different.
+Make support understandable over time
+Communicate decisions, next steps and material changes in an
+accessible form. Preserve corrections and unresolved cases
+rather than silently closing them. People should be able to
+question an adverse decision, withdraw from optional activity and
+refuse optional research without losing unrelated support.
+THE PRACTICAL DISTINCTIONS
+Stage
+Evidence that would be needed
+Before intake
+Published local terms, responsible staff, safeguards and funded service scope.
+Before delivery
+A recorded eligibility decision plus service-specific readiness confirmation.
+After delivery
+Source evidence of receipt, provider handover or assessed learning, as applicable.
+SOURCE BASIS / programme design, not independently verified operating results
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md | I: 12_Economic_Development/UBI_IMPLEMENTATION.md | H: 10_Healthcare/SERVICE_MODEL.md | E: 11_Education/EDUCATION_STRATEGY.md | O:
+29_Operations/OPERATIONS_MANUAL.md
+PROPOSED CITIZEN BENEFITS PACKAGE
+Subject to funding, local approvals, eligibility and service availability.
+Design edition 01 / 09 SEP 2026 | Sources: U C I H E O (see source notes)
+
+DIAGRAM DESCRIPTION
+PROPOSED PROGRAMME. An enquiry is not enrolment. An administrative approval is not a bank credit, treatment outcome or learning achievement. Source U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+
+SOURCES
+U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md
+I: 12_Economic_Development/UBI_IMPLEMENTATION.md
+H: 10_Healthcare/SERVICE_MODEL.md
+E: 11_Education/EDUCATION_STRATEGY.md
+O: 29_Operations/OPERATIONS_MANUAL.md

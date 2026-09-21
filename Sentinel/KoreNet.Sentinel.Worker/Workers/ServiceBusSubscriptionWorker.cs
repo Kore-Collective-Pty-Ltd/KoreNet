@@ -13,17 +13,20 @@ public class ServiceBusSubscriptionWorker : BackgroundService
     private readonly IEventProcessor _eventProcessor;
     private readonly ServiceBusOptions _options;
     private readonly ILogger<ServiceBusSubscriptionWorker> _logger;
+    private readonly ReceiverReadinessCheck _readiness;
     private ServiceBusClient? _client;
     private ServiceBusProcessor? _processor;
 
     public ServiceBusSubscriptionWorker(
         IEventProcessor eventProcessor,
         IOptions<ServiceBusOptions> options,
-        ILogger<ServiceBusSubscriptionWorker> logger)
+        ILogger<ServiceBusSubscriptionWorker> logger,
+        ReceiverReadinessCheck readiness)
     {
         _eventProcessor = eventProcessor;
         _options = options.Value;
         _logger = logger;
+        _readiness = readiness;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -57,13 +60,37 @@ public class ServiceBusSubscriptionWorker : BackgroundService
 
             await _processor.StartProcessingAsync(stoppingToken);
 
-            _logger.LogInformation("ServiceBusSubscriptionWorker started. Listening on topic {Topic}, subscription {Subscription}",
-                _options.TopicName, _options.SubscriptionName);
+            await using var healthClient = new ServiceBusClient(_options.ConnectionString,
+                new ServiceBusClientOptions { RetryOptions = new ServiceBusRetryOptions { MaxRetries = 0 } });
+            await using var healthReceiver = healthClient.CreateReceiver(_options.TopicName, _options.SubscriptionName);
+            await using var errorSender = healthClient.CreateSender("korenet-infrastructure-errors");
+            _readiness.Attach(
+                () => _processor.IsProcessing && !stoppingToken.IsCancellationRequested,
+                async token => { await healthReceiver.PeekMessageAsync(cancellationToken: token); },
+                async (evidence, token) =>
+                {
+                    var body = JsonSerializer.SerializeToElement(evidence);
+                    var correlationId = body.GetProperty("correlationId").GetString();
+                    await errorSender.SendMessageAsync(new ServiceBusMessage(BinaryData.FromString(body.GetRawText()))
+                    {
+                        ContentType = "application/json", Subject = "sentinel.worker.readiness.failed",
+                        CorrelationId = correlationId, MessageId = correlationId,
+                    }, token);
+                });
 
-            // Keep the worker running
-            while (!stoppingToken.IsCancellationRequested)
+            try
             {
-                await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
+                _logger.LogInformation("ServiceBusSubscriptionWorker started. Listening on topic {Topic}, subscription {Subscription}",
+                    _options.TopicName, _options.SubscriptionName);
+
+                while (!stoppingToken.IsCancellationRequested)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
+                }
+            }
+            finally
+            {
+                _readiness.Detach();
             }
         }
         catch (OperationCanceledException)
@@ -74,6 +101,10 @@ public class ServiceBusSubscriptionWorker : BackgroundService
         {
             _logger.LogError(ex, "Error in ServiceBusSubscriptionWorker");
             throw;
+        }
+        finally
+        {
+            _readiness.Detach();
         }
     }
 
@@ -137,6 +168,7 @@ public class ServiceBusSubscriptionWorker : BackgroundService
 
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
+        _readiness.Detach();
         _logger.LogInformation("ServiceBusSubscriptionWorker stopping...");
 
         if (_processor != null)
