@@ -119,11 +119,9 @@ public class AuditChainTests
     }
 
     [Fact]
-    public async Task Audit_is_no_longer_pending_migration()
+    public async Task No_domain_is_pending_migration_any_more()
     {
-        KoreNetDataGrpcService.PendingMigration.Keys.Should().NotContain("audit");
-        KoreNetDataGrpcService.PendingMigration.Keys
-            .Should().BeEquivalentTo(["compliance", "krpt"]);
+        KoreNetDataGrpcService.PendingMigration.Should().BeEmpty();
         await Task.CompletedTask;
     }
 

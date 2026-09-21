@@ -95,13 +95,20 @@ public class KoreNetDataServiceContractTests
     [Fact]
     public void Pending_domains_name_the_table_they_await()
     {
-        KoreNetDataGrpcService.PendingMigration.Should().NotBeEmpty();
-
+        // Empty now that every domain has a table. If one is ever added back it
+        // must name a schema-qualified table, so the gap stays actionable.
         foreach (var (domain, table) in KoreNetDataGrpcService.PendingMigration)
         {
             table.Should().Contain(".",
                 $"'{domain}' should name a schema-qualified table so the gap is actionable");
         }
+    }
+
+    [Fact]
+    public void No_rpc_returns_unimplemented()
+    {
+        KoreNetDataGrpcService.PendingMigration.Should().BeEmpty(
+            "every RPC is now backed by a table on Azure SQL");
     }
 
     [Fact]
