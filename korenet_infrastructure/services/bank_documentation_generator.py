@@ -124,6 +124,10 @@ class BankDocumentContext:
     settlement_confirmed: bool = False
     settlement_reference: str = ""
     blockchain_anchor: str = ""
+    # Set only from a captured MT910 / camt.054 / gpi response, never derived locally.
+    bank_ack: str = ""
+    uetr_search_ok: bool = False
+    transfer_track_ok: bool = False
 
     def __post_init__(self) -> None:
         self.settlement_type = normalize_settlement_type(self.settlement_type)
