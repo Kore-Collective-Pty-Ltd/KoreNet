@@ -37,10 +37,10 @@ public class SettlementEvidenceBoundaryTests
     [Fact]
     public void Only_genuinely_absent_domains_remain_pending()
     {
-        // Shrinks as tables land: transactions and settlement cleared with
-        // PaymentsSettlementReconciliation, audit with EvidenceAuditStore.
-        KoreNetDataGrpcService.PendingMigration.Keys
-            .Should().BeEquivalentTo(["compliance", "krpt"]);
+        // Emptied as tables landed: transactions and settlement with
+        // PaymentsSettlementReconciliation, audit with EvidenceAuditStore,
+        // compliance and krpt with KrptAndComplianceStore.
+        KoreNetDataGrpcService.PendingMigration.Should().BeEmpty();
     }
 
     [Fact]
