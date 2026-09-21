@@ -39,7 +39,8 @@ public sealed class KoreNetDataGrpcService : KoreNetDataService.KoreNetDataServi
     /// Domains still served by PostgreSQL. Empty: every domain now has a table on
     /// Azure SQL, so no RPC returns UNIMPLEMENTED.
     /// </summary>
-    internal static readonly IReadOnlyDictionary<string, string> PendingMigration =
+    /// <remarks>Public because the host serves it, so the gap is observable.</remarks>
+    public static readonly IReadOnlyDictionary<string, string> PendingMigration =
         new Dictionary<string, string>(StringComparer.Ordinal);
 
     private static RpcException NotYetMigrated(string domain)
