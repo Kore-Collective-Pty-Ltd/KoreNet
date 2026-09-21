@@ -3,7 +3,7 @@ fullnameOverride: credit-reconciler
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260510-live5
+  tag: 20260921-23f0d22f675b
   pullPolicy: Always
 serviceAccount:
   create: true
