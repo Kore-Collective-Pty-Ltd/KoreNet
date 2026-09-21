@@ -4623,7 +4623,9 @@ function renderRegistry(instruments) {
         + '<a class="act-btn" style="border-color:#7eb8f7;color:#7eb8f7" title="24-page Euroclear Registration &amp; Custody Report (PDF)" href="/api/euroclear-report/' + eid + '.pdf" target="_blank" rel="noopener">&#128196; Euroclear Report</a>'
         + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regeneratePack', eid) + '>&#8635; Regen</button>'
         + '<button class="act-btn"' + _regOnclick('openEditModal', eid) + '>&#9998; Edit</button>'
-        + '<button class="act-btn" title="Unlock identifier editing; certification and depository evidence remain protected"' + _regOnclick('unlockIdentifiers', eid) + '>&#128275; Unlock</button>'
+        + (!m.sovereign_certified && m.status !== 'CERTIFIED'
+          ? '<button class="act-btn" title="Unlock identifier editing; certification and depository evidence remain protected"' + _regOnclick('unlockIdentifiers', eid) + '>&#128275; Unlock</button>'
+          : '<button class="act-btn" disabled style="opacity:.4;cursor:not-allowed" title="Certified instruments cannot be unlocked \u2014 identifiers change through Repair. Funding, deposits and edits do not require unlocking.">&#128275; Unlock</button>')
         + '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff"' + _regOnclick('openReissueModal', eid) + '>&#8634; Exchanges</button>'
         + '<button class="act-btn" style="border-color:#3fb950;color:#3fb950"' + _regOnclick('openDepositModal', eid) + '>&#36; Deposit</button>'
         + '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff"' + _regOnclick('openTransmitModal', eid) + '>&#9992; Send</button>'
