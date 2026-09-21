@@ -1,8 +1,8 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  repository: korenetsacr.azurecr.io/korenet/cryptohostservice
+  tag: real-20260805-1850
   pullPolicy: Always
 service:
   type: ClusterIP
