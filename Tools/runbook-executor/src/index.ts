@@ -8470,8 +8470,21 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
       }
     }
-    if (runbookId === EIB_TENANT_DNS_RUNBOOK_ID) {
-      const validationError = validateEibTenantDnsParameters(runbookId, parameters);
+    if (runbookId === GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID) {
+      const validationError = validateGraphClientSecretRecoveryParameters(runbookId, parameters);
+      if (validationError) {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_REJECTED',
+          runbookId,
+          reason: 'INVALID_RUNBOOK_PARAMETERS',
+          detail: validationError,
+          gate: 'GRAPH_CLIENT_SECRET_RECOVERY_PARAMETER_VALIDATION',
+        });
+        throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
+      }
+    }
+    if (runbookId === CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID) {
+      const validationError = validateCrmMailSenderProvisionParameters(runbookId, parameters);
       if (validationError) {
         await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_REJECTED',
