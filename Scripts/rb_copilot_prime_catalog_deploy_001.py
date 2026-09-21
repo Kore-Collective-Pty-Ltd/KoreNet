@@ -15,10 +15,10 @@ from typing import Any
 RUNBOOK_ID = "RB-COPILOT-PRIME-CATALOG-DEPLOY-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 EXPECTED_SLUG = "copilot-prime"
-EXPECTED_VERSION = "111.1.3"
+EXPECTED_VERSION = "90014.0.0"
 EXPECTED_EXTERNAL_ID = "6479bf13-bfc5-4524-ac92-229400f56156"
 EXPECTED_TEAMS_APP_ID = "a058afb0-287f-45ba-8f85-82e4b841d54b"
-EXPECTED_ZIP_SHA256 = "30396e5d8ca7f61abc7694a3d9f01abc2ab7cd65fe977a00fa013bb7f09dc806"
+EXPECTED_ZIP_SHA256 = "073288790c7ea2697c4dbf130430df0fb4a58800aca172933d2d10f13cdc684c"
 EXPECTED_TEAM_NAME = "KoreNet Docs"
 
 
@@ -99,7 +99,9 @@ def main() -> int:
     if parameter_error:
         return fail(correlation_id, parameter_error, 5)
 
-    repo_root = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])).resolve()
+    repo_root = Path(
+        os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])
+    ).resolve()
     zip_path = (
         repo_root
         / "MSTeamsNotification.Module"
@@ -115,7 +117,9 @@ def main() -> int:
 
     refresh_cache = Path(os.environ.get("TEMP", "")) / "fleet-deploy-refresh.dat"
     if not refresh_cache.is_file():
-        return fail(correlation_id, "Delegated Graph refresh-token cache unavailable", 8)
+        return fail(
+            correlation_id, "Delegated Graph refresh-token cache unavailable", 8
+        )
 
     publisher = repo_root / "Scripts" / "Publish-And-Install-Agent.ps1"
     if not publisher.is_file():
