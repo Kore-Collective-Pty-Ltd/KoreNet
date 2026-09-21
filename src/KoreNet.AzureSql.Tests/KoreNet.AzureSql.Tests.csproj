@@ -20,9 +20,12 @@
     <PackageReference Include="FluentAssertions" Version="7.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.3" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.66.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.AzureSql\KoreNet.AzureSql.csproj" />
+    <ProjectReference Include="..\KoreNet.AzureSql.Host\KoreNet.AzureSql.Host.csproj" />
   </ItemGroup>
 </Project>
