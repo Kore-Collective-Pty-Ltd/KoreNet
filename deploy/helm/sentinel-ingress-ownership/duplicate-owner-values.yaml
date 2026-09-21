@@ -1,0 +1,12 @@
+sentinel:
+  ingress:
+    enabled: false
+sentinel-ledger-finality:
+  ingress:
+    enabled: false
+sentinel-persona:
+  ingress:
+    enabled: false
+sentinelcli:
+  ingress:
+    enabled: false

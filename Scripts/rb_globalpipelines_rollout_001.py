@@ -203,6 +203,21 @@ def verify_ready() -> dict[str, Any]:
             proc.kill()
 
 
+def render_manifest(text: str, image: str) -> tuple[str, list[str]]:
+    rendered = text
+    for token in (
+        "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:REPLACE_WITH_APPROVED_DIGEST",
+        "GLOBALPIPELINES_IMAGE_PLACEHOLDER",
+    ):
+        rendered = rendered.replace(token, image)
+    residual = [
+        marker
+        for marker in ("REPLACE_WITH_APPROVED_DIGEST", "PLACEHOLDER", "${")
+        if marker in rendered
+    ]
+    return rendered, residual
+
+
 def main() -> int:
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     if os.environ.get("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
@@ -242,11 +257,10 @@ def main() -> int:
         )
         return 7
 
-    rendered = manifest_path.read_text(encoding="utf-8").replace(
-        "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:REPLACE_WITH_APPROVED_DIGEST",
-        image,
+    rendered, residual = render_manifest(
+        manifest_path.read_text(encoding="utf-8"), image
     )
-    if "REPLACE_WITH_APPROVED_DIGEST" in rendered or "${" in rendered:
+    if residual:
         emit("REJECTED", correlation_id, "Unresolved deployment placeholders remain")
         return 8
 

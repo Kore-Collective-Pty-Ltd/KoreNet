@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Sentinel.LedgerFinality.Data;
@@ -222,16 +223,28 @@ public class NarrativeLockService : INarrativeLockService
         var positiveWords = new[] { "completed", "successful", "confirmed", "processed", "available", "credited", "posted", "cleared" };
         var negativeWords = new[] { "failed", "rejected", "pending", "delayed", "held", "blocked", "unavailable", "error", "issue", "problem" };
 
-        var originalPositive = positiveWords.Count(w => original.ToLowerInvariant().Contains(w));
-        var originalNegative = negativeWords.Count(w => original.ToLowerInvariant().Contains(w));
-        var newPositive = positiveWords.Count(w => newText.ToLowerInvariant().Contains(w));
-        var newNegative = negativeWords.Count(w => newText.ToLowerInvariant().Contains(w));
+        var originalPositive = positiveWords.Count(w => MentionsTerm(original, w));
+        var originalNegative = negativeWords.Count(w => MentionsTerm(original, w));
+        var newPositive = positiveWords.Count(w => MentionsTerm(newText, w));
+        var newNegative = negativeWords.Count(w => MentionsTerm(newText, w));
 
         var originalSentiment = originalPositive - originalNegative;
         var newSentiment = newPositive - newNegative;
 
         var sentimentShift = Math.Abs(originalSentiment - newSentiment);
         return Math.Min(sentimentShift * 10, 30);
+    }
+
+    /// <summary>
+    /// Whole-word, negation-aware term match. A plain Contains() treats "unavailable" as
+    /// containing "available" and "not posted" as containing "posted", which scores a fully
+    /// negated bank narrative as positive and hides exactly the contradiction this service exists
+    /// to detect.
+    /// </summary>
+    private static bool MentionsTerm(string text, string term)
+    {
+        var pattern = $@"(?<!\bnot\s)(?<!\bno\s)(?<!\bnever\s)\b{Regex.Escape(term)}\b";
+        return Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase);
     }
 
     private int LevenshteinDistance(string s1, string s2)

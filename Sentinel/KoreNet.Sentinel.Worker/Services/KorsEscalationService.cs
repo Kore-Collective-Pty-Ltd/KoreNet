@@ -9,7 +9,7 @@ namespace KoreNet.Sentinel.Worker.Services;
 /// KORS (KoreNet Orchestration & Readiness System) escalation channel.
 /// Publishes escalation events to a dedicated Service Bus topic consumed by
 /// the KORS Go-Live pipeline for ops visibility and corridor health monitoring.
-/// 
+///
 /// Escalations at Tier 1-2 are informational (ops monitoring).
 /// Escalations at Tier 3+ trigger corridor health re-evaluation and may
 /// cause KORS to pause or block affected corridors.
@@ -22,7 +22,7 @@ public class KorsEscalationService : IKorsEscalationService, IAsyncDisposable
     private ServiceBusSender? _sender;
 
     public string ChannelName => "KORS";
-    public bool IsConfigured => !string.IsNullOrEmpty(_options.ConnectionString);
+    public bool IsConfigured => _sender is not null;
 
     public KorsEscalationService(
         IOptions<KorsEscalationOptions> options,
@@ -31,11 +31,8 @@ public class KorsEscalationService : IKorsEscalationService, IAsyncDisposable
         _options = options.Value;
         _logger = logger;
 
-        if (IsConfigured)
-        {
-            _client = new ServiceBusClient(_options.ConnectionString);
-            _sender = _client.CreateSender(_options.TopicName);
-        }
+        (_client, _sender) = ServiceBusChannelFactory.TryCreateSender(
+            _options.ConnectionString, _options.TopicName, ChannelName, logger);
     }
 
     public async Task<ChannelResult> SendEscalationAsync(EscalationPayload payload)

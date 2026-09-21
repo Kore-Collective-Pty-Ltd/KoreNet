@@ -75,10 +75,10 @@ if ($statusResult.Ok) {
         $failures.Add("GO-LIVE not Armed (state=$($status.state))")
     }
     if ($status.killSwitchArmed -eq $true) {
-        $failures.Add("Kill-switch is armed at T-0 — must be hot-but-not-triggered (false)")
+        $failures.Add("Kill-switch is armed at T-0 [byte 0x97] must be hot-but-not-triggered (false)")
     }
 } elseif ($statusResult.NotFound) {
-    $failures.Add("No GO-LIVE status endpoint found (tried pnr/go-live/status and campaigns/status) — deploy KoreNet.API with KoreOps.PNR.Module")
+    $failures.Add("No GO-LIVE status endpoint found (tried pnr/go-live/status and campaigns/status) [byte 0x97] deploy KoreNet.API with KoreOps.PNR.Module")
 } else {
     $failures.Add("GO-LIVE status check failed: $($statusResult.Error)")
 }
@@ -117,7 +117,7 @@ if (-not $SkipGateProbe) {
     }
 }
 
-# 4) Service Bus — pnr.go_live.armed queue exists
+# 4) Service Bus \x97 pnr.go_live.armed queue exists
 if (-not $SkipServiceBus) {
     $prevEap = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
@@ -168,7 +168,7 @@ if ($crmEndpoint) {
         $warnings.Add("CRM go-live-status check failed (endpoint may not exist yet): $($_.Exception.Message)")
     }
 } else {
-    $warnings.Add("CRM endpoint not configured — verify GoLiveStatus=ARMED manually")
+    $warnings.Add("CRM endpoint not configured [byte 0x97] verify GoLiveStatus=ARMED manually")
 }
 
 Write-Host ""
@@ -178,11 +178,11 @@ if ($warnings.Count -gt 0) {
 }
 
 if ($failures.Count -gt 0) {
-    Write-Host "FAILED — HALT per runbook (visibility beats speed):" -ForegroundColor Red
+    Write-Host "FAILED [byte 0x97] HALT per runbook (visibility beats speed):" -ForegroundColor Red
     foreach ($f in $failures) { Write-Host "  - $f" -ForegroundColor Red }
     exit 1
 }
 
-Write-Host "PASSED — Day-0 mandatory control-plane checks OK." -ForegroundColor Green
-Write-Host "Next: synthetic inbound to acbops@ / acbliquidityops@ — confirm pnr.ingested, Teams, CRM ticket."
+Write-Host "PASSED [byte 0x97] Day-0 mandatory control-plane checks OK." -ForegroundColor Green
+Write-Host "Next: synthetic inbound to acbops@ / acbliquidityops@ [byte 0x97] confirm pnr.ingested, Teams, CRM ticket."
 exit 0

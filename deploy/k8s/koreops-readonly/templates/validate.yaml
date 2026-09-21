@@ -1,0 +1,11 @@
+{{- if ne .Release.Namespace "korenet-copilot" -}}
+{{- fail "This preparation is scoped to namespace korenet-copilot" -}}
+{{- end -}}
+{{- if not (has .Values.phase (list "backend" "mcp")) -}}
+{{- fail "phase must be backend or mcp" -}}
+{{- end -}}
+{{- $image := ternary .Values.backend.image .Values.mcp.image (eq .Values.phase "backend") -}}
+{{- $pattern := ternary "^korenetsacr[.]azurecr[.]io/koreops-module@sha256:[a-f0-9]{64}$" "^korenetsacr[.]azurecr[.]io/mcp/koreops@sha256:[a-f0-9]{64}$" (eq .Values.phase "backend") -}}
+{{- if not (regexMatch $pattern $image) -}}
+{{- fail "A verified immutable KoreOps ACR image digest is required for the selected phase" -}}
+{{- end -}}

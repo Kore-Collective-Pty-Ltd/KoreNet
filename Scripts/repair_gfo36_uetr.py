@@ -291,7 +291,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
     ):
         cur.execute(sql, args)
 
-    # uv_sync_ledger has no unique on (service_name, uetr) ù use delete+insert
+    # uv_sync_ledger has no unique on (service_name, uetr) \x9d use delete+insert
     cur.execute(
         "DELETE FROM uv_sync_ledger WHERE service_name = %s AND uetr = %s",
         (service, payment["uetr"]),

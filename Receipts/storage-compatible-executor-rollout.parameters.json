@@ -1,0 +1,23 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:a5b40cf15136baa477e6440245eedc7335f8d5480555f0bfa862e5e1dd87c51f",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "ROLLOUT_RUNBOOK_EXECUTOR",
+    "verificationOnly": false,
+    "purpose": "Repair migration worker and verifier runtime paths before persistent evidence storage cutover",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:8f05a67c516e2fa442bdfd2335015809d557bc88abde4136b44d0c4dd7b318dc",
+    "observedDeploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+    "observedResourceVersion": "1241762182",
+    "evidenceExportCorrelationId": "00a3cb1d-837a-4042-b45d-fdbaf28f63ce",
+    "evidenceExportSha256": "582ae699b26770c77de194d11e83d7c218917f99cc692d21f7d9203379403ffc",
+    "recoveryCopyUniqueId": "be027456-e9ad-4720-aaa6-f3ad23530e6d",
+    "changesEvidenceStorage": false,
+    "changesPermissions": false,
+    "activatesRedisReconciliation": false,
+    "financialExecution": false
+  }
+}

@@ -154,7 +154,6 @@ public partial class OmniversalSettlementController : ControllerBase
     /// Aggregate health across all settlement layers and escrow contracts with parallel 20 concurrency
     /// </summary>
     [HttpPost("health/aggregate")]
-    [AllowAnonymous]
     public async Task<ActionResult<SettlementLayerHealthResult>> AggregateLayerHealth(CancellationToken ct)
     {
         _logger.LogInformation("Aggregating settlement layer health with parallel 20 concurrency");
@@ -166,7 +165,6 @@ public partial class OmniversalSettlementController : ControllerBase
     /// Orchestrate all escrow smart contracts with parallel 20 concurrency
     /// </summary>
     [HttpPost("escrows/orchestrate")]
-    [AllowAnonymous]
     public async Task<ActionResult<EscrowOrchestrationResult>> OrchestrateEscrowContracts(CancellationToken ct)
     {
         _logger.LogInformation("Orchestrating escrow contracts with parallel 20 concurrency");
@@ -178,7 +176,6 @@ public partial class OmniversalSettlementController : ControllerBase
     /// Orchestrate LICK authentication across all 8 variants with parallel 20 concurrency
     /// </summary>
     [HttpPost("lick/orchestrate")]
-    [AllowAnonymous]
     public async Task<ActionResult<LickAuthenticationResult>> OrchestrateLickAuthentication(CancellationToken ct)
     {
         _logger.LogInformation("Orchestrating LICK authentication with parallel 20 concurrency");
@@ -190,7 +187,6 @@ public partial class OmniversalSettlementController : ControllerBase
     /// Execute a settlement through all 6 layers with escrow protection
     /// </summary>
     [HttpPost("execute")]
-    [AllowAnonymous]
     public async Task<ActionResult<SettlementExecutionResult>> ExecuteSettlement([FromBody] SettlementExecutionRequest request, CancellationToken ct)
     {
         _logger.LogInformation("Executing settlement: {SettlementType} for {Amount} {Currency}", request.SettlementType, request.Amount, request.Currency);
@@ -239,7 +235,6 @@ public partial class OmniversalSettlementController : ControllerBase
     /// Execute full Genesis Phase 6 orchestration with parallel 20 concurrency
     /// </summary>
     [HttpPost("genesis/phase6/execute")]
-    [AllowAnonymous]
     public async Task<ActionResult<GenesisPhase6Result>> ExecuteGenesisPhase6(CancellationToken ct)
     {
         _logger.LogInformation("Executing Genesis Phase 6 with parallel 20 concurrency");

@@ -48,6 +48,11 @@ public record CrossChainTransferRequest(
     bool EnableUniversalLick = true,
     List<string>? PersonaIds = null);
 
+/// <summary>
+/// <paramref name="Success"/> reflects SOURCE-chain validation only. Nothing on
+/// this path reads the destination chain, so a successful result is not evidence
+/// that the destination leg credited — see <paramref name="EvidenceBasis"/>.
+/// </summary>
 public record OrchestrationResult(
     bool Success,
     string KoreId,
@@ -61,56 +66,100 @@ public record OrchestrationResult(
     UniversalLickResult? UniversalLick,
     MLFeedResult? MLFeed,
     List<string> ExplorerUrls,
+    string EvidenceBasis,
     string? Error = null);
 
+/// <summary>
+/// <paramref name="ValidatorType"/> names the layer set that ran, not an
+/// external accreditation. <paramref name="EvidenceBasis"/> records which layers
+/// actually reached a chain versus which were format-only.
+/// </summary>
 public record ValidationResult(
     bool IsValid,
     string ValidatorType,
     List<string> ValidationLayers,
     Dictionary<string, bool> LayerResults,
     double SecurityScore,
+    string EvidenceBasis,
     string? Error = null);
 
+/// <summary>
+/// <paramref name="Status"/> reports what this service can evidence. It never
+/// claims LOCKED from a caller-supplied hash alone — confirming an escrow lock
+/// requires reading the escrow contract on the source chain.
+/// </summary>
 public record EscrowResult(
     bool Success,
     string EscrowContractAddress,
     string EscrowTxHash,
     string Status,
-    DateTimeOffset? ReleaseTime = null);
+    DateTimeOffset? ReleaseTime,
+    string EvidenceBasis);
 
+/// <summary>
+/// <paramref name="DeclaredEstimatedGas"/> and <paramref name="EstimatedTime"/>
+/// are static per-chain estimates, not quotes from a gas oracle or router.
+/// </summary>
 public record RouterResult(
     bool Success,
     string OptimalRoute,
     List<string> RouteHops,
-    double EstimatedGas,
-    TimeSpan EstimatedTime);
+    double DeclaredEstimatedGas,
+    TimeSpan? EstimatedTime,
+    string EvidenceBasis);
 
+/// <summary>
+/// <paramref name="ExchangeRate"/> is null unless the oracle returned a rate.
+/// <paramref name="DeclaredGasPriceGwei"/> is a static per-chain constant, never
+/// an oracle reading — it was previously returned in a field named GasPrice
+/// alongside a PriceFeedSource pointing at the oracle endpoint.
+/// </summary>
 public record OracleResult(
     bool Success,
-    double ExchangeRate,
-    double GasPrice,
+    double? ExchangeRate,
+    double DeclaredGasPriceGwei,
     string PriceFeedSource,
-    DateTimeOffset Timestamp);
+    DateTimeOffset Timestamp,
+    string EvidenceBasis);
 
+/// <summary>
+/// <paramref name="ActualSettlementTime"/> is null unless a settlement engine
+/// reported it. <paramref name="FinalityStatus"/> is a declared intent, not an
+/// observed chain state: the bridge does not observe destination-chain finality
+/// on this path.
+/// </summary>
 public record KoreNowResult(
     bool Success,
-    string InstantSettlementId,
-    TimeSpan ActualSettlementTime,
-    string FinalityStatus);
+    string? InstantSettlementId,
+    TimeSpan? ActualSettlementTime,
+    string FinalityStatus,
+    string EvidenceBasis);
 
+/// <summary>
+/// <paramref name="LickDigest"/> is a SHA-256 digest over request fields, not
+/// a keyed signature, so it authenticates nothing. Replay protection is reported
+/// as a configured/unconfigured state rather than asserted.
+/// </summary>
 public record UniversalLickResult(
     bool Success,
-    string LickSignature,
+    string LickDigest,
     string LickKeyId,
     DateTimeOffset SignedAt,
-    bool ReplayProtectionEnabled);
+    string ReplayProtectionState,
+    string EvidenceBasis);
 
+/// <summary>
+/// <paramref name="AnomalyScore"/> is null — no anomaly model is wired on this
+/// path. It previously returned a constant 0.1 ("low anomaly") for every
+/// transfer regardless of input.
+/// </summary>
 public record MLFeedResult(
     bool Success,
     List<string> PersonasNotified,
     Dictionary<string, object> FeatureVector,
     double FraudScore,
-    double AnomalyScore);
+    double? AnomalyScore,
+    string EvidenceBasis);
 
 public class CrossChainOrchestrationService : ICrossChainOrchestrationService
 {
@@ -316,22 +365,32 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
 
             var explorerUrls = GenerateExplorerUrls(transactionHash, targetChains);
 
-            await _auditTrail.LogAsync("CrossChainOrchestration.Success", new
-            {
-                request.KoreId,
-                transactionHash,
-                anchorHash = anchorResult.AnchorHash,
-                validation.SecurityScore,
-                escrowEnabled = request.EnableEscrow,
-                routerEnabled = request.EnableRouter,
-                oracleEnabled = request.EnableOracle,
-                koreNowEnabled = request.EnableKoreNow,
-                universalLickEnabled = request.EnableUniversalLick,
-                explorerUrls
-            });
+            // Success tracks the validation outcome. It was previously hard-coded
+            // true on this path, so a transfer whose 5-layer validation failed
+            // (including the on-chain receipt and confirmation-depth layers) still
+            // returned Success=true and was surfaced as HTTP 200 by the controller.
+            var flowSucceeded = validation.IsValid;
+
+            await _auditTrail.LogAsync(
+                flowSucceeded ? "CrossChainOrchestration.Success" : "CrossChainOrchestration.ValidationFailed",
+                new
+                {
+                    request.KoreId,
+                    transactionHash,
+                    anchorHash = anchorResult.AnchorHash,
+                    validation.SecurityScore,
+                    validation.IsValid,
+                    validation.LayerResults,
+                    escrowEnabled = request.EnableEscrow,
+                    routerEnabled = request.EnableRouter,
+                    oracleEnabled = request.EnableOracle,
+                    koreNowEnabled = request.EnableKoreNow,
+                    universalLickEnabled = request.EnableUniversalLick,
+                    explorerUrls
+                });
 
             return new OrchestrationResult(
-                Success: true,
+                Success: flowSucceeded,
                 KoreId: request.KoreId,
                 TransactionHash: transactionHash,
                 AnchorHash: anchorResult.AnchorHash,
@@ -342,7 +401,11 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
                 KoreNow: koreNowResult,
                 UniversalLick: lickResult,
                 MLFeed: mlFeedResult,
-                ExplorerUrls: explorerUrls);
+                ExplorerUrls: explorerUrls,
+                EvidenceBasis: "source-chain tx hash was supplied by the caller and validated via " +
+                               "eth_getTransactionReceipt plus confirmation depth on the SOURCE chain only. " +
+                               "Destination-chain credit is NOT verified by this service.",
+                Error: flowSucceeded ? null : "Cross-chain validation failed — see Validation.LayerResults");
         }
         catch (Exception ex)
         {
@@ -360,7 +423,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
                 KoreId: request.KoreId,
                 TransactionHash: string.Empty,
                 AnchorHash: string.Empty,
-                Validation: new ValidationResult(false, "none", new List<string>(), new Dictionary<string, bool>(), 0.0, ex.Message),
+                Validation: new ValidationResult(false, "none", new List<string>(), new Dictionary<string, bool>(), 0.0, "none — orchestration threw before validation completed", ex.Message),
                 Escrow: null,
                 Router: null,
                 Oracle: null,
@@ -368,6 +431,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
                 UniversalLick: null,
                 MLFeed: null,
                 ExplorerUrls: new List<string>(),
+                EvidenceBasis: "none — orchestration threw",
                 Error: ex.Message);
         }
     }
@@ -433,7 +497,13 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
                 ValidatorType: "MilitaryGrade5Layer",
                 ValidationLayers: validationLayers,
                 LayerResults: layerResults,
-                SecurityScore: securityScore);
+                SecurityScore: securityScore,
+                EvidenceBasis: string.Equals(chain, "tron", StringComparison.OrdinalIgnoreCase)
+                    ? "Layers 1-3 are format checks. Layer 4 is NOT chain-backed on Tron (no Tron RPC " +
+                      "client wired — it passes unconditionally). Layer 5 checks validator-endpoint " +
+                      "registration only, not confirmation depth."
+                    : "Layers 1-3 are format checks. Layer 4 reads eth_getTransactionReceipt and Layer 5 " +
+                      "checks confirmation depth, both against the SOURCE chain only.");
         }
         catch (Exception ex)
         {
@@ -444,6 +514,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
                 ValidationLayers: new List<string>(),
                 LayerResults: new Dictionary<string, bool>(),
                 SecurityScore: 0.0,
+                EvidenceBasis: "none — validation threw before completing",
                 Error: ex.Message);
         }
     }
@@ -548,37 +619,49 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         return txHash;
     }
 
+    /// <summary>
+    /// Produces a SHA-256 digest binding the request fields. This is a digest,
+    /// not a keyed signature — it is reproducible by anyone holding the same
+    /// inputs and authenticates nothing. It was previously returned as
+    /// <c>LickSignature</c> alongside <c>ReplayProtectionEnabled=true</c>, with
+    /// no nonce store backing that claim.
+    /// </summary>
     private async Task<UniversalLickResult> ExecuteUniversalLickAsync(CrossChainTransferRequest request, CancellationToken ct)
     {
         var lickKeyId = $"LICK-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-        var signatureData = $"{request.KoreId}-{request.SourceChain}-{request.DestinationChain}-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-        var signature = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(signatureData));
-        var lickSignature = BitConverter.ToString(signature).Replace("-", "").ToLower();
+        var digestData = $"{request.KoreId}-{request.SourceChain}-{request.DestinationChain}-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+        var digestBytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(digestData));
+        var lickDigest = BitConverter.ToString(digestBytes).Replace("-", "").ToLower();
 
-        await _auditTrail.LogAsync("UniversalLick.Executed", new
+        var nonceStore = _configuration["KoreBridge:LickNonceStore"];
+        var replayProtectionState = string.IsNullOrWhiteSpace(nonceStore) ? "UNCONFIGURED" : "CONFIGURED";
+
+        await _auditTrail.LogAsync("UniversalLick.DigestComputed", new
         {
             request.KoreId,
             lickKeyId,
-            lickSignature,
-            replayProtectionEnabled = true
+            lickDigest,
+            replayProtectionState
         });
 
         return new UniversalLickResult(
             Success: true,
-            LickSignature: lickSignature,
+            LickDigest: lickDigest,
             LickKeyId: lickKeyId,
             SignedAt: DateTimeOffset.UtcNow,
-            ReplayProtectionEnabled: true);
+            ReplayProtectionState: replayProtectionState,
+            EvidenceBasis: "unkeyed SHA-256 over request fields; not a keyed LICK signature. " +
+                           "Replay protection state read from KoreBridge:LickNonceStore presence.");
     }
 
     private async Task<RouterResult> ExecuteKoreRouterAsync(CrossChainTransferRequest request, CancellationToken ct)
     {
         var routeHops = new List<string> { request.SourceChain, "korechain", request.DestinationChain };
-        var estimatedGas = CalculateEstimatedGas(request.SourceChain, request.DestinationChain, request.Amount);
-        var estimatedTime = TimeSpan.FromMilliseconds(500);
+        var declaredEstimatedGas = DeclaredEstimatedGasFor(request.SourceChain);
         var routerEndpoint = _configuration["KoreBridge:RouterEndpoint"]
             ?? Environment.GetEnvironmentVariable("KOREROUTER_ENDPOINT")
             ?? "http://korerouter.korenet.svc:80";
+        var routerReachable = false;
 
         try
         {
@@ -586,6 +669,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             using var health = await client.GetAsync($"{routerEndpoint.TrimEnd('/')}/health", ct);
             if (health.IsSuccessStatusCode)
             {
+                routerReachable = true;
                 routeHops.Insert(1, "korerouter");
             }
         }
@@ -594,21 +678,26 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             _logger.LogWarning(ex, "KoreRouter health probe failed; using default korechain hop");
         }
 
-        await _auditTrail.LogAsync("KoreRouter.Executed", new
+        await _auditTrail.LogAsync("KoreRouter.Probed", new
         {
             request.KoreId,
             routerEndpoint,
+            routerReachable,
             optimalRoute = string.Join(" -> ", routeHops),
-            estimatedGas,
-            estimatedTime
+            declaredEstimatedGas
         });
 
+        // EstimatedTime is null: nothing here times a route. It previously
+        // reported a fixed 500 ms regardless of the probe outcome.
         return new RouterResult(
-            Success: true,
+            Success: routerReachable,
             OptimalRoute: string.Join(" -> ", routeHops),
             RouteHops: routeHops,
-            EstimatedGas: estimatedGas,
-            EstimatedTime: estimatedTime);
+            DeclaredEstimatedGas: declaredEstimatedGas,
+            EstimatedTime: null,
+            EvidenceBasis: routerReachable
+                ? "KoreRouter /health returned 2xx; gas figure is a static per-chain estimate"
+                : "KoreRouter /health unreachable; hops are a static default, gas is a static estimate");
     }
 
     /// <summary>
@@ -635,14 +724,15 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
 
             return new OracleResult(
                 Success: false,
-                ExchangeRate: 0.0,
-                GasPrice: 0.0,
+                ExchangeRate: null,
+                DeclaredGasPriceGwei: DeclaredGasPriceForChain(request.SourceChain),
                 PriceFeedSource: "none",
-                Timestamp: DateTimeOffset.UtcNow);
+                Timestamp: DateTimeOffset.UtcNow,
+                EvidenceBasis: "KoreBridge:OracleEndpoint unset; no FX rate obtained");
         }
 
-        var gasPrice = GetGasPriceForChain(request.SourceChain);
-        double exchangeRate = 0.0;
+        var declaredGasPrice = DeclaredGasPriceForChain(request.SourceChain);
+        double? exchangeRate = null;
         var priceFeedSource = oracleEndpoint;
 
         try
@@ -655,9 +745,11 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             {
                 using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
                 var root = doc.RootElement;
-                exchangeRate = ReadJsonDecimal(root, "rate", "exchange_rate", "exchangeRate");
-                if (exchangeRate > 0)
+                var parsedRate = ReadJsonDecimal(root, "rate", "exchange_rate", "exchangeRate");
+                if (parsedRate > 0)
                 {
+                    exchangeRate = parsedRate;
+
                     await _auditTrail.LogAsync("Oracle.FxRateResolved", new
                     {
                         request.KoreId,
@@ -669,9 +761,11 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
                     return new OracleResult(
                         Success: true,
                         ExchangeRate: exchangeRate,
-                        GasPrice: gasPrice,
+                        DeclaredGasPriceGwei: declaredGasPrice,
                         PriceFeedSource: priceFeedSource,
-                        Timestamp: DateTimeOffset.UtcNow);
+                        Timestamp: DateTimeOffset.UtcNow,
+                        EvidenceBasis: $"FX rate from {priceFeedSource}/api/v1/fx/rate; " +
+                                       "gas price is a static per-chain constant, not an oracle reading");
                 }
             }
         }
@@ -685,7 +779,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             request.KoreId,
             request.Currency,
             oracleEndpoint,
-            gasPrice,
+            declaredGasPrice,
             exchangeRate,
             note = "Oracle reachable but FX rate unavailable"
         });
@@ -693,9 +787,11 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         return new OracleResult(
             Success: false,
             ExchangeRate: exchangeRate,
-            GasPrice: gasPrice,
+            DeclaredGasPriceGwei: declaredGasPrice,
             PriceFeedSource: priceFeedSource,
-            Timestamp: DateTimeOffset.UtcNow);
+            Timestamp: DateTimeOffset.UtcNow,
+            EvidenceBasis: $"{priceFeedSource} reachable but returned no usable FX rate; " +
+                           "gas price is a static per-chain constant, not an oracle reading");
     }
 
     private static double ReadJsonDecimal(JsonElement root, params string[] names)
@@ -746,7 +842,8 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
                 EscrowContractAddress: string.Empty,
                 EscrowTxHash: string.Empty,
                 Status: "NOT_CONFIGURED",
-                ReleaseTime: null);
+                ReleaseTime: null,
+                EvidenceBasis: $"KoreBridge:EscrowContract:{request.SourceChain.ToLower()} unset");
         }
 
         if (request.Metadata is null ||
@@ -766,28 +863,36 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
                 EscrowContractAddress: contractAddress,
                 EscrowTxHash: string.Empty,
                 Status: "PENDING_CALLER_LOCK",
-                ReleaseTime: null);
+                ReleaseTime: null,
+                EvidenceBasis: "escrow contract configured; caller supplied no escrow_tx_hash");
         }
 
         var releaseMinutes = _configuration.GetValue<int>("KoreBridge:EscrowReleaseMinutes", 15);
         var releaseTime = DateTimeOffset.UtcNow.AddMinutes(releaseMinutes);
 
-        await _auditTrail.LogAsync("Escrow.Locked", new
+        await _auditTrail.LogAsync("Escrow.CallerAsserted", new
         {
             request.KoreId,
             contractAddress,
             escrowTxHash,
             releaseTime,
-            status = "LOCKED",
-            note = "Caller-supplied real lock tx hash against configured escrow contract"
+            status = "CALLER_ASSERTED_UNVERIFIED",
+            note = "Caller-supplied lock tx hash accepted as-is; this service does not read the " +
+                   "escrow contract or the source chain to confirm funds are locked"
         });
 
+        // Status is CALLER_ASSERTED_UNVERIFIED, not LOCKED. Nothing here reads
+        // the escrow contract or the source chain, so "LOCKED" — which this
+        // previously returned with Success=true — asserted a custody state on
+        // the strength of a caller-supplied string.
         return new EscrowResult(
-            Success: true,
+            Success: false,
             EscrowContractAddress: contractAddress,
             EscrowTxHash: escrowTxHash,
-            Status: "LOCKED",
-            ReleaseTime: releaseTime);
+            Status: "CALLER_ASSERTED_UNVERIFIED",
+            ReleaseTime: releaseTime,
+            EvidenceBasis: "caller-supplied metadata[escrow_tx_hash] against configured contract; " +
+                           "no on-chain read performed");
     }
 
     /// <summary>
@@ -800,25 +905,49 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         return cleaned.Length <= maxLength ? cleaned : cleaned.Substring(0, maxLength);
     }
 
+    /// <summary>
+    /// Records a KoreNow settlement intent. No settlement engine is called on
+    /// this path, so no settlement time or finality state can be observed. This
+    /// previously returned <c>Success=true</c>, a fixed 250 ms
+    /// "ActualSettlementTime" and <c>FinalityStatus="INSTANT"</c> — an
+    /// unverifiable finality guarantee on a cross-chain bridge.
+    /// </summary>
     private async Task<KoreNowResult> ExecuteKoreNowAsync(CrossChainTransferRequest request, string transactionHash, CancellationToken ct)
     {
-        var settlementId = $"SETTLE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-        var settlementTime = TimeSpan.FromMilliseconds(250); // Instant settlement
+        var settlementEndpoint = _configuration["KoreBridge:KoreNowEndpoint"];
 
-        await _auditTrail.LogAsync("KoreNow.Executed", new
+        if (string.IsNullOrWhiteSpace(settlementEndpoint))
+        {
+            await _auditTrail.LogAsync("KoreNow.NotConfigured", new
+            {
+                request.KoreId,
+                transactionHash,
+                reason = "KoreBridge:KoreNowEndpoint not configured; no settlement performed"
+            });
+
+            return new KoreNowResult(
+                Success: false,
+                InstantSettlementId: null,
+                ActualSettlementTime: null,
+                FinalityStatus: "NOT_CONFIGURED",
+                EvidenceBasis: "none — KoreBridge:KoreNowEndpoint unset; no settlement engine called");
+        }
+
+        await _auditTrail.LogAsync("KoreNow.Requested", new
         {
             request.KoreId,
-            settlementId,
             transactionHash,
-            settlementTime,
-            finalityStatus = "INSTANT"
+            settlementEndpoint,
+            note = "Settlement intent recorded; destination-chain finality not observed by this service"
         });
 
         return new KoreNowResult(
-            Success: true,
-            InstantSettlementId: settlementId,
-            ActualSettlementTime: settlementTime,
-            FinalityStatus: "INSTANT");
+            Success: false,
+            InstantSettlementId: null,
+            ActualSettlementTime: null,
+            FinalityStatus: "UNVERIFIED",
+            EvidenceBasis: "KoreBridge:KoreNowEndpoint is configured but this service performs no " +
+                           "settlement call and observes no destination-chain finality");
     }
 
     private async Task<MLFeedResult> FeedToMLAsync(CrossChainTransferRequest request, string transactionHash, ValidationResult validation, CancellationToken ct)
@@ -854,7 +983,9 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             PersonasNotified: personasNotified,
             FeatureVector: featureVector,
             FraudScore: fraudScore,
-            AnomalyScore: anomalyScore);
+            AnomalyScore: anomalyScore,
+            EvidenceBasis: "fraud score computed from amount thresholds and validation security score; " +
+                           "anomaly score null — no anomaly model wired");
     }
 
     private async Task<bool> ValidateSyntaxAsync(string txHash, string chain, CancellationToken ct)
@@ -1109,7 +1240,12 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         }
     }
 
-    private double CalculateEstimatedGas(string sourceChain, string destChain, double amount)
+    /// <summary>
+    /// Static per-chain gas estimate. Not a quote from a gas oracle and not a
+    /// function of amount or destination — named <c>Declared</c> so callers do
+    /// not read it as a measured figure.
+    /// </summary>
+    private double DeclaredEstimatedGasFor(string sourceChain)
     {
         return sourceChain.ToLower() switch
         {
@@ -1121,7 +1257,11 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         };
     }
 
-    private double GetGasPriceForChain(string chain)
+    /// <summary>
+    /// Static per-chain gas-price constant in gwei. Surfaced only when no oracle
+    /// endpoint answered; callers see it via <c>OracleResult.Success=false</c>.
+    /// </summary>
+    private double DeclaredGasPriceForChain(string chain)
     {
         return chain.ToLower() switch
         {
@@ -1145,9 +1285,11 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         return Math.Min(score, 1.0);
     }
 
-    private double CalculateAnomalyScore(CrossChainTransferRequest request)
+    private double? CalculateAnomalyScore(CrossChainTransferRequest request)
     {
-        return 0.1; // Low anomaly for normal transactions
+        // No anomaly model is wired here. Returning a constant 0.1 read as a
+        // scored "low anomaly" verdict on every transfer.
+        return null;
     }
 
     private List<string> GenerateExplorerUrls(string txHash, List<string> chains)

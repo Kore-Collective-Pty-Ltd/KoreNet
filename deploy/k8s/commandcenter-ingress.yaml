@@ -1,0 +1,41 @@
+# commandcenter.korenet.cloud -> the Command Center UI (services/command-dashboard).
+#
+# Deliberately in `default`, NOT `korenet`: the korenet copy of command-dashboard is
+# ArgoCD-managed and its chart pins korenet-api, so selfHeal reverts it to the API image and
+# this host starts serving the KoreNet.API JSON banner instead of the UI.
+#   kubectl apply -f deploy/k8s/commandcenter-ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: commandcenter
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: commandcenter.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: command-dashboard
+            port:
+              number: 8080
+  tls:
+  - hosts:
+    - commandcenter.korenet.cloud
+    secretName: wildcardcloudcert-fullchain

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Compliance Engine</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT — pending Owner approval</p><a href="../../../28_AI/COMPLIANCE_ENGINE.md">Source manuscript: 28_AI/COMPLIANCE_ENGINE.md</a></header><main><h1 id="compliance-engine">Compliance Engine</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td><strong>Title</strong></td>
+<td>Compliance Engine — Gate Enforcement and Fail-Closed Behaviour</td>
+</tr>
+<tr><td><strong>Document ID</strong></td>
+<td>AFRA-28-COMPLIANCE-ENGINE</td>
+</tr>
+<tr><td><strong>Version</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr><td><strong>Status</strong></td>
+<td>DRAFT — pending Owner approval</td>
+</tr>
+<tr><td><strong>Purpose</strong></td>
+<td>Document the controls that enforce the gate in software, and what happens when a control&#x27;s state is unknown.</td>
+</tr>
+<tr><td><strong>Scope</strong></td>
+<td>Automated compliance enforcement. Excludes regulatory strategy (<code>32_Compliance</code>) and legal opinion (<code>31_Legal</code>).</td>
+</tr>
+<tr><td><strong>Inherits</strong></td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a> — Articles 2.4, 2.5, 3, 5.2, App B</td>
+</tr>
+<tr><td><strong>Owner</strong></td>
+<td>Chief Compliance Officer</td>
+</tr>
+<tr><td><strong>Assurance</strong></td>
+<td>Audit Branch</td>
+</tr>
+<tr><td><strong>Generated</strong></td>
+<td>2026-09-07</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="1-principle--fail-closed">1. PRINCIPLE — FAIL CLOSED</h2>
+<blockquote><p>Where a control&#x27;s state is unknown, it is treated as <strong>failed</strong>.</p>
+</blockquote>
+<p>This inverts the convenient default. A system that proceeds when it cannot confirm<br>
+a control is not &quot;resilient&quot; — it is a system whose controls are optional under<br>
+load, which is exactly when they matter.</p>
+<hr><h2 id="2-the-four-enforced-gates">2. THE FOUR ENFORCED GATES</h2>
+<h3 id="21-confirmation-phrase">2.1 Confirmation phrase</h3>
+<pre><code>CONFIRM RUNBOOK EXECUTION: &lt;runbookId&gt;
+</code></pre><p>Exact match. No fuzzy matching, no normalisation, no &quot;close enough&quot;. A mismatch is<br>
+rejected and audited. No agent may self-issue the phrase.</p>
+<h3 id="22-pnr-preflight">2.2 PNR preflight</h3>
+<p>Execution is refused — even with a valid phrase — if:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">#</th>
+<th scope="col">Condition</th>
+<th scope="col">Rationale</th>
+</tr>
+</thead>
+<tbody><tr><td>1</td>
+<td>GO-LIVE state ≠ <code>Armed</code></td>
+<td>Not authorised to act</td>
+</tr>
+<tr><td>2</td>
+<td>Kill-switch armed</td>
+<td>Owner has halted</td>
+</tr>
+<tr><td>3</td>
+<td>PNR unreachable / non-2xx / malformed</td>
+<td>State unknown → treat as failed</td>
+</tr>
+<tr><td>4</td>
+<td>Preflight URL unset and not explicitly disabled</td>
+<td>Unwired gate ≡ open gate</td>
+</tr>
+</tbody>
+</table>
+</div><p>Condition 4 is the one that gets lost in a refactor. A gate nobody wired is<br>
+indistinguishable from a gate nobody has, and the code must say so.</p>
+<h3 id="23-evidence-classification">2.3 Evidence classification</h3>
+<p>Enforced at the tooling layer, not only in policy:</p>
+<ul><li><p><code>brand.chart()</code> raises <code>UnsourcedChartError</code> unless given a <code>Source</code> with<br>
+publisher, series, vintage <strong>and</strong> licence.</p>
+</li>
+<li><p><code>Source.__post_init__</code> rejects partial provenance.</p>
+</li>
+<li><p><code>missing_data_panel()</code> renders absence as absence — never zero.</p>
+</li>
+</ul>
+<p>A chart is the easiest place in any document to introduce an unsourced figure. A<br>
+policy forbidding it is advisory; a function that refuses to render is not.</p>
+<h3 id="24-prohibited-assertions">2.4 Prohibited assertions</h3>
+<p>Charter Appendix B lists ten assertions that require counterparty-issued evidence.<br>
+The engine blocks them at fact-check, before publication — not after.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">#</th>
+<th scope="col">Blocked without evidence</th>
+</tr>
+</thead>
+<tbody><tr><td>1</td>
+<td>Licensed, regulated or authorised status</td>
+</tr>
+<tr><td>2</td>
+<td>Bank, custodian, exchange or insurer relationships</td>
+</tr>
+<tr><td>3</td>
+<td>Government recognition or partnership</td>
+</tr>
+<tr><td>4</td>
+<td>Audited financial statements</td>
+</tr>
+<tr><td>5</td>
+<td>Specific balances, reserves or holdings</td>
+</tr>
+<tr><td>6</td>
+<td>Achieved returns</td>
+</tr>
+<tr><td>7</td>
+<td>Issued, accepted, confirmed or settled instruments</td>
+</tr>
+<tr><td>8</td>
+<td>Financial return on membership</td>
+</tr>
+<tr><td>9</td>
+<td>Sovereign, monetary or regulatory authority</td>
+</tr>
+<tr><td>10</td>
+<td>A projection presented as fact</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="3-error-routing">3. ERROR ROUTING</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Category</th>
+<th scope="col">Topic</th>
+</tr>
+</thead>
+<tbody><tr><td>Payment</td>
+<td><code>korenet-payment-errors</code></td>
+</tr>
+<tr><td>Settlement</td>
+<td><code>korenet-settlement-errors</code></td>
+</tr>
+<tr><td>Compliance</td>
+<td><code>korenet-compliance-errors</code></td>
+</tr>
+<tr><td>Infrastructure</td>
+<td><code>korenet-infrastructure-errors</code></td>
+</tr>
+<tr><td>Vault / auth</td>
+<td><code>korenet-vault-errors</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>Every caught error is logged as structured JSON <strong>and</strong> published with<br>
+<code>correlationId</code> and severity. Silent suppression is prohibited — a swallowed error<br>
+is an unrecorded control failure.</p>
+<hr><h2 id="4-shadow-mode-boundary">4. SHADOW-MODE BOUNDARY</h2>
+<p><code>economic-brain-mcp</code> reasons about money and <strong>cannot move it</strong>. Any execution<br>
+attempt fails closed and records a policy violation to<br>
+<code>korenet-compliance-errors</code>.</p>
+<p>The separation is at the server boundary, not in a conditional. A reasoning<br>
+service with no execution capability cannot be argued into executing.</p>
+<hr><h2 id="5-what-the-engine-cannot-do">5. WHAT THE ENGINE CANNOT DO</h2>
+<ol start="1"><li><p>Grant an exception to the gate.</p>
+</li>
+<li><p>Reduce a control because it is inconvenient.</p>
+</li>
+<li><p>Mark a control &quot;passed&quot; on absent evidence.</p>
+</li>
+<li><p>Amend itself, the gate logic, or any agent&#x27;s authority.</p>
+</li>
+<li><p>Suppress a violation.</p>
+</li>
+</ol>
+<p>Item 4 is why compliance logic sits under the same permanent gate as agent<br>
+manifests: a compliance engine that can amend its own rules is a suggestion.</p>
+<hr><h2 id="6-afra-global-application">6. AFRA GLOBAL APPLICATION</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Programme risk</th>
+<th scope="col">Control</th>
+</tr>
+</thead>
+<tbody><tr><td>Unsourced atlas figure</td>
+<td>§2.3 tooling refusal</td>
+</tr>
+<tr><td>Overclaiming in launch material</td>
+<td>§2.4 Appendix B block</td>
+</tr>
+<tr><td>Distribution funded from corpus</td>
+<td>Charter UBI-02, escalation duty</td>
+</tr>
+<tr><td>Country entry on partial assessment</td>
+<td>CE-01..08, all eight, no waivers</td>
+</tr>
+<tr><td>Agent widening its own authority</td>
+<td>§5.4, permanently gated</td>
+</tr>
+<tr><td>Unlicensed activity</td>
+<td>CE-02, CE-03 absolute</td>
+</tr>
+</tbody>
+</table>
+</div><hr><h2 id="dependencies">DEPENDENCIES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Dependency</th>
+<th scope="col">Source</th>
+</tr>
+</thead>
+<tbody><tr><td>Gate authority</td>
+<td><code>AGENTS.md</code></td>
+</tr>
+<tr><td>PNR preflight</td>
+<td><code>KoreOps.PNR.Module</code></td>
+</tr>
+<tr><td>Chart enforcement</td>
+<td><code>../_tooling/brand.py</code></td>
+</tr>
+<tr><td>Charter Articles 2.4, 2.5, 3, 5.2, App B</td>
+<td><code>00_Programme_Governance</code></td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="references">REFERENCES</h2>
+<ol start="1"><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a></p>
+</li>
+<li><p><a href="AGENT_ARCHITECTURE.html">Agent Architecture</a> §4</p>
+</li>
+<li><p><code>AGENTS.md</code> §&quot;PNR Preflight Gate&quot;</p>
+</li>
+<li><p><a href="RISK_ENGINE.html">Risk Engine</a></p>
+</li>
+</ol>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Name</th>
+<th scope="col">Status</th>
+<th scope="col">Date</th>
+</tr>
+</thead>
+<tbody><tr><td>Programme Owner</td>
+<td>Bryan Wayne Maiden</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Chief Compliance Officer</td>
+<td>—</td>
+<td>PENDING</td>
+<td>—</td>
+</tr>
+<tr><td>Audit Branch</td>
+<td>—</td>
+<td>NOT YET CONSTITUTED</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-07</td>
+<td>Benjii Prime</td>
+<td>Initial draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Target</th>
+<th scope="col">Relationship</th>
+</tr>
+</thead>
+<tbody><tr><td><a href="DECISION_ENGINE.html">DECISION_ENGINE.md</a></td>
+<td>Blocked by this engine</td>
+</tr>
+<tr><td><a href="AUTOMATION_ENGINE.html">AUTOMATION_ENGINE.md</a></td>
+<td>Gated by this engine</td>
+</tr>
+<tr><td><a href="../32_Compliance/README.html">../32_Compliance/README.md</a></td>
+<td>Regulatory strategy</td>
+</tr>
+<tr><td><a href="../30_Policies/README.html">../30_Policies/README.md</a></td>
+<td>Policy source</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="appendix-a--fail-closed-cases">APPENDIX A — FAIL-CLOSED CASES</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Unknown state</th>
+<th scope="col">Treated as</th>
+<th scope="col">Not as</th>
+</tr>
+</thead>
+<tbody><tr><td>PNR unreachable</td>
+<td>Not armed</td>
+<td>Armed</td>
+</tr>
+<tr><td>Licence status unverified</td>
+<td>Unlicensed</td>
+<td>Licensed</td>
+</tr>
+<tr><td>Sanctions screening incomplete</td>
+<td>Not cleared</td>
+<td>Cleared</td>
+</tr>
+<tr><td>Evidence classification absent</td>
+<td><code>UNSET</code></td>
+<td><code>VERIFIED</code></td>
+</tr>
+<tr><td>Agent governance unresolvable</td>
+<td>Fail closed, report</td>
+<td>Proceed</td>
+</tr>
+<tr><td>Data freshness unknown</td>
+<td>Stale</td>
+<td>Current</td>
+</tr>
+</tbody>
+</table>
+</div><p>Every row is a case where the convenient assumption is the dangerous one.</p>
+</main><footer>Source SHA-256: eba1b48588cbd92d74691d394799ce74bbd55fd2d2f68b60e6d4966d0a284e2f<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

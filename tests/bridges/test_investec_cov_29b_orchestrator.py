@@ -18,6 +18,8 @@ from korenet_infrastructure.sovereign.investec_cov_29b_orchestrator import (
     InvestecCov29BOrchestrator,
 )
 
+CUSTOMER_UETR = "a9a16f40-fb5c-4b89-9b4a-4dd40935d7aa"
+
 
 def _valid_env(tmp: Path) -> Dict[str, str]:
     return {
@@ -35,7 +37,7 @@ def _valid_env(tmp: Path) -> Dict[str, str]:
 
 def test_default_run_goes_to_outbox_pending_human_gate(tmp_path: Path) -> None:
     env = _valid_env(tmp_path)
-    o = InvestecCov29BOrchestrator(env=env)
+    o = InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR)
     r = o.run()
     assert r.transmission_mode == "OUTBOX_LICK_SIGNED"
     assert r.transmission_status == "AWAITING_HUMAN_GATE"
@@ -46,7 +48,7 @@ def test_default_run_goes_to_outbox_pending_human_gate(tmp_path: Path) -> None:
 
 def test_mt202_cov_carries_canonical_routing(tmp_path: Path) -> None:
     env = _valid_env(tmp_path)
-    o = InvestecCov29BOrchestrator(env=env)
+    o = InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR)
     r = o.run()
     assert r.amount == COV29B_AMOUNT_ZAR
     assert r.currency == COV29B_CURRENCY
@@ -57,6 +59,7 @@ def test_mt202_cov_carries_canonical_routing(tmp_path: Path) -> None:
     assert INVESTEC_BIC in r.mt202_cov_content
     assert "ZAR29000000000,00" in r.mt202_cov_content
     # UETR parity — same UETR on both legs (SWIFT rule).
+    assert r.uetr == CUSTOMER_UETR
     assert r.uetr in r.mt202_cov_content
     assert r.uetr in r.pacs009_cov_content
 
@@ -64,7 +67,7 @@ def test_mt202_cov_carries_canonical_routing(tmp_path: Path) -> None:
 def test_missing_gateway_falls_back_to_outbox_on_execute(tmp_path: Path) -> None:
     env = _valid_env(tmp_path)
     env["KORENET_COV29B_EXECUTE"] = "TRUE"
-    o = InvestecCov29BOrchestrator(env=env)
+    o = InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR)
     r = o.run()
     # No gateway creds configured → outbox with AWAITING_GATEWAY_CREDS status.
     assert r.transmission_mode == "OUTBOX_LICK_SIGNED"
@@ -93,7 +96,9 @@ def test_live_transmit_via_injected_transmitter(tmp_path: Path) -> None:
             return True
 
     transmitter = _FakeTransmitter()
-    o = InvestecCov29BOrchestrator(env=env, swift_alliance_transmitter=transmitter)
+    o = InvestecCov29BOrchestrator(
+        env=env, customer_uetr=CUSTOMER_UETR, swift_alliance_transmitter=transmitter
+    )
     r = o.run()
     assert r.transmission_mode == "SWIFT_ALLIANCE_ACCESS"
     assert r.transmission_status == "TRANSMITTED"
@@ -106,7 +111,7 @@ def test_logic_app_rail_missing_url_falls_back_to_outbox(tmp_path: Path) -> None
     env = _valid_env(tmp_path)
     env["KORENET_COV29B_EXECUTE"] = "TRUE"
     env["KORENET_COV29B_RAIL"] = "LOGIC_APP"
-    o = InvestecCov29BOrchestrator(env=env)
+    o = InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR)
     r = o.run()
     assert r.transmission_mode == "OUTBOX_LICK_SIGNED"
     assert r.transmission_status == "AWAITING_LOGIC_APP_URL"
@@ -158,7 +163,9 @@ def test_logic_app_rail_live_dispatch_via_injected_transmitter(
             )
 
     transmitter = _FakeLogicAppTransmitter()
-    o = InvestecCov29BOrchestrator(env=env, logic_app_transmitter=transmitter)
+    o = InvestecCov29BOrchestrator(
+        env=env, customer_uetr=CUSTOMER_UETR, logic_app_transmitter=transmitter
+    )
     r = o.run()
     assert r.transmission_mode == "LOGIC_APP_HTTPS"
     assert r.transmission_status == "TRANSMITTED"
@@ -199,7 +206,9 @@ def test_logic_app_rail_rejected_fin_writes_failed_outbox(tmp_path: Path) -> Non
             )
 
     o = InvestecCov29BOrchestrator(
-        env=env, logic_app_transmitter=_RejectingTransmitter()
+        env=env,
+        customer_uetr=CUSTOMER_UETR,
+        logic_app_transmitter=_RejectingTransmitter(),
     )
     r = o.run()
     assert r.transmission_mode == "OUTBOX_LICK_SIGNED"
@@ -241,7 +250,9 @@ def test_logic_app_rail_partial_transmit_mx_rejected(tmp_path: Path) -> None:
             )
 
     t = _FinOkMxRejectTransmitter()
-    o = InvestecCov29BOrchestrator(env=env, logic_app_transmitter=t)
+    o = InvestecCov29BOrchestrator(
+        env=env, customer_uetr=CUSTOMER_UETR, logic_app_transmitter=t
+    )
     r = o.run()
     assert r.transmission_mode == "OUTBOX_LICK_SIGNED"
     assert r.transmission_status == "PARTIAL_TRANSMIT"
@@ -257,7 +268,7 @@ def test_unknown_rail_fails_closed(tmp_path: Path) -> None:
     env = _valid_env(tmp_path)
     env["KORENET_COV29B_EXECUTE"] = "TRUE"
     env["KORENET_COV29B_RAIL"] = "CARRIER_PIGEON"
-    o = InvestecCov29BOrchestrator(env=env)
+    o = InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR)
     with pytest.raises(InvestecCov29BError):
         o.run()
 
@@ -265,15 +276,15 @@ def test_unknown_rail_fails_closed(tmp_path: Path) -> None:
 def test_invalid_amount_fails_closed(tmp_path: Path) -> None:
     env = _valid_env(tmp_path)
     with pytest.raises(InvestecCov29BError):
-        InvestecCov29BOrchestrator(env=env, amount=0.0)
+        InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR, amount=0.0)
     with pytest.raises(InvestecCov29BError):
-        InvestecCov29BOrchestrator(env=env, amount=-1.0)
+        InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR, amount=-1.0)
 
 
 def test_wrong_currency_fails_closed(tmp_path: Path) -> None:
     env = _valid_env(tmp_path)
     with pytest.raises(InvestecCov29BError):
-        InvestecCov29BOrchestrator(env=env, currency="USD")
+        InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR, currency="USD")
 
 
 def test_missing_lick_key_fails_closed(tmp_path: Path) -> None:
@@ -282,13 +293,13 @@ def test_missing_lick_key_fails_closed(tmp_path: Path) -> None:
     env = _valid_env(tmp_path)
     env.pop("LICK_HMAC_KEY")
     with pytest.raises((InvestecCov29BError, SovereignEvidenceError)):
-        InvestecCov29BOrchestrator(env=env)
+        InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR)
 
 
 def test_missing_authority_leg_fails_closed(tmp_path: Path) -> None:
     env = _valid_env(tmp_path)
     env.pop("KORENET_QUANTUM_HANDSHAKE_NONCE")
-    o = InvestecCov29BOrchestrator(env=env)
+    o = InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR)
     with pytest.raises(Exception):
         o.run()
 
@@ -298,7 +309,7 @@ def test_evidence_pack_is_lick_signed(tmp_path: Path) -> None:
     import hmac
 
     env = _valid_env(tmp_path)
-    o = InvestecCov29BOrchestrator(env=env)
+    o = InvestecCov29BOrchestrator(env=env, customer_uetr=CUSTOMER_UETR)
     r = o.run()
 
     envelope = json.loads(Path(r.evidence_path).read_text())
@@ -315,3 +326,11 @@ def test_evidence_pack_is_lick_signed(tmp_path: Path) -> None:
     ).encode("utf-8")
     expected = hmac.new(key, canonical, hashlib.sha256).hexdigest()
     assert expected == r.evidence_signature_hex
+
+
+@pytest.mark.parametrize("customer_uetr", [None, "", "not-a-uetr"])
+def test_missing_or_invalid_customer_uetr_fails_closed(tmp_path, customer_uetr):
+    with pytest.raises(ValueError):
+        InvestecCov29BOrchestrator(
+            env=_valid_env(tmp_path), customer_uetr=customer_uetr
+        )

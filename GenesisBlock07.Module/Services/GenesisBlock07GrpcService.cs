@@ -250,7 +250,7 @@ public class GenesisBlock07GrpcService : Protos.GenesisBlock07Service.GenesisBlo
             Status = "healthy",
             Version = "7.7.7",
             Module = "GenesisBlock07",
-            ProductionReady = true,
+            ProductionReady = false,
             Timestamp = DateTime.UtcNow.Ticks
         });
     }

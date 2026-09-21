@@ -38,6 +38,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(typeof(FnbTreasuryFlowResult), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(FnbTreasuryFlowResult), StatusCodes.Status422UnprocessableEntity)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         public async Task<IActionResult> ExecuteFlow(
             [FromBody] FnbTreasuryFlowRequest request,
             CancellationToken cancellationToken)
@@ -49,7 +50,15 @@ namespace KoreNet.API.Controllers
                 "FNB treasury flow requested. VaultId={VaultId} Amount={Amount} {Currency} DryRun={DryRun}",
                 request.VaultId, request.Amount, request.Currency, request.DryRun);
 
-            var result = await _orchestrator.ExecuteVaultToTreasuryToCorporateAsync(request, cancellationToken);
+            FnbTreasuryFlowResult result;
+            try
+            {
+                result = await _orchestrator.ExecuteVaultToTreasuryToCorporateAsync(request, cancellationToken);
+            }
+            catch (FnbTransportNotProvisionedException ex)
+            {
+                return TransportNotProvisioned(ex);
+            }
 
             if (!result.Success && !result.IsDryRun)
                 return UnprocessableEntity(result);
@@ -61,6 +70,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(typeof(FnbTreasuryFlowResult), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(FnbTreasuryFlowResult), StatusCodes.Status422UnprocessableEntity)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         public async Task<IActionResult> ExecuteBoundFlow(
             [FromBody] FnbBoundTreasuryFlowRequest request,
             CancellationToken cancellationToken)
@@ -78,11 +88,27 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning(ex, "FNB bound treasury flow rejected before execution.");
                 return BadRequest(new { error = "FNB_ACCOUNT_BINDING_REJECTED" });
             }
+            catch (FnbTransportNotProvisionedException ex)
+            {
+                return TransportNotProvisioned(ex);
+            }
 
             if (!result.Success)
                 return UnprocessableEntity(result);
 
             return Ok(result);
+        }
+
+        // 503 (not 500): the bank still has to issue the transport material, so this is a
+        // dependency-readiness state the caller can retry once provisioning completes.
+        private ObjectResult TransportNotProvisioned(FnbTransportNotProvisionedException ex)
+        {
+            _logger.LogError(ex, "FNB treasury flow blocked: transport authentication not provisioned.");
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                error = "FNB_TRANSPORT_NOT_PROVISIONED",
+                message = ex.Message,
+            });
         }
     }
 }

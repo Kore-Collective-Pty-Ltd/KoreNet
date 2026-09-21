@@ -155,6 +155,36 @@ def _orch(monkeypatch, exchange_executor=None):
     )
 
 
+@pytest.mark.parametrize("status,action,method,arguments", [
+    (BridgeTransferStatus.EXCHANGE_ORDER_SUBMITTED, "ORDER_RESUMED", "_wait_order_fill", ("ORDER-TEST",)),
+    (BridgeTransferStatus.EXCHANGE_WITHDRAWAL_SUBMITTED, "WITHDRAWAL_RESUMED", "_wait_withdrawal_confirm", ("ETH", "WITHDRAWAL-TEST")),
+    (BridgeTransferStatus.EXCHANGE_ORDER_FILLED, "HALT", None, ()),
+])
+def test_recovery_only_polls_existing_operations(monkeypatch, status, action, method, arguments):
+    from korenet_infrastructure.bridges.life_bridge import config, exchange, recovery
+
+    snapshot = {
+        "bridgeTransferId": "TRANSFER-TEST",
+        "settlementStatus": status.value,
+        "amount": "1",
+        "exchangeOrderId": "ORDER-TEST",
+        "exchangeWithdrawalRef": "WITHDRAWAL-TEST",
+    }
+    executor = MagicMock()
+    factory = MagicMock(return_value=executor)
+    monkeypatch.setattr(recovery, "load_persisted_states", lambda: [snapshot])
+    monkeypatch.setattr(recovery, "get_state_store", lambda: object())
+    monkeypatch.setattr(config, "load_config", lambda: object())
+    monkeypatch.setattr(exchange, "ValeExchangeExecutor", factory)
+    result = recovery.resume_transfer("TRANSFER-TEST")
+    assert result["action"] == action
+    if method:
+        getattr(executor, method).assert_called_once_with(*arguments)
+        assert [call[0] for call in executor.mock_calls] == [method]
+    else:
+        assert not executor.mock_calls
+
+
 def test_lane_selects_vale_exchange(monkeypatch):
     monkeypatch.setenv("LIFE_BRIDGE_VALE_EXCHANGE", "true")
     cfg = load_config()
@@ -188,6 +218,11 @@ def test_vale_exchange_executor_quote_fail_closed():
 
 
 def test_vale_exchange_lane_settles(monkeypatch):
+    from korenet_infrastructure.bridges.life_bridge import escrow, settlement
+
+    anchors = MagicMock(return_value="SYNTHETIC-UNIT-TEST-ANCHOR")
+    monkeypatch.setattr(settlement, "anchor_to_korechain", anchors)
+    monkeypatch.setattr(escrow, "anchor_to_korechain", anchors)
     orch = _orch(monkeypatch)
     receipt = orch.execute(_req())
     assert receipt.status == "SETTLED"
@@ -195,6 +230,23 @@ def test_vale_exchange_lane_settles(monkeypatch):
     assert receipt.exchange_evidence
     assert receipt.transfer_record is not None
     assert receipt.transfer_record.settlement_status == BridgeTransferStatus.COMPLETED
+    assert anchors.call_count > 0
+
+
+def test_production_anchor_rejects_non_uuid_transfer_identifier(monkeypatch):
+    from korenet_infrastructure.bridges.life_bridge import channels
+    from korenet_infrastructure.uetr import canonical_uetr
+
+    def validate_only(**payload):
+        canonical_uetr(payload["uetr"])
+        pytest.fail("Invalid identifier unexpectedly passed validation")
+
+    monkeypatch.setattr(channels, "anchor_payload", validate_only)
+    with pytest.raises(BridgeError) as error:
+        channels.anchor_to_korechain(
+            kore_id="SYNTHETIC-KORE-ID", uetr="LIFE-SYNTHETIC", pid="SYNTHETIC-PID", artifacts={}
+        )
+    assert error.value.code == BridgeErrorCode.ANCHOR_FAILED
 
 
 def test_vale_exchange_insufficient_liquidity(monkeypatch):

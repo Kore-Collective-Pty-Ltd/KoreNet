@@ -17,6 +17,7 @@ namespace KoreNet.API.Messaging.Tests
     /// calls are made; <c>ServiceBusClient</c> construction is lazy and only
     /// authenticates on the first send/receive.
     /// </remarks>
+    [Collection("ServiceBusEnvironment")]
     public class ServiceBusClientFactoryTests
     {
         // ---------------------------------------------------------------------
@@ -476,6 +477,9 @@ namespace KoreNet.API.Messaging.Tests
         {
             "SERVICE_BUS_NAMESPACE_FQDN",
             "AZURE_SERVICEBUS_FQDN",
+            "AZURE_SERVICEBUS_NAMESPACE",
+            "ConnectionStrings__ServiceBus",
+            "ServiceBus__ConnectionString",
             "AZURE_SERVICEBUS_CONNECTION_STRING",
             "SERVICEBUS_CONNECTION_STRING",
             "MessageBus__ServiceBusConnectionString",

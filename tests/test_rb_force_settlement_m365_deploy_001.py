@@ -209,6 +209,48 @@ class ForceSettlementM365DeployRunbookTests(unittest.TestCase):
         self.assertNotIn(token, emitted)
         self.assertIn("[REDACTED]", emitted)
 
+    def test_command_logging_preserves_result_without_exposing_unlabelled_values(self) -> None:
+        secret = "synthetic-unlabelled-sensitive-value"
+        for return_code in (0, 1):
+            with self.subTest(return_code=return_code):
+                completed = subprocess.CompletedProcess(
+                    args=["tool", secret], returncode=return_code,
+                    stdout=secret, stderr=secret,
+                )
+                output = io.StringIO()
+                with patch.object(RUNBOOK.subprocess, "run", return_value=completed), contextlib.redirect_stdout(output):
+                    result = RUNBOOK.run(["tool", secret])
+                self.assertIs(result, completed)
+                self.assertEqual(result.stdout, secret)
+                event = json.loads(output.getvalue())
+                self.assertEqual(event["returnCode"], return_code)
+                self.assertEqual(event["command"], ["tool", "[REDACTED]"])
+                self.assertNotIn(secret, output.getvalue())
+
+    def test_direct_failure_emission_redacts_output_tails(self) -> None:
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), self.assertRaises(SystemExit) as caught:
+            RUNBOOK.fail("Synthetic command failure", 5, stdoutTail="private-output", stderrTail="private-error")
+        self.assertEqual(caught.exception.code, 5)
+        event = json.loads(output.getvalue())
+        self.assertEqual(event["stdoutTail"], "[REDACTED]")
+        self.assertEqual(event["stderrTail"], "[REDACTED]")
+        self.assertNotIn("private-", output.getvalue())
+
+    def test_timeout_exception_does_not_expose_arguments_or_output(self) -> None:
+        secret = "synthetic-timeout-sensitive-value"
+        failure = subprocess.TimeoutExpired(["tool", secret], 1, output=secret, stderr=secret)
+        output = io.StringIO()
+        with patch.object(RUNBOOK.subprocess, "run", side_effect=failure), contextlib.redirect_stdout(output):
+            with self.assertRaises(subprocess.TimeoutExpired) as caught:
+                RUNBOOK.run(["tool", secret], timeout=1)
+        self.assertNotIn(secret, str(caught.exception))
+        self.assertIsNone(caught.exception.output)
+        self.assertIsNone(caught.exception.stderr)
+        self.assertTrue(caught.exception.__suppress_context__)
+        self.assertNotIn(secret, output.getvalue())
+        self.assertEqual(json.loads(output.getvalue())["timeoutSeconds"], 1)
+
     def test_initializes_writable_azure_config_and_federated_login(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             config_dir = Path(temp_dir) / ".azure"

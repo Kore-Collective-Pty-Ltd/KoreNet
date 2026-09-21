@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "European Investment Bank",
+  "abbreviation": "EIB",
+  "registryType": "Development Finance",
+  "registryHeadquarters": "Luxembourg",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "200000000000.00",
+  "calculatedCurrencyEquivalent": "186000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "221efb565c486b8149c9eac8bde29a86ed0b39687cb03a57c7bb204deccf5655",
+      "sizeBytes": 3726
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "651294df912ce83ec0e661daf57bd06eb5114890755a45f29ba8bd6a1cbe2d69",
+      "sizeBytes": 4113
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "71309138be5664444d549a5c2248b4fd67cfb60a3b05a73af6885eeb90029533",
+      "sizeBytes": 3710
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "d42c9f0d034c8820af388913ec722a2b539b7cec2f2ff5500c27d0e9e02adb2c",
+      "sizeBytes": 3904
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "c5f917d6e005c893293ddbc231a99b03fc6b708dc1aa24189b3730d44265f6c5",
+      "sizeBytes": 3761
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "de2059e565e739b111b51c634355c73afd3ae218af831524b48247b3f2a8c402",
+      "sizeBytes": 4945
+    }
+  ]
+}

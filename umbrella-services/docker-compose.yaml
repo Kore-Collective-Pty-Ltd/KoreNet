@@ -2,8 +2,6 @@
 # Orchestrates all microservices for local development and staging
 # Version 7.7.7 - Full ecosystem deployment
 
-version: "3.9"
-
 x-common-env: &common-env
   APP_NAME: korenet-passport
   APP_VERSION: "7.7.7"
@@ -29,23 +27,23 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    image: korenetsacr.azurecr.io/korenet/korenet-api:7.7.7
+    image: korenet-review/umbrella-api:local
+    pull_policy: build
     container_name: korenet-api
     ports:
-      - "8080:80"
-      - "8443:443"
+      - "8080:8080"
     environment:
       <<: *common-env
-      ASPNETCORE_URLS: "http://+:80;https://+:443"
+      ASPNETCORE_URLS: "http://+:8080"
+      UMBRELLA_READ_API_URL: "${UMBRELLA_READ_API_URL:-}"
+      UMBRELLA_AUDIT_NAMESPACE: "${UMBRELLA_AUDIT_NAMESPACE:-}"
+      UMBRELLA_AUDIT_TENANT_ID: "${UMBRELLA_AUDIT_TENANT_ID:-}"
       ConnectionStrings__DefaultConnection: "${AZURE_POSTGRESQL_CONNECTION}"
       ConnectionStrings__Redis: "${AZURE_REDIS_CONNECTION}"
       AZURE_SERVICEBUS_CONNECTION: "${AZURE_SERVICEBUS_CONNECTION}"
-    depends_on:
-      korenet-api:
-        condition: service_healthy
     healthcheck:
       <<: *healthcheck-defaults
-      test: ["CMD", "curl", "-f", "http://localhost:80/health/live"]
+      test: ["CMD", "dotnet", "UmbrellaApi.dll", "--healthcheck"]
     labels:
       <<: *common-labels
       component: api
@@ -66,20 +64,21 @@ services:
     build:
       context: ./dashboard
       dockerfile: Dockerfile
-    image: korenetsacr.azurecr.io/korenet/dashboard:7.7.7
+    image: korenet-review/umbrella-dashboard:local
+    pull_policy: build
     container_name: korenet-dashboard
     ports:
-      - "3000:3000"
+      - "3000:8080"
     environment:
       <<: *common-env
-      API_BASE_URL: "http://korenet-api:80"
+      API_BASE_URL: "http://korenet-api:8080"
       NEXTAUTH_URL: "https://dashboard.korenet.cloud"
     depends_on:
       korenet-api:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck-defaults
-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      test: ["CMD", "dotnet", "UmbrellaDashboard.dll", "--healthcheck"]
     labels:
       <<: *common-labels
       component: dashboard
@@ -92,18 +91,19 @@ services:
     build:
       context: ./evidence-worker
       dockerfile: Dockerfile
-    image: korenetsacr.azurecr.io/korenet/evidence-worker:7.7.7
+    image: korenet-review/umbrella-evidence-worker:local
+    pull_policy: build
     container_name: korenet-evidence-worker
     environment:
       <<: *common-env
-      API_BASE_URL: "http://korenet-api:80"
+      API_BASE_URL: "http://korenet-api:8080"
       BLOB_STORAGE_CONNECTION: "${BLOB_STORAGE_CONNECTION}"
     depends_on:
       korenet-api:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck-defaults
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      test: ["CMD", "dotnet", "UmbrellaEvidenceWorker.dll", "--healthcheck"]
     labels:
       <<: *common-labels
       component: evidence-worker
@@ -116,19 +116,20 @@ services:
     build:
       context: ./pdf-renderer
       dockerfile: Dockerfile
-    image: korenetsacr.azurecr.io/korenet/pdf-renderer:7.7.7
+    image: korenet-review/umbrella-pdf-renderer:local
+    pull_policy: build
     container_name: korenet-pdf-renderer
     ports:
       - "8180:8080"
     environment:
       <<: *common-env
-      API_BASE_URL: "http://korenet-api:80"
+      API_BASE_URL: "http://korenet-api:8080"
     depends_on:
       korenet-api:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck-defaults
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      test: ["CMD", "dotnet", "UmbrellaPdfRenderer.dll", "--healthcheck"]
     labels:
       <<: *common-labels
       component: pdf-renderer
@@ -141,25 +142,25 @@ services:
     build:
       context: ./snapshotter
       dockerfile: Dockerfile
-    image: korenetsacr.azurecr.io/korenet/snapshotter:7.7.7
+    image: korenet-review/umbrella-snapshotter:local
+    pull_policy: build
     container_name: korenet-snapshotter
     environment:
       <<: *common-env
-      API_BASE_URL: "http://korenet-api:80"
+      API_BASE_URL: "http://korenet-api:8080"
       SNAPSHOT_INTERVAL: "300"
       BLOB_STORAGE_CONNECTION: "${BLOB_STORAGE_CONNECTION}"
     depends_on:
       korenet-api:
         condition: service_healthy
     healthcheck:
-      <<: *healthcheck-defaults
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      disable: true
     labels:
       <<: *common-labels
       component: snapshotter
     networks:
       - korenet-network
-    restart: unless-stopped
+    restart: "no"
 
   # === Fabric Data gRPC Service ===
   fabric-data:

@@ -54,6 +54,50 @@ describe('AzureTableApprovalNonceStore', () => {
     await expect(store.consume(claim)).resolves.toBe(false);
   });
 
+  it('asks the remote store again from a new instance and honors its conflict response', async () => {
+    const createEntity = jest.fn()
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce({ statusCode: 409, code: 'EntityAlreadyExists' });
+    const client = { createEntity } as unknown as TableClient;
+    await expect(new AzureTableApprovalNonceStore(client).consume(claim)).resolves.toBe(true);
+    await expect(new AzureTableApprovalNonceStore(client).consume(claim)).resolves.toBe(false);
+    expect(createEntity).toHaveBeenCalledTimes(2);
+    expect(createEntity.mock.calls[1][0]).toEqual(createEntity.mock.calls[0][0]);
+  });
+
+  it.each([
+    { statusCode: 403, code: 'AuthorizationFailure' },
+    { statusCode: 503, code: 'ServerBusy' },
+    { code: 'ETIMEDOUT' },
+  ])('propagates ambiguous or unavailable persistence without retrying: %j', async failure => {
+    const createEntity = jest.fn().mockRejectedValue(failure);
+    const store = new AzureTableApprovalNonceStore({ createEntity } as unknown as TableClient);
+    await expect(store.consume(claim)).rejects.toBe(failure);
+    expect(createEntity).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not report success after a lost response, then honors a later conflict', async () => {
+    const failure = new Error('test-only lost create response');
+    const createEntity = jest.fn().mockRejectedValueOnce(failure)
+      .mockRejectedValueOnce({ statusCode: 409, code: 'EntityAlreadyExists' });
+    const client = { createEntity } as unknown as TableClient;
+    await expect(new AzureTableApprovalNonceStore(client).consume(claim)).rejects.toBe(failure);
+    expect(createEntity).toHaveBeenCalledTimes(1);
+    await expect(new AzureTableApprovalNonceStore(client).consume(claim)).resolves.toBe(false);
+    expect(createEntity).toHaveBeenCalledTimes(2);
+  });
+
+  it('fails readiness when the remote read fails without attempting a write', async () => {
+    const failure = new Error('test-only unavailable table');
+    const next = jest.fn().mockRejectedValue(failure);
+    const createEntity = jest.fn();
+    const listEntities = jest.fn().mockReturnValue({ byPage: () => ({ next }) });
+    const store = new AzureTableApprovalNonceStore({ listEntities, createEntity } as unknown as TableClient);
+    await expect(store.assertReady()).rejects.toBe(failure);
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(createEntity).not.toHaveBeenCalled();
+  });
+
   it('returns bounded filtered records with integrity status', async () => {
     const entity = {
       partitionKey: 'approval-envelope-v1',

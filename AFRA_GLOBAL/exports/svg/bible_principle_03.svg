@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="612pt" height="518.4pt" viewBox="0 0 612 518.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-09-08T21:54:46.204179</dc:date>
+    <dc:description>Conceptual illustration / Book III, chapters 7-9. Source: 04_Bible/AFRA_BIBLE.md. Programme principles, not achieved outcomes or empirical data. Geometry and arrows encode relationships only; no quantities, forecasts or territorial claims.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>AFRA Global / KoreNation</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 518.4 
+L 612 518.4 
+L 612 0 
+L 0 0 
+z
+" style="fill: #fffdf8"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 137.088 383.4216 
+L 155.10528 383.4216 
+L 155.10528 213.1272 
+L 137.088 213.1272 
+z
+" clip-path="url(#p04d516a7d6)" style="fill: #0c2c25; stroke: #0c2c25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 56.772221 191.612636 
+C 64.704981 193.398446 73.657427 190.898743 81.657887 184.664057 
+C 89.658347 178.42937 96.053619 168.968735 99.435218 158.365747 
+C 102.816817 147.762758 102.908651 136.883103 99.690495 128.122899 
+C 96.472338 119.362695 90.206939 113.437175 82.274179 111.651364 
+C 74.341419 109.865554 65.388973 112.365257 57.388513 118.599943 
+C 49.388053 124.83463 42.992781 134.295265 39.611182 144.898253 
+C 36.229583 155.501242 36.137749 166.380897 39.355905 175.141101 
+C 42.574062 183.901305 48.839461 189.826825 56.772221 191.612636 
+z
+" clip-path="url(#p04d516a7d6)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 158.284579 153.769436 
+C 166.217339 151.983625 172.482738 146.058105 175.700895 137.297901 
+C 178.919051 128.537697 178.827217 117.658042 175.445618 107.055053 
+C 172.064019 96.452065 165.668747 86.99143 157.668287 80.756743 
+C 149.667827 74.522057 140.715381 72.022354 132.782621 73.808164 
+C 124.849861 75.593975 118.584462 81.519495 115.366305 90.279699 
+C 112.148149 99.039903 112.239983 109.919558 115.621582 120.522547 
+C 119.003181 131.125535 125.398453 140.58617 133.398913 146.820857 
+C 141.399373 153.055543 150.351819 155.555246 158.284579 153.769436 
+z
+" clip-path="url(#p04d516a7d6)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 234.294979 191.612636 
+C 242.227739 189.826825 248.493138 183.901305 251.711295 175.141101 
+C 254.929451 166.380897 254.837617 155.501242 251.456018 144.898253 
+C 248.074419 134.295265 241.679147 124.83463 233.678687 118.599943 
+C 225.678227 112.365257 216.725781 109.865554 208.793021 111.651364 
+C 200.860261 113.437175 194.594862 119.362695 191.376705 128.122899 
+C 188.158549 136.883103 188.250383 147.762758 191.631982 158.365747 
+C 195.013581 168.968735 201.408853 178.42937 209.409313 184.664057 
+C 217.409773 190.898743 226.362219 193.398446 234.294979 191.612636 
+z
+" clip-path="url(#p04d516a7d6)" style="fill: #163f34"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 240.432164 165.8232 
+Q 275.029622 165.8232 307.95003 165.8232 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #cda349; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 301.55003 162.6232 
+L 307.95003 165.8232 
+L 301.55003 169.0232 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #cda349; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 412.9776 210.395902 
+Q 412.9776 236.777633 412.9776 261.482312 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #cda349; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 416.1776 255.082312 
+L 412.9776 261.482312 
+L 409.7776 255.082312 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #cda349; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 146.09664 288.8136 
+L 69.5232 151.632 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #163f34; stroke-width: 5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 146.09664 288.8136 
+L 145.5336 113.7888 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #163f34; stroke-width: 5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 146.09664 288.8136 
+L 221.544 151.632 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #163f34; stroke-width: 5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 52.632 388.152 
+L 238.4352 388.152 
+" clip-path="url(#p04d516a7d6)" style="fill: none; stroke: #cfc9bc; stroke-width: 1.5; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #163f34" x="145.5336" y="419.485494" transform="rotate(-0 145.5336 419.485494)">CORPUS / PERMANENT</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 24px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #163f34" x="412.9776" y="136.29375" transform="rotate(-0 412.9776 136.29375)">YIELD</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 13px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #16201c" transform="translate(350.20385 169.299747)">The distributable part</text>
+    <text style="font-size: 13px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #16201c" transform="translate(370.716428 188.276065)">Not the capital</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: middle; fill: #b85c38" x="412.9776" y="304.509712" transform="rotate(-0 412.9776 304.509712)">PAYMENTS</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 12px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #16201c" transform="translate(369.362288 349.515274)">Reduce or pause</text>
+    <text style="font-size: 12px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #16201c" transform="translate(347.144475 367.034688)">when yield is insufficient</text>
+   </g>
+  </g>
+  <g id="text_6">
+   <text style="font-weight: 700; font-size: 16px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; text-anchor: start; fill: #0c2c25" x="24.48" y="22.469562" transform="rotate(-0 24.48 22.469562)">The capital is not the distribution</text>
+  </g>
+  <g id="text_7">
+   <text style="font-size: 8px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(24.48 476.757859)">Conceptual illustration / Book III, chapters 7-9. Source: 04_Bible/AFRA_BIBLE.md. Programme principles, not</text>
+   <text style="font-size: 8px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(24.48 487.658953)">achieved outcomes or empirical data. Geometry and arrows encode relationships only; no quantities, forecasts or</text>
+   <text style="font-size: 8px; font-family: 'Georgia', 'Cambria', 'DejaVu Serif', serif; fill: #66716b" transform="translate(24.48 499.365047)">territorial claims.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p04d516a7d6">
+   <rect x="24.48" y="57.024" width="563.04" height="378.432"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -7,9 +7,19 @@ import json
 import pytest
 
 from korenet_infrastructure.banking_rails.bank_ledger_ingestion import (
+    BankStatement,
     statement_from_api,
 )
 from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
+
+
+@pytest.fixture
+def captured_errors(monkeypatch):
+    from korenet_infrastructure.banking_rails import bank_ledger_ingestion
+
+    events = []
+    monkeypatch.setattr(bank_ledger_ingestion, "_default_publish", lambda topic, payload: events.append((topic, payload)))
+    return events
 
 
 def test_statement_mapper_basic_balanced():
@@ -81,11 +91,11 @@ def test_bic_resolution_8_and_11_char():
     assert "FIRNZAJJXXX" in registered
     assert "CABLZAJJ" in registered
     # 8-char institution root resolves to the 11-char connector.
-    assert d._resolve_connector("FIRNZAJJ").bic == "FIRNZAJJXXX"
-    assert d._resolve_connector("FIRNZAJJXXX").bic == "FIRNZAJJXXX"
-    assert d._resolve_connector("CABLZAJJ").bic == "CABLZAJJ"
-    assert d._resolve_connector("") is None
-    assert d._resolve_connector("ZZZZZZZZ") is None
+    assert d.get_connector("FIRNZAJJ").bic == "FIRNZAJJXXX"
+    assert d.get_connector("FIRNZAJJXXX").bic == "FIRNZAJJXXX"
+    assert d.get_connector("CABLZAJJ").bic == "CABLZAJJ"
+    assert d.get_connector("") is None
+    assert d.get_connector("ZZZZZZZZ") is None
 
 
 def test_pull_without_creds_skips_not_errors(monkeypatch):
@@ -101,3 +111,121 @@ def test_pull_without_creds_skips_not_errors(monkeypatch):
     assert results == []
     assert set(skipped) == {"maiden-fnb-bw", "kore-collective"}
     assert errors == {}
+
+
+def test_statement_registration_does_not_connect_or_replace_existing(monkeypatch):
+    from types import SimpleNamespace
+    from korenet_infrastructure.banking_rails import rail_dispatcher as module
+
+    created = []
+
+    def connector(bic):
+        def create():
+            created.append(bic)
+            return SimpleNamespace(bic=bic)
+        return create
+
+    monkeypatch.setattr(module, "FNBConnector", connector("FIRNZAJJXXX"))
+    monkeypatch.setattr(module, "CapitecConnector", connector("CABLZAJJ"))
+    dispatcher = RailDispatcher()
+    existing = SimpleNamespace(bic="FIRNZAJJXXX")
+    dispatcher._connectors[existing.bic] = existing
+    dispatcher.ensure_statement_connectors()
+    dispatcher.ensure_statement_connectors()
+    assert created == ["CABLZAJJ"]
+    assert dispatcher.get_connector("FIRNZAJJ") is existing
+
+
+def test_multiple_accounts_same_bank_are_not_overwritten(monkeypatch):
+    from types import SimpleNamespace
+
+    statements = []
+    requests = []
+    correlations = []
+
+    def fetch(account, **kwargs):
+        requests.append((account, kwargs))
+        return BankStatement(account, account, "ZAR", "0.00", "0.00", [])
+
+    dispatcher = RailDispatcher()
+    dispatcher._connectors["FIRNZAJJXXX"] = SimpleNamespace(
+        fetch_statement=fetch
+    )
+
+    def ingest(reports, **kwargs):
+        statements.extend(reports.values())
+        correlations.append(kwargs["correlation_id"])
+        return list(reports.values())
+
+    monkeypatch.setattr(dispatcher, "ingest_all_ledgers", ingest)
+    results, skipped, errors = dispatcher.pull_and_ingest_accounts(
+        [("FIRNZAJJ", "test-account-one", "one"), ("FIRNZAJJ", "test-account-two", "two")],
+        since="2026-01-01", until="2026-01-02",
+        correlation_id="test-correlation",
+    )
+    assert [item.account for item in results] == ["test-account-one", "test-account-two"]
+    assert results == statements
+    assert all(item[1] == {"since": "2026-01-01", "until": "2026-01-02"} for item in requests)
+    assert correlations == ["test-correlation", "test-correlation"]
+    assert skipped == []
+    assert errors == {}
+    with pytest.raises(ValueError, match="unique"):
+        dispatcher.pull_and_ingest_accounts([("FIRNZAJJ", "one", "duplicate"), ("FIRNZAJJ", "two", "duplicate")])
+    assert len(statements) == 2
+    assert len(requests) == 2
+
+
+@pytest.mark.parametrize("statement", [None, {}, BankStatement("test-id", "other-account", "ZAR", "0.00", "0.00", [])])
+def test_statement_account_mismatch_is_not_ingested(monkeypatch, caplog, statement, captured_errors):
+    from types import SimpleNamespace
+
+    dispatcher = RailDispatcher()
+    dispatcher._connectors["FIRNZAJJXXX"] = SimpleNamespace(
+        fetch_statement=lambda *args, **kwargs: statement
+    )
+    captured = []
+    monkeypatch.setattr(dispatcher, "ingest_all_ledgers", lambda reports, **kwargs: captured.append(reports) or [])
+    results, skipped, errors = dispatcher.pull_and_ingest_all({"FIRNZAJJ": "requested-account"})
+    assert results == skipped == []
+    assert errors == {"FIRNZAJJ": "ValueError"}
+    assert captured == [{}]
+    assert "other-account" not in caplog.text
+    assert "requested-account" not in caplog.text
+    assert captured_errors[0][0] == "korenet-infrastructure-errors"
+    assert captured_errors[0][1]["exceptionType"] == "ValueError"
+
+
+def test_statement_retrieval_error_is_redacted_and_not_ingested(monkeypatch, captured_errors):
+    from types import SimpleNamespace
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("private-provider-data")
+
+    dispatcher = RailDispatcher()
+    dispatcher._connectors["FIRNZAJJXXX"] = SimpleNamespace(fetch_statement=fail)
+    captured = []
+    monkeypatch.setattr(dispatcher, "ingest_all_ledgers", lambda reports, **kwargs: captured.append(reports) or [])
+    results, skipped, errors = dispatcher.pull_and_ingest_accounts([("FIRNZAJJ", "test-account", "test-label")], correlation_id="test-correlation")
+    assert results == skipped == []
+    assert errors == {"test-label": "RuntimeError"}
+    assert captured == [{}]
+    assert captured_errors[0][0] == "korenet-infrastructure-errors"
+    payload = captured_errors[0][1]
+    assert payload["correlationId"] == payload["causationId"] == "test-correlation"
+    assert payload["exceptionType"] == "RuntimeError"
+    assert "private-provider-data" not in json.dumps(payload)
+    assert "test-account" not in json.dumps(payload)
+
+
+def test_statement_error_routing_failure_propagates(monkeypatch):
+    from types import SimpleNamespace
+    from korenet_infrastructure.banking_rails import bank_ledger_ingestion
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("audit unavailable")
+
+    dispatcher = RailDispatcher()
+    dispatcher._connectors["FIRNZAJJXXX"] = SimpleNamespace(fetch_statement=lambda *args, **kwargs: None)
+    monkeypatch.setattr(bank_ledger_ingestion, "_default_publish", fail)
+    with pytest.raises(RuntimeError, match="audit unavailable"):
+        dispatcher.pull_and_ingest_all({"FIRNZAJJ": "test-account"})

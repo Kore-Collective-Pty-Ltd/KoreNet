@@ -341,7 +341,7 @@ class Reconciliation:
     def add_internal(
         self, *, record_id: str, key: str, amount: Money, correlation_id: str
     ) -> InternalRecordAdded:
-        self._require_draft_record(record_id, amount, self.internal)
+        self._require_draft_record(record_id, key, amount, self.internal)
         evt = InternalRecordAdded(
             aggregate_id=self.aggregate_id,
             correlation_id=correlation_id,
@@ -355,7 +355,7 @@ class Reconciliation:
     def add_external(
         self, *, record_id: str, key: str, amount: Money, correlation_id: str
     ) -> ExternalRecordAdded:
-        self._require_draft_record(record_id, amount, self.external)
+        self._require_draft_record(record_id, key, amount, self.external)
         evt = ExternalRecordAdded(
             aggregate_id=self.aggregate_id,
             correlation_id=correlation_id,
@@ -367,16 +367,18 @@ class Reconciliation:
         return evt
 
     def _require_draft_record(
-        self, record_id: str, amount: Money, existing: List[Dict[str, Any]]
+        self, record_id: str, key: str, amount: Money, existing: List[Dict[str, Any]]
     ) -> None:
         if self.state != ReconState.DRAFT:
             raise ReconDomainError(
                 "records can only be added to a DRAFT reconciliation"
             )
-        if not record_id:
-            raise ReconDomainError("record_id is required")
+        if not isinstance(record_id, str) or not record_id.strip():
+            raise ReconDomainError("record_id must be a nonblank string")
+        if not isinstance(key, str) or not key.strip():
+            raise ReconDomainError("key must be a nonblank string")
         if any(r["record_id"] == record_id for r in existing):
-            raise ReconDomainError(f"record {record_id} already added")
+            raise ReconDomainError("record_id already added")
         if not isinstance(amount, Money) or amount.currency != self.currency:
             raise ReconDomainError("record currency must match reconciliation currency")
 

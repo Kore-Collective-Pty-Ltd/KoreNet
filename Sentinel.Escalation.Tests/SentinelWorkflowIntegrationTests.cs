@@ -170,6 +170,34 @@ public class SentinelWorkflowIntegrationTests : IDisposable
         };
     }
 
+    private static readonly SentinelState[] TierStates =
+    {
+        SentinelState.TIER_0_OBSERVATION,
+        SentinelState.TIER_1_TECH_NUDGE,
+        SentinelState.TIER_2_OPS_ESCALATION,
+        SentinelState.TIER_3_COMPLIANCE_NOTICE,
+        SentinelState.TIER_4_EXEC_NOTICE
+    };
+
+    private async Task EscalateToTierAsync(string koreId, int targetTier)
+    {
+        var open = CreateBaseRequest(koreId, -1, SentinelState.CASE_OPEN);
+        open.Case!.CurrentTier = 0;
+        open.Case.CurrentState = SentinelState.CASE_OPEN;
+        open.Action!.TargetTier = 0;
+        (await _workflowService.ProcessActionAsync(open, CancellationToken.None))
+            .Ok.Should().BeTrue();
+
+        for (var tier = 1; tier <= targetTier; tier++)
+        {
+            var step = CreateBaseRequest(koreId, tier - 1, TierStates[tier - 1]);
+            step.Action!.TargetTier = tier;
+            step.Action.Reason = $"Tier {tier - 1} SLA breach";
+            (await _workflowService.ProcessActionAsync(step, CancellationToken.None))
+                .Ok.Should().BeTrue();
+        }
+    }
+
     [Fact]
     public async Task Test1_TierProgressionViaSLABreach()
     {
@@ -273,12 +301,16 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     {
         var koreId = $"KORE-{Guid.NewGuid():N}";
 
-        var createRequest = CreateBaseRequest(koreId, 4, SentinelState.TIER_4_EXEC_NOTICE);
-        createRequest.Action!.Type = TierActionType.PREP_TIER5_REGULATORY_PACK;
-        createRequest.Action.TargetTier = 5;
-        createRequest.Action.Reason = "Preparing Tier 5 regulatory pack";
+        // PREP_TIER5_REGULATORY_PACK acts on an existing case, so build the escalation history
+        // rather than expecting the prep action itself to create a tier-4 case.
+        await EscalateToTierAsync(koreId, 4);
 
-        var response = await _workflowService.ProcessActionAsync(createRequest, CancellationToken.None);
+        var prepRequest = CreateBaseRequest(koreId, 4, SentinelState.TIER_4_EXEC_NOTICE);
+        prepRequest.Action!.Type = TierActionType.PREP_TIER5_REGULATORY_PACK;
+        prepRequest.Action.TargetTier = 5;
+        prepRequest.Action.Reason = "Preparing Tier 5 regulatory pack";
+
+        var response = await _workflowService.ProcessActionAsync(prepRequest, CancellationToken.None);
         response.Ok.Should().BeTrue();
         response.Case!.State.Should().Be(SentinelState.TIER_5_REGULATORY_READY_DRAFT);
         response.Case.State.Should().NotBe(SentinelState.READY_FOR_SUBMISSION);

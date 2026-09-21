@@ -2,6 +2,10 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS base
 LABEL version="77.7.38" \
       org.opencontainers.image.title="KoreNet API" \
       org.opencontainers.image.vendor="KoreNet" \
+      org.korenet.delivery.profile="omegafinal" \
+      org.korenet.branding.profile="omega_full" \
+      org.korenet.brand="KoreNet" \
+      org.korenet.sovereignty="sovereign" \
       org.opencontainers.image.licenses="Proprietary"
 WORKDIR /app
 EXPOSE 8080
@@ -53,6 +57,7 @@ RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDup
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+COPY --from=build /src/assets/branding/korenation_branding_full_transparent.png /app/wwwroot/branding/omega_full.png
 COPY --from=build /src/config /app/config
 RUN rm -rf /app/MSTeamsNotification.Module && mkdir -p /app/MSTeamsNotification.Module
 COPY --from=build /src/MSTeamsNotification.Module/TeamsAgentManifests/ /app/MSTeamsNotification.Module/TeamsAgentManifests/

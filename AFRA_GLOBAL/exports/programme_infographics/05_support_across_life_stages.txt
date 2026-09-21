@@ -1,0 +1,74 @@
+05_support_across_life_stages
+=============================
+AFRA-AID
+KoreNation
+05 / CHILDREN, LEARNERS, ADULTS AND HOUSEHOLDS
+Different needs. Connected support.
+The same household may need healthcare, learning, income stability and accessible services. A coherent
+programme coordinates those needs without assuming everyone qualifies for every benefit.
+HOW THE PARTS CONNECT
+CHILDREN
+Safe learning environments
+Appropriate care and protection
+YOUNG PEOPLE
+Study and skills pathways
+Confidential, accessible support
+ADULTS
+Income and voluntary opportunities
+Care, learning and household needs
+PEOPLE NEEDING SUPPORT
+Accessible information and services
+Locally reviewed assistance
+Life stages are planning lenses, not approved age bands, household multipliers or an adopted eligibility schedule.
+A family is not a funding formula
+The US$500 proposal is per eligible person, not an approved
+household allocation. This collection does not multiply the
+amount by a family size or assume children qualify. Age,
+residence, cohort rules and any supported account arrangements
+need explicit local adoption and safeguarding review.
+Learning and care reinforce the design
+Planning can connect provider access, educational continuity
+and practical accommodations. Clinical decisions remain with
+qualified health providers, while education recognition rests with
+the appropriate authority. A referral or attendance record alone
+does not demonstrate that health improved or that learning
+occurred.
+Participation should not be coercive
+Employment pathways, enterprise support, skills training and
+optional research should not be presented as conditions for UBI
+within its eligible cohort. Choosing one service should not
+automatically authorise another use of a person's data. Clear
+separate notices help people make informed decisions.
+Design for people who face barriers
+Consider language, disability, care responsibilities, distance and
+low connectivity when reviewing access. These are design
+considerations, not verified local prevalence findings. Ask
+communities safely what assistance would help, fund the
+adopted accommodations, and test the service route before
+advertising it as available.
+THE PRACTICAL DISTINCTIONS
+Across the household
+What must be explicit
+Income
+Who is eligible, who controls the receiving arrangement and what period is funded.
+Care and learning
+Covered services, safe providers, available places and continuity responsibilities.
+Assisted participation
+A lawful, proportionate support arrangement that protects the person's interests.
+SOURCE BASIS / programme design, not independently verified operating results
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md | I: 12_Economic_Development/UBI_IMPLEMENTATION.md | H: 10_Healthcare/SERVICE_MODEL.md | E: 11_Education/EDUCATION_STRATEGY.md | P:
+30_Policies/DATA_PROTECTION_POLICY.md
+PROPOSED CITIZEN BENEFITS PACKAGE
+Subject to funding, local approvals, eligibility and service availability.
+Design edition 01 / 09 SEP 2026 | Sources: U C I H E P (see source notes)
+
+DIAGRAM DESCRIPTION
+PROPOSED PROGRAMME. Life stages are planning lenses, not approved age bands, household multipliers or an adopted eligibility schedule. Source U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+
+SOURCES
+U: Owner instruction, 2026-09-09: USD 500 monthly; proposed citizen benefits package; free healthcare, sovereign passport and free education.
+C: 00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.md
+I: 12_Economic_Development/UBI_IMPLEMENTATION.md
+H: 10_Healthcare/SERVICE_MODEL.md
+E: 11_Education/EDUCATION_STRATEGY.md
+P: 30_Policies/DATA_PROTECTION_POLICY.md

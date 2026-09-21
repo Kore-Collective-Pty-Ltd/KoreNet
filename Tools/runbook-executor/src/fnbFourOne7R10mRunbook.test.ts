@@ -47,7 +47,7 @@ describe('executeFnbFourOne7R10m', () => {
     expect(index).toContain("parseBooleanEnv('RUNBOOK_DISABLE_FNB_FOURONE7_R10M', false)");
     expect(spec).toContain('disabledByDefault: false');
     expect(spec).toContain('official_fnb_electronic_stamp_verification');
-    expect(spec).toContain('technicalReference: D3--L-L20260831183753');
+    expect(spec).toContain('technicalReference: VODS6CQX44TQ');
   });
 
   it('checks cleared balance then submits one UETR-idempotent instruction', async () => {

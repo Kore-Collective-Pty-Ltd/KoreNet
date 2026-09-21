@@ -1,0 +1,1730 @@
+{
+  "status": "INTERNAL REVIEW DRAFT - RIGHTS NOT CLEARED FOR PUBLICATION",
+  "source_hashes": {
+    "18_Atlas\\GLOBAL_ATLAS.md": "a5ba721d01fc2b4a8dd93204638d0d7f5b147334be577a07b6a8bfbcd6a28147",
+    "18_Atlas\\AFRICA_ATLAS.md": "e789892fd8131240b9da69bf33ca5512243a63eaf1d9304ee2edd04f15365188",
+    "18_Atlas\\ASIA_ATLAS.md": "4ff46a85d6ff7c16cfc2953511e9aa34a75e5b5a6bea0de6176ee8d132956a62",
+    "18_Atlas\\EUROPE_ATLAS.md": "babfb92186ebf33600bb8e8598757e33ae56829a9acdf31f00d01e239beee609",
+    "18_Atlas\\AMERICAS_ATLAS.md": "800aa9b79c92cc547de4626945c29c83e0db1e14bf16854f1ff17f72799aafd0",
+    "18_Atlas\\OCEANIA_ATLAS.md": "0cd5150835a1223aed40f7949997b034d404570d1478a81e8cbdee90438bdb37",
+    "18_Atlas\\MIDDLE_EAST_ATLAS.md": "d8c057dce9bd8310a60c3d041cb5d7ef667dc9fada97c0ee38e67f50c4e06e7d",
+    "04_Bible\\AFRA_BIBLE.md": "dc5c1827a72d4fae4db36b748affbd586e7e2e01d7dd0bc40b74ab48384485af",
+    "_tooling\\brand.py": "4b1fd1f92a28dd6b366306ae5a3922954258a3c0149e3ca71963413447cfa3e6",
+    "_tooling\\make_bible.py": "96c65164ca759c27877482eff4a6d6463952a92d8f3dc63a65b65c22cac8791c",
+    "_tooling\\make_plates.py": "d9ed857eb10f9ff08a5c7a868aee622348341a8ac04ccec438be271cdbda66f7",
+    "04_Bible\\BIBLE_PRODUCTION_SPEC.md": "1a1b1ce16be4161787741fcbae5f787a37e23b8ae0bd6c8c9b9fd1ab5b467847",
+    "00_Programme_Governance\\CHARTER_OF_ASSUMPTIONS.md": "10f587630bc2d689d86a29f4c9a2d1e76f4dd7df485feac4d63cef94238f6700",
+    "18_Atlas\\ATLAS_DATA_STANDARD.md": "3652b76c3da4fc06bf6b57ec950259762659cc6c02e70d1001c6b2a288d11628",
+    "18_Atlas\\SOURCE_LICENCE_REGISTER.md": "8047dde735a671dbbda95d44eee947b15ceeb643a43c65e2b4c238496cbc6dd3",
+    "34_Data\\SOURCE_LICENSING.md": "6c76a8cb7c82196829e1f67fb29b1b363ebb8ff85a18be53310b480a79baacd8",
+    "34_Data\\licensed\\_countries.json": "37ba61617e98a3ed4b6b439d3655c9ebec03938e6decb493a3bf230b2a1f6fb8",
+    "34_Data\\licensed\\FP.CPI.TOTL.ZG.json": "dd89e7b38a8db1ab0026aee8d9e466f713720fc1acb87ef7788239f7636323d4",
+    "34_Data\\licensed\\NY.GDP.MKTP.CD.json": "f7af6de01bb9de7e2101e91cc6f7bb32537509be8dbd9cac07a43e48816912a0",
+    "34_Data\\licensed\\NY.GDP.PCAP.CD.json": "4ea6da58d6dfd50a2dce71c9771a702f5dc65ed6acdd3628f37bf1f22333fc2d",
+    "34_Data\\licensed\\SE.ADT.LITR.ZS.json": "ed7211e2fa003495c3cc0cd4b1322596346df958dc405626b506cd11e23c2a85",
+    "34_Data\\licensed\\SH.XPD.CHEX.PC.CD.json": "b3f1c5877600267f51c2d4ed1a76a3d4f08e4387f43efe30de0a146cd1155b1f",
+    "34_Data\\licensed\\SI.POV.DDAY.json": "3f2a186eaecf5c02f977eaea37f98232b8688abf44a6e237e8d883eabd057100",
+    "34_Data\\licensed\\SP.DYN.LE00.IN.json": "f1149ee51bf414d6c27a278819616629f03c6453ef44a4180fa0049ef3086674",
+    "34_Data\\licensed\\SP.POP.0014.TO.ZS.json": "5634e37904427ba915fc8a75d33030f086353f5f9fcc71da6aac67cf5280c4ea",
+    "34_Data\\licensed\\SP.POP.65UP.TO.ZS.json": "2e5810fff784dbdc247727b68f22b71a910ad0fc999f5ae65ffadefbca92b7d5",
+    "34_Data\\licensed\\SP.POP.TOTL.json": "546ef89071a7fdafd8f1d3a432cd9924cea9bd6f9f81978329b69e0ee5973889"
+  },
+  "source_files_unchanged": true,
+  "empirical_graphics": 140,
+  "conceptual_graphics": 16,
+  "series": [
+    "FP.CPI.TOTL.ZG",
+    "NY.GDP.MKTP.CD",
+    "NY.GDP.PCAP.CD",
+    "SE.ADT.LITR.ZS",
+    "SH.XPD.CHEX.PC.CD",
+    "SI.POV.DDAY",
+    "SP.DYN.LE00.IN",
+    "SP.POP.0014.TO.ZS",
+    "SP.POP.65UP.TO.ZS",
+    "SP.POP.TOTL"
+  ],
+  "rosters": {
+    "AFRICA": [
+      "NGA",
+      "ETH",
+      "EGY",
+      "COD",
+      "TZA",
+      "ZAF",
+      "KEN",
+      "SDN",
+      "UGA",
+      "DZA",
+      "AGO",
+      "MAR",
+      "MOZ",
+      "GHA",
+      "MDG",
+      "CIV",
+      "CMR",
+      "NER",
+      "MLI",
+      "BFA",
+      "MWI",
+      "ZMB",
+      "TCD",
+      "SOM",
+      "SEN",
+      "ZWE",
+      "GIN",
+      "BEN",
+      "RWA",
+      "BDI",
+      "TUN",
+      "SSD",
+      "SLE",
+      "TGO",
+      "LBY",
+      "COG",
+      "LBR",
+      "CAF",
+      "MRT",
+      "ERI",
+      "NAM",
+      "GMB",
+      "GAB",
+      "BWA",
+      "LSO",
+      "GNB",
+      "GNQ",
+      "SWZ",
+      "MUS",
+      "DJI",
+      "COM",
+      "CPV",
+      "STP",
+      "SYC"
+    ],
+    "ASIA": [
+      "IND",
+      "CHN",
+      "IDN",
+      "PAK",
+      "BGD",
+      "JPN",
+      "PHL",
+      "VNM",
+      "THA",
+      "MMR",
+      "KOR",
+      "AFG",
+      "UZB",
+      "MYS",
+      "NPL",
+      "PRK",
+      "LKA",
+      "KAZ",
+      "KHM",
+      "TJK",
+      "AZE",
+      "LAO",
+      "TKM",
+      "HKG",
+      "KGZ",
+      "SGP",
+      "GEO",
+      "MNG",
+      "ARM",
+      "TLS",
+      "CYP",
+      "BTN",
+      "MAC",
+      "MDV",
+      "BRN",
+      "TWN"
+    ],
+    "EUROPE": [
+      "RUS",
+      "DEU",
+      "GBR",
+      "FRA",
+      "ITA",
+      "ESP",
+      "UKR",
+      "POL",
+      "ROU",
+      "NLD",
+      "BEL",
+      "CZE",
+      "PRT",
+      "SWE",
+      "GRC",
+      "HUN",
+      "AUT",
+      "CHE",
+      "BLR",
+      "SRB",
+      "BGR",
+      "DNK",
+      "FIN",
+      "NOR",
+      "IRL",
+      "SVK",
+      "HRV",
+      "BIH",
+      "LTU",
+      "MDA",
+      "ALB",
+      "SVN",
+      "LVA",
+      "MKD",
+      "XKX",
+      "EST",
+      "LUX",
+      "MNE",
+      "MLT",
+      "ISL",
+      "CHI",
+      "IMN",
+      "AND",
+      "GRL",
+      "FRO",
+      "LIE",
+      "GIB",
+      "MCO",
+      "SMR"
+    ],
+    "AMERICAS": [
+      "USA",
+      "BRA",
+      "MEX",
+      "COL",
+      "ARG",
+      "CAN",
+      "PER",
+      "VEN",
+      "CHL",
+      "GTM",
+      "ECU",
+      "BOL",
+      "HTI",
+      "DOM",
+      "HND",
+      "CUB",
+      "PRY",
+      "NIC",
+      "SLV",
+      "CRI",
+      "PAN",
+      "URY",
+      "PRI",
+      "JAM",
+      "TTO",
+      "GUY",
+      "SUR",
+      "BLZ",
+      "BHS",
+      "BRB",
+      "LCA",
+      "CUW",
+      "GRD",
+      "ABW",
+      "VIR",
+      "VCT",
+      "ATG",
+      "CYM",
+      "DMA",
+      "BMU",
+      "KNA",
+      "TCA",
+      "SXM",
+      "VGB",
+      "MAF"
+    ],
+    "OCEANIA": [
+      "AUS",
+      "PNG",
+      "NZL",
+      "FJI",
+      "SLB",
+      "VUT",
+      "NCL",
+      "PYF",
+      "WSM",
+      "GUM",
+      "KIR",
+      "FSM",
+      "TON",
+      "ASM",
+      "MNP",
+      "MHL",
+      "PLW",
+      "NRU",
+      "TUV"
+    ],
+    "MIDDLE_EAST": [
+      "IRN",
+      "TUR",
+      "IRQ",
+      "YEM",
+      "SAU",
+      "SYR",
+      "JOR",
+      "ARE",
+      "ISR",
+      "LBN",
+      "OMN",
+      "PSE",
+      "KWT",
+      "QAT",
+      "BHR"
+    ]
+  },
+  "observations": 2180,
+  "independent_chart_validation": "PASS",
+  "editorial_issues": [
+    "SOURCE STATUS CONFLICT: Charter Article 3.5 still records E6 as OPEN, while the licensed store and subsequent Atlas register record ingested series. This export does not amend the Charter or close E6.",
+    "RIGHTS: 34_Data/SOURCE_LICENSING.md section 5 and the Atlas licence register leave O-6 ratification outstanding; BIBLE_PRODUCTION_SPEC.md leaves actual-use print clearance outstanding. Internal review only.",
+    "FACT CHECK: Bible prose, historical statements and institutional claims remain subject to its required White Paper fact-check. Conceptual illustrations do not verify or strengthen those claims.",
+    "SOURCE DIVERGENCE: the Africa manuscript's Stats SA comparison is preserved as source text, not plotted. It uses different reference periods and unresolved terms; causation cannot be inferred from it.",
+    "EXPORT-ONLY HEADING REPAIR: missing population column headings in AFRICA, ASIA, EUROPE, AMERICAS, OCEANIA, MIDDLE_EAST are labelled in the export. Source cells, source files and masters are unchanged."
+  ],
+  "pdfs": [
+    {
+      "file": "AFRA_BIBLE_PUBLICATION.pdf",
+      "pages": 34,
+      "bytes": 1574145,
+      "trim_mm": [
+        260.0,
+        260.0
+      ],
+      "source_blocks_and_cells_checked": 216,
+      "missing_content": [],
+      "blank_pages": [],
+      "text_outside_page": [],
+      "rasterized_pages": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        28,
+        29,
+        30,
+        31,
+        34
+      ],
+      "bookmarks": 64,
+      "page_index": [
+        {
+          "title": "AFRA GLOBAL - The AFRA Bible",
+          "page": 1
+        },
+        {
+          "title": "Edition & Evidence",
+          "page": 2
+        },
+        {
+          "title": "Contents",
+          "page": 3
+        },
+        {
+          "title": "The AFRA Bible",
+          "page": 4
+        },
+        {
+          "title": "A NOTE BEFORE THE BOOKS",
+          "page": 4
+        },
+        {
+          "title": "BOOK I - ORIGIN",
+          "page": 5
+        },
+        {
+          "title": "1. The problem that will not go away",
+          "page": 6
+        },
+        {
+          "title": "2. Why this begins with restraint",
+          "page": 6
+        },
+        {
+          "title": "3. What was inherited",
+          "page": 6
+        },
+        {
+          "title": "BOOK II - VISION",
+          "page": 7
+        },
+        {
+          "title": "4. A checkable promise",
+          "page": 8
+        },
+        {
+          "title": "5. Fifty years",
+          "page": 8
+        },
+        {
+          "title": "6. One hundred years",
+          "page": 8
+        },
+        {
+          "title": "BOOK III - PROSPERITY",
+          "page": 9
+        },
+        {
+          "title": "bible_principle_03",
+          "page": 10
+        },
+        {
+          "title": "7. The orchard",
+          "page": 11
+        },
+        {
+          "title": "8. What \"real\" means",
+          "page": 11
+        },
+        {
+          "title": "9. Distribution, and the honesty of pausing",
+          "page": 11
+        },
+        {
+          "title": "BOOK IV - GOVERNANCE",
+          "page": 12
+        },
+        {
+          "title": "bible_principle_04",
+          "page": 13
+        },
+        {
+          "title": "10. Nobody marks their own work",
+          "page": 14
+        },
+        {
+          "title": "11. The audit that cannot be leaned on",
+          "page": 14
+        },
+        {
+          "title": "12. The power to say no in public",
+          "page": 14
+        },
+        {
+          "title": "BOOK V - LEADERSHIP",
+          "page": 15
+        },
+        {
+          "title": "13. Authority that can be checked",
+          "page": 16
+        },
+        {
+          "title": "14. The question that separates a decision from a position",
+          "page": 16
+        },
+        {
+          "title": "15. Succession",
+          "page": 16
+        },
+        {
+          "title": "BOOK VI - STEWARDSHIP",
+          "page": 17
+        },
+        {
+          "title": "16. Holding, not owning",
+          "page": 18
+        },
+        {
+          "title": "17. The test of a steward",
+          "page": 18
+        },
+        {
+          "title": "18. Evidence as stewardship",
+          "page": 18
+        },
+        {
+          "title": "BOOK VII - EDUCATION",
+          "page": 19
+        },
+        {
+          "title": "19. A child in a classroom is not an outcome",
+          "page": 20
+        },
+        {
+          "title": "20. The arithmetic that flatters",
+          "page": 20
+        },
+        {
+          "title": "21. Accreditation, or silence",
+          "page": 20
+        },
+        {
+          "title": "BOOK VIII - HEALTHCARE",
+          "page": 21
+        },
+        {
+          "title": "22. Fund care; do not practise medicine",
+          "page": 22
+        },
+        {
+          "title": "23. Zero is not a good number",
+          "page": 22
+        },
+        {
+          "title": "24. Claims about health are different",
+          "page": 22
+        },
+        {
+          "title": "BOOK IX - ENTERPRISE",
+          "page": 23
+        },
+        {
+          "title": "25. Support without a way out is not support",
+          "page": 24
+        },
+        {
+          "title": "26. Nobody pays to be helped",
+          "page": 24
+        },
+        {
+          "title": "27. Local first, and honestly",
+          "page": 24
+        },
+        {
+          "title": "BOOK X - INNOVATION",
+          "page": 25
+        },
+        {
+          "title": "bible_principle_10",
+          "page": 26
+        },
+        {
+          "title": "28. New is not better",
+          "page": 27
+        },
+        {
+          "title": "29. Digitisation excludes by default",
+          "page": 27
+        },
+        {
+          "title": "30. Automation earns trust by being refusable",
+          "page": 27
+        },
+        {
+          "title": "BOOK XI - CITIZENSHIP",
+          "page": 28
+        },
+        {
+          "title": "31. Membership that confers no dividend",
+          "page": 29
+        },
+        {
+          "title": "32. A council that decides nothing teaches quickly",
+          "page": 29
+        },
+        {
+          "title": "33. The vote that cannot decide everything",
+          "page": 29
+        },
+        {
+          "title": "BOOK XII - FUTURE GENERATIONS",
+          "page": 30
+        },
+        {
+          "title": "bible_principle_12",
+          "page": 31
+        },
+        {
+          "title": "34. The absent party",
+          "page": 32
+        },
+        {
+          "title": "35. What is actually inherited",
+          "page": 32
+        },
+        {
+          "title": "36. Ending well",
+          "page": 32
+        },
+        {
+          "title": "DEPENDENCIES",
+          "page": 33
+        },
+        {
+          "title": "REFERENCES",
+          "page": 33
+        },
+        {
+          "title": "APPROVALS",
+          "page": 33
+        },
+        {
+          "title": "REVISION HISTORY",
+          "page": 33
+        },
+        {
+          "title": "CROSS REFERENCES",
+          "page": 34
+        },
+        {
+          "title": "APPENDIX A — WHAT THIS BOOK MAY NOT DO",
+          "page": 34
+        },
+        {
+          "title": "APPENDIX B — READING ORDER",
+          "page": 34
+        }
+      ]
+    },
+    {
+      "file": "AFRA_ATLAS_PUBLICATION.pdf",
+      "pages": 196,
+      "bytes": 40782962,
+      "trim_mm": [
+        260.0,
+        260.0
+      ],
+      "source_blocks_and_cells_checked": 2962,
+      "missing_content": [],
+      "blank_pages": [],
+      "text_outside_page": [],
+      "rasterized_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        10,
+        11,
+        38,
+        42,
+        49,
+        50,
+        55,
+        77,
+        78,
+        115,
+        116,
+        153,
+        154,
+        180,
+        181,
+        186,
+        196
+      ],
+      "bookmarks": 272,
+      "page_index": [
+        {
+          "title": "AFRA GLOBAL - The AFRA Global Atlas",
+          "page": 1
+        },
+        {
+          "title": "Edition & Evidence",
+          "page": 2
+        },
+        {
+          "title": "Contents",
+          "page": 3
+        },
+        {
+          "title": "ATLAS / GLOBAL - Global Atlas",
+          "page": 4
+        },
+        {
+          "title": "Complete Source Manuscript",
+          "page": 5
+        },
+        {
+          "title": "Global Atlas",
+          "page": 5
+        },
+        {
+          "title": "1. COVERAGE BY VOLUME",
+          "page": 6
+        },
+        {
+          "title": "2. CLASSIFICATION INTEGRITY",
+          "page": 6
+        },
+        {
+          "title": "2.1 Declared but absent from the publisher's list",
+          "page": 6
+        },
+        {
+          "title": "3. PUBLISHER REGIONS",
+          "page": 7
+        },
+        {
+          "title": "4. WHERE THE TWO CLASSIFICATIONS DISAGREE",
+          "page": 7
+        },
+        {
+          "title": "DEPENDENCIES",
+          "page": 8
+        },
+        {
+          "title": "REFERENCES",
+          "page": 8
+        },
+        {
+          "title": "APPROVALS",
+          "page": 8
+        },
+        {
+          "title": "REVISION HISTORY",
+          "page": 9
+        },
+        {
+          "title": "CROSS REFERENCES",
+          "page": 9
+        },
+        {
+          "title": "APPENDIX A — REPRODUCING THIS DOCUMENT",
+          "page": 9
+        },
+        {
+          "title": "ATLAS / AFRICA - Africa Atlas",
+          "page": 10
+        },
+        {
+          "title": "atlas_africa_fp_cpi_totl_zg_01",
+          "page": 11
+        },
+        {
+          "title": "atlas_africa_fp_cpi_totl_zg_02",
+          "page": 12
+        },
+        {
+          "title": "atlas_africa_fp_cpi_totl_zg_03",
+          "page": 13
+        },
+        {
+          "title": "atlas_africa_ny_gdp_mktp_cd_01",
+          "page": 14
+        },
+        {
+          "title": "atlas_africa_ny_gdp_mktp_cd_02",
+          "page": 15
+        },
+        {
+          "title": "atlas_africa_ny_gdp_mktp_cd_03",
+          "page": 16
+        },
+        {
+          "title": "atlas_africa_ny_gdp_pcap_cd_01",
+          "page": 17
+        },
+        {
+          "title": "atlas_africa_ny_gdp_pcap_cd_02",
+          "page": 18
+        },
+        {
+          "title": "atlas_africa_ny_gdp_pcap_cd_03",
+          "page": 19
+        },
+        {
+          "title": "atlas_africa_se_adt_litr_zs_01",
+          "page": 20
+        },
+        {
+          "title": "atlas_africa_se_adt_litr_zs_02",
+          "page": 21
+        },
+        {
+          "title": "atlas_africa_se_adt_litr_zs_03",
+          "page": 22
+        },
+        {
+          "title": "atlas_africa_sh_xpd_chex_pc_cd_01",
+          "page": 23
+        },
+        {
+          "title": "atlas_africa_sh_xpd_chex_pc_cd_02",
+          "page": 24
+        },
+        {
+          "title": "atlas_africa_sh_xpd_chex_pc_cd_03",
+          "page": 25
+        },
+        {
+          "title": "atlas_africa_si_pov_dday_01",
+          "page": 26
+        },
+        {
+          "title": "atlas_africa_si_pov_dday_02",
+          "page": 27
+        },
+        {
+          "title": "atlas_africa_si_pov_dday_03",
+          "page": 28
+        },
+        {
+          "title": "atlas_africa_sp_dyn_le00_in_01",
+          "page": 29
+        },
+        {
+          "title": "atlas_africa_sp_dyn_le00_in_02",
+          "page": 30
+        },
+        {
+          "title": "atlas_africa_sp_dyn_le00_in_03",
+          "page": 31
+        },
+        {
+          "title": "atlas_africa_sp_pop_0014_to_zs_01",
+          "page": 32
+        },
+        {
+          "title": "atlas_africa_sp_pop_0014_to_zs_02",
+          "page": 33
+        },
+        {
+          "title": "atlas_africa_sp_pop_0014_to_zs_03",
+          "page": 34
+        },
+        {
+          "title": "atlas_africa_sp_pop_65up_to_zs_01",
+          "page": 35
+        },
+        {
+          "title": "atlas_africa_sp_pop_65up_to_zs_02",
+          "page": 36
+        },
+        {
+          "title": "atlas_africa_sp_pop_65up_to_zs_03",
+          "page": 37
+        },
+        {
+          "title": "atlas_africa_sp_pop_totl_01",
+          "page": 38
+        },
+        {
+          "title": "atlas_africa_sp_pop_totl_02",
+          "page": 39
+        },
+        {
+          "title": "atlas_africa_sp_pop_totl_03",
+          "page": 40
+        },
+        {
+          "title": "Complete Source Manuscript",
+          "page": 41
+        },
+        {
+          "title": "Africa Atlas",
+          "page": 41
+        },
+        {
+          "title": "1. SOURCE AND LICENCE",
+          "page": 41
+        },
+        {
+          "title": "2. COVERAGE",
+          "page": 42
+        },
+        {
+          "title": "2.1 Population coverage is complete",
+          "page": 42
+        },
+        {
+          "title": "3. COUNTRY TABLE",
+          "page": 42
+        },
+        {
+          "title": "4. READING THIS TABLE",
+          "page": 45
+        },
+        {
+          "title": "5. TWO CLASSIFICATIONS, OVERLAID",
+          "page": 45
+        },
+        {
+          "title": "5.1 Where they disagree",
+          "page": 45
+        },
+        {
+          "title": "5.2 Why the publisher region is never hardcoded",
+          "page": 46
+        },
+        {
+          "title": "5.3 Convention, not authority",
+          "page": 46
+        },
+        {
+          "title": "6. WHAT THIS ATLAS CANNOT SHOW",
+          "page": 46
+        },
+        {
+          "title": "7. A KNOWN SOURCE DIVERGENCE — SOUTH AFRICA",
+          "page": 46
+        },
+        {
+          "title": "DEPENDENCIES",
+          "page": 47
+        },
+        {
+          "title": "REFERENCES",
+          "page": 47
+        },
+        {
+          "title": "APPROVALS",
+          "page": 48
+        },
+        {
+          "title": "REVISION HISTORY",
+          "page": 48
+        },
+        {
+          "title": "CROSS REFERENCES",
+          "page": 48
+        },
+        {
+          "title": "APPENDIX A — REPRODUCING THIS DOCUMENT",
+          "page": 48
+        },
+        {
+          "title": "ATLAS / ASIA - Asia Atlas",
+          "page": 49
+        },
+        {
+          "title": "atlas_asia_fp_cpi_totl_zg_01",
+          "page": 50
+        },
+        {
+          "title": "atlas_asia_fp_cpi_totl_zg_02",
+          "page": 51
+        },
+        {
+          "title": "atlas_asia_ny_gdp_mktp_cd_01",
+          "page": 52
+        },
+        {
+          "title": "atlas_asia_ny_gdp_mktp_cd_02",
+          "page": 53
+        },
+        {
+          "title": "atlas_asia_ny_gdp_pcap_cd_01",
+          "page": 54
+        },
+        {
+          "title": "atlas_asia_ny_gdp_pcap_cd_02",
+          "page": 55
+        },
+        {
+          "title": "atlas_asia_se_adt_litr_zs_01",
+          "page": 56
+        },
+        {
+          "title": "atlas_asia_se_adt_litr_zs_02",
+          "page": 57
+        },
+        {
+          "title": "atlas_asia_sh_xpd_chex_pc_cd_01",
+          "page": 58
+        },
+        {
+          "title": "atlas_asia_sh_xpd_chex_pc_cd_02",
+          "page": 59
+        },
+        {
+          "title": "atlas_asia_si_pov_dday_01",
+          "page": 60
+        },
+        {
+          "title": "atlas_asia_si_pov_dday_02",
+          "page": 61
+        },
+        {
+          "title": "atlas_asia_sp_dyn_le00_in_01",
+          "page": 62
+        },
+        {
+          "title": "atlas_asia_sp_dyn_le00_in_02",
+          "page": 63
+        },
+        {
+          "title": "atlas_asia_sp_pop_0014_to_zs_01",
+          "page": 64
+        },
+        {
+          "title": "atlas_asia_sp_pop_0014_to_zs_02",
+          "page": 65
+        },
+        {
+          "title": "atlas_asia_sp_pop_65up_to_zs_01",
+          "page": 66
+        },
+        {
+          "title": "atlas_asia_sp_pop_65up_to_zs_02",
+          "page": 67
+        },
+        {
+          "title": "atlas_asia_sp_pop_totl_01",
+          "page": 68
+        },
+        {
+          "title": "atlas_asia_sp_pop_totl_02",
+          "page": 69
+        },
+        {
+          "title": "Complete Source Manuscript",
+          "page": 70
+        },
+        {
+          "title": "Asia Atlas",
+          "page": 70
+        },
+        {
+          "title": "1. SOURCE AND LICENCE",
+          "page": 70
+        },
+        {
+          "title": "2. COVERAGE",
+          "page": 71
+        },
+        {
+          "title": "2.1 Without population data",
+          "page": 71
+        },
+        {
+          "title": "3. COUNTRY TABLE",
+          "page": 71
+        },
+        {
+          "title": "4. READING THIS TABLE",
+          "page": 73
+        },
+        {
+          "title": "5. TWO CLASSIFICATIONS, OVERLAID",
+          "page": 73
+        },
+        {
+          "title": "5.1 Where they disagree",
+          "page": 74
+        },
+        {
+          "title": "5.2 Why the publisher region is never hardcoded",
+          "page": 74
+        },
+        {
+          "title": "5.3 Convention, not authority",
+          "page": 74
+        },
+        {
+          "title": "6. WHAT THIS ATLAS CANNOT SHOW",
+          "page": 74
+        },
+        {
+          "title": "DEPENDENCIES",
+          "page": 75
+        },
+        {
+          "title": "REFERENCES",
+          "page": 75
+        },
+        {
+          "title": "APPROVALS",
+          "page": 75
+        },
+        {
+          "title": "REVISION HISTORY",
+          "page": 75
+        },
+        {
+          "title": "CROSS REFERENCES",
+          "page": 76
+        },
+        {
+          "title": "APPENDIX A — REPRODUCING THIS DOCUMENT",
+          "page": 76
+        },
+        {
+          "title": "ATLAS / EUROPE - Europe Atlas",
+          "page": 77
+        },
+        {
+          "title": "atlas_europe_fp_cpi_totl_zg_01",
+          "page": 78
+        },
+        {
+          "title": "atlas_europe_fp_cpi_totl_zg_02",
+          "page": 79
+        },
+        {
+          "title": "atlas_europe_fp_cpi_totl_zg_03",
+          "page": 80
+        },
+        {
+          "title": "atlas_europe_ny_gdp_mktp_cd_01",
+          "page": 81
+        },
+        {
+          "title": "atlas_europe_ny_gdp_mktp_cd_02",
+          "page": 82
+        },
+        {
+          "title": "atlas_europe_ny_gdp_mktp_cd_03",
+          "page": 83
+        },
+        {
+          "title": "atlas_europe_ny_gdp_pcap_cd_01",
+          "page": 84
+        },
+        {
+          "title": "atlas_europe_ny_gdp_pcap_cd_02",
+          "page": 85
+        },
+        {
+          "title": "atlas_europe_ny_gdp_pcap_cd_03",
+          "page": 86
+        },
+        {
+          "title": "atlas_europe_se_adt_litr_zs_01",
+          "page": 87
+        },
+        {
+          "title": "atlas_europe_se_adt_litr_zs_02",
+          "page": 88
+        },
+        {
+          "title": "atlas_europe_se_adt_litr_zs_03",
+          "page": 89
+        },
+        {
+          "title": "atlas_europe_sh_xpd_chex_pc_cd_01",
+          "page": 90
+        },
+        {
+          "title": "atlas_europe_sh_xpd_chex_pc_cd_02",
+          "page": 91
+        },
+        {
+          "title": "atlas_europe_sh_xpd_chex_pc_cd_03",
+          "page": 92
+        },
+        {
+          "title": "atlas_europe_si_pov_dday_01",
+          "page": 93
+        },
+        {
+          "title": "atlas_europe_si_pov_dday_02",
+          "page": 94
+        },
+        {
+          "title": "atlas_europe_si_pov_dday_03",
+          "page": 95
+        },
+        {
+          "title": "atlas_europe_sp_dyn_le00_in_01",
+          "page": 96
+        },
+        {
+          "title": "atlas_europe_sp_dyn_le00_in_02",
+          "page": 97
+        },
+        {
+          "title": "atlas_europe_sp_dyn_le00_in_03",
+          "page": 98
+        },
+        {
+          "title": "atlas_europe_sp_pop_0014_to_zs_01",
+          "page": 99
+        },
+        {
+          "title": "atlas_europe_sp_pop_0014_to_zs_02",
+          "page": 100
+        },
+        {
+          "title": "atlas_europe_sp_pop_0014_to_zs_03",
+          "page": 101
+        },
+        {
+          "title": "atlas_europe_sp_pop_65up_to_zs_01",
+          "page": 102
+        },
+        {
+          "title": "atlas_europe_sp_pop_65up_to_zs_02",
+          "page": 103
+        },
+        {
+          "title": "atlas_europe_sp_pop_65up_to_zs_03",
+          "page": 104
+        },
+        {
+          "title": "atlas_europe_sp_pop_totl_01",
+          "page": 105
+        },
+        {
+          "title": "atlas_europe_sp_pop_totl_02",
+          "page": 106
+        },
+        {
+          "title": "atlas_europe_sp_pop_totl_03",
+          "page": 107
+        },
+        {
+          "title": "Complete Source Manuscript",
+          "page": 108
+        },
+        {
+          "title": "Europe Atlas",
+          "page": 108
+        },
+        {
+          "title": "1. SOURCE AND LICENCE",
+          "page": 108
+        },
+        {
+          "title": "2. COVERAGE",
+          "page": 109
+        },
+        {
+          "title": "2.1 Population coverage is complete",
+          "page": 109
+        },
+        {
+          "title": "3. COUNTRY TABLE",
+          "page": 109
+        },
+        {
+          "title": "4. READING THIS TABLE",
+          "page": 112
+        },
+        {
+          "title": "5. TWO CLASSIFICATIONS, OVERLAID",
+          "page": 112
+        },
+        {
+          "title": "5.1 Where they disagree",
+          "page": 112
+        },
+        {
+          "title": "5.2 Why the publisher region is never hardcoded",
+          "page": 112
+        },
+        {
+          "title": "5.3 Convention, not authority",
+          "page": 112
+        },
+        {
+          "title": "6. WHAT THIS ATLAS CANNOT SHOW",
+          "page": 113
+        },
+        {
+          "title": "DEPENDENCIES",
+          "page": 113
+        },
+        {
+          "title": "REFERENCES",
+          "page": 113
+        },
+        {
+          "title": "APPROVALS",
+          "page": 114
+        },
+        {
+          "title": "REVISION HISTORY",
+          "page": 114
+        },
+        {
+          "title": "CROSS REFERENCES",
+          "page": 114
+        },
+        {
+          "title": "APPENDIX A — REPRODUCING THIS DOCUMENT",
+          "page": 114
+        },
+        {
+          "title": "ATLAS / AMERICAS - Americas Atlas",
+          "page": 115
+        },
+        {
+          "title": "atlas_americas_fp_cpi_totl_zg_01",
+          "page": 116
+        },
+        {
+          "title": "atlas_americas_fp_cpi_totl_zg_02",
+          "page": 117
+        },
+        {
+          "title": "atlas_americas_fp_cpi_totl_zg_03",
+          "page": 118
+        },
+        {
+          "title": "atlas_americas_ny_gdp_mktp_cd_01",
+          "page": 119
+        },
+        {
+          "title": "atlas_americas_ny_gdp_mktp_cd_02",
+          "page": 120
+        },
+        {
+          "title": "atlas_americas_ny_gdp_mktp_cd_03",
+          "page": 121
+        },
+        {
+          "title": "atlas_americas_ny_gdp_pcap_cd_01",
+          "page": 122
+        },
+        {
+          "title": "atlas_americas_ny_gdp_pcap_cd_02",
+          "page": 123
+        },
+        {
+          "title": "atlas_americas_ny_gdp_pcap_cd_03",
+          "page": 124
+        },
+        {
+          "title": "atlas_americas_se_adt_litr_zs_01",
+          "page": 125
+        },
+        {
+          "title": "atlas_americas_se_adt_litr_zs_02",
+          "page": 126
+        },
+        {
+          "title": "atlas_americas_se_adt_litr_zs_03",
+          "page": 127
+        },
+        {
+          "title": "atlas_americas_sh_xpd_chex_pc_cd_01",
+          "page": 128
+        },
+        {
+          "title": "atlas_americas_sh_xpd_chex_pc_cd_02",
+          "page": 129
+        },
+        {
+          "title": "atlas_americas_sh_xpd_chex_pc_cd_03",
+          "page": 130
+        },
+        {
+          "title": "atlas_americas_si_pov_dday_01",
+          "page": 131
+        },
+        {
+          "title": "atlas_americas_si_pov_dday_02",
+          "page": 132
+        },
+        {
+          "title": "atlas_americas_si_pov_dday_03",
+          "page": 133
+        },
+        {
+          "title": "atlas_americas_sp_dyn_le00_in_01",
+          "page": 134
+        },
+        {
+          "title": "atlas_americas_sp_dyn_le00_in_02",
+          "page": 135
+        },
+        {
+          "title": "atlas_americas_sp_dyn_le00_in_03",
+          "page": 136
+        },
+        {
+          "title": "atlas_americas_sp_pop_0014_to_zs_01",
+          "page": 137
+        },
+        {
+          "title": "atlas_americas_sp_pop_0014_to_zs_02",
+          "page": 138
+        },
+        {
+          "title": "atlas_americas_sp_pop_0014_to_zs_03",
+          "page": 139
+        },
+        {
+          "title": "atlas_americas_sp_pop_65up_to_zs_01",
+          "page": 140
+        },
+        {
+          "title": "atlas_americas_sp_pop_65up_to_zs_02",
+          "page": 141
+        },
+        {
+          "title": "atlas_americas_sp_pop_65up_to_zs_03",
+          "page": 142
+        },
+        {
+          "title": "atlas_americas_sp_pop_totl_01",
+          "page": 143
+        },
+        {
+          "title": "atlas_americas_sp_pop_totl_02",
+          "page": 144
+        },
+        {
+          "title": "atlas_americas_sp_pop_totl_03",
+          "page": 145
+        },
+        {
+          "title": "Complete Source Manuscript",
+          "page": 146
+        },
+        {
+          "title": "Americas Atlas",
+          "page": 146
+        },
+        {
+          "title": "1. SOURCE AND LICENCE",
+          "page": 146
+        },
+        {
+          "title": "2. COVERAGE",
+          "page": 147
+        },
+        {
+          "title": "2.1 Population coverage is complete",
+          "page": 147
+        },
+        {
+          "title": "3. COUNTRY TABLE",
+          "page": 147
+        },
+        {
+          "title": "4. READING THIS TABLE",
+          "page": 150
+        },
+        {
+          "title": "5. TWO CLASSIFICATIONS, OVERLAID",
+          "page": 150
+        },
+        {
+          "title": "5.1 Where they disagree",
+          "page": 150
+        },
+        {
+          "title": "5.2 Why the publisher region is never hardcoded",
+          "page": 150
+        },
+        {
+          "title": "5.3 Convention, not authority",
+          "page": 150
+        },
+        {
+          "title": "6. WHAT THIS ATLAS CANNOT SHOW",
+          "page": 151
+        },
+        {
+          "title": "DEPENDENCIES",
+          "page": 151
+        },
+        {
+          "title": "REFERENCES",
+          "page": 151
+        },
+        {
+          "title": "APPROVALS",
+          "page": 152
+        },
+        {
+          "title": "REVISION HISTORY",
+          "page": 152
+        },
+        {
+          "title": "CROSS REFERENCES",
+          "page": 152
+        },
+        {
+          "title": "APPENDIX A — REPRODUCING THIS DOCUMENT",
+          "page": 152
+        },
+        {
+          "title": "ATLAS / OCEANIA - Oceania Atlas",
+          "page": 153
+        },
+        {
+          "title": "atlas_oceania_fp_cpi_totl_zg_01",
+          "page": 154
+        },
+        {
+          "title": "atlas_oceania_fp_cpi_totl_zg_02",
+          "page": 155
+        },
+        {
+          "title": "atlas_oceania_ny_gdp_mktp_cd_01",
+          "page": 156
+        },
+        {
+          "title": "atlas_oceania_ny_gdp_mktp_cd_02",
+          "page": 157
+        },
+        {
+          "title": "atlas_oceania_ny_gdp_pcap_cd_01",
+          "page": 158
+        },
+        {
+          "title": "atlas_oceania_ny_gdp_pcap_cd_02",
+          "page": 159
+        },
+        {
+          "title": "atlas_oceania_se_adt_litr_zs_01",
+          "page": 160
+        },
+        {
+          "title": "atlas_oceania_se_adt_litr_zs_02",
+          "page": 161
+        },
+        {
+          "title": "atlas_oceania_sh_xpd_chex_pc_cd_01",
+          "page": 162
+        },
+        {
+          "title": "atlas_oceania_sh_xpd_chex_pc_cd_02",
+          "page": 163
+        },
+        {
+          "title": "atlas_oceania_si_pov_dday_01",
+          "page": 164
+        },
+        {
+          "title": "atlas_oceania_si_pov_dday_02",
+          "page": 165
+        },
+        {
+          "title": "atlas_oceania_sp_dyn_le00_in_01",
+          "page": 166
+        },
+        {
+          "title": "atlas_oceania_sp_dyn_le00_in_02",
+          "page": 167
+        },
+        {
+          "title": "atlas_oceania_sp_pop_0014_to_zs_01",
+          "page": 168
+        },
+        {
+          "title": "atlas_oceania_sp_pop_0014_to_zs_02",
+          "page": 169
+        },
+        {
+          "title": "atlas_oceania_sp_pop_65up_to_zs_01",
+          "page": 170
+        },
+        {
+          "title": "atlas_oceania_sp_pop_65up_to_zs_02",
+          "page": 171
+        },
+        {
+          "title": "atlas_oceania_sp_pop_totl_01",
+          "page": 172
+        },
+        {
+          "title": "atlas_oceania_sp_pop_totl_02",
+          "page": 173
+        },
+        {
+          "title": "Complete Source Manuscript",
+          "page": 174
+        },
+        {
+          "title": "Oceania Atlas",
+          "page": 174
+        },
+        {
+          "title": "1. SOURCE AND LICENCE",
+          "page": 174
+        },
+        {
+          "title": "2. COVERAGE",
+          "page": 175
+        },
+        {
+          "title": "2.1 Population coverage is complete",
+          "page": 175
+        },
+        {
+          "title": "3. COUNTRY TABLE",
+          "page": 175
+        },
+        {
+          "title": "4. READING THIS TABLE",
+          "page": 176
+        },
+        {
+          "title": "5. TWO CLASSIFICATIONS, OVERLAID",
+          "page": 177
+        },
+        {
+          "title": "5.1 Where they disagree",
+          "page": 177
+        },
+        {
+          "title": "5.2 Why the publisher region is never hardcoded",
+          "page": 177
+        },
+        {
+          "title": "5.3 Convention, not authority",
+          "page": 177
+        },
+        {
+          "title": "6. WHAT THIS ATLAS CANNOT SHOW",
+          "page": 178
+        },
+        {
+          "title": "DEPENDENCIES",
+          "page": 178
+        },
+        {
+          "title": "REFERENCES",
+          "page": 178
+        },
+        {
+          "title": "APPROVALS",
+          "page": 179
+        },
+        {
+          "title": "REVISION HISTORY",
+          "page": 179
+        },
+        {
+          "title": "CROSS REFERENCES",
+          "page": 179
+        },
+        {
+          "title": "APPENDIX A — REPRODUCING THIS DOCUMENT",
+          "page": 179
+        },
+        {
+          "title": "ATLAS / MIDDLE EAST - Middle East Atlas",
+          "page": 180
+        },
+        {
+          "title": "atlas_middle_east_fp_cpi_totl_zg_01",
+          "page": 181
+        },
+        {
+          "title": "atlas_middle_east_ny_gdp_mktp_cd_01",
+          "page": 182
+        },
+        {
+          "title": "atlas_middle_east_ny_gdp_pcap_cd_01",
+          "page": 183
+        },
+        {
+          "title": "atlas_middle_east_se_adt_litr_zs_01",
+          "page": 184
+        },
+        {
+          "title": "atlas_middle_east_sh_xpd_chex_pc_cd_01",
+          "page": 185
+        },
+        {
+          "title": "atlas_middle_east_si_pov_dday_01",
+          "page": 186
+        },
+        {
+          "title": "atlas_middle_east_sp_dyn_le00_in_01",
+          "page": 187
+        },
+        {
+          "title": "atlas_middle_east_sp_pop_0014_to_zs_01",
+          "page": 188
+        },
+        {
+          "title": "atlas_middle_east_sp_pop_65up_to_zs_01",
+          "page": 189
+        },
+        {
+          "title": "atlas_middle_east_sp_pop_totl_01",
+          "page": 190
+        },
+        {
+          "title": "Complete Source Manuscript",
+          "page": 191
+        },
+        {
+          "title": "Middle East Atlas",
+          "page": 191
+        },
+        {
+          "title": "1. SOURCE AND LICENCE",
+          "page": 191
+        },
+        {
+          "title": "2. COVERAGE",
+          "page": 192
+        },
+        {
+          "title": "2.1 Population coverage is complete",
+          "page": 192
+        },
+        {
+          "title": "3. COUNTRY TABLE",
+          "page": 192
+        },
+        {
+          "title": "4. READING THIS TABLE",
+          "page": 193
+        },
+        {
+          "title": "5. TWO CLASSIFICATIONS, OVERLAID",
+          "page": 194
+        },
+        {
+          "title": "5.1 Where they disagree",
+          "page": 194
+        },
+        {
+          "title": "5.2 Why the publisher region is never hardcoded",
+          "page": 194
+        },
+        {
+          "title": "5.3 Convention, not authority",
+          "page": 194
+        },
+        {
+          "title": "6. WHAT THIS ATLAS CANNOT SHOW",
+          "page": 194
+        },
+        {
+          "title": "DEPENDENCIES",
+          "page": 195
+        },
+        {
+          "title": "REFERENCES",
+          "page": 195
+        },
+        {
+          "title": "APPROVALS",
+          "page": 195
+        },
+        {
+          "title": "REVISION HISTORY",
+          "page": 195
+        },
+        {
+          "title": "CROSS REFERENCES",
+          "page": 196
+        },
+        {
+          "title": "APPENDIX A — REPRODUCING THIS DOCUMENT",
+          "page": 196
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Internal review only; O-6 ratification, actual-use rights, Owner and fact-check approval outstanding.",
+    "No cartographic geometry ingested or used; no maps or inferred territorial claims.",
+    "sRGB screen PDF, not CMYK/PDF-X-4; no bleed, crop marks, imposition or press output intent.",
+    "No tagged PDF/UA or embedded alt-text structure. Exact-value and description JSON companions provided.",
+    "SVG text depends on installed fonts; font embedding/subsetting and redistribution rights need prepress review.",
+    "Stock, wet colour proof, binding dummy and final pagination/signature must be agreed with printer.",
+    "Latest non-null values may be old; mixed observation years are not harmonised or causal evidence.",
+    "Source precision is retained in labels and JSON; plot geometry uses floating-point coordinates only."
+  ]
+}

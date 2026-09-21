@@ -29,48 +29,47 @@ def test_canonical_banking_portal_ingress_uses_korebank():
     assert ingress["spec"]["tls"][0]["hosts"] == [HOST]
 
 
-def test_only_canonical_release_renders_banking_ingress():
-    canonical = subprocess.run(
-        ["helm", "template", "banking-portal", str(CHART), "-n", "default"],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
-    legacy = subprocess.run(
-        ["helm", "template", "banking", str(CHART), "-n", "default"],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
-    argocd = subprocess.run(
-        ["helm", "template", "korenet-akskoreneet", str(CHART), "-n", "korenet"],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
+def test_banking_chart_never_claims_the_korebank_host():
+    """charts/banking serves banking.korenet.cloud - a service distinct from KoreBank.
 
-    assert HOST in canonical
-    assert OLD_HOST not in canonical
-    assert "kind: Ingress" not in legacy
-    assert "kind: Ingress" not in argocd
+    KoreBank's ingress comes from services/banking-portal/k8s.yaml via kubectl, not
+    Helm, so this chart must never render korebank.korenet.cloud under any release
+    name or it would collide with the real owner.
+    """
+    for release, namespace in (
+        ("banking-portal", "default"),
+        ("banking", "default"),
+        ("korenet-akskoreneet", "korenet"),
+    ):
+        rendered = subprocess.run(
+            ["helm", "template", release, str(CHART), "-n", namespace],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+
+        assert HOST not in rendered, f"release {release} claims the KoreBank host"
+        assert OLD_HOST in rendered, f"release {release} lost its own host"
 
 
-def test_active_portal_sources_do_not_reference_old_host():
+def test_korebank_sources_use_the_canonical_host():
+    """KoreBank's own app + registry sources must point at korebank.korenet.cloud."""
     paths = [
         ROOT / "services" / "banking-portal" / "app.py",
         ROOT / "services" / "banking-portal" / "ticketing.py",
-        ROOT
-        / "Infrastructure"
-        / "helm"
-        / "korenet-umbrella"
-        / "charts"
-        / "banking"
-        / "values.yaml",
         ROOT / "config" / "fleet" / "portal-ecosystem-registry.yaml",
         ROOT / "config" / "fleet" / "service-inventory.option3.yaml",
     ]
 
     for path in paths:
         content = path.read_text(encoding="utf-8")
-        assert HOST in content
-        assert OLD_HOST not in content
+        assert HOST in content, f"{path.name} lost the canonical KoreBank host"
+
+
+def test_korebank_app_code_does_not_reference_the_banking_service_host():
+    """The two hosts back different services; KoreBank app code must not cross over."""
+    for name in ("app.py", "ticketing.py"):
+        content = (ROOT / "services" / "banking-portal" / name).read_text(
+            encoding="utf-8"
+        )
+        assert OLD_HOST not in content, f"{name} references the banking service host"

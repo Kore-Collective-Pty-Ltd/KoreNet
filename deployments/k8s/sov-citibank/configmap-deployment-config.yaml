@@ -18,5 +18,5 @@ data:
       "paymentSystems": ["SWIFT", "MT103", "MT202", "FedWire", "FedACH", "RTGS"],
       "currencyRails": ["USD"],
       "compliance": "Fully Enforced - US OCC Tier-1",
-      "notes": "CITIUS33 corridor — see config/vaults/citibank-ny-vault-pairing.yaml"
+      "notes": "CITIUS33 corridor [invalid-byte] see config/vaults/citibank-ny-vault-pairing.yaml"
     }

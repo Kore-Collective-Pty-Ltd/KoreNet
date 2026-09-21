@@ -35,12 +35,33 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+
+            var nodeUrl = _configuration["KoreChain:Validators:Theta:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("THETA_NODE_URL")
+                ?? "https://eth-rpc-api.thetatoken.org/rpc";
+
+            var receipt = await EvmTransactionVerifier.GetReceiptAsync(nodeUrl, txHash);
+
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = receipt.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = receipt.BlockNumber,
+                GasUsed = receipt.GasUsed,
+                Error = receipt.Error,
+                NetworkName = "Theta-PRODUCTION"
+            };
         }
 
-        public async Task<bool> IsValidatorRunningAsync()
+        public override async Task<bool> IsValidatorRunningAsync()
         {
-                        return true;
+            var nodeUrl = _configuration["KoreChain:Validators:Theta:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("THETA_NODE_URL")
+                ?? _nodeUrl;
+
+            var reachable = await EvmTransactionVerifier.IsNodeReachableAsync(nodeUrl);
+            await _auditTrail.LogAsync("ThetaValidatorService", new { action = "IsValidatorRunning", reachable });
+            return reachable;
         }
     }
 }

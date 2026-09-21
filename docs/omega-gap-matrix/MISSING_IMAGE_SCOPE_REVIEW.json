@@ -1,0 +1,611 @@
+{
+  "generatedAtUtc": "2026-09-14T01:18:04.483046+00:00",
+  "scope": "Pods plus Deployment, StatefulSet, DaemonSet and CronJob templates in four configured clusters; excludes uninstalled charts and historical manifests",
+  "inventorySha256": "996b49182942f24071917cbbdccb773e5469c48337acba0c6122ecdb7bd74658",
+  "clusters": [
+    {
+      "context": "akskoreneet",
+      "status": "OK"
+    },
+    {
+      "context": "akskoreneet-australiaeast",
+      "status": "OK"
+    },
+    {
+      "context": "akskoreneet-canadacentral",
+      "status": "OK"
+    },
+    {
+      "context": "akskoreneet-eastus2",
+      "status": "OK"
+    }
+  ],
+  "missingRepositoryCount": 38,
+  "localCandidatesBuilt": 5,
+  "repositories": [
+    {
+      "repository": "korenet/mesh",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/mesh:latest"
+      ],
+      "contexts": [
+        "akskoreneet"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/quest",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/quest:latest"
+      ],
+      "contexts": [
+        "akskoreneet"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/stablecoin",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/stablecoin:latest"
+      ],
+      "contexts": [
+        "akskoreneet"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/agent-heartbeat",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/agent-heartbeat:latest"
+      ],
+      "contexts": [
+        "akskoreneet"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "umbrella/api",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/umbrella/api:prod"
+      ],
+      "contexts": [
+        "akskoreneet-australiaeast",
+        "akskoreneet-canadacentral",
+        "akskoreneet-eastus2"
+      ],
+      "classification": "BUILT_LOCAL_REVIEW_ONLY",
+      "localCandidates": [
+        {
+          "tag": "korenet-review/umbrella-api:20260914-5c02e90d6faa",
+          "imageId": "sha256:056a11be5b411673e83833f64eb4024bc2ed22edf4432be6b54f47282fdf222a"
+        }
+      ],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "umbrella/dashboard",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/umbrella/dashboard:prod"
+      ],
+      "contexts": [
+        "akskoreneet-australiaeast",
+        "akskoreneet-canadacentral",
+        "akskoreneet-eastus2"
+      ],
+      "classification": "BUILT_LOCAL_REVIEW_ONLY",
+      "localCandidates": [
+        {
+          "tag": "korenet-review/umbrella-dashboard:20260914-a8d59fb559f9",
+          "imageId": "sha256:c1b6d5e9135d83a843d71e31dd7f33ce045f9ea6c160fe00b331ee8cd7395b9e"
+        }
+      ],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "umbrella/evidence-worker",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/umbrella/evidence-worker:prod"
+      ],
+      "contexts": [
+        "akskoreneet-australiaeast",
+        "akskoreneet-canadacentral",
+        "akskoreneet-eastus2"
+      ],
+      "classification": "BUILT_LOCAL_REVIEW_ONLY",
+      "localCandidates": [
+        {
+          "tag": "korenet-review/umbrella-evidence-worker:20260914-03d417953e12",
+          "imageId": "sha256:b7d78b1f93d53e73b6a62fded93625a7e577a79565a9226003e3b174f9e476cb"
+        }
+      ],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "umbrella/pdf-renderer",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/umbrella/pdf-renderer:prod"
+      ],
+      "contexts": [
+        "akskoreneet-australiaeast",
+        "akskoreneet-canadacentral",
+        "akskoreneet-eastus2"
+      ],
+      "classification": "BUILT_LOCAL_REVIEW_ONLY",
+      "localCandidates": [
+        {
+          "tag": "korenet-review/umbrella-pdf-renderer:20260914-948f516ae1ab",
+          "imageId": "sha256:6f33b78b6dafe74aff9f834f609453657d8b2609aaf282f81fec80c9313325c2"
+        }
+      ],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "umbrella/snapshotter",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/umbrella/snapshotter:prod"
+      ],
+      "contexts": [
+        "akskoreneet-australiaeast",
+        "akskoreneet-canadacentral",
+        "akskoreneet-eastus2"
+      ],
+      "classification": "BUILT_LOCAL_REVIEW_ONLY",
+      "localCandidates": [
+        {
+          "tag": "korenet-review/umbrella-snapshotter:20260914-6bc8d11ba6e2",
+          "imageId": "sha256:fb0e54511ae0b34d19d37963d4583d714d8305806ae5e904c22cfa4e40bb9c0e"
+        }
+      ],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/health-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/health-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-australiaeast"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/payment-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/payment-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-australiaeast",
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/treasury-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/treasury-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-australiaeast",
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/korenet/treasury@sha256:7556d1fb46fe17900f87287abfaf1e9b3e25dea3f82fac9822a26f5e92908440",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:7556d1fb46fe17900f87287abfaf1e9b3e25dea3f82fac9822a26f5e92908440"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/config-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/config-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-canadacentral"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/genesis-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/genesis-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-canadacentral",
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/omniview-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/omniview-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-canadacentral",
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/omniview@sha256:241115a3e79e5c490f57b7a06ec1bae577a9b71614ce12f90ba54082b88d884e",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:241115a3e79e5c490f57b7a06ec1bae577a9b71614ce12f90ba54082b88d884e"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/sentinel-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/sentinel-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-canadacentral",
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/korenet/sentinel/api@sha256:16befc9b66975f663b29d587711835abf0bfc50f7a1030f803d26f3b93bd3044",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:16befc9b66975f663b29d587711835abf0bfc50f7a1030f803d26f3b93bd3044"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/audit-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/audit-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/auth-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/auth-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/korenet/controlcenter@sha256:0afab567d9cebd7615f0141f2298c53e90a99f5439dde9cc6bad9c0a8c0dd2e4",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:0afab567d9cebd7615f0141f2298c53e90a99f5439dde9cc6bad9c0a8c0dd2e4"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/bonds-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/bonds-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/cards-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/cards-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/compliance-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/compliance-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/crypto-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/crypto-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/escrow-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/escrow-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/escrow@sha256:03d5e1f85e259bc220a763568403b741b64befe92ba85f396cd37a4e74d04663",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:03d5e1f85e259bc220a763568403b741b64befe92ba85f396cd37a4e74d04663"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/forensics-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/forensics-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/kip-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/kip-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/ledger-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/ledger-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/lick-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/lick-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/lick@sha256:726df501f3c7beb768c04aa317259971665609819793b84a60a697bf40bf05c2",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:726df501f3c7beb768c04aa317259971665609819793b84a60a697bf40bf05c2"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/nostro-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/nostro-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/korenet-api@sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/notification-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/notification-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/orchestrator-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/orchestrator-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/reconciliation-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/reconciliation-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/reporting-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/reporting-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/risk-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/risk-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/settlement-engine",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/settlement-engine:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/swift-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/swift-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/ull-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/ull-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "EXISTING_REMEDIATION_MAPPING_REQUIRES_ROLLOUT_REVIEW",
+      "localCandidates": [],
+      "recordedReplacementImages": [
+        {
+          "image": "korenetsacr.azurecr.io/ull-module@sha256:0804597c72178e61b77b74bc90019a5bb30c4f5916ccc7665ccc4dcfb8b05d99",
+          "status": "VERIFIED_PRESENT",
+          "digest": "sha256:0804597c72178e61b77b74bc90019a5bb30c4f5916ccc7665ccc4dcfb8b05d99"
+        }
+      ]
+    },
+    {
+      "repository": "korenet/vault-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/vault-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    },
+    {
+      "repository": "korenet/visibility-service",
+      "referencedImages": [
+        "korenetsacr.azurecr.io/korenet/visibility-service:7.7.7"
+      ],
+      "contexts": [
+        "akskoreneet-eastus2"
+      ],
+      "classification": "SOURCE_MAPPING_NOT_ESTABLISHED",
+      "localCandidates": [],
+      "recordedReplacementImages": []
+    }
+  ],
+  "registryPushed": false,
+  "deploymentPerformed": false,
+  "allMissingImagesResolved": false,
+  "limitations": [
+    "Repository presence does not prove all referenced tags or digests exist; failing live references were examined separately",
+    "Uninstalled charts and historical manifests are outside this live inventory",
+    "Umbrella candidates contain placeholder functionality; not certified or production-ready",
+    "Existing replacement digests require workload compatibility and rollout review; no automatic retagging",
+    "No unverified source-to-image mappings were invented"
+  ]
+}

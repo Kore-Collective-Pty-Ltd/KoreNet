@@ -1,0 +1,81 @@
+{
+  "requestId": "QUORUM-RB-MULTI-VAULT-CURRENCY-ALLOCATION-001",
+  "runbookId": "RB-MULTI-VAULT-CURRENCY-ALLOCATION-001",
+  "status": "PENDING_SIGNATURES_AND_EVIDENCE",
+  "createdUtc": "{{UTC_ISO8601}}",
+  "changeClass": "tier2-multi-currency-vault-funding",
+  "moneyMovement": true,
+  "blastRadius": "cards-insurance-escrow-vaults-zar-usd-eur",
+  "note": "Authority-record template for an inert registration-only proposal. It contains zero signatures, no verified source or destination account identifiers, and no execution adapter. This template authorizes nothing and cannot move funds.",
+  "quorumPolicy": {
+    "quorumSize": 3,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "Ed25519-over-canonical-request",
+    "agentMayNotSign": true
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "bryan-maiden",
+      "role": "sovereign-signer",
+      "publicKey": "wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI="
+    },
+    {
+      "signerId": "guy",
+      "role": "sovereign-signer",
+      "publicKey": "I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI="
+    },
+    {
+      "signerId": "zaheer",
+      "role": "sovereign-signer",
+      "publicKey": "KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk="
+    },
+    {
+      "signerId": "buddy",
+      "role": "sovereign-signer",
+      "publicKey": "rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA="
+    },
+    {
+      "signerId": "millicent",
+      "role": "sovereign-signer",
+      "publicKey": "3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE="
+    }
+  ],
+  "canonicalPayloadFields": [
+    "requestId",
+    "runbookId",
+    "changeClass",
+    "moneyMovement",
+    "blastRadius",
+    "quorumPolicy",
+    "authorizedSigners"
+  ],
+  "signatures": [],
+  "requiredEvidence": [
+    "authorized human/operator identity and role evidence",
+    "verified source account identifiers and available-funds evidence per currency",
+    "verified Cards, Insurance, and Escrow vault identifiers from the system of record",
+    "verified ZAR, USD, and EUR destination currency-pocket identifiers",
+    "source-of-funds and beneficial-ownership evidence",
+    "AML, KYC, sanctions, legal, insurance, and escrow mandate approvals",
+    "signed approval envelope with three distinct verified sovereign signatures",
+    "PNR state Armed and kill-switch clear immediately before execution",
+    "bank-approved execution window and idempotency keys for all nine instructions",
+    "bank and ledger receipts for post-execution reconciliation"
+  ],
+  "instructions": [
+    "Each sovereign signer independently reviews the exact runbook matrix and evidence, then signs the canonical JSON of canonicalPayloadFields using their own non-exportable Ed25519 private key held in Key Vault.",
+    "Append only a verified entry shaped as { signerId, signatureB64, signedUtc }; an agent MUST NOT generate, fabricate, or self-supply a signature.",
+    "Quorum is necessary but not sufficient. Every requiredEvidence item, the exact human-entered confirmation phrase, and a passing PNR preflight are independently mandatory.",
+    "No runtime executor is implemented or bound. Registration and signatures alone do not permit execution.",
+    "Any future execution adapter requires a separate reviewed change with bank integration tests, replay protection, partial-failure handling, EventBus and Teams routing, and a runbook-executor rollout."
+  ],
+  "currentState": {
+    "signaturesPresent": 0,
+    "signaturesRequired": 3,
+    "quorumObtained": false,
+    "evidenceComplete": false,
+    "executorBound": false,
+    "executionAuthorized": false
+  }
+}
