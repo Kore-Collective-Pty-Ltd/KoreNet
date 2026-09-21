@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Hungary",
+  "iso2": "HU",
+  "iso3": "HUN",
+  "region": "Europe",
+  "capital": "Budapest",
+  "centralBank": "Magyar Nemzeti Bank",
+  "currency": "HUF",
+  "configuredFxRate": "365.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "18250000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "313e129109465555579d0fdb6bfe78a148a1d765798b3bb98f8b4788463e9ed3",
+      "sizeBytes": 3771
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "524a20f13f300a1738ef97d9d8a8a084fd1bf7549f6757005d6c2d4aa82ddc9e",
+      "sizeBytes": 4121
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "3f6d03c3f0f6a91ffdfdba76bd3d7a49490eb83d22491aa55e16d17104639b96",
+      "sizeBytes": 3832
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "02d6675e51c19b3a09f2b5cad5d75d1bfbb72fe4cf1403b3fd917204a9d0fd7a",
+      "sizeBytes": 3923
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "14d932661fe22533d9519d80e4225f5226e886d6a035cb257cc5e2fc30058fe5",
+      "sizeBytes": 3819
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "e475909d2820b51bc7bb05b480b5835f46bf1e97b3afcfe9ee8083dffcbe7767",
+      "sizeBytes": 4963
+    }
+  ]
+}

@@ -65,6 +65,8 @@ public class ChainDeploymentController : ControllerBase
     public async Task<IActionResult> GetHealthAsync()
     {
         var healthy = await _service.GetHealthAsync();
-        return healthy ? Ok(new { status = "healthy", version = "7.7.7" }) : StatusCode(503);
+        return healthy
+            ? Ok(new { status = "healthy", version = "7.7.7", evidence_basis = "process liveness only; no KoreChain or chain-node dependency is probed" })
+            : StatusCode(503);
     }
 }

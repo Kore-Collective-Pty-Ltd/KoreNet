@@ -145,6 +145,20 @@ function packAgeSeconds(m) {
   var parsed = Date.parse(ts);
   return isNaN(parsed) ? 999999 : (Date.now() - parsed) / 1000;
 }
+async function readRegistryResponse(response) {
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  var data = await response.json();
+  if (!data || data.error || data.success === false || data.status === 'BLOCKED' || !Array.isArray(data.instruments)) {
+    throw new Error('Registry response unavailable or invalid');
+  }
+  return data.instruments;
+}
+function setRegistryKpiAvailability() {
+  ['kpi-total','kpi-notional','reg-badge'].forEach(function(id) {
+    var element = document.getElementById(id);
+    if (element) element.textContent = 'Unavailable';
+  });
+}
 async function loadRegistry() {
   var wrap = document.getElementById('registry-content');
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
@@ -153,11 +167,7 @@ async function loadRegistry() {
     if (!resp.ok) {
       throw new Error('HTTP ' + resp.status + ' ' + (resp.statusText || ''));
     }
-    var data = await resp.json();
-    if (data.error) {
-      throw new Error(data.error + (data.detail ? ': ' + data.detail : ''));
-    }
-    _registryData = data.instruments || [];
+    _registryData = await readRegistryResponse(resp);
     // Update header KPIs
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
@@ -176,6 +186,7 @@ async function loadRegistry() {
     renderRegistry(_registryFiltered);
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
+    setRegistryKpiAvailability();
   }
 }
 async function loadAnalytics() {
@@ -581,6 +592,7 @@ function buildEditFormHtml(m) {
   html += '</div><div class="form-row">';
   html += _editInp('pof_issuer_lei', 'Issuer LEI', 'text', m);
   html += '<div></div></div></div>';
+  html += '<div id="edit-evidence-mapping">' + renderEvidenceMapping(m) + '</div>';
   html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
   html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
     + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
@@ -671,6 +683,7 @@ function openEditModal(encodedId) {
   document.getElementById('edit-form-fields').innerHTML = buildEditFormHtml(m);
   populateEditForm(m);
   document.getElementById('edit-modal').style.display = 'block';
+  loadEvidenceMapping();
 }
 function closeEditModal() {
   document.getElementById('edit-modal').style.display = 'none';
@@ -746,6 +759,112 @@ function _editChecked(id) {
   var el = document.getElementById(id);
   return el ? !!el.checked : false;
 }
+function renderEvidenceMapping(instrument) {
+  var mapping = instrument.evidence_mapping || {};
+  var html = '<div class="form-section"><h3>Funding &amp; Settlement Mapping</h3><p>'
+    + escHtml(mapping.status || 'NOT MAPPED') + ' | Provider: UNVERIFIED'
+    + ' | Version ' + escHtml(String(mapping.version || 0)) + '</p><div class="form-row">';
+  html += _editInp('connector_id', 'Provider Connector ID', 'text', mapping);
+  html += _editInp('provider_transaction_id', 'Provider Transaction ID', 'text', mapping);
+  html += _editInp('settlement_id', 'Settlement Record ID', 'text', mapping);
+  html += '</div><button type="button" class="btn" onclick="submitEvidenceMapping(&quot;propose&quot;)">Submit Mapping</button>';
+  if (mapping.status === 'PENDING_REVIEW') {
+    html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;approve&quot;)">Approve Mapping</button>';
+    html += '<button type="button" class="btn" onclick="submitEvidenceMapping(&quot;reject&quot;)">Reject Mapping</button>';
+  }
+  var assessment = instrument.evidence_assessment;
+  if (assessment && assessment.mappingVersion === mapping.version) {
+    html += '<p>Review checks: ' + (assessment.reviewReadyForVerification === true ? 'COMPLETE' : 'INCOMPLETE')
+      + ' | Registry readiness: NOT DETERMINED</p>';
+    if (Array.isArray(assessment.blockingChecks) && assessment.blockingChecks.length) {
+      html += '<p>' + assessment.blockingChecks.map(escHtml).join(', ') + '</p>';
+    }
+  }
+  return html + '</div>';
+}
+async function loadEvidenceMapping() {
+  var instrument = _editingInstrument;
+  var ncdId = _editingNcdId;
+  var panel = document.getElementById('edit-evidence-mapping');
+  if (!instrument || !ncdId || !panel) return;
+  delete instrument.evidence_assessment;
+  panel.textContent = 'Loading evidence assessment...';
+  try {
+    var response = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/evidence-mapping', {cache: 'no-store'});
+    var result = await ncdSaveResponse(response);
+    if (_editingInstrument !== instrument || _editingNcdId !== ncdId || document.getElementById('edit-evidence-mapping') !== panel) return;
+    if (!result.success) { panel.textContent = ncdSaveError(result); return; }
+    instrument.evidence_mapping = result.mapping;
+    instrument.evidence_assessment = result.assessment;
+    panel.innerHTML = renderEvidenceMapping(instrument);
+  } catch (error) {
+    if (_editingInstrument === instrument && _editingNcdId === ncdId && document.getElementById('edit-evidence-mapping') === panel) {
+      panel.textContent = 'Evidence assessment unavailable. Reopen the instrument to retry.';
+    }
+  }
+}
+async function submitEvidenceMapping(action) {
+  if (!_editingNcdId || !_editingInstrument) return;
+  var instrument = _editingInstrument;
+  var ncdId = _editingNcdId;
+  var mapping = _editingInstrument.evidence_mapping || {};
+  if (action !== 'propose' && ['connector_id','provider_transaction_id','settlement_id'].some(function(field) {
+    return document.getElementById('edit-' + field).value.trim() !== mapping[field];
+  })) { alert('Source IDs have changed. Submit a new mapping proposal before review.'); return; }
+  var body = {action: action, expected_version: mapping.version || 0};
+  if (action === 'propose') {
+    ['connector_id','provider_transaction_id','settlement_id'].forEach(function(field) {
+      body[field] = document.getElementById('edit-' + field).value.trim();
+    });
+  } else if (!confirm(action.toUpperCase() + ' mapping version ' + body.expected_version + '? Provider verification remains outstanding.')) return;
+  var panel = document.getElementById('edit-evidence-mapping');
+  panel.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
+  try {
+    var response = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/evidence-mapping', {
+      method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, body: JSON.stringify(body)
+    });
+    var result = await ncdSaveResponse(response);
+    if (_editingInstrument !== instrument || _editingNcdId !== ncdId || document.getElementById('edit-evidence-mapping') !== panel) return;
+    if (!result.success) { alert(ncdSaveError(result)); return; }
+    _editingInstrument.evidence_mapping = result.mapping;
+    _editingInstrument.evidence_assessment = result.assessment;
+    panel.innerHTML = renderEvidenceMapping(_editingInstrument);
+    loadRegistry();
+  } catch (error) {
+    alert('Mapping outcome could not be confirmed. Reload the record before retrying.');
+  } finally {
+    panel.querySelectorAll('button').forEach(function(button) { button.disabled = false; });
+  }
+}
+async function ncdSaveResponse(response) {
+  var correlationId = response.headers.get('X-Correlation-ID') || response.headers.get('X-Request-ID');
+  try {
+    var result = await response.json();
+    if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid response');
+    result.success = response.ok === true && result.success === true && result.status !== 'BLOCKED';
+    result.correlationId = result.correlationId || correlationId;
+    if (result.success && Array.isArray(result.warnings)) {
+      var warnings = result.warnings.filter(function(item) { return item && typeof item.message === 'string'; });
+      if (warnings.length) alert(warnings.map(function(item) { return item.message; }).join(' ') + ' Correlation ID: ' + (result.correlationId || 'unavailable'));
+    }
+    return result;
+  } catch (error) {
+    return {success: false, message: 'Save request returned HTTP ' + response.status + '. Reload the record or contact support.', correlationId: correlationId};
+  }
+}
+function ncdSaveError(result) {
+  var labels = {fundsEvidenceLinked: 'Funding Evidence', euroclearVerification: 'Euroclear Verification',
+    euroclearReferenceMatches: 'Euroclear Reference Match', cinsMatchesIsinCountry: 'CINS matching the ISIN country'};
+  var validation = result.validationResults || {};
+  var failedChecks = validation.failedChecks;
+  var missing = Array.isArray(result.missing) ? result.missing : Object.keys(labels).filter(function(key) {
+    return Array.isArray(failedChecks) ? failedChecks.includes(key) : validation[key] === false;
+  }).map(function(key) { return labels[key]; });
+  var message = typeof result.message === 'string' ? result.message : result.error;
+  return [typeof message === 'string' ? message : 'Save could not be completed. Please retry or contact support.',
+    missing.length ? 'Requirements: ' + missing.join(', ') : '',
+    result.correlationId ? 'Correlation ID: ' + result.correlationId : ''].filter(Boolean).join('; ');
+}
 async function saveInstrument() {
   if (!_editingNcdId || !_editingInstrument) return;
   var orig = _editingInstrument;
@@ -787,7 +906,11 @@ async function saveInstrument() {
         if (!idVal) continue;
         var sResp = await fetch('/api/identifiers/search?q=' + encodeURIComponent(idVal)
           + '&type=' + idType + '&exclude_ncd_id=' + encodeURIComponent(_editingNcdId));
-        var sResult = await sResp.json();
+        var sResult = await ncdSaveResponse(sResp);
+        if (!sResult.success) {
+          alert(ncdSaveError(sResult));
+          return;
+        }
         if (sResult.success && sResult.found) {
           alert('Identifier conflict: ' + idType.toUpperCase() + ' ' + idVal + ' is already registered.');
           return;
@@ -796,9 +919,9 @@ async function saveInstrument() {
       var oResp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId) + '/override-identifiers', {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(idPayload)
       });
-      var oResult = await oResp.json();
+      var oResult = await ncdSaveResponse(oResp);
       if (!oResult.success) {
-        alert('Identifier override failed: ' + (oResult.error || 'Unknown error'));
+        alert(ncdSaveError(oResult));
         return;
       }
     }
@@ -807,12 +930,12 @@ async function saveInstrument() {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data)
     });
-    var result = await resp.json();
+    var result = await ncdSaveResponse(resp);
     if (result.success) {
       closeEditModal();
       loadRegistry();
     } else {
-      alert('Save failed: ' + (result.error || 'Unknown error'));
+      alert(ncdSaveError(result));
     }
   } catch(err) {
     alert('Save failed: ' + err.message);
@@ -1123,12 +1246,12 @@ async function saveDeposit() {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data)
     });
-    var result = await resp.json();
+    var result = await ncdSaveResponse(resp);
     if (result.success) {
       closeDepositModal();
       loadRegistry();
     } else {
-      alert('Update failed: ' + (result.error || 'Unknown error'));
+      alert(ncdSaveError(result));
     }
   } catch(err) {
     alert('Update failed: ' + err.message);
@@ -1182,8 +1305,7 @@ async function saveTransmit() {
 async function updateKPIsOnly() {
   try {
     var resp = await fetch('/api/instruments');
-    var data = await resp.json();
-    var instruments = data.instruments || [];
+    var instruments = await readRegistryResponse(resp);
     _registryData = instruments;
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
@@ -1200,7 +1322,7 @@ async function updateKPIsOnly() {
         : total >= 1e6 ? _sym2 + (total/1e6).toFixed(1) + 'M'
         : _sym2 + total.toLocaleString();
     }
-  } catch(e) { /* silently ignore — KPIs stay at 0 */ }
+  } catch(e) { setRegistryKpiAvailability(); }
   // Load CRM nostro/vostro summary (best-effort)
   try {
     var crmResp = await fetch('/api/crm/summary');

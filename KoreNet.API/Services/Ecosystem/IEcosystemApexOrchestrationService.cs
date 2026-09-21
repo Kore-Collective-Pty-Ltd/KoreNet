@@ -1,7 +1,7 @@
 namespace KoreNet.API.Services.Ecosystem;
 
 /// <summary>
-/// Master ecosystem apex orchestration — registry, live health, M365 context,
+/// Master ecosystem apex orchestration \x97 registry, live health, M365 context,
 /// cross-integration across KoreID, KoreRouter, KoreOracle, KoreNext, KoreNow,
 /// KorePulse, KoreValues, KoreISO, KoreHQ, OneKore, KoreExchange, KoreDex,
 /// CryptoHost, FlashLoan, KoreChain, E2E, and omniversal audit tiers.

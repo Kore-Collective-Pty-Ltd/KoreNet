@@ -43,7 +43,7 @@ namespace Fabric.Data.Data.Models
 
         [Column("status")]
         [MaxLength(50)]
-        public string Status { get; set; } = "APPROVED";
+        public string Status { get; set; } = "PENDING_APPROVAL";
 
         [Column("approved_at")]
         public DateTime ApprovedAt { get; set; }
@@ -105,15 +105,15 @@ namespace Fabric.Data.Data.Models
         public bool IsActive { get; set; } = true;
 
         [Column("is_spendable")]
-        public bool IsSpendable { get; set; } = true;
+        public bool IsSpendable { get; set; }
 
         [Column("is_callable")]
-        public bool IsCallable { get; set; } = true;
+        public bool IsCallable { get; set; }
 
         [Column("is_monetisable")]
-        public bool IsMonetisable { get; set; } = true;
+        public bool IsMonetisable { get; set; }
 
         [Column("is_tradable")]
-        public bool IsTradable { get; set; } = true;
+        public bool IsTradable { get; set; }
     }
 }

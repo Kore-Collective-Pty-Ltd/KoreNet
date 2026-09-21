@@ -12,12 +12,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from portal_sovereign_profile import (
-    CANONICAL_PASSPORT_TIER,
-    build_sovereign_ui_config,
-    merge_health_payload,
-    sovereign_activation_flags,
-)
+if __package__:
+    from .portal_sovereign_profile import (
+        CANONICAL_PASSPORT_TIER,
+        build_sovereign_ui_config,
+        merge_health_payload,
+        sovereign_activation_flags,
+    )
+else:
+    from portal_sovereign_profile import (
+        CANONICAL_PASSPORT_TIER,
+        build_sovereign_ui_config,
+        merge_health_payload,
+        sovereign_activation_flags,
+    )
 
 _file = Path(__file__).resolve()
 try:

@@ -29,6 +29,7 @@ namespace Fabric.Data.Repositories.Impl
 
         public async Task<NostroAccountEntity> CreateAsync(NostroAccountEntity account)
         {
+            NostroAccountIntegrity.ValidateForInsert(account);
             account.CreatedAt = DateTime.UtcNow;
             account.UpdatedAt = DateTime.UtcNow;
             _context.NostroAccounts.Add(account);
@@ -38,8 +39,34 @@ namespace Fabric.Data.Repositories.Impl
 
         public async Task UpdateAsync(NostroAccountEntity account)
         {
+            NostroAccountIntegrity.ValidateForUpdate(account);
             account.UpdatedAt = DateTime.UtcNow;
-            _context.NostroAccounts.Update(account);
+            var entry = _context.NostroAccounts.Update(account);
+            // The reconciliation flag is not writable through the general update path; it moves
+            // only via MarkReconciledAsync, which requires the bank statement it agreed against.
+            entry.Property(a => a.IsReconciled).IsModified = false;
+            entry.Property(a => a.LastReconciliationDate).IsModified = false;
+            await _context.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// The only path that may set is_reconciled=true. Requires the bank statement the ledger
+        /// was agreed against, so the flag can never be derived from an insert.
+        /// </summary>
+        public async Task MarkReconciledAsync(string nostroAccountId, string bankStatementReference, DateTime reconciledAtUtc)
+        {
+            NostroAccountIntegrity.ValidateReconciliationFlag(true, bankStatementReference);
+
+            var account = await _context.NostroAccounts.FirstOrDefaultAsync(n => n.NostroAccountId == nostroAccountId);
+            if (account == null)
+            {
+                throw new NostroAccountIntegrityException(
+                    $"Nostro account '{nostroAccountId}' does not exist and cannot be marked reconciled.");
+            }
+
+            account.IsReconciled = true;
+            account.LastReconciliationDate = reconciledAtUtc;
+            account.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
         }
 

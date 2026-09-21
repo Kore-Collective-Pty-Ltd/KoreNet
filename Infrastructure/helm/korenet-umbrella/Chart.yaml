@@ -1261,6 +1261,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/dex-dashboard
   condition: dex-dashboard.enabled
+- name: dex2
+  version: 7.7.7
+  repository: file://./charts/dex2
+  condition: dex2.enabled
 - name: exchange-dashboard
   version: 7.7.7
   repository: file://./charts/exchange-dashboard

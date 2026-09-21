@@ -116,7 +116,6 @@ public class SystemValidationService : ISystemValidationService
             ["AzureAKS"] = (_config["Infrastructure:AKS:Url"] ?? Environment.GetEnvironmentVariable("AKS_API_URL") ?? "http://aks-api:443", "AzureAKS"),
             ["ServiceBus"] = (_config["Infrastructure:ServiceBus:Url"] ?? Environment.GetEnvironmentVariable("SERVICE_BUS_URL") ?? "http://servicebus:5671", "AzureServiceBus"),
             ["CosmosDB"] = (_config["Infrastructure:CosmosDB:Url"] ?? Environment.GetEnvironmentVariable("COSMOS_DB_URL") ?? "http://cosmosdb:443", "AzureCosmosDB"),
-            ["SQLServer"] = (_config["Infrastructure:SQLServer:Url"] ?? Environment.GetEnvironmentVariable("SQL_SERVER_URL") ?? "http://sqlserver:1433", "AzureSQLServer"),
             ["KeyVault"] = (_config["Infrastructure:KeyVault:Url"] ?? Environment.GetEnvironmentVariable("KEY_VAULT_URL") ?? "http://keyvault:443", "AzureKeyVault"),
             ["LogicApps"] = (_config["Infrastructure:LogicApps:Url"] ?? Environment.GetEnvironmentVariable("LOGIC_APPS_URL") ?? "http://logicapps:443", "AzureLogicApps"),
         };
@@ -145,6 +144,12 @@ public class SystemValidationService : ISystemValidationService
             infrastructure[result.Key] = result.Value;
         }
 
+        var postgres = await PostgreSqlHealthProbe.CheckAsync(
+            _config["KORENET_PG_CONNECTION_STRING"] ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING"),
+            _logger, ct);
+        infrastructure["PostgreSQL"] = new InfrastructureHealth("PostgreSQL", "PostgreSQL",
+            postgres.IsHealthy, postgres.Status, DateTime.UtcNow, postgres.ErrorMessage);
+
         var allHealthy = components.All(c => c.Value.IsHealthy) && infrastructure.All(i => i.Value.IsHealthy);
         string? haltReason = null;
 
@@ -168,6 +173,7 @@ public class SystemValidationService : ISystemValidationService
             validationResult.AllHealthy,
             ComponentCount = components.Count,
             InfraCount = infrastructure.Count,
+            PostgreSQL = infrastructure["PostgreSQL"],
             HaltReason = haltReason
         });
 

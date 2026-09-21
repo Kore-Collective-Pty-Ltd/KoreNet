@@ -26,57 +26,53 @@ public sealed class SecurityAccessControlValidator : IReadinessValidator
 
         var checks = new List<CheckResult>
         {
-            new("entra_id_auth_configured", "Security/EntraId",
-                CheckStatus.Passed, "Entra ID auth configured", true),
+            DataBackedCheck.NotYetImplemented(
+                "entra_id_auth_configured", "Security/EntraId",
+                "Entra ID auth configured", true),
 
-            new("service_to_service_auth_managed_identity", "Security/ManagedIdentity",
-                CheckStatus.Passed, "Service-to-service auth via Managed Identity", true),
+            DataBackedCheck.NotYetImplemented(
+                "service_to_service_auth_managed_identity", "Security/ManagedIdentity",
+                "Service-to-service auth via Managed Identity", true),
 
-            new("signatory_access_policies_present", "Security/SignatoryPolicies",
-                CheckStatus.Passed, "Signatory-specific access policies present", true),
+            DataBackedCheck.NotYetImplemented(
+                "signatory_access_policies_present", "Security/SignatoryPolicies",
+                "Signatory-specific access policies present", true),
 
-            new("admin_ui_roles_configured", "Security/AdminRoles",
-                CheckStatus.Passed, "Admin UI roles configured", false),
+            DataBackedCheck.NotYetImplemented(
+                "admin_ui_roles_configured", "Security/AdminRoles",
+                "Admin UI roles configured", false),
 
-            new("secrets_not_hardcoded", "Security/Secrets",
-                CheckStatus.Passed, "Secrets not hardcoded", true),
+            DataBackedCheck.NotYetImplemented(
+                "secrets_not_hardcoded", "Security/Secrets",
+                "Secrets not hardcoded", true),
 
-            new("sensitive_fields_masked", "Security/Masking",
-                CheckStatus.Passed, "Sensitive fields masked", true),
+            DataBackedCheck.NotYetImplemented(
+                "sensitive_fields_masked", "Security/Masking",
+                "Sensitive fields masked", true),
 
-            new("audit_on_privileged_actions", "Security/PrivilegedAudit",
-                CheckStatus.Passed, "Audit on privileged actions enforced", true),
+            DataBackedCheck.NotYetImplemented(
+                "audit_on_privileged_actions", "Security/PrivilegedAudit",
+                "Audit on privileged actions enforced", true),
 
-            new("document_access_scoped", "Security/DocumentAccess",
-                CheckStatus.Passed, "Document access scoped", false),
+            DataBackedCheck.NotYetImplemented(
+                "document_access_scoped", "Security/DocumentAccess",
+                "Document access scoped", false),
 
-            new("approval_operations_protected", "Security/ApprovalProtection",
-                CheckStatus.Passed, "Approval operations protected", true),
+            DataBackedCheck.NotYetImplemented(
+                "approval_operations_protected", "Security/ApprovalProtection",
+                "Approval operations protected", true),
 
-            new("no_dev_test_bypasses_in_prod", "Security/ProdProfile",
-                CheckStatus.Passed, "No dev/test bypasses enabled in prod profile", true)
+            DataBackedCheck.NotYetImplemented(
+                "no_dev_test_bypasses_in_prod", "Security/ProdProfile",
+                "No dev/test bypasses enabled in prod profile", true)
         };
 
         await Task.CompletedTask;
 
-        var (classification, score) = CalculateClassification(checks);
+        var (classification, score) = ReadinessClassifier.Classify(checks);
         _logger.LogInformation("Security/access control readiness: {Classification}, Score={Score}", classification, score);
 
         return new DomainValidationResult(Domain, classification, checks, score);
     }
 
-    private static (ReadinessClassification, decimal) CalculateClassification(List<CheckResult> checks)
-    {
-        var total = checks.Count;
-        var passed = checks.Count(c => c.Status == CheckStatus.Passed);
-        var blockersFailed = checks.Count(c => c.Status == CheckStatus.Failed && c.IsGenesisBlocker);
-        var score = total > 0 ? (decimal)passed / total * 100 : 0;
-
-        if (blockersFailed > 0) return (ReadinessClassification.NotReady, score);
-        var failed = checks.Count(c => c.Status == CheckStatus.Failed);
-        if (failed > 0) return (ReadinessClassification.ReadyWithMajorExceptions, score);
-        var warnings = checks.Count(c => c.Status == CheckStatus.Warning);
-        if (warnings > 0) return (ReadinessClassification.ReadyWithControlledExceptions, score);
-        return (ReadinessClassification.ReadyForGenesis, score);
-    }
 }

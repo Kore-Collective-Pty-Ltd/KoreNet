@@ -1,0 +1,32 @@
+{
+  "namespace": "default",
+  "statefulSet": "ncd-portal",
+  "container": "ncd-portal",
+  "image": "korenetsacr.azurecr.io/korenet/ncd-portal:04631e18aaacf88fa5ceba8d58a380de1618bcce",
+  "sourceCommit": "04631e18aaacf88fa5ceba8d58a380de1618bcce",
+  "rollbackImage": "korenetsacr.azurecr.io/korenet/ncd-portal@sha256:6b5801e185d0a6188d9fe31b9be942a1f310ba7dff3faa2ace9e9b88dfb2e0d3",
+  "rollbackSourceImage": "korenetsacr.azurecr.io/korenet/ncd-portal:fe2da55e2a41351a63b10cd936d196ef4fbc8ad0",
+  "rollbackOnFailure": true,
+  "verificationUrls": [
+    "https://ncd.korenet.cloud/health",
+    "https://ncd.korenet.cloud/ready"
+  ],
+  "executionIntentObject": {
+    "runbookId": "RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001",
+    "requestedAction": "DEPLOY_NCD_CINS_HOTFIX",
+    "scope": "IMAGE_ONLY_LIVE_ROLLOUT",
+    "targetDigest": "sha256:1b9da99d05b64bcf4328d2084eef8304cfda91b829f302c248c93b1b15641e90",
+    "observedStatefulSetUid": "8414eb71-0cbc-4d16-8efc-ce583701a51b",
+    "observedGeneration": 210,
+    "observedRevision": "ncd-portal-6b74fddd8f",
+    "preservesValidationAndAuthentication": true,
+    "changesPermissions": false,
+    "changesRegistryData": false,
+    "createsInstruments": false,
+    "financialExecution": false,
+    "deploymentAuthorized": true,
+    "dryRunCorrelationId": "14fe77ab-c72d-4b1f-b98e-c023f899d783",
+    "dryRunCompletionReceiptSha256": "8afb5b10f631ce3f4da3ba48dcc1061cabbdc597247ee3cc8274d0f80a0aaa02"
+  },
+  "dryRun": false
+}

@@ -20,7 +20,9 @@ os.environ["HYDRATION_COMPLETE"] = "true"
 
 os.environ.setdefault("KORECHAIN_RPC_URL", "http://localhost:18545")
 os.environ.setdefault("KORECHAIN_CHAIN_ID", "7777")
-os.environ["KORECHAIN_DEPLOYER_KEY"] = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+for _required in ("KORECHAIN_DEPLOYER_KEY", "KOREBTC_RPC_PASSWORD"):
+    if not os.environ.get(_required, '').strip():
+        raise SystemExit(f"{_required} must be set from Azure Key Vault before running genesis")
 
 # LICK HMAC key — use a deterministic sovereign key
 os.environ.setdefault("LICK_HMAC_KEY", "6b6f72656e65745f736f7665726569676e5f6c69636b5f6b657932303235")
@@ -29,13 +31,13 @@ os.environ.setdefault("LICK_HMAC_KEY", "6b6f72656e65745f736f7665726569676e5f6c69
 os.environ.setdefault("HARDHAT_ROOT", r"C:\Code\KoreNet\KoreNet\KoreNet.Blockchain")
 
 # Private key for ecosystem deploys
-os.environ.setdefault("ECOSYSTEM_DEPLOYER_KEY", "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80")
-os.environ.setdefault("PRIVATE_KEY", "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80")
+os.environ.setdefault("ECOSYSTEM_DEPLOYER_KEY", os.environ["KORECHAIN_DEPLOYER_KEY"])
+os.environ.setdefault("PRIVATE_KEY", os.environ["KORECHAIN_DEPLOYER_KEY"])
 
 # KoreBTC RPC (for phases that need it)
 os.environ.setdefault("KOREBTC_RPC_URL", "http://localhost:38332")
 os.environ.setdefault("KOREBTC_RPC_USER", "korebtc_rpc")
-os.environ.setdefault("KOREBTC_RPC_PASSWORD", "e7842077e76572dec1bd0700fed7f7644a85f553ef115514")
+
 
 # Run genesis mode
 os.environ.setdefault("GENESIS_MODE_OVERRIDE_KOREBTC_GENESIS", "RECONCILE")

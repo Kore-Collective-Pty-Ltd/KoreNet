@@ -1686,7 +1686,9 @@ namespace Fabric.Data.Data
                 entity.HasKey(e => e.Id);
                 entity.HasIndex(e => e.EventId);
                 entity.HasIndex(e => e.DedupeHash).IsUnique();
-                entity.HasIndex(e => e.IdempotencyKey);
+                // IngestEvent branches on IdempotencyKey, so uniqueness has to sit here too:
+                // DedupeHash alone cannot separate two deliveries that share a key but differ in CorrelationId.
+                entity.HasIndex(e => e.IdempotencyKey).IsUnique();
                 entity.HasIndex(e => e.FirstSeenAt);
                 entity.HasIndex(e => e.ExpiresAt);
                 entity.HasIndex(e => new { e.EventType, e.KoreId, e.CorrelationId });

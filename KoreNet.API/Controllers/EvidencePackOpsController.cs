@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Evidence pack operations — forwards to FastAPI live generators (payroll audit, deal finality, employment contracts).
+/// Evidence pack operations \x97 forwards to FastAPI live generators (payroll audit, deal finality, employment contracts).
 /// </summary>
 [ApiController]
 [Route("api/v1/ops/evidence")]

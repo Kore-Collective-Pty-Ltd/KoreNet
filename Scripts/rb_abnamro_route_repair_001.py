@@ -28,6 +28,7 @@ API_PATH = "/api/v1/abnamro/iso20022"
 UI_PATH = "/iso20022-credentials"
 EXPECTED_ROUTES = {
     API_PATH: ("korenet-api-abnamro", 8080),
+    "/api/v1/abnamro/account-information": ("korenet-api-abnamro", 8080),
     UI_PATH: ("abnamro-iso20022-credentials-page", 80),
 }
 MANIFEST = (

@@ -202,7 +202,10 @@ public class CrossChainController : ControllerBase
             Chain: chain,
             ExplorerUrl: url,
             ApiUrl: $"{url}/api",
-            SupportsKoreNetAnchoring: true));
+            // Previously `SupportsKoreNetAnchoring: true` for every chain in the
+            // table, asserted without consulting the anchoring service.
+            EvidenceBasis: "explorer URL from a static lookup table; " +
+                           "anchoring support for this chain is not checked here"));
     }
 
     /// <summary>
@@ -217,21 +220,25 @@ public class CrossChainController : ControllerBase
     public ActionResult<HealthResponse> GetHealth()
     {
         return Ok(new HealthResponse(
-            Status: "Healthy",
+            Status: "Reachable",
             Service: "CrossChainBridge",
             Version: "7.7.7",
-            Features: new[]
+            // Static build-time declaration. These were previously returned as
+            // `Features`, which reads as a list of working capabilities; none is
+            // probed by this endpoint.
+            DeclaredFeatures: new[]
             {
-                "CrossChainAnchoring",
-                "MilitaryGradeValidation",
-                "MLDataFeed",
-                "EscrowIntegration",
-                "KoreRouter",
-                "Oracle",
-                "KoreNow",
-                "UniversalLICK",
-                "BidirectionalVisibility"
-            }));
+                "DECLARED_CROSS_CHAIN_ANCHORING",
+                "DECLARED_FIVE_LAYER_VALIDATION",
+                "DECLARED_ML_DATA_FEED",
+                "DECLARED_ESCROW_INTEGRATION",
+                "DECLARED_KORE_ROUTER",
+                "DECLARED_ORACLE",
+                "DECLARED_KORE_NOW",
+                "DECLARED_UNIVERSAL_LICK"
+            },
+            EvidenceBasis: "controller is reachable; no dependency probed. " +
+                           "Use /api/v1/sovereign-stack/status for live dependency probes."));
     }
 }
 
@@ -261,10 +268,11 @@ public record ExplorerInfo(
     string Chain,
     string ExplorerUrl,
     string ApiUrl,
-    bool SupportsKoreNetAnchoring);
+    string EvidenceBasis);
 
 public record HealthResponse(
     string Status,
     string Service,
     string Version,
-    string[] Features);
+    string[] DeclaredFeatures,
+    string EvidenceBasis);

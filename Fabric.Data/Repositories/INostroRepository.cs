@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Fabric.Data.Entities;
@@ -10,6 +11,10 @@ namespace Fabric.Data.Repositories
         Task<NostroAccountEntity> GetByVaultIdAsync(string vaultId);
         Task<NostroAccountEntity> CreateAsync(NostroAccountEntity account);
         Task UpdateAsync(NostroAccountEntity account);
+
+        /// <summary>Only path that may set is_reconciled=true; requires the bank statement agreed against.</summary>
+        Task MarkReconciledAsync(string nostroAccountId, string bankStatementReference, DateTime reconciledAtUtc);
+
         Task<bool> ExistsAsync(string nostroAccountId);
         Task<List<NostroAccountEntity>> GetAllAsync();
         

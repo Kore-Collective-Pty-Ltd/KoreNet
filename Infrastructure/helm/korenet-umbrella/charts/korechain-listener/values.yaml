@@ -54,6 +54,24 @@ env:
     value: '10'
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
+  - name: BLOCKCHAIN_TYPE
+    value: korechain
+  - name: SUPERSONIC_ENABLED
+    value: 'true'
+  - name: SUPERSONIC_PARALLEL_PROCESSING
+    value: 'true'
+  - name: SUPERSONIC_BATCH_SIZE
+    value: '1000'
+  - name: SUPERSONIC_CACHE_ENABLED
+    value: 'true'
+  - name: SUPERSONIC_COMPRESSION
+    value: 'true'
+  - name: SUPERSONIC_ASYNC_OPERATIONS
+    value: 'true'
+  - name: SUPERSONIC_PARALLEL_DOWNLOADS
+    value: '8'
+  - name: SUPERSONIC_PARALLEL_VALIDATIONS
+    value: '16'
   # ── LockMint bridge relayer (real listener_service.py host) ─────────────
   # The relayer fails closed without these. Contract addresses are from
   # config/vaults/vault-ecosystem-registry.yaml. Secret keys are referenced by

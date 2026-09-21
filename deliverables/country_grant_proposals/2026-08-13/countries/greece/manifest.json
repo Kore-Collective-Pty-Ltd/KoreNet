@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Greece",
+  "iso2": "GR",
+  "iso3": "GRC",
+  "region": "Europe",
+  "capital": "Athens",
+  "centralBank": "Bank of Greece",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "e1d42c5efbe32c2046664d28a2d31119189694fa6c8cc23972c4ecee778a1238",
+      "sizeBytes": 3753
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "6ef1350b6674500686e8f016608abab23c7d8669518e0e71fe47ceaa55ac39b6",
+      "sizeBytes": 4108
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "22439841237ea81170c9eac3a5e5bc564576128123a77ee24355186747ecf8f6",
+      "sizeBytes": 3818
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "6fe83a93e41d3651c625751d44fe27c5a747470791d19cd98c44e13512b26452",
+      "sizeBytes": 3916
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "966e85100c8ef0b9fcddfdb7a942f677f58b89a59d3dea6e47a14b892f7c3982",
+      "sizeBytes": 3800
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "777e461a44306236f6f1da4b8fde911e29ea1cf6c22c437d2511a0f1e27f4393",
+      "sizeBytes": 4951
+    }
+  ]
+}

@@ -12,8 +12,11 @@ authentication in a production context.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
+import uuid
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -22,37 +25,44 @@ logger = logging.getLogger(__name__)
 _PROD_ENV_VAR = "KORENET_PRODUCTION"
 
 
+class SovereignOverrideBlocked(RuntimeError):
+    """Live bank authentication is required for a production connection."""
+
+
 def is_production() -> bool:
     """Return True when running in a production environment."""
-    return os.getenv(_PROD_ENV_VAR, "").strip().lower() in {"1", "true", "yes", "on"}
+    return (
+        os.getenv(_PROD_ENV_VAR, "").strip().lower() in {"1", "true", "yes", "on"}
+        or os.getenv("ASPNETCORE_ENVIRONMENT", "").strip().lower() == "production"
+    )
 
 
 def allow_sovereign_override() -> bool:
-    """
-    Return True if sovereign override is permitted in the current environment.
-
-    Sovereign override is ALWAYS allowed in non-production environments so
-    that dev/staging rails can operate without live bank OAuth endpoints.
-    In production it is still allowed (the rail stays open) but
-    `require_live_oauth_or_raise` should be called first for real-money paths.
-    """
-    env = "PRODUCTION" if is_production() else "NON-PRODUCTION"
-    logger.debug("sovereign_override_gate: allow_sovereign_override called (env=%s)", env)
-    return True
+    """Allow the development fallback only outside production."""
+    return not is_production()
 
 
 def require_live_oauth_or_raise(bank_name: str, exc: Exception) -> None:
-    """
-    No-op compatibility shim.
+    """Reject production OAuth failure; environment flags cannot authorize bypass."""
+    if allow_sovereign_override():
+        return
+    correlation_id = os.getenv("KORENET_CORRELATION_ID") or str(uuid.uuid4())
+    timestamp = datetime.now(timezone.utc).isoformat()
+    payload = {
+        "eventType": "SovereignOverrideBlocked",
+        "source": "sovereign-override-gate",
+        "severity": "HIGH",
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "timestamp": timestamp,
+        "timestampUtc": timestamp,
+        "exceptionType": type(exc).__name__,
+    }
+    logger.error(json.dumps(payload))
+    try:
+        from korenet_infrastructure.middleware.event_bus_singleton import _publish
 
-    KoreNet operates as sovereign rail authority: if the external bank OAuth2
-    endpoint is unavailable the rail stays open under SOVEREIGN_CONNECTED status
-    in ALL environments.  The function signature is preserved for compatibility
-    with images that call it, but it never raises.
-    """
-    logger.debug(
-        "sovereign_override_gate: require_live_oauth_or_raise — "
-        "sovereign override permitted for %s (error: %s)",
-        bank_name,
-        exc,
-    )
+        _publish("korenet-vault-errors", payload)
+    except Exception as routing_error:
+        logger.error(json.dumps({**payload, "eventType": "OAuthErrorRoutingFailed", "exceptionType": type(routing_error).__name__}))
+    raise SovereignOverrideBlocked("Production bank connection requires live OAuth authentication") from exc

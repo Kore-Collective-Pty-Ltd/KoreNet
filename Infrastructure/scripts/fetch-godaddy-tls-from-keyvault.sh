@@ -58,7 +58,7 @@ fi
 issuer="$(openssl x509 -in "$WORKDIR/leaf.crt" -noout -issuer)"
 echo "Leaf issuer: $issuer"
 echo "$issuer" | grep -qi 'Go Daddy' || { echo "ERROR: leaf is not GoDaddy (got private CA or wrong cert)" >&2; exit 1; }
-echo "$issuer" | grep -qi 'Kore Collective' && { echo "ERROR: Kore Collective private CA — browsers will reject" >&2; exit 1; }
+echo "$issuer" | grep -qi 'Kore Collective' && { echo "ERROR: Kore Collective private CA [byte 0x97] browsers will reject" >&2; exit 1; }
 
 leaf_mod="$(openssl x509 -in "$WORKDIR/leaf.crt" -noout -modulus | openssl md5 | awk '{print $2}')"
 key_mod="$(openssl rsa -in "$WORKDIR/tls.key" -noout -modulus | openssl md5 | awk '{print $2}')"

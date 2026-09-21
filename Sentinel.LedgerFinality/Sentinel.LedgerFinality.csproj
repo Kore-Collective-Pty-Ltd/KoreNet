@@ -29,4 +29,10 @@
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
   </ItemGroup>
 
+  <Target Name="ExcludeReferencedRailSyncHostMetadata" BeforeTargets="_HandleFileConflictsForPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'RailSync.Module.deps.json' Or '%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'RailSync.Module.runtimeconfig.json'" />
+    </ItemGroup>
+  </Target>
 </Project>

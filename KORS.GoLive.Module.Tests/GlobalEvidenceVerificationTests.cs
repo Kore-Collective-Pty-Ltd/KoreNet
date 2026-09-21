@@ -78,7 +78,7 @@ public sealed class GlobalEvidenceVerificationTests
         result.StatusCode.Should().Be(StatusCodes.Status503ServiceUnavailable);
         var evidence = result.Value.Should().BeOfType<GlobalOrchestrationEvidence>().Subject;
         evidence.IsVerified.Should().BeFalse();
-        evidence.FailureReason.Should().Contain("Expected 38 orchestrations");
+        evidence.FailureReason.Should().Contain("Expected 40 orchestrations but received 37.");
     }
 
     [Fact]

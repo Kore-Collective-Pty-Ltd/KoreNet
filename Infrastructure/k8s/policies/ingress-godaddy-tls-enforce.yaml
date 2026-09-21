@@ -21,7 +21,7 @@ spec:
       validate:
         message: >-
           Use secretName wildcardcloudcert-fullchain (GoDaddy full chain) only.
-          Legacy names (wildcard-korenet-cloud-tls, korenetcloud, crm-portal-tls, …)
+          Legacy names (wildcard-korenet-cloud-tls, korenetcloud, crm-portal-tls, [invalid-byte])
           often contain the Kore Collective private CA and are untrusted by browsers.
         deny:
           conditions:

@@ -34,7 +34,7 @@ payment:
 preflight:
   - name: official_fnb_electronic_stamp_verification
     status: VERIFIED
-    technicalReference: D3--L-L20260831183753
+    technicalReference: VODS6CQX44TQ
   - name: signed_approval_envelope
   - name: pnr_armed_and_kill_switch_clear
   - name: source_vault_exact_match

@@ -1,0 +1,95 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260724001816",
+  "kind": "verification-suite",
+  "correlationId": "638c5a9a-4c8d-4c5b-bd1f-2d1e302f13f5",
+  "startedUtc": "2026-07-23T22:18:12.3359924Z",
+  "finishedUtc": "2026-07-23T22:18:16.1902841Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "KCM1 payroll readiness",
+  "counts": {
+    "PASS": 4
+  },
+  "results": [
+    {
+      "priority": 1,
+      "domain": "KCM1",
+      "key": "kcm1-health",
+      "tool": "KCM1 Health",
+      "status": "PASS",
+      "evidence": {
+        "note": "KCM1 launch/financial platform",
+        "httpCode": 200,
+        "ingress": "default/korenet-kcm1",
+        "host": "kcm1.korenet.cloud",
+        "timeMs": 36.0,
+        "path": "/health"
+      },
+      "correlationId": "638c5a9a-4c8d-4c5b-bd1f-2d1e302f13f5",
+      "atUtc": "2026-07-23T22:18:15.8981192Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "payroll-readiness",
+      "tool": "Payroll Readiness",
+      "status": "PASS",
+      "evidence": {
+        "note": "payroll readiness surface",
+        "httpCode": 200,
+        "ingress": "default/crm-portal",
+        "host": "crm.korenet.cloud",
+        "timeMs": 39.0,
+        "path": "/health"
+      },
+      "correlationId": "638c5a9a-4c8d-4c5b-bd1f-2d1e302f13f5",
+      "atUtc": "2026-07-23T22:18:16.0123595Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "employee-record-checker",
+      "tool": "Employee Record Checker",
+      "status": "PASS",
+      "evidence": {
+        "note": "employee record store reachability (counts require auth)",
+        "httpCode": 200,
+        "ingress": "default/crm-portal",
+        "host": "crm.korenet.cloud",
+        "timeMs": 40.0,
+        "path": "/health"
+      },
+      "correlationId": "638c5a9a-4c8d-4c5b-bd1f-2d1e302f13f5",
+      "atUtc": "2026-07-23T22:18:16.0811647Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Payroll",
+      "key": "benefits-link-checker",
+      "tool": "Benefits Link Checker",
+      "status": "PASS",
+      "evidence": {
+        "note": "benefits links surface",
+        "httpCode": 200,
+        "ingress": "default/crm-portal",
+        "host": "crm.korenet.cloud",
+        "timeMs": 39.0,
+        "path": "/health"
+      },
+      "correlationId": "638c5a9a-4c8d-4c5b-bd1f-2d1e302f13f5",
+      "atUtc": "2026-07-23T22:18:16.1519427Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

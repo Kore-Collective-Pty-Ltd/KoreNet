@@ -14,7 +14,7 @@ param(
 )
 
 $graphResourceId = '00000003-0000-0000-c000-000000000000'
-# Chat.ReadWrite.All, ChannelMessage.Send (application roles — verify in tenant)
+# Chat.ReadWrite.All, ChannelMessage.Send (application roles \x97 verify in tenant)
 $optionalAppRoles = @(
     @{ Id = '32fbd61c-9bf4-4127-886e-7f491c3aa95a'; Name = 'Chat.ReadWrite.All' },
     @{ Id = '7df5c721-7114-4ba8-9047-511f09b31342'; Name = 'ChannelMessage.Send' }

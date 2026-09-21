@@ -11,44 +11,85 @@ contract:
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
   executionIntentRequired: true
   dryRunByDefault: true
   failClosed: true
 
 scope:
-  sourceTrees: [artifacts/, evidence/]
+  sourceTrees:
+    - artifacts/
+    - evidence/
   externalPathsAllowed: false
   sharePointSite: https://4one7.sharepoint.com/sites/Docs
   docsPortal: https://docs.korenet.cloud
-  retainedInGit:
-    - architecture and engineering documentation
-    - runbook and governance specifications
-    - documentation consumed by builds or tests
+  audiences:
+    - staff
+  defaultSensitivity: restricted
 
 implementation:
   script: Scripts/migrate_static_to_sharepoint.py
   authentication: DefaultAzureCredential
-  dryRun: [python, Scripts/migrate_static_to_sharepoint.py, --dry-run, --generated-only]
-  execute:
-    - python
-    - Scripts/migrate_static_to_sharepoint.py
-    - --generated-only
-    - --receipt
-    - /var/korenet/receipts/docs-sharepoint-migration.json
+  command:
+    dryRun:
+      - python
+      - Scripts/migrate_static_to_sharepoint.py
+      - --dry-run
+      - --generated-only
+    execute:
+      - python
+      - Scripts/migrate_static_to_sharepoint.py
+      - --generated-only
+      - --receipt
+      - /var/korenet/receipts/docs-sharepoint-migration.json
+  uploadVerification:
+    - sharepointItemIdPresent
+    - sharepointWebUrlPresent
+    - remoteSizeMatchesLocalSize
+    - zeroFailedUploads
+  receiptMustBeOutsideRepository: true
 
-verification:
-  - trackedGeneratedFilesOnly
-  - sharepointItemIdPresent
-  - sharepointWebUrlPresent
-  - remoteSizeMatchesLocalSize
-  - zeroFailedUploads
-  - receiptOutsideRepository
+phases:
+  - id: inventory
+    mutation: false
+    require:
+      - generatedOnlyScope
+      - rootBoundaryCheck
+      - taxonomyTargetExists
+  - id: upload-and-verify
+    mutation: true
+    require:
+      - exactConfirmationPhrase
+      - validApprovalEnvelope
+      - pnrArmed
+      - killSwitchClear
+      - workloadIdentityGraphAccess
+  - id: prepare-index-removal-pr
+    mutation: false
+    require:
+      - verifiedReceiptForEveryRemovedPath
+      - independentReceiptReview
+    note: >-
+      Git index removal is never performed by the uploader. A separate reviewed
+      pull request removes only paths present in the verified SharePoint receipt.
 
-removal:
-  automatic: false
-  requirement: A separate reviewed PR may remove only paths present in the verified receipt.
+rollback:
+  uploadFailure: stop-and-retain-git-source
+  verificationFailure: stop-and-retain-git-source
+  gitRemovalFailure: close-removal-pr-without-merge
+
+currentEvidence:
+  observedAt: "2026-08-10"
+  generatedOnlyDryRunFiles: 9541
+  generatedOnlyDryRunMiB: 643.8
+  currentlyTrackedArtifacts: 8603
+  currentlyTrackedEvidence: 1595
+  docsHostRedirectVerified: true
+  docsHostRedirectTarget: https://4one7.sharepoint.com/sites/Docs
 
 registration:
   executorRegistered: false
   executable: false
-  blocker: Add a reviewed executor registration and handler before execution.
+  blocker: >-
+    Add a reviewed executor registration and handler before execution. Listing
+    this proposal or supplying its confirmation phrase grants no authority.

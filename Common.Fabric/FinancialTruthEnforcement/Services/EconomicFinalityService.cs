@@ -21,6 +21,7 @@ public class EconomicFinalityService : IEconomicFinalityService
 {
     private readonly ILogger<EconomicFinalityService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly IChainAnchorSubmitter? _anchorSubmitter;
     private const string VERSION = "7.7.7";
 
     private readonly Dictionary<string, EconomicFinalityGate> _gates = new();
@@ -28,10 +29,12 @@ public class EconomicFinalityService : IEconomicFinalityService
 
     public EconomicFinalityService(
         ILogger<EconomicFinalityService> logger,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        IChainAnchorSubmitter? anchorSubmitter = null)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _anchorSubmitter = anchorSubmitter;
     }
 
     public async Task<EconomicFinalityGate> CreateFinalityGateAsync(string transactionId, List<FinalityCondition> conditions, CancellationToken ct = default)
@@ -149,12 +152,14 @@ public class EconomicFinalityService : IEconomicFinalityService
         var merkleData = $"MERKLE:{proof.ProofHash}:{DateTime.UtcNow.Ticks}";
         proof.MerkleRoot = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(merkleData))).ToLowerInvariant();
 
-        var anchored = await AnchorToBlockchainAsync(transactionId, ct);
-        if (anchored)
+        // Anchor values are taken ONLY from a real chain receipt. If the anchor does
+        // not land, the proof stays un-anchored and revocable rather than fabricated.
+        var anchor = await SubmitAnchorAsync(proof.MerkleRoot, transactionId, ct);
+        if (anchor is not null)
         {
-            proof.BlockchainTxHash = $"0x{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"KORECHAIN:{proof.MerkleRoot}"))).ToLowerInvariant()}";
-            proof.BlockNumber = (int)(DateTime.UtcNow.Ticks % 1_000_000);
-            proof.Confirmations = 12;
+            proof.BlockchainTxHash = anchor.TxHash;
+            proof.BlockNumber = (int)anchor.BlockNumber;
+            proof.Confirmations = anchor.Confirmations;
             proof.IsIrrevocable = true;
         }
 
@@ -170,33 +175,80 @@ public class EconomicFinalityService : IEconomicFinalityService
 
     public async Task<bool> AnchorToBlockchainAsync(string transactionId, CancellationToken ct = default)
     {
-        _logger.LogInformation("Anchoring transaction {TransactionId} to KoreChain", transactionId);
+        var digest = Convert.ToHexString(
+            SHA256.HashData(Encoding.UTF8.GetBytes($"KORECHAIN:{transactionId}"))).ToLowerInvariant();
+        return await SubmitAnchorAsync(digest, transactionId, ct) is not null;
+    }
 
-        await Task.Delay(100, ct);
+    /// <summary>
+    /// Submit an anchor to the chain. Fails closed: with no configured submitter, or on
+    /// any submission error, this returns null and the caller records NO anchor values.
+    /// </summary>
+    private async Task<ChainAnchorResult?> SubmitAnchorAsync(
+        string anchorHashHex, string transactionId, CancellationToken ct)
+    {
+        if (_anchorSubmitter is null)
+        {
+            _logger.LogError(
+                "Anchor for {TransactionId} NOT submitted: no IChainAnchorSubmitter is registered. " +
+                "Refusing to record an unanchored proof as anchored.", transactionId);
+            await _auditTrail.LogAsync($"Transaction {transactionId} anchor SKIPPED - no chain submitter configured",
+                new { transactionId, anchored = false, reason = "no_submitter_registered" });
+            return null;
+        }
 
-        await _auditTrail.LogAsync($"Transaction {transactionId} anchored to KoreChain",
-            new { transactionId, anchoredAt = DateTime.UtcNow, chain = "KoreChain" });
+        try
+        {
+            var result = await _anchorSubmitter.SubmitAnchorAsync(anchorHashHex, transactionId, ct);
+            if (result is null)
+            {
+                _logger.LogError("Anchor for {TransactionId} did not confirm on chain", transactionId);
+                await _auditTrail.LogAsync($"Transaction {transactionId} anchor FAILED to confirm",
+                    new { transactionId, anchored = false, reason = "not_confirmed" });
+                return null;
+            }
 
-        return true;
+            _logger.LogInformation(
+                "Transaction {TransactionId} anchored to {Network} tx {TxHash} block {Block}",
+                transactionId, result.Network, result.TxHash, result.BlockNumber);
+            await _auditTrail.LogAsync($"Transaction {transactionId} anchored to {result.Network}",
+                new { transactionId, anchored = true, result.TxHash, result.BlockNumber, result.Confirmations, result.Network });
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Anchor submission failed for {TransactionId}", transactionId);
+            await _auditTrail.LogAsync($"Transaction {transactionId} anchor submission ERROR",
+                new { transactionId, anchored = false, error = ex.Message });
+            return null;
+        }
     }
 
     public async Task<FinalityTruthStatus> GetFinalityTruthStatusAsync(CancellationToken ct = default)
     {
-        await Task.Delay(10, ct);
+        await Task.CompletedTask;
 
-        var totalGates = _gates.Count > 0 ? _gates.Count : 10_000_000;
-        var finalizedGates = _gates.Values.Count(g => g.Status == FinalityStatus.Final || g.Status == FinalityStatus.Irrevocable);
-        if (finalizedGates == 0) finalizedGates = (int)(totalGates * 0.999);
+        // Counts are reported from observed state only. An empty store reports zero.
+        var totalGates = _gates.Count;
+        var finalizedGates = _gates.Values.Count(
+            g => g.Status == FinalityStatus.Final || g.Status == FinalityStatus.Irrevocable);
+
+        var finalityTimes = _gates.Values
+            .Where(g => g.FinalizedAt.HasValue)
+            .Select(g => g.FinalizedAt!.Value - g.CreatedAt)
+            .ToList();
 
         return new FinalityTruthStatus
         {
             TotalTransactions = totalGates,
             FinalizedTransactions = finalizedGates,
             PendingFinalization = totalGates - finalizedGates,
-            FinalizationRate = totalGates > 0 ? (decimal)finalizedGates / totalGates * 100 : 100,
-            AverageFinalityTime = TimeSpan.FromMinutes(5),
+            FinalizationRate = totalGates > 0 ? (decimal)finalizedGates / totalGates * 100 : 0,
+            AverageFinalityTime = finalityTimes.Count > 0
+                ? TimeSpan.FromTicks((long)finalityTimes.Average(t => t.Ticks))
+                : TimeSpan.Zero,
             BlockchainAnchored = _proofs.Values.Count(p => p.IsIrrevocable),
-            AllFinalityGatesPassed = _gates.Values.All(g => g.AllConditionsMet)
+            AllFinalityGatesPassed = totalGates > 0 && _gates.Values.All(g => g.AllConditionsMet)
         };
     }
 

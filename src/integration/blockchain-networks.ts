@@ -37,6 +37,7 @@ export interface NetworkConfig {
     name: string;
     symbol: string;
     decimals: number;
+    baseDenom?: string;
   };
   blockExplorer: string;
   contracts?: {
@@ -163,7 +164,7 @@ export const NETWORK_CONFIGS: Record<string, NetworkConfig> = {
     name: 'Cosmos Hub',
     chainType: ChainType.COSMOS,
     rpcUrl: 'https://rpc-cosmoshub.blockapsis.com',
-    nativeCurrency: { name: 'Cosmos', symbol: 'ATOM', decimals: 6 },
+    nativeCurrency: { name: 'Cosmos', symbol: 'ATOM', decimals: 6, baseDenom: 'uatom' },
     blockExplorer: 'https://mintscan.io/cosmos'
   }
 };
@@ -471,7 +472,15 @@ export class CosmosAdapter implements BlockchainAdapter {
       throw new Error('Client not connected');
     }
 
-    const balance = await this.client.getBalance(address, this.config.nativeCurrency.symbol.toLowerCase());
+    const denomination = this.config.nativeCurrency.baseDenom;
+    if (!denomination || denomination.trim() !== denomination) {
+      throw new Error('Cosmos base denomination is required');
+    }
+
+    const balance = await this.client.getBalance(address, denomination);
+    if (balance.denom !== denomination || typeof balance.amount !== 'string' || !/^[0-9]+$/.test(balance.amount)) {
+      throw new Error('Invalid Cosmos balance denomination or integer amount');
+    }
     return BigInt(balance.amount);
   }
 

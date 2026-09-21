@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
@@ -51,12 +52,15 @@ namespace KoreNet.API.Auth
         };
 
         private static readonly SemaphoreSlim SecretRefreshLock = new(1, 1);
-        private static string[]? _cachedVaultKeys;
-        private static DateTimeOffset _vaultKeyExpiresAt;
+
+        // Keyed by vault URI + secret names: an unkeyed cache would serve keys read for one
+        // configuration to a handler configured against a different vault or secret set.
+        private static readonly ConcurrentDictionary<string, (string[] Keys, DateTimeOffset ExpiresAt)> CachedVaultKeys = new(StringComparer.Ordinal);
 
         private readonly string[] _inlineKeys;
         private readonly SecretClient? _secretClient;
         private readonly string[] _secretNames;
+        private readonly string _vaultCacheKey = string.Empty;
 
         public AgentApiKeyAuthenticationHandler(
             IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -92,6 +96,7 @@ namespace KoreNet.API.Auth
                     {
                         ExcludeEnvironmentCredential = true
                     }));
+                _vaultCacheKey = $"{parsedVaultUri.AbsoluteUri}|{string.Join(',', _secretNames)}";
             }
         }
 
@@ -132,15 +137,15 @@ namespace KoreNet.API.Auth
                 return Array.Empty<string>();
 
             var now = DateTimeOffset.UtcNow;
-            if (_cachedVaultKeys is not null && now < _vaultKeyExpiresAt)
-                return _cachedVaultKeys;
+            if (CachedVaultKeys.TryGetValue(_vaultCacheKey, out var cached) && now < cached.ExpiresAt)
+                return cached.Keys;
 
             await SecretRefreshLock.WaitAsync(Context.RequestAborted);
             try
             {
                 now = DateTimeOffset.UtcNow;
-                if (_cachedVaultKeys is not null && now < _vaultKeyExpiresAt)
-                    return _cachedVaultKeys;
+                if (CachedVaultKeys.TryGetValue(_vaultCacheKey, out cached) && now < cached.ExpiresAt)
+                    return cached.Keys;
 
                 var keys = new List<string>();
                 foreach (var name in _secretNames)
@@ -159,9 +164,9 @@ namespace KoreNet.API.Auth
                     }
                 }
 
-                _cachedVaultKeys = keys.ToArray();
-                _vaultKeyExpiresAt = now.AddMinutes(5);
-                return _cachedVaultKeys;
+                var resolved = keys.ToArray();
+                CachedVaultKeys[_vaultCacheKey] = (resolved, now.AddMinutes(5));
+                return resolved;
             }
             finally
             {

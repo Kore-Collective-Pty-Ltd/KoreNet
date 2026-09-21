@@ -49,7 +49,7 @@ namespace KoreNet.API.Services
         private static readonly Dictionary<string, string> ExternalBankApiUrls = new(StringComparer.OrdinalIgnoreCase)
         {
             // South Africa
-            ["FIRNZAJJ"] = "https://api.fnb.co.za",
+            ["FIRNZAJJ"] = "https://api.p.fnb.co.za/apigateway",
             ["ABSAZAJJ"] = "https://api.absa.co.za",
             ["CABLZAJJ"] = "https://api.capitecbank.co.za",
             ["NEDSZAJJ"] = "https://api.nedbank.co.za",

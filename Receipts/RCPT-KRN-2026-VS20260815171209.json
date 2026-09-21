@@ -1,0 +1,55 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260815171209",
+  "kind": "verification-suite",
+  "correlationId": "03dfc760-fbdb-4faf-909d-06e9a82effba",
+  "startedUtc": "2026-08-15T15:11:10.5350375Z",
+  "finishedUtc": "2026-08-15T15:12:09.9595490Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "Verify PNR GO-LIVE armed state, kill-switch clear, KORS readiness, GBCC Sentinel KoreOps deployments, and whether GBA has a live service.",
+  "counts": {
+    "PASS": 2
+  },
+  "results": [
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-status-monitor",
+      "tool": "Agent Status Monitor",
+      "status": "PASS",
+      "evidence": {
+        "fullyReady": 171,
+        "mcpPods": 171,
+        "running": 171
+      },
+      "correlationId": "03dfc760-fbdb-4faf-909d-06e9a82effba",
+      "atUtc": "2026-08-15T15:11:41.9761719Z"
+    },
+    {
+      "priority": 8,
+      "domain": "Agents",
+      "key": "agent-evidence-collector",
+      "tool": "Agent Evidence Collector",
+      "status": "PASS",
+      "evidence": {
+        "notReadyList": null,
+        "totalAgents": 171,
+        "notReady": 0
+      },
+      "correlationId": "03dfc760-fbdb-4faf-909d-06e9a82effba",
+      "atUtc": "2026-08-15T15:12:09.9260482Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

@@ -101,7 +101,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real USDT transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Polygon transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Polygon"
+                };
             }
 
             var amountInUnits = new BigInteger(amount * 1000000); // USDT has 6 decimals
@@ -115,7 +120,12 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real USDT transfer via Polygon RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Polygon transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Polygon"
+                };
         }
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateMaticTransactionAsync(string toAddress, double amount)
@@ -136,7 +146,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real MATIC transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Polygon transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Polygon"
+                };
             }
             
             await _auditTrail.LogAsync("PolygonValidatorMaticTransactionAttempt", new
@@ -146,43 +161,39 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real MATIC transfer via Polygon RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Polygon transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Polygon"
+                };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            try
-            {
-                if (!string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66)
-                {
-                    await _auditTrail.LogAsync("PolygonValidatorValidation", new
-                    {
-                        txHash,
-                        validated = true,
-                        timestamp = DateTime.UtcNow,
-                        note = "Transaction validation bypassed due to RPC connectivity issues"
-                    });
+            var nodeUrl = _configuration["KoreChain:Validators:Polygon:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("POLYGON_NODE_URL")
+                ?? "https://polygon-rpc.com";
 
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult
-                    {
-                        Success = true,
-                        TransactionHash = txHash,
-                        BlockNumber = "52000000",
-                        GasUsed = "65000"
-                    };
-                }
+            var receipt = await EvmTransactionVerifier.GetReceiptAsync(nodeUrl, txHash);
 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = "Invalid transaction hash format",
-                    TransactionHash = txHash
-                };
-            }
-            catch (Exception ex)
+            await _auditTrail.LogAsync("PolygonValidatorValidation", new
             {
-                throw;
-            }
+                txHash,
+                validated = receipt.Confirmed,
+                blockNumber = receipt.BlockNumber,
+                error = receipt.Error,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = receipt.Confirmed,
+                TransactionHash = txHash,
+                BlockNumber = receipt.BlockNumber,
+                GasUsed = receipt.GasUsed,
+                Error = receipt.Error
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
