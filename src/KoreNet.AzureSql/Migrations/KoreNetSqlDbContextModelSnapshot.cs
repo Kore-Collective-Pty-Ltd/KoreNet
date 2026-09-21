@@ -22,6 +22,239 @@ namespace KoreNet.AzureSql.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Evidence.AuditEvent", b =>
+                {
+                    b.Property<long>("EventPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("event_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("EventPk"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("action");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("actor");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("correlation_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("detail");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("entity_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("EntryHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("entry_hash")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("EventId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("event_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("event_type");
+
+                    b.Property<string>("KoreId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("kore_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("PreviousHash")
+                        .HasColumnType("char(64)")
+                        .HasColumnName("previous_hash")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("recorded_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("Uetr")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)")
+                        .HasColumnName("uetr")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.HasKey("EventPk");
+
+                    b.HasIndex("CorrelationId")
+                        .HasDatabaseName("IX_audit_events_correlation");
+
+                    b.HasIndex("EntryHash")
+                        .IsUnique()
+                        .HasDatabaseName("UX_audit_events_entry_hash");
+
+                    b.HasIndex("EventId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_audit_events_event_id");
+
+                    b.HasIndex("EntityType", "EntityId")
+                        .HasDatabaseName("IX_audit_events_entity");
+
+                    b.ToTable("audit_events", "evidence", t =>
+                        {
+                            t.HasCheckConstraint("CK_audit_events_actor_present", "LEN(LTRIM([actor])) > 0");
+
+                            t.HasCheckConstraint("CK_audit_events_hash_length", "LEN([entry_hash]) = 64");
+
+                            t.HasCheckConstraint("CK_audit_events_previous_hash_length", "[previous_hash] IS NULL OR LEN([previous_hash]) = 64");
+                        });
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Evidence.EvidenceArtefact", b =>
+                {
+                    b.Property<long>("ArtefactPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("artefact_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ArtefactPk"));
+
+                    b.Property<string>("ArtefactType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("artefact_type");
+
+                    b.Property<string>("BankReference")
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("bank_reference")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("correlation_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("detail");
+
+                    b.Property<DateTimeOffset?>("OriginatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("originated_at");
+
+                    b.Property<string>("Provenance")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)")
+                        .HasColumnName("provenance")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("ProviderReference")
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("provider_reference")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("received_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("ReportingState")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("reporting_state")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("SourceChannel")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("source_channel");
+
+                    b.Property<string>("SourceFileName")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasColumnName("source_file_name");
+
+                    b.Property<string>("SourceSha256")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("source_sha256")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<bool>("SupportsExternalAssertion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("supports_external_assertion");
+
+                    b.Property<string>("Uetr")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)")
+                        .HasColumnName("uetr")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.HasKey("ArtefactPk");
+
+                    b.HasIndex("SourceSha256")
+                        .IsUnique()
+                        .HasDatabaseName("UX_evidence_artefacts_sha256");
+
+                    b.HasIndex("Uetr")
+                        .HasDatabaseName("IX_evidence_artefacts_uetr")
+                        .HasFilter("[uetr] IS NOT NULL");
+
+                    b.HasIndex("Provenance", "SupportsExternalAssertion")
+                        .HasDatabaseName("IX_evidence_artefacts_provenance");
+
+                    b.ToTable("artefacts", "evidence", t =>
+                        {
+                            t.HasCheckConstraint("CK_evidence_artefacts_external_support_earned", "[supports_external_assertion] = 0 OR ([provenance] IN ('EXTERNAL_BANK','EXTERNAL_PROVIDER') AND ([bank_reference] IS NOT NULL OR [provider_reference] IS NOT NULL))");
+
+                            t.HasCheckConstraint("CK_evidence_artefacts_provenance", "[provenance] IN ('EXTERNAL_BANK','EXTERNAL_PROVIDER','INTERNAL_GENERATED','DERIVED')");
+
+                            t.HasCheckConstraint("CK_evidence_artefacts_reporting_state", "[reporting_state] IN ('CODE_DEFINED','RESOURCE_DISCOVERED','RESOURCE_PROVISIONED','RESOURCE_HEALTHY','RESOURCE_CERTIFIED','BLOCKED_BY_EXTERNAL_DEPENDENCY')");
+
+                            t.HasCheckConstraint("CK_evidence_artefacts_sha256_length", "LEN([source_sha256]) = 64");
+                        });
+                });
+
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Ledger.JournalEntry", b =>
                 {
                     b.Property<long>("EntryPk")
