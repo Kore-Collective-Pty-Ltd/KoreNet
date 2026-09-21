@@ -72,6 +72,11 @@ def healthz() -> Dict[str, str]:
 
 @app.get("/readyz")
 def readyz() -> Dict[str, Any]:
+    try:
+        _store.assert_ready()
+    except Exception:
+        emit_error("infrastructure", "PG_READINESS_FAILED", "Event store readiness failed", correlation_id="readiness")
+        raise HTTPException(status_code=503, detail="event store unavailable")
     return {"status": "ready", "service": SERVICE, "executionMode": "propose-only",
             "settlementRunbook": RUNBOOK_ID}
 

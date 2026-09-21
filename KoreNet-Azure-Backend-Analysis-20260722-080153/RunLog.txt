@@ -1,0 +1,4 @@
+2026-07-22 08:01:53 | INFO  | Output folder created: KoreNet-Azure-Backend-Analysis-20260722-080153
+2026-07-22 08:01:53 | INFO  | Error log initialized: KoreNet-Azure-Backend-Analysis-20260722-080153\Errors.log
+2026-07-22 08:01:53 | INFO  | Connecting to Azure...
+2026-07-22 08:01:53 | INFO  | Fatal: Could not connect to Azure or set subscription context.

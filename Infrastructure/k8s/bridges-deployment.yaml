@@ -83,6 +83,14 @@ spec:
       containers:
       - name: bridge
         image: korenetsacr.azurecr.io/korebridge:7.7.7
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -193,6 +201,14 @@ spec:
       containers:
       - name: bridge
         image: korenetsacr.azurecr.io/korebridge:7.7.7
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -358,6 +374,14 @@ spec:
       containers:
       - name: bridge
         image: korenetsacr.azurecr.io/korebridge:7.7.7
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
         ports:
         - containerPort: 8080
         - containerPort: 50051

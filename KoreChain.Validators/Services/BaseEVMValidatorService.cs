@@ -52,60 +52,72 @@ namespace KoreChain.Validators.Services
 
         protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress)
         {
-            // PRODUCTION: Validate configuration before attempting transaction
+            // No broadcast path exists here: there is no signer, no nonce management and no
+            // eth_sendRawTransaction call. Reporting Success would assert a transfer that never
+            // happened, so this refuses instead.
             var nodeUrl = _nodeUrl ?? Environment.GetEnvironmentVariable($"{_blockchainName.ToUpper()}_NODE_URL");
-            var privateKey = _privateKey ?? Environment.GetEnvironmentVariable($"{_blockchainName.ToUpper()}_PRIVATE_KEY");
-            
-            if (string.IsNullOrEmpty(nodeUrl) || string.IsNullOrEmpty(privateKey))
+            var privateKeyConfigured = !string.IsNullOrEmpty(
+                _privateKey ?? Environment.GetEnvironmentVariable($"{_blockchainName.ToUpper()}_PRIVATE_KEY"));
+
+            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new
             {
-                await _auditTrail.LogAsync($"{_blockchainName}ValidatorConfigError", new
-                {
-                    toAddress,
-                    amount,
-                    currency,
-                    contractAddress,
-                    nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
-                    privateKeyConfigured = !string.IsNullOrEmpty(privateKey),
-                    note = "PRODUCTION: Missing required configuration for real blockchain transfer"
-                });
-                
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
-            }
-            
-            await _auditTrail.LogAsync($"{_blockchainName}ValidatorTransactionAttempt", new
-            {
+                action = "CreateStandardEVMTransaction_REFUSED",
                 toAddress,
                 amount,
                 currency,
                 contractAddress,
-                note = $"PRODUCTION: Attempting real {_blockchainName} transfer via RPC"
-            });
-            
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
-        }
-
-        public virtual async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
-        {
-            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
-                action = "ValidateTransaction", 
-                txHash 
+                nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
+                privateKeyConfigured,
+                reason = "No broadcast implementation on this base; nothing was submitted to the chain"
             });
 
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
+                Success = false,
+                Error = $"{_blockchainName} transfer was not submitted: this validator has no transaction broadcast implementation. "
+                        + "Nothing was sent to the chain.",
+                Amount = (decimal)amount,
+                Currency = currency,
+                NetworkName = _blockchainName
+            };
+        }
+
+        public virtual async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        {
+            var nodeUrl = _nodeUrl ?? Environment.GetEnvironmentVariable($"{_blockchainName.ToUpper()}_NODE_URL");
+            var receipt = await EvmTransactionVerifier.GetReceiptAsync(nodeUrl, txHash);
+
+            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new {
+                action = "ValidateTransaction",
+                txHash,
+                validated = receipt.Confirmed,
+                blockNumber = receipt.BlockNumber,
+                error = receipt.Error
+            });
+
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = receipt.Confirmed,
                 TransactionHash = txHash,
+                BlockNumber = receipt.BlockNumber,
+                GasUsed = receipt.GasUsed,
+                Error = receipt.Error,
                 NetworkName = _blockchainName
             };
         }
 
         public virtual async Task<bool> IsValidatorRunningAsync()
         {
-            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
-                action = "HealthCheck" 
+            var nodeUrl = _nodeUrl ?? Environment.GetEnvironmentVariable($"{_blockchainName.ToUpper()}_NODE_URL");
+            var reachable = await EvmTransactionVerifier.IsNodeReachableAsync(nodeUrl);
+
+            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new {
+                action = "HealthCheck",
+                nodeUrlConfigured = !string.IsNullOrEmpty(nodeUrl),
+                reachable
             });
 
-            return true;
+            return reachable;
         }
     }
 }

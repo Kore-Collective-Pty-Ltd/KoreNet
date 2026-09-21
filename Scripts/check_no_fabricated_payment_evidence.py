@@ -52,11 +52,28 @@ VIOLATIONS: list[tuple[str, re.Pattern[str], str]] = [
 ALLOW_MARKER = "evidence-guard:allow"
 
 
+def nested_repo_roots(root: Path) -> set[Path]:
+    """Directories below ``root`` that are their own git worktree or repository.
+
+    A worktree checked out inside the tree is a second copy of this same repo, so
+    scanning it reports every violation twice. A guard that doubles its own count
+    is one people learn to ignore.
+    """
+    roots: set[Path] = set()
+    for marker in root.rglob(".git"):
+        if marker.parent != root:
+            roots.add(marker.parent)
+    return roots
+
+
 def iter_source(root: Path):
+    nested = nested_repo_roots(root)
     for path in root.rglob("*"):
         if not path.is_file() or path.suffix not in SOURCE_SUFFIXES:
             continue
         if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        if any(repo in path.parents for repo in nested):
             continue
         # The guard itself and its tests describe the patterns they detect.
         if path.name == Path(__file__).name or "check_no_fabricated" in path.name:

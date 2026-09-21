@@ -58,7 +58,12 @@ public static class DependencyInjection
 
         services.AddScoped<IConnectorRegistryService, ConnectorRegistryService>();
 
-        services.AddHttpClient(nameof(ConnectorObApiGatewayService));
+        services.AddHttpClient(nameof(ConnectorObApiGatewayService))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+            });
         services.AddScoped<IConnectorObApiGatewayService, ConnectorObApiGatewayService>();
 
         return services;
@@ -90,7 +95,12 @@ public static class DependencyInjection
             return;
         }
 
-        services.AddHttpClient<TConnector>();
+        services.AddHttpClient<TConnector>()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+            });
         services.AddScoped<ICoreBankingConnector>(sp => sp.GetRequiredService<TConnector>());
     }
 

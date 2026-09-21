@@ -127,4 +127,7 @@ public interface ITeamsApprovalService
 /// </summary>
 public interface IApprovalService : ITeamsApprovalService
 {
+    Task<TeamsApprovalDto> CreateR1ActivationApprovalAsync(Guid caseId, string requestedByAadId,
+        string requestedByDisplayName, Guid correlationId, System.Text.Json.JsonElement parameters,
+        CancellationToken cancellationToken = default);
 }

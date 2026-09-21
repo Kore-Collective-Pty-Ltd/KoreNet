@@ -18,6 +18,7 @@ import hashlib
 import hmac
 import json
 import logging
+import math
 import os
 import threading
 import time
@@ -424,6 +425,15 @@ def _registry_spec() -> List[Dict[str, Any]]:
             "/health",
             ["*"],
         ),
+        _s(
+            "cards-portal",
+            "Cards Portal",
+            "applications",
+            "CARDS_PORTAL_URL",
+            "https://cards.korenet.cloud",
+            "/health",
+            ["cards", "crm"],
+        ),
         # Websites
         _s(
             "suite-site",
@@ -567,36 +577,82 @@ def build_topology() -> Dict[str, Any]:
     }
 
 
+class _NoProbeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def _probe_one(base_url: str, health: str, timeout: float) -> Dict[str, Any]:
     url = base_url.rstrip("/") + health
-    started = time.time()
+    started = time.monotonic()
+    result: Dict[str, Any] = {
+        "reachable": False,
+        "status": None,
+        "healthy": None,
+        "verificationScope": "configured_health_endpoint",
+        "reason": "transport_failure",
+    }
     try:
-        req = urllib.request.Request(url, method="GET", headers={"Accept": "*/*"})
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return {
-                "reachable": True,
-                "status": resp.status,
-                "latencyMs": round((time.time() - started) * 1000, 1),
-            }
+        req = urllib.request.Request(
+            url, method="GET", headers={"Accept": "application/json, text/plain"}
+        )
+        opener = urllib.request.build_opener(_NoProbeRedirect())
+        with opener.open(req, timeout=timeout) as resp:
+            result.update(reachable=True, status=resp.status)
+            body = resp.read(65537)
+            if len(body) > 65536:
+                result["reason"] = "response_too_large"
+            elif not 200 <= resp.status < 300:
+                result.update(healthy=False, reason="http_error")
+            else:
+                content_type = resp.headers.get_content_type()
+                text = body.decode("utf-8").strip()
+                state = None
+                if content_type == "application/json" or content_type.endswith("+json"):
+                    payload = json.loads(text)
+                    if isinstance(payload, dict):
+                        state = payload.get("status")
+                        if payload.get("success") is False or payload.get("ok") is False:
+                            state = "unhealthy"
+                elif content_type == "text/plain":
+                    state = text
+                if isinstance(state, str) and state.lower() in {"healthy", "ready", "ok"}:
+                    result.update(healthy=True, reason="health_confirmed")
+                elif isinstance(state, str) and state.lower() in {"unhealthy", "degraded", "unavailable", "not_ready", "error", "failed"}:
+                    result.update(healthy=False, reason="backend_unhealthy")
+                else:
+                    result["reason"] = "unrecognized_health_response"
     except urllib.error.HTTPError as exc:
-        return {
-            "reachable": True,
-            "status": exc.code,
-            "latencyMs": round((time.time() - started) * 1000, 1),
-        }
+        result.update(reachable=True, status=exc.code)
+        if exc.code in (401, 403):
+            result["reason"] = "authentication_required"
+        elif 300 <= exc.code < 400:
+            result["reason"] = "redirect_not_followed"
+        else:
+            result.update(healthy=False, reason="http_error")
+        exc.close()
+    except (ValueError, UnicodeError):
+        result["reason"] = "invalid_health_response"
     except Exception as exc:  # noqa: BLE001 - probe is best-effort
-        return {
-            "reachable": False,
-            "status": None,
-            "latencyMs": round((time.time() - started) * 1000, 1),
-            "error": str(exc)[:160],
-        }
+        result["error"] = type(exc).__name__
+    result["latencyMs"] = round((time.monotonic() - started) * 1000, 1)
+    return result
 
 
 def health(
-    probe: bool = False, timeout: float = 1.5, probe_limit: int = 8
+    probe: bool = False, timeout: float = 1.5, probe_limit: int = 8,
+    target_keys: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     entries = registry()
+    if not isinstance(probe_limit, int) or isinstance(probe_limit, bool) or not 1 <= probe_limit <= 16:
+        raise ValueError("limit must be an integer from 1 to 16")
+    if not math.isfinite(timeout) or not 0.1 <= timeout <= 3:
+        raise ValueError("timeout must be between 0.1 and 3 seconds")
+    if target_keys is not None:
+        registered_keys = {entry["key"] for entry in entries}
+        if not target_keys or len(target_keys) > 16 or len(set(target_keys)) != len(target_keys) or any(key not in registered_keys for key in target_keys):
+            raise ValueError("targets must contain 1 to 16 unique registered keys")
+    selected = entries if target_keys is None else [entry for entry in entries if entry["key"] in target_keys]
     by_category: Dict[str, int] = {}
     for e in entries:
         by_category[e["category"]] = by_category.get(e["category"], 0) + 1
@@ -615,12 +671,17 @@ def health(
         # Bounded, best-effort reachability. Capped so the request can never hang
         # on a large fan of unreachable in-cluster targets.
         probed = []
-        for e in entries[:probe_limit]:
+        for e in selected[:probe_limit]:
             probed.append({**e, **_probe_one(e["baseUrl"], e["health"], timeout)})
         result["probe"] = {
             "checked": len(probed),
             "reachable": sum(1 for p in probed if p.get("reachable")),
+            "healthy": sum(1 for p in probed if p.get("healthy") is True),
+            "unhealthy": sum(1 for p in probed if p.get("healthy") is False),
+            "unverified": sum(1 for p in probed if p.get("healthy") is None),
             "limit": probe_limit,
+            "selected": len(selected),
+            "notChecked": len(selected) - len(probed),
             "targets": probed,
         }
     return result
@@ -721,7 +782,19 @@ def register_ecosystem_wiring(app) -> None:
     @require_role(*ECOSYSTEM_ROLES)
     def api_ecosystem_health():
         probe = request.args.get("probe", "").lower() in ("1", "true", "yes")
-        return jsonify(health(probe=probe))
+        try:
+            allowed = {"probe", "targets", "limit", "timeout"}
+            if any(key not in allowed or len(request.args.getlist(key)) != 1 for key in request.args):
+                raise ValueError("unknown or repeated health query parameter")
+            targets = request.args.get("targets")
+            return jsonify(health(
+                probe=probe,
+                timeout=float(request.args.get("timeout", "1.5")),
+                probe_limit=int(request.args.get("limit", "8")),
+                target_keys=targets.split(",") if targets is not None else None,
+            ))
+        except ValueError:
+            return jsonify({"success": False, "error": "invalid_health_query"}), 400
 
     @app.route("/api/ecosystem/fanout", methods=["POST"])
     @require_role(*ECOSYSTEM_ROLES)

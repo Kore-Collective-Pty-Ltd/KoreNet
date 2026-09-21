@@ -1,0 +1,18 @@
+{
+  "image": "korenetsacr.azurecr.io/inward-confirmation-ingestor@sha256:e74b8d52a1ef49e69d4bc186de9a15d4ea3c74d06fe07343d20b5f1480983f6c",
+  "rollbackImage": "korenetsacr.azurecr.io/inward-confirmation-ingestor@sha256:388e8a6ca27367e7260bdac45947a5023cd6fdd1baee01c8972ef36bb37704eb",
+  "expectedCurrentImage": "korenetsacr.azurecr.io/inward-confirmation-ingestor:20260814-bankapi",
+  "expectedDeploymentUid": "2c059b7d-ef1f-4c62-95c4-b9048bda024f",
+  "expectedSpecSha256": "2270e1597443aaaadf1952ea82b177513c6c57eca7b1daeaaa0a1cd66c17b069",
+  "sourceCommit": "18facb5bb97825ee2cb642c46d08706d3661d3fa",
+  "buildEvidenceSha256": "ffeefde776b4795536711b53fced9d851a98f4433b5e165a0e4d3b0d92634816",
+  "rollbackOnFailure": true,
+  "execute": false,
+  "executionIntentObject": {
+    "runbookId": "RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001",
+    "requestedAction": "ROLLOUT_INWARD_INGESTOR_IMAGE",
+    "movesMoney": false,
+    "financialExecution": false,
+    "deploymentPerformed": true
+  }
+}

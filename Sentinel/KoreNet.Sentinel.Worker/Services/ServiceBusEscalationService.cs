@@ -17,7 +17,7 @@ public class ServiceBusEscalationService : IServiceBusEscalationService, IAsyncD
     private ServiceBusSender? _sender;
 
     public string ChannelName => "ServiceBus";
-    public bool IsConfigured => !string.IsNullOrEmpty(_options.ConnectionString);
+    public bool IsConfigured => _sender is not null;
 
     public ServiceBusEscalationService(
         IOptions<ServiceBusEscalationOptions> options,
@@ -26,11 +26,8 @@ public class ServiceBusEscalationService : IServiceBusEscalationService, IAsyncD
         _options = options.Value;
         _logger = logger;
 
-        if (IsConfigured)
-        {
-            _client = new ServiceBusClient(_options.ConnectionString);
-            _sender = _client.CreateSender(_options.TopicName ?? "visibility-escalations");
-        }
+        (_client, _sender) = ServiceBusChannelFactory.TryCreateSender(
+            _options.ConnectionString, _options.TopicName ?? "visibility-escalations", ChannelName, logger);
     }
 
     public async Task<ChannelResult> SendEscalationAsync(EscalationPayload payload)

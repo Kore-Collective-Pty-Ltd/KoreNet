@@ -99,7 +99,7 @@ public class GenesisController : ControllerBase
     /// <summary>
     /// Gets a specific epoch by its ID.
     /// </summary>
-    [HttpGet("{epochId}")]
+    [HttpGet("{epochId:regex(^EPOCH-.+$)}")]
     [AllowAnonymous]
     public async Task<IActionResult> GetEpoch(string epochId)
     {

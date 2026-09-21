@@ -141,8 +141,10 @@ public class KoreNetController : ControllerBase
 
     private async Task<bool> ValidateZKProofAsync(string circuitId, decimal[]? publicInputs, byte[]? proof)
     {
-        // PRODUCTION: Real Sentinel KoreNet operation via service
-        return proof != null && proof.Length > 0 && publicInputs != null && publicInputs.Length > 0;
+        // A non-empty proof is not a verified proof; no verifier is wired, so never assert validity.
+        _logger.LogWarning(
+            "ZK proof verifier not configured; reporting circuit {CircuitId} as not validated", circuitId);
+        return await Task.FromResult(false);
     }
 
     private Task<string> AnchorResultAsync(bool isValid, string circuitId)

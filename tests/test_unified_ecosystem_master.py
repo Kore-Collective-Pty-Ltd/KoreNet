@@ -25,9 +25,12 @@ def test_life_ladder_gate_ok(mock_life):
     assert result.detail["lifeEqualsKoreNet"] is True
 
 
-def test_general_benjii_quorum_authority():
+def test_general_benjii_quorum_authority(monkeypatch, tmp_path):
+    from korenet_infrastructure.sovereign import unified_ecosystem_master as master
+
+    monkeypatch.setattr(master, "write_quorum_evidence", lambda envelope: tmp_path / "quorum.json")
     result = step_general_benjii_quorum("test-cid", active_phase="UNIFIED_ECOSYSTEM")
-    assert result.detail["quorumAuthority"] == "general-benjii"
+    assert result.detail["quorumAuthority"] == "benjii-prime"
     assert result.detail["executionEngine"] == "copilot-prime"
 
 
@@ -69,4 +72,15 @@ def test_run_master_probe_ready(
         include_uetr_uv=False,
     )
     assert report["status"] == "PROBE_READY"
-    assert report["commandTriad"]["quorumAuthority"] == "general-benjii"
+    assert report["commandTriad"]["quorumAuthority"] == "benjii-prime"
+
+
+def test_master_report_preserves_configured_command_triad(monkeypatch):
+    from korenet_infrastructure.sovereign import unified_ecosystem_master as master
+
+    configured = {"quorumAuthority": "test-authority", "executionEngine": "test-engine"}
+    monkeypatch.setattr(master, "load_fleet_quorum_config", lambda: {"commandTriad": configured})
+    monkeypatch.setattr(master, "step_self_heal_probe", lambda correlation_id: PhaseResult(phase="SELF_HEAL_PROBE", ok=True))
+    report = master.run_unified_ecosystem_master(correlation_id="test-cid", execute=False, phases=["SELF_HEAL_PROBE"])
+    assert report["commandTriad"] == configured
+    assert report["commandTriad"] is not configured

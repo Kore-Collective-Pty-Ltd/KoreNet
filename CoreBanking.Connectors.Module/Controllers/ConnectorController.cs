@@ -30,6 +30,11 @@ public class ConnectorController : ControllerBase
     public async Task<IActionResult> CheckAllHealth(CancellationToken ct)
     {
         var results = await _registry.CheckAllHealthAsync(ct);
+        if (results.Count == 0)
+        {
+            return StatusCode(503, new { isHealthy = false, code = "NO_CONFIGURED_CONNECTORS" });
+        }
+
         var allHealthy = results.All(r => r.Value.IsHealthy);
         return allHealthy ? Ok(results) : StatusCode(503, results);
     }

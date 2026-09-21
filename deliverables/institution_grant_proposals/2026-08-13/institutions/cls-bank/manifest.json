@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "CLS Bank",
+  "abbreviation": "CLS",
+  "registryType": "FX Settlement",
+  "registryHeadquarters": "New York",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedCurrencyEquivalent": "50000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "0aa469353bc715675e122688459349b906c3e75fcdfaedafe641bce797af9cab",
+      "sizeBytes": 3681
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "aed27dd8be2b1ce37af94a77b215b66bfce2d9524defb1f7860d810b111e0426",
+      "sizeBytes": 4065
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "a864b6144bf0896f8c0f6d95f15549405f1c2ae788851d88e1ce99db85531a6b",
+      "sizeBytes": 3668
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "76fb469b5602effab57e309ac97b83543bb7efd39f701b6ae72eef8eb488d89d",
+      "sizeBytes": 3846
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "fd940e1f5bc94ce6e325559a7bdcb22103755447f3d43809c85ec5e7e1ee6727",
+      "sizeBytes": 3717
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "a50bb7c7a116674e08da5b90ae8c85146af509c0d1a8888db9746c56d07ad4c2",
+      "sizeBytes": 4893
+    }
+  ]
+}

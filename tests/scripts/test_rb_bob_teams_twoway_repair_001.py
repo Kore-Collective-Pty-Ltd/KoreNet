@@ -17,11 +17,14 @@ SPEC.loader.exec_module(RUNBOOK)
 
 CORRELATION_ID = "5a716f2b-2bd8-4e4c-9e51-3d195c65d42f"
 SECRET_SENTINEL = "never-print-this-secret-value"
+TEST_BOT_SLOT = 7
+BOB_NAME_ENV, BOB_APP_ID_ENV, BOB_PASSWORD_ENV = RUNBOOK.bob_env_names(TEST_BOT_SLOT)
 
 
 def valid_parameters(execute: bool) -> dict[str, Any]:
     return {
         "execute": execute,
+        "botSlotIndex": TEST_BOT_SLOT,
         "executionIntentObject": {
             "runbookId": RUNBOOK.RUNBOOK_ID,
             "requestedAction": RUNBOOK.EXPECTED_ACTION,
@@ -35,16 +38,16 @@ def deployment_payload(repaired: bool) -> str:
     environment = [
         {"name": "Unrelated", "value": "preserved"},
         {
-            "name": RUNBOOK.BOB_NAME_ENV,
+            "name": BOB_NAME_ENV,
             "value": RUNBOOK.BOB_NAME if repaired else "Bob",
         },
         {
-            "name": RUNBOOK.BOB_APP_ID_ENV,
+            "name": BOB_APP_ID_ENV,
             "value": RUNBOOK.BOB_APP_ID if repaired else "stale-app-id",
         },
         (
             {
-                "name": RUNBOOK.BOB_PASSWORD_ENV,
+                "name": BOB_PASSWORD_ENV,
                 "valueFrom": {
                     "secretKeyRef": {
                         "name": RUNBOOK.SECRET_NAME,
@@ -53,7 +56,7 @@ def deployment_payload(repaired: bool) -> str:
                 },
             }
             if repaired
-            else {"name": RUNBOOK.BOB_PASSWORD_ENV, "value": "stale-reference"}
+            else {"name": BOB_PASSWORD_ENV, "value": "stale-reference"}
         ),
     ]
     return json.dumps(
@@ -113,7 +116,11 @@ class FakeCluster:
                 raise RuntimeError("simulated post-delete verification failure")
             if not self.ingress_present:
                 return None
-            return ingress_payload() if "yaml" in args else f"ingress/{RUNBOOK.STALE_INGRESS_NAME}"
+            return (
+                ingress_payload()
+                if "yaml" in args
+                else f"ingress/{RUNBOOK.STALE_INGRESS_NAME}"
+            )
         if args[:2] == ["patch", "deployment"]:
             self.repaired = True
             return "patched"
@@ -138,7 +145,9 @@ def configure_environment(monkeypatch: pytest.MonkeyPatch, execute: bool) -> Non
     monkeypatch.setenv("KORENET_CORRELATION_ID", CORRELATION_ID)
     monkeypatch.setenv("KORENET_RUNBOOK_ID", RUNBOOK.RUNBOOK_ID)
     monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", RUNBOOK.EXPECTED_PHRASE)
-    monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(valid_parameters(execute)))
+    monkeypatch.setenv(
+        "KORENET_RUNBOOK_PARAMETERS", json.dumps(valid_parameters(execute))
+    )
 
 
 def command_names(cluster: FakeCluster) -> list[tuple[str, str]]:
@@ -159,7 +168,9 @@ def test_dry_run_is_default_safe_and_never_outputs_secret_value(
     assert event["status"] == "DRY_RUN"
     assert event["correlationId"] == CORRELATION_ID
     assert SECRET_SENTINEL not in output
-    assert not {"patch", "delete", "apply"} & {name for name, _ in command_names(cluster)}
+    assert not {"patch", "delete", "apply"} & {
+        name for name, _ in command_names(cluster)
+    }
 
 
 def test_execute_json_patches_only_bob_then_deletes_exact_ingress(
@@ -172,22 +183,33 @@ def test_execute_json_patches_only_bob_then_deletes_exact_ingress(
 
     assert RUNBOOK.main() == 0
 
-    patch_args = next(args for args, _ in cluster.commands if args[:2] == ["patch", "deployment"])
+    patch_args = next(
+        args for args, _ in cluster.commands if args[:2] == ["patch", "deployment"]
+    )
     patch = json.loads(patch_args[patch_args.index("--patch") + 1])
     assert patch_args[2] == RUNBOOK.DEPLOYMENT_NAME
-    assert patch_args[patch_args.index("--namespace") + 1] == RUNBOOK.DEPLOYMENT_NAMESPACE
+    assert (
+        patch_args[patch_args.index("--namespace") + 1] == RUNBOOK.DEPLOYMENT_NAMESPACE
+    )
     assert patch_args[patch_args.index("--type") + 1] == "json"
     assert {item["value"]["name"] for item in patch} == {
-        RUNBOOK.BOB_NAME_ENV,
-        RUNBOOK.BOB_APP_ID_ENV,
-        RUNBOOK.BOB_PASSWORD_ENV,
+        BOB_NAME_ENV,
+        BOB_APP_ID_ENV,
+        BOB_PASSWORD_ENV,
     }
     assert all(item["op"] == "replace" for item in patch)
     assert all("/env/" in item["path"] for item in patch)
-    delete_args = next(args for args, _ in cluster.commands if args[:2] == ["delete", "ingress"])
+    delete_args = next(
+        args for args, _ in cluster.commands if args[:2] == ["delete", "ingress"]
+    )
     assert delete_args[2] == RUNBOOK.STALE_INGRESS_NAME
-    assert delete_args[delete_args.index("--namespace") + 1] == RUNBOOK.STALE_INGRESS_NAMESPACE
-    assert command_names(cluster).index(("patch", "deployment")) < command_names(cluster).index(("delete", "ingress"))
+    assert (
+        delete_args[delete_args.index("--namespace") + 1]
+        == RUNBOOK.STALE_INGRESS_NAMESPACE
+    )
+    assert command_names(cluster).index(("patch", "deployment")) < command_names(
+        cluster
+    ).index(("delete", "ingress"))
 
 
 def test_post_patch_health_failure_rolls_back_without_deleting_ingress(
@@ -238,7 +260,9 @@ def test_already_repaired_and_pruned_is_idempotent(
     assert ("replace", "--filename") not in command_names(cluster)
 
 
-def test_parameter_and_confirmation_contract_fail_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_parameter_and_confirmation_contract_fail_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     assert RUNBOOK.validate_parameters(valid_parameters(False)) is None
     invalid = valid_parameters(False)
     invalid["extra"] = True
@@ -249,10 +273,29 @@ def test_parameter_and_confirmation_contract_fail_closed(monkeypatch: pytest.Mon
     assert RUNBOOK.main() == 4
 
 
+@pytest.mark.parametrize("slot", [None, True, -1, 1000, "7"])
+def test_invalid_slot_is_rejected(slot):
+    parameters = valid_parameters(False)
+    parameters["botSlotIndex"] = slot
+    assert RUNBOOK.validate_parameters(parameters) is not None
+
+
+def test_missing_slot_is_rejected():
+    parameters = valid_parameters(False)
+    del parameters["botSlotIndex"]
+    assert RUNBOOK.validate_parameters(parameters) is not None
+
+
 def test_executor_registration_docker_staging_and_runbook_config_are_bound() -> None:
-    index = (REPO / "Tools" / "runbook-executor" / "src" / "index.ts").read_text(encoding="utf-8")
-    dockerfile = (REPO / "Tools" / "runbook-executor" / "Dockerfile").read_text(encoding="utf-8")
-    config = (REPO / "config" / "runbooks" / f"{RUNBOOK.RUNBOOK_ID}.yaml").read_text(encoding="utf-8")
+    index = (REPO / "Tools" / "runbook-executor" / "src" / "index.ts").read_text(
+        encoding="utf-8"
+    )
+    dockerfile = (REPO / "Tools" / "runbook-executor" / "Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    config = (REPO / "config" / "runbooks" / f"{RUNBOOK.RUNBOOK_ID}.yaml").read_text(
+        encoding="utf-8"
+    )
     assert RUNBOOK.RUNBOOK_ID in index
     assert SCRIPT.name in index
     assert SCRIPT.name in dockerfile

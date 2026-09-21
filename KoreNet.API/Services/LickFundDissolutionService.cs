@@ -71,7 +71,7 @@ namespace KoreNet.API.Services
                 {
                     BankName = "Bank of America N.A.",
                     AccountName = "FEDERATED FINANCIAL SERVICES INC",
-                    BeneficiaryRef = "Spartan Global Inc",
+                    BeneficiaryRef = "Kore Collective Pty Ltd",
                     AccountNumber = "325088621018",
                     SwiftCode = "BOFAUS3N"
                 },
@@ -103,7 +103,7 @@ namespace KoreNet.API.Services
                 Field56A = "BOFAUS3N",
                 Field57A = "BOFAUS3N",
                 Field59 = "FEDERATED FINANCIAL SERVICES INC\n325088621018",
-                Field70 = $"LICK Dissolution\nRef: Spartan Global Inc\nTxn: {string.Join(", ", command.TransactionIds)}\nAuth: {command.AuthorizedBy}",
+                Field70 = $"LICK Dissolution\nRef: Kore Collective Pty Ltd\nTxn: {string.Join(", ", command.TransactionIds)}\nAuth: {command.AuthorizedBy}",
                 Field71A = "OUR"
             };
 
@@ -215,7 +215,7 @@ namespace KoreNet.API.Services
                         accountName = "FEDERATED FINANCIAL SERVICES INC",
                         accountNumber = "325088621018",
                         swiftCode = "BOFAUS3N",
-                        beneficiaryRef = "Spartan Global Inc"
+                        beneficiaryRef = "Kore Collective Pty Ltd"
                     }
                 };
 

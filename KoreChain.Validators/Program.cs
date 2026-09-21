@@ -89,7 +89,8 @@ app.MapGet("/readyz", (IServiceProvider sp) =>
         status = unresolvable.Length == 0 ? "ready" : "degraded",
         service = "korechain-validators",
         chainValidators = discovered.Length,
-        unresolvable
+        unresolvable,
+        evidence_basis = "DI container resolution of every discovered chain validator contract; no chain connectivity is implied"
     };
 
     return unresolvable.Length == 0

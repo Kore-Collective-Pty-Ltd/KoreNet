@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Suriname",
+  "iso2": "SR",
+  "iso3": "SUR",
+  "region": "Americas",
+  "capital": "Paramaribo",
+  "centralBank": "Central Bank of Suriname",
+  "currency": "SRD",
+  "configuredFxRate": "36.3",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "1815000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "05b2764165a8aac043131e156ffb8c58827773b7912915412a8b0c0f46d85cb5",
+      "sizeBytes": 3770
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "877ed46c30e15a95027a0d4b54fbbeaf4ab8d47f540d3484618de62e9c7f558b",
+      "sizeBytes": 4120
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "93f932e8c57ebbf9b905d35e82d7dd0dadf45596fc666f7f2993bc48fb772a26",
+      "sizeBytes": 3831
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "284b9e3d7c011679aa4d032fb927e1759e234e41ddc7ad3216dcbe05fe1b5348",
+      "sizeBytes": 3924
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "4b0772ff9fdb373447dcf5073b44b7cfc2771847fddb78869eacc5b04473f9e7",
+      "sizeBytes": 3815
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "c4d0ceab2513084e8ddeb5bf36c3e54a7e46f15ab45be7fbebb6363b2fb67c6c",
+      "sizeBytes": 4964
+    }
+  ]
+}

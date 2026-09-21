@@ -36,6 +36,13 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { type RawSample } from './priceFeed.js';
+import {
+  groupSamplesBySource,
+  resolvePriceConsensus,
+  MIN_INDEPENDENT_SOURCES_FLOOR,
+  type SourceFeed,
+} from './consensus.js';
 import { v4 as uuidv4 } from 'uuid';
 import { createHmac, timingSafeEqual } from 'crypto';
 
@@ -78,6 +85,10 @@ const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? (KORENET_API_BASE_
 const MAD_Z = Number(process.env['KORE_ORACLE_MAD_Z'] ?? '3.5');
 const MAX_STALENESS_S = Number(process.env['KORE_ORACLE_MAX_STALENESS_S'] ?? '60');
 const MIN_SAMPLES = Number(process.env['KORE_ORACLE_MIN_SAMPLES'] ?? '3');
+const MIN_INDEPENDENT_SOURCES = Number(
+  process.env['KORE_ORACLE_MIN_INDEPENDENT_SOURCES'] ?? String(MIN_INDEPENDENT_SOURCES_FLOOR)
+);
+const CONSENSUS_TOLERANCE_BPS = Number(process.env['KORE_ORACLE_CONSENSUS_TOLERANCE_BPS'] ?? '50');
 
 for (const [name, value] of [
   ['KORE_ORACLE_ENDPOINT', KORE_ORACLE_ENDPOINT],
@@ -95,6 +106,16 @@ if (!PNR_PREFLIGHT_URL && !PNR_PREFLIGHT_DISABLED) {
     'startup',
     'CRITICAL',
     'PNR_PREFLIGHT_URL is unset and PNR_PREFLIGHT_DISABLED is not "true" (fail-closed)'
+  );
+  process.exit(1);
+}
+
+// A deployment must not be able to configure its way down to a single oracle source.
+if (!Number.isFinite(MIN_INDEPENDENT_SOURCES) || MIN_INDEPENDENT_SOURCES < MIN_INDEPENDENT_SOURCES_FLOOR) {
+  log(
+    'startup',
+    'CRITICAL',
+    `KORE_ORACLE_MIN_INDEPENDENT_SOURCES must be >= ${MIN_INDEPENDENT_SOURCES_FLOOR} (fail-closed)`
   );
   process.exit(1);
 }
@@ -262,106 +283,68 @@ async function oracleGet<T>(path: string, correlationId: string): Promise<T> {
 }
 
 // ---------------------------------------------------------------------------
-// MAD-robust outlier rejection + staleness cap (price feed integrity)
+// Independent multi-source consensus (G-P2-009)
+//
+// Each provider is still cleaned by the MAD-robust outlier filter and staleness
+// cap (cleanPriceFeed, invoked per source inside resolvePriceConsensus). MAD
+// rejects disagreeing samples WITHIN one provider; it cannot detect a provider
+// that is uniformly wrong. A price is therefore emitted only when independent
+// operators agree within tolerance. There is no single-source path.
 // ---------------------------------------------------------------------------
 
-interface RawSample {
-  price: number;
-  timestamp: string; // ISO-8601
-}
-
-interface CleanedFeed {
-  twap: number;
-  kept: RawSample[];
-  rejected: RawSample[];
-  median: number;
-  mad: number;
-  stalenessSeconds: number;
-  evidence: {
-    madZ: number;
-    minSamples: number;
-    maxStalenessSeconds: number;
-  };
-}
-
-function median(xs: number[]): number {
-  const sorted = [...xs].sort((a, b) => a - b);
-  const m = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
-}
-
-function applyMadFilter(samples: RawSample[], correlationId: string): CleanedFeed {
-  if (samples.length === 0) {
-    throw new Error('No samples returned from KoreOracle (fail-closed)');
-  }
-
-  const prices = samples.map((s) => s.price);
-  const med = median(prices);
-  const absDev = prices.map((p) => Math.abs(p - med));
-  const mad = median(absDev);
-
-  const kept: RawSample[] = [];
-  const rejected: RawSample[] = [];
-  for (const s of samples) {
-    const robustZ = mad === 0 ? 0 : (0.6745 * (s.price - med)) / mad;
-    if (Math.abs(robustZ) > MAD_Z) {
-      rejected.push(s);
-    } else {
-      kept.push(s);
+/** provider -> independence domain, e.g. "KRAKEN=kraken,KRAKEN_EU=kraken". */
+function parseSourceOperators(raw: string | undefined): Map<string, string> {
+  const map = new Map<string, string>();
+  if (!raw) return map;
+  for (const entry of raw.split(',')) {
+    const [provider, operator] = entry.split('=');
+    if (provider?.trim() && operator?.trim()) {
+      map.set(provider.trim().toLowerCase(), operator.trim().toLowerCase());
     }
   }
+  return map;
+}
 
-  if (kept.length < MIN_SAMPLES) {
-    throw new Error(
-      `Not enough samples after MAD filter: kept=${kept.length} min=${MIN_SAMPLES} (fail-closed)`
-    );
+const SOURCE_OPERATORS = parseSourceOperators(process.env['KORE_ORACLE_SOURCE_OPERATORS']);
+
+interface UpstreamPairFeed {
+  samples?: RawSample[];
+  sources?: SourceFeed[];
+}
+
+/**
+ * Builds the independent-source view of one pair. Accepts either the explicit
+ * per-source shape or a flat sample array whose members declare `source`.
+ * Never synthesises a source: an undeclared sample fails closed.
+ */
+function toSourceFeeds(feed: UpstreamPairFeed | undefined): SourceFeed[] {
+  if (Array.isArray(feed?.sources) && feed.sources.length > 0) {
+    return feed.sources.map((entry) => ({
+      ...entry,
+      operator: entry.operator ?? SOURCE_OPERATORS.get(entry.source?.trim().toLowerCase() ?? ''),
+    }));
   }
+  return groupSamplesBySource(feed?.samples ?? []).map((entry) => ({
+    ...entry,
+    operator: SOURCE_OPERATORS.get(entry.source.toLowerCase()),
+  }));
+}
 
-  // Time-weighted average using oldest→newest spacing as weights.
-  // The last sample's weight is the time from its timestamp to *now* — this
-  // is the canonical TWAP semantic (each sample weighted by the duration it
-  // remained the prevailing price, including the trailing window up to now).
-  // We capture `nowMs` once so the trailing-window weight and the staleness
-  // check below are computed against the same reference instant.
-  kept.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
-  const nowMs = Date.now();
-  let totalWeight = 0;
-  let weightedSum = 0;
-  for (let i = 0; i < kept.length; i++) {
-    const nextMs =
-      i + 1 < kept.length ? Date.parse(kept[i + 1].timestamp) : nowMs;
-    const weight = Math.max(1, (nextMs - Date.parse(kept[i].timestamp)) / 1000);
-    totalWeight += weight;
-    weightedSum += kept[i].price * weight;
-  }
-  const twap = weightedSum / totalWeight;
-
-  const newest = kept[kept.length - 1];
-  const stalenessSeconds = (nowMs - Date.parse(newest.timestamp)) / 1000;
-  if (stalenessSeconds > MAX_STALENESS_S) {
-    throw new Error(
-      `KoreOracle feed too stale: ${stalenessSeconds.toFixed(1)}s > ${MAX_STALENESS_S}s (fail-closed)`
-    );
-  }
-
-  log(correlationId, 'LOW', 'MAD filter applied', {
-    kept: kept.length,
-    rejected: rejected.length,
-    median: med,
-    mad,
-    twap,
-    stalenessSeconds,
+function applyConsensus(feed: UpstreamPairFeed | undefined, correlationId: string) {
+  const result = resolvePriceConsensus(toSourceFeeds(feed), {
+    feed: { madZ: MAD_Z, minSamples: MIN_SAMPLES, maxStalenessSeconds: MAX_STALENESS_S },
+    minIndependentSources: MIN_INDEPENDENT_SOURCES,
+    toleranceBps: CONSENSUS_TOLERANCE_BPS,
   });
-
-  return {
-    twap,
-    kept,
-    rejected,
-    median: med,
-    mad,
-    stalenessSeconds,
-    evidence: { madZ: MAD_Z, minSamples: MIN_SAMPLES, maxStalenessSeconds: MAX_STALENESS_S },
-  };
+  log(correlationId, 'LOW', 'Independent price consensus established', {
+    price: result.price,
+    independentSources: result.independentSources,
+    operators: result.operators,
+    maxDeviationBps: result.maxDeviationBps,
+    spreadBps: result.spreadBps,
+    discarded: result.discarded.length,
+  });
+  return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -418,7 +401,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'koreoracle_getPriceFeed',
-    'Read latest LICK-anchored price feed for an asset pair (e.g. ETH/USD). Returns MAD-filtered TWAP and evidence. READ-ONLY.',
+    'Read latest LICK-anchored price feed for an asset pair (e.g. ETH/USD). Returns a price accepted only on agreement between independent providers, with per-source MAD-filtered evidence. READ-ONLY.',
     {
       assetPair: z.string().describe('Asset pair (e.g. "ETH/USD", "BTC/ZAR")'),
     },
@@ -426,17 +409,17 @@ function createMcpServer(): McpServer {
       const correlationId = uuidv4();
       try {
         const params = new URLSearchParams({ pair: assetPair });
-        const raw = await oracleGet<{ feeds: Record<string, { samples: RawSample[] }> }>(
+        const raw = await oracleGet<{ feeds: Record<string, UpstreamPairFeed> }>(
           `/api/v1/price-feed/batch?${params}`,
           correlationId
         );
-        const cleaned = applyMadFilter(raw.feeds?.[assetPair]?.samples ?? [], correlationId);
+        const consensus = applyConsensus(raw.feeds?.[assetPair], correlationId);
         log(correlationId, 'LOW', 'koreoracle.getPriceFeed', { assetPair });
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify({ assetPair, ...cleaned, correlationId }),
+              text: JSON.stringify({ assetPair, ...consensus, correlationId }),
             },
           ],
         };
@@ -451,7 +434,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'koreoracle_getMultiplePriceFeeds',
-    'Batch price feed lookup with shared LICK envelope; per-pair MAD filtering. READ-ONLY.',
+    'Batch price feed lookup with shared LICK envelope; per-pair independent multi-source consensus. READ-ONLY.',
     {
       assetPairs: z.array(z.string()).min(1).max(50).describe('Up to 50 asset pairs'),
     },
@@ -460,14 +443,14 @@ function createMcpServer(): McpServer {
       try {
         const params = new URLSearchParams();
         for (const p of assetPairs) params.append('pair', p);
-        const raw = await oracleGet<{ feeds: Record<string, { samples: RawSample[] }> }>(
+        const raw = await oracleGet<{ feeds: Record<string, UpstreamPairFeed> }>(
           `/api/v1/price-feed/batch?${params}`,
           correlationId
         );
         const result: Record<string, unknown> = {};
         for (const [pair, feed] of Object.entries(raw.feeds ?? {})) {
           try {
-            result[pair] = applyMadFilter(feed.samples ?? [], correlationId);
+            result[pair] = applyConsensus(feed, correlationId);
           } catch (e) {
             result[pair] = { error: e instanceof Error ? e.message : String(e) };
           }

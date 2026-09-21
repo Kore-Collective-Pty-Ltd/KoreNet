@@ -1,0 +1,81 @@
+{
+  "provenance": {
+    "database": "korenet CRM + korenet_fabric (korenetprog.postgres.database.azure.com)",
+    "accessPath": "read-only asyncpg query executed in-cluster via crm-portal pod (akskoreneet/default)",
+    "extractedAtUtc": "2026-09-04T11:40:00Z",
+    "queries": [
+      "SELECT ... FROM crm_banking_accounts WHERE regexp_replace(account_number,'\\D','','g') LIKE '%63193789155%'",
+      "SELECT ... FROM public.\"BankAccountPairings\" WHERE digits(AccountNumber)='63193789155'",
+      "SELECT ... FROM public.linked_bank_accounts WHERE digits(account_number)='63193789155'",
+      "SELECT ... FROM public.\"Vaults\" WHERE \"Id\"='FNB-ZAR-VAULT-TREASURY-627921'",
+      "SELECT ... FROM \"TreasuryTransfers\" WHERE \"FromVaultId\"='FNB-ZAR-VAULT-TREASURY-627921'"
+    ]
+  },
+  "account": {
+    "accountNumber": "63193789155",
+    "accountName": "Kore Collective Pty Ltd",
+    "koreId": "KORE-COLLECTIVE-PTY-LTD",
+    "bankName": "First National Bank",
+    "swiftCode": "FIRNZAJJ",
+    "currency": "ZAR",
+    "jurisdiction": "SARB",
+    "role": "TREASURY"
+  },
+  "pairing": {
+    "id": "PAIR-FNB-KC-63193789155",
+    "vaultId": "FNB-ZAR-VAULT-TREASURY-627921",
+    "isActive": "true",
+    "ledgerSyncEnabled": "true",
+    "stpEnabled": "false",
+    "collateralAccountType": "TREASURY_ACCOUNT",
+    "nostroAccountReference": "KORE-ENT-F6EEC49B-DF09",
+    "authorizedSigners": "bryan@korenet.cloud",
+    "createdAt": "2026-09-01 14:10:26"
+  },
+  "link": {
+    "id": "LINK-FNB-KORE-COLLECTIVE-63193789155",
+    "vaultId": "FNB-ZAR-VAULT-TREASURY-627921",
+    "availableBalance": "0",
+    "pendingBalance": "0",
+    "isReconciled": "false",
+    "linkedAt": "2026-09-01 14:10:26",
+    "linkedBy": "bryan@korenet.cloud"
+  },
+  "vault": {
+    "id": "FNB-ZAR-VAULT-TREASURY-627921",
+    "vaultName": "FNB ZAR Treasury 627921",
+    "currency": "ZAR",
+    "balance": "25000000000.00",
+    "isLocked": "false",
+    "ownerId": "fnb-treasury",
+    "custodian": "KoreNet Custody",
+    "createdAt": "2026-05-02 07:28:35",
+    "lastModified": "2026-05-02 07:28:35"
+  },
+  "registryGap": {
+    "crmBankingAccountsRows": 0,
+    "note": "The account has both a pairing and a link record, but no row in crm_banking_accounts. It is wired in the settlement fabric and absent from the CRM account registry."
+  },
+  "movementAttempts": [
+    { "transferId": "ID-20260903172305-b8d5ca6b78444e", "amount": "25000000.00", "currency": "ZAR", "status": "FAILED", "movementStatus": "DLQ", "createdAt": "2026-09-03 17:23:05" },
+    { "transferId": "ID-20260903035214-e4d6f5f20d5e47", "amount": "25000000.00", "currency": "ZAR", "status": "FAILED", "movementStatus": "DLQ", "createdAt": "2026-09-03 03:52:14" }
+  ],
+  "railStatus": {
+    "edgeWorkload": "korenet/fnb-edge",
+    "readiness": "NOT READY (HTTP 503 on /readyz)",
+    "transportConfigured": "false",
+    "transportMode": "none",
+    "oauthCredentialsPresent": "false",
+    "absentKeyVaultSecrets": ["FNB-TRANSPORT-CERT-PFX", "FNB-TRANSPORT-CERT-PASSWORD", "KORENET-AP-NUMBER"],
+    "note": "Every FNB credential env var is wired on the deployment but resolves UNSET in the container."
+  },
+  "interpretation": [
+    "This is the only FNB account in the estate holding BOTH a pairing and a link record.",
+    "available_balance is 0 and is_reconciled is false. No balance has been asserted for this account.",
+    "The vault figure is an internal KoreNet ledger entry. It does not evidence cleared funds at FNB, and is not additive with any bank balance.",
+    "Vault LastModified is 2026-05-02: no vault movement has occurred.",
+    "Two ZAR 25,000,000 attempts both terminated FAILED/DLQ. No funds moved on either.",
+    "LedgerSyncEnabled is true, but the FNB rail is not ready, so the flag asserts a pipeline that cannot currently carry traffic.",
+    "The account is absent from crm_banking_accounts, so CRM-sourced views will not show it."
+  ]
+}

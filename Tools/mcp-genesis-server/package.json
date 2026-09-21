@@ -9,6 +9,7 @@
     "dev": "ts-node src/index.ts",
     "lint": "eslint src --ext .ts",
     "test": "jest --passWithNoTests",
+    "test:transport": "npm run build && node --test transport.test.cjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -9,6 +9,13 @@ const DEPLOYMENT = 'korenet-korenet-api';
 const CONTAINER = 'korenet-korenet-api';
 const SELECTOR = 'app.kubernetes.io/instance=korenet,app.kubernetes.io/name=korenet-api';
 const IMAGE = /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/;
+const FNB_ACCOUNT_BINDINGS = ['FNB__TreasuryAccountId', 'FNB__CorporateAccountId'] as const;
+
+type EnvEntry = { name?: string; [key: string]: unknown };
+
+function fnbAccountBinding(name: typeof FNB_ACCOUNT_BINDINGS[number]): EnvEntry {
+  return { name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: name } } };
+}
 
 function fail(message: string, exitCode = 2): ApiDeploymentRolloutResult {
   return { status: 'FAILED', exitCode, stdoutTail: '', stderrTail: message };
@@ -29,6 +36,23 @@ function run(
   });
 }
 
+function probeFailureCode(error: unknown): string {
+  const allowed = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT',
+    'EHOSTUNREACH', 'ENETUNREACH', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_SOCKET',
+    'CERT_HAS_EXPIRED', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'DEPTH_ZERO_SELF_SIGNED_CERT']);
+  const pending: unknown[] = [error];
+  for (let inspected = 0; inspected < 8 && pending.length; inspected++) {
+    const current = pending.shift();
+    if (!current || typeof current !== 'object') continue;
+    const detail = current as { code?: unknown; name?: unknown; cause?: unknown; errors?: unknown };
+    if (typeof detail.code === 'string' && allowed.has(detail.code)) return detail.code;
+    if (detail.name === 'TimeoutError' || detail.name === 'AbortError') return detail.name;
+    if (detail.cause) pending.push(detail.cause);
+    if (Array.isArray(detail.errors)) pending.push(...detail.errors.slice(0, 4));
+  }
+  return 'FETCH_FAILED';
+}
+
 async function probeHttp(url: string): Promise<{
   status: 'COMPLETED' | 'FAILED';
   exitCode: number;
@@ -43,8 +67,32 @@ async function probeHttp(url: string): Promise<{
     }
     return { status: 'COMPLETED', exitCode: 0, stdoutTail: body, stderrTail: '' };
   } catch (error) {
-    return { status: 'FAILED', exitCode: 1, stdoutTail: '', stderrTail: String(error) };
+    return { status: 'FAILED', exitCode: 1, stdoutTail: '', stderrTail: `HTTP_PROBE_FAILED code=${probeFailureCode(error)}` };
   }
+}
+
+// Endpoints aggregate downstream dependencies, so a single probe fired the moment the
+// rollout converges reports a blip as a deploy failure and rolls back a healthy image.
+// Retrying keeps the gate strict: a genuinely broken image still fails every attempt.
+function positiveEnvInteger(name: string, fallback: number): number {
+  const parsed = Number(process.env[name]);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+async function probeHttpSettled(url: string) {
+  const attempts = Math.max(1, positiveEnvInteger('KORENET_ROLLOUT_HEALTH_PROBE_ATTEMPTS', 5));
+  const delayMs = positiveEnvInteger('KORENET_ROLLOUT_HEALTH_PROBE_DELAY_MS', 15_000);
+  let last = await probeHttp(url);
+  for (let attempt = 1; attempt < attempts && last.status !== 'COMPLETED'; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    last = await probeHttp(url);
+    if (last.status === 'COMPLETED') {
+      return { ...last, stderrTail: `recovered on attempt ${attempt + 1}` };
+    }
+  }
+  return last.status === 'COMPLETED'
+    ? last
+    : { ...last, stderrTail: `${last.stderrTail} (failed ${attempts} attempt(s))` };
 }
 
 export async function dispatchDefaultKoreNetApiRolloutRunbook(
@@ -98,11 +146,15 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     return fail(current.stderrTail || 'deployment query failed', current.exitCode ?? 1);
   }
   let replacedSpecImage = '';
+  let previousBindings: EnvEntry[] = [];
   try {
     const document = JSON.parse(current.stdoutTail || '{}') as {
-      spec?: { template?: { spec?: { containers?: Array<{ name?: string; image?: string }> } } };
+      spec?: { template?: { spec?: { containers?: Array<{ name?: string; image?: string; env?: EnvEntry[] }> } } };
     };
-    replacedSpecImage = document.spec?.template?.spec?.containers?.find((item) => item.name === CONTAINER)?.image ?? '';
+    const container = document.spec?.template?.spec?.containers?.find((item) => item.name === CONTAINER);
+    replacedSpecImage = container?.image ?? '';
+    previousBindings = (container?.env ?? []).filter((entry) =>
+      FNB_ACCOUNT_BINDINGS.includes(entry.name as typeof FNB_ACCOUNT_BINDINGS[number]));
   } catch (error) {
     return fail(`deployment JSON invalid: ${String(error)}`);
   }
@@ -132,7 +184,11 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
   }
 
   const deploymentPatch = JSON.stringify({
-    spec: { template: { spec: { containers: [{ name: CONTAINER, image }] } } },
+    spec: { template: { spec: { containers: [{
+      name: CONTAINER,
+      image,
+      env: FNB_ACCOUNT_BINDINGS.map(fnbAccountBinding),
+    }] } } },
   });
   const dryRun = await run(
     'kubectl',
@@ -160,18 +216,36 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     childEnv,
   );
   const verify = await run(
-    'kubectl',
-    ['-n', NAMESPACE, 'get', 'deployment', DEPLOYMENT, '-o', `jsonpath={.spec.template.spec.containers[?(@.name=="${CONTAINER}")].image}`],
+    'kubectl', ['-n', NAMESPACE, 'get', 'deployment', DEPLOYMENT, '-o', 'json'],
     60_000,
     childEnv,
+    1_000_000,
   );
-  const serviceHealth = await probeHttp('http://korenet-api.default.svc.cluster.local:8080/health');
-  const publicHealth = await probeHttp('https://api.korenet.cloud/api/health');
-  const liveImage = verify.stdoutTail.trim();
+  const serviceHealth = await probeHttpSettled('http://korenet-api.default.svc.cluster.local:8080/health');
+  const publicHealth = await probeHttpSettled('https://api.korenet.cloud/api/health');
+  let liveImage = '';
+  let bindingsVerified = false;
+  try {
+    const document = JSON.parse(verify.stdoutTail || '{}') as {
+      spec?: { template?: { spec?: { containers?: Array<{ name?: string; image?: string; env?: EnvEntry[] }> } } };
+    };
+    const container = document.spec?.template?.spec?.containers?.find((item) => item.name === CONTAINER);
+    liveImage = container?.image ?? '';
+    bindingsVerified = FNB_ACCOUNT_BINDINGS.every((name) => {
+      const matches = (container?.env ?? []).filter((entry) => entry.name === name);
+      const reference = matches[0]?.['valueFrom'] as { secretKeyRef?: { name?: string; key?: string } } | undefined;
+      return matches.length === 1
+        && reference?.secretKeyRef?.name === 'korenet-secrets'
+        && reference.secretKeyRef.key === name;
+    });
+  } catch {
+    bindingsVerified = false;
+  }
   if (
     rollout.status === 'COMPLETED'
     && verify.status === 'COMPLETED'
     && liveImage === image
+    && bindingsVerified
     && serviceHealth.status === 'COMPLETED'
     && publicHealth.status === 'COMPLETED'
   ) {
@@ -183,9 +257,18 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     };
   }
 
+  const rollbackBindings = FNB_ACCOUNT_BINDINGS.map((name) =>
+    previousBindings.find((entry) => entry.name === name) ?? { name, $patch: 'delete' });
+  const rollbackPatch = JSON.stringify({
+    spec: { template: { spec: { containers: [{
+      name: CONTAINER,
+      image: rollbackImage,
+      env: rollbackBindings,
+    }] } } },
+  });
   const rollbackSet = await run(
     'kubectl',
-    ['-n', NAMESPACE, 'set', 'image', `deployment/${DEPLOYMENT}`, `${CONTAINER}=${rollbackImage}`],
+    ['-n', NAMESPACE, 'patch', 'deployment', DEPLOYMENT, '--type=strategic', '--patch', rollbackPatch],
     300_000,
     childEnv,
   );
@@ -195,10 +278,22 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     660_000,
     childEnv,
   );
+  const verification = {
+    rollout: rollout.status,
+    deploymentRead: verify.status,
+    imageMatches: liveImage === image,
+    bindingsVerified,
+    serviceHealth: serviceHealth.status,
+    publicHealth: publicHealth.status,
+    rollbackSet: rollbackSet.status,
+    rollbackRollout: rollbackRollout.status,
+  };
   return {
     status: 'FAILED',
-    exitCode: rollout.exitCode ?? verify.exitCode ?? serviceHealth.exitCode ?? publicHealth.exitCode ?? 1,
-    stdoutTail: `${JSON.stringify(plan)}\nliveImage=${liveImage}\nrollbackImage=${rollbackImage}\nrollbackSet=${rollbackSet.status}\nrollbackRollout=${rollbackRollout.status}`,
+    exitCode: [rollout, verify, serviceHealth, publicHealth, rollbackSet, rollbackRollout]
+      .map((result) => result.exitCode)
+      .find((code) => code !== null && code !== 0) ?? 1,
+    stdoutTail: `${JSON.stringify(plan)}\nverification=${JSON.stringify(verification)}\nliveImage=${liveImage}\nbindingsVerified=${bindingsVerified}\nrollbackImage=${rollbackImage}\nrollbackSet=${rollbackSet.status}\nrollbackRollout=${rollbackRollout.status}`,
     stderrTail: `${rollout.stderrTail.slice(-1000)}\n${verify.stderrTail.slice(-1000)}\n${serviceHealth.stderrTail.slice(-1000)}\n${publicHealth.stderrTail.slice(-1000)}\n${rollbackSet.stderrTail.slice(-1000)}\n${rollbackRollout.stderrTail.slice(-1000)}`,
   };
 }

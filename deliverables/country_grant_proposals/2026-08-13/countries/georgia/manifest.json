@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Georgia",
+  "iso2": "GE",
+  "iso3": "GEO",
+  "region": "Asia",
+  "capital": "Tbilisi",
+  "centralBank": "National Bank of Georgia",
+  "currency": "GEL",
+  "configuredFxRate": "2.68",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "134000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "9c8e118119cf2877da242e57af7d43d525b50acfc69d6ad3fc8676429983da57",
+      "sizeBytes": 3754
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "3708405a924d5868419b8d53b26caeacd55d839bece71545d9847b8fa2870a6c",
+      "sizeBytes": 4109
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "2676dfb159838f16f6ea6079b2acf9343363653510cb11e80d84c3a2a4648b6c",
+      "sizeBytes": 3822
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "240db7020c71f185d52abf5105ea7e180b795a3bc7506c0df5df750562e3b6a9",
+      "sizeBytes": 3917
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "970c0a8fc7111f17f51d24b9f7c103444101c6cf7dfbf64d808d9a6b808d2a10",
+      "sizeBytes": 3810
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "5a6d768ccc57a5f80d0f77eb31dda424760bfb647de0687345c85f4cb6750258",
+      "sizeBytes": 4950
+    }
+  ]
+}

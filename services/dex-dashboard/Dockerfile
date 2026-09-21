@@ -1,8 +1,9 @@
 FROM python:3.11-slim
 WORKDIR /app
-COPY requirements.txt .
+COPY services/dex-dashboard/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
+COPY services/dex-dashboard/ .
+COPY services/shared/ /shared/
 RUN useradd -m -u 1000 appuser
 USER appuser
 EXPOSE 8080

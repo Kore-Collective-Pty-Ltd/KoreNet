@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Tunisia",
+  "iso2": "TN",
+  "iso3": "TUN",
+  "region": "Africa",
+  "capital": "Tunis",
+  "centralBank": "Central Bank of Tunisia",
+  "currency": "TND",
+  "configuredFxRate": "3.12",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "156000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "129bfdd5ab050b36ed8b0ff71a1e4caf79cf621a9c7f11c6b8cf359490fc6fae",
+      "sizeBytes": 3750
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "9f42951f80babfcc90b636f06424dea6655d6f57d4e243fcd2c2468c063c1f8c",
+      "sizeBytes": 4101
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "ace7b84902e5a74fa550b47eeea2ed1d3ab8b354760fcdd716c83ead2fcdf0f3",
+      "sizeBytes": 3818
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "91378a5e136be741158eaaeb83a4a854a37d72f70002439da4039414eec03fab",
+      "sizeBytes": 3912
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "a795ad7bfd1042b834abb6c16b4136830eef59d2d0103bb1526fece714274bde",
+      "sizeBytes": 3809
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "1cbaa89529fcbee45c12574b92a93f979f19cdb1e127e974bedc01ad5619f81d",
+      "sizeBytes": 4945
+    }
+  ]
+}

@@ -140,9 +140,21 @@ events {{ worker_connections 256; }}
 http {{
   server {{
     listen 8080;
+    # Liveness only. Reports this node's configuration, never the bank's reachability.
     location /health {{
       default_type application/json;
-      return 200 '{{"edgeId":"{edge_id}","region":"{region}","bank":"{bank_name}","bic":"{bic}","bankSlug":"{slug}","status":"LIVE"{extra_health}}}';
+      return 200 '{{"edgeId":"{edge_id}","region":"{region}","bank":"{bank_name}","bic":"{bic}","bankSlug":"{slug}","role":"corridor-ingress","upstream":"{upstream}"{extra_health}}}';
+    }}
+    # Readiness is proxied, so an unreachable upstream fails instead of reporting ready.
+    location = /ready {{
+      proxy_pass https://{upstream}/health;
+      proxy_ssl_server_name on;
+      proxy_ssl_verify on;
+      proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+      proxy_set_header Host {upstream};
+      proxy_connect_timeout 3s;
+      proxy_read_timeout 5s;
+      proxy_next_upstream off;
     }}
     location / {{
       proxy_pass https://{upstream};
@@ -277,7 +289,7 @@ spec:
               readOnly: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: http
             initialDelaySeconds: 3
             periodSeconds: 10

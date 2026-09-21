@@ -115,6 +115,22 @@ def test_reconciliation_empty_run_conflicts():
     assert client.post(f"/api/v1/reconciliations/{rid}/run").status_code == 409
 
 
+def test_blank_record_key_does_not_append_an_audit_event():
+    response = client.post(
+        "/api/v1/reconciliations",
+        json={"name": "fixture", "currency": "USD", "tolerance": _usd("0.00")},
+    )
+    rid = response.json()["reconciliationId"]
+    before = client.get(f"/api/v1/reconciliations/{rid}/audit").json()["events"]
+    for side in ("internal", "external"):
+        response = client.post(
+            f"/api/v1/reconciliations/{rid}/{side}",
+            json={"record_id": "source-id", "key": "  ", "amount": _usd("1.00")},
+        )
+        assert response.status_code == 409
+    assert client.get(f"/api/v1/reconciliations/{rid}/audit").json()["events"] == before
+
+
 def test_reconciliation_add_after_run_conflicts():
     r = client.post(
         "/api/v1/reconciliations",

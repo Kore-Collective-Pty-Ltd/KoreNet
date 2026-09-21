@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "status": "INCIDENT_OPEN",
+  "correlationId": "07af1ad9-b1ef-4f90-a0a4-423dd3f3c8b9",
+  "runbookId": "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001",
+  "releaseResult": "FAILED",
+  "exitCode": 4,
+  "approvedTargetRevision": "bdd99ef1f3477ad49714d6762fb75d80be1522fa",
+  "approvedRollbackRevision": "d36902f1e390def973bbde9dcd995c333d05f77c",
+  "recoverySnapshot": {
+    "timestampUtc": "2026-09-10T00:02:55.7972702Z",
+    "source": "kubectl read-only Application and Deployment status, context akskoreneet",
+    "namespace": "korenet",
+    "targetRevision": "d36902f1e390def973bbde9dcd995c333d05f77c",
+    "observedRevision": "bdd99ef1f3477ad49714d6762fb75d80be1522fa",
+    "operationPhase": "Running",
+    "health": "Degraded",
+    "unavailableDeploymentCount": 168,
+    "outsideApprovedBaselineCount": 154,
+    "unavailabilityRule": "status.availableReplicas, default zero, is less than spec.replicas",
+    "recoveryVerified": false
+  },
+  "latestRecoveryObservation": {
+    "timestampUtc": "2026-09-10T00:23:43.4399947Z",
+    "source": "Read-only Argo Application JSON and compact Deployment availability query, context akskoreneet, namespace korenet",
+    "targetRevision": "d36902f1e390def973bbde9dcd995c333d05f77c",
+    "observedRevision": "d36902f1e390def973bbde9dcd995c333d05f77c",
+    "operationPhase": "Running",
+    "health": "Degraded",
+    "unavailableDeploymentCount": 168,
+    "outsideApprovedBaselineCount": 154,
+    "revisionConverged": true,
+    "recoveryVerified": false
+  },
+  "confirmedStartupFailures": [
+    {
+      "deployment": "korenet-akskoreneet-alie",
+      "pod": "korenet-akskoreneet-alie-85bbd66547-2j5xb",
+      "timestampUtc": "2026-09-09T23:59:14.746669018Z",
+      "source": "Kubernetes pod logs returned by mcp_kubernetes_kubectl_logs",
+      "exception": "System.ArgumentException",
+      "component": "KoreNet.OmegaEngine.Extensions.OmegaEngineServiceCollectionExtensions.AddOmegaEngine",
+      "message": "Service Bus connection string must specify the namespace host and a Shared Access Key name and value, or a Shared Access Signature."
+    },
+    {
+      "deployment": "korenet-akskoreneet-jurist",
+      "pod": "korenet-akskoreneet-jurist-79f8486f67-vwscn",
+      "timestampUtc": "2026-09-09T23:59:08.296055423Z",
+      "source": "Kubernetes pod logs returned by mcp_kubernetes_kubectl_logs",
+      "exception": "System.ArgumentException",
+      "component": "KoreNet.OmegaEngine.Extensions.OmegaEngineServiceCollectionExtensions.AddOmegaEngine",
+      "message": "Service Bus connection string must specify the namespace host and a Shared Access Key name and value, or a Shared Access Signature."
+    }
+  ],
+  "limitations": [
+    "Snapshot is not a live status feed.",
+    "Two inspected deployments do not establish the cause of every unavailable deployment.",
+    "Restored target pin does not prove workload recovery or undo external side effects.",
+    "Financial effects were not assessed during this incident investigation.",
+    "Source code in the shared checkout is not proof of deployed image behavior."
+  ],
+  "notificationState": {
+    "eventBusIncidentAccepted": true,
+    "teamsDelivery": "UNCONFIRMED_TIMEOUT",
+    "eventBusNotificationFailureAccepted": true
+  },
+  "recoveryProposal": {
+    "status": "PROPOSED_BLOCKED_PENDING_PREFLIGHT_AND_APPROVAL",
+    "executable": false,
+    "execute": false,
+    "correlationId": "07af1ad9-b1ef-4f90-a0a4-423dd3f3c8b9",
+    "hypothesis": "The alie startup failure is caused by its explicit Service Bus environment references resolving to incomplete connection strings. Repointing them to a separately validated existing canonical key should eliminate this constructor error, but does not prove complete startup or safe worker behavior.",
+    "canaryTarget": {
+      "context": "akskoreneet",
+      "namespace": "korenet",
+      "deployment": "korenet-akskoreneet-alie",
+      "container": "alie",
+      "observedUid": "a942883f-09c6-4a77-a1ed-8a069afa8fba",
+      "observedResourceVersion": "1203030352",
+      "observedImage": "korenetsacr.azurecr.io/korenet-api:20260429-live1",
+      "observedDesiredReplicas": 1,
+      "observedAvailableReplicas": null,
+      "explicitMovementOrResyncOverridesObserved": false,
+      "source": "Read-only deployment JSON retrieved during proposal preparation; metadata must be refreshed before approval."
+    },
+    "proposedReferences": [
+      {
+        "environmentVariable": "SERVICEBUS_CONNECTION_STRING",
+        "secretName": "korenet-secrets",
+        "observedKey": "azure-servicebus-connection-string",
+        "proposedKey": "SERVICEBUS_CONNECTION_STRING"
+      },
+      {
+        "environmentVariable": "AZURE_SERVICEBUS_CONNECTION_STRING",
+        "secretName": "korenet-secrets",
+        "observedKey": "azure-servicebus-connection-string",
+        "proposedKey": "SERVICEBUS_CONNECTION_STRING"
+      },
+      {
+        "environmentVariable": "ConnectionStrings__ServiceBus",
+        "secretName": "korenet-secrets",
+        "observedKey": "ConnectionStrings__ServiceBus",
+        "proposedKey": "SERVICEBUS_CONNECTION_STRING"
+      },
+      {
+        "environmentVariable": "AzureServiceBus__ConnectionString",
+        "secretName": "korenet-secrets",
+        "observedKey": "azure-servicebus-connection-string",
+        "proposedKey": "SERVICEBUS_CONNECTION_STRING"
+      }
+    ],
+    "preconditions": [
+      "Incident owner reviews recovery intent and coordinates with any active Argo operation; no concurrent uncoordinated mutation.",
+      "Authorized credential validation confirms the canonical key exists, parses, authenticates to the intended namespace, has approved permissions, and is not subject to unresolved exposure or rotation requirements. Do not export its value or assume historical validation is current.",
+      "Resolve the running image digest and inspect that exact build's configuration precedence and hosted services, not current checkout source or tag age.",
+      "Demonstrate that an isolated canary cannot dispatch payments, consume production work queues, mutate ledgers, or trigger reconciliation/resync. Absent explicit overrides are not evidence of safety.",
+      "Render the effective production overlays offline and verify only the four allowed references change; preserve Graph references and all unrelated configuration.",
+      "Capture prior resource specifications, referenced credential versions through an authorized mechanism, deployment UID/resourceVersion, and timestamped availability evidence before any approved mutation.",
+      "Use a reviewed runbook explicitly supporting this exact target. The currently discovered South Africa fixed-target repair and API-only Graph repair do not cover alie.",
+      "Obtain a fresh short-lived signed approval for the finalized target, changes and baseline, exact runbook confirmation, and passing PNR preflight. Do not reuse the failed release envelope."
+    ],
+    "verificationPlan": [
+      "Use synthetic non-secret inputs offline to reproduce rejection of an endpoint-only string and acceptance of a complete connection-string shape in the exact client version. This checks parsing, not authentication.",
+      "Validate scoped authentication without publishing, receiving or settling production messages through the approved credential-validation mechanism.",
+      "Only after isolation and approval, test one canary with no production ingress, no production queue consumption and no financial writes; retain logs before cleanup.",
+      "Require the Service Bus constructor error to disappear, startup to finish, readiness to pass, and no increase in restart count over an operator-approved observation window.",
+      "Require independent audit evidence that prohibited worker activity did not occur; readiness or missing log lines alone cannot satisfy this check.",
+      "Stop at the canary. Propose subsequent exact-name batches only for workloads independently shown to share the cause, with GitOps ownership and service-specific configuration checked."
+    ],
+    "rollbackLimits": [
+      "Stop on new startup failures, unexpected worker activation, routing changes, or availability regression; preserve diagnostic evidence.",
+      "Restore only the approved canary changes using resource-version guards and the captured prior specification; coordinate rollback with Argo ownership.",
+      "The prior specification already fails and references stale configuration. Restoring it is containment, not proof of service recovery.",
+      "Do not assume a force-deleted pod has terminated, and do not treat a Git pin reset as proof of runtime rollback.",
+      "Do not alter shared Secret values, disable authentication gates, change images, scale dormant workloads, arm systems, or widen the approved baseline as part of this proposal."
+    ],
+    "openQuestions": [
+      "Current canonical credential validity, permission scope and exposure/rotation status are not yet verified.",
+      "Safe hosted-worker controls for the exact deployed image are not yet proven.",
+      "Current Argo rollback convergence and final fleet availability must be rechecked; the incident snapshot above is historical.",
+      "No supported exact-target execution path has yet been verified for this canary."
+    ]
+  },
+  "fleetDiscoveryInvestigation": {
+    "status": "AUTHENTICATION_UNRESOLVED",
+    "execute": false,
+    "sources": [
+      "Tools/mcp-korenet-server/src/index.ts: shared korenetGet client and bearer selection",
+      "KoreNet.API/Controllers/FleetController.cs: Bearer,AgentApiKey authorization",
+      "KoreNet.API/Controllers/FleetHeartbeatController.cs: AllowAnonymous",
+      "Kubernetes deployment metadata for korenet-copilot/mcp-korenet and default/korenet-korenet-api, retrieved read-only",
+      "KoreNet.API/Program.cs at cdca4469fe1c: KORENET_JWT_SECRET takes precedence",
+      "MCP log at 2026-09-10T00:24:42.730Z: fleet discovery HTTP 401; subsequent heartbeat request succeeded"
+    ],
+    "client": {
+      "namespace": "korenet-copilot",
+      "deployment": "mcp-korenet",
+      "jwtSecretReference": "korenet-fleet-api-jwt/jwt-secret",
+      "staticBearerReference": "mcp-read-jwt/KORENET_API_JWT",
+      "effectiveBearerSelectionVerified": false
+    },
+    "fleetRoute": {
+      "host": "api.korenet.cloud",
+      "path": "/api/v1/fleet/agents",
+      "ingress": "default/korenet-api-fleet-governance-routes",
+      "service": "default/korenet-korenet-api",
+      "deployment": "default/korenet-korenet-api",
+      "imageTag": "20260907-cdca4469fe1c",
+      "highestPriorityJwtSecretReference": "korenet-portal-auth/KORENET_JWT_SECRET",
+      "imageCommitProvenanceIndependentlyVerified": false
+    },
+    "hypothesis": "Client and backend credential sources have diverged. Different references alone do not establish unequal effective signing keys; a configured static bearer can also precede client-side JWT minting.",
+    "limitations": [
+      "Heartbeat success does not establish authentication because the inspected heartbeat controller permits anonymous access.",
+      "Authentication failures in the retrieved API log tail lacked signature-specific error codes and were not attributed conclusively to this MCP request.",
+      "No secret values, bearer tokens, or private keys were read for this investigation.",
+      "References describe current deployment configuration, not necessarily values loaded into an older running process."
+    ],
+    "proposedNextSteps": [
+      "Use an approved diagnostic mechanism to report effective bearer selection, token freshness, issuer/audience validity and signing-key equality as booleans only; do not export credentials or tokens.",
+      "If credential drift is confirmed, prepare a narrowly scoped MCP-client authentication repair with an approved credential source. Preserve API signing keys and existing callers; do not rotate shared keys or make fleet discovery anonymous.",
+      "Require authenticated fleet discovery and an authorized read-only agent-status request to succeed before treating remote routing as restored.",
+      "Retain the original configuration and obtain a fresh scoped approval for any production reference change or restart. No execution is authorized by this diagnostic proposal."
+    ]
+  },
+  "followupVerificationToolRecovery": {
+    "correlationId": "c6614182-f88d-4583-8a7a-efb0900a1b30",
+    "source": "Local verification-mcp launcher inspection, npm build, and successful verify_listTools response",
+    "initialFailure": "Configured Tools/mcp-verification-server/dist/index.js was absent; build initially failed because tsc was not installed.",
+    "localActions": [
+      "npm ci --ignore-scripts --no-audit --no-fund in Tools/mcp-verification-server",
+      "npm run build in Tools/mcp-verification-server"
+    ],
+    "buildPassed": true,
+    "mcpCatalogCallSucceeded": true,
+    "returnedToolCount": 95,
+    "jwtCredentialComparisonToolFound": false,
+    "packageManifestsChanged": false,
+    "productionMutation": false
+  },
+  "recoveryObservation20260910T020222Z": {
+    "timestampUtc": "2026-09-10T02:02:22.1485922Z",
+    "source": "Read-only Argo Application JSON and Deployment desired/available replica query, context akskoreneet, namespace korenet",
+    "targetRevision": "d36902f1e390def973bbde9dcd995c333d05f77c",
+    "observedRevision": "d36902f1e390def973bbde9dcd995c333d05f77c",
+    "operationPhase": "Succeeded",
+    "health": "Degraded",
+    "unavailableDeploymentCount": 172,
+    "outsideApprovedBaselineCount": 158,
+    "recoveryVerified": false
+  },
+  "executionBoundary": {
+    "releaseApprovalReused": false,
+    "approvedBaselineExpanded": false,
+    "additionalProductionMutationPerformedDuringThisFollowup": false,
+    "serviceBusRepairRequiresNewScopedApproval": true
+  }
+}

@@ -1,0 +1,2 @@
+FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:38cd1e3ae16000b2cc2390e2992733c5879736b6dd31f59559cfa29b0b410c35
+COPY execute_pnr_golive_route_repair_20260612.py /app/Scripts/execute_pnr_golive_route_repair_20260612.py

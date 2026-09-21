@@ -292,22 +292,30 @@ def verify_deployment(expected_image: str) -> dict[str, Any]:
     return {"desiredReplicas": desired, "readyReplicas": status["readyReplicas"]}
 
 
-def verify_endpoints() -> dict[str, Any]:
-    result = run(
-        ["kubectl", "get", "endpoints", SERVICE, "-n", NAMESPACE, "-o", "json"]
+def verify_endpoints(timeout_seconds: int = 30) -> dict[str, Any]:
+    deadline = time.monotonic() + timeout_seconds
+    last_detail = "no ready endpoints observed"
+    while time.monotonic() < deadline:
+        result = run(
+            ["kubectl", "get", "endpoints", SERVICE, "-n", NAMESPACE, "-o", "json"]
+        )
+        if result.returncode == 0:
+            endpoint = json.loads(result.stdout)
+            addresses = [
+                address
+                for subset in endpoint.get("subsets", [])
+                for address in subset.get("addresses", [])
+                if address.get("ip")
+            ]
+            if len(addresses) >= 2:
+                return {"service": SERVICE, "readyAddresses": len(addresses)}
+            last_detail = f"observed {len(addresses)} ready endpoint(s)"
+        else:
+            last_detail = failure_detail(result)
+        time.sleep(1)
+    raise RuntimeError(
+        f"KoreVaults Service did not expose two ready endpoints: {last_detail}"
     )
-    if result.returncode != 0:
-        raise RuntimeError(f"Service endpoints query failed: {failure_detail(result)}")
-    endpoint = json.loads(result.stdout)
-    addresses = [
-        address
-        for subset in endpoint.get("subsets", [])
-        for address in subset.get("addresses", [])
-        if address.get("ip")
-    ]
-    if len(addresses) < 2:
-        raise RuntimeError("KoreVaults Service does not expose two ready endpoints")
-    return {"service": SERVICE, "readyAddresses": len(addresses)}
 
 
 def verify_ingress() -> dict[str, Any]:

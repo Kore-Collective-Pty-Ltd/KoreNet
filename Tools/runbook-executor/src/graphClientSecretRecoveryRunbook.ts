@@ -112,6 +112,17 @@ function defaultKeyVaultPort(credential = new DefaultAzureCredential()): KeyVaul
   };
 }
 
+/**
+ * Error carrying the Microsoft Graph failure code so callers can branch on it
+ * without parsing the message text.
+ */
+export class GraphRequestError extends Error {
+  constructor(message: string, readonly status: number, readonly code: string) {
+    super(message);
+    this.name = 'GraphRequestError';
+  }
+}
+
 async function responseError(response: Response, operation: string): Promise<Error> {
   let code = 'unknown';
   try {
@@ -120,7 +131,11 @@ async function responseError(response: Response, operation: string): Promise<Err
   } catch {
     // The operation and status are sufficient when the response body is not JSON.
   }
-  return new Error(`${operation} failed with HTTP ${response.status}; code=${code}`);
+  return new GraphRequestError(
+    `${operation} failed with HTTP ${response.status}; code=${code}`,
+    response.status,
+    code,
+  );
 }
 
 function defaultGraphCredentialPort(credential = new DefaultAzureCredential()): GraphCredentialPort {
@@ -311,11 +326,48 @@ async function waitForCredentialValidation(
   secretText: string,
   delay: Delay,
 ): Promise<boolean> {
-  for (let attempt = 1; attempt <= 12; attempt += 1) {
+  for (let attempt = 1; attempt <= VALIDATION_ATTEMPTS; attempt += 1) {
     if (await graph.validate(secretText)) return true;
-    if (attempt < 12) await delay(5_000);
+    if (attempt < VALIDATION_ATTEMPTS) await delay(VALIDATION_INTERVAL_MS);
   }
   return false;
+}
+
+const CONCURRENCY_VIOLATION_CODE = 'Directory_ConcurrencyViolation';
+const CONCURRENCY_RETRY_ATTEMPTS = 5;
+const CONCURRENCY_RETRY_BASE_MS = 2_000;
+
+// A freshly minted Entra secret is not usable the instant addPassword returns.
+// 60s proved too short in production; the exact propagation time is unmeasured,
+// so this is a wider bound rather than a tuned one.
+const VALIDATION_ATTEMPTS = 36;
+const VALIDATION_INTERVAL_MS = 5_000;
+
+function isConcurrencyViolation(error: unknown): boolean {
+  if (error instanceof GraphRequestError) return error.code === CONCURRENCY_VIOLATION_CODE;
+  // Injected ports in tests raise plain Errors; fall back to the rendered code.
+  return error instanceof Error && error.message.includes(CONCURRENCY_VIOLATION_CODE);
+}
+
+/**
+ * Entra applies optimistic concurrency to the application object, so consecutive
+ * credential writes race their own replication and fail with HTTP 409
+ * Directory_ConcurrencyViolation. The condition is transient, so retry it with a
+ * linear backoff rather than aborting the recovery midway and leaving the
+ * application without a usable credential.
+ */
+async function withConcurrencyRetry<T>(
+  operation: () => Promise<T>,
+  delay: Delay,
+): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (attempt >= CONCURRENCY_RETRY_ATTEMPTS || !isConcurrencyViolation(error)) throw error;
+      await delay(CONCURRENCY_RETRY_BASE_MS * attempt);
+    }
+  }
 }
 
 export async function dispatchGraphClientSecretRecoveryRunbook(
@@ -370,19 +422,22 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
       stage = 'orphan-credential-reconciliation';
       const orphanCredentialIds = await graph.listRecoveryCredentials();
       for (const keyId of orphanCredentialIds) {
-        await graph.remove(keyId);
+        await withConcurrencyRetry(() => graph.remove(keyId), delay);
         orphanCredentialsRemoved += 1;
       }
       stage = 'entra-add-password';
-      createdCredential = await graph.create();
+      createdCredential = await withConcurrencyRetry(() => graph.create(), delay);
       secretText = createdCredential.secretText;
+      // addPassword returns secretText once, so persist before validating: a
+      // credential that is merely still propagating stays recoverable instead of
+      // being discarded and reminted on the next run.
+      stage = 'key-vault-write';
+      await keyVault.write(secretText);
+      persistedToKeyVault = true;
       stage = 'new-credential-validation';
       if (!await waitForCredentialValidation(graph, secretText, delay)) {
         throw new Error('new Microsoft Graph credential failed token validation');
       }
-      stage = 'key-vault-write';
-      await keyVault.write(secretText);
-      persistedToKeyVault = true;
     }
 
     const encoded = Buffer.from(secretText, 'utf8').toString('base64');
@@ -452,7 +507,7 @@ export async function dispatchGraphClientSecretRecoveryRunbook(
         cleanup = `credential cleanup failed: ${safeError(cleanupError, secretText)}`;
       }
     } else if (persistedToKeyVault) {
-      cleanup = 'validated credential retained in Key Vault for idempotent retry';
+      cleanup = 'credential retained in Key Vault for idempotent retry';
     }
     return failure(stage, safeError(error, secretText), cleanup);
   }
