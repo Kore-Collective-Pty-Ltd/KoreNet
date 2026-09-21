@@ -212,7 +212,11 @@ $scriptFiles = @(
     "Scripts/rb_search_discovery_catalog_infra_001.py",
     "Scripts/rb_search_discovery_catalog_image_build_001.py",
     "Scripts/rb_search_discovery_catalog_rollout_001.py",
-    "Scripts/rb_tier_one_trading_rollout_001.py"
+    "Scripts/rb_tier_one_trading_rollout_001.py",
+    "Scripts/rb_api_redis_read_rbac_apply_001.py",
+    "Scripts/rb_bob_mcp_agent_catalog_deploy_001.py",
+    "Scripts/rb_fnb_r1_binding_rbac_apply_001.py",
+    "Scripts/rb_pipeline_rollout_001.py"
 )
 foreach ($rel in $scriptFiles) {
     Copy-RepoPath $rel
@@ -315,6 +319,23 @@ Copy-RepoPath "Scripts/rb_approval_restore_image_build_001.py"
 Copy-RepoPath "config/releases/missing-image-remediation.v1.json"
 Copy-RepoPath "config/releases/teams-approval-pod-template.v1.json"
 Copy-RepoPath "config/releases/treasury-regional-pod-template.v1.json"
+
+# Dockerfile COPY sources that would otherwise fail the ACR build with
+# "COPY failed: file does not exist". Kept in step with
+# tests/test_stage_runbook_executor_ps1_parity.py.
+Copy-RepoPath "Tools/runbook-executor/public/thorium" -Recurse
+Copy-RepoPath "config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-EFT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml"
+Copy-RepoPath "services/korepipeline/ingress.yaml"
+Copy-RepoPath "services/korepipeline/k8s.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-edge-converge-001.yaml"
 Copy-RepoPath "config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml"
