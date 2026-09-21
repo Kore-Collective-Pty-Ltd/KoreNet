@@ -8,15 +8,21 @@ on:
   pull_request:
     paths:
       - '.github/agents/**'
+      - 'AGENTS.md'
+      - 'docs/runbooks/registration/**'
       - '.github/workflows/agent-manifest-guard.yml'
       - 'Scripts/validate_agent_manifests.py'
       - 'Scripts/propagate_agent_governance.py'
+      - 'Scripts/omega_gap_matrix/verify_governance_resolvable.py'
   push:
     paths:
       - '.github/agents/**'
+      - 'AGENTS.md'
+      - 'docs/runbooks/registration/**'
       - '.github/workflows/agent-manifest-guard.yml'
       - 'Scripts/validate_agent_manifests.py'
       - 'Scripts/propagate_agent_governance.py'
+      - 'Scripts/omega_gap_matrix/verify_governance_resolvable.py'
   workflow_dispatch:
 
 jobs:
@@ -48,3 +54,6 @@ jobs:
             echo "::error::Manifests are missing governance. Run: python Scripts/propagate_agent_governance.py --apply"
             exit 1
           fi
+
+      - name: Check referenced governance resolves from a clean clone
+        run: python3 Scripts/omega_gap_matrix/verify_governance_resolvable.py

@@ -1,8 +1,8 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  repository: korenetsacr.azurecr.io/dex-dashboard
+  tag: apex-20260717-2
   pullPolicy: Always
 
 service:

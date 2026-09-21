@@ -19,58 +19,75 @@ namespace Common.Fabric.Genesis
     public class GenesisAnchorEntity
     {
         [Key]
+        [Column("id")]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long Id { get; set; }
 
         [Required]
+        [Column("epoch_id")]
         [MaxLength(64)]
         public string EpochId { get; set; } = string.Empty;
 
         [Required]
+        [Column("genesis_hash")]
         [MaxLength(128)]
         public string GenesisHash { get; set; } = string.Empty;
 
         [Required]
+        [Column("merkle_root")]
         [MaxLength(128)]
         public string MerkleRoot { get; set; } = string.Empty;
 
         [Required]
+        [Column("ruleset_checksum")]
         [MaxLength(128)]
         public string RulesetChecksum { get; set; } = string.Empty;
 
         [Required]
+        [Column("state")]
         [MaxLength(32)]
         public string State { get; set; } = "PENDING";
 
+        [Column("created_at_utc")]
         public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
+        [Column("anchored_at_utc")]
         public DateTime? AnchoredAtUtc { get; set; }
 
+        [Column("created_by")]
         [MaxLength(256)]
         public string CreatedBy { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        // Shares the column written by PostgresGenesisAnchorRepository; not duplicated.
+        [Column("anchor_json", TypeName = "text")]
         public string CanonicalJson { get; set; } = string.Empty;
 
+        [Column("kore_id_count")]
         public int KoreIdCount { get; set; }
 
+        [Column("vault_count")]
         public int VaultCount { get; set; }
 
-        [Column(TypeName = "decimal(28,8)")]
+        [Column("total_opening_balance", TypeName = "decimal(28,8)")]
         public decimal TotalOpeningBalance { get; set; }
 
+        [Column("opening_balance_currency")]
         [MaxLength(8)]
         public string OpeningBalanceCurrency { get; set; } = "USD";
 
+        [Column("previous_epoch_id")]
         [MaxLength(64)]
         public string? PreviousEpochId { get; set; }
 
+        [Column("previous_genesis_hash")]
         [MaxLength(128)]
         public string? PreviousGenesisHash { get; set; }
 
+        [Column("lick_signature")]
         [MaxLength(512)]
         public string LickSignature { get; set; } = string.Empty;
 
+        [Column("lick_timestamp")]
         [MaxLength(32)]
         public string LickTimestamp { get; set; } = string.Empty;
     }
@@ -79,32 +96,41 @@ namespace Common.Fabric.Genesis
     public class GenesisAuditLogEntity
     {
         [Key]
+        [Column("id")]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long Id { get; set; }
 
         [Required]
+        [Column("audit_id")]
         [MaxLength(64)]
         public string AuditId { get; set; } = string.Empty;
 
         [Required]
+        [Column("epoch_id")]
         [MaxLength(64)]
         public string EpochId { get; set; } = string.Empty;
 
         [Required]
+        [Column("operation_type")]
         [MaxLength(64)]
         public string OperationType { get; set; } = string.Empty;
 
+        [Column("operator_id")]
         [MaxLength(256)]
         public string OperatorId { get; set; } = string.Empty;
 
+        [Column("timestamp_utc")]
         public DateTime TimestampUtc { get; set; } = DateTime.UtcNow;
 
-        [Column(TypeName = "jsonb")]
+        // Shares the column written by the raw-SQL audit path; not duplicated.
+        [Column("entry_json", TypeName = "text")]
         public string Details { get; set; } = string.Empty;
 
+        [Column("hash")]
         [MaxLength(128)]
         public string Hash { get; set; } = string.Empty;
 
+        [Column("previous_audit_hash")]
         [MaxLength(128)]
         public string? PreviousAuditHash { get; set; }
     }

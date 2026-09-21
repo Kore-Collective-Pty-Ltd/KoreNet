@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: btc-rpc-jsonrpc
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: korechain-validators
+    app.kubernetes.io/component: bitcoin-rpc
+  annotations:
+    korenet.io/status: >-
+      ACTIVE. bitcoind now binds 0.0.0.0:8332 (verified 2026-09-06) via the
+      bitcoin.conf mounted from secret btc-rpc-conf. Before that change a probe
+      returned http_code=000 because bitcoind bound RPC to loopback only.
+    korenet.io/why: >-
+      The synced mainnet node (pod label app=btc-rpc) had no reachable JSON-RPC
+      route. Service bitcoin-node targets 8332 but selects
+      app.kubernetes.io/name=bitcoin-node, which no pod carries, so its endpoints
+      have been empty since 2026-04. Service btc-rpc matches the pod but targets
+      8080. This adds the missing 8332 route.
+    korenet.io/exposure: >-
+      ClusterIP only, deliberately no ingress - Bitcoin RPC must not be
+      published. Access is limited by rpcallowip=10.224.0.0/16 plus RPC auth.
+      NOTE the cluster has no NetworkPolicy engine (networkPolicy=none), so any
+      pod may attempt authentication; the password is the only control and it is
+      10 characters. Rotation is recommended.
+    korenet.io/credentials: >-
+      From Key Vault via korenet-secrets (BITCOIN_RPC_USERNAME /
+      BITCOIN_RPC_PASSWORD) - the same pair the validators present. Never
+      inlined in this manifest.
+spec:
+  type: ClusterIP
+  selector:
+    app: btc-rpc
+  ports:
+    - name: jsonrpc
+      port: 8332
+      targetPort: 8332
+      protocol: TCP

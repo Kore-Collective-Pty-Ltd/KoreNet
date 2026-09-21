@@ -45,7 +45,29 @@ namespace KoreNet.API.Controllers
         [HttpPost("initiate")]
         public async Task<IActionResult> Initiate([FromBody] KSInitiateRequest request)
         {
-            return Ok(new { success = true, settlementId = $"KSET-{Guid.NewGuid().ToString()[..8].ToUpper()}", transactionId = request.TransactionId, amount = request.Amount, currency = request.Currency ?? "ZAR", status = "INITIATED", pasaRailValidation = "PENDING", timestamp = DateTime.UtcNow.ToString("O") });
+            if (string.IsNullOrWhiteSpace(request?.TransactionId) || request.Amount <= 0)
+                return BadRequest(new { success = false, error = "TRANSACTION_ID_AND_POSITIVE_AMOUNT_REQUIRED" });
+
+            var result = await _settlementService.ProcessSettlementAsync(new KoreNet.API.Services.SettlementRequest
+            {
+                TransactionId = request.TransactionId,
+                Amount = request.Amount,
+                Currency = request.Currency ?? "ZAR",
+                SettlementRail = request.Rail ?? string.Empty,
+                Priority = "STANDARD"
+            });
+
+            return StatusCode(result.Success ? StatusCodes.Status200OK : StatusCodes.Status502BadGateway, new
+            {
+                success = result.Success,
+                result.SettlementId,
+                transactionId = request.TransactionId,
+                result.Status,
+                result.Reference,
+                result.BlockchainTxHash,
+                result.Error,
+                result.Timestamp
+            });
         }
         /// <summary>
         /// Get Settlement.
@@ -137,9 +159,14 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("multi-party")]
-        public async Task<IActionResult> MultiPartySettle([FromBody] KSMultiPartyRequest request)
+        public IActionResult MultiPartySettle([FromBody] KSMultiPartyRequest request)
         {
-            return Ok(new { success = true, settlementId = $"KSET-MP-{Guid.NewGuid().ToString()[..8].ToUpper()}", parties = request.PartyCount, status = "INITIATED", timestamp = DateTime.UtcNow.ToString("O") });
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                success = false,
+                error = "multi_party_settlement_provider_unavailable",
+                detail = "No acknowledgement-capable multi-party settlement provider is registered for this route."
+            });
         }
         /// <summary>
         /// List Pending.

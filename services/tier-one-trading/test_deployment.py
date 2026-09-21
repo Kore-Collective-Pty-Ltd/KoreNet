@@ -40,7 +40,10 @@ def test_ingress_keeps_m365_callback_on_the_login_replica():
 
     annotations = ingress["metadata"]["annotations"]
     assert annotations["nginx.ingress.kubernetes.io/affinity"] == "cookie"
-    assert annotations["nginx.ingress.kubernetes.io/session-cookie-name"] == "tier-one-route"
+    assert (
+        annotations["nginx.ingress.kubernetes.io/session-cookie-name"]
+        == "tier-one-route"
+    )
     assert annotations["nginx.ingress.kubernetes.io/session-cookie-path"] == "/"
     assert annotations["nginx.ingress.kubernetes.io/session-cookie-samesite"] == "Lax"
     assert annotations["nginx.ingress.kubernetes.io/session-cookie-secure"] == "true"
@@ -158,9 +161,7 @@ def test_deployment_configures_durable_m365_sessions():
 def test_market_upstream_is_exact_allowlisted_koreoracle_contract():
     documents = load_documents(MANIFEST)
     deployment = next(
-        document
-        for document in documents
-        if document["kind"] == "Deployment"
+        document for document in documents if document["kind"] == "Deployment"
     )
     configmap = next(
         document for document in documents if document["kind"] == "ConfigMap"
@@ -183,9 +184,16 @@ def test_market_upstream_is_exact_allowlisted_koreoracle_contract():
         item["name"]: item
         for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
     }
-    assert environment["TIER_ONE_UPSTREAM_CLIENT_ID"]["valueFrom"]["fieldRef"] == {
-        "fieldPath": "metadata.annotations['azure.workload.identity/client-id']"
-    }
+    # The client ID must come from the workload-identity webhook. A downward-API
+    # fieldRef cannot read it: the annotation lives on the ServiceAccount and the
+    # webhook never copies it onto the Pod, so the var silently resolved to "".
+    assert "TIER_ONE_UPSTREAM_CLIENT_ID" not in environment
+    assert (
+        deployment["spec"]["template"]["metadata"]["labels"][
+            "azure.workload.identity/use"
+        ]
+        == "true"
+    )
 
     policy = next(
         document
@@ -203,14 +211,10 @@ def test_market_upstream_is_exact_allowlisted_koreoracle_contract():
             "from": [
                 {
                     "namespaceSelector": {
-                        "matchLabels": {
-                            "kubernetes.io/metadata.name": "default"
-                        }
+                        "matchLabels": {"kubernetes.io/metadata.name": "default"}
                     },
                     "podSelector": {
-                        "matchLabels": {
-                            "app.kubernetes.io/name": "tier-one-trading"
-                        }
+                        "matchLabels": {"app.kubernetes.io/name": "tier-one-trading"}
                     },
                 }
             ],

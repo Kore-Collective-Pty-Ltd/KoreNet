@@ -74,16 +74,14 @@ router.get('/transaction/:txid/status', validateRequest(transactionStatusSchema,
 
 router.get('/fees', async (req, res, next) => {
   try {
-    const fees = {
-      low: { satPerByte: 10, estimatedTime: '1-3 hours' },
-      medium: { satPerByte: 25, estimatedTime: '30-60 minutes' },
-      high: { satPerByte: 50, estimatedTime: '10-30 minutes' }
-    };
-    
     res.json({
-      fees,
+      declared_fee_tiers: {
+        low: { satPerByte: null, estimatedTime: '1-3 hours' },
+        medium: { satPerByte: null, estimatedTime: '30-60 minutes' },
+        high: { satPerByte: null, estimatedTime: '10-30 minutes' }
+      },
       lastUpdated: new Date().toISOString(),
-      source: 'bitcoin_node'
+      evidence_basis: 'no estimatesmartfee call is made by this route, so every satPerByte is null. The estimatedTime strings are static build-time labels for the tier, not measured confirmation times'
     });
   } catch (error) {
     next(error);
@@ -93,12 +91,12 @@ router.get('/fees', async (req, res, next) => {
 router.get('/balance/:address', async (req, res, next) => {
   try {
     const { address } = req.params;
-    
-    res.json({
+
+    res.status(501).json({
       address,
-      balance: 0,
-      unconfirmedBalance: 0,
-      message: 'Balance checking requires external API integration'
+      balance: null,
+      unconfirmedBalance: null,
+      evidence_basis: 'this route queries no Bitcoin node or indexer, so the balance is unknown. A zero is not returned because it is indistinguishable from a genuinely empty address'
     });
   } catch (error) {
     next(error);

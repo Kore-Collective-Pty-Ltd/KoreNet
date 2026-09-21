@@ -1,0 +1,16 @@
+{
+  "image": "korenetsacr.azurecr.io/korenet-api@sha256:3d91c472e8f71578c31ea3d913bd77b966c401358565beefeb72675f4c200dd1",
+  "rollbackImage": "korenetsacr.azurecr.io/korenet-api@sha256:90610167a734813283eb2ac43a5137c7d5bbe8ebe69a1421f171581bdd1a6c50",
+  "execute": false,
+  "executionIntentObject": {
+    "runbookId": "RB-DEFAULT-KORENET-API-ROLLOUT-001",
+    "requestedAction": "DEPLOY_DEFAULT_KORENET_API",
+    "verificationOnly": false,
+    "movesMoney": false,
+    "financialExecution": false,
+    "sourceCommit": "b2ef8d24247019f5bb1bdcf50e6aa346f9ae211b",
+    "buildWorkflowRunId": "34845773598",
+    "target": "akskoreneet/default/deployment/korenet-korenet-api",
+    "reason": "Read-only rollout baseline validation for the merged global topology and hydration caller repairs. execute=false controls the dry run; verificationOnly=false is the adapter-required deployment intent. No global orchestrator invocation or financial operation is requested. The live adapter also reconciles FNB account-secret references, observed already matching the intended bindings."
+  }
+}

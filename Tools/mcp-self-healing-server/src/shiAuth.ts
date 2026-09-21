@@ -6,6 +6,10 @@ export type ShiAuthOptions = {
   credential: TokenCredential;
 };
 
+export function hasShiAuthConfiguration(options: Pick<ShiAuthOptions, 'bearer' | 'entraScope'>): boolean {
+  return Boolean(options.bearer?.trim() || options.entraScope?.trim());
+}
+
 export async function getShiBearerToken(options: ShiAuthOptions): Promise<string> {
   const bearer = options.bearer?.trim();
   if (bearer) return bearer;

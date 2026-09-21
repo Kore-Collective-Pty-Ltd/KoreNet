@@ -10,7 +10,7 @@ public class BlockerClassificationTests
     public void AllBlockerClassifications_AreDefined()
     {
         var values = Enum.GetValues<BlockerClassification>();
-        values.Should().HaveCount(8);
+        values.Should().HaveCount(10);
         values.Should().Contain(BlockerClassification.ValidComplianceHold);
         values.Should().Contain(BlockerClassification.GlSuspense);
         values.Should().Contain(BlockerClassification.BankReturn);
@@ -19,6 +19,8 @@ public class BlockerClassificationTests
         values.Should().Contain(BlockerClassification.TreasuryLimit);
         values.Should().Contain(BlockerClassification.PostingDelayBank);
         values.Should().Contain(BlockerClassification.DataIntegrityError);
+        values.Should().Contain(BlockerClassification.NodeDeskPending);
+        values.Should().Contain(BlockerClassification.NodeDeskRejected);
     }
 
     [Fact]

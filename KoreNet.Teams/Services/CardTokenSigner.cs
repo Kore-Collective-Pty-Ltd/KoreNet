@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using KoreNet.Config.Options;
@@ -18,24 +17,23 @@ public sealed class CardTokenSigner : ICardTokenSigner
 {
     private readonly TeamsOptions _options;
     private readonly ILogger<CardTokenSigner> _logger;
-    private readonly IMemoryCache _nonceCache;
+    private readonly ITeamsCardNonceStore _nonceStore;
     private readonly byte[] _hmacKey;
 
     public CardTokenSigner(
         IOptions<TeamsOptions> options,
         ILogger<CardTokenSigner> logger,
-        IMemoryCache nonceCache)
+        ITeamsCardNonceStore nonceStore)
     {
         _options = options.Value;
         _logger = logger;
-        _nonceCache = nonceCache;
+        _nonceStore = nonceStore;
 
         // Initialize HMAC key from secret
         var secret = _options.CardSecurity.HmacSecret;
         if (string.IsNullOrEmpty(secret))
         {
-            _logger.LogWarning("HMAC secret not configured, using default key (NOT FOR PRODUCTION)");
-            secret = "default-korenet-teams-hmac-secret-change-in-production";
+            throw new InvalidOperationException("Teams card signing secret must be configured");
         }
 
         _hmacKey = SHA256.HashData(Encoding.UTF8.GetBytes(secret));
@@ -101,38 +99,39 @@ public sealed class CardTokenSigner : ICardTokenSigner
     /// <inheritdoc />
     public CardTokenVerificationResponse VerifyToken(string token, Guid expectedCaseId, string expectedAction)
     {
-        var response = VerifyToken(token);
-
-        if (!response.IsValid)
-        {
-            return response;
-        }
-
-        // Validate case ID matches
-        if (response.Payload?.CaseId != expectedCaseId.ToString())
-        {
-            return new CardTokenVerificationResponse
-            {
-                IsValid = false,
-                Error = "Case ID mismatch"
-            };
-        }
-
-        // Validate action matches
-        if (!string.Equals(response.Payload?.Action, expectedAction, StringComparison.OrdinalIgnoreCase))
-        {
-            return new CardTokenVerificationResponse
-            {
-                IsValid = false,
-                Error = "Action mismatch"
-            };
-        }
-
-        return response;
+        return VerifyCore(token, expectedCaseId, expectedAction);
     }
 
     /// <inheritdoc />
-    public CardTokenVerificationResponse VerifyToken(string token)
+    public CardTokenVerificationResponse VerifyToken(string token) => VerifyCore(token, null, null);
+
+    public string CreateApprovalToken(TeamsApprovalDto approval)
+    {
+        if (approval.Id == Guid.Empty || approval.CaseId == Guid.Empty
+            || approval.CorrelationId == Guid.Empty || string.IsNullOrWhiteSpace(approval.ActionHash))
+            throw new ArgumentException("A persisted approval identity and action hash are required", nameof(approval));
+
+        return CreateToken(new CardTokenPayload
+        {
+            CaseId = approval.CaseId.ToString(), Action = "approval",
+            CorrelationId = approval.CorrelationId.ToString(), ApprovalId = approval.Id.ToString(),
+            ActionHash = approval.ActionHash,
+            Expiration = DateTimeOffset.UtcNow.AddSeconds(_options.CardSecurity.TokenTtlSeconds).ToUnixTimeSeconds()
+        });
+    }
+
+    public CardTokenVerificationResponse VerifyApprovalToken(
+        string token, TeamsApprovalDto approval, Guid authenticatedActorId)
+    {
+        if (authenticatedActorId == Guid.Empty || approval.Id == Guid.Empty
+            || approval.CaseId == Guid.Empty || approval.CorrelationId == Guid.Empty
+            || string.IsNullOrWhiteSpace(approval.ActionHash))
+            return new CardTokenVerificationResponse { IsValid = false, Error = "Approval and authenticated actor are required" };
+        return VerifyCore(token, approval.CaseId, "approval", approval, authenticatedActorId);
+    }
+
+    private CardTokenVerificationResponse VerifyCore(string token, Guid? expectedCaseId, string? expectedAction,
+        TeamsApprovalDto? approval = null, Guid? authenticatedActorId = null)
     {
         if (string.IsNullOrEmpty(token))
         {
@@ -193,7 +192,7 @@ public sealed class CardTokenSigner : ICardTokenSigner
 
             // Check expiration
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (payload.Expiration < now)
+            if (payload.Expiration <= now)
             {
                 _logger.LogWarning("Card token expired at {Expiration}, current time {Now}",
                     payload.Expiration, now);
@@ -204,24 +203,24 @@ public sealed class CardTokenSigner : ICardTokenSigner
                 };
             }
 
-            // Check nonce (replay protection)
-            if (!string.IsNullOrEmpty(payload.Nonce))
+            if (expectedCaseId.HasValue && payload.CaseId != expectedCaseId.Value.ToString())
+                return new CardTokenVerificationResponse { IsValid = false, Error = "Case ID mismatch" };
+            if (expectedAction is not null && !string.Equals(payload.Action, expectedAction, StringComparison.OrdinalIgnoreCase))
+                return new CardTokenVerificationResponse { IsValid = false, Error = "Action mismatch" };
+            if (string.IsNullOrWhiteSpace(payload.Nonce))
+                return new CardTokenVerificationResponse { IsValid = false, Error = "Card nonce is required" };
+            if (approval is not null && (payload.ApprovalId != approval.Id.ToString()
+                || payload.CorrelationId != approval.CorrelationId.ToString()
+                || !string.Equals(payload.ActionHash, approval.ActionHash, StringComparison.Ordinal)))
+                return new CardTokenVerificationResponse { IsValid = false, Error = "Approval request mismatch" };
+            var nonceKey = approval is null ? payload.Nonce : JsonSerializer.Serialize(new
             {
-                var nonceKey = $"card_nonce:{payload.Nonce}";
-                if (_nonceCache.TryGetValue(nonceKey, out _))
-                {
-                    _logger.LogWarning("Card token nonce already used: {Nonce}", payload.Nonce[..8]);
-                    return new CardTokenVerificationResponse
-                    {
-                        IsValid = false,
-                        Error = "Token already used (replay detected)"
-                    };
-                }
-
-                // Mark nonce as used
-                var expiration = DateTimeOffset.FromUnixTimeSeconds(payload.Expiration);
-                _nonceCache.Set(nonceKey, true, expiration.AddMinutes(_options.CardSecurity.NonceCacheExpirationMinutes));
-            }
+                purpose = "approval-decision", approvalId = approval.Id, nonce = payload.Nonce,
+                actorId = authenticatedActorId
+            });
+            var expiration = DateTimeOffset.FromUnixTimeSeconds(payload.Expiration);
+            if (!_nonceStore.TryConsume(nonceKey, expiration.AddMinutes(_options.CardSecurity.NonceCacheExpirationMinutes)))
+                return new CardTokenVerificationResponse { IsValid = false, Error = "Token already used (replay detected)" };
 
             _logger.LogDebug("Card token verified successfully for case {CaseId}, action {Action}",
                 payload.CaseId, payload.Action);
@@ -252,7 +251,8 @@ public sealed class CardTokenSigner : ICardTokenSigner
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Card token verification failed with unexpected error");
+            _logger.LogError("Card token verification failed; source=teams-card-token severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} errorType={ErrorType}",
+                DateTime.UtcNow, Guid.NewGuid(), ex.GetType().Name);
             return new CardTokenVerificationResponse
             {
                 IsValid = false,
@@ -262,26 +262,23 @@ public sealed class CardTokenSigner : ICardTokenSigner
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsNonceUsedAsync(string nonce)
+    public Task<bool> IsNonceUsedAsync(string nonce)
     {
-        var nonceKey = $"card_nonce:{nonce}";
-        return await Task.FromResult(_nonceCache.TryGetValue(nonceKey, out _));
+        return Task.FromResult(_nonceStore.Contains(nonce));
     }
 
     /// <inheritdoc />
-    public async Task MarkNonceUsedAsync(string nonce, DateTimeOffset expirationTime)
+    public Task MarkNonceUsedAsync(string nonce, DateTimeOffset expirationTime)
     {
-        var nonceKey = $"card_nonce:{nonce}";
-        _nonceCache.Set(nonceKey, true, expirationTime.AddMinutes(_options.CardSecurity.NonceCacheExpirationMinutes));
+        if (!_nonceStore.TryConsume(nonce, expirationTime.AddMinutes(_options.CardSecurity.NonceCacheExpirationMinutes)))
+            throw new InvalidOperationException("Card nonce already consumed or expired");
+        return Task.CompletedTask;
     }
 
     /// <inheritdoc />
-    public async Task<int> CleanupExpiredNoncesAsync(CancellationToken cancellationToken = default)
+    public Task<int> CleanupExpiredNoncesAsync(CancellationToken cancellationToken = default)
     {
-        // Memory cache handles expiration automatically
-        // This method is a no-op for in-memory cache but could be implemented
-        // for distributed cache scenarios
-        return 0;
+        return _nonceStore.CleanupAsync(cancellationToken);
     }
 
     /// <inheritdoc />

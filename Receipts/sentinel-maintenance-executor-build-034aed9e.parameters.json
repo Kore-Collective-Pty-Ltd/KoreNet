@@ -1,0 +1,14 @@
+{
+  "sourceSha": "034aed9e578e5af48c7d97d7136f82fdeef8e408",
+  "execute": true,
+  "timeoutSeconds": 3600,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_GLOBALPIPELINES_IMAGES",
+    "verificationOnly": false,
+    "movesMoney": false,
+    "financialExecution": false,
+    "deploymentPerformed": false,
+    "reason": "Build current-main executor containing merged Sentinel readiness bootstrap, Argo suspension/restoration and in-cluster connection fixes, plus the companion GlobalPipelines image required by the fixed workflow. Deploy neither image; apply no RBAC; suspend no controllers and execute no Sentinel recovery."
+  }
+}

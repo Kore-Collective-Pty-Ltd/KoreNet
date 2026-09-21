@@ -547,16 +547,8 @@ namespace KoreNet.API.Services
                         }
                         return postingResult;
 
-                    case "BLOCKED_BY_COMPLIANCE_OR_AML":
-                        return new ForcedCreditFixResult
-                        {
-                            Success = false,
-                            Error = "Cannot auto-fix compliance-blocked credits. Manual review required.",
-                            ForcedCreditId = id,
-                            Operation = "AUTO_FIX",
-                            PreviousClassification = entity.Classification,
-                            ExecutedAt = DateTime.UtcNow
-                        };
+                    case ComplianceBlockedClassification:
+                        return ComplianceBlockedResult(id, "AUTO_FIX", entity.Classification);
 
                     default:
                         return new ForcedCreditFixResult
@@ -575,6 +567,30 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "Failed to fix forced credit {Id}", id);
                 throw;
             }
+        }
+
+        private const string ComplianceBlockedClassification = "BLOCKED_BY_COMPLIANCE_OR_AML";
+
+        private static bool IsComplianceBlocked(string? classification) =>
+            string.Equals(classification, ComplianceBlockedClassification, StringComparison.Ordinal);
+
+        /// <summary>
+        /// Compliance-blocked credits must never be advanced by any route, not just the auto-fix path.
+        /// </summary>
+        private ForcedCreditFixResult ComplianceBlockedResult(Guid id, string operation, string? classification)
+        {
+            _logger.LogWarning(
+                "Forced credit {Id} is compliance-blocked; {Operation} refused", id, operation);
+
+            return new ForcedCreditFixResult
+            {
+                Success = false,
+                Error = "Cannot advance compliance-blocked credits. Manual review required.",
+                ForcedCreditId = id,
+                Operation = operation,
+                PreviousClassification = classification ?? "UNKNOWN",
+                ExecutedAt = DateTime.UtcNow
+            };
         }
 
         public async Task<ForcedCreditFixResult> PushToUniversalSettlementAsync(Guid id)
@@ -599,6 +615,11 @@ namespace KoreNet.API.Services
                 Steps = new List<FixStep>(),
                 ExecutedAt = DateTime.UtcNow
             };
+
+            if (IsComplianceBlocked(entity.Classification))
+            {
+                return ComplianceBlockedResult(id, "PUSH_TO_UNIVERSAL_SETTLEMENT", entity.Classification);
+            }
 
             try
             {
@@ -717,6 +738,11 @@ namespace KoreNet.API.Services
                 ExecutedAt = DateTime.UtcNow
             };
 
+            if (IsComplianceBlocked(entity.Classification))
+            {
+                return ComplianceBlockedResult(id, "RELEASE_FROM_SUSPENSE", entity.Classification);
+            }
+
             try
             {
                 // Step 1: Apply Standard LICK signature for customer ledger action
@@ -834,6 +860,11 @@ namespace KoreNet.API.Services
                 Steps = new List<FixStep>(),
                 ExecutedAt = DateTime.UtcNow
             };
+
+            if (IsComplianceBlocked(entity.Classification))
+            {
+                return ComplianceBlockedResult(id, "TRIGGER_POSTING_AUTHORITY", entity.Classification);
+            }
 
             try
             {
@@ -959,6 +990,11 @@ namespace KoreNet.API.Services
                 Steps = new List<FixStep>(),
                 ExecutedAt = DateTime.UtcNow
             };
+
+            if (IsComplianceBlocked(entity.Classification))
+            {
+                return ComplianceBlockedResult(id, "SYNC_VISIBILITY", entity.Classification);
+            }
 
             try
             {

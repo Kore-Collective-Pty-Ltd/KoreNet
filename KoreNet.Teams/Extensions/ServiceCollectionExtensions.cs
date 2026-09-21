@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using KoreNet.Teams.Services;
 
 namespace KoreNet.Teams.Extensions;
@@ -25,6 +26,7 @@ public static class ServiceCollectionExtensions
         services.Configure<TeamsOptions>(configuration.GetSection(TeamsOptions.SectionName));
         services.Configure<TeamsRbacOptions>(configuration.GetSection(TeamsRbacOptions.SectionName));
 
+        AddApprovalPersistence(services, configuration);
         // Register HTTP clients
         services.AddHttpClient("GraphTeams", client =>
         {
@@ -64,6 +66,49 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+    private static void AddApprovalPersistence(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddDbContext<TeamsApprovalDbContext>(options => ConfigureApprovalDatabase(options, configuration));
+        AddApprovalNotifications(services, ApprovalPersistenceIsConfigured(configuration));
+    }
+
+    // Registration is the switch: approval persistence that was never configured must not gate
+    // readiness for the whole service, while a configured-but-invalid one still must.
+    internal static bool ApprovalPersistenceIsConfigured(IConfiguration configuration)
+    {
+        var connection = ApprovalConnectionString(configuration);
+        return !string.IsNullOrWhiteSpace(connection)
+            && !connection.StartsWith("${", StringComparison.Ordinal)
+            && !connection.StartsWith("#{", StringComparison.Ordinal)
+            && !string.IsNullOrWhiteSpace(configuration["Teams:ApprovalPersistence:ExpectedDatabase"]);
+    }
+
+    private static string? ApprovalConnectionString(IConfiguration configuration)
+        => configuration.GetConnectionString("FabricDb")
+            ?? configuration["FABRIC_DB_CONNECTION_STRING"]
+            ?? configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
+
+    private static void AddApprovalNotifications(IServiceCollection services, bool persistenceConfigured)
+    {
+        services.AddSingleton<ITeamsCardNonceStore, PostgresCardNonceStore>();
+        services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
+        services.AddScoped<TeamsApprovalOutboxDispatcher>();
+        services.AddHostedService<TeamsApprovalOutboxWorker>();
+        if (persistenceConfigured)
+            services.AddHealthChecks().AddCheck<TeamsApprovalPersistenceHealthCheck>("teams-approval-persistence", tags: new[] { "ready" });
+    }
+
+    private static void ConfigureApprovalDatabase(DbContextOptionsBuilder options, IConfiguration configuration)
+    {
+        var connection = ApprovalConnectionString(configuration);
+        if (string.IsNullOrWhiteSpace(connection) || connection.StartsWith("${") || connection.StartsWith("#{"))
+            throw new InvalidOperationException("Teams approval persistence requires a configured FabricDb PostgreSQL connection");
+        TeamsApprovalDatabaseTarget.Validate(connection, configuration["Teams:ApprovalPersistence:ExpectedDatabase"]);
+        options.UseNpgsql(connection);
+    }
+
     /// <summary>
     /// Adds Teams integration services with custom configuration action.
     /// </summary>
@@ -77,6 +122,10 @@ public static class ServiceCollectionExtensions
         // Register configuration options
         services.Configure(configureOptions);
         services.Configure<TeamsRbacOptions>(_ => { });
+        services.AddDbContext<TeamsApprovalDbContext>((provider, options) =>
+            ConfigureApprovalDatabase(options, provider.GetRequiredService<IConfiguration>()));
+        // This overload carries no configuration to inspect, so keep the stricter gate.
+        AddApprovalNotifications(services, persistenceConfigured: true);
 
         // Register HTTP clients
         services.AddHttpClient("GraphTeams", client =>

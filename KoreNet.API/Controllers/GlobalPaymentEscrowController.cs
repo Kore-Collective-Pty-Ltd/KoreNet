@@ -57,17 +57,17 @@ namespace KoreNet.API.Controllers
                 var serviceRequest = new GlobalPaymentRequest
                 {
                     PaymentId = operationId,
-                    SourceAccount = request.SourceAccount ?? "SOURCE-001",
-                    DestinationAccount = request.DestinationAccount ?? "DEST-001",
+                    SourceAccount = request.SourceAccount ?? string.Empty,
+                    DestinationAccount = request.DestinationAccount ?? string.Empty,
                     Amount = request.Amount,
-                    Currency = request.Currency ?? "USD",
+                    Currency = request.Currency ?? string.Empty,
                     Purpose = request.Purpose ?? "Payment with escrow",
                     AuthorizedSigners = request.AuthorizedSigners,
                     IsProduction = true
                 };
 
                 var result = await _orchestrator.ProcessPaymentWithEscrowAsync(serviceRequest, ct);
-                return Ok(result);
+                return result.Success ? Ok(result) : BadRequest(result);
             }
             catch (Exception ex)
             {
@@ -86,32 +86,14 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("process-auto")]
         [Authorize]
-        public async Task<IActionResult> ProcessPaymentWithEscrowAuto(CancellationToken ct = default)
+        public IActionResult ProcessPaymentWithEscrowAuto(CancellationToken ct = default)
         {
-            try
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
             {
-                _logger.LogInformation("API: Executing auto-configured global payment escrow");
-                var operationId = $"GPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-
-                var request = new GlobalPaymentRequest
-                {
-                    PaymentId = operationId,
-                    SourceAccount = "VAULT-TREASURY-001-KORE",
-                    DestinationAccount = "VAULT-ESCROW-001-KORE",
-                    Amount = 0,
-                    Currency = "USD",
-                    Purpose = "Auto-scheduled payment with escrow",
-                    IsProduction = true
-                };
-
-                var result = await _orchestrator.ProcessPaymentWithEscrowAsync(request, ct);
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "API: Failed to execute auto global payment escrow");
-                return StatusCode(500, new { error = ex.Message });
-            }
+                success = false,
+                error = "auto_payment_provider_unavailable",
+                message = "Automatic production payment requires a configured instruction provider."
+            });
         }
         /// <summary>
         /// Broadcast Payment To ULL.
@@ -126,7 +108,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("broadcast-ull")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<ActionResult<ULLBroadcastResult>> BroadcastPaymentToULL(
             [FromBody] PaymentEscrowULLBroadcastApiRequest request,
             CancellationToken ct)
@@ -134,7 +116,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _orchestrator.BroadcastPaymentToULLAsync(request.PaymentId, request.EscrowId, ct);
-                return Ok(result);
+                return result.Success ? Ok(result) : BadRequest(result);
             }
             catch (Exception ex)
             {

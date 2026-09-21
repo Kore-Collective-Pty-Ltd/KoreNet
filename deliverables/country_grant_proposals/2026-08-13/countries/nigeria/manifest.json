@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Nigeria",
+  "iso2": "NG",
+  "iso3": "NGA",
+  "region": "Africa",
+  "capital": "Abuja",
+  "centralBank": "Central Bank of Nigeria",
+  "currency": "NGN",
+  "configuredFxRate": "1550.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "77500000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "3bdd41b6905aae80ab72b800313cf4608bf8eda76a41b383ef71ed3f0d8e5b76",
+      "sizeBytes": 3763
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "bae7dd7fe9a4af13d26e58f8574799483684fdb987c75137c891c38ebe3e2322",
+      "sizeBytes": 4111
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "c93a26d45a5ca9c553da38ec269bfa383e4803b5a291d6ba86ca12d7ce02911b",
+      "sizeBytes": 3822
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "40334efca0a9cf213324a29953de2a286e24eafee29cba1dea5ff193eaa83ca4",
+      "sizeBytes": 3916
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "16725dba44b9e88fb93e98074c955eaaa462650c9edd4c796c0d8251c4fedf54",
+      "sizeBytes": 3810
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "09f64685d08d7a80499809d71e1c442ef834c665067f59adcae5741d5ce94bad",
+      "sizeBytes": 4948
+    }
+  ]
+}

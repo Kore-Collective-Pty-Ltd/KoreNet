@@ -1,0 +1,33 @@
+**********************
+PowerShell transcript start
+Start time: 20260722080153
+Username: AzureAD\BryanMaiden
+RunAs User: AzureAD\BryanMaiden
+Configuration Name: 
+Machine: BRYANDEV (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -NoProfile -ExecutionPolicy Bypass -Command Import-Module 'c:\Users\BryanMaiden\.vscode-insiders\extensions\ms-vscode.powershell-2025.4.0\modules\PowerShellEditorServices\PowerShellEditorServices.psd1'; Start-EditorServices -HostName 'Visual Studio Code Host' -HostProfileId 'Microsoft.VSCode' -HostVersion '2025.4.0' -BundledModulesPath 'c:\Users\BryanMaiden\.vscode-insiders\extensions\ms-vscode.powershell-2025.4.0\modules' -EnableConsoleRepl -StartupBanner "PowerShell Extension v2025.4.0
+Copyright (c) Microsoft Corporation.
+
+https://aka.ms/vscode-powershell
+Type 'help' to get help.
+" -LogLevel 'Warning' -LogPath 'c:\Users\BryanMaiden\AppData\Roaming\Code - Insiders\logs\20260721T054311\window1\exthost\ms-vscode.powershell' -SessionDetailsPath 'c:\Users\BryanMaiden\AppData\Roaming\Code - Insiders\User\globalStorage\ms-vscode.powershell\sessions\PSES-VSCode-17044-974625.json' -FeatureFlags @() 
+Process ID: 39324
+PSVersion: 7.6.3
+PSEdition: Core
+GitCommitId: 7.6.3
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is KoreNet-Azure-Backend-Analysis-20260722-080153\PowerShell-Transcript.txt
+2026-07-22 08:01:53 | INFO  | Output folder created: KoreNet-Azure-Backend-Analysis-20260722-080153
+2026-07-22 08:01:53 | INFO  | Error log initialized: KoreNet-Azure-Backend-Analysis-20260722-080153\Errors.log
+2026-07-22 08:01:53 | INFO  | Connecting to Azure...
+2026-07-22 08:01:53 | INFO  | Fatal: Could not connect to Azure or set subscription context.
+**********************
+PowerShell transcript end
+End time: 20260722080153
+**********************

@@ -1,0 +1,10 @@
+{
+  "eventType": "AFRA_XLSX_DESIGN_EXPORTED",
+  "correlationId": "8997fbdc-0c32-4e4f-9e3a-03a91bb3c9cc",
+  "causationId": "8997fbdc-0c32-4e4f-9e3a-03a91bb3c9cc",
+  "timestampUtc": "2026-09-08T19:52:29.331898+00:00",
+  "source": "export_workbooks",
+  "severity": "LOW",
+  "workbook_count": 15,
+  "verification": "PASS: LibreOffice recalculated blank copies; every financial preview BLOCKED_INPUT. Excel untested."
+}

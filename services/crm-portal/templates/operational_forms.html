@@ -1,0 +1,338 @@
+<style>
+  .op-id-control {display:flex;align-items:center;gap:8px;min-width:0}
+  .op-id-control input {flex:1;width:0;min-width:0}
+  .op-id-control button {flex:0 0 38px;width:38px;height:38px;padding:0;justify-content:center}
+  .op-lookup-dialog {box-sizing:border-box;width:640px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);padding:20px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);letter-spacing:0;overflow:auto}
+  .op-lookup-dialog::backdrop {background:rgba(0,0,0,.65)}
+  .op-lookup-header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .op-lookup-dialog h2 {font-size:18px;margin:0;overflow-wrap:anywhere}
+  .op-lookup-dialog label {display:block;margin:14px 0 6px;text-transform:none;letter-spacing:0}
+  .op-lookup-dialog input,.op-lookup-dialog select {box-sizing:border-box;width:100%;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;font:inherit}
+  .op-lookup-results {min-height:120px;max-height:320px;overflow:auto;margin-top:12px}
+  .op-lookup-result {display:block;width:100%;padding:12px;text-align:left;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;overflow-wrap:anywhere}
+  .op-lookup-result small {display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+  .op-lookup-dialog :focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+  #af-operations {min-width:0;letter-spacing:0}
+  #af-operations .op-header {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  #af-operations .op-layout {display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:24px}
+  #af-operations label {display:flex;flex-direction:column;gap:6px;text-transform:none;letter-spacing:0;min-width:0}
+  #af-operations .op-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+  #af-operations input, #af-operations select, #af-operations textarea {min-width:0;max-width:100%;font:inherit}
+  #af-operations .op-wide {grid-column:1/-1}
+  #af-operations h2 {font-size:20px;margin:0}
+  #af-operations h3 {font-size:15px;margin:0 0 12px}
+  #af-operations .op-actions {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  #af-operations .op-record {display:block;width:100%;text-align:left;padding:12px 0;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;overflow-wrap:anywhere}
+  #af-operations .op-muted {color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+  #af-operations .op-error {color:var(--danger)}
+  #af-operations .op-provider {margin:12px 0 18px}
+  #af-operations .op-provider a {color:var(--accent2);text-underline-offset:3px}
+  #af-operations .op-provider p {margin:6px 0}
+  #af-operations .op-provider ul {padding-left:20px;margin:8px 0;line-height:1.6}
+  #af-operations .op-timeline {padding:0;list-style:none}
+  #af-operations .op-timeline li {border-left:2px solid var(--accent);padding:6px 12px;margin:8px 0;overflow-wrap:anywhere}
+  #af-operations dt {font-weight:600;color:var(--muted);margin-top:10px}
+  #af-operations dd {margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  #af-operations .op-menu {display:none}
+  #af-operations :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+  @media(max-width:900px) { #af-operations .op-layout {grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:760px) { #af-operations .op-fields {grid-template-columns:minmax(0,1fr)} #af-operations .op-menu {display:flex}}
+</style>
+<script>
+const operationalForms = (() => {
+  let catalogue = [];
+  let selected = 'transfer';
+  const drafts = new Map();
+  let busy = false;
+  let generation = 0;
+  let viewing = null;
+  const element = (tag, text, className) => {
+    const node = document.createElement(tag);
+    if (tag === 'i') node.setAttribute('aria-hidden', 'true');
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const commandButton = (label, icon, action) => {
+    const button = element('button', undefined, 'topbar-btn'); button.type = 'button';
+    button.append(element('i', undefined, 'fa-solid ' + icon), document.createTextNode(label));
+    button.addEventListener('click', action); return button;
+  };
+  function announce(message, failed = false) {
+    const status = document.getElementById('op-status');
+    if (status) {status.textContent = message; status.classList.toggle('op-error', failed);}
+  }
+  function state() {
+    if (!drafts.has(selected)) drafts.set(selected, {values:{}, key:crypto.randomUUID(), receipt:null, attempted:false});
+    return drafts.get(selected);
+  }
+  function openLookup(field, input, draft, workflowKey) {
+    if (document.querySelector('.op-lookup-dialog')) return;
+    const trigger = document.activeElement;
+    const dialog = element('dialog', undefined, 'op-lookup-dialog');
+    const heading = element('h2', 'Find ' + field.label.toLowerCase());
+    heading.id = 'op-lookup-title'; dialog.setAttribute('aria-labelledby', heading.id);
+    const header = element('div', undefined, 'op-lookup-header');
+    const close = commandButton('Close', 'fa-xmark', closeLookup);
+    header.append(heading, close);
+    const sourceLabel = element('label', 'Search source'); sourceLabel.htmlFor = 'op-lookup-source';
+    const source = element('select'); source.id = 'op-lookup-source';
+    const historyOption = element('option', 'Prior request references'); historyOption.value = 'history'; source.append(historyOption);
+    if (field.key === 'vaultId') {
+      const option = element('option', 'CRM vault records'); option.value = '/lookup/vaults'; source.prepend(option); source.value = option.value;
+    }
+    if (field.key === 'destinationId' && ['transfer', 'etransfer'].includes(workflowKey)) {
+      const option = element('option', 'CRM beneficiary records'); option.value = '/lookup/beneficiaries'; source.prepend(option); source.value = option.value;
+    }
+    const queryLabel = element('label', 'Name or identifier'); queryLabel.htmlFor = 'op-lookup-query';
+    const query = element('input'); query.id = 'op-lookup-query'; query.type = 'search'; query.maxLength = 200; query.autocomplete = 'off';
+    const status = element('p'); status.setAttribute('role', 'status');
+    const results = element('div', undefined, 'op-lookup-results'); results.setAttribute('aria-label', 'Matching records');
+    dialog.append(header, sourceLabel, source, queryLabel, query, status, results);
+    let revision = 0;
+    let debounce;
+    let cleanedUp = false;
+    function cleanupLookup() {
+      if (cleanedUp) return;
+      cleanedUp = true; ++revision; clearTimeout(debounce); dialog.remove();
+      if (trigger?.isConnected) trigger.focus(); else if (input.isConnected) input.focus();
+    }
+    function closeLookup() {
+      if (dialog.open) dialog.close();
+      cleanupLookup();
+    }
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    async function search() {
+      const current = ++revision; const term = query.value.trim(); const selectedSource = source.value;
+      results.replaceChildren(); status.textContent = 'Searching...';
+      try {
+        let records;
+        if (selectedSource === 'history') {
+          const response = await api('/admin-forms/lookups?workflow=' + encodeURIComponent(workflowKey) + '&field=' + encodeURIComponent(field.key) + '&q=' + encodeURIComponent(term));
+          if (!Array.isArray(response.results)) throw new Error('Invalid reference search response');
+          records = response.results.map(record => ({id:record.id, label:record.label || record.id,
+            source:'Prior request reference (not independently verified)'}));
+        } else {
+          const response = await api(selectedSource + '?q=' + encodeURIComponent(term) + '&limit=30');
+          if (!Array.isArray(response.results)) throw new Error('Invalid lookup response');
+          records = response.results.map(record => ({id:record.id, label:record.name || record.id,
+            source:selectedSource === '/lookup/vaults' ? 'CRM vault record' : 'CRM beneficiary record'}));
+        }
+        if (!dialog.open || current !== revision) return;
+        const seen = new Set();
+        const matches = records.filter(record => {
+          if (typeof record.id !== 'string' || (field.kind === 'uuid' && !uuid.test(record.id)) || seen.has(record.id)) return false;
+          if (selectedSource === 'history' && !(record.label + ' ' + record.id).toLowerCase().includes(term.toLowerCase())) return false;
+          seen.add(record.id); return true;
+        });
+        status.textContent = matches.length ? 'Select a reference' : 'No matching references';
+        if (selectedSource === 'history') status.textContent += ' in prior requests';
+        matches.forEach(record => {
+          const button = element('button', undefined, 'op-lookup-result'); button.type = 'button';
+          button.append(element('strong', record.label), element('small', record.id), element('small', record.source));
+          button.addEventListener('click', () => {
+            if (input.disabled || !input.isConnected || draft.receipt || busy) return;
+            input.value = record.id; input.dispatchEvent(new Event('input', {bubbles:true})); closeLookup();
+          });
+          results.append(button);
+        });
+      } catch (error) {
+        if (dialog.open && current === revision) { results.replaceChildren(); status.textContent = 'Search unavailable: ' + error.message; }
+      }
+    }
+    query.addEventListener('input', () => { ++revision; clearTimeout(debounce); results.replaceChildren(); status.textContent = 'Searching...'; debounce = setTimeout(search, 250); });
+    source.addEventListener('change', () => { clearTimeout(debounce); search(); });
+    query.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); clearTimeout(debounce); search(); } });
+    dialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeLookup(); } });
+    dialog.addEventListener('cancel', event => { event.preventDefault(); closeLookup(); });
+    dialog.addEventListener('close', cleanupLookup);
+    document.body.append(dialog); dialog.showModal(); query.focus(); search();
+  }
+  function form() {
+    const host = document.getElementById('op-form-host'); host.replaceChildren();
+    const schema = catalogue.find(item => item.key === selected); const draft = state();
+    host.append(element('h3', schema.label));
+    host.append(element('p', 'Human review required. No financial execution.', 'op-muted'));
+    if (schema.provider) {
+      const provider = schema.provider;
+      const summary = element('section', undefined, 'op-provider'); summary.setAttribute('aria-label', 'Escrow provider');
+      summary.append(element('h3', provider.name + ' / not connected'));
+      const website = element('a', 'Official product website');
+      website.href = provider.website; website.target = '_blank'; website.rel = 'noopener noreferrer';
+      summary.append(website, element('p', provider.disclosure, 'op-muted'),
+        element('p', 'Custodian: unverified. SARB / central-bank connection: unverified.', 'op-muted'));
+      const requirements = element('details'); requirements.append(element('summary', 'Outstanding provider evidence'));
+      const list = element('ul');
+      provider.requiredEvidence.forEach(item => list.append(element('li', item)));
+      requirements.append(list); summary.append(requirements); host.append(summary);
+    }
+    const formNode = element('form'); const fields = element('div', undefined, 'op-fields');
+    schema.fields.forEach(field => {
+      const label = element('label', field.label, field.kind === 'textarea' ? 'op-wide' : '');
+      const input = element(field.kind === 'select' ? 'select' : field.kind === 'textarea' ? 'textarea' : 'input');
+      input.id = 'op-' + field.key; label.htmlFor = input.id; input.name = field.key;
+      input.required = true; input.disabled = Boolean(draft.receipt) || busy;
+      if (field.kind === 'select') {
+        const empty = element('option', 'Select ' + field.label.toLowerCase()); empty.value = ''; input.append(empty);
+        field.options.forEach(value => {const option=element('option', value);option.value=value;input.append(option);});
+      } else {
+        if (field.kind !== 'textarea') input.type = 'text';
+        input.maxLength = 2000;
+        if (field.kind === 'amount') {input.inputMode='decimal';input.pattern='[0-9]{1,28}([.][0-9]{1,18})?';}
+        if (field.kind === 'currency') {input.pattern='[A-Z]{3}';input.maxLength=3;}
+        if (field.kind === 'uuid') input.pattern='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
+      }
+      input.value = draft.values[field.key] || '';
+      input.addEventListener('input', () => {draft.values[field.key]=input.value;});
+      if (field.kind === 'uuid' || field.key.endsWith('Id')) {
+        const control = element('div', undefined, 'op-id-control');
+        const lookup = commandButton('', 'fa-magnifying-glass', () => openLookup(field, input, draft, schema.key));
+        lookup.title = 'Find ' + field.label.toLowerCase(); lookup.setAttribute('aria-label', lookup.title);
+        lookup.disabled = input.disabled; control.append(input, lookup); label.append(control);
+      } else label.append(input);
+      fields.append(label);
+    });
+    formNode.append(fields);
+    const actions=element('div',undefined,'op-actions');
+    const submit=element('button',undefined,'topbar-btn primary'); submit.type='submit';
+    submit.append(element('i',undefined,'fa-solid fa-paper-plane'),document.createTextNode(draft.receipt?'Submitted':'Submit request'));
+    submit.disabled=busy || Boolean(draft.receipt); actions.append(submit);
+    const reset=commandButton('New request','fa-plus',()=>{
+      if (draft.attempted && !draft.receipt) {announce('Submission outcome unknown. Retry the same request or inspect request history before creating another.',true);return;}
+      if (Object.keys(draft.values).length && !confirm('Start a new request? Unsubmitted values will be discarded.')) return;
+      drafts.delete(selected); form();announce('New operational request');
+    }); reset.disabled=busy;actions.append(reset);
+    actions.append(commandButton('Open '+schema.workspace,'fa-arrow-up-right-from-square',()=>navTo(schema.workspace)));
+    formNode.append(actions); host.append(formNode);
+    if (draft.receipt) host.append(element('p',draft.receipt.reference+' - '+draft.receipt.status,'op-muted'));
+    formNode.addEventListener('submit', async event => {
+      event.preventDefault(); if (busy || draft.receipt) return;
+      const values=Object.fromEntries(new FormData(formNode));
+      if (Object.values(values).some(value=>!value.trim())) {announce('Complete all required fields',true);return;}
+      draft.values=values;
+      const serialized=JSON.stringify(values);
+      if (draft.attempted && draft.serialized !== serialized) {announce('A prior submission has an unknown outcome. Restore its fields and retry, or check request history.',true);return;}
+      draft.attempted=true; draft.serialized=serialized;busy=true;form();
+      document.getElementById('op-workflow').disabled=true;
+      announce('Submitting operational request...');
+      try {
+        const receipt=await api('/admin-forms/requests',{method:'POST',body:JSON.stringify({workflow:selected,values,idempotencyKey:draft.key})});
+        draft.receipt=receipt;announce('Submitted '+receipt.reference+' - human review pending');
+        await refresh(); await inspect(receipt.requestId);
+        await notify(receipt.requestId);
+      } catch(error) {
+        if ([400,401,403,413,415].includes(error.status)) {draft.attempted=false;draft.serialized=null;}
+        announce(error.message+' - inspect history or retry with the same request key',true);
+      } finally {
+        busy=false;
+        if (document.getElementById('op-workflow')) {document.getElementById('op-workflow').disabled=false;form();}
+      }
+    });
+  }
+  async function notify(requestId) {
+    try {
+      const report=await api('/admin-forms/requests/'+encodeURIComponent(requestId)+'/notifications',{method:'POST',body:'{}'});
+      announce('Notification delivery: EventBus '+report.eventBus+'; Teams '+report.teams,
+        report.eventBus!=='delivered'||report.teams!=='delivered');
+      if (viewing===requestId) await inspect(requestId);
+    } catch(error) {announce('Request retained; notification delivery unverified: '+error.message,true);}
+  }
+  async function inspect(requestId) {
+    viewing=requestId;
+    const detail=await api('/admin-forms/requests/'+encodeURIComponent(requestId));
+    const host=document.getElementById('op-detail'); if (!host || viewing!==requestId) return;
+    host.replaceChildren(element('h3',detail.reference),element('p',detail.status+' / '+detail.desk,'op-muted'));
+    host.append(element('p','Correlation ID: '+detail.correlationId,'op-muted'));
+    const values=element('dl');
+    Object.entries(detail.request.values).forEach(([key,value])=>values.append(element('dt',key),element('dd',value)));
+    host.append(values);
+    const events=element('ol',undefined,'op-timeline');
+    detail.events.forEach(event=>{
+      const row=element('li');row.append(element('strong',event.eventType),element('p',event.timestampUtc,'op-muted'),element('p',event.body));
+      if(event.eventType==='NOTIFICATION_RESULT') row.append(element('p','EventBus: '+event.meta.eventBus+'; Teams: '+event.meta.teams,'op-muted'));
+      if(event.eventType==='BANKING_REVIEW_CREATED') row.append(element('p','Approval '+event.meta.requestId+' / '+event.meta.approvalBand+' / '+event.meta.requiredApprovalCount+' approvals','op-muted'));
+      if(event.eventType==='INSURANCE_RECORDS_ASSESSED') {
+        row.append(element('strong',event.meta.status),element('p','Source as of '+event.meta.asOfUtc,'op-muted'));
+        const checks=element('ul');
+        event.meta.checks.forEach(check=>checks.append(element('li',check.code+': '+(check.passed?'PASS':'FAIL'))));
+        row.append(checks,element('p','Not verified: '+event.meta.unverifiedRequirements.join('; '),'op-muted'));
+      }
+      events.append(row);
+    });host.append(events);
+    if(detail.request.workflow==='transfer') {
+      const recorded=detail.events.some(event=>event.eventType==='BANKING_REVIEW_CREATED');
+      const attempted=detail.events.some(event=>event.eventType==='BANKING_REVIEW_STARTED');
+      const review=commandButton(recorded?'Checker review created':attempted?'Review outcome requires reconciliation':'Submit to checker review','fa-user-check',async()=>{
+        review.disabled=true;
+        try {
+          const result=await api('/admin-forms/requests/'+encodeURIComponent(requestId)+'/banking-review',{method:'POST',body:'{}'},45000);
+          announce('Checker review '+result.requestId+' / '+result.requiredApprovalCount+' approvals required');
+          await inspect(requestId);
+        } catch(error) {announce(error.message,true);await inspect(requestId).catch(failure=>announce(failure.message,true));}
+      });
+      review.disabled=recorded||attempted||detail.status!=='OPEN';host.append(review);
+    }
+    if(detail.request.workflow==='insurance') {
+      const assessment=commandButton('Check insurance records','fa-magnifying-glass',async()=>{
+        assessment.disabled=true;
+        try {
+          const result=await api('/admin-forms/requests/'+encodeURIComponent(requestId)+'/insurance-assessment',{method:'POST',body:'{}'},45000);
+          announce(result.status+' - coverage and reimbursement not verified',result.status==='RECORD_DISCREPANCIES');
+          await inspect(requestId);
+        } catch(error) {announce(error.message,true);assessment.disabled=false;}
+      });host.append(assessment);
+    }
+    host.append(commandButton('Retry pending notifications','fa-rotate-right',()=>notify(requestId)));
+    host.append(commandButton('Open service desk','fa-headset',()=>navTo('cases')));
+  }
+  async function refresh() {
+    const result=await api('/admin-forms/requests');
+    const host=document.getElementById('op-history'); if(!host) return;
+    host.replaceChildren();
+    if(!result.requests.length) host.append(element('p','No operational requests','op-muted'));
+    result.requests.forEach(item=>{
+      const row=element('button',undefined,'op-record');row.type='button';
+      row.append(element('strong',item.subject),element('p',item.reference,'op-muted'),element('p',item.status+' / '+item.desk+' / '+item.createdAt,'op-muted'));
+      row.addEventListener('click',()=>inspect(item.requestId).catch(error=>announce(error.message,true)));host.append(row);
+    });
+  }
+  async function render() {
+    const version=++generation;
+    const response=await api('/admin-forms/operations');
+    if(currentPage!=='admin-forms'||version!==generation) return;
+    catalogue=response.workflows;
+    const root=document.getElementById('content');root.replaceChildren();
+    const host=element('section');host.id='af-operations';root.append(host);
+    const header=element('div',undefined,'op-header');header.append(element('h2','KoreBank Operations'));
+    const controls=element('div',undefined,'op-actions');
+    const menu=commandButton('Navigation','fa-bars',()=>{
+      const open=document.body.classList.toggle('af-menu-open');menu.setAttribute('aria-expanded',String(open));
+    });menu.setAttribute('aria-controls','sidebar');menu.setAttribute('aria-expanded','false');menu.classList.add('op-menu');controls.append(menu);
+    controls.append(commandButton('Configuration drafts','fa-sliders',()=>{if(!busy) adminForms.render().catch(error=>announce(error.message,true));}));
+    const reload=commandButton('Refresh requests','fa-rotate-right',()=>refresh().catch(error=>announce(error.message,true)));controls.append(reload);
+    header.append(controls);host.append(header);
+    const status=element('p','Operational requests / human review','op-muted');status.id='op-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');host.append(status);
+    const layout=element('div',undefined,'op-layout');const editor=element('div');
+    const label=element('label','Operational form');label.htmlFor='op-workflow';const selector=element('select');selector.id='op-workflow';
+    catalogue.forEach(schema=>{const option=element('option',schema.label);option.value=schema.key;selector.append(option);});selector.value=selected;
+    selector.addEventListener('change',()=>{selected=selector.value;form();announce('Operational request / '+catalogue.find(item=>item.key===selected).desk+' desk');});
+    label.append(selector);editor.append(label);const formHost=element('div');formHost.id='op-form-host';editor.append(formHost);
+    const history=element('aside');history.append(element('h3','Submitted Requests'));const list=element('div');list.id='op-history';history.append(list);
+    const integrations=element('details');integrations.append(element('summary','Integration routes'));
+    (response.integrations||[]).forEach(item=>{
+      const row=element('p',item.label+': '+(item.registered?'registered / not probed':'not registered'),'op-muted');
+      if(item.registered) {
+        const link=element('a',' Inspect');link.href=item.path;link.target='_blank';link.rel='noopener';row.append(link);
+      }
+      integrations.append(row);
+    });history.append(integrations);
+    const detail=element('section');detail.id='op-detail';history.append(detail);layout.append(editor,history);host.append(layout);
+    form();
+    try {await refresh();} catch(error) {announce('Request history unavailable: '+error.message,true);}
+  }
+  window.addEventListener('beforeunload',event=>{
+    if([...drafts.values()].some(draft=>Object.keys(draft.values).length&&!draft.receipt)) {event.preventDefault();event.returnValue='';}
+  });
+  return {render, openLookup};
+})();
+</script>

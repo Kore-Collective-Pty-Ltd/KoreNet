@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -42,6 +43,25 @@ namespace OmniView.Ingestion.Adapters.Chain
             return _web3 ?? throw new InvalidOperationException("Web3 not initialized"); // Production: operation guard
         }
 
+        private async Task<Web3> GetValidatedWeb3Async(CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!BigInteger.TryParse(_config.ExpectedChainId, NumberStyles.None,
+                    CultureInfo.InvariantCulture, out var expectedChainId) || expectedChainId <= 0)
+            {
+                throw new InvalidOperationException("ExpectedChainId must be explicitly configured as a positive decimal chain ID");
+            }
+
+            var web3 = GetWeb3();
+            var chainId = await web3.Eth.ChainId.SendRequestAsync().WaitAsync(ct);
+            if (chainId == null || chainId.Value != expectedChainId)
+            {
+                throw new InvalidOperationException("Ethereum RPC chain identity does not match ExpectedChainId");
+            }
+
+            return web3;
+        }
+
         public async Task<bool> TestConnectionAsync(CancellationToken ct = default)
         {
             if (!IsEnabled || string.IsNullOrEmpty(_config.RpcUrl))
@@ -52,7 +72,7 @@ namespace OmniView.Ingestion.Adapters.Chain
 
             try
             {
-                var web3 = GetWeb3();
+                var web3 = await GetValidatedWeb3Async(ct);
                 var blockNumber = await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync();
                 return blockNumber.Value > 0;
             }
@@ -85,6 +105,7 @@ namespace OmniView.Ingestion.Adapters.Chain
 
             try
             {
+                await GetValidatedWeb3Async(ct);
                 _logger.LogInformation(
                     "Ingesting transactions from Ethereum chain. DateFrom: {DateFrom}, DateTo: {DateTo}",
                     dateFrom, dateTo);
@@ -139,7 +160,7 @@ namespace OmniView.Ingestion.Adapters.Chain
 
             try
             {
-                var web3 = GetWeb3();
+                var web3 = await GetValidatedWeb3Async(ct);
                 var latestBlock = await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync();
                 var blocksPerDay = 7200;
                 var daysBack = (DateTime.UtcNow - dateFrom).Days;
@@ -158,6 +179,7 @@ namespace OmniView.Ingestion.Adapters.Chain
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get chain transactions from Ethereum for {Address}", walletAddress);
+                throw;
             }
 
             return transactions;
@@ -175,7 +197,7 @@ namespace OmniView.Ingestion.Adapters.Chain
 
             try
             {
-                var web3 = GetWeb3();
+                var web3 = await GetValidatedWeb3Async(ct);
 
                 if (string.IsNullOrEmpty(tokenContract))
                 {
@@ -198,7 +220,7 @@ namespace OmniView.Ingestion.Adapters.Chain
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get wallet balance from Ethereum for {Address}", walletAddress);
-                return 0m;
+                throw;
             }
         }
 
@@ -216,7 +238,7 @@ namespace OmniView.Ingestion.Adapters.Chain
 
             try
             {
-                var web3 = GetWeb3();
+                var web3 = await GetValidatedWeb3Async(ct);
                 var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
 
                 if (receipt == null)

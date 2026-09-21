@@ -1,0 +1,159 @@
+{
+  "status": "HISTORY_VERIFIED_GENESIS_FINALIZATION_NOT_VERIFIED",
+  "generatedAtUtc": "2026-09-19T00:47:22.077740+00:00",
+  "correlationId": "71cedb78-db86-49f5-9526-71ce63bc158d",
+  "database": "korenet_fabric",
+  "azureServer": "korenetprog",
+  "identityEvidence": "Read-only postgres.query current_database and azure.server_name returned the exact target.",
+  "registeredMigrationCount": 36,
+  "historyPresentCount": 36,
+  "missingMigrationIds": [],
+  "duplicateRequestedHistoryIds": [],
+  "historyEntries": {
+    "20260801000001_EnsureFabricSchemas": 1,
+    "20251226015500_AddIsClientFacingToBankAccountPairing": 1,
+    "20260114045300_FoundationalInvariantsSchema": 1,
+    "20260114063900_AddSentinelShadowModeTables": 1,
+    "20260114064600_AddSentinelLiveFireTables": 1,
+    "20260206223700_SeedJpmUsaFedOfacRestrictions": 1,
+    "20260206231300_ClearAllListedEntityAndAfricanRestrictions": 1,
+    "20260128022000_AddRailSyncSchema": 1,
+    "20260507000001_VaultReservationV2": 1,
+    "20260507000002_AddBlackscreenAttestations": 1,
+    "20260508000001_AddAllInMemoryToEFPersistence": 1,
+    "20260508000002_SeedVzUsdVault": 1,
+    "20260508000003_AddTreasuryReservationAuditColumns": 1,
+    "20260508000010_AddMovementOrchestratorFieldsToTransfers": 1,
+    "20260509000001_AddSettlementStatusToPaymentStatusView": 1,
+    "20260521000001_AddGenesisAnchors": 1,
+    "20260521000001_SeedKrakenVaultDataPlane": 1,
+    "20260521000002_SeedDeutscheVaultDataPlane": 1,
+    "20260524000001_SeedBankingPortalLinkedAccounts": 1,
+    "20260713000000_LinkBryanKmaUmaToBanking": 1,
+    "20260713010000_LinkBryanKcsaVaultsToBanking": 1,
+    "20260107_AddDashboardSchema": 1,
+    "20260115_AddTeamsIntegrationSchema": 1,
+    "20260613000001_AddFabricCryptoRelayWithdrawals": 1,
+    "20260723021000_AddKoreIdForcedSettlementAttempts": 1,
+    "20260731000001_AddBusinessSuiteEventStoreIndexes": 1,
+    "20260813000001_AddVaultOwnershipStructure": 1,
+    "20260814000001_AddVaultOwnershipSnapshots": 1,
+    "CreateAuditLedgerReAnchorTable": 1,
+    "CreateAuditVisibilityRepairsTable": 1,
+    "CreateBeneficiariesTable": 1,
+    "CreateCardOperationsTables": 1,
+    "CreateKoreIdAnchorsTable": 1,
+    "CreateStagedTransactionsTable": 1,
+    "CreateULLSnapshotsTable": 1,
+    "CreateVaultForcedCreditsTable": 1
+  },
+  "deferredMigrationCount": 21,
+  "deferredMigrations": {
+    "20260906000001_ExtendGenesisAnchorColumns": "ALTERs existing Genesis anchor/audit tables and defaults; requires compatibility and provenance review",
+    "20260910000100_KoreIdDurableEntanglements": "adds entanglement mutation guards; requires writer and lifecycle review",
+    "20260910000200_KoreIdEntanglementOutbox": "backfills outbox rows from existing entanglements; requires replay and delivery review",
+    "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
+    "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
+    "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; requires independently verified precision and writer compatibility evidence",
+    "20260105_AddOpsControlPlaneSchema": "writes rows (2 DML)",
+    "20260523000001_AddEntitiesSchema": "writes rows (1 DML); also STALE - indexes credit_lines.kore_id, live column is operation_kore_id",
+    "20260523000002_AddCitibankNySovereignOverrideBackfill": "writes rows (2 DML) - sovereign override backfill",
+    "20260524000000_FixCreditLinesPrecision": "unguarded ALTER on credit-line money precision",
+    "20260525173000_Link4one7VirtualCardToBryanMaiden": "writes rows (4 DML) - card linkage",
+    "20260607000001_SeedRoyalDragonVaults": "writes rows (3 DML) - vault balances",
+    "20260608180000_ActivateKoreOneBlackCard": "writes rows (1 DML) - card activation",
+    "20260608193000_ActivateInvestecDebitCard": "writes rows (1 DML) - card activation",
+    "20260608200000_LinkBryanVaultsWalletsToBanking": "writes rows (4 DML, no DDL) - vault/wallet to banking linkage",
+    "20260708000001_AddKoreIdRegistryTier2": "writes rows (10 DML) alongside its DDL",
+    "AddKoreIdSupport": "STALE - T-SQL dialect (NVARCHAR, unquoted VaultRecords); no IF NOT EXISTS guard",
+    "AddUETRGenerationFunctions": "STALE - MySQL dialect (DELIMITER //); writes rows (1 DML)",
+    "CreateReAnchorBankAccountPairingsProcedure": "writes rows (2 DML)",
+    "CreateReAnchorLedgerTransactionsProcedure": "writes rows (10 DML) - ledger re-anchoring",
+    "CreateSettlementTransactionsTable": "STALE - indexes bank_id; live table has bank_swift and no bank_id"
+  },
+  "liveRegistrations": [
+    {
+      "runbookId": "RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001",
+      "title": "Scoped Azure PostgreSQL Ledger Freeze Schema Migration",
+      "registered": true,
+      "disabledForExecution": false,
+      "eligibleOnlyAfterArming": true,
+      "executionIntentRequired": true,
+      "executable": true,
+      "verificationOnly": false,
+      "requiredParams": [
+        "host",
+        "database",
+        "migrationPath",
+        "migrationSha256",
+        "sourceCommit",
+        "expectedSchemaSha256",
+        "recoveryEvidenceSha256",
+        "azureAcceptanceEvidenceSha256",
+        "roleReviewEvidenceSha256",
+        "quiescenceEvidenceSha256",
+        "correlationId",
+        "idempotencyKey",
+        "execute"
+      ],
+      "movesMoney": false,
+      "setsCustomerVisible": false,
+      "pnrPreflightRequired": true,
+      "approvalEnvelopeRequired": true,
+      "directExecutionSupported": false,
+      "risk": "CRITICAL",
+      "specPath": "config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml",
+      "registrationStatus": "ACTIVE",
+      "implementationStatus": "READY",
+      "note": "Governed migration handler enabled. Execution still requires explicit persisted evidence references, four trusted signed prerequisite attestations, fixed Azure target and schema verification, exact confirmation, fresh parameter-bound RS256 approval, single nonce consumption and passing PNR with kill-switch clear. Registration is not evidence of migration readiness; missing prerequisites fail closed before DDL. No authority grants or monetary changes are included."
+    }
+  ],
+  "missingLiveRegistrations": [
+    "RB-FABRICDB-ORCHESTRATION-001",
+    "RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001"
+  ],
+  "ledgerFreeze": {
+    "schemaPresent": false,
+    "receiptTablePresent": false,
+    "evidenceSource": "Read-only postgres.query to_regnamespace and to_regclass returned null.",
+    "executed": false,
+    "requiredAttestations": [
+      "RECOVERY",
+      "AZURE_ACCEPTANCE",
+      "ROLE_REVIEW",
+      "QUIESCENCE"
+    ]
+  },
+  "tests": {
+    "file": "tests/test_orchestrate_migrations.py",
+    "passed": 24
+  },
+  "sourceEvidence": [
+    {
+      "path": "C:\\Users\\BryanMaiden\\AppData\\Roaming\\Code - Insiders\\User\\workspaceStorage\\d5dd0f2cf4311215fc0d77311b51f5a0\\GitHub.copilot-chat\\chat-session-resources\\7bdcfc96-0041-4b7e-b249-b4dbc7f2467f\\call_GhkI7ViI0GnuA4HLMidruT76__vscode-1789771124799\\content.json",
+      "sha256": "c6c65c07e6d69fa2d398e3d5facaffeb86d6b0560317663918dcdac69f5ddf68"
+    },
+    {
+      "path": "C:\\Users\\BryanMaiden\\AppData\\Roaming\\Code - Insiders\\User\\workspaceStorage\\d5dd0f2cf4311215fc0d77311b51f5a0\\GitHub.copilot-chat\\chat-session-resources\\7bdcfc96-0041-4b7e-b249-b4dbc7f2467f\\call_BhZ2GAtISRG1R2Qy5LWT5ooO__vscode-1789771124801\\content.json",
+      "sha256": "14d8a438a3ea0631a4f91d3b2676973626179e7ec505da4578bb6df3c8eaea2e"
+    },
+    {
+      "path": "C:\\Code\\korenetnew\\Scripts\\run_migration_orchestration.py",
+      "sha256": "1878c8a6abe569d7b7b42ed499e79c392f77312ad8daf3ed9801b3d413bc4c8c"
+    },
+    {
+      "path": "C:\\Code\\korenetnew\\_apply_pending_migrations.py",
+      "sha256": "6a181b08030cf6fa32789f719a1a684a160d803ae3a49f1adbef3cc3cd0cc580"
+    }
+  ],
+  "schemaContentsVerified": false,
+  "genesisFinalized": false,
+  "migrationsAppliedByThisTask": false,
+  "runbookExecuted": false,
+  "method": "Exact IDs from offline plan compared with parameterized EXISTS query, then independently with grouped live migration-history counts.",
+  "limitations": [
+    "History presence is not schema integrity or evidence of financial state.",
+    "Deferred migrations were not executed; deferral is a planner policy, not proof they are absent from database history.",
+    "No credentials, issuer binding, signed prerequisites or Genesis canonical commitment were verified."
+  ]
+}

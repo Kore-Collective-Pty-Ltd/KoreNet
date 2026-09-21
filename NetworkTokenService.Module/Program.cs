@@ -60,17 +60,17 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "NetworkTokenService", version = "7.7.7" }));
-app.MapGet("/healthz", () => Results.Ok(new { status = "healthy", module = "NetworkTokenService", version = "7.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "NetworkTokenService", version = "7.7.7", evidence_basis = "process is running and serving HTTP; no dependency was probed" }));
+app.MapGet("/healthz", () => Results.Ok(new { status = "healthy", module = "NetworkTokenService", version = "7.7.7", evidence_basis = "process is running and serving HTTP; no dependency was probed" }));
 
 app.MapGet("/readyz", async (FabricDbContext db) =>
     await db.Database.CanConnectAsync()
-        ? Results.Ok(new { status = "ready" })
-        : Results.Json(new { status = "not-ready" }, statusCode: StatusCodes.Status503ServiceUnavailable));
+        ? Results.Ok(new { status = "ready", evidence_basis = "FabricDbContext.Database.CanConnectAsync()" })
+        : Results.Json(new { status = "not-ready", evidence_basis = "FabricDbContext.Database.CanConnectAsync()" }, statusCode: StatusCodes.Status503ServiceUnavailable));
 
 app.MapGet("/health/ready", async (FabricDbContext db) =>
     await db.Database.CanConnectAsync()
-        ? Results.Ok(new { status = "ready" })
-        : Results.Json(new { status = "not-ready" }, statusCode: StatusCodes.Status503ServiceUnavailable));
+        ? Results.Ok(new { status = "ready", evidence_basis = "FabricDbContext.Database.CanConnectAsync()" })
+        : Results.Json(new { status = "not-ready", evidence_basis = "FabricDbContext.Database.CanConnectAsync()" }, statusCode: StatusCodes.Status503ServiceUnavailable));
 
 await app.RunAsync();

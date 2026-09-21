@@ -21,6 +21,6 @@
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.3" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="XmlSchemas\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="XmlSchemas\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

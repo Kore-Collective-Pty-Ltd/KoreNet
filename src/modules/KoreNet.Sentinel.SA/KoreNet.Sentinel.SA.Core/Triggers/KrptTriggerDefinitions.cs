@@ -19,6 +19,9 @@ public sealed record KrptTriggerRequest
     public Dictionary<string, string> Parameters { get; init; } = new Dictionary<string, string>();
     public bool RequiresApproval { get; init; }
     public string? ApprovalPolicyKey { get; init; }
+
+    /// Caller's token, forwarded so the downstream endpoint enforces that caller's RBAC rather than a service identity.
+    public string? BearerToken { get; init; }
 }
 
 public sealed record KrptTriggerResult

@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers;
 /// <summary>
 /// Sovereign-stack v1 surface — exposes the canonical <c>/api/v1/...</c> routes
 /// consumed by the payment-execution Python scripts (e.g.
-/// <c>scripts/execute_lloyds_local_book_transfer_gbp_t0.py</c>).
+/// <c>Scripts/execute_lloyds_local_book_transfer_gbp_t0.py</c>).
 ///
 /// Every action on this controller runs the REAL underlying domain operation:
 /// the compliance gateway is invoked for compliance checks, every response is
@@ -34,7 +34,7 @@ namespace KoreNet.API.Controllers;
 /// bottom of the file.
 /// </summary>
 [ApiController]
-[AllowAnonymous]
+[Authorize]
 public class SovereignStackV1Controller : ControllerBase
 {
     private const string SignerId = "korenet-sovereign-v1";

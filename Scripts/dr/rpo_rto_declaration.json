@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "documentId": "DR-RPO-RTO-DECLARATION",
+  "status": "DRAFT_AWAITING_OWNER_DECISION",
+  "authoredUtc": "2026-09-13T00:00:00Z",
+  "ratifiedUtc": null,
+  "ratifiedBy": null,
+  "narrative": "docs/runbooks/DR-RPO-RTO-DECLARATION.md",
+  "statusVocabulary": [
+    "OWNER_DECISION_REQUIRED",
+    "DECLARED"
+  ],
+  "rules": [
+    "A store with status OWNER_DECISION_REQUIRED MUST carry null rpoMinutes and null rtoMinutes.",
+    "A store with status DECLARED MUST carry integer rpoMinutes and rtoMinutes and a non-null ratifiedBy at document level.",
+    "No RPO/RTO value may be populated without an owner decision recorded in ratifiedBy."
+  ],
+  "stores": [
+    {
+      "store": "korenet_fabric",
+      "server": "korenetprog.postgres.database.azure.com",
+      "engine": "postgresql",
+      "criticality": "CRITICAL",
+      "holds": [
+        "settlement",
+        "vault",
+        "nostro",
+        "genesis",
+        "treasury recipients",
+        "card vault pairings"
+      ],
+      "sizeMb": 363922.2,
+      "sizeMeasuredUtc": "2026-09-07T00:00:00Z",
+      "sizeEvidence": "AFRA_GLOBAL/34_Data/DATA_CATALOGUE.md",
+      "rpoMinutes": null,
+      "rtoMinutes": null,
+      "status": "OWNER_DECISION_REQUIRED",
+      "note": "Single database holding multiple independent financial domains. Its size makes a logical dump-and-restore recovery materially slower than point-in-time restore; the owner's RTO decision should be taken against a measured restore, not an assumption."
+    },
+    {
+      "store": "korenet_payments",
+      "server": "korenetprog.postgres.database.azure.com",
+      "engine": "postgresql",
+      "criticality": "CRITICAL",
+      "holds": [
+        "payment state"
+      ],
+      "sizeMb": 9.4,
+      "sizeMeasuredUtc": "2026-09-07T00:00:00Z",
+      "sizeEvidence": "AFRA_GLOBAL/34_Data/DATA_CATALOGUE.md",
+      "rpoMinutes": null,
+      "rtoMinutes": null,
+      "status": "OWNER_DECISION_REQUIRED",
+      "note": null
+    },
+    {
+      "store": "korenet_ledger",
+      "server": "korenetprog.postgres.database.azure.com",
+      "engine": "postgresql",
+      "criticality": "CRITICAL",
+      "holds": [
+        "ledger postings"
+      ],
+      "sizeMb": 9.3,
+      "sizeMeasuredUtc": "2026-09-07T00:00:00Z",
+      "sizeEvidence": "AFRA_GLOBAL/34_Data/DATA_CATALOGUE.md",
+      "rpoMinutes": null,
+      "rtoMinutes": null,
+      "status": "OWNER_DECISION_REQUIRED",
+      "note": null
+    },
+    {
+      "store": "korenet_ledger_finality",
+      "server": "korenetprog.postgres.database.azure.com",
+      "engine": "postgresql",
+      "criticality": "CRITICAL",
+      "holds": [
+        "ledger finality state"
+      ],
+      "sizeMb": 9.3,
+      "sizeMeasuredUtc": "2026-09-07T00:00:00Z",
+      "sizeEvidence": "AFRA_GLOBAL/34_Data/DATA_CATALOGUE.md",
+      "rpoMinutes": null,
+      "rtoMinutes": null,
+      "status": "OWNER_DECISION_REQUIRED",
+      "note": null
+    },
+    {
+      "store": "koreops",
+      "server": "korenetprog.postgres.database.azure.com",
+      "engine": "postgresql",
+      "criticality": "HIGH",
+      "holds": [
+        "operations reconciliation and UETR lookup state"
+      ],
+      "sizeMb": 190.4,
+      "sizeMeasuredUtc": "2026-09-07T00:00:00Z",
+      "sizeEvidence": "AFRA_GLOBAL/34_Data/DATA_CATALOGUE.md",
+      "rpoMinutes": null,
+      "rtoMinutes": null,
+      "status": "OWNER_DECISION_REQUIRED",
+      "note": null
+    },
+    {
+      "store": "korenet_crm",
+      "server": "korenetprog.postgres.database.azure.com",
+      "engine": "postgresql",
+      "criticality": "HIGH",
+      "holds": [
+        "customer and payroll-adjacent records"
+      ],
+      "sizeMb": 54.8,
+      "sizeMeasuredUtc": "2026-09-07T00:00:00Z",
+      "sizeEvidence": "AFRA_GLOBAL/34_Data/DATA_CATALOGUE.md",
+      "rpoMinutes": null,
+      "rtoMinutes": null,
+      "status": "OWNER_DECISION_REQUIRED",
+      "note": null
+    },
+    {
+      "store": "korenet_persistence",
+      "server": "korenetprog.postgres.database.azure.com",
+      "engine": "postgresql",
+      "criticality": "HIGH",
+      "holds": [
+        "platform persistence"
+      ],
+      "sizeMb": 10.7,
+      "sizeMeasuredUtc": "2026-09-07T00:00:00Z",
+      "sizeEvidence": "AFRA_GLOBAL/34_Data/DATA_CATALOGUE.md",
+      "rpoMinutes": null,
+      "rtoMinutes": null,
+      "status": "OWNER_DECISION_REQUIRED",
+      "note": null
+    },
+    {
+      "store": "korenet_sovereign",
+      "server": "korenetprog.postgres.database.azure.com",
+      "engine": "postgresql",
+      "criticality": "HIGH",
+      "holds": [
+        "sovereign control-plane state"
+      ],
+      "sizeMb": 13.1,
+      "sizeMeasuredUtc": "2026-09-07T00:00:00Z",
+      "sizeEvidence": "AFRA_GLOBAL/34_Data/DATA_CATALOGUE.md",
+      "rpoMinutes": null,
+      "rtoMinutes": null,
+      "status": "OWNER_DECISION_REQUIRED",
+      "note": null
+    },
+    {
+      "store": "korenet_gssc",
+      "server": "korenetprog.postgres.database.azure.com",
+      "engine": "postgresql",
+      "criticality": "HIGH",
+      "holds": [
+        "GSSC state"
+      ],
+      "sizeMb": 50.0,
+      "sizeMeasuredUtc": "2026-09-07T00:00:00Z",
+      "sizeEvidence": "AFRA_GLOBAL/34_Data/DATA_CATALOGUE.md",
+      "rpoMinutes": null,
+      "rtoMinutes": null,
+      "status": "OWNER_DECISION_REQUIRED",
+      "note": null
+    }
+  ],
+  "unclassified": {
+    "count": 42,
+    "note": "The korenetprog server carried 51 databases when surveyed on 2026-09-07. Nine are classified above. The remaining 42 have no recovery classification and therefore no RPO/RTO. Classifying them is an owner decision, not an engineering one.",
+    "evidence": "AFRA_GLOBAL/34_Data/DATA_CATALOGUE.md"
+  }
+}

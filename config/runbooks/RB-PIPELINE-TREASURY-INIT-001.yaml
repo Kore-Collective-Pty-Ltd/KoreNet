@@ -1,0 +1,64 @@
+runbookId: RB-PIPELINE-TREASURY-INIT-001
+version: "1.0.0"
+status: ACTIVE
+title: Pipeline Project Treasury Vault Registration (Zero Balance)
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PIPELINE-TREASURY-INIT-001"
+contract:
+  movesMoney: false
+  createsNonZeroBalance: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+requiredParameters: [executionIntentObject]
+optionalParameters: [execute, currencies]
+executionIntent:
+  runbookId: RB-PIPELINE-TREASURY-INIT-001
+  requestedAction: REGISTER_PIPELINE_TREASURY_VAULTS_ZERO_BALANCE
+registrationPolicy:
+  sourceRegistry: config/treasury/treasury-accounts-global.yaml
+  sourceProposal: config/treasury/pipeline-project-treasury.proposal.yaml
+  declaredTreasuryId: TREASURY-PIPELINE-PROJECT-USD-001
+  canonicalVaultTable: public.Vaults
+  canonicalBalanceTable: public.VaultBalances
+  initialBalance: 0
+  initialReservedBalance: 0
+  createdVaultLocked: true
+  complianceLevel: DECLARED_NOT_VERIFIED
+  # public."VaultBalances" is keyed one row per vault, so additional currencies are
+  # sibling vaults (<vaultId>-<CCY>), matching the VAULT-KORE-TREASURY-<CCY> precedent.
+  multiCurrencyModel: SIBLING_VAULT_PER_CURRENCY
+limitsPolicy:
+  origin: CANONICAL_REGISTRY_ONLY
+  # The runbook never originates a limit. Granting spend headroom stays a reviewable
+  # change to the registry rather than a runbook argument.
+  weeklyLimitFrom: treasuryAccounts[TREASURY-PIPELINE-PROJECT-USD-001].limits.dailyOutflowLimit
+  dailyLimitFrom: treasuryAccounts[TREASURY-PIPELINE-PROJECT-USD-001].limits.dailyOutflowLimit
+  perTxLimitFrom: treasuryAccounts[TREASURY-PIPELINE-PROJECT-USD-001].limits.maximumBalance
+  refuseWhen: mirror.movementAllowed is false and any declared limit is non-zero
+preConditions:
+  - Registry and proposal files are present and parse as YAML mappings.
+  - The declared treasury exists in the registry.
+  - Declared limits are consistent with mirror.movementAllowed.
+postConditions:
+  - Every planned vault ID exists in public.Vaults.
+  - Every planned vault has exactly one public.VaultBalances row.
+  - Every created vault balance is exactly zero, available and reserved.
+  - Every created vault is locked.
+  - Re-execution creates zero additional vaults.
+auditEvidence:
+  registrySha256: recorded in each created vault AuditTrail
+  proposalSha256: recorded in each created vault AuditTrail
+notes:
+  - This runbook registers vault records only. It does not fund them, does not
+    move money, and cannot create a non-zero balance; the post-condition check
+    rolls back and fails if one is present.
+  - A balance may only become non-zero by attributing a bank-confirmed credit
+    captured in settlement.inward_statements.
+errorRouting:
+  vault: korenet-vault-errors
+  treasury: korenet-settlement-errors
+  infrastructure: korenet-infrastructure-errors

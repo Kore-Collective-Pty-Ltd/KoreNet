@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+  MCP_BOB_ROLLOUT_RUNBOOK_ID,
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
 } from './omegaFinalRolloutRunbook';
@@ -9,7 +10,19 @@ import {
 describe('OmegaFinal rollout registration', () => {
   const index = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
 
+  test('packages the Bob contract and authenticated readiness client', () => {
+    const dockerfile = fs.readFileSync(path.join(__dirname, '..', 'Dockerfile'), 'utf8');
+    expect(dockerfile).toMatch(/install -y --no-install-recommends[^\n]*\bcurl\b/);
+    expect(dockerfile).toMatch(/^COPY config\/runbooks\/[^\n]*config\/runbooks\/RB-MCP-BOB-ROLLOUT-001\.yaml[^\n]*\.\/config\/runbooks\//m);
+    expect(fs.existsSync(path.join(__dirname, '..', '..', '..', 'config', 'runbooks', 'RB-MCP-BOB-ROLLOUT-001.yaml'))).toBe(true);
+  });
+
   test.each([
+    [
+      MCP_BOB_ROLLOUT_RUNBOOK_ID,
+      'config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml',
+      'MCP_BOB_ROLLOUT_RUNBOOK_ID',
+    ],
     [
       FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
       'config/runbooks/RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001.yaml',
@@ -38,6 +51,7 @@ describe('OmegaFinal rollout registration', () => {
     for (const marker of [
       'FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID',
       'MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID',
+      'MCP_BOB_ROLLOUT_RUNBOOK_ID',
       'MCP_GITHUB_ROLLOUT_RUNBOOK_ID',
     ]) {
       const registration = index.slice(index.indexOf(`runbookId: ${marker}`));

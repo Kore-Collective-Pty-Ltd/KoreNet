@@ -7,43 +7,60 @@ metadata:
     app: korenet-db-migration
     version: "7.7.7"
 spec:
+  suspend: true
   ttlSecondsAfterFinished: 3600
-  backoffLimit: 3
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
   template:
     metadata:
       labels:
         app: korenet-db-migration
     spec:
-      restartPolicy: OnFailure
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: migration
-          image: korenetsacr.azurecr.io/korenet/db-migration:7.7.7
+          image: postgres:18-alpine
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           env:
-            - name: SQL_CONNECTION_STRING
+            - name: PGSERVICEFILE
+              value: /etc/postgresql-migration/pg_service.conf
+            - name: PGSERVICE
+              value: korenet-migrations
+            - name: PGCONNECT_TIMEOUT
+              value: "15"
+            - name: PGSSLMODE
+              value: verify-full
+            - name: PGSSLROOTCERT
+              value: system
+            - name: PGAPPNAME
+              value: korenet-append-only-migration
+            - name: CORRELATION_ID
               valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: sql-connection-string
+                fieldRef:
+                  fieldPath: metadata.uid
           command:
             - /bin/sh
-            - -c
+            - -ec
             - |
-              echo "Starting KoreNet database migration..."
-              echo "Version: 7.7.7"
-              echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-              
-              # Run EF Core migrations
-              dotnet ef database update --project /app/KoreNet.Data.csproj
-              
-              # Run append-only trigger scripts
-              sqlcmd -S "$SQL_SERVER" -d "$SQL_DATABASE" -U "$SQL_USER" -P "$SQL_PASSWORD" \
-                -i /app/Migrations/Scripts/001_CreateAppendOnlyTriggers.sql
-              
-              # Validate append-only enforcement
-              sqlcmd -S "$SQL_SERVER" -d "$SQL_DATABASE" -U "$SQL_USER" -P "$SQL_PASSWORD" \
-                -i /app/Migrations/Scripts/002_ValidateAppendOnlyEnforcement.sql
-              
-              echo "Migration completed successfully"
+              trap 'status=$?; if [ "$status" -ne 0 ]; then printf "{\"eventType\":\"migration.failed\",\"severity\":\"HIGH\",\"source\":\"korenet-db-migration\",\"correlationId\":\"%s\",\"timestampUtc\":\"%s\"}\n" "$CORRELATION_ID" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"; fi' EXIT
+              test -r "$PGSERVICEFILE"
+              psql -X --no-password --set=ON_ERROR_STOP=1 \
+                --file=/app/Migrations/Scripts/001_CreateAppendOnlyTriggers.sql
+              psql -X --no-password --set=ON_ERROR_STOP=1 \
+                --file=/app/Migrations/Scripts/002_ValidateAppendOnlyEnforcement.sql
+              printf '{"eventType":"migration.append_only.verified","severity":"LOW","source":"korenet-db-migration","correlationId":"%s","timestampUtc":"%s"}\n' "$CORRELATION_ID" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           resources:
             requests:
               memory: "256Mi"
@@ -54,18 +71,18 @@ spec:
           volumeMounts:
             - name: migration-scripts
               mountPath: /app/Migrations/Scripts
+              readOnly: true
+            - name: postgres-service
+              mountPath: /etc/postgresql-migration
+              readOnly: true
       volumes:
         - name: migration-scripts
           configMap:
             name: korenet-migration-scripts
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: korenet-migration-scripts
-  namespace: korenet
-data:
-  001_CreateAppendOnlyTriggers.sql: |
-    -- See src/KoreNet.Data/Migrations/Scripts/001_CreateAppendOnlyTriggers.sql
-  002_ValidateAppendOnlyEnforcement.sql: |
-    -- See src/KoreNet.Data/Migrations/Scripts/002_ValidateAppendOnlyEnforcement.sql
+        - name: postgres-service
+          secret:
+            secretName: korenet-postgres-migration-service
+            defaultMode: 0440
+            items:
+              - key: pg_service.conf
+                path: pg_service.conf

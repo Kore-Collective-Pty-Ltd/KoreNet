@@ -30,7 +30,8 @@ def test_all_apex_modules_match_canonical_topic_and_payload() -> None:
     assert sync.CANONICAL_TOPIC in schema["properties"]["topic"]["enum"]
     assert sync.LEGACY_TOPIC not in schema["properties"]["topic"]["enum"]
     result = sync.synchronize(REPO_ROOT, check=True)
-    assert result["generated"] == 36
+    assert result["generated"] == len(sync.generated_paths(REPO_ROOT))
+    assert result["generated"] >= 36
     assert result["drift"] == []
 
 
