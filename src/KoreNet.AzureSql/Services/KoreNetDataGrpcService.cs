@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 
 // The generated proto types share names with the entities; alias to keep both readable.
 using Db = KoreNet.AzureSql.Entities.Settlement;
+using Pay = KoreNet.AzureSql.Entities.Payments;
 
 namespace KoreNet.AzureSql.Services;
 
@@ -35,8 +36,6 @@ public sealed class KoreNetDataGrpcService : KoreNetDataService.KoreNetDataServi
     internal static readonly IReadOnlyDictionary<string, string> PendingMigration =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["transactions"] = "settlement.transactions",
-            ["settlement"] = "settlement.settlements",
             ["audit"] = "evidence.audit_events",
             ["compliance"] = "certification.compliance_checks",
             ["krpt"] = "krpt.trigger_runs",
@@ -225,28 +224,233 @@ public sealed class KoreNetDataGrpcService : KoreNetDataService.KoreNetDataServi
         return new StatusResponse { Success = true, Message = "recorded" };
     }
 
+    // ---------- transactions (payments.payment_instructions) ----------
+
+    public override async Task<TransactionResponse> CreateTransaction(
+        TransactionRequest request, ServerCallContext context)
+    {
+        // transaction_id on the wire is the idempotency key. Replay returns the
+        // stored instruction rather than creating a second one (§18A.2).
+        var key = request.Metadata.TryGetValue("idempotency_key", out var k) && !string.IsNullOrWhiteSpace(k)
+            ? k
+            : throw new RpcException(new Status(StatusCode.InvalidArgument,
+                "metadata['idempotency_key'] is required. Without it a retried call " +
+                "creates a second instruction for the same payment."));
+
+        var existing = await _db.PaymentInstructions.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.IdempotencyKey == key, context.CancellationToken);
+        if (existing is not null)
+        {
+            _logger.LogInformation("Instruction {Key} already exists; returning stored copy.", key);
+            return ToProto(existing, "already exists");
+        }
+
+        var entity = new Pay.PaymentInstruction
+        {
+            IdempotencyKey = key,
+            InstructionType = string.IsNullOrWhiteSpace(request.TransactionType)
+                ? "CREDIT_TRANSFER" : request.TransactionType,
+            Status = "RECEIVED",
+            Tier = Pay.EvidenceTier.Unclassified,
+            Amount = Money(request.Amount, nameof(request.Amount)),
+            Currency = request.Currency,
+            ChargeBearerCode = request.Metadata.TryGetValue("charge_bearer", out var cb)
+                && !string.IsNullOrWhiteSpace(cb) ? cb : Pay.ChargeBearer.Shared,
+            DebtorAccount = Nullable(request.Sender),
+            CreditorAccount = Nullable(request.Receiver),
+            CorrelationId = request.Metadata.TryGetValue("correlation_id", out var cid)
+                && !string.IsNullOrWhiteSpace(cid) ? cid : Guid.NewGuid().ToString(),
+            Uetr = request.Metadata.TryGetValue("uetr", out var u) ? Nullable(u) : null,
+            ExternalReference = request.Metadata.TryGetValue("external_reference", out var er)
+                ? Nullable(er) : null,
+            EndToEndId = request.Metadata.TryGetValue("end_to_end_id", out var e2e)
+                ? Nullable(e2e) : null,
+            CreatedAt = DateTimeOffset.UtcNow,
+            CreatedBy = ResolveCaller(context),
+        };
+
+        _db.PaymentInstructions.Add(entity);
+        await _db.SaveChangesAsync(context.CancellationToken);
+        return ToProto(entity, "created");
+    }
+
+    public override async Task<TransactionResponse> GetTransaction(
+        GetTransactionRequest request, ServerCallContext context)
+    {
+        var found = await _db.PaymentInstructions.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.IdempotencyKey == request.TransactionId,
+                context.CancellationToken)
+            ?? throw new RpcException(new Status(StatusCode.NotFound,
+                $"No instruction '{request.TransactionId}'."));
+
+        return ToProto(found, "found");
+    }
+
+    public override async Task<StatusResponse> UpdateTransactionStatus(
+        UpdateStatusRequest request, ServerCallContext context)
+    {
+        var entity = await _db.PaymentInstructions
+            .FirstOrDefaultAsync(x => x.IdempotencyKey == request.TransactionId,
+                context.CancellationToken)
+            ?? throw new RpcException(new Status(StatusCode.NotFound,
+                $"No instruction '{request.TransactionId}'."));
+
+        entity.Status = request.Status;
+        await _db.SaveChangesAsync(context.CancellationToken);
+
+        _logger.LogInformation(
+            "Instruction {Key} status -> {Status}. reason={Reason} correlationId={CorrelationId}",
+            entity.IdempotencyKey, request.Status, request.Reason, entity.CorrelationId);
+
+        return new StatusResponse { Success = true, Message = $"status set to {request.Status}" };
+    }
+
+    public override async Task<TransactionListResponse> ListTransactions(
+        ListTransactionsRequest request, ServerCallContext context)
+    {
+        var (page, limit) = Paging(request.Page, request.Limit);
+        var q = _db.PaymentInstructions.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(request.StatusFilter))
+        {
+            q = q.Where(x => x.Status == request.StatusFilter);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.SenderFilter))
+        {
+            q = q.Where(x => x.DebtorAccount == request.SenderFilter);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.AccountFilter))
+        {
+            q = q.Where(x => x.DebtorAccount == request.AccountFilter
+                          || x.CreditorAccount == request.AccountFilter);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.ReferenceFilter))
+        {
+            q = q.Where(x => x.ExternalReference == request.ReferenceFilter
+                          || x.EndToEndId == request.ReferenceFilter);
+        }
+
+        if (Instant(request.DateFrom) is { } from)
+        {
+            q = q.Where(x => x.CreatedAt >= from);
+        }
+
+        if (Instant(request.DateTo) is { } to)
+        {
+            q = q.Where(x => x.CreatedAt <= to);
+        }
+
+        var total = await q.CountAsync(context.CancellationToken);
+        var rows = await q.OrderByDescending(x => x.CreatedAt)
+            .Skip((page - 1) * limit).Take(limit)
+            .ToListAsync(context.CancellationToken);
+
+        var response = new TransactionListResponse { TotalCount = total, Page = page, Limit = limit };
+        response.Transactions.AddRange(rows.Select(x => ToProto(x, "listed")));
+        return response;
+    }
+
+    // ---------- settlement (settlement.settlements) ----------
+
+    public override async Task<SettlementResponse> CreateSettlement(
+        SettlementRequest request, ServerCallContext context)
+    {
+        if (request.TransactionIds.Count != 1)
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument,
+                "Exactly one instruction per settlement. A settlement covering several " +
+                "instructions cannot be reconciled against a single bank acknowledgement."));
+        }
+
+        var key = request.TransactionIds[0];
+        var instruction = await _db.PaymentInstructions.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.IdempotencyKey == key, context.CancellationToken)
+            ?? throw new RpcException(new Status(StatusCode.NotFound,
+                $"No instruction '{key}' to settle."));
+
+        var reference = request.Parameters.TryGetValue("settlement_reference", out var r)
+            && !string.IsNullOrWhiteSpace(r) ? r : $"SETL-{key}";
+
+        var existing = await _db.Settlements.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.SettlementReference == reference, context.CancellationToken);
+        if (existing is not null)
+        {
+            return ToProto(existing, key, "already exists");
+        }
+
+        // Always PENDING. Reaching ACKNOWLEDGED or FINAL requires bank evidence,
+        // which this call does not carry.
+        var entity = new Db.SettlementRecord
+        {
+            InstructionPk = instruction.InstructionPk,
+            SettlementReference = reference,
+            State = Db.SettlementState.Pending,
+            Amount = Money(request.TotalAmount, nameof(request.TotalAmount)),
+            Currency = request.Currency,
+            CorrelationId = instruction.CorrelationId,
+            CreatedAt = DateTimeOffset.UtcNow,
+        };
+
+        _db.Settlements.Add(entity);
+        await _db.SaveChangesAsync(context.CancellationToken);
+        return ToProto(entity, key, "created as PENDING; bank evidence required for finality");
+    }
+
+    public override async Task<SettlementResponse> GetSettlement(
+        GetSettlementRequest request, ServerCallContext context)
+    {
+        var found = await _db.Settlements.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.SettlementReference == request.SettlementId,
+                context.CancellationToken)
+            ?? throw new RpcException(new Status(StatusCode.NotFound,
+                $"No settlement '{request.SettlementId}'."));
+
+        var key = await _db.PaymentInstructions.AsNoTracking()
+            .Where(x => x.InstructionPk == found.InstructionPk)
+            .Select(x => x.IdempotencyKey)
+            .FirstOrDefaultAsync(context.CancellationToken) ?? string.Empty;
+
+        return ToProto(found, key, "found");
+    }
+
+    public override async Task<StatusResponse> UpdateSettlementStatus(
+        UpdateSettlementStatusRequest request, ServerCallContext context)
+    {
+        if (Db.SettlementState.RequireBankEvidence.Contains(request.Status))
+        {
+            throw new RpcException(new Status(StatusCode.PermissionDenied,
+                $"'{request.Status}' cannot be set through a status update. It asserts that a " +
+                "bank acknowledged the payment, so it must be reached by recording the " +
+                "acknowledgement itself. A status field is not evidence."));
+        }
+
+        if (!Db.SettlementState.All.Contains(request.Status))
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument,
+                $"Unknown settlement state '{request.Status}'."));
+        }
+
+        var entity = await _db.Settlements
+            .FirstOrDefaultAsync(x => x.SettlementReference == request.SettlementId,
+                context.CancellationToken)
+            ?? throw new RpcException(new Status(StatusCode.NotFound,
+                $"No settlement '{request.SettlementId}'."));
+
+        entity.State = request.Status;
+        entity.LastError = Nullable(request.Reason);
+        if (request.Status == Db.SettlementState.Submitted && entity.SubmittedAt is null)
+        {
+            entity.SubmittedAt = DateTimeOffset.UtcNow;
+        }
+
+        await _db.SaveChangesAsync(context.CancellationToken);
+        return new StatusResponse { Success = true, Message = $"state set to {request.Status}" };
+    }
+
     // ---------- carried over, pending migration ----------
-
-    public override Task<TransactionResponse> CreateTransaction(TransactionRequest r, ServerCallContext c)
-        => throw NotYetMigrated("transactions");
-
-    public override Task<TransactionResponse> GetTransaction(GetTransactionRequest r, ServerCallContext c)
-        => throw NotYetMigrated("transactions");
-
-    public override Task<StatusResponse> UpdateTransactionStatus(UpdateStatusRequest r, ServerCallContext c)
-        => throw NotYetMigrated("transactions");
-
-    public override Task<TransactionListResponse> ListTransactions(ListTransactionsRequest r, ServerCallContext c)
-        => throw NotYetMigrated("transactions");
-
-    public override Task<SettlementResponse> CreateSettlement(SettlementRequest r, ServerCallContext c)
-        => throw NotYetMigrated("settlement");
-
-    public override Task<SettlementResponse> GetSettlement(GetSettlementRequest r, ServerCallContext c)
-        => throw NotYetMigrated("settlement");
-
-    public override Task<StatusResponse> UpdateSettlementStatus(UpdateSettlementStatusRequest r, ServerCallContext c)
-        => throw NotYetMigrated("settlement");
 
     public override Task<StatusResponse> CreateAuditEvent(AuditEventRequest r, ServerCallContext c)
         => throw NotYetMigrated("audit");
@@ -345,8 +549,87 @@ public sealed class KoreNetDataGrpcService : KoreNetDataService.KoreNetDataServi
         BankReference = x.BankReference ?? string.Empty,
     };
 
+    private static TransactionResponse ToProto(Pay.PaymentInstruction x, string message)
+    {
+        var r = new TransactionResponse
+        {
+            TransactionId = x.IdempotencyKey,
+            Status = x.Status,
+            Amount = Text(x.Amount),
+            Currency = x.Currency,
+            Sender = x.DebtorAccount ?? string.Empty,
+            Receiver = x.CreditorAccount ?? string.Empty,
+            CreatedAt = Text(x.CreatedAt),
+            UpdatedAt = Text(x.CreatedAt),
+            Message = message,
+        };
+
+        r.Metadata.Add("tier", x.Tier);
+        r.Metadata.Add("charge_bearer", x.ChargeBearerCode);
+        r.Metadata.Add("correlation_id", x.CorrelationId);
+        r.Metadata.Add("instruction_type", x.InstructionType);
+        if (x.Uetr is not null)
+        {
+            r.Metadata.Add("uetr", x.Uetr);
+        }
+
+        if (x.ExternalReference is not null)
+        {
+            r.Metadata.Add("external_reference", x.ExternalReference);
+        }
+
+        // Externally assigned; present only once the counterparty supplied it.
+        if (x.BankReference is not null)
+        {
+            r.Metadata.Add("bank_reference", x.BankReference);
+        }
+
+        if (x.ProviderReference is not null)
+        {
+            r.Metadata.Add("provider_reference", x.ProviderReference);
+        }
+
+        return r;
+    }
+
+    private static SettlementResponse ToProto(Db.SettlementRecord x, string instructionKey, string message)
+    {
+        var r = new SettlementResponse
+        {
+            SettlementId = x.SettlementReference,
+            Status = x.State,
+            TotalAmount = Text(x.Amount),
+            Currency = x.Currency,
+            CreatedAt = Text(x.CreatedAt),
+            UpdatedAt = Text(x.BecameFinalAt ?? x.AcknowledgedAt ?? x.SubmittedAt ?? x.CreatedAt),
+            Message = message,
+        };
+
+        if (!string.IsNullOrEmpty(instructionKey))
+        {
+            r.TransactionIds.Add(instructionKey);
+        }
+
+        return r;
+    }
+
     private static string Text(decimal d) => d.ToString(CultureInfo.InvariantCulture);
 
+    /// <summary>
+    /// Caller identity from request metadata. Neither HttpContext nor
+    /// AuthContext.PeerIdentity is safe here: the first throws when the service is
+    /// not hosted by ASP.NET Core, the second throws when no peer identity is set.
+    /// </summary>
+    private static string ResolveCaller(ServerCallContext context)
+    {
+        var caller = context.RequestHeaders?
+            .FirstOrDefault(h => string.Equals(h.Key, "x-kore-caller", StringComparison.OrdinalIgnoreCase))?
+            .Value;
+
+        return string.IsNullOrWhiteSpace(caller) ? "korenet-data-service" : caller;
+    }
+
+    private static string Text(DateTimeOffset d) => d.ToString("O", CultureInfo.InvariantCulture);
     private static string Text(DateTimeOffset? d) =>
         d?.ToString("O", CultureInfo.InvariantCulture) ?? string.Empty;
 
