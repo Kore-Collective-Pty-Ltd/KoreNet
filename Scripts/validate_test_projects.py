@@ -103,7 +103,6 @@ WITHOUT_TESTS_BASELINE: frozenset[str] = frozenset(
 
 UNREFERENCED_BASELINE: frozenset[str] = frozenset(
     {
-        ".tmp/crm-insurance-tests/Insurance.Tests.csproj",
         "Hummingbird.Module.Tests/Hummingbird.Module.Tests.csproj",
         "KORS.GoLive.Module.Tests/KORS.GoLive.Module.Tests.csproj",
         "KoreBridge.Module.Tests/KoreBridge.Module.Tests.csproj",
