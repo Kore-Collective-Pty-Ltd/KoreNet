@@ -23,10 +23,9 @@ interface VaultMetrics {
 }
 
 export const VaultManagementDashboard: React.FC<VaultManagementDashboardProps> = ({
-  onUserAction,
-  aiModels
+  onUserAction
 }) => {
-  const [metrics, setMetrics] = useState<VaultMetrics>({
+  const [metrics] = useState<VaultMetrics>({
     totalValue: 2847392847,
     activeVaults: 247,
     pendingApprovals: 12,

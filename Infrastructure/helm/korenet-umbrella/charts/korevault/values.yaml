@@ -4,7 +4,7 @@ api:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
-    tag: 20260429-live1
+    tag: 20260921-23f0d22f675b
   service:
     type: ClusterIP
     port: 80
@@ -22,7 +22,7 @@ worker:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
-    tag: 20260429-live1
+    tag: 20260921-23f0d22f675b
   service:
     type: ClusterIP
     port: 80
@@ -39,7 +39,7 @@ migration:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
-    tag: 20260429-live1
+    tag: 20260921-23f0d22f675b
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
