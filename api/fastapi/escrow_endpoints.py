@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 import hashlib
 import hmac
+import importlib.util
 import os
 import logging
 import json
@@ -79,10 +80,22 @@ async def _deploy_escrow_contract(payload: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-if not LICK_HMAC_KEY:
-    logger.error("KORE_LICK_HMAC_KEY environment variable is required but not set")
-    raise ValueError("KORE_LICK_HMAC_KEY environment variable must be set")
+def _require_lick_key() -> str:
+    # Resolved per call so the module imports without the secret; tests load this
+    # file standalone, where the package-relative import has no parent to bind to.
+    try:
+        from .lick_env import require_lick_key_string
+    except ImportError:
+        spec = importlib.util.spec_from_file_location(
+            "korenet_escrow_lick_env",
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "lick_env.py"),
+        )
+        if not spec or not spec.loader:
+            raise RuntimeError("LICK key resolver could not be loaded")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        require_lick_key_string = module.require_lick_key_string
+    return require_lick_key_string()
 
 
 class ComplianceValidationRequest(BaseModel):
@@ -208,7 +221,9 @@ def verify_lick_signature(
         canonical_string = f"{payload_str}\n{timestamp}"
 
         expected_signature = hmac.new(
-            LICK_HMAC_KEY.encode(), canonical_string.encode(), hashlib.sha256
+            _require_lick_key().encode(),
+            canonical_string.encode(),
+            hashlib.sha256,
         ).hexdigest()
 
         return hmac.compare_digest(expected_signature, signature)
