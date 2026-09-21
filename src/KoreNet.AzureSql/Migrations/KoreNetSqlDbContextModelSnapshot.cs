@@ -22,6 +22,275 @@ namespace KoreNet.AzureSql.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Ledger.JournalEntry", b =>
+                {
+                    b.Property<long>("EntryPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("entry_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("EntryPk"));
+
+                    b.Property<string>("BankReference")
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("bank_reference")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("correlation_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<decimal>("CreditTotal")
+                        .HasPrecision(38, 2)
+                        .HasColumnType("decimal(38,2)")
+                        .HasColumnName("credit_total");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<decimal>("DebitTotal")
+                        .HasPrecision(38, 2)
+                        .HasColumnType("decimal(38,2)")
+                        .HasColumnName("debit_total");
+
+                    b.Property<string>("EntryReference")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("entry_reference")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("EntryType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("entry_type");
+
+                    b.Property<string>("ExternalReference")
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("external_reference")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("KoreId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("kore_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<int>("LineCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0)
+                        .HasColumnName("line_count");
+
+                    b.Property<string>("Narrative")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasColumnName("narrative");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<DateTimeOffset?>("PostedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("posted_at");
+
+                    b.Property<string>("ProviderReference")
+                        .HasMaxLength(140)
+                        .HasColumnType("nvarchar(140)")
+                        .HasColumnName("provider_reference")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Uetr")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)")
+                        .HasColumnName("uetr")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.HasKey("EntryPk");
+
+                    b.HasIndex("CorrelationId")
+                        .HasDatabaseName("IX_journal_entries_correlation");
+
+                    b.HasIndex("EntryReference")
+                        .IsUnique()
+                        .HasDatabaseName("UX_journal_entries_reference");
+
+                    b.HasIndex("PostedAt")
+                        .HasDatabaseName("IX_journal_entries_unposted")
+                        .HasFilter("[posted_at] IS NULL");
+
+                    b.HasIndex("Uetr")
+                        .HasDatabaseName("IX_journal_entries_uetr")
+                        .HasFilter("[uetr] IS NOT NULL");
+
+                    b.ToTable("journal_entries", "ledger", t =>
+                        {
+                            t.HasCheckConstraint("CK_journal_entries_balanced", "[posted_at] IS NULL OR ([debit_total] = [credit_total] AND [debit_total] > 0)");
+
+                            t.HasCheckConstraint("CK_journal_entries_bank_ref_not_internal", "[bank_reference] IS NULL OR [external_reference] IS NULL OR [bank_reference] <> [external_reference]");
+
+                            t.HasCheckConstraint("CK_journal_entries_currency_iso", "[currency] LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("CK_journal_entries_line_count", "[posted_at] IS NULL OR [line_count] >= 2");
+
+                            t.HasCheckConstraint("CK_journal_entries_provider_ref_not_internal", "[provider_reference] IS NULL OR [external_reference] IS NULL OR [provider_reference] <> [external_reference]");
+                        });
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Ledger.JournalLine", b =>
+                {
+                    b.Property<long>("LinePk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("line_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("LinePk"));
+
+                    b.Property<long>("AccountPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("account_pk");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(38, 2)
+                        .HasColumnType("decimal(38,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)")
+                        .HasColumnName("direction")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<long>("EntryPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("entry_pk");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int")
+                        .HasColumnName("line_number");
+
+                    b.Property<string>("Narrative")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasColumnName("narrative");
+
+                    b.HasKey("LinePk");
+
+                    b.HasIndex("AccountPk")
+                        .HasDatabaseName("IX_journal_lines_account");
+
+                    b.HasIndex("EntryPk", "LineNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_journal_lines_entry_line");
+
+                    b.ToTable("journal_lines", "ledger", t =>
+                        {
+                            t.HasCheckConstraint("CK_journal_lines_amount_positive", "[amount] > 0");
+
+                            t.HasCheckConstraint("CK_journal_lines_currency_iso", "[currency] LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("CK_journal_lines_direction", "[direction] IN ('DEBIT','CREDIT')");
+                        });
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Ledger.LedgerAccount", b =>
+                {
+                    b.Property<long>("AccountPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("account_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("AccountPk"));
+
+                    b.Property<string>("AccountCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("account_code")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("AccountName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("account_name");
+
+                    b.Property<string>("BeneficialOwner")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("beneficial_owner");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("closed_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("KoreId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("kore_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("opened_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("purpose")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.HasKey("AccountPk");
+
+                    b.HasIndex("AccountCode")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ledger_accounts_code");
+
+                    b.HasIndex("Purpose", "Currency")
+                        .HasDatabaseName("IX_ledger_accounts_purpose");
+
+                    b.ToTable("accounts", "ledger", t =>
+                        {
+                            t.HasCheckConstraint("CK_ledger_accounts_currency_iso", "[currency] LIKE '[A-Z][A-Z][A-Z]'");
+
+                            t.HasCheckConstraint("CK_ledger_accounts_purpose", "[purpose] IN ('SAFEGUARDING','OPERATIONAL','SETTLEMENT','NOSTRO','SUSPENSE','FEE')");
+
+                            t.HasCheckConstraint("CK_ledger_accounts_safeguarding_has_owner", "[purpose] <> 'SAFEGUARDING' OR [beneficial_owner] IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Settlement.BankStatement", b =>
                 {
                     b.Property<long>("StatementPk")
@@ -356,6 +625,25 @@ namespace KoreNet.AzureSql.Migrations
                         });
                 });
 
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Ledger.JournalLine", b =>
+                {
+                    b.HasOne("KoreNet.AzureSql.Entities.Ledger.LedgerAccount", "Account")
+                        .WithMany("Lines")
+                        .HasForeignKey("AccountPk")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("KoreNet.AzureSql.Entities.Ledger.JournalEntry", "Entry")
+                        .WithMany("Lines")
+                        .HasForeignKey("EntryPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Entry");
+                });
+
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Settlement.BankStatementEntry", b =>
                 {
                     b.HasOne("KoreNet.AzureSql.Entities.Settlement.BankStatement", "Statement")
@@ -365,6 +653,16 @@ namespace KoreNet.AzureSql.Migrations
                         .IsRequired();
 
                     b.Navigation("Statement");
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Ledger.JournalEntry", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Ledger.LedgerAccount", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Settlement.BankStatement", b =>
