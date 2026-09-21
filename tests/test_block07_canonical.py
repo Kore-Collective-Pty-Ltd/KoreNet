@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import secrets
 import subprocess
 import sys
@@ -56,7 +57,11 @@ def test_canonical_import_requires_only_standard_library():
         capture_output=True,
         text=True,
         timeout=30,
-        env={},
+        env={
+            name: os.environ[name]
+            for name in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "SystemRoot")
+            if name in os.environ
+        },
     )
     assert result.returncode == 0, result.stderr
 
@@ -80,7 +85,10 @@ def test_persisted_seal_verifies_real_hmac_without_claiming_authority(tmp_path):
 
     assert _status(verify_sealed_block07(envelope), "B07-16") is CheckStatus.UNRESOLVED
     wrong_key = secrets.token_bytes(32)
-    assert _status(verify_sealed_block07(envelope, verification_key=wrong_key), "B07-16") is CheckStatus.FAIL
+    assert (
+        _status(verify_sealed_block07(envelope, verification_key=wrong_key), "B07-16")
+        is CheckStatus.FAIL
+    )
 
     envelope["evidence"]["operator_metadata"] = "modified after sealing"
     tampered = verify_sealed_block07(envelope, verification_key=key)
@@ -148,10 +156,14 @@ def test_verification_cli_reads_existing_pack_without_writing(tmp_path):
     sealed = seal_phase(secrets.token_bytes(32), tmp_path, "block07-cli-test", payload)
     pack = Path(sealed["evidence_path"])
     before = pack.read_bytes()
-    command = Path(__file__).resolve().parents[1] / "Scripts" / "verify_genesis_block07.py"
+    command = (
+        Path(__file__).resolve().parents[1] / "Scripts" / "verify_genesis_block07.py"
+    )
     result = subprocess.run(
         [sys.executable, "-S", str(command), str(pack)],
-        capture_output=True, text=True, timeout=30,
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     assert result.returncode == 2, result.stderr
     output = json.loads(result.stdout)
@@ -164,13 +176,19 @@ def test_verification_cli_reads_existing_pack_without_writing(tmp_path):
 def test_verification_cli_rejects_duplicate_fields(tmp_path):
     pack = tmp_path / "duplicate.json"
     pack.write_text('{"evidence":{},"evidence":{}}', encoding="utf-8")
-    command = Path(__file__).resolve().parents[1] / "Scripts" / "verify_genesis_block07.py"
+    command = (
+        Path(__file__).resolve().parents[1] / "Scripts" / "verify_genesis_block07.py"
+    )
     result = subprocess.run(
         [sys.executable, "-S", str(command), str(pack)],
-        capture_output=True, text=True, timeout=30,
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     assert result.returncode == 1
-    assert json.loads(result.stdout)["errorCode"] == "GENESIS_VERIFICATION_INPUT_INVALID"
+    assert (
+        json.loads(result.stdout)["errorCode"] == "GENESIS_VERIFICATION_INPUT_INVALID"
+    )
 
 
 def _calldata(attestation: dict) -> str:
@@ -315,8 +333,7 @@ def test_commitment_is_domain_separated():
     body = canonical_bytes(build_canonical_block07(pack))
     assert compute_commitment(pack) != hashlib.sha256(body).hexdigest()
     assert (
-        compute_commitment(pack)
-        == hashlib.sha256(COMMITMENT_DOMAIN + body).hexdigest()
+        compute_commitment(pack) == hashlib.sha256(COMMITMENT_DOMAIN + body).hexdigest()
     )
 
 
@@ -326,7 +343,9 @@ def test_address_and_hash_casing_is_normalised():
 
 
 def test_malformed_address_becomes_none_rather_than_being_accepted():
-    assert build_canonical_block07({"deployer_address": "nope"})["deployerAddress"] is None
+    assert (
+        build_canonical_block07({"deployer_address": "nope"})["deployerAddress"] is None
+    )
 
 
 @pytest.mark.parametrize(
@@ -472,7 +491,9 @@ def test_structural_check_rejects_malformed_chain_identity(section, field, value
 
 
 def test_wrong_protocol_version_fails():
-    assert _status(verify_block07(evidence(version="6.0.0")), "B07-02") is CheckStatus.FAIL
+    assert (
+        _status(verify_block07(evidence(version="6.0.0")), "B07-02") is CheckStatus.FAIL
+    )
 
 
 def test_tampered_calldata_fails_attestation_binding():
@@ -617,7 +638,9 @@ def test_monetary_verification_detail_preserves_exact_quantity():
 
 def test_conflicting_commitment_is_detected():
     pack = evidence()
-    result = verify_block07(pack, known_commitments=[compute_commitment(pack), "0" * 64])
+    result = verify_block07(
+        pack, known_commitments=[compute_commitment(pack), "0" * 64]
+    )
     assert _status(result, "B07-13") is CheckStatus.FAIL
 
 
@@ -664,5 +687,7 @@ def test_result_serialises_for_machine_consumption():
         "unresolvedCount",
         "checks",
     }
-    assert all(set(c) == {"id", "question", "status", "detail"} for c in payload["checks"])
+    assert all(
+        set(c) == {"id", "question", "status", "detail"} for c in payload["checks"]
+    )
     json.dumps(payload)  # must be JSON-serialisable for audit/Sentinel emission
