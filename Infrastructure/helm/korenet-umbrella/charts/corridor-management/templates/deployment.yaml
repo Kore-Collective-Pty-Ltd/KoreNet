@@ -44,22 +44,22 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: SERVICEBUS_CONNECTION_STRING
+                  key: azure-servicebus-connection-string
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: SERVICEBUS_CONNECTION_STRING
+                  key: azure-servicebus-connection-string
             - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: SERVICEBUS_CONNECTION_STRING
+                  key: azure-servicebus-connection-string
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: SERVICEBUS_CONNECTION_STRING
+                  key: azure-servicebus-connection-string
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -99,7 +99,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
+                  key: azure-client-secret
             - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -114,17 +114,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: MicrosoftGraph__TenantId
+                  key: azure-tenant-id
             - name: MicrosoftGraph__ClientId
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: MicrosoftGraph__ClientId
+                  key: azure-client-id
             - name: MicrosoftGraph__ClientSecret
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
+                  key: azure-client-secret
             - name: LICK__HmacKey
               valueFrom:
                 secretKeyRef:
