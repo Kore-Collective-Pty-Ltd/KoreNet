@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -231,6 +232,12 @@ BANKS: Dict[str, BankSpec] = {
 }
 
 
+def _az_executable() -> str:
+    """Resolve the az CLI. On Windows it is az.cmd, which a list-form
+    subprocess call will not find by bare name."""
+    return shutil.which("az") or "az"
+
+
 def _get_secret(vault: str, name: str) -> Optional[str]:
     """Fetch a secret value from Key Vault. SDK first, az CLI fallback.
 
@@ -248,7 +255,7 @@ def _get_secret(vault: str, name: str) -> Optional[str]:
     try:
         proc = subprocess.run(
             [
-                "az",
+                _az_executable(),
                 "keyvault",
                 "secret",
                 "show",
