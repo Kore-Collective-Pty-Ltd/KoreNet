@@ -14,6 +14,13 @@ All connectors implement the BankingRailConnector interface.
 """
 
 from .absa_connector import ABSAConnector
+from .bank_profiles import (
+    CSOB_SK_PROFILE,
+    FNB_PROFILE,
+    STANDARD_BANK_PROFILE,
+    BankProfile,
+    profile_for,
+)
 from .bank_zero_connector import BankZeroConnector
 from .base import (
     BankingRailConnector,
@@ -40,10 +47,16 @@ from .goldman_sachs_connector import GoldmanSachsConnector
 from .international_connector import InternationalConnector
 from .investec_connector import InvestecConnector
 from .jpmorgan_connector import JPMorganConnector
+from .mt940_parser import Mt940ParseError, parse_mt940, parse_mt940_statements
 from .nedbank_connector import NedbankConnector
 from .pnc_connector import PNCConnector
 from .rail_dispatcher import RailDispatcher
 from .sa_rail_connector import SARailConnector
+from .standard_bank_collector import (
+    StandardBankCollector,
+    StandardBankCollectorConfig,
+    StandardBankConfigurationError,
+)
 from .standard_bank_connector import StandardBankConnector
 from .stanlib_connector import StanlibConnector
 from .state_street_connector import StateStreetConnector
@@ -64,6 +77,9 @@ __all__ = [
     "SARailConnector",
     "BofaConnector",
     "StandardBankConnector",
+    "StandardBankCollector",
+    "StandardBankCollectorConfig",
+    "StandardBankConfigurationError",
     "CapitecConnector",
     "CitibankConnector",
     "StanlibConnector",
@@ -78,6 +94,14 @@ __all__ = [
     "parse_camt053",
     "Camt053ParseError",
     "parse_pain002",
+    "parse_mt940",
+    "parse_mt940_statements",
+    "Mt940ParseError",
+    "BankProfile",
+    "profile_for",
+    "CSOB_SK_PROFILE",
+    "FNB_PROFILE",
+    "STANDARD_BANK_PROFILE",
     "Pain002Report",
     "Pain002ParseError",
     "CollectedFile",

@@ -162,11 +162,19 @@ class CsobSkLedgerSync:
         ledger: Optional[GlobalLedgerSync] = None,
         *,
         vault_id: str = "",
+        profile: Optional["BankProfile"] = None,
     ) -> None:
+        from .bank_profiles import CSOB_SK_PROFILE
+
+        self._profile = profile or CSOB_SK_PROFILE
         self._ledger = ledger if ledger is not None else GlobalLedgerSync()
-        self._vault_id = vault_id or f"VAULT-{CSOB_SK_BIC}"
+        self._vault_id = vault_id or self._profile.vault_id
         #: (statement_id, entry_ref) already posted — the idempotency register.
         self._posted_keys: Dict[str, str] = {}
+
+    @property
+    def profile(self) -> "BankProfile":
+        return self._profile
 
     @property
     def ledger(self) -> GlobalLedgerSync:
@@ -177,10 +185,10 @@ class CsobSkLedgerSync:
         return self._vault_id
 
     @staticmethod
-    def entry_key(statement_id: str, entry_ref: str) -> str:
+    def entry_key(statement_id: str, entry_ref: str, bic: str = CSOB_SK_BIC) -> str:
         """Stable idempotency key for one statement line."""
         return hashlib.sha256(
-            f"{CSOB_SK_BIC}:{statement_id}:{entry_ref}".encode("utf-8")
+            f"{bic}:{statement_id}:{entry_ref}".encode("utf-8")
         ).hexdigest()
 
     def sync_statement(self, statement: BankStatement) -> LedgerSyncResult:
@@ -191,22 +199,27 @@ class CsobSkLedgerSync:
         or carries the wrong currency. Nothing is posted in that case.
         """
         correlation_id = _correlation_id()
+        profile = self._profile
 
-        if statement.currency != CSOB_SK_CURRENCY:
+        if statement.currency != profile.currency:
             detail = {
                 "correlationId": correlation_id,
                 "error": {
-                    "code": "CSOB_SK_LEDGER_CURRENCY_MISMATCH",
+                    "code": "BANK_LEDGER_CURRENCY_MISMATCH",
                     "message": (
                         f"statement currency {statement.currency} is not "
-                        f"{CSOB_SK_CURRENCY}"
+                        f"{profile.currency}"
                     ),
                 },
-                "context": {"statementId": statement.statement_id},
+                "context": {
+                    "statementId": statement.statement_id,
+                    "bic": profile.bic,
+                },
             }
-            _emit(SETTLEMENT_ERROR_TOPIC, "CsobSkLedgerSyncRejected", "HIGH", detail)
+            _emit(SETTLEMENT_ERROR_TOPIC, "BankLedgerSyncRejected", "HIGH", detail)
             raise CsobSkLedgerSyncError(
-                f"ČSOB SK statements must be {CSOB_SK_CURRENCY}, got {statement.currency}"
+                f"{profile.bic} statements must be {profile.currency}, "
+                f"got {statement.currency}"
             )
 
         if not statement.is_balanced():
@@ -217,7 +230,7 @@ class CsobSkLedgerSync:
             detail = {
                 "correlationId": correlation_id,
                 "error": {
-                    "code": "CSOB_SK_STATEMENT_UNBALANCED",
+                    "code": "BANK_STATEMENT_UNBALANCED",
                     "message": (
                         "opening + credits - debits does not equal closing; "
                         "nothing was posted"
@@ -225,6 +238,7 @@ class CsobSkLedgerSync:
                 },
                 "context": {
                     "statementId": statement.statement_id,
+                    "bic": profile.bic,
                     "account": statement.account,
                     "opening": str(statement.opening_balance),
                     "credits": str(statement.credit_total()),
@@ -234,9 +248,7 @@ class CsobSkLedgerSync:
                     "drift": str(drift),
                 },
             }
-            _emit(
-                SETTLEMENT_ERROR_TOPIC, "CsobSkStatementUnbalanced", "CRITICAL", detail
-            )
+            _emit(SETTLEMENT_ERROR_TOPIC, "BankStatementUnbalanced", "CRITICAL", detail)
             raise CsobSkLedgerSyncError(
                 f"statement {statement.statement_id} does not balance: expected "
                 f"closing {expected}, bank reported {statement.closing_balance}"
@@ -255,7 +267,7 @@ class CsobSkLedgerSync:
 
         running = statement.opening_balance
         for entry in statement.entries:
-            key = self.entry_key(statement.statement_id, entry.entry_ref)
+            key = self.entry_key(statement.statement_id, entry.entry_ref, profile.bic)
             if key in self._posted_keys:
                 result.skipped_entry_refs.append(entry.entry_ref)
                 continue
@@ -269,18 +281,18 @@ class CsobSkLedgerSync:
                     if entry.is_credit
                     else "BANK_STATEMENT_DEBIT"
                 ),
-                country_name="Slovakia",
-                country_iso2=CSOB_SK_COUNTRY,
+                country_name=profile.country_iso2,
+                country_iso2=profile.country_iso2,
                 vault_id=self._vault_id,
                 account_id=statement.account,
                 credit_local=_exact_float(amount, "credit") if entry.is_credit else 0.0,
                 debit_local=0.0 if entry.is_credit else _exact_float(amount, "debit"),
-                currency=CSOB_SK_CURRENCY,
-                local_currency=CSOB_SK_CURRENCY,
+                currency=profile.currency,
+                local_currency=profile.currency,
                 narration=entry.remittance or "",
                 reference=entry.entry_ref,
                 uetr_dashed=entry.uetr or "",
-                counterparty=entry.counterparty or CSOB_SK_BANK_NAME,
+                counterparty=entry.counterparty or profile.bank_name,
                 balance_local=_exact_float(running, "runningBalance"),
             )
             self._posted_keys[key] = posted.entry_id
@@ -288,7 +300,7 @@ class CsobSkLedgerSync:
 
         _emit(
             LEDGER_SYNC_TOPIC,
-            "CsobSkLedgerSynced",
+            "BankLedgerSynced",
             "LOW",
             {"correlationId": correlation_id, "context": result.to_dict()},
         )
