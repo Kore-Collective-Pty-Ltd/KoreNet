@@ -50,43 +50,43 @@ const App: React.FC = () => {
     <Router>
       <div className="app">
         <Navigation currentPage={currentPage} onPageChange={setCurrentPage} />
-        
-        <EmbeddedAIAssistant 
+
+        <EmbeddedAIAssistant
           pageContext={currentPage}
           userAction={lastUserAction}
           onSuggestionApplied={handleAISuggestion}
           availableModels={Object.keys(aiModels)}
           modelConfigurations={aiModels}
         />
-        
+
         <main className="main-content">
           <Routes>
-            <Route 
-              path="/vault-management" 
+            <Route
+              path="/vault-management"
               element={
-                <VaultManagementDashboard 
+                <VaultManagementDashboard
                   onUserAction={updateUserAction}
                   aiModels={aiModels}
                 />
-              } 
+              }
             />
-            <Route 
-              path="/tactical-vault" 
+            <Route
+              path="/tactical-vault"
               element={
-                <TacticalVaultDashboard 
+                <TacticalVaultDashboard
                   onUserAction={updateUserAction}
                   aiModels={aiModels}
                 />
-              } 
+              }
             />
-            <Route 
-              path="/autoboxx" 
+            <Route
+              path="/autoboxx"
               element={
-                <AutoboxxDashboard 
+                <AutoboxxDashboard
                   onUserAction={updateUserAction}
                   aiModels={aiModels}
                 />
-              } 
+              }
             />
             <Route path="/" element={<Navigate to="/vault-management" replace />} />
           </Routes>
