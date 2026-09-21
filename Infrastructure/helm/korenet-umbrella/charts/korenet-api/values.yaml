@@ -43,7 +43,7 @@ trueLayerCredentials:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260907-cdca4469fe1c
+  tag: 20260921-23f0d22f675b
   digest: sha256:7fcc4ddd52b6d6fece3c44cfb9b877fadbe6dd0f0701d7396688cd7d42e1cf7f
   type: ClusterIP
 imagePullSecrets: []
