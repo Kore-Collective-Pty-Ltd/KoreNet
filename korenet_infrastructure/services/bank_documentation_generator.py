@@ -6,13 +6,16 @@ from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersist
 import base64
 import hashlib
 import io
+import json
 import os
+import urllib.request
 import uuid
 import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
+from urllib.parse import quote
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -56,6 +59,44 @@ from korenet_infrastructure.uetr import canonical_uetr
 
 DOC_VERSION = "7.7.7"
 
+# Unset means no status service is wired up, which resolves to unverified.
+SETTLEMENT_STATUS_URL = os.getenv("KORE_SETTLEMENT_STATUS_URL", "")
+SETTLEMENT_STATUS_TIMEOUT_S = 5
+
+STATUS_SETTLED = "SETTLED - FINAL"
+STATUS_UNVERIFIED = "PENDING - SETTLEMENT UNVERIFIED"
+
+
+def verify_settlement(kore_id: str, uetr: str) -> Dict[str, Any]:
+    """Resolve settlement from the status service. Anything short of an explicit
+    confirmation -- no service, a transport error, a non-200, or a malformed body --
+    is reported as unverified rather than assumed settled."""
+    unverified: Dict[str, Any] = {"confirmed": False, "anchor": ""}
+    if not SETTLEMENT_STATUS_URL.startswith(("http://", "https://")):
+        return unverified
+    url = f"{SETTLEMENT_STATUS_URL.rstrip('/')}/{quote(kore_id)}/{quote(uetr)}"
+    try:
+        with urllib.request.urlopen(url, timeout=SETTLEMENT_STATUS_TIMEOUT_S) as resp:
+            if resp.status != 200:
+                return unverified
+            payload = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return unverified
+    if not isinstance(payload, dict) or payload.get("confirmed") is not True:
+        return unverified
+    return {"confirmed": True, "anchor": str(payload.get("anchor") or "")}
+
+
+def _settlement_status_lines(ctx: "BankDocumentContext") -> List[str]:
+    if not ctx.settlement_confirmed:
+        return [f"Document Status:      {STATUS_UNVERIFIED}"]
+    lines = [f"Document Status:      {STATUS_SETTLED}"]
+    if ctx.settlement_reference:
+        lines.append(f"Settlement Reference: {ctx.settlement_reference}")
+    if ctx.blockchain_anchor:
+        lines.append(f"Blockchain Anchor:    {ctx.blockchain_anchor}")
+    return lines
+
 OpTuple = Tuple[str, Callable[["BankDocumentContext"], str], Optional[Callable[["BankDocumentContext"], bytes]], str]
 
 
@@ -80,6 +121,9 @@ class BankDocumentContext:
     value_date: str = ""
     execution_date: str = ""
     charges_code: str = CHARGES_CODE
+    settlement_confirmed: bool = False
+    settlement_reference: str = ""
+    blockchain_anchor: str = ""
 
     def __post_init__(self) -> None:
         self.settlement_type = normalize_settlement_type(self.settlement_type)
@@ -172,7 +216,7 @@ def generate_proof_of_payment_txt(ctx: BankDocumentContext) -> str:
             "VERIFICATION",
             "-" * 40,
             f"LICK Seal:            {_lick_seal(f'{pid}:{uetr}:POP')}",
-            f"Document Status:      SETTLED - FINAL",
+            *_settlement_status_lines(ctx),
             f"Settlement Mode:      {SETTLEMENT_MODE}",
             "",
             *policy_footer_lines(),
@@ -275,12 +319,13 @@ def generate_compliance_certificate_txt(ctx: BankDocumentContext) -> str:
 
 def generate_blackscreen_txt(ctx: BankDocumentContext) -> str:
     pid, uetr = ctx.payment_id(), ctx.ensure_uetr()
+    status = "SETTLED T+0" if ctx.settlement_confirmed else STATUS_UNVERIFIED
     return (
         f"SWIFT TERMINAL - BLACKSCREEN CONFIRMATION\n"
         f"PAYMENT ID: {pid}\n"
         f"UETR: {uetr}\n"
         f"AMOUNT: {ctx.currency} {ctx.amount:,.2f}\n"
-        f"STATUS: SETTLED T+0\n"
+        f"STATUS: {status}\n"
         f"GFO: {GFO_CODE} | MODE: {SOVEREIGN_MODE}\n"
         f"LICK: {_lick_seal(f'{pid}:{uetr}:BLACKSCREEN')}\n"
     )
