@@ -13,6 +13,17 @@ global:
         # re-import + sync) before the cert's notAfter.
         certManagerEnabled: false
         secretName: wildcardcloudcert-fullchain
+      # A single-label wildcard (*.korenet.cloud) does NOT match two-label hosts such as
+      # cryptohostservice.module.korenet.cloud, so those need their own cert.
+      twoLevel:
+        certManagerEnabled: true
+        secretName: twolevel-wildcard-korenet-cloud-tls
+        dnsNames:
+          - "*.module.korenet.cloud"
+          - "*.kore.korenet.cloud"
+          - "*.validators.korenet.cloud"
+          - "*.data.korenet.cloud"
+          - "*.rpc.korenet.cloud"
       vip:
         certManagerEnabled: false
         secretName: korenetvip
