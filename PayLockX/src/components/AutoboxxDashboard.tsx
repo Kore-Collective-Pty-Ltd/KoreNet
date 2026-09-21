@@ -177,7 +177,7 @@ export const AutoboxxDashboard: React.FC<AutoboxxDashboardProps> = ({
         <h3>🏗️ Protocol Layer Status</h3>
         <div className="layers-grid">
           {protocolLayers.map(layer => (
-            <div 
+            <div
               key={layer.id}
               className={`layer-card ${selectedLayer === layer.id ? 'selected' : ''}`}
               onClick={() => handleLayerSelect(layer.id)}
@@ -196,7 +196,7 @@ export const AutoboxxDashboard: React.FC<AutoboxxDashboardProps> = ({
               </div>
               <div className="layer-performance">
                 <div className="performance-bar">
-                  <div 
+                  <div
                     className="performance-fill"
                     style={{ width: `${layer.performance}%` }}
                   ></div>
@@ -230,13 +230,13 @@ export const AutoboxxDashboard: React.FC<AutoboxxDashboardProps> = ({
               </div>
             </div>
             <div className="detail-actions">
-              <button 
+              <button
                 className="action-button primary"
                 onClick={() => handleSystemAction(`Optimize Layer ${selectedLayer}`)}
               >
                 Optimize Layer
               </button>
-              <button 
+              <button
                 className="action-button secondary"
                 onClick={() => handleSystemAction(`Restart Layer ${selectedLayer}`)}
               >
@@ -250,28 +250,28 @@ export const AutoboxxDashboard: React.FC<AutoboxxDashboardProps> = ({
       <div className="system-actions">
         <h3>⚡ System Actions</h3>
         <div className="actions-grid">
-          <button 
+          <button
             className="system-action-button"
             onClick={() => handleSystemAction('Full System Scan')}
           >
             <Eye className="action-icon" />
             Full System Scan
           </button>
-          <button 
+          <button
             className="system-action-button"
             onClick={() => handleSystemAction('Optimize All Layers')}
           >
             <Zap className="action-icon" />
             Optimize All Layers
           </button>
-          <button 
+          <button
             className="system-action-button"
             onClick={() => handleSystemAction('Generate System Report')}
           >
             <Layers className="action-icon" />
             Generate Report
           </button>
-          <button 
+          <button
             className="system-action-button"
             onClick={() => handleSystemAction('Emergency Protocols')}
           >
