@@ -2,7 +2,7 @@
 """Broadcast and finalize ABSA-1B-DIXON transaction - PRODUCTION ONLY
 
 This script will:
-- Generate the KIP report PDF for the transaction (uses Tools/generate_kip_report.py)
+- Generate the KIP report PDF for the transaction (uses tools/generate_kip_report.py)
 - Create a final settlement advice bundle in `reports/`
 - Call the KoreNet API endpoints to:
   - Broadcast to ULL (/api/ull/broadcast-transaction)

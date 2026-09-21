@@ -172,6 +172,9 @@ hardcoded in manifests, code, or env values.
 | Captain Benton | `.github/agents/captain-benton.agent.md` | Tactical ops — real-time transaction monitoring, anomaly detection, rapid response |
 | Chain Index Agent | `.github/agents/chain-index-agent.agent.md` | Read-only blockchain indexing, finality, gas, and settlement provenance |
 | Corridor Agent | `.github/agents/corridor-agent.agent.md` | Read-only corridor scoring and route-decision evidence |
+| CSOB SK Bank Agent | `.github/agents/csob-sk-bank.agent.md` | Read-only ČSOB Slovakia (CEKOSKBX) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| CSOB SK Edge Agent | `.github/agents/csob-sk-edge.agent.md` | Read-only ČSOB Slovakia edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| CSOB SK Rail Agent | `.github/agents/csob-sk-rail.agent.md` | Read-only ČSOB Slovakia MultiCash rail (SFTP/FTPS/EBICS) — channel readiness, prepared-file evidence, pain.002 status |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
 | Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
@@ -228,7 +231,7 @@ provisioned live identity. They do not count toward the 53-agent production quor
 ## Universal Rules (All Agents)
 
 ### DO
-- Use only MCP tools declared in the authorized tools list.
+- Use authorized interfaces. During owner-prompted VS Code work, direct authenticated APIs, SDKs and CLI tools are permitted within the prompt's scope; MCP is optional transport (see copilot-instructions.md section 3).
 - Include `correlationId` in every tool call and log entry.
 - Emit structured JSON for all logs and error events.
 - Route errors to the correct Service Bus topic (see error routing table).
@@ -237,7 +240,7 @@ provisioned live identity. They do not count toward the 53-agent production quor
 
 ### DO NOT
 - Do not execute, approve, or reverse payments or settlements.
-- Do not call undeclared APIs or bypass MCP tool boundaries.
+- Do not call unauthorized APIs or bypass authentication, tenant boundaries or execution controls. Direct access during owner-prompted VS Code work is not itself a bypass; it must preserve the same applicable server-side controls.
 - Do not store, log, or transmit secrets or PII.
 - Do not take actions on Kubernetes workloads directly (no kubectl exec).
 - Do not silently suppress errors.
@@ -453,6 +456,7 @@ never agent-liftable. Granted to:
 - Sovereign Cloud, Copilot Prime — apex agents.
 - The Commander — sovereign ops tactical orchestration.
 - Benjii Prime — merged PRIME identity (strategic orchestration + Q.U.E.S.T. arming authority).
+- Bob The Builder — infrastructure / DevOps architect; rollout readiness + propose-only.
 - Autonomous Operator — autonomous engineering operator (Tier-0/1 autonomous, Tier-2 propose-only).
 
 Any other agent that needs the `golive.*` tools must add them to its own

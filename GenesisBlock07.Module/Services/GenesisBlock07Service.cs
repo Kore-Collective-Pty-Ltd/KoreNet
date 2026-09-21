@@ -23,6 +23,11 @@ public class GenesisBlock07Service : IGenesisBlock07Service
     private const int RequiredSignaturesForSeal = 3;
     private const string AnchorNotAcknowledged = "KoreChain did not acknowledge the anchor; no genesis state was recorded";
 
+    // This module persists no genesis state, so every read below has no authoritative
+    // source. Synthesising a value here would fabricate financial state.
+    private const string NoPersistedGenesisState =
+        "Genesis Block 07 state is not persisted by this module; there is no authoritative record to return.";
+
     public GenesisBlock07Service(
         ILogger<GenesisBlock07Service> logger,
         IAuditTrail auditTrail,
@@ -179,39 +184,12 @@ public class GenesisBlock07Service : IGenesisBlock07Service
 
     public async Task<GenesisStateInfo> GetGenesisStateAsync(string epochId, CancellationToken ct = default)
     {
-        try
-        {
-            _logger.LogInformation("Retrieving Genesis state for epoch {EpochId}", epochId);
+        _logger.LogError(
+            "Genesis state requested for epoch {EpochId}, but this module persists no genesis state", epochId);
 
-            var koreId = GenerateKoreId("STATE");
-            var pid = $"PID-STATE-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var artifacts = new List<(string Type, string Uri, string Hash)>
-            {
-                ("state_query", $"genesis://{epochId}/state", ComputeHash($"state-{epochId}"))
-            };
+        await _auditTrail.LogAsync("GenesisStateQueryRefused", new { epochId, reason = NoPersistedGenesisState });
 
-            var anchorRequest = new AnchorRequest(koreId, pid, epochId, artifacts);
-            await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-            await _auditTrail.LogAsync("GenesisStateQueried", new { epochId });
-
-            return new GenesisStateInfo(
-                epochId,
-                "ACTIVE",
-                ComputeHash($"genesis-{epochId}"),
-                null,
-                0,
-                RequiredSignaturesForSeal,
-                Enumerable.Empty<SignatoryRecord>(),
-                new Dictionary<string, string>(),
-                DateTime.UtcNow,
-                null);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to retrieve Genesis state for epoch {EpochId}", epochId);
-            throw;
-        }
+        throw new InvalidOperationException(NoPersistedGenesisState);
     }
 
     #endregion
@@ -344,21 +322,12 @@ public class GenesisBlock07Service : IGenesisBlock07Service
 
     public async Task<IEnumerable<SignatoryRecord>> GetSignatoriesAsync(string epochId, CancellationToken ct = default)
     {
-        _logger.LogInformation("Retrieving signatories for epoch {EpochId}", epochId);
+        _logger.LogError(
+            "Signatories requested for epoch {EpochId}, but this module persists no signatory records", epochId);
 
-        var koreId = GenerateKoreId("QSIG");
-        var pid = $"PID-QSIG-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var artifacts = new List<(string Type, string Uri, string Hash)>
-        {
-            ("signatories_query", $"signatory://{epochId}/list", ComputeHash($"signatories-{epochId}"))
-        };
+        await _auditTrail.LogAsync("SignatoriesQueryRefused", new { epochId, reason = NoPersistedGenesisState });
 
-        var anchorRequest = new AnchorRequest(koreId, pid, epochId, artifacts);
-        await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-        await _auditTrail.LogAsync("SignatoriesQueried", new { epochId });
-
-        return Enumerable.Empty<SignatoryRecord>();
+        throw new InvalidOperationException(NoPersistedGenesisState);
     }
 
     #endregion
@@ -376,7 +345,7 @@ public class GenesisBlock07Service : IGenesisBlock07Service
                 return new LedgerAnchorResult(false, null, null, DateTime.UtcNow,
                     $"Invalid layer '{request.Layer}'. Valid layers: {string.Join(", ", ValidLayers)}");
 
-            var anchorHash = ComputeHash($"{request.EpochId}:{request.Layer}:{request.DataHash}:{DateTime.UtcNow.Ticks}");
+            var anchorHash = ComputeHash($"{request.EpochId}:{request.Layer}:{request.DataHash}");
             var koreId = GenerateKoreId("ANCHOR");
             var pid = $"PID-ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{request.Layer}";
 
@@ -419,25 +388,13 @@ public class GenesisBlock07Service : IGenesisBlock07Service
 
     public async Task<LedgerAnchorInfo> GetLedgerAnchorAsync(string epochId, string layer, CancellationToken ct = default)
     {
-        _logger.LogInformation("Retrieving ledger anchor for epoch {EpochId}, layer {Layer}", epochId, layer);
+        _logger.LogError(
+            "Ledger anchor requested for epoch {EpochId}, layer {Layer}, but no anchor record is persisted",
+            epochId, layer);
 
-        var koreId = GenerateKoreId("QANCHOR");
-        var pid = $"PID-QANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var artifacts = new List<(string Type, string Uri, string Hash)>
-        {
-            ("anchor_query", $"anchor://{epochId}/{layer}/query", ComputeHash($"anchor-{epochId}-{layer}"))
-        };
+        await _auditTrail.LogAsync("LedgerAnchorQueryRefused", new { epochId, layer, reason = NoPersistedGenesisState });
 
-        var anchorRequest = new AnchorRequest(koreId, pid, epochId, artifacts);
-        var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-        await _auditTrail.LogAsync("LedgerAnchorQueried", new { epochId, layer });
-
-        return new LedgerAnchorInfo(
-            ComputeHash($"anchor-{epochId}-{layer}"),
-            layer,
-            anchorResult.TxId,
-            DateTime.UtcNow);
+        throw new InvalidOperationException(NoPersistedGenesisState);
     }
 
     #endregion
@@ -505,21 +462,12 @@ public class GenesisBlock07Service : IGenesisBlock07Service
 
     public async Task<IEnumerable<MoneySupplyLayerInfo>> GetMoneySupplyLayersAsync(string epochId, CancellationToken ct = default)
     {
-        _logger.LogInformation("Retrieving money supply layers for epoch {EpochId}", epochId);
+        _logger.LogError(
+            "Money supply layers requested for epoch {EpochId}, but no layer records are persisted", epochId);
 
-        var koreId = GenerateKoreId("QMSL");
-        var pid = $"PID-QMSL-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var artifacts = new List<(string Type, string Uri, string Hash)>
-        {
-            ("msl_query", $"msl://{epochId}/list", ComputeHash($"msl-list-{epochId}"))
-        };
+        await _auditTrail.LogAsync("MoneySupplyLayersQueryRefused", new { epochId, reason = NoPersistedGenesisState });
 
-        var anchorRequest = new AnchorRequest(koreId, pid, epochId, artifacts);
-        await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-
-        await _auditTrail.LogAsync("MoneySupplyLayersQueried", new { epochId });
-
-        return Enumerable.Empty<MoneySupplyLayerInfo>();
+        throw new InvalidOperationException(NoPersistedGenesisState);
     }
 
     #endregion
@@ -528,7 +476,7 @@ public class GenesisBlock07Service : IGenesisBlock07Service
 
     public Task<GenesisHealthResult> GetHealthAsync(CancellationToken ct = default)
     {
-        return Task.FromResult(new GenesisHealthResult(true, "7.7.7", "GenesisBlock07", true, DateTime.UtcNow));
+        return Task.FromResult(new GenesisHealthResult(true, "7.7.7", "GenesisBlock07", false, DateTime.UtcNow));
     }
 
     #endregion
@@ -545,15 +493,17 @@ public class GenesisBlock07Service : IGenesisBlock07Service
         return $"KORE-{typeCode}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
     }
 
+    // No wall-clock or random input: the commitment must be recomputable from its
+    // recorded inputs alone, otherwise it can never be independently verified.
     private static string ComputeGenesisBlockHash(CreateGenesisBlockRequest request, string epochId)
     {
-        var data = $"GB07:{epochId}:{request.BlockId}:{request.CommanderAddress}:{request.OperatorAddress}:{request.TreasurerAddress}:{request.Network}:{DateTime.UtcNow.Ticks}";
+        var data = $"GB07:{epochId}:{request.BlockId}:{request.CommanderAddress}:{request.OperatorAddress}:{request.TreasurerAddress}:{request.Network}";
         return ComputeHash(data);
     }
 
     private static string ComputeFinalityProof(string epochId, string sealHash)
     {
-        var proofData = $"FINALITY:{epochId}:{sealHash}:{DateTime.UtcNow.Ticks}";
+        var proofData = $"FINALITY:{epochId}:{sealHash}";
         return ComputeHash(proofData);
     }
 

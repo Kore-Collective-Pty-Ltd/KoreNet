@@ -3,13 +3,13 @@
 #
 # POST /api/v1/zero-trust/register-ip bypasses the zero-trust gate itself, so
 # mTLS client cert alone is sufficient. Registrations are in-memory per API pod
-# until restart — for durable allowlisting also add the IP to
+# until restart \x97 for durable allowlisting also add the IP to
 # KoreNet.API/appsettings.Production.json under ZeroTrust:AllowedIPs.
 #
 # Usage:
-#   pwsh -File Scripts/register_zero_trust_ip.ps1
-#   pwsh -File Scripts/register_zero_trust_ip.ps1 -IpAddress 203.0.113.50
-#   pwsh -File Scripts/register_zero_trust_ip.ps1 -PfxPath .\vector-zulu-client.pfx -PfxPass $PASS
+#   pwsh -File scripts/register_zero_trust_ip.ps1
+#   pwsh -File scripts/register_zero_trust_ip.ps1 -IpAddress 203.0.113.50
+#   pwsh -File scripts/register_zero_trust_ip.ps1 -PfxPath .\vector-zulu-client.pfx -PfxPass $PASS
 
 param(
     [string]$ApiUrl = "https://api.korenet.cloud",

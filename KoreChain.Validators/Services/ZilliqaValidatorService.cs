@@ -92,9 +92,22 @@ namespace KoreChain.Validators.Services
             };
         }
 
-        public async Task<bool> IsValidatorRunningAsync()
+        public override async Task<bool> IsValidatorRunningAsync()
         {
-                        return true;
+            var apiUrl = _configuration["KoreChain:Validators:Zilliqa:ApiUrl"]
+                ?? Environment.GetEnvironmentVariable("ZILLIQA_API_URL");
+
+            if (string.IsNullOrWhiteSpace(apiUrl))
+            {
+                await _auditTrail.LogAsync("ZilliqaValidatorService", new { action = "IsValidatorRunning", reachable = false, reason = "ApiUrl not configured" });
+                return false;
+            }
+
+            // Probing with an all-zero hash: a reachable API answers "not found", an unreachable one errors.
+            var probe = await NonEvmTransactionVerifier.GetZilliqaAsync(apiUrl, new string('0', 64));
+            var reachable = !(probe.Error?.Contains("unreachable", StringComparison.OrdinalIgnoreCase) ?? false);
+            await _auditTrail.LogAsync("ZilliqaValidatorService", new { action = "IsValidatorRunning", reachable, probeError = probe.Error });
+            return reachable;
         }
     }
 }

@@ -66,7 +66,7 @@ def publish_error(
         body = {
             "correlationId": correlation_id,
             "severity": severity,
-            "source": "investec-pb",
+            "source": "fnb-edge",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "error": {
                 "code": error_code,
@@ -82,7 +82,7 @@ def publish_error(
                 correlation_id=correlation_id,
                 application_properties={
                     "severity": severity,
-                    "source": "investec-pb",
+                    "source": "fnb-edge",
                     "errorCode": error_code,
                 },
             )

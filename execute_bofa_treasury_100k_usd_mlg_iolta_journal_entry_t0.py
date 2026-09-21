@@ -1,71 +1,25 @@
 #!/usr/bin/env python3
-"""Execute USD 100,000 BoFA treasury T+0 internal journal to MLG IOLTA with Pay Pack."""
+"""Prepare an offline BofA journal proposal. Never submit, sign, or confirm it."""
 
 from __future__ import annotations
 
-import hashlib
-import hmac
+import argparse
 import json
-import logging
-import os
 import sys
-import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
-import requests
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
-logger = logging.getLogger(__name__)
-
-AMOUNT_USD = 100_000.00
+AMOUNT_USD = "100000.00"
 SOURCE_ACCOUNT = "4881349780280985"
 DESTINATION_ACCOUNT = "138135116634"
-API_URL = os.getenv(
-    "KORENET_JOURNAL_API_URL",
-    "https://api.korenet.cloud/api/v1/treasury/journal-entry",
-)
-OUTPUT_DIR = Path(
-    os.getenv(
-        "KORENET_EVIDENCE_DIR",
-        f"bofa_mlg_iolta_100k_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}",
-    )
-)
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-TIMESTAMP = datetime.now(timezone.utc)
-JOURNAL_ID = os.getenv("JOURNAL_ID", f"JNL-100K-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}")
-KORE_ID = os.getenv("KORE_ID", f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}")
-UETR = os.getenv("UETR", str(uuid.uuid4()))
-TRN = os.getenv("TRN", f"JNL-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}")
 
 
-def _lick_headers(payload: Dict[str, Any]) -> Dict[str, str]:
-    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure
-
-    key = os.getenv("LICK_HMAC_SECRET") or fetch_lick_hmac_key_from_azure()
-    if not key:
-        raise RuntimeError("LICK HMAC key unavailable; refusing to proceed.")
-    ts = str(int(time.time()))
-    canonical = payload["journalId"] + "\n" + ts
-    sig = hmac.new(key.encode(), canonical.encode(), hashlib.sha256).hexdigest()
-    headers = {
-        "Content-Type": "application/json",
-        "x-lick-signature": sig,
-        "x-lick-ts": ts,
-        "x-sentinel-trace": payload["uetr"],
-    }
-    token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    return headers
-
-
-def build_payload() -> Dict[str, Any]:
+def build_payload() -> dict[str, Any]:
+    """Return the existing proposed inputs, not an executable payment request."""
     return {
-        "journalId": JOURNAL_ID,
+        "journalId": None,
         "journalType": "INTERNAL_BANK_JOURNAL_ENTRY",
         "sourceAccount": SOURCE_ACCOUNT,
         "sourceAccountHolder": "KORE COLLECTIVE PTY LTD",
@@ -75,71 +29,80 @@ def build_payload() -> Dict[str, Any]:
         "currency": "USD",
         "purpose": "Legal Fees",
         "reference": "Kore Collective",
-        "koreId": KORE_ID,
-        "uetr": UETR,
-        "trn": TRN,
+        "koreId": None,
+        "uetr": None,
+        "trn": None,
         "settlement": "T+0",
         "ioltaDesignation": True,
         "settlementRail": "LOCAL_BOOK",
     }
 
 
-def write_pay_pack_summary(payload: Dict[str, Any], response: Dict[str, Any]) -> Path:
-    summary = {
-        "transferType": "INTERNAL_BANK_JOURNAL_ENTRY",
-        "amountUsd": AMOUNT_USD,
-        "sourceAccount": SOURCE_ACCOUNT,
-        "destinationAccount": DESTINATION_ACCOUNT,
-        "journalId": payload["journalId"],
-        "koreId": payload["koreId"],
-        "uetr": payload["uetr"],
-        "trn": payload["trn"],
-        "apiResponse": response,
-        "executedAt": TIMESTAMP.isoformat(),
-    }
-    path = OUTPUT_DIR / "execution_summary.json"
-    path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    slip = OUTPUT_DIR / f"JOURNAL_SLIP_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.txt"
-    slip.write_text(
-        "\n".join(
-            [
-                "BANK OF AMERICA - TREASURY INTERNAL JOURNAL ENTRY",
-                f"Amount: USD {AMOUNT_USD:,.2f}",
-                f"From: {SOURCE_ACCOUNT} (Kore Collective Treasury)",
-                f"To: {DESTINATION_ACCOUNT} (Media Law Group IOLTA)",
-                f"Journal ID: {payload['journalId']}",
-                f"Posting Ref: {response.get('postingReference', 'N/A')}",
-                f"Status: {response.get('status', 'N/A')}",
-                f"Mode: {response.get('mode', 'N/A')}",
-            ]
-        ),
-        encoding="utf-8",
-    )
-    return path
-
-
-def main() -> int:
+def build_proposal(*, correlation_id: str, timestamp_utc: str) -> dict[str, Any]:
+    """Create a redacted, unsigned draft with explicit unresolved prerequisites."""
+    if not correlation_id.strip() or not timestamp_utc.strip():
+        raise ValueError("Correlation and report timestamp are required")
     payload = build_payload()
-    logger.info("Submitting USD 100,000 BoFA treasury journal to %s", API_URL)
-    resp = requests.post(API_URL, json=payload, headers=_lick_headers(payload), timeout=120)
-    try:
-        body = resp.json()
-    except ValueError:
-        logger.error("Non-JSON response (%s): %s", resp.status_code, resp.text[:500])
-        return 1
+    for field in ("sourceAccount", "destinationAccount"):
+        payload[field] = "*" * (len(payload[field]) - 4) + payload[field][-4:]
+    return {
+        "eventType": "journal.proposal.prepared",
+        "source": Path(__file__).name,
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "timestampUtc": timestamp_utc,
+        "severity": "INFO",
+        "status": "DRAFT_REQUIRES_REVIEW",
+        "mode": "OFFLINE_PROPOSAL_ONLY",
+        "executionPerformed": False,
+        "signed": False,
+        "bankVerified": False,
+        "postingReference": None,
+        "proposedInputs": payload,
+        "inputProvenance": "Existing script configuration; not verified bank records",
+        "amountRepresentation": "Exact decimal string in USD; no arithmetic or rounding",
+        "redaction": "Account values masked except last four characters; source mapping retained in code",
+        "identifierStatus": "No transaction identifiers issued; correlation identifies this draft only",
+        "unresolvedPrerequisites": [
+            "Authorized human review of amount, account mapping and purpose",
+            "Independent verification of account ownership and IOLTA designation",
+            "Bank-confirmed funds and applicable approval evidence",
+            "Separately approved execution route and authentic bank acknowledgement",
+        ],
+        "auditDelivery": {
+            "mode": "LOCAL_ONLY",
+            "eventBusPublished": False,
+            "teamsNotified": False,
+        },
+    }
 
-    summary_path = write_pay_pack_summary(payload, body)
-    logger.info("Evidence written to %s", OUTPUT_DIR)
 
-    if resp.status_code != 200:
-        logger.error("Journal rejected: HTTP %s — %s", resp.status_code, body)
-        return 1
-    if body.get("mode") != "api_2xx" or body.get("status") != "POSTED":
-        logger.error("Journal not posted: %s", body)
-        return 1
-
-    logger.info("Journal POSTED — postingReference=%s summary=%s", body.get("postingReference"), summary_path)
-    print(json.dumps(body, indent=2))
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="Write a new redacted draft file; never overwrite")
+    args = parser.parse_args(argv)
+    correlation_id = str(uuid.uuid4())
+    timestamp_utc = datetime.now(timezone.utc).isoformat()
+    proposal = build_proposal(correlation_id=correlation_id, timestamp_utc=timestamp_utc)
+    serialized = json.dumps(proposal, indent=2) + "\n"
+    if args.output is not None:
+        try:
+            with args.output.open("x", encoding="utf-8", newline="\n") as stream:
+                stream.write(serialized)
+        except OSError as error:
+            print(json.dumps({
+                "eventType": "journal.proposal.write_failed",
+                "source": Path(__file__).name,
+                "correlationId": correlation_id,
+                "causationId": correlation_id,
+                "timestampUtc": timestamp_utc,
+                "severity": "HIGH",
+                "errorType": type(error).__name__,
+                "executionPerformed": False,
+                "auditDelivery": "LOCAL_STDERR_ONLY",
+            }), file=sys.stderr)
+            return 1
+    print(serialized, end="")
     return 0
 
 

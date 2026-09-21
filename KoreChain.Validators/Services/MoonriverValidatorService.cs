@@ -53,9 +53,15 @@ namespace KoreChain.Validators.Services
             };
         }
 
-        public async Task<bool> IsValidatorRunningAsync()
+        public override async Task<bool> IsValidatorRunningAsync()
         {
-                        return true;
+            var nodeUrl = _configuration["KoreChain:Validators:Moonriver:NodeUrl"]
+                ?? Environment.GetEnvironmentVariable("MOONRIVER_NODE_URL")
+                ?? _nodeUrl;
+
+            var reachable = await EvmTransactionVerifier.IsNodeReachableAsync(nodeUrl);
+            await _auditTrail.LogAsync("MoonriverValidatorService", new { action = "IsValidatorRunning", reachable });
+            return reachable;
         }
     }
 }

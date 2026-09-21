@@ -9,14 +9,13 @@ unpullable image reference.
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
 
+from Scripts.rb_globalpipelines_rollout_001 import render_manifest as _render
+
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "Scripts"))
 
 APPROVED_IMAGE = (
     "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:"
@@ -28,19 +27,6 @@ LONG_TOKEN = (
 SHORT_TOKEN = "GLOBALPIPELINES_IMAGE_PLACEHOLDER"
 
 MANIFEST = ROOT / "deploy" / "k8s" / "globalpipelines" / "deployment.yaml"
-
-
-def _render(manifest_text: str, image: str) -> tuple[str, list[str]]:
-    """Mirror of the rollout script's substitution and residual check."""
-    rendered = manifest_text
-    for token in (LONG_TOKEN, SHORT_TOKEN):
-        rendered = rendered.replace(token, image)
-    residual = [
-        marker
-        for marker in ("REPLACE_WITH_APPROVED_DIGEST", "PLACEHOLDER", "${")
-        if marker in rendered
-    ]
-    return rendered, residual
 
 
 @pytest.mark.parametrize("token", [LONG_TOKEN, SHORT_TOKEN])

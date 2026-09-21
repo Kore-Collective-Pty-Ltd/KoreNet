@@ -133,13 +133,12 @@ jobs:
           SLO_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.SLO_WORKLOAD_IDENTITY_CLIENT_ID }}
         run: |
           rendered_manifest="${RUNNER_TEMP}/omega20-slo-k8s.yaml"
-          bash Scripts/ci/render-k8s-manifest.sh \
+          bash scripts/ci/render-k8s-manifest.sh \
             deploy/omega20/slo-intelligence/k8s.yaml "$rendered_manifest" \
             KEYVAULT_NAME AZURE_TENANT_ID SLO_WORKLOAD_IDENTITY_CLIENT_ID
           kubectl apply --dry-run=server -f "$rendered_manifest"
           kubectl apply -f "$rendered_manifest"
       - name: Roll out new images
-        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega20-slo-intelligence \
@@ -151,7 +150,7 @@ jobs:
           kubectl rollout status deployment/omega20-slo-intelligence -n default --timeout=180s
           kubectl rollout status deployment/mcp-slo-intelligence -n default --timeout=180s
       - name: Rollback on failure
-        if: failure() && steps.apply.outcome == 'success'
+        if: failure()
         run: |
           kubectl rollout undo deployment/omega20-slo-intelligence -n default || true
           kubectl rollout undo deployment/mcp-slo-intelligence -n default || true

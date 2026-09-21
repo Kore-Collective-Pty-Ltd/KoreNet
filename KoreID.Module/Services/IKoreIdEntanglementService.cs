@@ -19,7 +19,10 @@ public sealed record KoreIdEntanglementRecord(
     DateTimeOffset CreatedAtUtc,
     bool Revoked,
     DateTimeOffset? RevokedAtUtc,
-    string? RevokedReason);
+    string? RevokedReason)
+{
+    public int TokenVersion { get; init; } = 1;
+}
 
 public interface IKoreIdEntanglementService
 {

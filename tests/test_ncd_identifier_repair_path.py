@@ -127,3 +127,52 @@ def test_repair_still_cannot_touch_a_second_record():
     results = excinfo.value.validation_results
     assert results["crossRecordImpactDetected"] is True
     assert results["affectedRecordCount"] == 2
+
+
+def test_unrelated_field_edit_on_already_invalid_record_stays_editable():
+    """A legacy record whose CUSIP/ISIN already mismatch must remain
+    editable/printable for everything that isn't the identifiers — it is
+    grandfathered so it never gets permanently trapped, but is flagged
+    REQUIRES_REPAIR rather than silently treated as fine."""
+    before = [_record(include_euroclear=False), _other()]
+    after = [
+        _record(include_euroclear=False, notes="reprinted for download"),
+        _other(),
+    ]
+
+    results = validate_single_instrument_transition(
+        before,
+        after,
+        "CHAS-TREA-USD-20260830-31A9B003",
+        euroclear_verifier=_never_confirms,
+    )
+
+    assert results["outcome"] == "ALLOW"
+    assert results["cusipMatchesIsin"] is False
+    assert results["identifiersRequireRepair"] is True
+    assert results["identifierFieldsUnchanged"] is True
+
+
+def test_introducing_a_new_still_invalid_identifier_stays_blocked():
+    """Grandfathering only covers identifiers that are UNCHANGED — a
+    transition that swaps one bad identifier for a different bad one is not
+    forgiven."""
+    before = [_record(include_euroclear=False), _other()]
+    after = [
+        _record(include_euroclear=False, cusip="CHASUS999"),
+        _other(),
+    ]
+
+    with pytest.raises(ProtectedAssetBoundaryViolation) as excinfo:
+        validate_single_instrument_transition(
+            before,
+            after,
+            "CHAS-TREA-USD-20260830-31A9B003",
+            euroclear_verifier=_never_confirms,
+            allow_identifier_change=True,
+        )
+
+    results = excinfo.value.validation_results
+    assert results["identifiersRequireRepair"] is True
+    assert results["identifierFieldsUnchanged"] is False
+    assert results["outcome"] == "BLOCKED"

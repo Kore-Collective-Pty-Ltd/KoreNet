@@ -34,5 +34,9 @@ public sealed class LedgerEvidence
 
     public required DateTime ObservedAtUtc { get; init; }
 
-    public bool ChainIntact => OrphanChainLinks == 0 && DuplicateEntryHashes == 0;
+    public bool ChainIntact => EntryCount > 0
+        && OrphanChainLinks == 0 && DuplicateEntryHashes == 0
+        && !string.IsNullOrWhiteSpace(Source)
+        && Checksum is { Length: 64 } && Checksum.All(Uri.IsHexDigit)
+        && ObservedAtUtc != default && ObservedAtUtc.Kind == DateTimeKind.Utc;
 }

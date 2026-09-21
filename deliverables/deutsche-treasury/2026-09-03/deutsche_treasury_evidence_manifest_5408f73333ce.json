@@ -1,0 +1,19 @@
+{
+  "artifactType": "KORENET_SOURCE_DATA_EVIDENCE_PACK",
+  "bankName": "Deutsche Bank AG",
+  "certificateId": "KORENET-ODC-DB-5408F73333CE5A05",
+  "generatedAt": "2026-09-03T13:48:57.070875+00:00",
+  "source": {
+    "path": "C:\\Code\\korenetnew\\deliverables\\deutsche-treasury\\2026-09-03\\deutsche_treasury_39_node_source.json",
+    "sha256": "5408f73333ce5a0531a89e3b753c2f86610acb941d30cb956c35513f02294509",
+    "sourceSystem": "KoreNet repository configuration + korenet_getFleetTopology",
+    "sourceRecordId": "DB-CONFIG-384229eefe9c88e7d34380ad1c554b030ef356d6__TOPOLOGY-047739c0-f518-4b85-a994-8947de50d52b",
+    "capturedAt": "2026-09-03T13:43:38.4632689Z"
+  },
+  "nodeCount": 39,
+  "artifacts": {
+    "blackScreenPdf": "deutsche_treasury_black_screen_5408f73333ce.pdf",
+    "originalDataCertificatePdf": "deutsche_treasury_original_data_certificate_5408f73333ce.pdf"
+  },
+  "disclaimer": "KoreNet source-data rendering only - not issued or endorsed by Deutsche Bank, not a bank statement, and not proof of funds."
+}

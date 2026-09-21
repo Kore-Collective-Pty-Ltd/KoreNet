@@ -81,7 +81,7 @@ curl: (6) Could not resolve host: api.korenet.cloud
 
 ## Verification Script Created
 
-Created `Scripts/verify_grpc_fabric_connectivity.py` that tests:
+Created `scripts/verify_grpc_fabric_connectivity.py` that tests:
 
 1. **DNS Resolution Tests**
    - api.korenet.cloud
@@ -172,7 +172,7 @@ kubectl describe configmap -n ingress-nginx ingress-nginx-controller
 ```bash
 # Run verification script
 cd /home/ubuntu/repos/KoreNet
-python3 Scripts/verify_grpc_fabric_connectivity.py
+python3 scripts/verify_grpc_fabric_connectivity.py
 
 # Test with grpcurl (if available)
 grpcurl -d '{"dry_run": true}' \
@@ -269,6 +269,6 @@ ingress:
 
 - **Proto Definitions:** `Fabric.Data/Protos/payments.proto`
 - **gRPC Services:** `Fabric.Data/Services/PaymentsGrpcService.cs`
-- **Verification Script:** `Scripts/verify_grpc_fabric_connectivity.py`
+- **Verification Script:** `scripts/verify_grpc_fabric_connectivity.py`
 - **Helm Charts:** `Infrastructure/helm/korenet-umbrella/charts/`
 - **Architecture Docs:** `README.md` (6-Layer Payment Architecture)

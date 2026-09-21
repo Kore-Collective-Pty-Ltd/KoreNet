@@ -40,9 +40,15 @@ def _source() -> str:
 
 
 def _method_body(source: str, method: str) -> str:
-    start = source.index(f" {method}(")
+    declaration = re.search(
+        rf"^    (?:public|private|internal|protected) [^\n]*\b{re.escape(method)}\(",
+        source,
+        re.MULTILINE,
+    )
+    assert declaration is not None, f"missing declaration for {method}"
+    start = declaration.start()
     remainder = source[start:]
-    end = re.search(r"\n    public ", remainder)
+    end = re.search(r"\n    (?:public|private|internal|protected) ", remainder)
     return remainder[: end.start()] if end else remainder
 
 
@@ -88,3 +94,51 @@ def test_unacknowledged_anchor_is_reported_as_failure() -> None:
     # Each guard returns a typed failure result carrying the reason.
     assert source.count(GUARD) == len(STATE_CHANGING_OPERATIONS)
     assert source.count("AnchorNotAcknowledged);") == len(STATE_CHANGING_OPERATIONS)
+
+
+@pytest.mark.parametrize("method", ["ComputeGenesisBlockHash", "ComputeFinalityProof"])
+def test_commitment_helpers_have_no_runtime_entropy(method: str) -> None:
+    body = _method_body(_source(), method)
+    assert not re.search(r"UtcNow|DateTime\.Now|Ticks|Guid\.NewGuid|Random", body)
+
+
+def test_ledger_anchor_hash_uses_only_recorded_inputs() -> None:
+    body = _method_body(_source(), "AnchorToLedgerAsync")
+    assert 'ComputeHash($"{request.EpochId}:{request.Layer}:{request.DataHash}")' in body
+
+
+@pytest.mark.parametrize(
+    "method,event",
+    [
+        ("GetGenesisStateAsync", "GenesisStateQueryRefused"),
+        ("GetSignatoriesAsync", "SignatoriesQueryRefused"),
+        ("GetLedgerAnchorAsync", "LedgerAnchorQueryRefused"),
+        ("GetMoneySupplyLayersAsync", "MoneySupplyLayersQueryRefused"),
+    ],
+)
+def test_unpersisted_queries_refuse_without_chain_mutation(method: str, event: str) -> None:
+    body = _method_body(_source(), method)
+    assert "throw new InvalidOperationException(NoPersistedGenesisState)" in body
+    assert f'_auditTrail.LogAsync("{event}"' in body
+    assert "_logger.LogError" in body
+    assert "AnchorTamperLockAsync" not in body
+    assert "BroadcastAsync" not in body
+    assert "return " not in body
+
+
+def test_health_reports_liveness_without_claiming_production_readiness() -> None:
+    body = _method_body(_source(), "GetHealthAsync")
+    assert 'new GenesisHealthResult(true, "7.7.7", "GenesisBlock07", false,' in body
+    grpc_source = SERVICE.with_name("GenesisBlock07GrpcService.cs").read_text(encoding="utf-8-sig")
+    grpc_body = _method_body(grpc_source, "GetHealthStatus")
+    assert "ProductionReady = false" in grpc_body
+
+
+def test_http_readiness_is_unavailable_but_liveness_remains_ok() -> None:
+    program = SERVICE.parents[1].joinpath("Program.cs").read_text(encoding="utf-8-sig")
+    readiness = program.split('app.MapGet("/health/ready",', 1)[1].split('app.MapGet(', 1)[0]
+    assert "Status503ServiceUnavailable" in readiness
+    assert "GENESIS_EVIDENCE_UNRESOLVED" in readiness
+    assert 'app.MapGet("/health/live", () => Results.Ok(' in program
+    assert 'app.MapGet("/health", () => Results.Ok(' in program
+    assert "productionReady = true" not in program

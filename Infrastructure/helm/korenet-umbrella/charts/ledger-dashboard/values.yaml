@@ -3,6 +3,8 @@ replicaCount: 1
 # ledger-dashboard.korenet.cloud fronts KoreNet.API, not the Flask dashboard.
 # The ledger-dashboard repository builds the kip-reports batch job, whose
 # entrypoint is `python scripts/generate_kip_reports.py` and exits immediately.
+# Newer korenet-api builds need config this chart does not carry, so this stays
+# on the digest the serving pod runs until that is resolved deliberately.
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   tag: ""
@@ -89,7 +91,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: azure-client-secret
+        key: MicrosoftGraph__ClientSecret
   - name: MicrosoftGraph__TenantId
     valueFrom:
       secretKeyRef:

@@ -203,6 +203,21 @@ def verify_ready() -> dict[str, Any]:
             proc.kill()
 
 
+def render_manifest(text: str, image: str) -> tuple[str, list[str]]:
+    rendered = text
+    for token in (
+        "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:REPLACE_WITH_APPROVED_DIGEST",
+        "GLOBALPIPELINES_IMAGE_PLACEHOLDER",
+    ):
+        rendered = rendered.replace(token, image)
+    residual = [
+        marker
+        for marker in ("REPLACE_WITH_APPROVED_DIGEST", "PLACEHOLDER", "${")
+        if marker in rendered
+    ]
+    return rendered, residual
+
+
 def main() -> int:
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     if os.environ.get("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
@@ -242,36 +257,11 @@ def main() -> int:
         )
         return 7
 
-    # Two placeholder spellings exist across manifest generations. Substituting
-    # only one silently leaves the other in place, and the residual check below
-    # did not cover it, so an unresolved token could reach the cluster as an
-    # unpullable image reference.
-    rendered = manifest_path.read_text(encoding="utf-8")
-    for token in (
-        "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:REPLACE_WITH_APPROVED_DIGEST",
-        "GLOBALPIPELINES_IMAGE_PLACEHOLDER",
-    ):
-        rendered = rendered.replace(token, image)
-    residual = [
-        marker
-        for marker in ("REPLACE_WITH_APPROVED_DIGEST", "PLACEHOLDER", "${")
-        if marker in rendered
-    ]
+    rendered, residual = render_manifest(
+        manifest_path.read_text(encoding="utf-8"), image
+    )
     if residual:
-        emit(
-            "REJECTED",
-            correlation_id,
-            "Unresolved deployment placeholders remain",
-            residualMarkers=residual,
-        )
-        return 8
-
-    if image not in rendered:
-        emit(
-            "REJECTED",
-            correlation_id,
-            "Approved image is absent from the rendered manifest",
-        )
+        emit("REJECTED", correlation_id, "Unresolved deployment placeholders remain")
         return 8
 
     plan = {

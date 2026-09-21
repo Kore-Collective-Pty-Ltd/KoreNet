@@ -7,7 +7,7 @@ import os
 FLEET_ALLOWED_M365_DOMAINS: frozenset[str] = frozenset(
     {
         "korenet.cloud",
-        "korecollective.co.za",
+        "korenet.cloud",
         "korenet.vip",
         "korechain.cloud",
     }

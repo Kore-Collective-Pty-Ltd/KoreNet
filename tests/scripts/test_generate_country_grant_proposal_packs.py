@@ -4,6 +4,7 @@ import importlib.util
 import json
 import zipfile
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 from PyPDF2 import PdfReader
@@ -26,6 +27,9 @@ def test_bangladesh_pack_contains_current_detailed_proposal_values(
     registry = MODULE.load_registry()
     bangladesh = next(nation for nation in registry if nation["iso2"] == "BD")
     registry_hash = MODULE.file_sha256(MODULE.REGISTRY_PATH)
+    expected_usd = Decimal(str(bangladesh["grant_usd"]))
+    expected_local = expected_usd * Decimal(str(bangladesh["fx_rate"]))
+    assert expected_local == Decimal(str(bangladesh["grant_local"]))
 
     pack = MODULE.generate_country_pack(
         bangladesh,
@@ -38,16 +42,16 @@ def test_bangladesh_pack_contains_current_detailed_proposal_values(
     assert sorted(path.name for path in country_dir.glob("*.pdf")) == sorted(
         MODULE.DOCUMENTS
     )
-    assert pack["proposedGrantUsd"] == "100000000000.00"
-    assert pack["calculatedLocalEquivalent"] == "11000000000000.00"
+    assert pack["proposedGrantUsd"] == f"{expected_usd:.2f}"
+    assert pack["calculatedLocalEquivalent"] == f"{expected_local:.2f}"
 
     combined = "\n".join(
         pdf_text(country_dir / filename) for filename in MODULE.DOCUMENTS
     )
     assert "Bangladesh" in combined
     assert "Bangladesh Bank" in combined
-    assert "USD 100,000,000,000.00" in combined
-    assert "BDT 11,000,000,000,000.00" in combined
+    assert f"USD {expected_usd:,.2f}" in combined
+    assert f"{bangladesh['currency']} {expected_local:,.2f}" in combined
     assert MODULE.PROPOSAL_STATUS in combined
     assert "NO FUNDS COMMITTED OR DISBURSED" in combined
 

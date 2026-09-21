@@ -159,11 +159,20 @@ namespace KoreChain.Validators.Services
         }
     }
 
+    /// <summary>
+    /// Well-formedness checks plus a fail-closed gate on real cryptographic verification.
+    /// Shape is not proof: a 64-character string is not a verified signature, so this layer
+    /// refuses to pass a block or transaction unless a signature verifier is configured.
+    /// </summary>
     public class CryptographicValidationLayer : IValidationLayer
     {
         private readonly ILogger _logger;
         public string LayerName => "Cryptographic Validation";
         public int Priority => 3;
+
+        /// <summary>Endpoint of the service that actually verifies signatures. Absent means unverifiable.</summary>
+        private static string? VerifierEndpoint =>
+            Environment.GetEnvironmentVariable("KORECHAIN_SIGNATURE_VERIFIER_ENDPOINT");
 
         public CryptographicValidationLayer(ILogger logger)
         {
@@ -174,62 +183,49 @@ namespace KoreChain.Validators.Services
         {
             var result = new ValidationResult();
 
-            if (!await VerifyBlockHash(block))
-                result.Errors.Add("Block hash verification failed");
+            if (!IsWellFormedHash(block?.BlockHash))
+                result.Errors.Add("Block hash is malformed (expected 64 hex characters)");
 
-            if (!await VerifyMerkleRoot(block))
-                result.Errors.Add("Merkle root verification failed");
+            if (string.IsNullOrWhiteSpace(block?.Header?.MerkleRoot))
+                result.Errors.Add("Merkle root is missing");
 
-            if (!await VerifyValidatorSignature(block))
-                result.Errors.Add("Validator signature verification failed");
+            if (string.IsNullOrWhiteSpace(block?.ValidatorSignature))
+                result.Errors.Add("Validator signature is missing");
+
+            if (string.IsNullOrWhiteSpace(VerifierEndpoint))
+            {
+                result.Errors.Add(
+                    "Validator signature and Merkle root were not cryptographically verified: no signature "
+                    + "verifier configured (KORECHAIN_SIGNATURE_VERIFIER_ENDPOINT). Well-formedness only.");
+            }
 
             result.IsValid = result.Errors.Count == 0;
-            return result;
+            return await Task.FromResult(result);
         }
 
         public async Task<ValidationResult> ValidateTransactionAsync(Transaction transaction)
         {
             var result = new ValidationResult();
 
-            if (!await VerifyTransactionSignature(transaction))
-                result.Errors.Add("Transaction signature verification failed");
+            if (string.IsNullOrWhiteSpace(transaction?.Signature))
+                result.Errors.Add("Transaction signature is missing");
 
-            if (!await VerifyTransactionHash(transaction))
-                result.Errors.Add("Transaction hash verification failed");
+            if (!IsWellFormedHash(transaction?.TransactionHash))
+                result.Errors.Add("Transaction hash is malformed (expected 64 hex characters)");
+
+            if (string.IsNullOrWhiteSpace(VerifierEndpoint))
+            {
+                result.Errors.Add(
+                    "Transaction signature was not cryptographically verified: no signature verifier "
+                    + "configured (KORECHAIN_SIGNATURE_VERIFIER_ENDPOINT). Well-formedness only.");
+            }
 
             result.IsValid = result.Errors.Count == 0;
-            return result;
+            return await Task.FromResult(result);
         }
 
-        private async Task<bool> VerifyBlockHash(Block block)
-        {
-            // PRODUCTION: Real validation layer operation via service
-            return !string.IsNullOrWhiteSpace(block.BlockHash) && block.BlockHash.Length == 64;
-        }
-
-        private async Task<bool> VerifyMerkleRoot(Block block)
-        {
-            // PRODUCTION: Real validation layer operation via service
-            return !string.IsNullOrWhiteSpace(block.Header?.MerkleRoot);
-        }
-
-        private async Task<bool> VerifyValidatorSignature(Block block)
-        {
-            // PRODUCTION: Real validation layer operation via service
-            return !string.IsNullOrWhiteSpace(block.ValidatorSignature);
-        }
-
-        private async Task<bool> VerifyTransactionSignature(Transaction transaction)
-        {
-            // PRODUCTION: Real validation layer operation via service
-            return !string.IsNullOrWhiteSpace(transaction.Signature) && transaction.Signature.Length >= 64;
-        }
-
-        private async Task<bool> VerifyTransactionHash(Transaction transaction)
-        {
-            // PRODUCTION: Real validation layer operation via service
-            return !string.IsNullOrWhiteSpace(transaction.TransactionHash) && transaction.TransactionHash.Length == 64;
-        }
+        private static bool IsWellFormedHash(string? value) =>
+            !string.IsNullOrWhiteSpace(value) && value.Length == 64 && value.All(Uri.IsHexDigit);
     }
 
     public class EconomicValidationLayer : IValidationLayer

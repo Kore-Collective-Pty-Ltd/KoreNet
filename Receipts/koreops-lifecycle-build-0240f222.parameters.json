@@ -1,0 +1,13 @@
+{
+  "sourceSha": "0240f222d211222d400fe0ae4ca44e73bf14757a",
+  "execute": true,
+  "timeoutSeconds": 3600,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_EXECUTOR_WITH_MERGED_KOREOPS_LIFECYCLE",
+    "reason": "Owner-approved source advance from c0c4742c to 0240f222, including the merged Graph federation-repair handler. Build only the executor and standard GlobalPipelines images using the existing self-hosted workflow. Do not execute Graph repair, build separate MCP application images, deploy workloads, issue credentials or certify the platform.",
+    "movesMoney": false,
+    "deploymentPerformed": false,
+    "credentialIssuancePerformed": false
+  }
+}

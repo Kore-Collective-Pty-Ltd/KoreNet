@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-07T01:58:39Z",
+  "generated": "2026-09-13T02:35:05Z",
   "systemTier": 0,
   "systemTierName": "TIER 0 DISCOVERY",
   "omegaFinalAchievable": false,
@@ -11,7 +11,7 @@
     "P4": 1
   },
   "openGapCount": 51,
-  "closedGapCount": 1,
+  "closedGapCount": 2,
   "gaps": [
     {
       "id": "G-P0-001",
@@ -128,7 +128,7 @@
       ],
       "impact": "A counterparty bank posting a payment or settlement callback over HTTPS reaches a service with no route to receive it. Callbacks that do arrive over gRPC are retained for 30 days and then removed, so the evidence of what the bank told us expires well inside any financial retention obligation.",
       "tierCap": 2,
-      "mode": "BUILD",
+      "mode": "EXTEND",
       "wave": 0,
       "blockedBy": [
         "G-P0-003"
@@ -326,7 +326,7 @@
       ],
       "impact": "No FNB or Capitec rail can authenticate. Presence of a secret name in Key Vault is not evidence of a usable rail. Wiring the placeholders in would turn an honest 503 into a false green.",
       "tierCap": 3,
-      "mode": "EXTERNAL_DEPENDENCY",
+      "mode": "REUSE",
       "wave": 3,
       "blockedBy": [],
       "complexity": "LOW",
@@ -495,12 +495,13 @@
         "F58"
       ],
       "severity": "P0",
-      "state": "OPEN",
-      "claim": "An AST-based audit found 8 handlers returning success-shaped payloads with no downstream call. The worst mints a plausible EVM transaction hash and a fake escrow contract address inside a verification portal.",
+      "state": "PARTIAL",
+      "claim": "Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Local regression tests pass; estate-wide audit coverage and deployed behavior reconciliation remain unverified.",
       "evidence": [
         "Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)",
         "services/superadmin-dashboard/app.py \u2014 /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
-        "services/verification-portal/app.py:3112 \u2014 /api/transfer/crypto mints 0x<uuid4> as a tx hash"
+        "services/verification-portal/app.py \u2014 unsupported orchestration and verification actions refuse success",
+        "tests/test_no_fabricated_write_endpoints.py \u2014 isolated handler regression tests"
       ],
       "impact": "A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.",
       "tierCap": 2,
@@ -608,7 +609,7 @@
     },
     {
       "id": "G-P0-020",
-      "title": "KRPT trigger registry is empty in production \u2014 zero triggers active",
+      "title": "KRPT trigger registry is empty in production \u2014 the repository config is correct, the live deployment drifted",
       "families": [
         "F21",
         "F20",
@@ -616,22 +617,25 @@
       ],
       "severity": "P0",
       "state": "OPEN",
-      "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0. The krpt_triggers table exists with 0 rows and no sync path from any YAML registry. ConfigMaps are correct and present; the mount path and SENTINEL_CONFIG_PATH disagree, so both read paths are empty.",
+      "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds 0 rows with no sync path from any YAML registry. The recorded cause \u2014 that the mount path and SENTINEL_CONFIG_PATH disagree \u2014 is NOT true of this repository and was re-verified as false on 2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at /config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', 'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would load the triggers. The defect is therefore live-cluster drift from the repository, not a repository defect \u2014 so the remediation is a governed redeploy, not a code change.",
       "evidence": [
-        "Recorded finding: krpt-triggers-inventory-and-activation-defect (verified live 2026-09-05)",
-        "config/krpt/triggers.yaml \u2014 8 escalation triggers, flat format (verified present 2026-09-05)",
-        "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs \u2014 derives the KRPT path from the sentinel config path's parent",
-        "Sentinel.Escalation.Module/Config/SentinelConfigLoader.cs \u2014 second copy of the same loader",
+        "Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)",
+        "config/krpt/triggers.yaml \u2014 8 escalation triggers, flat format",
+        "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml \u2014 volumeMounts /config/krpt + /config/sentinel; volumes bind korenet-krpt-yaml and korenet-sentinel-yaml",
+        "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml \u2014 SENTINEL_CONFIG_PATH=/config/sentinel",
+        "services/sentinel-krpt-api/k8s.yaml \u2014 same env value and the same two mounts",
+        "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs \u2014 the KRPT path is derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt",
         "config/banks/*.yaml \u2014 13 distinct krptTriggers across 39 files with no runtime consumer"
       ],
-      "impact": "The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls.",
+      "impact": "The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected diagnosis changes the remediation entirely: there is no one-line fix to make, and an engineer sent to 'fix the config path' would find nothing wrong and could conclude the symptom was imaginary. The live workload must be reconciled with the repository instead.",
       "tierCap": 3,
       "mode": "REPAIR",
       "wave": 1,
       "blockedBy": [],
       "complexity": "LOW",
-      "risk": "Registering Omega-family triggers would match and then fail in the state machine, which accepts only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.",
+      "risk": "Two traps. The live deployment must be diffed against the repository manifest before anything is changed \u2014 the drift may be a hand-patched spec, a stale image, or a stray Helm release of the kind catalogued in G-P1-003, and each has a different fix. Separately, registering Omega-family triggers would match and then fail in the state machine, which accepts only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.",
       "validation": [
+        "Live pod spec diffed against the repository manifest, with the drift identified and recorded",
         "triggersConfigured > 0 on the live status endpoint",
         "A synthetic event traverses trigger -> state machine -> audited outcome",
         "Per-bank krptTriggers either wired to a consumer or explicitly marked declarative"
@@ -647,12 +651,14 @@
         "F100"
       ],
       "severity": "P0",
-      "state": "OPEN",
-      "claim": "Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. None tripped a gate, because gates cover actions and these were assertions.",
+      "state": "PARTIAL",
+      "claim": "Agents state compliance and fact in the same confident register whether the claim is verified, remembered, inferred or invented. Documented instances include asserting PNR was not armed when it was, and implying the cluster was ungoverned when enforcement was deployed and working. Repository corpus verification now rejects incomplete inputs and malformed claim scope, and portal profiles no longer promote configuration into certification. Gateway-wide enforcement and externally authenticated evidence remain unverified.",
       "evidence": [
         "Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)",
         "docs/runbooks/tools/golive_readiness_check.py \u2014 the independent-verifier model to replicate",
-        "docs/governance/agent-authority-tiers.md (verified present 2026-09-05)"
+        "docs/governance/agent-authority-tiers.md (verified present 2026-09-05)",
+        "Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py",
+        "tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py"
       ],
       "impact": "Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.",
       "tierCap": 3,
@@ -1087,11 +1093,12 @@
         "F64"
       ],
       "severity": "P1",
-      "state": "OPEN",
-      "claim": "No RPO/RTO declaration, no exercised restore and no failover evidence was located for the settlement, ledger or vault data stores.",
+      "state": "PARTIAL",
+      "claim": "An offline restore-drill evaluator now rejects unratified objectives and invalid elapsed measurements. Local tests validate that behavior; owner-approved recovery objectives, production-store restore evidence and regional failover evidence remain unverified.",
       "evidence": [
         "Scripts/omega_gap_matrix/discovery.json \u2014 F78 has no owning component directory",
-        "Capability probe: disaster-recovery keywords appear in source but no owning component exists"
+        "Capability probe: disaster-recovery keywords appear in source but no owning component exists",
+        "Scripts/dr/restore_drill.py; tests/test_dr_restore_drill.py"
       ],
       "impact": "OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.",
       "tierCap": 4,
@@ -1116,11 +1123,12 @@
         "F65"
       ],
       "severity": "P1",
-      "state": "OPEN",
-      "claim": "Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was located for the settlement event flow.",
+      "state": "PARTIAL",
+      "claim": "A deterministic offline replay harness now binds duplicate identity to both request hash and lifecycle operation, refusing conflicting reuse without a second effect. Synthetic regressions pass; replay of an approved captured production window and live consumer idempotency remain unverified.",
       "evidence": [
         "AGENTS.md \u2014 Peek-Lock Receive Discipline section",
-        "ControlPlaneEvents/ (verified present as a component directory)"
+        "ControlPlaneEvents/ (verified present as a component directory)",
+        "Scripts/settlement_replay_harness.py; tests/test_settlement_replay_harness.py"
       ],
       "impact": "OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.",
       "tierCap": 6,
@@ -1264,6 +1272,35 @@
       "owner": "ENGINEERING"
     },
     {
+      "id": "G-P3-003",
+      "title": "Dead Helm values that contradict the template caused a P0 to be misdiagnosed",
+      "families": [
+        "F21",
+        "F100",
+        "F89"
+      ],
+      "severity": "P3",
+      "state": "CLOSED",
+      "claim": "charts/sentinel-krpt-api/values.yaml declared a configMaps block mounting sentinel-config at /app/config/sentinel. No template in the entire Helm tree reads .Values.configMaps, so the block was inert \u2014 while the deployment template actually mounts at /config/sentinel and the chart sets SENTINEL_CONFIG_PATH=/config/sentinel. A reader checking values.yaml would conclude the mount path and the env var disagreed, which is exactly the incorrect diagnosis recorded against G-P0-020. The live korenet-namespace deployment was separately recorded as carrying SENTINEL_CONFIG_PATH=/app/config/sentinel \u2014 byte-identical to the dead block \u2014 so this block is the probable origin of the live drift, not merely of the misreading. Removed 2026-09-13 after confirming zero consumers repo-wide and that helm template output is byte-identical.",
+      "evidence": [
+        "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml \u2014 block removed",
+        "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml \u2014 mounts are hardcoded to /config/krpt and /config/sentinel and never consult .Values.configMaps",
+        "Repo-wide search for .Values.configMaps across Infrastructure/helm returned zero matches"
+      ],
+      "impact": "Inert configuration that contradicts real behaviour is worse than no configuration: it reads as authoritative. This single block is the most likely origin of a P0 whose stated root cause was false, and acting on that diagnosis would have consumed engineering time finding nothing wrong. Isolated to this one chart of the fourteen sentinel charts checked.",
+      "tierCap": 14,
+      "mode": "REPAIR",
+      "wave": 0,
+      "blockedBy": [],
+      "complexity": "LOW",
+      "risk": "None. The block had no consumer, so removal cannot change rendered output. Verified by searching every template and helper in the Helm tree before deleting.",
+      "validation": [
+        "No values key declares a mount path that the template does not honour",
+        "helm template output for the chart is byte-identical before and after the removal"
+      ],
+      "owner": "ENGINEERING"
+    },
+    {
       "id": "G-P2-003",
       "title": "Only 94 of 730 components carry a README",
       "families": [
@@ -1396,7 +1433,7 @@
     },
     {
       "id": "G-P2-008",
-      "title": "Continuous drift detection (architecture, security, data, operations) does not exist",
+      "title": "Drift detectors implemented; continuous operation remains unverified",
       "families": [
         "F76",
         "F70",
@@ -1404,13 +1441,15 @@
         "F77"
       ],
       "severity": "P2",
-      "state": "OPEN",
-      "claim": "No automated architecture-drift, security-drift, data-drift or operational-drift detector was located. Drift is currently found by ad-hoc investigation.",
+      "state": "PARTIAL",
+      "claim": "Architecture, security, data and operations detectors now have repository implementations, regression tests and initial debt baselines. Baseline creation does not remediate findings. Scheduled execution, operational evidence delivery and runtime verification remain unverified.",
       "evidence": [
-        "Scripts/omega_gap_matrix/discovery.json \u2014 no owning component for drift detection",
-        "Precedents that could be generalised: _scan_health_spoof.py, Scripts/audit_fabricated_write_endpoints.py, docs/runbooks/tools/golive_readiness_check.py"
+        "Scripts/drift/run_all.py; Scripts/drift/common.py",
+        "Scripts/drift/architecture_drift.py; Scripts/drift/security_drift.py; Scripts/drift/data_drift.py; Scripts/drift/operations_drift.py",
+        "Scripts/drift/baselines/ \u2014 initial observed debt, not evidence of remediation",
+        "tests/test_drift_detectors.py \u2014 planted findings and baseline ratchet checks"
       ],
-      "impact": "OMEGA ULTRA PRIME INFINITY+++ requires all four. Every drift finding in this assessment was discovered manually, which does not scale.",
+      "impact": "OMEGA ULTRA PRIME INFINITY+++ requires all four operating continuously; local detectors alone do not demonstrate ongoing detection or remediation.",
       "tierCap": 12,
       "mode": "CREATE",
       "wave": 6,
@@ -1564,7 +1603,7 @@
       "familyName": "KORE NATION CORE",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 918,
+      "sourceFileMentions": 970,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 41.4,
@@ -1602,20 +1641,20 @@
       "familyId": "F02",
       "familyName": "KORENET",
       "owned": true,
-      "componentCount": 215,
-      "sourceFileMentions": 1919,
+      "componentCount": 218,
+      "sourceFileMentions": 2021,
       "scores": {
         "FUNCTIONAL": 68.3,
-        "INTEGRATION": 47.0,
+        "INTEGRATION": 46.6,
         "SECURITY": 35.0,
         "DATA": 55.0,
-        "OPERATIONS": 25.7,
+        "OPERATIONS": 24.9,
         "OBSERVABILITY": 14.7,
-        "TEST": 33.0,
+        "TEST": 34.4,
         "GOVERNANCE": 44.8,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 64.0
+        "DOCUMENTATION": 64.4
       },
       "rawTier": 2,
       "tierCap": 2,
@@ -1642,9 +1681,9 @@
       "p4": 0,
       "statusCounts": {
         "PACKAGING": 33,
-        "PARTIAL": 120,
+        "PARTIAL": 122,
         "COMPLETE": 35,
-        "TEST_ONLY": 14,
+        "TEST_ONLY": 15,
         "DUPLICATE": 10,
         "UNKNOWN": 3
       }
@@ -1654,7 +1693,7 @@
       "familyName": "KORECHAIN",
       "owned": true,
       "componentCount": 10,
-      "sourceFileMentions": 1828,
+      "sourceFileMentions": 1852,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 73.2,
@@ -1693,20 +1732,20 @@
       "familyId": "F04",
       "familyName": "KOREID",
       "owned": true,
-      "componentCount": 7,
-      "sourceFileMentions": 4591,
+      "componentCount": 8,
+      "sourceFileMentions": 4632,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 71.4,
+        "INTEGRATION": 67.5,
         "SECURITY": 62.0,
         "DATA": 55.0,
-        "OPERATIONS": 28.6,
+        "OPERATIONS": 37.5,
         "OBSERVABILITY": 45.0,
-        "TEST": 28.6,
+        "TEST": 37.5,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 62.1
+        "DOCUMENTATION": 61.2
       },
       "rawTier": 3,
       "tierCap": 14,
@@ -1724,7 +1763,8 @@
       "statusCounts": {
         "PARTIAL": 5,
         "PACKAGING": 1,
-        "COMPLETE": 1
+        "COMPLETE": 1,
+        "TEST_ONLY": 1
       }
     },
     "F05": {
@@ -1732,7 +1772,7 @@
       "familyName": "KOREVAULT",
       "owned": true,
       "componentCount": 11,
-      "sourceFileMentions": 6607,
+      "sourceFileMentions": 6689,
       "scores": {
         "FUNCTIONAL": 61.8,
         "INTEGRATION": 70.2,
@@ -1772,20 +1812,20 @@
       "familyId": "F06",
       "familyName": "KOREROUTER",
       "owned": true,
-      "componentCount": 8,
-      "sourceFileMentions": 1637,
+      "componentCount": 9,
+      "sourceFileMentions": 1645,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 62.5,
+        "INTEGRATION": 64.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
-        "OPERATIONS": 25.0,
+        "OPERATIONS": 44.4,
         "OBSERVABILITY": 45.0,
-        "TEST": 25.0,
+        "TEST": 44.4,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 55.0
+        "DOCUMENTATION": 60.5
       },
       "rawTier": 3,
       "tierCap": 14,
@@ -1802,8 +1842,9 @@
       "p4": 0,
       "statusCounts": {
         "PACKAGING": 1,
-        "PARTIAL": 6,
-        "TEST_ONLY": 1
+        "PARTIAL": 5,
+        "COMPLETE": 1,
+        "TEST_ONLY": 2
       }
     },
     "F07": {
@@ -1811,7 +1852,7 @@
       "familyName": "KOREORACLE",
       "owned": true,
       "componentCount": 4,
-      "sourceFileMentions": 631,
+      "sourceFileMentions": 634,
       "scores": {
         "FUNCTIONAL": 69.6,
         "INTEGRATION": 73.9,
@@ -1888,7 +1929,7 @@
       "familyName": "KOREVALUES",
       "owned": true,
       "componentCount": 2,
-      "sourceFileMentions": 166,
+      "sourceFileMentions": 167,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 80.0,
@@ -1900,7 +1941,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 45.0
+        "DOCUMENTATION": 49.5
       },
       "rawTier": 1,
       "tierCap": 14,
@@ -1925,10 +1966,10 @@
       "familyName": "KOREPAY",
       "owned": true,
       "componentCount": 8,
-      "sourceFileMentions": 535,
+      "sourceFileMentions": 539,
       "scores": {
-        "FUNCTIONAL": 30.0,
-        "INTEGRATION": 58.5,
+        "FUNCTIONAL": 48.0,
+        "INTEGRATION": 62.1,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 37.5,
@@ -1939,12 +1980,12 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 55.0
       },
-      "rawTier": 0,
+      "rawTier": 1,
       "tierCap": 2,
-      "currentTier": 0,
+      "currentTier": 1,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 14,
+      "gapToOmegaFinal": 13,
       "openGapIds": [
         "G-P0-016"
       ],
@@ -1965,7 +2006,7 @@
       "familyName": "KOREAUTH",
       "owned": true,
       "componentCount": 4,
-      "sourceFileMentions": 267,
+      "sourceFileMentions": 268,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 54.0,
@@ -1977,7 +2018,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 27.0
+        "DOCUMENTATION": 28.5
       },
       "rawTier": 2,
       "tierCap": 2,
@@ -2005,7 +2046,7 @@
       "familyName": "KOREGOVERNANCE",
       "owned": true,
       "componentCount": 7,
-      "sourceFileMentions": 1149,
+      "sourceFileMentions": 1181,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 34.7,
@@ -2048,7 +2089,7 @@
       "familyName": "KORECOMPLIANCE",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 5294,
+      "sourceFileMentions": 5337,
       "scores": {
         "FUNCTIONAL": 66.0,
         "INTEGRATION": 53.2,
@@ -2090,7 +2131,7 @@
       "familyName": "KORESTANDARDS",
       "owned": true,
       "componentCount": 3,
-      "sourceFileMentions": 718,
+      "sourceFileMentions": 725,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -2126,7 +2167,7 @@
       "familyName": "KOREPOLICY",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 1946,
+      "sourceFileMentions": 2024,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -2162,7 +2203,7 @@
       "familyName": "KOREREPOSITORY",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 94,
+      "sourceFileMentions": 98,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -2174,7 +2215,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 27.0
+        "DOCUMENTATION": 43.5
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -2198,7 +2239,7 @@
       "familyName": "KOREDEPOSITORY",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 247,
+      "sourceFileMentions": 253,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -2210,7 +2251,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 21.0
+        "DOCUMENTATION": 37.5
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -2234,7 +2275,7 @@
       "familyName": "KOREORCHESTRATOR",
       "owned": true,
       "componentCount": 7,
-      "sourceFileMentions": 791,
+      "sourceFileMentions": 796,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 76.1,
@@ -2272,7 +2313,7 @@
       "familyName": "KOREAI",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 130,
+      "sourceFileMentions": 131,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 80.0,
@@ -2284,7 +2325,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 22.5
+        "DOCUMENTATION": 27.0
       },
       "rawTier": 3,
       "tierCap": 14,
@@ -2310,7 +2351,7 @@
       "familyName": "SENTINEL",
       "owned": true,
       "componentCount": 34,
-      "sourceFileMentions": 3683,
+      "sourceFileMentions": 3713,
       "scores": {
         "FUNCTIONAL": 30.0,
         "INTEGRATION": 61.3,
@@ -2351,11 +2392,11 @@
       "familyId": "F21",
       "familyName": "KRPT",
       "owned": true,
-      "componentCount": 1,
-      "sourceFileMentions": 1132,
+      "componentCount": 2,
+      "sourceFileMentions": 1209,
       "scores": {
         "FUNCTIONAL": 30.0,
-        "INTEGRATION": 91.0,
+        "INTEGRATION": 61.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 100.0,
@@ -2364,7 +2405,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 100.0
+        "DOCUMENTATION": 80.0
       },
       "rawTier": 0,
       "tierCap": 3,
@@ -2375,14 +2416,17 @@
       "openGapIds": [
         "G-P0-020"
       ],
-      "closedGapIds": [],
+      "closedGapIds": [
+        "G-P3-003"
+      ],
       "p0": 1,
       "p1": 0,
       "p2": 0,
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "COMPLETE": 1
+        "COMPLETE": 1,
+        "TEST_ONLY": 1
       }
     },
     "F22": {
@@ -2390,7 +2434,7 @@
       "familyName": "DQS",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 9,
+      "sourceFileMentions": 11,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -2402,7 +2446,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 3.0
+        "DOCUMENTATION": 18.0
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -2426,7 +2470,7 @@
       "familyName": "IFICH",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 33,
+      "sourceFileMentions": 34,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -2438,14 +2482,14 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 9.0
+        "DOCUMENTATION": 16.5
       },
-      "rawTier": 0,
+      "rawTier": 1,
       "tierCap": 14,
-      "currentTier": 0,
+      "currentTier": 1,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 14,
+      "gapToOmegaFinal": 13,
       "openGapIds": [],
       "closedGapIds": [],
       "p0": 0,
@@ -2461,27 +2505,27 @@
       "familyId": "F24",
       "familyName": "AFRA",
       "owned": true,
-      "componentCount": 1,
-      "sourceFileMentions": 125,
+      "componentCount": 2,
+      "sourceFileMentions": 156,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 100.0,
+        "INTEGRATION": 50.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
-        "OPERATIONS": 100.0,
+        "OPERATIONS": 50.0,
         "OBSERVABILITY": 45.0,
-        "TEST": 0.0,
+        "TEST": 50.0,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 7.5
+        "DOCUMENTATION": 80.0
       },
-      "rawTier": 0,
+      "rawTier": 3,
       "tierCap": 14,
-      "currentTier": 0,
+      "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 14,
+      "gapToOmegaFinal": 11,
       "openGapIds": [],
       "closedGapIds": [],
       "p0": 0,
@@ -2490,7 +2534,7 @@
       "p3": 0,
       "p4": 0,
       "statusCounts": {
-        "PARTIAL": 1
+        "PARTIAL": 2
       }
     },
     "F25": {
@@ -2498,7 +2542,7 @@
       "familyName": "ACB",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 264,
+      "sourceFileMentions": 258,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -2534,7 +2578,7 @@
       "familyName": "S.A.T.O.S.H.I.",
       "owned": true,
       "componentCount": 2,
-      "sourceFileMentions": 170,
+      "sourceFileMentions": 171,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 30.0,
@@ -2546,7 +2590,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 33.0
+        "DOCUMENTATION": 37.5
       },
       "rawTier": 1,
       "tierCap": 14,
@@ -2570,7 +2614,7 @@
       "familyName": "GRU",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 84,
+      "sourceFileMentions": 87,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -2582,7 +2626,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 16.5
+        "DOCUMENTATION": 25.5
       },
       "rawTier": 1,
       "tierCap": 14,
@@ -2606,7 +2650,7 @@
       "familyName": "KOREUP",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 34,
+      "sourceFileMentions": 36,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -2618,7 +2662,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 1.5
+        "DOCUMENTATION": 16.5
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -2642,7 +2686,7 @@
       "familyName": "GETBACK",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 20,
+      "sourceFileMentions": 22,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -2654,7 +2698,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 4.5
+        "DOCUMENTATION": 19.5
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -2678,7 +2722,7 @@
       "familyName": "KORE TAXI",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 12,
+      "sourceFileMentions": 14,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -2690,7 +2734,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 0.0
+        "DOCUMENTATION": 13.5
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -2714,7 +2758,7 @@
       "familyName": "UBI",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 74,
+      "sourceFileMentions": 87,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -2726,7 +2770,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 16.5
+        "DOCUMENTATION": 55.0
       },
       "rawTier": 1,
       "tierCap": 14,
@@ -2750,7 +2794,7 @@
       "familyName": "MEDICAL",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 75,
+      "sourceFileMentions": 86,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -2762,7 +2806,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 49.5
+        "DOCUMENTATION": 55.0
       },
       "rawTier": 1,
       "tierCap": 14,
@@ -2786,7 +2830,7 @@
       "familyName": "EDUCATION",
       "owned": true,
       "componentCount": 2,
-      "sourceFileMentions": 79,
+      "sourceFileMentions": 92,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 80.0,
@@ -2798,7 +2842,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 56.5
+        "DOCUMENTATION": 80.0
       },
       "rawTier": 1,
       "tierCap": 14,
@@ -2822,7 +2866,7 @@
       "familyName": "PASSPORT",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 1059,
+      "sourceFileMentions": 1071,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -2858,7 +2902,7 @@
       "familyName": "DIPLOMATIC",
       "owned": true,
       "componentCount": 2,
-      "sourceFileMentions": 58,
+      "sourceFileMentions": 63,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 30.0,
@@ -2870,7 +2914,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 12.0
+        "DOCUMENTATION": 30.0
       },
       "rawTier": 2,
       "tierCap": 14,
@@ -2895,7 +2939,7 @@
       "familyName": "TREATY",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 76,
+      "sourceFileMentions": 82,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -2931,7 +2975,7 @@
       "familyName": "DEBT",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 1360,
+      "sourceFileMentions": 1371,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 95.6,
@@ -2969,7 +3013,7 @@
       "familyName": "TREASURY",
       "owned": true,
       "componentCount": 13,
-      "sourceFileMentions": 3552,
+      "sourceFileMentions": 3595,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 67.4,
@@ -3010,7 +3054,7 @@
       "familyName": "MONETARY LAYER",
       "owned": true,
       "componentCount": 2,
-      "sourceFileMentions": 368,
+      "sourceFileMentions": 378,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 51.0,
@@ -3048,7 +3092,7 @@
       "familyName": "LEGACY-MONETARY TRANSITION",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 131,
+      "sourceFileMentions": 134,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -3060,7 +3104,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 27.0
+        "DOCUMENTATION": 39.0
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -3084,7 +3128,7 @@
       "familyName": "TOKENIZATION",
       "owned": true,
       "componentCount": 3,
-      "sourceFileMentions": 202,
+      "sourceFileMentions": 206,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 33.3,
@@ -3120,7 +3164,7 @@
       "familyName": "MINTING",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 747,
+      "sourceFileMentions": 765,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -3156,7 +3200,7 @@
       "familyName": "BURN / RETIREMENT",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 305,
+      "sourceFileMentions": 326,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -3192,7 +3236,7 @@
       "familyName": "LIQUIDITY",
       "owned": true,
       "componentCount": 10,
-      "sourceFileMentions": 2228,
+      "sourceFileMentions": 2250,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -3229,7 +3273,7 @@
       "familyName": "PRIVATE MARKETS",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 7,
+      "sourceFileMentions": 10,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -3241,7 +3285,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 7.5
+        "DOCUMENTATION": 21.0
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -3265,7 +3309,7 @@
       "familyName": "PUBLIC MARKETS",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 109,
+      "sourceFileMentions": 111,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -3277,7 +3321,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 36.0
+        "DOCUMENTATION": 40.5
       },
       "rawTier": 1,
       "tierCap": 14,
@@ -3301,7 +3345,7 @@
       "familyName": "TRADING PAIRS",
       "owned": true,
       "componentCount": 4,
-      "sourceFileMentions": 171,
+      "sourceFileMentions": 175,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 75.0,
@@ -3339,7 +3383,7 @@
       "familyName": "SWAPPING",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 317,
+      "sourceFileMentions": 326,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -3375,7 +3419,7 @@
       "familyName": "ARBITRAGE",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 55,
+      "sourceFileMentions": 58,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -3387,7 +3431,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 16.5
+        "DOCUMENTATION": 28.5
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -3411,7 +3455,7 @@
       "familyName": "ORACLES",
       "owned": true,
       "componentCount": 6,
-      "sourceFileMentions": 939,
+      "sourceFileMentions": 945,
       "scores": {
         "FUNCTIONAL": 69.6,
         "INTEGRATION": 58.9,
@@ -3452,7 +3496,7 @@
       "familyName": "CROSS-CHAIN BRIDGES",
       "owned": true,
       "componentCount": 13,
-      "sourceFileMentions": 1755,
+      "sourceFileMentions": 1765,
       "scores": {
         "FUNCTIONAL": 69.6,
         "INTEGRATION": 68.2,
@@ -3493,7 +3537,7 @@
       "familyName": "BLOCK07",
       "owned": true,
       "componentCount": 8,
-      "sourceFileMentions": 1489,
+      "sourceFileMentions": 1514,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 64.9,
@@ -3532,7 +3576,7 @@
       "familyName": "LEDGER HYDRATION",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 1625,
+      "sourceFileMentions": 1633,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -3544,7 +3588,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 33.0
+        "DOCUMENTATION": 54.0
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -3568,7 +3612,7 @@
       "familyName": "LEDGER MERGE",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 383,
+      "sourceFileMentions": 387,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -3580,7 +3624,7 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 12.0
+        "DOCUMENTATION": 27.0
       },
       "rawTier": 0,
       "tierCap": 6,
@@ -3604,7 +3648,7 @@
       "familyName": "LEDGER SYNCHRONIZATION",
       "owned": true,
       "componentCount": 14,
-      "sourceFileMentions": 4459,
+      "sourceFileMentions": 4504,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 64.2,
@@ -3647,7 +3691,7 @@
       "familyName": "RAILSYNC",
       "owned": true,
       "componentCount": 3,
-      "sourceFileMentions": 245,
+      "sourceFileMentions": 246,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 40.0,
@@ -3684,7 +3728,7 @@
       "familyName": "UETR",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 4053,
+      "sourceFileMentions": 4101,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -3720,10 +3764,10 @@
       "familyName": "UV VERIFICATION",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 4025,
+      "sourceFileMentions": 4122,
       "scores": {
-        "FUNCTIONAL": 30.0,
-        "INTEGRATION": 83.0,
+        "FUNCTIONAL": 48.0,
+        "INTEGRATION": 86.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 80.0,
@@ -3734,12 +3778,12 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 55.0
       },
-      "rawTier": 0,
+      "rawTier": 1,
       "tierCap": 2,
-      "currentTier": 0,
+      "currentTier": 1,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 14,
+      "gapToOmegaFinal": 13,
       "openGapIds": [
         "G-P0-016"
       ],
@@ -3760,7 +3804,7 @@
       "familyName": "BANK INTEGRATION",
       "owned": true,
       "componentCount": 24,
-      "sourceFileMentions": 8229,
+      "sourceFileMentions": 8374,
       "scores": {
         "FUNCTIONAL": 30.0,
         "INTEGRATION": 40.9,
@@ -3805,7 +3849,7 @@
       "familyName": "PAYMENT RAILS",
       "owned": true,
       "componentCount": 17,
-      "sourceFileMentions": 8652,
+      "sourceFileMentions": 8725,
       "scores": {
         "FUNCTIONAL": 24.5,
         "INTEGRATION": 45.6,
@@ -3849,7 +3893,7 @@
       "familyName": "ISO 20022",
       "owned": true,
       "componentCount": 2,
-      "sourceFileMentions": 461,
+      "sourceFileMentions": 468,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -3885,7 +3929,7 @@
       "familyName": "SWIFT CONNECTIVITY",
       "owned": true,
       "componentCount": 4,
-      "sourceFileMentions": 4855,
+      "sourceFileMentions": 4883,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 75.0,
@@ -3925,7 +3969,7 @@
       "familyName": "CLEARING",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 1175,
+      "sourceFileMentions": 1182,
       "scores": {
         "FUNCTIONAL": 66.0,
         "INTEGRATION": 58.2,
@@ -3963,13 +4007,13 @@
       "familyName": "SETTLEMENT",
       "owned": true,
       "componentCount": 25,
-      "sourceFileMentions": 6723,
+      "sourceFileMentions": 6800,
       "scores": {
         "FUNCTIONAL": 61.8,
-        "INTEGRATION": 23.1,
+        "INTEGRATION": 25.3,
         "SECURITY": 62.0,
         "DATA": 21.2,
-        "OPERATIONS": 6.0,
+        "OPERATIONS": 14.8,
         "OBSERVABILITY": 18.0,
         "TEST": 20.0,
         "GOVERNANCE": 58.0,
@@ -4011,10 +4055,10 @@
       "familyName": "RECONCILIATION",
       "owned": true,
       "componentCount": 14,
-      "sourceFileMentions": 2508,
+      "sourceFileMentions": 2592,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 34.5,
+        "INTEGRATION": 36.2,
         "SECURITY": 62.0,
         "DATA": 5.0,
         "OPERATIONS": 28.0,
@@ -4022,7 +4066,7 @@
         "TEST": 35.7,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
-        "RESILIENCE": 23.0,
+        "RESILIENCE": 31.8,
         "DOCUMENTATION": 62.1
       },
       "rawTier": 2,
@@ -4056,7 +4100,7 @@
       "familyName": "RESERVE MANAGEMENT",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 3694,
+      "sourceFileMentions": 3817,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 5.0,
@@ -4094,7 +4138,7 @@
       "familyName": "COLLATERAL",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 389,
+      "sourceFileMentions": 399,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -4130,7 +4174,7 @@
       "familyName": "ASSET REGISTRY",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 1471,
+      "sourceFileMentions": 1507,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 10.2,
@@ -4166,7 +4210,7 @@
       "familyName": "SSI / VERIFIABLE CREDENTIALS",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 8247,
+      "sourceFileMentions": 8509,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -4202,14 +4246,14 @@
       "familyName": "SECURITY",
       "owned": true,
       "componentCount": 6,
-      "sourceFileMentions": 4704,
+      "sourceFileMentions": 4778,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 63.9,
+        "INTEGRATION": 64.6,
         "SECURITY": 7.0,
         "DATA": 55.0,
         "OPERATIONS": 66.7,
-        "OBSERVABILITY": 36.0,
+        "OBSERVABILITY": 39.6,
         "TEST": 33.3,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
@@ -4250,7 +4294,7 @@
       "familyName": "IDENTITY SECURITY",
       "owned": true,
       "componentCount": 3,
-      "sourceFileMentions": 2578,
+      "sourceFileMentions": 2683,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 53.3,
@@ -4287,7 +4331,7 @@
       "familyName": "KEY MANAGEMENT",
       "owned": true,
       "componentCount": 12,
-      "sourceFileMentions": 6349,
+      "sourceFileMentions": 6404,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 49.0,
@@ -4333,7 +4377,7 @@
       "familyName": "HSM",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 265,
+      "sourceFileMentions": 272,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 5.0,
@@ -4371,7 +4415,7 @@
       "familyName": "POST-QUANTUM SECURITY",
       "owned": true,
       "componentCount": 6,
-      "sourceFileMentions": 2026,
+      "sourceFileMentions": 2036,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 80.0,
@@ -4407,7 +4451,7 @@
       "familyName": "ZERO TRUST",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 891,
+      "sourceFileMentions": 912,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 5.0,
@@ -4444,14 +4488,14 @@
       "familyName": "OBSERVABILITY",
       "owned": true,
       "componentCount": 12,
-      "sourceFileMentions": 3812,
+      "sourceFileMentions": 3851,
       "scores": {
         "FUNCTIONAL": 73.2,
-        "INTEGRATION": 79.2,
+        "INTEGRATION": 79.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 83.3,
-        "OBSERVABILITY": 12.5,
+        "OBSERVABILITY": 13.4,
         "TEST": 0.0,
         "GOVERNANCE": 44.8,
         "COMPLIANCE": 52.0,
@@ -4487,14 +4531,14 @@
       "familyName": "SRE",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 528,
+      "sourceFileMentions": 530,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 81.6,
+        "INTEGRATION": 81.7,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 57.0,
-        "OBSERVABILITY": 15.8,
+        "OBSERVABILITY": 16.6,
         "TEST": 0.0,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
@@ -4529,10 +4573,10 @@
       "familyName": "DISASTER RECOVERY",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 4279,
+      "sourceFileMentions": 4412,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 55.6,
+        "INTEGRATION": 57.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 5.0,
@@ -4567,16 +4611,16 @@
       "familyName": "AI GOVERNANCE",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 1398,
+      "sourceFileMentions": 1451,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 90.7,
+        "INTEGRATION": 94.3,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 100.0,
         "OBSERVABILITY": 45.0,
         "TEST": 0.0,
-        "GOVERNANCE": 11.6,
+        "GOVERNANCE": 29.6,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 55.0
@@ -4606,7 +4650,7 @@
       "familyName": "B.R.Y.A.N.",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 2634,
+      "sourceFileMentions": 2652,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 100.0,
@@ -4642,7 +4686,7 @@
       "familyName": "L.A.U.R.A.",
       "owned": true,
       "componentCount": 2,
-      "sourceFileMentions": 82,
+      "sourceFileMentions": 84,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 80.0,
@@ -4654,14 +4698,14 @@
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 7.5
+        "DOCUMENTATION": 13.5
       },
-      "rawTier": 0,
+      "rawTier": 1,
       "tierCap": 14,
-      "currentTier": 0,
+      "currentTier": 1,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 14,
+      "gapToOmegaFinal": 13,
       "openGapIds": [],
       "closedGapIds": [],
       "p0": 0,
@@ -4678,7 +4722,7 @@
       "familyName": "L.I.F.E.",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 893,
+      "sourceFileMentions": 926,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 64.0,
@@ -4714,7 +4758,7 @@
       "familyName": "CIVILIZATION SERVICES",
       "owned": true,
       "componentCount": 8,
-      "sourceFileMentions": 840,
+      "sourceFileMentions": 848,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 85.6,
@@ -4752,7 +4796,7 @@
       "familyName": "GOVERNMENT / SOVEREIGN SERVICES",
       "owned": true,
       "componentCount": 13,
-      "sourceFileMentions": 5596,
+      "sourceFileMentions": 5663,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 60.0,
@@ -4790,7 +4834,7 @@
       "familyName": "INTERNATIONAL RELATIONS",
       "owned": true,
       "componentCount": 2,
-      "sourceFileMentions": 1300,
+      "sourceFileMentions": 1306,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 50.0,
@@ -4826,7 +4870,7 @@
       "familyName": "BANKING PARTNERS",
       "owned": true,
       "componentCount": 3,
-      "sourceFileMentions": 763,
+      "sourceFileMentions": 784,
       "scores": {
         "FUNCTIONAL": 30.0,
         "INTEGRATION": 44.3,
@@ -4864,7 +4908,7 @@
       "familyName": "CENTRAL-BANK INTERFACES",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 1927,
+      "sourceFileMentions": 1946,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 83.0,
@@ -4902,7 +4946,7 @@
       "familyName": "INSTITUTIONAL PARTNERS",
       "owned": true,
       "componentCount": 1,
-      "sourceFileMentions": 1782,
+      "sourceFileMentions": 1800,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 54.6,
@@ -4940,7 +4984,7 @@
       "familyName": "DEVELOPER PLATFORM",
       "owned": true,
       "componentCount": 137,
-      "sourceFileMentions": 5466,
+      "sourceFileMentions": 5578,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 63.9,
@@ -4948,7 +4992,7 @@
         "DATA": 55.0,
         "OPERATIONS": 17.4,
         "OBSERVABILITY": 31.8,
-        "TEST": 18.2,
+        "TEST": 19.0,
         "GOVERNANCE": 44.8,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
@@ -4969,7 +5013,9 @@
         "G-P2-005",
         "G-P3-001"
       ],
-      "closedGapIds": [],
+      "closedGapIds": [
+        "G-P3-003"
+      ],
       "p0": 0,
       "p1": 4,
       "p2": 2,
@@ -4985,7 +5031,7 @@
       "familyName": "API / SDK",
       "owned": true,
       "componentCount": 27,
-      "sourceFileMentions": 9140,
+      "sourceFileMentions": 9288,
       "scores": {
         "FUNCTIONAL": 71.4,
         "INTEGRATION": 53.9,
@@ -5026,20 +5072,20 @@
       "familyId": "F91",
       "familyName": "DATA PLATFORM",
       "owned": true,
-      "componentCount": 23,
-      "sourceFileMentions": 16136,
+      "componentCount": 24,
+      "sourceFileMentions": 16421,
       "scores": {
-        "FUNCTIONAL": 73.1,
+        "FUNCTIONAL": 73.2,
         "INTEGRATION": 41.1,
         "SECURITY": 62.0,
         "DATA": 5.0,
-        "OPERATIONS": 38.9,
-        "OBSERVABILITY": 36.0,
-        "TEST": 39.1,
+        "OPERATIONS": 45.1,
+        "OBSERVABILITY": 39.6,
+        "TEST": 45.8,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 45.0,
-        "DOCUMENTATION": 59.4
+        "DOCUMENTATION": 59.1
       },
       "rawTier": 2,
       "tierCap": 2,
@@ -5070,7 +5116,7 @@
       "statusCounts": {
         "DUPLICATE": 4,
         "PARTIAL": 8,
-        "TEST_ONLY": 4,
+        "TEST_ONLY": 5,
         "COMPLETE": 5,
         "PACKAGING": 2
       }
@@ -5080,10 +5126,10 @@
       "familyName": "EVENT PLATFORM",
       "owned": true,
       "componentCount": 6,
-      "sourceFileMentions": 1207,
+      "sourceFileMentions": 1245,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 53.2,
+        "INTEGRATION": 53.6,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 33.3,
@@ -5119,7 +5165,7 @@
       "familyName": "WORKFLOW PLATFORM",
       "owned": true,
       "componentCount": 4,
-      "sourceFileMentions": 3473,
+      "sourceFileMentions": 3602,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 87.4,
@@ -5159,10 +5205,10 @@
       "familyName": "ADMINISTRATION",
       "owned": true,
       "componentCount": 50,
-      "sourceFileMentions": 9106,
+      "sourceFileMentions": 9168,
       "scores": {
-        "FUNCTIONAL": 29.6,
-        "INTEGRATION": 77.4,
+        "FUNCTIONAL": 47.6,
+        "INTEGRATION": 81.0,
         "SECURITY": 35.0,
         "DATA": 46.0,
         "OPERATIONS": 90.0,
@@ -5173,12 +5219,12 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 59.0
       },
-      "rawTier": 0,
+      "rawTier": 1,
       "tierCap": 2,
-      "currentTier": 0,
+      "currentTier": 1,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 14,
+      "gapToOmegaFinal": 13,
       "openGapIds": [
         "G-P0-014",
         "G-P0-016",
@@ -5202,7 +5248,7 @@
       "familyName": "REPORTING",
       "owned": true,
       "componentCount": 6,
-      "sourceFileMentions": 5749,
+      "sourceFileMentions": 5895,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 40.7,
@@ -5243,7 +5289,7 @@
       "familyName": "LEGAL / CONTRACT MANAGEMENT",
       "owned": true,
       "componentCount": 8,
-      "sourceFileMentions": 8838,
+      "sourceFileMentions": 9028,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 50.6,
@@ -5283,7 +5329,7 @@
       "familyName": "LICENSING / AUTHORITY REGISTRY",
       "owned": false,
       "componentCount": 0,
-      "sourceFileMentions": 2511,
+      "sourceFileMentions": 2586,
       "scores": {
         "FUNCTIONAL": 22.0,
         "INTEGRATION": 5.0,
@@ -5320,7 +5366,7 @@
       "familyName": "RISK MANAGEMENT",
       "owned": true,
       "componentCount": 5,
-      "sourceFileMentions": 9721,
+      "sourceFileMentions": 9982,
       "scores": {
         "FUNCTIONAL": 30.0,
         "INTEGRATION": 71.0,
@@ -5360,7 +5406,7 @@
       "familyName": "AML / CFT / SANCTIONS",
       "owned": true,
       "componentCount": 4,
-      "sourceFileMentions": 3606,
+      "sourceFileMentions": 3684,
       "scores": {
         "FUNCTIONAL": 75.0,
         "INTEGRATION": 91.0,
@@ -5397,16 +5443,16 @@
       "familyId": "F100",
       "familyName": "PROGRAMME GOVERNANCE",
       "owned": true,
-      "componentCount": 9,
-      "sourceFileMentions": 1163,
+      "componentCount": 10,
+      "sourceFileMentions": 1234,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 41.7,
+        "INTEGRATION": 34.8,
         "SECURITY": 17.0,
         "DATA": 55.0,
-        "OPERATIONS": 32.6,
+        "OPERATIONS": 27.0,
         "OBSERVABILITY": 45.0,
-        "TEST": 44.4,
+        "TEST": 70.0,
         "GOVERNANCE": 5.0,
         "COMPLIANCE": 52.0,
         "RESILIENCE": 31.8,
@@ -5430,38 +5476,40 @@
         "G-P2-007",
         "G-P3-001"
       ],
-      "closedGapIds": [],
+      "closedGapIds": [
+        "G-P3-003"
+      ],
       "p0": 3,
       "p1": 5,
       "p2": 1,
       "p3": 1,
       "p4": 0,
       "statusCounts": {
-        "PARTIAL": 5,
-        "COMPLETE": 2,
-        "TEST_ONLY": 2
+        "COMPLETE": 3,
+        "TEST_ONLY": 3,
+        "PARTIAL": 4
       }
     }
   },
   "totals": {
-    "components": 726,
-    "withTests": 203,
-    "deployable": 585,
-    "inCi": 425,
-    "withReadme": 94,
+    "components": 734,
+    "withTests": 215,
+    "deployable": 587,
+    "inCi": 429,
+    "withReadme": 98,
     "statusCounts": {
-      "PARTIAL": 493,
-      "TEST_ONLY": 54,
+      "PARTIAL": 494,
+      "TEST_ONLY": 59,
       "PACKAGING": 60,
-      "COMPLETE": 100,
+      "COMPLETE": 102,
       "DUPLICATE": 16,
       "UNKNOWN": 3
     },
     "languages": {
       "typescript": 138,
-      "csharp": 356,
+      "csharp": 361,
       "none": 63,
-      "python": 145,
+      "python": 148,
       "javascript": 14,
       "go": 4,
       "solidity": 1,

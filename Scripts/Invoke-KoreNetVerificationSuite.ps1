@@ -35,9 +35,9 @@
     Optional query string to route through the Search flow (search-result-validator).
 
 .EXAMPLE
-    pwsh -File Scripts/Invoke-KoreNetVerificationSuite.ps1
+    pwsh -File scripts/Invoke-KoreNetVerificationSuite.ps1
 .EXAMPLE
-    pwsh -File Scripts/Invoke-KoreNetVerificationSuite.ps1 -Only kcm1-health,payroll-readiness -Query "leave balance"
+    pwsh -File scripts/Invoke-KoreNetVerificationSuite.ps1 -Only kcm1-health,payroll-readiness -Query "leave balance"
 #>
 [CmdletBinding()]
 param(

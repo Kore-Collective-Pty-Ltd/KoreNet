@@ -38,6 +38,16 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Sentinel escalation module
+        run: >-
+          dotnet test Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj
+          --configuration Release
+
+      - name: Sentinel ledger finality
+        run: >-
+          dotnet test Sentinel.LedgerFinality.Tests/Sentinel.LedgerFinality.Tests.csproj
+          --configuration Release
+
       - name: Sentinel module
         run: >-
           dotnet test Sentinel.Module.Tests/Sentinel.Module.Tests.csproj
@@ -51,24 +61,4 @@ jobs:
       - name: Sentinel KRPT API
         run: >-
           dotnet test services/sentinel-krpt-api/tests/Sentinel.Krpt.Api.Tests/Sentinel.Krpt.Api.Tests.csproj
-          --configuration Release
-
-  # Both suites were fixed in #7126 and now block. The job id is deliberately unchanged
-  # so any required-check configuration referencing it keeps resolving.
-  sentinel-module-tests-known-failing:
-    runs-on: [self-hosted, linux]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Sentinel escalation module
-        run: >-
-          dotnet test Sentinel.Escalation.Tests/Sentinel.Escalation.Tests.csproj
-          --configuration Release
-
-      - name: Sentinel ledger finality
-        run: >-
-          dotnet test Sentinel.LedgerFinality.Tests/Sentinel.LedgerFinality.Tests.csproj
           --configuration Release

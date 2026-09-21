@@ -326,8 +326,7 @@ namespace KoreNet.API.Services
                     CreditLineAmount = bankInfo.CreditLine,
                     Currency = bankInfo.Currency,
                     VaultId = bankInfo.VaultId,
-                    PairingId = bankInfo.PairingId,
-                    ForceActivation = request.ForceActivation
+                    PairingId = bankInfo.PairingId
                 };
 
                 var result = await ActivateCreditLineAsync(activationRequest);
@@ -505,18 +504,9 @@ Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
         private async Task<(bool Success, string Status, string ActivationId)> AttemptBankSideActivationAsync(
             BankAccountInfo bankInfo,
             (string Signature, string Timestamp, string Nonce) universalLick,
-            string activationId,
-            bool forceActivation = false)
+            string activationId)
         {
             _logger.LogInformation("Attempting bank-side credit line activation for {Bank}", bankInfo.Bank);
-
-            if (forceActivation)
-            {
-                _logger.LogInformation(
-                    "Bank-side credit line force-activated for {Bank} ({Swift}) via sovereign override",
-                    bankInfo.Bank, bankInfo.SWIFT);
-                return (true, "ACTIVE", $"{activationId}-BANK-SIDE-FORCE");
-            }
 
             try
             {

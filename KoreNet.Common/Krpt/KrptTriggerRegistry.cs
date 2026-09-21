@@ -115,7 +115,12 @@ public sealed class KrptTriggerRegistry
             {
                 var domainId = Req(domain, "id", "domain");
                 var defaults = domain.TryGetProperty("defaults", out var dv) ? dv : default;
+                if (defaults.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Object))
+                    throw new KrptRegistryException($"KRPT domain '{domainId}' defaults must be an object.");
                 var domainBoundary = Str(domain, "boundary");
+                if (domain.TryGetProperty("requiresExternalAuthority", out var externalAuthority) &&
+                    externalAuthority.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                    throw new KrptRegistryException($"KRPT domain '{domainId}' requiresExternalAuthority must be boolean.");
                 var requiresExternal = domain.TryGetProperty("requiresExternalAuthority", out var re)
                                        && re.ValueKind == JsonValueKind.True;
 
@@ -175,12 +180,14 @@ public sealed class KrptTriggerRegistry
     private static string Req(JsonElement el, string prop, string what) =>
         Str(el, prop) ?? throw new KrptRegistryException($"KRPT catalog: {what} is missing '{prop}'.");
 
-    private static string? Str(JsonElement el, string prop) =>
-        el.ValueKind == JsonValueKind.Object
-        && el.TryGetProperty(prop, out var v)
-        && v.ValueKind == JsonValueKind.String
-            ? v.GetString()
-            : null;
+    private static string? Str(JsonElement el, string prop)
+    {
+        if (el.ValueKind != JsonValueKind.Object || !el.TryGetProperty(prop, out var value))
+            return null;
+        if (value.ValueKind != JsonValueKind.String || (prop != "notes" && string.IsNullOrWhiteSpace(value.GetString())))
+            throw new KrptRegistryException($"KRPT catalog field '{prop}' must be a nonempty string when present.");
+        return value.GetString();
+    }
 
     private static string? Pick(JsonElement trigger, JsonElement defaults, string prop) =>
         Str(trigger, prop) ?? Str(defaults, prop);
@@ -188,16 +195,18 @@ public sealed class KrptTriggerRegistry
     private static IReadOnlyList<string> StrList(JsonElement el, string prop)
     {
         if (el.ValueKind != JsonValueKind.Object
-            || !el.TryGetProperty(prop, out var v)
-            || v.ValueKind != JsonValueKind.Array)
+            || !el.TryGetProperty(prop, out var v))
         {
             return [];
         }
 
-        return v.EnumerateArray()
-                .Where(x => x.ValueKind == JsonValueKind.String)
-                .Select(x => x.GetString()!)
-                .ToArray();
+        if (v.ValueKind != JsonValueKind.Array || v.EnumerateArray().Any(value =>
+                value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(value.GetString())))
+            throw new KrptRegistryException($"KRPT catalog field '{prop}' must contain only nonempty strings.");
+        var roles = v.EnumerateArray().Select(value => value.GetString()!).ToArray();
+        if (roles.Distinct(StringComparer.OrdinalIgnoreCase).Count() != roles.Length)
+            throw new KrptRegistryException($"KRPT catalog field '{prop}' contains duplicate roles.");
+        return roles;
     }
 
     // Catalog uses SCREAMING_SNAKE_CASE; enums are PascalCase. An unknown value is a registry
@@ -205,7 +214,8 @@ public sealed class KrptTriggerRegistry
     private static TEnum ParseEnum<TEnum>(string raw, string triggerId, string field) where TEnum : struct, Enum
     {
         var candidate = raw.Replace("_", string.Empty);
-        if (Enum.TryParse<TEnum>(candidate, ignoreCase: true, out var parsed))
+        if (Enum.GetNames<TEnum>().Any(name => string.Equals(name, candidate, StringComparison.OrdinalIgnoreCase))
+            && Enum.TryParse<TEnum>(candidate, ignoreCase: true, out var parsed))
         {
             return parsed;
         }

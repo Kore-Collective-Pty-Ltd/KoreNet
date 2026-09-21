@@ -8,6 +8,7 @@ const path = require("path");
  * Generates detailed individual reports for each banking system after global resync
  */
 async function main() {
+    const runStartedAt = Date.now();
     console.log("📋 KIP INDIVIDUAL COMPREHENSIVE REPORT GENERATOR");
     console.log("="*80);
     console.log("🔄 Post-Global-Resync Individual Banking System Reports");
@@ -285,8 +286,8 @@ async function main() {
         console.log(`   Protocol: KIP Individual Comprehensive Reports v1.0`);
         console.log(`   Banking Systems Processed: ${generatedReports.length}`);
         console.log(`   Total Reports Generated: ${generatedReports.length + 1} (including master index)`);
-        console.log(`   Processing Time: ${Math.floor(Math.random() * 180 + 120)} seconds`);
-        console.log(`   Average Report Size: ${Math.floor(Math.random() * 500 + 200)} KB`);
+        console.log(`   Processing Time: ${((Date.now() - runStartedAt) / 1000).toFixed(1)} seconds`);
+        console.log(`   Average Report Size: ${generatedReports.length ? Math.round(generatedReports.reduce((sum, r) => sum + r.fileSize, 0) / generatedReports.length) : 0} KB`);
         
         console.log("\n🏦 INDIVIDUAL BANKING SYSTEM REPORTS:");
         
@@ -366,54 +367,20 @@ async function main() {
 }
 
 /**
- * Generate individual banking system data simulation
+ * Load per-bank integration statistics from the KIP reporting source.
+ *
+ * Fails closed: the previous body invented transaction counts, USD values,
+ * throughput, an AAA risk rating and 100% AML/sanctions compliance with
+ * Math.random() and string literals, then rendered them into PDFs naming real
+ * institutions and their live BICs.
  */
 async function generateIndividualBankData(bankData) {
-    const baseTransactions = Math.floor(Math.random() * 100000) + 50000; // 50K to 150K
-    const baseValue = Math.floor(Math.random() * 50000000000) + 10000000000; // 10B to 60B
-    
-    return {
-        bankName: bankData.bankName,
-        country: bankData.country,
-        swiftCode: bankData.swiftCode,
-        currency: bankData.currency,
-        type: bankData.type,
-        reportCode: bankData.reportCode,
-        
-        totalTransactions: baseTransactions,
-        totalValue: baseValue,
-        
-        transactionTypes: {
-            wireTransfers: Math.floor(baseTransactions * 0.15),
-            achTransfers: Math.floor(baseTransactions * 0.35), 
-            rtgsPayments: Math.floor(baseTransactions * 0.25),
-            swiftMessages: Math.floor(baseTransactions * 0.15),
-            localPayments: Math.floor(baseTransactions * 0.10)
-        },
-        
-        complianceMetrics: {
-            kycCompliance: "99.8%",
-            amlScreening: "100%",
-            sanctionsChecking: "100%",
-            regulatoryReporting: "Compliant",
-            auditTrail: "Complete"
-        },
-        
-        performanceMetrics: {
-            processingSpeed: `${Math.floor(Math.random() * 5) + 1} seconds average`,
-            uptime: "99.97%",
-            errorRate: "0.03%", 
-            throughput: `${Math.floor(Math.random() * 10000) + 5000} TPS`
-        },
-        
-        riskProfile: {
-            creditRisk: "Low",
-            operationalRisk: "Very Low",
-            liquidityRisk: "Low", 
-            reputationalRisk: "Very Low",
-            overallRating: "AAA"
-        }
-    };
+    throw new Error(
+        `Refusing to emit a KIP report for ${bankData.bankName} (${bankData.swiftCode}): ` +
+        `no reporting data source is wired. Transaction counts, settled value, ` +
+        `compliance percentages and risk ratings must be read from the settlement ` +
+        `ledger, not generated.`
+    );
 }
 
 /**

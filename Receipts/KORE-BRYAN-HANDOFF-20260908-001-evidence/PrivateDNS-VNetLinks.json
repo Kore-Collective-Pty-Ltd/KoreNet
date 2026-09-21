@@ -1,0 +1,184 @@
+{
+  "isSuccessful": true,
+  "results": {
+    "$id": "1",
+    "data": [
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.Network/privateDnsZones/edge-sa.postgres.database.azure.com/virtualNetworkLinks/postgres-zone-to-postgres-vnet",
+        "zone": "edge-sa.postgres.database.azure.com",
+        "link": "postgres-zone-to-postgres-vnet",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.Network/virtualNetworks/vnet-korenet-edge-postgres-sa",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.Network/privateDnsZones/edge-sa.postgres.database.azure.com/virtualNetworkLinks/postgres-zone-to-runbook-executor-vnet",
+        "zone": "edge-sa.postgres.database.azure.com",
+        "link": "postgres-zone-to-runbook-executor-vnet",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenetprod_akskoreneet_eastus/providers/Microsoft.Network/virtualNetworks/aks-vnet-39606280",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.Network/privateDnsZones/edge-sa.postgres.database.azure.com/virtualNetworkLinks/postgres-zone-to-sa-bank-aks-vnet",
+        "zone": "edge-sa.postgres.database.azure.com",
+        "link": "postgres-zone-to-sa-bank-aks-vnet",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.Network/virtualNetworks/vnet-korenet-banks-southafricanorth",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.Network/privateDnsZones/korenet-banks-southafricanorth.private.postgres.database.azure.com/virtualNetworkLinks/link-korenet-banks-southafricanorth-pg",
+        "zone": "korenet-banks-southafricanorth.private.postgres.database.azure.com",
+        "link": "link-korenet-banks-southafricanorth-pg",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.Network/virtualNetworks/vnet-korenet-banks-southafricanorth",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-uksouth/providers/Microsoft.Network/privateDnsZones/korenet-banks-uksouth.private.postgres.database.azure.com/virtualNetworkLinks/link-korenet-banks-uksouth-pg",
+        "zone": "korenet-banks-uksouth.private.postgres.database.azure.com",
+        "link": "link-korenet-banks-uksouth-pg",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-uksouth/providers/Microsoft.Network/virtualNetworks/vnet-korenet-banks-uksouth",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-ukwest/providers/Microsoft.Network/privateDnsZones/korenet-banks-ukwest.private.postgres.database.azure.com/virtualNetworkLinks/link-korenet-banks-ukwest-pg",
+        "zone": "korenet-banks-ukwest.private.postgres.database.azure.com",
+        "link": "link-korenet-banks-ukwest-pg",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-ukwest/providers/Microsoft.Network/virtualNetworks/vnet-korenet-banks-ukwest",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-westeurope/providers/Microsoft.Network/privateDnsZones/korenet-banks-westeurope.private.postgres.database.azure.com/virtualNetworkLinks/link-korenet-banks-westeurope-pg",
+        "zone": "korenet-banks-westeurope.private.postgres.database.azure.com",
+        "link": "link-korenet-banks-westeurope-pg",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-westeurope/providers/Microsoft.Network/virtualNetworks/vnet-korenet-banks-westeurope",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenet-pg-migration/providers/Microsoft.Network/privateDnsZones/korenet-pg-flex-migration.private.postgres.database.azure.com/virtualNetworkLinks/korenet-pg-flex-migration-dns-link",
+        "zone": "korenet-pg-flex-migration.private.postgres.database.azure.com",
+        "link": "korenet-pg-flex-migration-dns-link",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenet-pg-migration/providers/Microsoft.Network/virtualNetworks/korenet-pg-flex-migration-vnet",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/Web/providers/Microsoft.Network/privateDnsZones/koreweb-f70b60dd66-privatelink.mysql.database.azure.com/virtualNetworkLinks/koreweb-f70b60dd66-privatelink.mysql.database.azure.com-vnetlink",
+        "zone": "koreweb-f70b60dd66-privatelink.mysql.database.azure.com",
+        "link": "koreweb-f70b60dd66-privatelink.mysql.database.azure.com-vnetlink",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/Dev/providers/Microsoft.Network/virtualNetworks/KoreNetwork",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/Web/providers/Microsoft.Network/privateDnsZones/korewebnew-969293b61d-privatelink.mysql.database.azure.com/virtualNetworkLinks/korewebnew-969293b61d-privatelink.mysql.database.azure.com-vnetlink",
+        "zone": "korewebnew-969293b61d-privatelink.mysql.database.azure.com",
+        "link": "korewebnew-969293b61d-privatelink.mysql.database.azure.com-vnetlink",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/Web/providers/Microsoft.Network/virtualNetworks/korewebnew-969293b61d-vnet",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/placi/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net/virtualNetworkLinks/placi-blob-link",
+        "zone": "privatelink.blob.core.windows.net",
+        "link": "placi-blob-link",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/placi/providers/Microsoft.Network/virtualNetworks/vnet-jsditulz",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/Containers/providers/Microsoft.Network/privateDnsZones/privatelink.database.windows.net/virtualNetworkLinks/privatelink.database.windows.net-dblink",
+        "zone": "privatelink.database.windows.net",
+        "link": "privatelink.database.windows.net-dblink",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/Containers/providers/Microsoft.Network/virtualNetworks/apinVnet",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/placi/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com/virtualNetworkLinks/link-3vxi3s3bm7eow",
+        "zone": "privatelink.postgres.database.azure.com",
+        "link": "link-3vxi3s3bm7eow",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/placi/providers/Microsoft.Network/virtualNetworks/vnet-hbmpzavm",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/placi/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com/virtualNetworkLinks/link-zosjeotpn6oci",
+        "zone": "privatelink.postgres.database.azure.com",
+        "link": "link-zosjeotpn6oci",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/placi/providers/Microsoft.Network/virtualNetworks/vnet-jsditulz",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/Containers/providers/Microsoft.Network/privateDnsZones/privatelink.redis.cache.windows.net/virtualNetworkLinks/privatelink.redis.cache.windows.net-applink",
+        "zone": "privatelink.redis.cache.windows.net",
+        "link": "privatelink.redis.cache.windows.net-applink",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/Containers/providers/Microsoft.Network/virtualNetworks/apinVnet",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/virtualNetworkLinks/link-korenet-banks-southafricanorth-kv",
+        "zone": "privatelink.vaultcore.azure.net",
+        "link": "link-korenet-banks-southafricanorth-kv",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-southafricanorth/providers/Microsoft.Network/virtualNetworks/vnet-korenet-banks-southafricanorth",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-uksouth/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/virtualNetworkLinks/link-korenet-banks-uksouth-kv",
+        "zone": "privatelink.vaultcore.azure.net",
+        "link": "link-korenet-banks-uksouth-kv",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-uksouth/providers/Microsoft.Network/virtualNetworks/vnet-korenet-banks-uksouth",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-ukwest/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/virtualNetworkLinks/link-korenet-banks-ukwest-kv",
+        "zone": "privatelink.vaultcore.azure.net",
+        "link": "link-korenet-banks-ukwest-kv",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-ukwest/providers/Microsoft.Network/virtualNetworks/vnet-korenet-banks-ukwest",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      },
+      {
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-westeurope/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/virtualNetworkLinks/link-korenet-banks-westeurope-kv",
+        "zone": "privatelink.vaultcore.azure.net",
+        "link": "link-korenet-banks-westeurope-kv",
+        "linkedVNet": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/rg-korenet-banks-westeurope/providers/Microsoft.Network/virtualNetworks/vnet-korenet-banks-westeurope",
+        "linkState": "Completed",
+        "registrationEnabled": false,
+        "provisioningState": "Succeeded"
+      }
+    ],
+    "facets": []
+  },
+  "rowCount": 19,
+  "executedQuery": "Resources | where subscriptionId == '5ebb02ce-71f3-409b-91d3-e33bd7352b03' and type =~ 'microsoft.network/privatednszones/virtualnetworklinks' | project id, zone=tostring(split(id,'/')[8]), link=name, linkedVNet=tostring(properties.virtualNetwork.id), linkState=tostring(properties.virtualNetworkLinkState), registrationEnabled=properties.registrationEnabled, provisioningState=tostring(properties.provisioningState) | order by zone asc, link asc",
+  "totalRecords": 19,
+  "resultTruncated": false
+}

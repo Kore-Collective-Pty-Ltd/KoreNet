@@ -33,6 +33,9 @@ public sealed class WellsFargoRailProvider : IMovementRailProvider
         if (string.Equals(transfer.Provider, "WellsFargo", StringComparison.OrdinalIgnoreCase))
             return true;
 
+        if (!string.IsNullOrWhiteSpace(transfer.Provider))
+            return false;
+
         // Default provider when Method says ACH or SWIFT
         if (transfer.Method != null &&
             (transfer.Method.Contains("ACH", StringComparison.OrdinalIgnoreCase) ||
@@ -53,14 +56,22 @@ public sealed class WellsFargoRailProvider : IMovementRailProvider
         TreasuryRecipient recipient,
         CancellationToken ct)
     {
-        var uetr = Guid.NewGuid().ToString("D");
+        ct.ThrowIfCancellationRequested();
         string? routingNumber = ParseRoutingNumber(transfer.DestinationDetails);
+
+        if (transfer.Amount <= 0 || string.IsNullOrWhiteSpace(transfer.FromVaultId)
+            || string.IsNullOrWhiteSpace(recipient.AccountIdentifier) || string.IsNullOrWhiteSpace(recipient.Name)
+            || string.IsNullOrWhiteSpace(routingNumber) || string.IsNullOrWhiteSpace(transfer.Currency))
+        {
+            return new RailDispatchResult { Success = false, SafeToRetry = true, Provider = ProviderKey, Rail = "SWIFT",
+                Error = "Explicit vault, beneficiary account/name, routing, positive amount and currency are required." };
+        }
 
         var request = new WellsFargoVaultToAccountRequest
         {
             VaultId                  = transfer.FromVaultId,
             BeneficiaryName          = recipient.Name,
-            BeneficiaryAccountNumber = recipient.AccountIdentifier ?? transfer.ToRecipientCode,
+            BeneficiaryAccountNumber = recipient.AccountIdentifier,
             BeneficiaryRoutingNumber = routingNumber ?? string.Empty,
             Amount                   = transfer.Amount,
             Currency                 = transfer.Currency,
@@ -77,18 +88,21 @@ public sealed class WellsFargoRailProvider : IMovementRailProvider
             return new RailDispatchResult
             {
                 Success   = false,
+                OutcomeUnknown = true,
                 Rail      = "SWIFT",
                 Provider  = ProviderKey,
                 Error     = $"WellsFargo returned failure: {result.Error ?? "no detail"}"
             };
         }
 
-        var finalUetr = !string.IsNullOrWhiteSpace(result.Uetr) ? result.Uetr : uetr;
+        if (string.IsNullOrWhiteSpace(result.Uetr))
+            return new RailDispatchResult { Success = false, OutcomeUnknown = true, Provider = ProviderKey,
+                Rail = "SWIFT", ProviderRef = result.PaymentId, Error = "Bank response did not include a UETR; reconciliation required." };
 
         return new RailDispatchResult
         {
             Success     = true,
-            Uetr        = finalUetr,
+            Uetr        = result.Uetr,
             ProviderRef = result.PaymentId,
             Rail        = "SWIFT",
             Provider    = ProviderKey
@@ -115,9 +129,9 @@ public sealed class WellsFargoRailProvider : IMovementRailProvider
             if (root.TryGetProperty("routingNumber", out var rFlat)) return rFlat.GetString();
             if (root.TryGetProperty("routing_number", out var r2Flat)) return r2Flat.GetString();
         }
-        catch (JsonException)
+        catch (JsonException error)
         {
-            // Ignore parse errors
+            throw new ArgumentException("Bank routing details must be valid JSON.", nameof(destinationDetails), error);
         }
 
         return null;

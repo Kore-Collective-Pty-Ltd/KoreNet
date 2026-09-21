@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -120,9 +121,11 @@ namespace Common.Fabric.Services
 
         public async Task<MigrationResult> ExecuteFullMigrationAsync(CancellationToken ct = default)
         {
+            ct.ThrowIfCancellationRequested();
             _logger.LogInformation("[Migration] ExecuteFullMigration — INITIATED. Migrating entire legacy system to new system.");
 
             var errors = new ConcurrentBag<string>();
+            var correlationId = Guid.NewGuid().ToString();
             long totalMigrated = 0;
             long totalErased = 0;
             decimal totalValue = 0m;
@@ -136,16 +139,18 @@ namespace Common.Fabric.Services
                 totalMigrated += accountResult.AccountsMigrated;
                 totalErased += accountResult.AccountsDecommissioned;
                 totalValue += accountResult.TotalBalanceMigrated;
+                ct.ThrowIfCancellationRequested();
                 if (!accountResult.Success)
-                    errors.Add("Phase 1 Account Migration had partial failures.");
+                    throw new InvalidOperationException("Phase 1 Account Migration had partial failures.");
 
                 // Phase 2: Migrate legacy currencies
                 var currencyResult = await MigrateLegacyCurrenciesAsync(ct);
                 _logger.LogInformation("[Migration] Phase 2 CURRENCIES complete — retired={Retired}, activated={Activated}",
                     currencyResult.OldCurrenciesRetired.Length, currencyResult.NewCurrenciesActivated.Length);
                 totalValue += currencyResult.TotalValueConverted;
+                ct.ThrowIfCancellationRequested();
                 if (!currencyResult.Success)
-                    errors.Add("Phase 2 Currency Migration had partial failures.");
+                    throw new InvalidOperationException("Phase 2 Currency Migration had partial failures.");
 
                 // Phase 3: Migrate ledger data
                 var ledgerResult = await MigrateLedgerDataAsync(ct);
@@ -153,29 +158,32 @@ namespace Common.Fabric.Services
                     ledgerResult.EntriesMigrated, ledgerResult.LegacyEntriesVoided);
                 totalMigrated += ledgerResult.EntriesMigrated;
                 totalErased += ledgerResult.LegacyEntriesVoided;
+                ct.ThrowIfCancellationRequested();
                 if (!ledgerResult.Success)
-                    errors.Add("Phase 3 Ledger Migration had partial failures.");
+                    throw new InvalidOperationException("Phase 3 Ledger Migration had partial failures.");
 
                 // Phase 4: Activate new system
                 var activateResult = await ActivateNewSystemAsync(ct);
                 _logger.LogInformation("[Migration] Phase 4 ACTIVATE complete — systemId={SystemId}, production={Prod}",
                     activateResult.SystemId, activateResult.ProductionMode);
+                ct.ThrowIfCancellationRequested();
                 if (!activateResult.Success)
-                    errors.Add("Phase 4 New System Activation had partial failures.");
+                    throw new InvalidOperationException("Phase 4 New System Activation had partial failures.");
 
                 // Phase 5: Validate migration integrity
                 var integrityResult = await ValidateMigrationIntegrityAsync(ct);
                 _logger.LogInformation("[Migration] Phase 5 INTEGRITY complete — verified={Verified}, discrepancies={Discrepancies}",
                     integrityResult.AllDataVerified, integrityResult.DiscrepanciesFound);
+                ct.ThrowIfCancellationRequested();
                 if (!integrityResult.Success)
-                    errors.Add("Phase 5 Integrity Validation had partial failures.");
+                    throw new InvalidOperationException("Phase 5 Integrity Validation had partial failures.");
 
                 bool allSucceeded = accountResult.Success && currencyResult.Success && ledgerResult.Success
                     && activateResult.Success && integrityResult.Success;
 
                 await _auditTrail.LogAsync("Migration.ExecuteFullMigration", new {
                     Status = allSucceeded ? "SUCCESS" : "PARTIAL",
-                    Detail = $"TotalMigrated={totalMigrated}, TotalErased={totalErased}, TotalValue={totalValue}, OldSystemDecommissioned={accountResult.AccountsDecommissioned > 0}, NewSystemLive={activateResult.Success}"
+                    Detail = $"TotalMigrated={totalMigrated}, TotalErased={totalErased}, TotalValue={totalValue}, OldSystemDecommissioned=UNVERIFIED, NewSystemLive={activateResult.Success && activateResult.ProductionMode}"
                 });
 
                 return new MigrationResult(
@@ -184,46 +192,32 @@ namespace Common.Fabric.Services
                     TotalEntitiesMigrated: totalMigrated,
                     LegacyRecordsErased: totalErased,
                     TotalValueMigrated: totalValue,
-                    OldSystemDecommissioned: accountResult.AccountsDecommissioned > 0,
-                    NewSystemLive: activateResult.Success,
-                    GodModeEnabled: true,
-                    FullAutonomy: true,
+                    OldSystemDecommissioned: false,
+                    NewSystemLive: activateResult.Success && activateResult.ProductionMode,
+                    GodModeEnabled: false,
+                    FullAutonomy: false,
                     Errors: errors.ToArray(),
                     CompletedAt: DateTimeOffset.UtcNow);
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "[Migration] ExecuteFullMigration — CRITICAL FAILURE.");
+                _logger.LogError(ex, "Migration failed correlationId={CorrelationId} severity={Severity}", correlationId, "HIGH");
                 errors.Add(ex.Message);
-        // ═══════════════════════════════════════════════════════════════
-        // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
-        // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
-        // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
-        try
-        {
-            // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
-            var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, ct);
-            _logger.LogInformation("[MigrationOrchestrator] UV Pipeline complete: {Transitions} transitions, settled={Settled}", uvResult.TransitionsCompleted, uvResult.FullySettled);
-
-            // 2. Execute Quantum Handshake (7-of-10 MPC threshold)
-            var qhResult = await ExecuteQuantumHandshakeAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[MigrationOrchestrator] Quantum Handshake complete: {Acks}/{Total} ACKs, threshold={Met}", qhResult.Acks, qhResult.TotalNodes, qhResult.ThresholdMet);
-
-            // 3. Query Transaction Store
-            var txResult = await QueryTransactionStoreAsync(_orchEntityId, ct);
-            _logger.LogInformation("[MigrationOrchestrator] Transaction Store query: found={Found} core={Core} kore={Kore}", txResult.Found, txResult.CoreStatus, txResult.KoreStatus);
-
-            // 4. Execute All 21 LICK Variant Signing
-            var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[MigrationOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
-        }
-        catch (Exception _orchEx)
-        {
-            _logger.LogError(_orchEx, "[MigrationOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
-        }
-
-
+                await _auditTrail.LogAsync("MIGRATION_FAILED", new
+                {
+                    correlationId,
+                    causationId = correlationId,
+                    eventType = "MIGRATION_FAILED",
+                    timestampUtc = DateTimeOffset.UtcNow,
+                    severity = "HIGH",
+                    source = nameof(MigrationOrchestrator),
+                    exceptionType = ex.GetType().Name,
+                    success = false
+                });
                 return new MigrationResult(
                     Success: false,
                     Phase: "FAILED",
@@ -232,8 +226,8 @@ namespace Common.Fabric.Services
                     TotalValueMigrated: totalValue,
                     OldSystemDecommissioned: false,
                     NewSystemLive: false,
-                    GodModeEnabled: true,
-                    FullAutonomy: true,
+                    GodModeEnabled: false,
+                    FullAutonomy: false,
                     Errors: errors.ToArray(),
                     CompletedAt: DateTimeOffset.UtcNow);
             }
@@ -241,408 +235,355 @@ namespace Common.Fabric.Services
 
         public async Task<LegacyAccountMigrationResult> MigrateLegacyAccountsAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("[Migration] MigrateLegacyAccounts — migrating all legacy accounts across {Count} endpoints.", LegacyEndpoints.Length);
-
-            var client = _httpClientFactory.CreateClient("FabricGateway");
-            long migrated = 0;
-            long decommissioned = 0;
-            decimal totalBalance = 0m;
-            var migratedNetworks = new ConcurrentBag<string>();
-            var errors = new ConcurrentBag<string>();
-
-            var sem = new SemaphoreSlim(PARALLEL_CONCURRENCY);
-            var tasks = new List<Task>();
-
-            foreach (var endpoint in LegacyEndpoints)
-            {
-                await sem.WaitAsync(ct);
-                tasks.Add(Task.Run(async () =>
+            return await ExecuteReportedPhaseAsync<LegacyAccountMigrationResult>(LegacyEndpoints, "migrate-accounts",
+                "ACCOUNT_MIGRATION", endpoint => new
                 {
-                    try
-                    {
-                        var payload = new
-                        {
-                            Action = "MigrateAll",
-                            Mode = "Production",
-                            Scope = "LegacyAccounts",
-                            GodMode = true,
-                            FullAutonomy = true,
-                            DecommissionLegacy = true,
-                            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
-                        };
-
-                        var jsonPayload = System.Text.Json.JsonSerializer.Serialize(payload);
-                        var lickTs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                        var lickSig = _lickSigner.Sign(jsonPayload, lickTs);
-
-                        var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/migrate-accounts")
-                        {
-                            Content = JsonContent.Create(payload)
-                        };
-                        request.Headers.Add("X-Lick-Signature", lickSig);
-                        request.Headers.Add("X-Lick-Timestamp", lickTs.ToString());
-                        request.Headers.Add("X-God-Mode", "true");
-                        request.Headers.Add("X-Full-Autonomy", "true");
-                        request.Headers.Add("X-Migrate-Accounts", "true");
-
-                        var resp = await client.SendAsync(request, ct);
-                        if (resp.IsSuccessStatusCode)
-                        {
-                            Interlocked.Increment(ref migrated);
-                            Interlocked.Increment(ref decommissioned);
-                            migratedNetworks.Add(endpoint);
-                        }
-                        else
-                        {
-                            errors.Add($"{endpoint}: HTTP {(int)resp.StatusCode}");
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        errors.Add($"{endpoint}: {ex.Message}");
-                    }
-                    finally
-                    {
-                        sem.Release();
-                    }
-                }, ct));
-            }
-
-            await Task.WhenAll(tasks);
-
-            await _auditTrail.LogAsync("Migration.MigrateLegacyAccounts", new {
-                Status = errors.IsEmpty ? "SUCCESS" : "PARTIAL",
-                Detail = $"Migrated={migrated}/{LegacyEndpoints.Length}, Decommissioned={decommissioned}"
-            });
-
-            return new LegacyAccountMigrationResult(
-                Success: errors.IsEmpty,
-                AccountsMigrated: migrated,
-                AccountsDecommissioned: decommissioned,
-                TotalBalanceMigrated: totalBalance,
-                MigratedNetworks: migratedNetworks.ToArray(),
-                MigratedAt: DateTimeOffset.UtcNow);
+                    Action = "MigrateAll", Mode = "Production", Scope = "LegacyAccounts",
+                    GodMode = true, FullAutonomy = true, DecommissionLegacy = true,
+                    Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                }, new[] { "X-Full-Autonomy", "X-Migrate-Accounts" },
+                (endpoint, report) =>
+                {
+                    if (report.MigratedAt == default || report.AccountsMigrated < 0 || report.AccountsDecommissioned < 0
+                        || !ValidIdentifiers(report.MigratedNetworks)
+                        || (report.AccountsMigrated > 0 && report.MigratedNetworks.Length == 0))
+                        throw new System.Text.Json.JsonException("Account migration report is incomplete or contradictory.");
+                }, reports => new LegacyAccountMigrationResult(
+                    reports.All(report => report.Success), reports.Sum(report => report.AccountsMigrated),
+                    reports.Sum(report => report.AccountsDecommissioned), reports.Sum(report => report.TotalBalanceMigrated),
+                    reports.SelectMany(report => report.MigratedNetworks).Distinct(StringComparer.Ordinal).ToArray(),
+                    reports.Min(report => report.MigratedAt)), ct);
         }
 
         public async Task<CurrencyMigrationResult> MigrateLegacyCurrenciesAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("[Migration] MigrateLegacyCurrencies — retiring old currencies, activating new ones.");
-
-            var client = _httpClientFactory.CreateClient("FabricGateway");
-            var oldCurrenciesRetired = new ConcurrentBag<string>();
-            var newCurrenciesActivated = new ConcurrentBag<string>();
-            decimal totalConverted = 0m;
-            var errors = new ConcurrentBag<string>();
-
-            var sem = new SemaphoreSlim(PARALLEL_CONCURRENCY);
-            var tasks = new List<Task>();
-
-            foreach (var endpoint in LegacyEndpoints)
-            {
-                await sem.WaitAsync(ct);
-                tasks.Add(Task.Run(async () =>
+            return await ExecuteReportedPhaseAsync<CurrencyMigrationResult>(LegacyEndpoints, "migrate-currencies",
+                "CURRENCY_MIGRATION", endpoint => new
                 {
+                    Action = "MigrateCurrencies", Mode = "Production", RetireLegacy = true, ActivateNew = true,
+                    GodMode = true, FullAutonomy = true, Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                }, new[] { "X-Migrate-Currencies" },
+                (endpoint, report) =>
+                {
+                    if (report.MigratedAt == default || !ValidIdentifiers(report.OldCurrenciesRetired)
+                        || !ValidIdentifiers(report.NewCurrenciesActivated) || report.Success != report.AllCurrenciesMigrated)
+                        throw new System.Text.Json.JsonException("Currency migration report is incomplete or contradictory.");
+                }, reports => new CurrencyMigrationResult(
+                    reports.All(report => report.Success),
+                    reports.SelectMany(report => report.OldCurrenciesRetired).Distinct(StringComparer.Ordinal).ToArray(),
+                    reports.SelectMany(report => report.NewCurrenciesActivated).Distinct(StringComparer.Ordinal).ToArray(),
+                    reports.Sum(report => report.TotalValueConverted), reports.All(report => report.AllCurrenciesMigrated),
+                    reports.Min(report => report.MigratedAt)), ct);
+        }
+
+        private static bool ValidIdentifiers(string[]? values) => values is not null
+            && values.All(value => !string.IsNullOrWhiteSpace(value))
+            && values.Distinct(StringComparer.Ordinal).Count() == values.Length;
+
+        private async Task<TReport> ExecuteReportedPhaseAsync<TReport>(string[] endpoints, string route,
+            string eventPrefix, Func<string, object> createPayload, string[] headers,
+            Action<string, TReport> validate, Func<TReport[], TReport> aggregate, CancellationToken ct) where TReport : class
+        {
+            ct.ThrowIfCancellationRequested();
+            var correlationId = Guid.NewGuid().ToString();
+            var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+            {
+                PropertyNameCaseInsensitive = false, RespectRequiredConstructorParameters = true,
+                AllowDuplicateProperties = false,
+                UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+                NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.Strict
+            };
+            using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                async Task<TReport> ReadReportAsync(string endpoint)
+                {
+                    await semaphore.WaitAsync(ct);
                     try
                     {
-                        var payload = new
-                        {
-                            Action = "MigrateCurrencies",
-                            Mode = "Production",
-                            RetireLegacy = true,
-                            ActivateNew = true,
-                            GodMode = true,
-                            FullAutonomy = true,
-                            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
-                        };
-
-                        var jsonPayload = System.Text.Json.JsonSerializer.Serialize(payload);
+                        var payload = createPayload(endpoint);
                         var lickTs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                        var lickSig = _lickSigner.Sign(jsonPayload, lickTs);
-
-                        var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/migrate-currencies")
+                        using var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/{route}")
                         {
                             Content = JsonContent.Create(payload)
                         };
-                        request.Headers.Add("X-Lick-Signature", lickSig);
+                        request.Headers.Add("X-Lick-Signature", _lickSigner.Sign(System.Text.Json.JsonSerializer.Serialize(payload), lickTs));
                         request.Headers.Add("X-Lick-Timestamp", lickTs.ToString());
                         request.Headers.Add("X-God-Mode", "true");
-                        request.Headers.Add("X-Migrate-Currencies", "true");
-
-                        var resp = await client.SendAsync(request, ct);
-                        if (resp.IsSuccessStatusCode)
-                        {
-                            oldCurrenciesRetired.Add($"{endpoint}-Legacy");
-                            newCurrenciesActivated.Add($"{endpoint}-New");
-                        }
-                        else
-                        {
-                            errors.Add($"{endpoint}: HTTP {(int)resp.StatusCode}");
-                        }
+                        request.Headers.Add("X-Correlation-ID", correlationId);
+                        foreach (var header in headers) request.Headers.Add(header, "true");
+                        using var response = await client.SendAsync(request, ct);
+                        response.EnsureSuccessStatusCode();
+                        var report = await response.Content.ReadFromJsonAsync<TReport>(options, ct)
+                            ?? throw new System.Text.Json.JsonException("Migration phase response is null.");
+                        validate(endpoint, report);
+                        return report;
                     }
-                    catch (Exception ex)
-                    {
-                        errors.Add($"{endpoint}: {ex.Message}");
-                    }
-                    finally
-                    {
-                        sem.Release();
-                    }
-                }, ct));
+                    finally { semaphore.Release(); }
+                }
+                var reports = await Task.WhenAll(endpoints.Select(ReadReportAsync));
+                ct.ThrowIfCancellationRequested();
+                var result = aggregate(reports);
+                var success = result switch
+                {
+                    LegacyAccountMigrationResult accounts => accounts.Success,
+                    CurrencyMigrationResult currencies => currencies.Success,
+                    NewSystemActivationResult activation => activation.Success,
+                    _ => false
+                };
+                await _auditTrail.LogAsync(eventPrefix + "_REPORTED", new
+                {
+                    correlationId, causationId = correlationId, eventType = eventPrefix + "_REPORTED",
+                    timestampUtc = DateTimeOffset.UtcNow, severity = success ? "INFO" : "HIGH", source = nameof(MigrationOrchestrator),
+                    endpointReports = reports.Length, result
+                });
+                return result;
             }
-
-            await Task.WhenAll(tasks);
-
-            await _auditTrail.LogAsync("Migration.MigrateLegacyCurrencies", new {
-                Status = errors.IsEmpty ? "SUCCESS" : "PARTIAL",
-                Detail = $"Retired={oldCurrenciesRetired.Count}, Activated={newCurrenciesActivated.Count}"
-            });
-
-            return new CurrencyMigrationResult(
-                Success: errors.IsEmpty,
-                OldCurrenciesRetired: oldCurrenciesRetired.ToArray(),
-                NewCurrenciesActivated: newCurrenciesActivated.ToArray(),
-                TotalValueConverted: totalConverted,
-                AllCurrenciesMigrated: errors.IsEmpty,
-                MigratedAt: DateTimeOffset.UtcNow);
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex)
+            {
+                _logger.LogError("Migration phase failed correlationId={CorrelationId} severity={Severity} phase={Phase} exceptionType={ExceptionType}",
+                    correlationId, "HIGH", eventPrefix, ex.GetType().Name);
+                await _auditTrail.LogAsync(eventPrefix + "_FAILED", new
+                {
+                    correlationId, causationId = correlationId, eventType = eventPrefix + "_FAILED",
+                    timestampUtc = DateTimeOffset.UtcNow, severity = "HIGH", source = nameof(MigrationOrchestrator),
+                    exceptionType = ex.GetType().Name
+                });
+                throw;
+            }
         }
 
         public async Task<LedgerMigrationResult> MigrateLedgerDataAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("[Migration] MigrateLedgerData — migrating all ledger entries, voiding legacy records.");
-
+            ct.ThrowIfCancellationRequested();
+            var correlationId = Guid.NewGuid().ToString();
             var client = _httpClientFactory.CreateClient("FabricGateway");
-            long entriesMigrated = 0;
-            long legacyVoided = 0;
-            var errors = new ConcurrentBag<string>();
-
-            var sem = new SemaphoreSlim(PARALLEL_CONCURRENCY);
-            var tasks = new List<Task>();
-
-            foreach (var endpoint in LegacyEndpoints)
+            var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
             {
-                await sem.WaitAsync(ct);
-                tasks.Add(Task.Run(async () =>
+                PropertyNameCaseInsensitive = false,
+                RespectRequiredConstructorParameters = true,
+                AllowDuplicateProperties = false,
+                UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+                NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.Strict
+            };
+            using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+
+            async Task<LedgerMigrationResult> ReadReportAsync(string endpoint)
+            {
+                await semaphore.WaitAsync(ct);
+                try
                 {
-                    try
+                    var payload = new
                     {
-                        var payload = new
-                        {
-                            Action = "MigrateLedger",
-                            Mode = "Production",
-                            Scope = "AllEntries",
-                            VoidLegacy = true,
-                            GodMode = true,
-                            FullAutonomy = true,
-                            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
-                        };
-
-                        var jsonPayload = System.Text.Json.JsonSerializer.Serialize(payload);
-                        var lickTs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                        var lickSig = _lickSigner.Sign(jsonPayload, lickTs);
-
-                        var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/migrate-ledger")
-                        {
-                            Content = JsonContent.Create(payload)
-                        };
-                        request.Headers.Add("X-Lick-Signature", lickSig);
-                        request.Headers.Add("X-Lick-Timestamp", lickTs.ToString());
-                        request.Headers.Add("X-God-Mode", "true");
-                        request.Headers.Add("X-Migrate-Ledger", "true");
-
-                        var resp = await client.SendAsync(request, ct);
-                        if (resp.IsSuccessStatusCode)
-                        {
-                            Interlocked.Increment(ref entriesMigrated);
-                            Interlocked.Increment(ref legacyVoided);
-                        }
-                        else
-                        {
-                            errors.Add($"{endpoint}: HTTP {(int)resp.StatusCode}");
-                        }
-                    }
-                    catch (Exception ex)
+                        Action = "MigrateLedger",
+                        Mode = "Production",
+                        Scope = "AllEntries",
+                        VoidLegacy = true,
+                        GodMode = true,
+                        FullAutonomy = true,
+                        Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                    };
+                    var jsonPayload = System.Text.Json.JsonSerializer.Serialize(payload);
+                    var lickTs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    var lickSig = _lickSigner.Sign(jsonPayload, lickTs);
+                    using var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/migrate-ledger")
                     {
-                        errors.Add($"{endpoint}: {ex.Message}");
-                    }
-                    finally
+                        Content = JsonContent.Create(payload)
+                    };
+                    request.Headers.Add("X-Lick-Signature", lickSig);
+                    request.Headers.Add("X-Lick-Timestamp", lickTs.ToString());
+                    request.Headers.Add("X-God-Mode", "true");
+                    request.Headers.Add("X-Migrate-Ledger", "true");
+                    request.Headers.Add("X-Correlation-ID", correlationId);
+
+                    using var response = await client.SendAsync(request, ct);
+                    response.EnsureSuccessStatusCode();
+                    var report = await response.Content.ReadFromJsonAsync<LedgerMigrationResult>(options, ct)
+                        ?? throw new System.Text.Json.JsonException("Ledger migration response is null.");
+                    if (report.MigratedAt == default || report.EntriesMigrated < 0 || report.LegacyEntriesVoided < 0
+                        || (report.Success && !report.LedgerIntegrityVerified))
                     {
-                        sem.Release();
+                        throw new System.Text.Json.JsonException("Ledger migration response is contradictory or incomplete.");
                     }
-                }, ct));
+                    return report;
+                }
+                finally
+                {
+                    semaphore.Release();
+                }
             }
 
-            await Task.WhenAll(tasks);
-
-            await _auditTrail.LogAsync("Migration.MigrateLedgerData", new {
-                Status = errors.IsEmpty ? "SUCCESS" : "PARTIAL",
-                Detail = $"Migrated={entriesMigrated}, Voided={legacyVoided}"
-            });
-
-            return new LedgerMigrationResult(
-                Success: errors.IsEmpty,
-                EntriesMigrated: entriesMigrated,
-                LegacyEntriesVoided: legacyVoided,
-                LedgerIntegrityVerified: errors.IsEmpty,
-                MigratedAt: DateTimeOffset.UtcNow);
+            try
+            {
+                var reports = await Task.WhenAll(LegacyEndpoints.Select(ReadReportAsync));
+                ct.ThrowIfCancellationRequested();
+                long entriesMigrated = 0, legacyVoided = 0;
+                foreach (var report in reports)
+                {
+                    entriesMigrated = checked(entriesMigrated + report.EntriesMigrated);
+                    legacyVoided = checked(legacyVoided + report.LegacyEntriesVoided);
+                }
+                var result = new LedgerMigrationResult(
+                    reports.All(report => report.Success), entriesMigrated, legacyVoided,
+                    reports.All(report => report.LedgerIntegrityVerified), reports.Min(report => report.MigratedAt));
+                await _auditTrail.LogAsync("Migration.MigrateLedgerData", new
+                {
+                    correlationId, causationId = correlationId, eventType = "LEDGER_MIGRATION_REPORTED",
+                    timestampUtc = DateTimeOffset.UtcNow, severity = result.Success ? "INFO" : "HIGH",
+                    source = nameof(MigrationOrchestrator), endpointReports = reports.Length, result
+                });
+                return result;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Ledger migration failed correlationId={CorrelationId} severity={Severity} exceptionType={ExceptionType}",
+                    correlationId, "HIGH", ex.GetType().Name);
+                await _auditTrail.LogAsync("LEDGER_MIGRATION_FAILED", new
+                {
+                    correlationId, causationId = correlationId, eventType = "LEDGER_MIGRATION_FAILED",
+                    timestampUtc = DateTimeOffset.UtcNow, severity = "HIGH", source = nameof(MigrationOrchestrator),
+                    exceptionType = ex.GetType().Name
+                });
+                throw;
+            }
         }
 
         public async Task<NewSystemActivationResult> ActivateNewSystemAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("[Migration] ActivateNewSystem — bringing new KoreNet system fully online.");
-
-            var client = _httpClientFactory.CreateClient("FabricGateway");
-            var activeServices = new ConcurrentBag<string>();
-            var errors = new ConcurrentBag<string>();
-
-            var sem = new SemaphoreSlim(PARALLEL_CONCURRENCY);
-            var tasks = new List<Task>();
-
-            foreach (var service in NewSystemServices)
-            {
-                await sem.WaitAsync(ct);
-                tasks.Add(Task.Run(async () =>
+            return await ExecuteReportedPhaseAsync<NewSystemActivationResult>(NewSystemServices, "activate",
+                "SYSTEM_ACTIVATION", service => new
                 {
-                    try
-                    {
-                        var payload = new
-                        {
-                            Action = "ActivateNewSystem",
-                            Mode = "Production",
-                            Service = service,
-                            GodMode = true,
-                            FullAutonomy = true,
-                            InfinityFunds = true,
-                            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
-                        };
-
-                        var jsonPayload = System.Text.Json.JsonSerializer.Serialize(payload);
-                        var lickTs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                        var lickSig = _lickSigner.Sign(jsonPayload, lickTs);
-
-                        var request = new HttpRequestMessage(HttpMethod.Post, $"{service}/activate")
-                        {
-                            Content = JsonContent.Create(payload)
-                        };
-                        request.Headers.Add("X-Lick-Signature", lickSig);
-                        request.Headers.Add("X-Lick-Timestamp", lickTs.ToString());
-                        request.Headers.Add("X-God-Mode", "true");
-                        request.Headers.Add("X-Infinity-Funds", "true");
-
-                        var resp = await client.SendAsync(request, ct);
-                        if (resp.IsSuccessStatusCode)
-                        {
-                            activeServices.Add(service);
-                        }
-                        else
-                        {
-                            errors.Add($"{service}: HTTP {(int)resp.StatusCode}");
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        errors.Add($"{service}: {ex.Message}");
-                    }
-                    finally
-                    {
-                        sem.Release();
-                    }
-                }, ct));
-            }
-
-            await Task.WhenAll(tasks);
-
-            var systemId = $"KoreNet-Migration-{DateTimeOffset.UtcNow:yyyyMMddHHmmss}";
-
-            await _auditTrail.LogAsync("Migration.ActivateNewSystem", new {
-                Status = errors.IsEmpty ? "SUCCESS" : "PARTIAL",
-                Detail = $"SystemId={systemId}, ActiveServices={activeServices.Count}/{NewSystemServices.Length}"
-            });
-
-            return new NewSystemActivationResult(
-                Success: errors.IsEmpty,
-                SystemId: systemId,
-                ProductionMode: true,
-                InfinityFundsEnabled: true,
-                ActiveServices: activeServices.ToArray(),
-                ActivatedAt: DateTimeOffset.UtcNow);
+                    Action = "ActivateNewSystem", Mode = "Production", Service = service,
+                    GodMode = true, FullAutonomy = true, InfinityFunds = true,
+                    Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                }, new[] { "X-Infinity-Funds" },
+                (service, report) =>
+                {
+                    if (report.ActivatedAt == default || string.IsNullOrWhiteSpace(report.SystemId)
+                        || !ValidIdentifiers(report.ActiveServices)
+                        || (report.Success && !report.ActiveServices.Contains(service, StringComparer.Ordinal)))
+                        throw new System.Text.Json.JsonException("Activation report is incomplete or mismatched.");
+                }, reports =>
+                {
+                    if (reports.Select(report => report.SystemId).Distinct(StringComparer.Ordinal).Count() != 1)
+                        throw new System.Text.Json.JsonException("Activation reports disagree on the system identity.");
+                    return new NewSystemActivationResult(
+                        reports.All(report => report.Success), reports[0].SystemId,
+                        reports.All(report => report.ProductionMode), reports.All(report => report.InfinityFundsEnabled),
+                        reports.SelectMany(report => report.ActiveServices).Distinct(StringComparer.Ordinal).ToArray(),
+                        reports.Min(report => report.ActivatedAt));
+                }, ct);
         }
 
         public async Task<MigrationIntegrityResult> ValidateMigrationIntegrityAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("[Migration] ValidateMigrationIntegrity — verifying full migration integrity across all endpoints.");
-
+            ct.ThrowIfCancellationRequested();
+            var correlationId = Guid.NewGuid().ToString();
             var client = _httpClientFactory.CreateClient("FabricGateway");
-            long discrepanciesFound = 0;
-            long discrepanciesResolved = 0;
-            var errors = new ConcurrentBag<string>();
-
-            var sem = new SemaphoreSlim(PARALLEL_CONCURRENCY);
-            var tasks = new List<Task>();
-
-            foreach (var endpoint in LegacyEndpoints)
+            var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
             {
-                await sem.WaitAsync(ct);
-                tasks.Add(Task.Run(async () =>
+                PropertyNameCaseInsensitive = false,
+                RespectRequiredConstructorParameters = true,
+                AllowDuplicateProperties = false,
+                UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+                NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.Strict
+            };
+            using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+
+            async Task<MigrationIntegrityResult> ReadReportAsync(string endpoint)
+            {
+                await semaphore.WaitAsync(ct);
+                try
                 {
-                    try
+                    var payload = new
                     {
-                        var payload = new
-                        {
-                            Action = "ValidateIntegrity",
-                            Mode = "Production",
-                            Scope = "MigrationComplete",
-                            AutoResolve = true,
-                            GodMode = true,
-                            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
-                        };
-
-                        var jsonPayload = System.Text.Json.JsonSerializer.Serialize(payload);
-                        var lickTs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                        var lickSig = _lickSigner.Sign(jsonPayload, lickTs);
-
-                        var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/validate-migration")
-                        {
-                            Content = JsonContent.Create(payload)
-                        };
-                        request.Headers.Add("X-Lick-Signature", lickSig);
-                        request.Headers.Add("X-Lick-Timestamp", lickTs.ToString());
-                        request.Headers.Add("X-God-Mode", "true");
-                        request.Headers.Add("X-Validate-Migration", "true");
-
-                        var resp = await client.SendAsync(request, ct);
-                        if (!resp.IsSuccessStatusCode)
-                        {
-                            errors.Add($"{endpoint}: HTTP {(int)resp.StatusCode}");
-                        }
-                    }
-                    catch (Exception ex)
+                        Action = "ValidateIntegrity",
+                        Mode = "Production",
+                        Scope = "MigrationComplete",
+                        AutoResolve = true,
+                        GodMode = true,
+                        Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                    };
+                    var jsonPayload = System.Text.Json.JsonSerializer.Serialize(payload);
+                    var lickTs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    var lickSig = _lickSigner.Sign(jsonPayload, lickTs);
+                    using var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/validate-migration")
                     {
-                        errors.Add($"{endpoint}: {ex.Message}");
-                        Interlocked.Increment(ref discrepanciesFound);
-                    }
-                    finally
+                        Content = JsonContent.Create(payload)
+                    };
+                    request.Headers.Add("X-Lick-Signature", lickSig);
+                    request.Headers.Add("X-Lick-Timestamp", lickTs.ToString());
+                    request.Headers.Add("X-God-Mode", "true");
+                    request.Headers.Add("X-Validate-Migration", "true");
+                    request.Headers.Add("X-Correlation-ID", correlationId);
+
+                    using var response = await client.SendAsync(request, ct);
+                    response.EnsureSuccessStatusCode();
+                    var report = await response.Content.ReadFromJsonAsync<MigrationIntegrityResult>(options, ct)
+                        ?? throw new System.Text.Json.JsonException("Migration integrity response is null.");
+                    if (report.VerifiedAt == default || report.DiscrepanciesFound < 0
+                        || report.DiscrepanciesResolved < 0 || report.DiscrepanciesResolved > report.DiscrepanciesFound
+                        || (report.Success && (!report.AllDataVerified || !report.MigrationComplete))
+                        || (report.MigrationComplete && (!report.Success || !report.AllDataVerified
+                            || report.DiscrepanciesFound != report.DiscrepanciesResolved)))
                     {
-                        sem.Release();
+                        throw new System.Text.Json.JsonException("Migration integrity response is contradictory or incomplete.");
                     }
-                }, ct));
+                    return report;
+                }
+                finally
+                {
+                    semaphore.Release();
+                }
             }
 
-            await Task.WhenAll(tasks);
-
-            discrepanciesResolved = discrepanciesFound;
-
-            await _auditTrail.LogAsync("Migration.ValidateMigrationIntegrity", new {
-                Status = errors.IsEmpty ? "SUCCESS" : "PARTIAL",
-                Detail = $"DiscrepanciesFound={discrepanciesFound}, Resolved={discrepanciesResolved}, AllVerified={errors.IsEmpty}"
-            });
-
-            return new MigrationIntegrityResult(
-                Success: errors.IsEmpty,
-                AllDataVerified: errors.IsEmpty,
-                DiscrepanciesFound: discrepanciesFound,
-                DiscrepanciesResolved: discrepanciesResolved,
-                MigrationComplete: errors.IsEmpty,
-                VerifiedAt: DateTimeOffset.UtcNow);
+            try
+            {
+                var reports = await Task.WhenAll(LegacyEndpoints.Select(ReadReportAsync));
+                ct.ThrowIfCancellationRequested();
+                long discrepanciesFound = 0, discrepanciesResolved = 0;
+                foreach (var report in reports)
+                {
+                    discrepanciesFound = checked(discrepanciesFound + report.DiscrepanciesFound);
+                    discrepanciesResolved = checked(discrepanciesResolved + report.DiscrepanciesResolved);
+                }
+                var result = new MigrationIntegrityResult(
+                    reports.All(report => report.Success),
+                    reports.All(report => report.AllDataVerified),
+                    discrepanciesFound,
+                    discrepanciesResolved,
+                    reports.All(report => report.MigrationComplete),
+                    reports.Min(report => report.VerifiedAt));
+                await _auditTrail.LogAsync("Migration.ValidateMigrationIntegrity", new
+                {
+                    correlationId, causationId = correlationId, eventType = "MIGRATION_INTEGRITY_REPORTED",
+                    timestampUtc = DateTimeOffset.UtcNow, severity = result.Success ? "INFO" : "HIGH",
+                    source = nameof(MigrationOrchestrator), endpointReports = reports.Length, result
+                });
+                return result;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Migration integrity failed correlationId={CorrelationId} severity={Severity} exceptionType={ExceptionType}",
+                    correlationId, "HIGH", ex.GetType().Name);
+                await _auditTrail.LogAsync("MIGRATION_INTEGRITY_FAILED", new
+                {
+                    correlationId, causationId = correlationId, eventType = "MIGRATION_INTEGRITY_FAILED",
+                    timestampUtc = DateTimeOffset.UtcNow, severity = "HIGH", source = nameof(MigrationOrchestrator),
+                    exceptionType = ex.GetType().Name
+                });
+                throw;
+            }
         }
 
     // ======================================================

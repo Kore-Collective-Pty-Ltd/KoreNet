@@ -105,7 +105,6 @@ async def _request_bank_ack(
     receiver_bic: Optional[str],
     correlation_id: str,
     settings: Settings,
-    sender_bic: Optional[str] = None,
 ) -> Dict[str, Any]:
     """In ACTIVE mode with a live gateway, send a status-request nudge to the
     receiver bank for a payment we have not been able to confirm.
@@ -142,7 +141,6 @@ async def _request_bank_ack(
                 lick_signature=sig or "",
                 lick_timestamp=lick_timestamp,
                 settings=settings,
-                sender_bic=sender_bic,
             )
         else:
             result = await transmit_mt199_confirmation(
@@ -153,7 +151,6 @@ async def _request_bank_ack(
                 lick_signature=sig or "",
                 lick_timestamp=lick_timestamp,
                 settings=settings,
-                sender_bic=sender_bic,
                 purpose=purpose,
             )
         emit_event(
@@ -248,7 +245,6 @@ async def request_historical_pacs028(
             lick_signature=signature or "",
             lick_timestamp=lick_timestamp,
             settings=settings,
-            sender_bic=payment.sender_bic,
         )
         receipt = {
             "uetr": payment.uetr,
@@ -424,7 +420,6 @@ async def run_reconcile_cycle(
                 receiver_bic=receiver,
                 correlation_id=correlation_id,
                 settings=settings,
-                sender_bic=outcome.data.get("senderBic"),
             )
             ack_requests += 1
             if res.get("transmit") == "requested":

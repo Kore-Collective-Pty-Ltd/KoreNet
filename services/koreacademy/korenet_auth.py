@@ -83,7 +83,7 @@ _JWKS_CACHE_TTL = 3600  # seconds
 _PUBLIC_METHODS = {"OPTIONS"}
 FLEET_ALLOWED_M365_DOMAINS = frozenset({
     "korenet.cloud",
-    "korecollective.co.za",
+    "korenet.cloud",
     "korenet.vip",
     "korechain.cloud",
 })

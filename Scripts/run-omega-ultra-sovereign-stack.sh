@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Omega Ultra sovereign stack — full ecosystem orchestration runner.
+# Omega Ultra sovereign stack \x97 full ecosystem orchestration runner.
 # Default: parallel 50, repeat 5, sovereign stack preflight, evidence to artifacts/.
 set -euo pipefail
 
@@ -26,7 +26,7 @@ fi
 mkdir -p "$EVIDENCE_DIR"
 
 echo "==> Omega Ultra sovereign stack orchestration (parallel=${PARALLEL} repeat=${REPEAT})"
-python3 Scripts/omega_ultra_sovereign_ecosystem_orchestrator.py \
+python3 scripts/omega_ultra_sovereign_ecosystem_orchestrator.py \
   --parallel "$PARALLEL" \
   --repeat "$REPEAT" \
   --full-sovereign-stack \

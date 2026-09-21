@@ -13,7 +13,7 @@ on:
       - main
     paths:
       - '.github/workflows/apply-zero-trust-config.yaml'
-      - 'Scripts/apply_zero_trust_config.sh'
+      - 'scripts/apply_zero_trust_config.sh'
       - 'KoreNet.API/appsettings.Production.json'
       - 'Infrastructure/helm/korenet-umbrella/templates/omniversal-config.yaml'
 
@@ -55,7 +55,7 @@ jobs:
       - name: Apply Zero Trust allowlist + Vector Zulu mTLS thumbprint
         env:
           VECTOR_ZULU_IP: ${{ inputs.vector_zulu_ip || '20.110.146.47' }}
-        run: bash Scripts/apply_zero_trust_config.sh
+        run: bash scripts/apply_zero_trust_config.sh
 
       - name: Smoke test mTLS health endpoint
         run: |

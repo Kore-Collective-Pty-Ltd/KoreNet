@@ -66,6 +66,7 @@ namespace KoreReconcile.Services.Connectors
         public string? AckReference { get; set; }
         public string? AckType { get; set; }
         public string? AckStatus { get; set; }
+        public string? ObservedUetr { get; set; }
         public string? RawPayload { get; set; }
         public string? ErrorCode { get; set; }
         public string? ErrorMessage { get; set; }

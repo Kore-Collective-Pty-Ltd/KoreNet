@@ -42,7 +42,6 @@ import importlib.util
 import json
 import logging
 import os
-import re
 import shutil
 import tempfile
 import uuid
@@ -65,7 +64,6 @@ from ..middleware.auth_middleware import (
     PUBLIC_PATHS,
     AuthMiddleware,
     agent_plugin_auth_dependency,
-    superadmin_principals as _superadmin_principals,
 )
 from ..onboarding import BankOnboardingManager
 from ..persistence import get_database
@@ -2472,50 +2470,6 @@ def create_app(
             email="admin@korenet.cloud",
             role=Role.ADMIN,
         )
-
-    # Seed additional durable users (re-runs on every boot, so it survives pod
-    # restarts). Built-in superadmin principals are always attempted; extras via
-    # KORENET_SEED_USERS="user:email:ROLE;...". Each password is read from
-    # KORENET_SEED_PASSWORD_<USERNAME> (non-alnum -> _) and is never defaulted.
-    _BUILTIN_SEED_USERS = [
-        ("corne", "corne@korenet.cloud", "ADMIN"),
-        ("shaun", "shaun@korenet.cloud", "ADMIN"),
-    ]
-    _seed_entries: list = list(_BUILTIN_SEED_USERS)
-    _seed_users_raw = os.environ.get("KORENET_SEED_USERS", "").strip()
-    if _seed_users_raw:
-        for _entry in _seed_users_raw.split(";"):
-            _entry = _entry.strip()
-            if not _entry:
-                continue
-            _parts = _entry.split(":")
-            if len(_parts) != 3:
-                logger.warning("[SEED_USERS] Skipping malformed entry (want user:email:ROLE)")
-                continue
-            _seed_entries.append(tuple(p.strip() for p in _parts))
-    for _s_user, _s_email, _s_role in _seed_entries:
-        if auth_engine.get_user_by_username(_s_user):
-            continue
-        try:
-            _s_role_enum = Role(_s_role.upper())
-        except ValueError:
-            logger.warning("[SEED_USERS] Skipping %s: invalid role %s", _s_user, _s_role)
-            continue
-        _pw_env = "KORENET_SEED_PASSWORD_" + re.sub(r"[^A-Za-z0-9]", "_", _s_user).upper()
-        _s_password = os.environ.get(_pw_env)
-        if not _s_password:
-            logger.warning("[SEED_USERS] Skipping %s: %s not set", _s_user, _pw_env)
-            continue
-        try:
-            auth_engine.create_user(
-                username=_s_user,
-                password=_s_password,
-                email=_s_email,
-                role=_s_role_enum,
-            )
-            logger.info("[SEED_USERS] Seeded user %s role=%s", _s_user, _s_role_enum.value)
-        except Exception as _seed_exc:  # noqa: BLE001
-            logger.warning("[SEED_USERS] Failed to seed %s: %s", _s_user, _seed_exc)
 
     # Expose the auth engine on app.state so operational tooling and the
     # test harness can introspect / re-synchronise the bootstrap admin
@@ -71700,6 +71654,16 @@ def _github_api_post(path: str, body: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ── agents/posture/* — live LICK / JWT / Devin posture ──────────────
+def _superadmin_principals() -> list[str]:
+    """Reported only — nothing in the codebase authorises against this value."""
+    raw = os.environ.get(
+        "KORENET_SUPERADMIN_PRINCIPALS"
+    ) or os.environ.get(
+        "KORENET_SUPERADMIN_PRINCIPAL"
+    ) or "bryan@korenet.cloud,shaun@korenet.cloud"
+    return [p.strip() for p in raw.split(",") if p.strip()]
+
+
 @app.get("/api/v1/agents/posture/lick-superadmin")
 async def agent_posture_lick_superadmin():
     """Return the LICK platform (superadmin) signing posture from runtime config."""
@@ -71710,10 +71674,8 @@ async def agent_posture_lick_superadmin():
         "algorithm": "HMAC-SHA256",
         "keyRef": "koreconfigsa/KORE-LICK-HMAC-KEY",
         "runtimeConfigured": bool(lick_key),
-        "superadminPrincipal": os.environ.get(
-            "KORENET_SUPERADMIN_PRINCIPAL", "bryan@korenet.cloud"
-        ),
-        "superadminPrincipals": sorted(_superadmin_principals()),
+        "superadminPrincipal": _superadmin_principals()[0],
+        "superadminPrincipals": _superadmin_principals(),
         "failClosed": not bool(lick_key),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -71770,10 +71732,8 @@ async def agent_posture_jwt_superadmin():
         "audience": os.environ.get("KORENET_JWT_AUDIENCE", "korenet-fleet"),
         "algorithm": os.environ.get("KORENET_JWT_ALG", "RS256"),
         "runtimeConfigured": signing_configured,
-        "superadminPrincipal": os.environ.get(
-            "KORENET_SUPERADMIN_PRINCIPAL", "bryan@korenet.cloud"
-        ),
-        "superadminPrincipals": sorted(_superadmin_principals()),
+        "superadminPrincipal": _superadmin_principals()[0],
+        "superadminPrincipals": _superadmin_principals(),
         "failClosed": not signing_configured,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }

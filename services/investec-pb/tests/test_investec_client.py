@@ -8,7 +8,15 @@ import sys
 import httpx
 import pytest
 
-sys.path.insert(0, os.path.dirname(__file__))
+SERVICE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+# services/ siblings each own a top-level config.py. In a combined pytest session
+# the first suite to import wins, so purge and re-prepend before importing ours.
+for _name in ("app", "config", "eventbus", "investec_client"):
+    sys.modules.pop(_name, None)
+while SERVICE_DIR in sys.path:
+    sys.path.remove(SERVICE_DIR)
+sys.path.insert(0, SERVICE_DIR)
 
 from investec_client import InvestecClient, InvestecError  # noqa: E402
 

@@ -1,7 +1,4 @@
-import json
-import os
-import sys
-import time
+import os, json, sys, time
 from typing import Optional
 
 
@@ -26,7 +23,7 @@ def build_fiat_conversion_payload(
 def main():
     if len(sys.argv) < 5:
         print(
-            "usage: python Tools/forex_conversion_prepare.py <USD_vaultId> <amount_usd> <to_currency> <out.json>"
+            "usage: python tools/forex_conversion_prepare.py <USD_vaultId> <amount_usd> <to_currency> <out.json>"
         )
         sys.exit(2)
     usd_vault = sys.argv[1]

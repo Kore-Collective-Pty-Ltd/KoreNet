@@ -2,7 +2,7 @@
 
 Security control plane, escalation and monitoring
 
-**Generated:** 2026-09-07T01:58:39Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -39,12 +39,12 @@ attestation.
 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
-| G-P0-020 — KRPT trigger registry is empty in production — zero triggers active | **P0** | OPEN | 1 | REPAIR | ENGINEERING |
+| G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | **P0** | OPEN | 1 | REPAIR | ENGINEERING |
 | G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | **P1** | OPEN | 5 | CREATE | HUMAN |
 
 ## Detail
 
-### G-P0-020 — KRPT trigger registry is empty in production — zero triggers active
+### G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted
 
 | | |
 |---|---|
@@ -58,22 +58,25 @@ attestation.
 | Complexity | LOW |
 | Closable by | ENGINEERING |
 
-**Claim.** The live status endpoint reports tiersConfigured:0, triggersConfigured:0. The krpt_triggers table exists with 0 rows and no sync path from any YAML registry. ConfigMaps are correct and present; the mount path and SENTINEL_CONFIG_PATH disagree, so both read paths are empty.
+**Claim.** The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds 0 rows with no sync path from any YAML registry. The recorded cause — that the mount path and SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on 2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at /config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', 'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would load the triggers. The defect is therefore live-cluster drift from the repository, not a repository defect — so the remediation is a governed redeploy, not a code change.
 
 **Evidence.**
 
-- Recorded finding: krpt-triggers-inventory-and-activation-defect (verified live 2026-09-05)
-- config/krpt/triggers.yaml — 8 escalation triggers, flat format (verified present 2026-09-05)
-- services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — derives the KRPT path from the sentinel config path's parent
-- Sentinel.Escalation.Module/Config/SentinelConfigLoader.cs — second copy of the same loader
+- Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)
+- config/krpt/triggers.yaml — 8 escalation triggers, flat format
+- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — volumeMounts /config/krpt + /config/sentinel; volumes bind korenet-krpt-yaml and korenet-sentinel-yaml
+- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — SENTINEL_CONFIG_PATH=/config/sentinel
+- services/sentinel-krpt-api/k8s.yaml — same env value and the same two mounts
+- services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt
 - config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer
 
-**Impact.** The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls.
+**Impact.** The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected diagnosis changes the remediation entirely: there is no one-line fix to make, and an engineer sent to 'fix the config path' would find nothing wrong and could conclude the symptom was imaginary. The live workload must be reconciled with the repository instead.
 
-**Remediation risk.** Registering Omega-family triggers would match and then fail in the state machine, which accepts only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.
+**Remediation risk.** Two traps. The live deployment must be diffed against the repository manifest before anything is changed — the drift may be a hand-patched spec, a stale image, or a stray Helm release of the kind catalogued in G-P1-003, and each has a different fix. Separately, registering Omega-family triggers would match and then fail in the state machine, which accepts only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.
 
 **Done when.**
 
+- Live pod spec diffed against the repository manifest, with the drift identified and recorded
 - triggersConfigured > 0 on the live status endpoint
 - A synthetic event traverses trigger -> state machine -> audited outcome
 - Per-bank krptTriggers either wired to a consumer or explicitly marked declarative

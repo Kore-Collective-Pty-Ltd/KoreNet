@@ -335,12 +335,6 @@ Log.Information("Kore Orchestrator v7.7.7 starting with Omniversal Integration..
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints
-app.MapGet("/health", () => Results.Ok(new {
-    status = "healthy",
-    module = "KoreOrchestrator",
-    version = "7.7.7",
-    state = "omega-celestial-sovereign"
-}));
 app.MapGet("/health/ready", () => Results.Ok(new {
     status = "ready",
     module = "KoreOrchestrator",

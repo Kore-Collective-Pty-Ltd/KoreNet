@@ -6,17 +6,11 @@ baseCurrency: "USD"
 ledgerModelType: "NOSTRO_VOSTRO"
 edgeNodeId: edge-bank-of-america-eastus
 accounts:
-  - accountId: "SOV-BOFAUS3N-325219189099"
+  - accountId: "SOV-BOFAUS3N-138135116634"
     accountName: "Bank of America Treasury Corridor"
     accountClass: "TREASURY"
     currency: "USD"
     corridorVaultId: "BOFAUS3N_CORRIDOR"
-  # Client trust funds. Segregated from the corridor and never settled through it.
-  - accountId: "SOV-BOFAUS3N-138135116634"
-    accountName: "Media Law Group Inc IOLTA Attorney Trust Account"
-    accountClass: "CUSTODY"
-    currency: "USD"
-    trustVaultId: "BOFAUS3N_MLG_IOLTA_TRUST"
 ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
 complianceStatus:
   kycStatus: "VERIFIED"

@@ -94,9 +94,22 @@ namespace KoreChain.Validators.Services
             };
         }
 
-        public async Task<bool> IsValidatorRunningAsync()
+        public override async Task<bool> IsValidatorRunningAsync()
         {
-                        return true;
+            var indexerUrl = _configuration["KoreChain:Validators:Tezos:IndexerUrl"]
+                ?? Environment.GetEnvironmentVariable("TEZOS_INDEXER_URL");
+
+            if (string.IsNullOrWhiteSpace(indexerUrl))
+            {
+                await _auditTrail.LogAsync("TezosValidatorService", new { action = "IsValidatorRunning", reachable = false, reason = "IndexerUrl not configured" });
+                return false;
+            }
+
+            // Probing with an all-zero hash: a reachable indexer answers "not found", an unreachable one errors.
+            var probe = await NonEvmTransactionVerifier.GetTezosAsync(indexerUrl, new string('0', 64));
+            var reachable = !(probe.Error?.Contains("unreachable", StringComparison.OrdinalIgnoreCase) ?? false);
+            await _auditTrail.LogAsync("TezosValidatorService", new { action = "IsValidatorRunning", reachable, probeError = probe.Error });
+            return reachable;
         }
     }
 }

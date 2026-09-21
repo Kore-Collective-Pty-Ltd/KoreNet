@@ -2,7 +2,7 @@
 
 Backup, restore, failover, replay and continuity
 
-**Generated:** 2026-09-07T01:58:39Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -52,9 +52,9 @@ Each step produces evidence. Until it does, the honest answer to "is DR tested" 
 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
-| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | BUILD | ENGINEERING |
-| G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | OPEN | 4 | CREATE | ENGINEERING |
-| G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | OPEN | 6 | CREATE | ENGINEERING |
+| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | EXTEND | ENGINEERING |
+| G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | PARTIAL | 4 | CREATE | ENGINEERING |
+| G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | PARTIAL | 6 | CREATE | ENGINEERING |
 
 ## Detail
 
@@ -65,7 +65,7 @@ Each step produces evidence. Until it does, the honest answer to "is DR tested" 
 | Severity | **P0** |
 | State | OPEN |
 | Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F64 SETTLEMENT, F92 EVENT PLATFORM |
-| Brownfield mode | BUILD |
+| Brownfield mode | EXTEND |
 | Wave | 0 |
 | Blocked by | G-P0-003 |
 | Tier cap while open | TIER 2 CORE |
@@ -99,7 +99,7 @@ Each step produces evidence. Until it does, the honest answer to "is DR tested" 
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F78 DISASTER RECOVERY, F91 DATA PLATFORM, F64 SETTLEMENT |
 | Brownfield mode | CREATE |
 | Wave | 4 |
@@ -108,12 +108,13 @@ Each step produces evidence. Until it does, the honest answer to "is DR tested" 
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** No RPO/RTO declaration, no exercised restore and no failover evidence was located for the settlement, ledger or vault data stores.
+**Claim.** An offline restore-drill evaluator now rejects unratified objectives and invalid elapsed measurements. Local tests validate that behavior; owner-approved recovery objectives, production-store restore evidence and regional failover evidence remain unverified.
 
 **Evidence.**
 
 - Scripts/omega_gap_matrix/discovery.json — F78 has no owning component directory
 - Capability probe: disaster-recovery keywords appear in source but no owning component exists
+- Scripts/dr/restore_drill.py; tests/test_dr_restore_drill.py
 
 **Impact.** OMEGA FINAL explicitly requires verified restore and verified failover. Neither can be asserted.
 
@@ -130,7 +131,7 @@ Each step produces evidence. Until it does, the honest answer to "is DR tested" 
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F92 EVENT PLATFORM, F64 SETTLEMENT, F65 RECONCILIATION |
 | Brownfield mode | CREATE |
 | Wave | 6 |
@@ -139,12 +140,13 @@ Each step produces evidence. Until it does, the honest answer to "is DR tested" 
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Peek-lock discipline is documented in AGENTS.md, but no replay harness or idempotency proof was located for the settlement event flow.
+**Claim.** A deterministic offline replay harness now binds duplicate identity to both request hash and lifecycle operation, refusing conflicting reuse without a second effect. Synthetic regressions pass; replay of an approved captured production window and live consumer idempotency remain unverified.
 
 **Evidence.**
 
 - AGENTS.md — Peek-Lock Receive Discipline section
 - ControlPlaneEvents/ (verified present as a component directory)
+- Scripts/settlement_replay_harness.py; tests/test_settlement_replay_harness.py
 
 **Impact.** OMEGA ULTRA PRIME INFINITY requires event replay and deterministic recovery.
 

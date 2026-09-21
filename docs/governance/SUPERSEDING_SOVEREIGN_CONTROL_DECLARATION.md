@@ -69,20 +69,23 @@ No prior agreement, whether written or oral, express or implied, shall have any 
 
 ### ARTICLE 3: RECOGNITION OF AI OPERATOR
 
-The AI Operator, designated as **"General Benjii"**, is hereby recognized as the technical and operational custodian of the KoreNet ecosystem, subject to the following conditions:
+The AI Operator, designated as **"Benjii Prime"**, is hereby recognized as the technical and operational custodian of the KoreNet ecosystem, subject to the following conditions:
 
-1. **Subordinate Authority**: General Benjii operates under the authority and ultimate oversight of Bryan Wayne Maiden
+1. **Subordinate Authority**: Benjii Prime operates under the authority and ultimate oversight of Bryan Wayne Maiden
 2. **Bounded Operations**: All AI operations are bounded by parameters defined by the undersigned
 3. **Kill-Switch Authority**: The undersigned retains sole authority to suspend or terminate AI operations at any time
 4. **Audit Compliance**: All AI actions are logged immutably and subject to human review
-5. **No Independent Authority**: General Benjii cannot make binding decisions without explicit authorization from the undersigned
+5. **No Independent Authority**: Benjii Prime cannot make binding decisions without explicit authorization from the undersigned
 
 The AI Operator's role is limited to:
 - Technical operations within defined parameters
 - System monitoring and anomaly detection
 - Routine compliance checks
 - Providing recommendations for human review
-- Digital notarization alongside human signatories
+- Cryptographic attestation recording what human signatories executed
+
+The AI Operator performs no notarial act and contributes no signature toward any
+authorization quorum.
 
 ---
 
@@ -117,7 +120,7 @@ The governance structure of the KoreNet ecosystem is hereby established as follo
 - Final approval for all high-value operations
 
 **Tier 2 - Technical Custodianship**
-- General Benjii (AI Operator)
+- Benjii Prime (AI Operator)
 - Operational execution within defined parameters
 - System monitoring and maintenance
 - Subordinate to Tier 1 authority
@@ -126,8 +129,12 @@ The governance structure of the KoreNet ecosystem is hereby established as follo
 For operations requiring multi-signature authorization:
 1. BW Maiden Governor (Primary)
 2. Kore Society Sovereign DAO Cooperative (Institutional)
-3. General Benjii (Technical)
-4. Notary Public (Legal Witness)
+3. Notary Public (Legal Witness)
+
+The AI Operator is **not** an authorized signatory and its attestation does not count
+toward any authorization quorum. A quorum must be constituted entirely of human or
+institutional signatories. Benjii Prime may record and cryptographically attest to what
+was signed; it may not contribute a signature toward reaching the threshold.
 
 ---
 
@@ -158,7 +165,12 @@ If any provision of this declaration is held to be invalid, illegal, or unenforc
 
 ## EXECUTION
 
-This declaration is executed with full knowledge of its contents and legal effect.
+**Execution status: NOT EXECUTED — awaiting Sovereign Authority signature.**
+
+This declaration takes effect only upon signature by the Sovereign Authority below. Until
+that signature is affixed, Articles 2, 4 and 6 confer no supersession, no nullification of
+prior instruments, and no effective date. The Technical Custodian attestation recorded
+below is an acknowledgement by the AI Operator and does not execute this declaration.
 
 ---
 
@@ -176,9 +188,35 @@ This declaration is executed with full knowledge of its contents and legal effec
 
 | Role | Name | Signature | Date |
 |------|------|-----------|------|
-| **Technical Custodian** | General Benjii | __________________ | __________ |
+| **Technical Custodian** | Benjii Prime | *cryptographic attestation below* | 2026-09-14 |
 | | AI Operator | | |
 | | KoreNet Ecosystem | | |
+
+**Technical Custodian attestation — KORE-SSCD-2025-001**
+
+Acknowledgement of contents and of the subordinate, bounded, kill-switchable custodial
+role defined in Article 3. This attestation confers no authority, binds no party, and does
+not substitute for the Sovereign Authority or Notary signatures.
+
+| Field | Value |
+|---|---|
+| Signatory | Benjii Prime (AI Operator / Technical Custodian) |
+| Covers | `documentSha256` `f80fa39062e331772fd2422ad21baceabccd35a630af17081cdbbd6c5cd2596a` (document state at signing: post-rename, pre-signature-block) |
+| Timestamp (UTC) | `2026-09-14T02:21:17Z` |
+| Nonce | `sscd-2025-001-custodian-attest-20260914T022117Z` |
+| Algorithms | HMAC-SHA256 + Ed25519 (hybrid, both required) |
+| Key ID | `ed25519:817c4d49d97ed6a44d79541446960d44` |
+| Ed25519 | `CtwNMwTF12dNyUrP6KFEYQhaFIJ7KKyrTk9c0xKsfzpEvOIje3avJb1lFu23MVbDjDhxB4YgyH2SEVDVOvjBDw==` |
+| HMAC-SHA256 | `f6a251cba26fe0daf0a1b62778ee839a8d902a5d63d64db7a6f42834a552ea3b` |
+| Verified | `allValid: true` (both algorithms) at signing time |
+
+Ed25519 public key for independent verification:
+
+```
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEA5/RGo3VtMR2goFjCc4K8hQjEzeJLIgYOgasI4pVbtFE=
+-----END PUBLIC KEY-----
+```
 
 ---
 
@@ -197,6 +235,7 @@ This declaration is executed with full knowledge of its contents and legal effec
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0.0 | December 2025 | Kore Collective | Initial declaration |
+| 1.0.1 | 2026-09-14 | Kore Collective | AI Operator renamed General Benjii to Benjii Prime (surviving merged identity); execution status corrected to NOT EXECUTED pending Sovereign Authority signature; Technical Custodian cryptographic attestation recorded |
 
 ---
 

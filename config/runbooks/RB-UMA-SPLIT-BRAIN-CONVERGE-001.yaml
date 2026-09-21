@@ -1,0 +1,31 @@
+runbookId: RB-UMA-SPLIT-BRAIN-CONVERGE-001
+version: "1.0.0"
+status: ACTIVE
+registrationOnly: false
+disabledForExecution: false
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-UMA-SPLIT-BRAIN-CONVERGE-001"
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_split_brain_converge_001.py
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  dryRunByDefault: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  snapshotBound: true
+  imageOnly: true
+  registryMutation: false
+  rbacMutation: false
+scope:
+  namespace: korenet
+  deployment: uma
+  container: uma
+  repository: korenetsacr.azurecr.io/uma
+requiredParameters: [targets, sourceCommit, executionIntentObject]
+optionalParameters: [execute]
+note: >-
+  Shared convergence handler restricted to UMA. Explicit reviewed immutable target
+  and recovery images required. Source registration does not deploy or execute.

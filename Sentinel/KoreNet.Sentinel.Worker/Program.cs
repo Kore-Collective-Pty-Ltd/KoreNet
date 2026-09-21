@@ -4,8 +4,15 @@ using KoreNet.Sentinel.Worker.Models;
 using KoreNet.Sentinel.Worker.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Hosting;
 
-var builder = Host.CreateApplicationBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(8080));
+builder.Services.AddSingleton<ReceiverReadinessCheck>();
+builder.Services.AddHealthChecks().AddCheck<ReceiverReadinessCheck>(
+	"service-bus-receiver", tags: new[] { "worker-ready" });
 
 // Configure services
 builder.Services.Configure<SentinelOptions>(builder.Configuration.GetSection("Sentinel"));
@@ -46,4 +53,13 @@ builder.Services.AddHostedService<AckPostMonitoringWorker>(); // Hard SLA bounda
 builder.Services.AddHostedService<ConvergenceEnforcementWorker>(); // Hard convergence: ACK→POST→SPENDABLE→DESTINATION
 
 var host = builder.Build();
+host.MapHealthChecks("/health", new HealthCheckOptions
+{
+	Predicate = registration => registration.Tags.Contains("worker-ready"),
+});
+host.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+	Predicate = registration => registration.Tags.Contains("worker-ready"),
+});
+host.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 host.Run();

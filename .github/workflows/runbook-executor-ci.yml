@@ -8,7 +8,19 @@ name: Runbook Executor CI
 on:
   pull_request:
     paths:
+      - 'config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml'
       - 'Tools/runbook-executor/**'
+      - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
+      - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
+      - 'Scripts/rb_split_brain_converge_001.py'
+      - 'Scripts/rb_korebridge_image_readiness_001.py'
+      - 'tests/scripts/test_rb_korebridge_image_readiness_001.py'
+      - 'config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml'
+      - 'Scripts/rb_korebank_payroll_release_rollout_001.py'
+      - 'tests/scripts/test_rb_split_brain_converge_001.py'
+      - 'tests/scripts/test_rb_korebank_payroll_release_rollout_001.py'
+      - 'config/runbooks/rb-krn-split-brain-converge-001.yaml'
+      - 'config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml'
       - 'Scripts/rb_argo_appset_multicluster_release_001.py'
       - 'config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml'
       - 'tests/runbooks/test_argo_appset_release.py'
@@ -37,7 +49,19 @@ on:
   push:
     branches: [main]
     paths:
+      - 'config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml'
       - 'Tools/runbook-executor/**'
+      - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
+      - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
+      - 'Scripts/rb_split_brain_converge_001.py'
+      - 'Scripts/rb_korebridge_image_readiness_001.py'
+      - 'tests/scripts/test_rb_korebridge_image_readiness_001.py'
+      - 'config/runbooks/RB-KOREBRIDGE-IMAGE-READINESS-001.yaml'
+      - 'Scripts/rb_korebank_payroll_release_rollout_001.py'
+      - 'tests/scripts/test_rb_split_brain_converge_001.py'
+      - 'tests/scripts/test_rb_korebank_payroll_release_rollout_001.py'
+      - 'config/runbooks/rb-krn-split-brain-converge-001.yaml'
+      - 'config/runbooks/RB-UMA-SPLIT-BRAIN-CONVERGE-001.yaml'
       - 'Scripts/rb_argo_appset_multicluster_release_001.py'
       - 'config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml'
       - 'tests/runbooks/test_argo_appset_release.py'
@@ -72,6 +96,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  redis-verifier-tests:
+    name: Redis Verifier Tests
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.100'
+      - name: Test packaged Redis verifier
+        run: dotnet test Tools/runbook-executor/runtime/RedisVerifier.Tests/RedisVerifier.Tests.csproj --configuration Release --nologo
+
   verify:
     runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
     defaults:
@@ -89,6 +125,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test Redis verifier
+        run: dotnet test runtime/RedisVerifier.Tests/RedisVerifier.Tests.csproj --configuration Release --nologo
 
       - name: Install Python test dependencies
         working-directory: ${{ github.workspace }}
@@ -122,6 +165,14 @@ jobs:
       - name: Every executable runbook has a handler in the repo and in the image
         working-directory: ${{ github.workspace }}
         run: python Scripts/check_runbook_handlers_present.py
+
+      - name: Test split-brain convergence and payroll recovery
+        working-directory: ${{ github.workspace }}
+        run: python -m pytest tests/scripts/test_rb_split_brain_converge_001.py tests/scripts/test_rb_korebank_payroll_release_rollout_001.py --noconftest -o addopts='' -q
+
+      - name: Test KoreBridge image and readiness rollout
+        working-directory: ${{ github.workspace }}
+        run: python -m pytest tests/scripts/test_rb_korebridge_image_readiness_001.py --noconftest -o addopts='' -q
 
       - name: Build
         run: npm run build

@@ -38,7 +38,7 @@ Tenants currently provisioned (pack metadata bundled into the image at `/app/pac
 ## Build & publish the container image
 
 ```bash
-./Scripts/korenet-portal/build.sh 7.7.7
+./scripts/korenet-portal/build.sh 7.7.7
 # internally runs:
 #   az acr build \
 #     --registry korenetsaacr \

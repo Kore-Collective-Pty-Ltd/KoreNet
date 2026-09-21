@@ -7,7 +7,7 @@ on:
       - main
     paths:
       - '.github/workflows/apply-vector-zulu-mtls-trust.yaml'
-      - 'Scripts/apply_vector_zulu_mtls_trust.sh'
+      - 'scripts/apply_vector_zulu_mtls_trust.sh'
       - 'welcome-packs/vector-zulu/certificates/vz-clean.crt'
 
 permissions:
@@ -48,7 +48,7 @@ jobs:
           kubectl config current-context
 
       - name: Register vz-clean.crt in korenet/ca-secret
-        run: bash Scripts/apply_vector_zulu_mtls_trust.sh
+        run: bash scripts/apply_vector_zulu_mtls_trust.sh
 
       - name: Restart ingress-nginx to reload trust bundle
         run: |

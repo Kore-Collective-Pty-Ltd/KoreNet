@@ -46,7 +46,7 @@ jobs:
         run: |
           JOB="usdc-eth-binance-swap-${{ inputs.job_name }}"
           kubectl create configmap usdc-eth-binance-bundle -n "${{ env.NAMESPACE }}" \
-            --from-file=usdc_to_eth_binance_swap.py=Scripts/usdc_to_eth_binance_swap.py \
+            --from-file=usdc_to_eth_binance_swap.py=scripts/usdc_to_eth_binance_swap.py \
             --dry-run=client -o yaml | kubectl apply -f -
           kubectl delete job "${JOB}" -n "${{ env.NAMESPACE }}" --ignore-not-found
           sed "s/usdc-eth-binance-swap-20260614/${JOB}/; s/value: \"387600\"/value: \"${{ inputs.usdc_amount }}\"/" \

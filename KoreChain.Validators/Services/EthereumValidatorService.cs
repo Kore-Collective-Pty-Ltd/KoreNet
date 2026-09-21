@@ -131,7 +131,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real USDT transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Ethereum transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Ethereum"
+                };
             }
             
             await _auditTrail.LogAsync("EthereumValidatorUsdtTransactionAttempt", new
@@ -142,7 +147,12 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real USDT transfer via Ethereum RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Ethereum transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Ethereum"
+                };
         }
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateEthTransactionAsync(string toAddress, double amount)
@@ -162,7 +172,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real ETH transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Ethereum transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Ethereum"
+                };
             }
             
             await _auditTrail.LogAsync("EthereumValidatorEthTransactionAttempt", new
@@ -172,7 +187,12 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real ETH transfer via Ethereum RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Ethereum transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Ethereum"
+                };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
@@ -246,7 +266,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real USDC transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Ethereum transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Ethereum"
+                };
             }
             
             await _auditTrail.LogAsync("EthereumValidatorUsdcTransactionAttempt", new
@@ -257,7 +282,12 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real USDC transfer via Ethereum RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "Ethereum transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "Ethereum"
+                };
         }
     }
 }

@@ -18,7 +18,7 @@ if [ -z "$JWT_SECRET" ]; then
 fi
 
 echo "🔑 Generating production JWT token..."
-export KORENET_PROD_TOKEN=$(python3 Tools/gen_korenet_token.py "$JWT_SECRET" "bryan@korenet.cloud")
+export KORENET_PROD_TOKEN=$(python3 tools/gen_korenet_token.py "$JWT_SECRET" "bryan@korenet.cloud")
 
 if [ -z "$KORENET_PROD_TOKEN" ]; then
     echo "❌ Failed to generate JWT token"

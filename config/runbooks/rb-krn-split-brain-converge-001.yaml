@@ -1,21 +1,30 @@
-# RB-KRN-SPLIT-BRAIN-CONVERGE-001 — gated split-brain convergence PROPOSAL
-# ---------------------------------------------------------------------------
-# Reviewable governance ARTIFACT. Registration-only / DRAFT / disabled.
-# Proposes converging GATED financial/security split-brain services onto a
-# single, HUMAN-CHOSEN good digest tagged 777. It converges NOTHING and moves
-# NO funds. Every convergence step is a redeploy = Tier-2 state change and stays
-# behind the runbook gate (confirmation phrase + PNR preflight + signed envelope).
+# Selected image-only convergence; historical candidate observations below are
+# not current deployment evidence and are never automatically selected.
 
 runbookId: RB-KRN-SPLIT-BRAIN-CONVERGE-001
-version: "0.1.0"
-status: DRAFT
-registrationOnly: true
-disabledForExecution: true
+version: "1.0.0"
+status: ACTIVE
+registrationOnly: false
+disabledForExecution: false
 movesMoney: false
 deploys: true            # redeploy of gated services -> Tier-2 gated
 mode: FAIL_CLOSED
 generatedUtc: 2026-07-27T07:25:27Z
-authoredBy: "Benjii Prime (agent) — proposal only, no execution"
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_split_brain_converge_001.py
+contract:
+  dryRunByDefault: true
+  selectedTargetsOnly: true
+  maximumTargetsPerInvocation: 10
+  financialExecution: false
+  registryMutation: false
+  rbacMutation: false
+  imageOnly: true
+  snapshotBound: true
+  readinessProbeRequired: true
+requiredParameters: [targets, sourceCommit, executionIntentObject]
+optionalParameters: [execute]
 
 gate:
   requires:
@@ -25,9 +34,12 @@ gate:
     - pnr_preflight_armed_and_killswitch_clear
     - exact_phrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-SPLIT-BRAIN-CONVERGE-001"
   note: >-
-    For each target the operator supplies goodDigest. The executor pins the
-    deployment to that digest, tags it 777, and rolls out. No autonomous digest
-    selection; no convergence onto a 7.7.7 / shared-stub digest.
+    Each selected target requires namespace, deployment, container, image,
+    recoveryImage, expectedSnapshot, imageEvidenceSha256 and recoveryEvidenceSha256.
+    Images must be immutable digests from that target's exact allowlisted repository.
+    Review hashes identify operator-reviewed evidence; they are not proof of image
+    safety. No tags are written. Deployment UID, complete spec and owned pod snapshot
+    must match the signed parameters. Inactive deployments are rejected.
 
 targets:   # 43 gated split-brain repos (candidate digests only; pick one)
   - repo: acquisition-bond
@@ -392,5 +404,6 @@ targets:   # 43 gated split-brain repos (candidate digests only; pick one)
     goodDigest: PENDING_OPERATOR_INPUT
 
 verdict: >-
-  Until an operator supplies goodDigest per target and passes the gate, every
-  gated split-brain stays as-is. This file authorises and converges nothing.
+  Source registration is enabled; deployment of the executor is separate. Historical
+  goodDigest placeholders below are not invocation inputs. No convergence occurs until
+  selected targets, reviewed images, fresh snapshots and all executor gates pass.

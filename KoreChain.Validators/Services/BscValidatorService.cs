@@ -101,7 +101,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real USDT transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "BSC transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "BSC"
+                };
             }
 
             var amountInUnits = new BigInteger(amount * 1000000000000000000); // BSC USDT has 18 decimals
@@ -115,7 +120,12 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real USDT transfer via BSC RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "BSC transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "BSC"
+                };
         }
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBnbTransactionAsync(string toAddress, double amount)
@@ -136,7 +146,12 @@ namespace KoreChain.Validators.Services
                     note = "PRODUCTION: Missing required configuration for real BNB transfer"
                 });
                 
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "BSC transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "BSC"
+                };
             }
             
             await _auditTrail.LogAsync("BscValidatorBnbTransactionAttempt", new
@@ -146,7 +161,12 @@ namespace KoreChain.Validators.Services
                 note = "PRODUCTION: Attempting real BNB transfer via BSC RPC"
             });
             
-            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true };
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = "BSC transfer was not submitted: this validator has no transaction broadcast implementation. Nothing was sent to the chain.",
+                    NetworkName = "BSC"
+                };
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)

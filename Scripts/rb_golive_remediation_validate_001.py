@@ -346,15 +346,36 @@ def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
         open_exceptions = (exceptions or {}).get(
             "open", (exceptions or {}).get("count")
         )
-        try:
-            breaks_n = int(breaks) if breaks is not None else 0
-        except (TypeError, ValueError):
-            breaks_n = 0
-        try:
-            exc_n = int(open_exceptions) if open_exceptions is not None else 0
-        except (TypeError, ValueError):
-            exc_n = 0
-        if breaks_n == 0 and exc_n == 0:
+        def valid_count(value):
+            if type(value) is int and value >= 0:
+                return value
+            if isinstance(value, str) and value.isascii() and value.isdecimal():
+                return int(value)
+            return None
+
+        breaks_n = valid_count(breaks)
+        exc_n = valid_count(open_exceptions)
+        if breaks is None and isinstance((recon or {}).get("recon"), list):
+            rows = recon["recon"]
+            counts = [valid_count(row.get("count")) if isinstance(row, dict) else None for row in rows]
+            if all(count is not None for count in counts) and all(
+                row.get("recon_status") in {"reconciled", "unreconciled"} for row in rows
+            ):
+                breaks_n = sum(count for row, count in zip(rows, counts) if row["recon_status"] == "unreconciled")
+        if open_exceptions is None and isinstance((exceptions or {}).get("openExceptions"), list):
+            counts = [valid_count(row.get("count")) if isinstance(row, dict) else None for row in exceptions["openExceptions"]]
+            if all(count is not None for count in counts):
+                exc_n = sum(counts)
+        if breaks_n is None or exc_n is None:
+            steps.append(
+                _step(
+                    "2-replay-events",
+                    "UNVERIFIED",
+                    "Reconciliation or exception counters missing or invalid",
+                    "settlement.reconciliation+exceptions",
+                )
+            )
+        elif breaks_n == 0 and exc_n == 0:
             steps.append(
                 _step(
                     "2-replay-events",

@@ -28,6 +28,30 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  format-hooks:
+    name: Pre-commit Checks
+    runs-on: [self-hosted, linux]
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ensure PowerShell for CLI hooks
+        shell: bash
+        run: bash Scripts/ensure_ci_powershell.sh
+      - name: Install pre-commit
+        run: python -m pip install pre-commit==3.4.0
+      - name: Run pre-commit checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE_REF="${GITHUB_BASE_REF:-main}"
+          git fetch origin "${BASE_REF}"
+          pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD
+
   register-audit:
     name: Register Audit
     runs-on: [self-hosted, linux]
@@ -84,10 +108,35 @@ jobs:
           name: fleet-option3-verify
           path: fleet-option3-verify.json
 
+  korebank-ledger-tests:
+    name: KoreBank Ledger Tests
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      KORENET_PG_CONNECTION_STRING: ""
+      SERVICE_BUS_NAMESPACE_FQDN: ""
+    defaults:
+      run:
+        working-directory: services/korebank-ledger
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated ledger test dependencies
+        run: |
+          python -m venv "${RUNNER_TEMP}/korebank-ledger-venv"
+          "${RUNNER_TEMP}/korebank-ledger-venv/bin/python" -m pip install -r requirements.txt pytest==8.3.4 httpx==0.28.1
+      - name: Verify ledger and propose-only API contracts
+        run: |
+          "${RUNNER_TEMP}/korebank-ledger-venv/bin/python" -m pytest -c /dev/null --noconftest test_korebank.py test_api.py -q
+
   test:
     name: Test (Python ${{ matrix.python-version }})
     runs-on: [self-hosted, linux]
-    continue-on-error: true
     strategy:
       matrix:
         python-version: [ '3.10', '3.11', '3.12' ]
@@ -102,6 +151,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Ensure PowerShell for CLI contract tests
+        shell: bash
+        run: bash Scripts/ensure_ci_powershell.sh
 
       - name: Cache pip
         continue-on-error: true
@@ -124,28 +177,34 @@ jobs:
           fi
           echo "BASE_REF=${BASE_REF}" >> "$GITHUB_ENV"
 
-      - name: Run pre-commit checks
-        continue-on-error: true
-        run: pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD
-
       - name: Check formatting (black)
         continue-on-error: true
+        shell: bash
         run: |
-          CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB "origin/${BASE_REF}"...HEAD | grep -E '\.py$' || true)
-          if [ -n "$CHANGED_PY" ]; then
-            echo "Checking formatting for changed Python files: $CHANGED_PY"
-            black --check $CHANGED_PY
+          set -euo pipefail
+          changed_file_list=$(mktemp)
+          trap 'rm -f "$changed_file_list"' EXIT
+          git diff --name-only --diff-filter=ACMRTUXB -z "origin/${BASE_REF}"...HEAD -- '*.py' > "$changed_file_list"
+          mapfile -d '' -t CHANGED_PY < "$changed_file_list"
+          if [ "${#CHANGED_PY[@]}" -gt 0 ]; then
+            printf 'Checking formatting for %s changed Python file(s)\n' "${#CHANGED_PY[@]}"
+            black --check -- "${CHANGED_PY[@]}"
           else
             echo "No Python files changed, skipping black check"
           fi
 
       - name: Check import order (isort)
         continue-on-error: true
+        shell: bash
         run: |
-          CHANGED_PY=$(git diff --name-only --diff-filter=ACMRTUXB "origin/${BASE_REF}"...HEAD | grep -E '\.py$' || true)
-          if [ -n "$CHANGED_PY" ]; then
-            echo "Checking import order for changed Python files: $CHANGED_PY"
-            isort --check-only --profile black $CHANGED_PY
+          set -euo pipefail
+          changed_file_list=$(mktemp)
+          trap 'rm -f "$changed_file_list"' EXIT
+          git diff --name-only --diff-filter=ACMRTUXB -z "origin/${BASE_REF}"...HEAD -- '*.py' > "$changed_file_list"
+          mapfile -d '' -t CHANGED_PY < "$changed_file_list"
+          if [ "${#CHANGED_PY[@]}" -gt 0 ]; then
+            printf 'Checking import order for %s changed Python file(s)\n' "${#CHANGED_PY[@]}"
+            isort --check-only --profile black -- "${CHANGED_PY[@]}"
           else
             echo "No Python files changed, skipping isort check"
           fi
@@ -153,6 +212,7 @@ jobs:
       - name: Run tests
         run: |
           pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
+          pip install -r infra/sql/requirements.txt
           # A module that cannot be imported is always a defect, so collection is
           # enforced outright.
           pytest --collect-only -q
@@ -176,6 +236,15 @@ jobs:
           echo "PYTEST_EXIT=${pytest_status}" >> pytest-report.txt
           tail -n 40 pytest-report.txt
           python Scripts/check_test_ratchet.py tests/known-failures.txt --report pytest-report.txt
+
+      - name: Preserve pytest failure diagnostics
+        if: always() && hashFiles('pytest-report.txt') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-report-${{ matrix.python-version }}-${{ github.run_attempt }}
+          path: pytest-report.txt
+          retention-days: 7
+          if-no-files-found: error
 
   # ─── Security scan (Trivy) ────────────────────────────────────────────────
   security-scan:
@@ -240,7 +309,7 @@ jobs:
             dockerfile: services/aile-dashboard/Dockerfile
             image: aile-dashboard
           - service: dex-dashboard
-            context: services/dex-dashboard
+            context: .
             dockerfile: services/dex-dashboard/Dockerfile
             image: dex-dashboard
           - service: irr-dashboard
@@ -695,6 +764,10 @@ jobs:
             context: .
             dockerfile: Tokenization.Module/Dockerfile
             image: tokenization
+          - service: ubi
+            context: .
+            dockerfile: UBI.Module/Dockerfile
+            image: ubi
           - service: ucc
             context: .
             dockerfile: UCC.Module/Dockerfile

@@ -24,7 +24,7 @@
 | Primary BIC | [TBD — to be allocated by SWIFT pre-application] |
 | Registered office | [TBD — exact CIPC-registered address] |
 | Principal place of business | [TBD] |
-| Website | https://korecollective.co.za |
+| Website | https://korenet.cloud |
 
 ## B. Account / Participation Profile Requested
 

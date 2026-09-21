@@ -46,7 +46,7 @@ jobs:
           cache-dependency-path: Tools/mcp-bob-server/package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run lint
-      - run: npm run build
+      - run: npm test
 
   build-and-push:
     needs: validate
@@ -57,6 +57,7 @@ jobs:
       - name: Stage verification suite in Docker build context
         shell: bash
         run: |
+          set -euo pipefail
           context="$RUNNER_TEMP/mcp-bob-context"
           rm -rf "$context"
           mkdir -p "$context/src"
@@ -69,12 +70,19 @@ jobs:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
       - name: Build and push Bob MCP image only
         shell: bash
+        env:
+          REQUESTED_IMAGE_TAG: ${{ github.event.inputs.image_tag }}
         run: |
           set -euo pipefail
-          immutable_tag="1.0.0-${GITHUB_SHA:0:12}"
-          image_args=(--image "$MCP_IMAGE:1.0.0" --image "$MCP_IMAGE:$immutable_tag")
-          requested_tag='${{ github.event.inputs.image_tag }}'
-          if [[ -n "$requested_tag" && "$requested_tag" != '1.0.0' && "$requested_tag" != "$immutable_tag" ]]; then
+          module_version="$(python -c 'import json; print(json.load(open("Tools/mcp-bob-server/package.json"))["version"])')"
+          [[ "$module_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          immutable_tag="${module_version}-${GITHUB_SHA:0:12}"
+          image_args=(--image "$MCP_IMAGE:$module_version" --image "$MCP_IMAGE:$immutable_tag")
+          requested_tag="${REQUESTED_IMAGE_TAG}"
+          if [[ -n "$requested_tag" ]]; then
+            [[ "$requested_tag" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]
+          fi
+          if [[ -n "$requested_tag" && "$requested_tag" != "$module_version" && "$requested_tag" != "$immutable_tag" ]]; then
             image_args+=(--image "$MCP_IMAGE:$requested_tag")
           fi
           az acr build \

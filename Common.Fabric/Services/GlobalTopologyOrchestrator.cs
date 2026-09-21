@@ -76,9 +76,9 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
         "VALIDATOR_NODE", "RELAY_NODE", "GATEWAY_NODE", "SENTINEL_NODE", "QUANTUM_NODE"
     };
 
-    private static readonly Dictionary<string, string> TopologyServiceEndpoints = new()
+    private readonly Dictionary<string, string> TopologyServiceEndpoints = new()
     {
-        { "api", "http://korenet-api.korenet.svc.cluster.local" },
+        { "api", "http://korenet-api.korenet.svc.cluster.local:8080" },
         { "mesh", "http://korenet-koremesh.korenet.svc.cluster.local" },
         { "satellite", "http://korenet-satellite-mesh.korenet.svc.cluster.local" },
         { "tunnel", "http://korenet-koretunnel.korenet.svc.cluster.local" },
@@ -95,6 +95,15 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
     {
         _logger = logger;
         _httpClient = httpClientFactory.CreateClient("GlobalTopologyOrchestrator");
+        if (_httpClient.BaseAddress is { } baseAddress)
+        {
+            if (!string.IsNullOrEmpty(baseAddress.Query) || !string.IsNullOrEmpty(baseAddress.Fragment)
+                || !string.IsNullOrEmpty(baseAddress.UserInfo))
+            {
+                throw new ArgumentException("The topology API base address must not contain credentials, a query or a fragment.", nameof(httpClientFactory));
+            }
+            TopologyServiceEndpoints["api"] = baseAddress.AbsoluteUri.TrimEnd('/');
+        }
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
         _logger.LogInformation("[GlobalTopologyOrchestrator] v{Version} initialized with {Regions} regions, {NodeTypes} node types",
@@ -108,24 +117,39 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
         await _auditTrail.LogAsync("TopologyMerge:" + mergeId, new { status = "STARTED" });
 
         int nodes = 0, edges = 0, conflicts = 0;
-        var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        var acknowledgedRegions = new ConcurrentDictionary<string, byte>();
+        using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
 
         for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
         {
-            nodes = 0; edges = 0; conflicts = 0;
+            ct.ThrowIfCancellationRequested();
+            conflicts = 0;
+            var pendingRegions = TopologyRegions.Where(region => !acknowledgedRegions.ContainsKey(region)).ToArray();
 
-            var tasks = TopologyRegions.Select(async region =>
+            var tasks = pendingRegions.Select(async region =>
             {
                 await semaphore.WaitAsync(ct);
                 try
                 {
-                    var resp = await _httpClient.PostAsJsonAsync(
+                    using var resp = await _httpClient.PostAsJsonAsync(
                         $"{TopologyServiceEndpoints["api"]}/internal/topology/merge",
                         new { region, mergeId, nodeTypes = TopologyNodeTypes, timestamp = DateTime.UtcNow }, ct);
-                    if (resp.IsSuccessStatusCode) { Interlocked.Increment(ref nodes); Interlocked.Increment(ref edges); }
+                    if (resp.IsSuccessStatusCode)
+                    {
+                        if (acknowledgedRegions.TryAdd(region, 0))
+                        {
+                            Interlocked.Increment(ref nodes);
+                            Interlocked.Increment(ref edges);
+                        }
+                    }
                     else Interlocked.Increment(ref conflicts);
                 }
-                catch { Interlocked.Increment(ref conflicts); }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (Exception ex)
+                {
+                    Interlocked.Increment(ref conflicts);
+                    _logger.LogError(ex, "Topology merge request failed correlationId={CorrelationId} region={Region}", mergeId, region);
+                }
                 finally { semaphore.Release(); }
             });
             await Task.WhenAll(tasks);
@@ -134,7 +158,10 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
         }
 
         var sig = _lickSigner.Sign($"TOPOLOGY_MERGE:{mergeId}:{nodes}:{edges}", DateTime.UtcNow.Ticks);
-        await PublishTopologyEventAsync("TOPOLOGY_MERGE_COMPLETE", new { mergeId, nodes, edges, conflicts }, ct);
+        var mergeEventType = conflicts == 0 ? "TOPOLOGY_MERGE_COMPLETE" : "TOPOLOGY_MERGE_FAILED";
+        var mergeEvent = new { correlationId = mergeId, causationId = mergeId, eventType = mergeEventType, timestampUtc = DateTime.UtcNow, severity = conflicts == 0 ? "INFO" : "HIGH", mergeId, nodes, edges, conflicts };
+        await _auditTrail.LogAsync(mergeEventType, mergeEvent);
+        await PublishTopologyEventAsync(mergeEventType, mergeEvent, ct);
         return new TopologyMergeResult(mergeId, nodes, edges, conflicts, conflicts == 0, DateTime.UtcNow, sig);
     }
 
@@ -145,7 +172,7 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
         await _auditTrail.LogAsync("TopologySync:" + syncId, new { status = "STARTED" });
 
         int synced = 0, failed = 0;
-        var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
 
         var tasks = TopologyRegions.Select(async region =>
         {
@@ -154,18 +181,29 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
             {
                 for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
                 {
-                    var resp = await _httpClient.PostAsJsonAsync(
+                    using var resp = await _httpClient.PostAsJsonAsync(
                         $"{TopologyServiceEndpoints["api"]}/internal/topology/sync",
                         new { syncId, region, timestamp = DateTime.UtcNow }, ct);
                     if (resp.IsSuccessStatusCode) { Interlocked.Increment(ref synced); break; }
                     if (repeat == REPEAT_COUNT - 1) Interlocked.Increment(ref failed);
                 }
             }
-            catch { Interlocked.Increment(ref failed); }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref failed);
+                _logger.LogError(ex, "Topology sync request failed correlationId={CorrelationId} region={Region}", syncId, region);
+            }
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
 
+        if (failed > 0)
+        {
+            var failure = new { correlationId = syncId, causationId = syncId, eventType = "TOPOLOGY_SYNC_FAILED", timestampUtc = DateTime.UtcNow, severity = "HIGH", failed, synced };
+            await _auditTrail.LogAsync("TOPOLOGY_SYNC_FAILED", failure);
+            await PublishTopologyEventAsync("TOPOLOGY_SYNC_FAILED", failure, ct);
+        }
         var sig = _lickSigner.Sign($"TOPOLOGY_SYNC:{syncId}:{synced}:{failed}", DateTime.UtcNow.Ticks);
         return new TopologySyncResult(syncId, synced, synced, failed == 0, DateTime.UtcNow, sig);
     }
@@ -179,13 +217,23 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
         int wired = 0;
         foreach (var dep in dependencies)
         {
+            ct.ThrowIfCancellationRequested();
             try
             {
-                await _httpClient.PostAsJsonAsync($"{TopologyServiceEndpoints["api"]}/internal/topology/integrate",
+                using var response = await _httpClient.PostAsJsonAsync($"{TopologyServiceEndpoints["api"]}/internal/topology/integrate",
                     new { integrationId, dependency = dep, timestamp = DateTime.UtcNow }, ct);
+                response.EnsureSuccessStatusCode();
                 wired++;
             }
-            catch (Exception ex) { _logger.LogError(ex, "[GlobalTopologyOrchestrator] INTEGRATE failed dep={Dep}", dep); }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[GlobalTopologyOrchestrator] INTEGRATE failed correlationId={CorrelationId} dep={Dep}", integrationId, dep);
+                var failure = new { correlationId = integrationId, causationId = integrationId, eventType = "TOPOLOGY_INTEGRATION_FAILED", timestampUtc = DateTime.UtcNow, severity = "HIGH", dependency = dep, exceptionType = ex.GetType().Name };
+                await _auditTrail.LogAsync("TOPOLOGY_INTEGRATION_FAILED", failure);
+                await PublishTopologyEventAsync("TOPOLOGY_INTEGRATION_FAILED", failure, ct);
+                return new TopologyIntegrationResult(integrationId, wired, false, DateTime.UtcNow);
+            }
         }
 
         return new TopologyIntegrationResult(integrationId, wired, wired == dependencies.Length, DateTime.UtcNow);
@@ -200,10 +248,19 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
 
         foreach (var stage in stages)
         {
-            var resp = await _httpClient.PostAsJsonAsync(
+            ct.ThrowIfCancellationRequested();
+            using var resp = await _httpClient.PostAsJsonAsync(
                 $"{TopologyServiceEndpoints["api"]}/internal/topology/orchestrate/stage",
                 new { orchId, stage, timestamp = DateTime.UtcNow }, ct);
             stageResults.Add($"{stage}:{(resp.IsSuccessStatusCode ? "OK" : "FAIL")}");
+            if (!resp.IsSuccessStatusCode)
+            {
+                var failure = new { correlationId = orchId, causationId = orchId, eventType = "TOPOLOGY_STAGE_FAILED", timestampUtc = DateTime.UtcNow, severity = "HIGH", stage, httpStatus = (int)resp.StatusCode };
+                _logger.LogError("Topology stage failed correlationId={CorrelationId} stage={Stage} status={Status}", orchId, stage, (int)resp.StatusCode);
+                await _auditTrail.LogAsync("TOPOLOGY_STAGE_FAILED", failure);
+                await PublishTopologyEventAsync("TOPOLOGY_STAGE_FAILED", failure, ct);
+                return new TopologyOrchestrationResult(orchId, stageResults.Count - 1, stages.Length, false, started, DateTime.UtcNow, string.Empty, stageResults);
+            }
         }
 
         var sig = _lickSigner.Sign($"TOPOLOGY_ORCH:{orchId}:{stageResults.Count}", DateTime.UtcNow.Ticks);
@@ -226,15 +283,17 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
 
         var integrate = await IntegrateTopologyDependenciesAsync(ct);
         stageResults.Add($"INTEGRATE:{(integrate.Success ? "OK" : "FAIL")}");
+        if (!integrate.Success) throw new InvalidOperationException("Topology integration failed - abort");
 
         var health = await CheckTopologyHealthAsync(ct);
         stageResults.Add($"HEALTH:{(health.OverallHealthy ? "OK" : "FAIL")}");
+        if (!health.OverallHealthy) throw new InvalidOperationException("Topology health verification failed - abort");
 
         var orch = await OrchestrateTopologyAsync(ct);
         stageResults.AddRange(orch.StageResults);
+        if (!orch.Success) throw new InvalidOperationException("Topology stage orchestration failed - abort");
 
         var sig = _lickSigner.Sign($"TOPOLOGY_FULL:{orchId}:{stageResults.Count}", DateTime.UtcNow.Ticks);
-        await PublishTopologyEventAsync("TOPOLOGY_FULL_ORCHESTRATION_COMPLETE", new { orchId, stages = stageResults.Count }, ct);
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -258,41 +317,68 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
             var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
             _logger.LogInformation("[GlobalTopologyOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception _orchEx)
         {
             _logger.LogError(_orchEx, "[GlobalTopologyOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
         }
 
-
+        ct.ThrowIfCancellationRequested();
+        var outcome = new { correlationId = orchId, causationId = orchId, eventType = "TOPOLOGY_FULL_ORCHESTRATION_INCOMPLETE", timestampUtc = DateTime.UtcNow, severity = "HIGH", success = false, orchId, stages = stageResults.Count };
+        await _auditTrail.LogAsync("TOPOLOGY_FULL_ORCHESTRATION_INCOMPLETE", outcome);
+        await PublishTopologyEventAsync("TOPOLOGY_FULL_ORCHESTRATION_INCOMPLETE", outcome, ct);
         return new TopologyOrchestrationResult(orchId, stageResults.Count, stageResults.Count, false, started, DateTime.UtcNow, sig, stageResults);
     }
 
     public async Task<TopologySearchResult> SearchTopologyByUetrAsync(string uetr, CancellationToken ct = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(uetr);
+        ct.ThrowIfCancellationRequested();
         _logger.LogInformation("[GlobalTopologyOrchestrator] SearchByUetr uetr={Uetr}", uetr);
-        var resp = await _httpClient.GetAsync($"{TopologyServiceEndpoints["api"]}/api/v1/topology/search/uetr/{uetr}", ct);
-        await _httpClient.PostAsJsonAsync($"{GraphApiEndpoint}/correlate", new { uetr, source = "TopologyOrchestrator", timestamp = DateTime.UtcNow }, ct);
-        await PublishTopologyEventAsync("TOPOLOGY_UETR_SEARCH", new { uetr, found = resp.IsSuccessStatusCode, timestamp = DateTime.UtcNow }, ct);
-        await _auditTrail.LogAsync("TopologyUetrSearch:" + uetr, new { status = resp.IsSuccessStatusCode ? "FOUND" : "NOT_FOUND" });
-        return new TopologySearchResult(uetr, resp.IsSuccessStatusCode, "resolved", "resolved", DateTime.UtcNow);
+        using var resp = await _httpClient.GetAsync($"{TopologyServiceEndpoints["api"]}/api/v1/topology/search/uetr/{Uri.EscapeDataString(uetr)}", ct);
+        resp.EnsureSuccessStatusCode();
+        var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+        {
+            PropertyNameCaseInsensitive = false,
+            RespectRequiredConstructorParameters = true,
+            AllowDuplicateProperties = false,
+            UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
+        };
+        var result = await resp.Content.ReadFromJsonAsync<TopologySearchResult>(options, ct);
+        if (result is null || !string.Equals(result.Uetr, uetr, StringComparison.Ordinal)
+            || result.Timestamp == default || result.NodePath is null || result.CorridorId is null
+            || (result.Found && (string.IsNullOrWhiteSpace(result.NodePath) || string.IsNullOrWhiteSpace(result.CorridorId)))
+            || (!result.Found && (result.NodePath.Length != 0 || result.CorridorId.Length != 0)))
+            throw new System.Text.Json.JsonException("Topology lookup response does not match the requested result contract");
+        using var correlation = await _httpClient.PostAsJsonAsync($"{GraphApiEndpoint}/correlate", new { uetr, source = "TopologyOrchestrator", timestamp = DateTime.UtcNow }, ct);
+        correlation.EnsureSuccessStatusCode();
+        await PublishTopologyEventAsync("TOPOLOGY_UETR_SEARCH", new { uetr, found = result.Found, timestamp = DateTime.UtcNow }, ct);
+        await _auditTrail.LogAsync("TopologyUetrSearch:" + uetr, new { status = result.Found ? "FOUND" : "NOT_FOUND" });
+        return result;
     }
 
     public async Task<TopologyHealthResult> CheckTopologyHealthAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         var healthId = $"THEALTH-{DateTime.UtcNow:yyyyMMddHHmmss}";
         int healthy = 0, unhealthy = 0;
-        var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
 
         var tasks = TopologyServiceEndpoints.Select(async ep =>
         {
             await semaphore.WaitAsync(ct);
             try
             {
-                var resp = await _httpClient.GetAsync($"{ep.Value}/health", ct);
+                using var resp = await _httpClient.GetAsync($"{ep.Value}/health", ct);
                 if (resp.IsSuccessStatusCode) Interlocked.Increment(ref healthy);
                 else Interlocked.Increment(ref unhealthy);
             }
-            catch { Interlocked.Increment(ref unhealthy); }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref unhealthy);
+                _logger.LogError("Topology health probe failed correlationId={CorrelationId} service={Service} exceptionType={ExceptionType}", healthId, ep.Key, ex.GetType().Name);
+            }
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
@@ -302,8 +388,18 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
 
     private async Task PublishTopologyEventAsync(string eventType, object payload, CancellationToken ct)
     {
-        try { await _httpClient.PostAsJsonAsync($"{EventHubEndpoint}/api/events/publish", new { eventType, payload, source = "GlobalTopologyOrchestrator", timestamp = DateTime.UtcNow }, ct); }
-        catch (Exception ex) { _logger.LogError(ex, "[GlobalTopologyOrchestrator] EventHub publish failed"); }
+        ct.ThrowIfCancellationRequested();
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync($"{EventHubEndpoint}/api/events/publish", new { eventType, payload, source = "GlobalTopologyOrchestrator", timestamp = DateTime.UtcNow }, ct);
+            response.EnsureSuccessStatusCode();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[GlobalTopologyOrchestrator] EventHub publish failed eventType={EventType}", eventType);
+            throw;
+        }
     }
 
     // ======================================================

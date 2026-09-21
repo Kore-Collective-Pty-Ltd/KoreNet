@@ -51,7 +51,6 @@ def build_outcome(
         "trn": payment.trn,
         "koreId": payment.kore_id,
         "beneficiaryBic": payment.beneficiary_bic,
-        "senderBic": payment.sender_bic,
         "amount": payment.amount,
         "currency": payment.currency,
         "ageMinutes": payment.age_minutes,

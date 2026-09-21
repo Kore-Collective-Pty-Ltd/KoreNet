@@ -111,7 +111,7 @@ class ApprovalAuthorityRefs:
     def full_default(cls) -> "ApprovalAuthorityRefs":
         return cls(
             ("Zaheer Sheikh CFO", "Bryan Maiden CEO"),
-            ("The Operator Ops",),
+            ("Guy Vandal Ops",),
         )
 
     @classmethod
@@ -1782,7 +1782,7 @@ def new_envelope_template(
                 "approvalStatement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
             },
             "PROCESS_ACK": {
-                "approverUserId": "The Operator Ops",
+                "approverUserId": "Guy Vandal Ops",
                 "approvalTimeUtc": "",
                 "method": "MFA",
                 "signatureRef": "",

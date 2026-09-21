@@ -118,7 +118,7 @@ namespace KoreNet.API.Controllers
                 {
                     var retrievalRequest = new BarclaysAccountRetrievalRequest
                     {
-                        EntityName = request.EntityName ?? "Spartan Global Inc",
+                        EntityName = request.EntityName ?? "Kore Collective Pty Ltd",
                         AccountType = request.AccountType ?? "Elite Corporate",
                         SortCode = sortCode
                     };

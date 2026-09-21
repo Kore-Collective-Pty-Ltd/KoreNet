@@ -78,7 +78,7 @@ public sealed class S13_LedgerReconciliationExecutor : ISectionExecutor
             {
                 Section = Section,
                 Status = SectionStatus.Failed,
-                ErrorCount = evidence.OrphanChainLinks + evidence.DuplicateEntryHashes,
+                ErrorCount = Math.Max(1, evidence.OrphanChainLinks + evidence.DuplicateEntryHashes),
                 ErrorJson = JsonSerializer.Serialize(new { error = "ledger_chain_broken", evidence.OrphanChainLinks, evidence.DuplicateEntryHashes })
             };
         }
@@ -88,6 +88,23 @@ public sealed class S13_LedgerReconciliationExecutor : ISectionExecutor
 
         // Hoist query outside loop to avoid N+1 round-trips
         var existingJobs = await _mergeJobRepo.GetByRunIdAsync(context.RunId, ct);
+
+        if (existingJobs.Any(job => job.TenantId != context.TenantId || job.RunId != context.RunId
+                || !Enum.IsDefined(job.LedgerType) || job.Status != LedgerMergeStatus.Completed)
+            || existingJobs.Select(job => job.LedgerType).Distinct().Count() != existingJobs.Count)
+        {
+            _logger.LogError("Section 13: conflicting reconciliation records for {CorrelationId}", context.CorrelationId);
+            await _auditRepo.AddAsync(GenesisAuditEntry.Create(
+                context.TenantId, context.RunId, Section, "LedgerReconciliationRetryBlocked",
+                "LedgerMergeJob", null, "existing_reconciliation_incomplete_or_conflicting", false,
+                null, context.CorrelationId), ct);
+            await _auditRepo.SaveChangesAsync(ct);
+            return new SectionExecutionResult
+            {
+                Section = Section, Status = SectionStatus.Failed, ErrorCount = 1,
+                ErrorJson = JsonSerializer.Serialize(new { error = "existing_reconciliation_incomplete_or_conflicting" })
+            };
+        }
 
         foreach (var ledgerType in ledgerTypes)
         {

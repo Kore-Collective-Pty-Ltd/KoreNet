@@ -71,20 +71,13 @@ public class PreFlightValidator
             await using var conn = new NpgsqlConnection(_pgCs);
             await conn.OpenAsync(ct);
             await using var cmd = new NpgsqlCommand(
-                "SELECT EXISTS(SELECT 1 FROM pg_advisory_locks WHERE classid = 777777)", conn);
-
-            try
+                "SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype = 'advisory' "
+                + "AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) "
+                + "AND (classid = 777777 OR (classid = 0 AND objid = 777777 AND objsubid = 1)))", conn);
+            if (await cmd.ExecuteScalarAsync(ct) is true)
             {
-                var exists = await cmd.ExecuteScalarAsync(ct);
-                if (exists is true)
-                {
-                    _logger.LogWarning("Active migration advisory lock detected");
-                    return false;
-                }
-            }
-            catch (NpgsqlException)
-            {
-                // pg_advisory_locks view may not exist; that's fine
+                _logger.LogWarning("Active migration advisory lock detected");
+                return false;
             }
 
             _logger.LogInformation("No active migration job detected");
@@ -92,8 +85,8 @@ public class PreFlightValidator
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Could not check for active migrations; proceeding");
-            return true;
+            _logger.LogError(ex, "Could not check for active migrations; verification failed");
+            return false;
         }
     }
 
@@ -101,28 +94,36 @@ public class PreFlightValidator
     {
         await using var conn = new NpgsqlConnection(_pgCs);
         await conn.OpenAsync(ct);
+        await using var transaction = await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
+        await using var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", conn, transaction);
+        await readOnly.ExecuteNonQueryAsync(ct);
 
         await using var cmd = new NpgsqlCommand(@"
-            SELECT table_schema || '.' || table_name AS table_name,
-                   (SELECT reltuples::bigint FROM pg_class c
-                    JOIN pg_namespace n ON n.oid = c.relnamespace
-                    WHERE n.nspname = t.table_schema AND c.relname = t.table_name) AS row_estimate
+            SELECT table_schema, table_name
             FROM information_schema.tables t
             WHERE table_type = 'BASE TABLE'
               AND table_schema NOT IN ('pg_catalog', 'information_schema')
-            ORDER BY table_schema, table_name", conn);
+            ORDER BY table_schema, table_name", conn, transaction);
 
+        var tables = new List<(string Schema, string Table)>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
+            tables.Add((reader.GetString(0), reader.GetString(1)));
+        await reader.CloseAsync();
+        using var identifiers = new NpgsqlCommandBuilder();
+        foreach (var (schema, table) in tables)
         {
-            var tableName = reader.GetString(0);
-            var rowCount = reader.IsDBNull(1) ? 0L : reader.GetInt64(1);
+            var tableName = identifiers.QuoteIdentifier(schema) + "." + identifiers.QuoteIdentifier(table);
+            await using var count = new NpgsqlCommand($"SELECT COUNT(*) FROM {tableName}", conn, transaction);
+            count.CommandTimeout = 600;
+            var rowCount = Convert.ToInt64(await count.ExecuteScalarAsync(ct));
             result.TableRowCounts[tableName] = rowCount;
-            result.PostgresTotalRows += rowCount;
+            result.PostgresTotalRows = checked(result.PostgresTotalRows + rowCount);
         }
+        await transaction.RollbackAsync(ct);
 
         result.PostgresTableCount = result.TableRowCounts.Count;
-        _logger.LogInformation("PostgreSQL snapshot: {Count} tables, ~{Rows} estimated total rows",
+        _logger.LogInformation("PostgreSQL snapshot: {Count} tables, {Rows} exact total rows",
             result.PostgresTableCount, result.PostgresTotalRows);
     }
 }

@@ -132,7 +132,6 @@ jobs:
             < deploy/omega30/settlement-risk-intelligence/k8s.yaml | kubectl apply -f -
           kubectl apply -f deploy/omega30/settlement-risk-intelligence/ingress.yaml
       - name: Roll out new images
-        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega30-settlement-risk-intelligence \
@@ -144,7 +143,7 @@ jobs:
           kubectl rollout status deployment/omega30-settlement-risk-intelligence -n default --timeout=180s
           kubectl rollout status deployment/mcp-settlement-risk-intelligence -n default --timeout=180s
       - name: Rollback on failure
-        if: failure() && steps.apply.outcome == 'success'
+        if: failure()
         run: |
           kubectl rollout undo deployment/omega30-settlement-risk-intelligence -n default || true
           kubectl rollout undo deployment/mcp-settlement-risk-intelligence -n default || true

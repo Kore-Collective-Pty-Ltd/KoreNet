@@ -34,19 +34,6 @@ def _get_float(key: str, default: float) -> float:
         return default
 
 
-# "ABOR" anywhere in a BIC is the signature of the fabricated-BIC family that litters
-# old evidence packs - MABORBEAXXX (fake Euroclear; genuine MGTCBEBEECL), FIABORJX
-# (fake FNB; genuine FIRNZAJJ), CABORJJ, BABORJX, IMABORWK and ~70 more. No genuine
-# counterparty BIC in this estate contains it, so substring is the correct test; a
-# prefix test would miss FIABORJX, which sat in the authoritative bank_profile table.
-BANNED_BIC_MARKERS = ("ABOR",)
-
-
-def is_banned_bic(bic: Optional[str]) -> bool:
-    normalised = (bic or "").strip().upper()
-    return any(marker in normalised for marker in BANNED_BIC_MARKERS)
-
-
 # Reconcile modes. OBSERVE never transmits; ACTIVE may (re)transmit via the gateway.
 MODE_OBSERVE = "observe"
 MODE_ACTIVE = "active"
@@ -245,14 +232,7 @@ class Settings:
 
     @property
     def transmit_configured(self) -> bool:
-        # Readiness only needs the gateway. A sender BIC is NOT invented here: PCR's
-        # source carries only the beneficiary, so transmit fails closed at send time
-        # unless a real KORE_SENDER_BIC is supplied.
-        return bool(self.swift_gateway_url)
-
-    @property
-    def sender_bic_is_banned(self) -> bool:
-        return is_banned_bic(self.sender_bic)
+        return bool(self.swift_gateway_url and self.sender_bic)
 
     def ack_format_for(self, receiver_bic: Optional[str]) -> str:
         """Which outbound nudge format to use for a given receiver BIC.

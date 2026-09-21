@@ -50,7 +50,7 @@ jobs:
         run: |
           JOB="hot-wallet-usdt-transfer-${{ inputs.job_name }}"
           kubectl create configmap hot-wallet-usdt-transfer-bundle -n "${{ env.NAMESPACE }}" \
-            --from-file=execute_hot_wallet_usdt_transfer.py=Scripts/execute_hot_wallet_usdt_transfer.py \
+            --from-file=execute_hot_wallet_usdt_transfer.py=scripts/execute_hot_wallet_usdt_transfer.py \
             --dry-run=client -o yaml | kubectl apply -f -
           kubectl delete job "${JOB}" -n "${{ env.NAMESPACE }}" --ignore-not-found
           sed \

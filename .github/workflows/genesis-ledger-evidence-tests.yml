@@ -1,0 +1,34 @@
+name: Genesis Ledger Evidence Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/GenesisLedgerEvidence.Tests/**'
+      - 'src/modules/KoreNet.GenesisFinalization/**'
+      - 'src/KoreNet.Persistence.Postgres/**'
+      - 'Directory.Build.*'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - 'NuGet.Config'
+      - '.github/workflows/genesis-ledger-evidence-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: genesis-ledger-evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: self-hosted
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test ledger evidence contracts
+        run: dotnet test tests/GenesisLedgerEvidence.Tests/GenesisLedgerEvidence.Tests.csproj --configuration Release --logger trx

@@ -106,7 +106,6 @@ jobs:
             < deploy/event-compliance-monitor/k8s.yaml | kubectl apply -f -
           kubectl apply -f deploy/event-compliance-monitor/ingress.yaml
       - name: Roll out new image
-        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/event-compliance-monitor \
@@ -115,6 +114,6 @@ jobs:
         run: |
           kubectl rollout status deployment/event-compliance-monitor -n default --timeout=180s
       - name: Rollback on failure
-        if: failure() && steps.apply.outcome == 'success'
+        if: failure()
         run: |
           kubectl rollout undo deployment/event-compliance-monitor -n default || true

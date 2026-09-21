@@ -4,7 +4,7 @@ Branch: `remediation/annotate-verifyfalse-20250919`
 
 Summary:
 - Annotated `verify=False` occurrences across scripts with inline TLS warnings.
-- Added remediation helpers and scripts: `Scripts/create_pr_branch.ps1`, `Scripts/verify_and_build.ps1`.
+- Added remediation helpers and scripts: `scripts/create_pr_branch.ps1`, `scripts/verify_and_build.ps1`.
 - Added JWKS validator, gRPC interceptor, proto scaffolding, and a sample refactor for `DeploymentConfigurationService`.
 
 How to verify locally:
@@ -12,7 +12,7 @@ How to verify locally:
 2. Run verification script (PowerShell):
 
 ```powershell
-./Scripts/verify_and_build.ps1
+./scripts/verify_and_build.ps1
 ```
 
 Notes for reviewers:

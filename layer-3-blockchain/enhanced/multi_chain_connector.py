@@ -20,6 +20,7 @@ Features:
 import asyncio
 import json
 import logging
+import os
 from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, Optional, List, Tuple, Union, Callable
 from dataclasses import dataclass, asdict
@@ -215,6 +216,12 @@ class MultiChainConnector:
             "auto_retry_failed": True,
             "slippage_tolerance": Decimal("0.01"),  # 1%
         }
+
+        # Confirmation depth at which a transaction is reported CONFIRMED.
+        self.bitcoin_confirmation_target = int(
+            os.getenv("BITCOIN_CONFIRMATION_TARGET", "6")
+        )
+        self.tron_confirmation_target = int(os.getenv("TRON_CONFIRMATION_TARGET", "19"))
 
         # Blockchain clients
         self.web3_clients: Dict[ChainType, Web3] = {}
@@ -890,39 +897,23 @@ class MultiChainConnector:
             raise
 
     async def _execute_bridge_operation(self, bridge_tx_id: str) -> None:
-        """Execute cross-chain bridge operation"""
-        try:
-            bridge_tx = self.cross_chain_transactions[bridge_tx_id]
+        """Execute cross-chain bridge operation.
 
-            # Step 1: Lock assets on source chain
-            bridge_tx.bridge_status = BridgeStatus.SOURCE_CONFIRMED
-            bridge_tx.updated_at = datetime.now(timezone.utc).isoformat()
-
-            # For demonstration - in production this would interact with bridge contracts
-            await asyncio.sleep(5)  # Execute bridge processing time
-
-            # Step 2: Bridge processing
-            bridge_tx.bridge_status = BridgeStatus.BRIDGING
-            bridge_tx.updated_at = datetime.now(timezone.utc).isoformat()
-            await asyncio.sleep(10)
-
-            # Step 3: Mint/unlock on destination chain
-            bridge_tx.bridge_status = BridgeStatus.DESTINATION_PENDING
-            bridge_tx.updated_at = datetime.now(timezone.utc).isoformat()
-            await asyncio.sleep(5)
-
-            # Step 4: Complete bridge
-            bridge_tx.bridge_status = BridgeStatus.COMPLETED
-            bridge_tx.updated_at = datetime.now(timezone.utc).isoformat()
-
-            logger.info(f"Bridge operation completed: {bridge_tx_id}")
-
-        except Exception as e:
-            logger.error(f"Bridge operation failed {bridge_tx_id}: {e}")
-            bridge_tx = self.cross_chain_transactions[bridge_tx_id]
-            bridge_tx.bridge_status = BridgeStatus.FAILED
-            bridge_tx.error_message = str(e)
-            bridge_tx.updated_at = datetime.now(timezone.utc).isoformat()
+        Fails closed: the previous body advanced the transaction to COMPLETED on
+        a timer with no lock, mint or unlock on either chain, so a bridge that
+        moved nothing reported as settled.
+        """
+        bridge_tx = self.cross_chain_transactions[bridge_tx_id]
+        bridge_tx.bridge_status = BridgeStatus.FAILED
+        bridge_tx.error_message = (
+            "Cross-chain bridge execution is not implemented: no lock on the "
+            "source chain and no mint/unlock on the destination chain are "
+            "performed. Route through an audited bridge contract."
+        )
+        bridge_tx.updated_at = datetime.now(timezone.utc).isoformat()
+        logger.error(
+            f"Bridge operation {bridge_tx_id} refused: execution path not implemented"
+        )
 
     async def _get_evm_transaction_status(
         self, tx_hash: str, chain_type: ChainType
@@ -973,30 +964,113 @@ class MultiChainConnector:
             }
 
     async def _get_bitcoin_transaction_status(self, tx_hash: str) -> Dict[str, Any]:
-        """Get Bitcoin transaction status"""
-        # Implementation for Bitcoin transaction status
-        return {
-            "tx_hash": tx_hash,
-            "status": TransactionStatus.CONFIRMED.value,
-            "confirmations": 6,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
+        """Get Bitcoin transaction status from Bitcoin Core RPC.
 
-    async def _get_tron_transaction_status(self, tx_hash: str) -> Dict[str, Any]:
-        """Get TRON transaction status"""
+        Confirmations are read from the node. They are never assumed: a fixed
+        depth would assert finality for a transaction that may not exist.
+        """
         try:
-            tx_info = self.tron_client.get_transaction(tx_hash)
+            import aiohttp
+
+            btc_config = self.chain_configs.get("bitcoin")
+            rpc_url = (
+                btc_config.rpc_url
+                if btc_config
+                else os.getenv("BITCOIN_RPC_URL", "http://localhost:8332")
+            )
+            rpc_user = os.getenv("BITCOIN_RPC_USER")
+            rpc_pass = os.getenv("BITCOIN_RPC_PASSWORD")
+
+            if not rpc_user or not rpc_pass:
+                raise RuntimeError(
+                    "BITCOIN_RPC_USER and BITCOIN_RPC_PASSWORD must be configured"
+                )
+
+            payload = {
+                "jsonrpc": "2.0",
+                "id": "korenet-btc-status",
+                "method": "getrawtransaction",
+                "params": [tx_hash, True],
+            }
+
+            auth = aiohttp.BasicAuth(rpc_user, rpc_pass)
+            async with aiohttp.ClientSession() as session:
+                async with session.post(rpc_url, json=payload, auth=auth) as resp:
+                    result = await resp.json()
+
+            if result.get("error"):
+                return {
+                    "tx_hash": tx_hash,
+                    "status": TransactionStatus.FAILED.value,
+                    "confirmations": None,
+                    "error": str(result["error"]),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+
+            tx = result.get("result") or {}
+            confirmations = tx.get("confirmations", 0)
 
             return {
                 "tx_hash": tx_hash,
                 "status": (
                     TransactionStatus.CONFIRMED.value
-                    if tx_info
+                    if confirmations >= self.bitcoin_confirmation_target
                     else TransactionStatus.PENDING.value
                 ),
-                "confirmations": (
-                    19 if tx_info else 0
-                ),  # TRON is typically considered confirmed after 19 blocks
+                "confirmations": confirmations,
+                "block_hash": tx.get("blockhash"),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+
+        except Exception as e:
+            logger.error(f"Failed to get Bitcoin transaction status: {e}")
+            return {
+                "tx_hash": tx_hash,
+                "status": TransactionStatus.FAILED.value,
+                "confirmations": None,
+                "error": str(e),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+
+    async def _get_tron_transaction_status(self, tx_hash: str) -> Dict[str, Any]:
+        """Get TRON transaction status"""
+        try:
+            tx_info = self.tron_client.get_transaction_info(tx_hash)
+            if not tx_info:
+                return {
+                    "tx_hash": tx_hash,
+                    "status": TransactionStatus.PENDING.value,
+                    "confirmations": 0,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+
+            tx_block = tx_info.get("blockNumber")
+            current_block = self.tron_client.get_latest_block_number()
+            confirmations = (
+                max(current_block - tx_block, 0)
+                if tx_block is not None and current_block is not None
+                else None
+            )
+
+            receipt_result = (tx_info.get("receipt") or {}).get("result")
+            failed = receipt_result not in (None, "SUCCESS")
+
+            if failed:
+                status = TransactionStatus.FAILED.value
+            elif confirmations is None:
+                status = TransactionStatus.PENDING.value
+            else:
+                status = (
+                    TransactionStatus.CONFIRMED.value
+                    if confirmations >= self.tron_confirmation_target
+                    else TransactionStatus.PENDING.value
+                )
+
+            return {
+                "tx_hash": tx_hash,
+                "status": status,
+                "confirmations": confirmations,
+                "block_number": tx_block,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -1005,6 +1079,7 @@ class MultiChainConnector:
             return {
                 "tx_hash": tx_hash,
                 "status": TransactionStatus.FAILED.value,
+                "confirmations": None,
                 "error": str(e),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }

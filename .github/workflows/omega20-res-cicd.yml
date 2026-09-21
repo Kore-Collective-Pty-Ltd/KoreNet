@@ -128,13 +128,12 @@ jobs:
           RES_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.RES_WORKLOAD_IDENTITY_CLIENT_ID }}
         run: |
           rendered_manifest="${RUNNER_TEMP}/omega20-res-k8s.yaml"
-          bash Scripts/ci/render-k8s-manifest.sh \
+          bash scripts/ci/render-k8s-manifest.sh \
             deploy/omega20/residency-intelligence/k8s.yaml "$rendered_manifest" \
             KEYVAULT_NAME AZURE_TENANT_ID RES_WORKLOAD_IDENTITY_CLIENT_ID
           kubectl apply --dry-run=server -f "$rendered_manifest"
           kubectl apply -f "$rendered_manifest"
       - name: Roll out new images
-        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega20-residency-intelligence \
@@ -146,7 +145,7 @@ jobs:
           kubectl rollout status deployment/omega20-residency-intelligence -n default --timeout=180s
           kubectl rollout status deployment/mcp-residency-intelligence -n default --timeout=180s
       - name: Rollback on failure
-        if: failure() && steps.apply.outcome == 'success'
+        if: failure()
         run: |
           kubectl rollout undo deployment/omega20-residency-intelligence -n default || true
           kubectl rollout undo deployment/mcp-residency-intelligence -n default || true

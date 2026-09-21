@@ -100,7 +100,7 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
             }
         }
 
-        var krptPath = Path.Combine(Path.GetDirectoryName(_configBasePath) ?? _configBasePath, "krpt", "triggers.yaml");
+        var krptPath = ResolveKrptTriggersPath();
         if (File.Exists(krptPath))
         {
             _logger.LogDebug("Loading KRPT triggers from: {Path}", krptPath);
@@ -109,7 +109,10 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
         }
         else
         {
-            _logger.LogWarning("KRPT trigger file not found: {FilePath}", krptPath);
+            _logger.LogWarning(
+                "KRPT trigger file not found: {FilePath} (derived from SENTINEL_CONFIG_PATH={ConfigBasePath})",
+                krptPath,
+                _configBasePath);
         }
 
         Validate(merged);
@@ -459,6 +462,13 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
         return null;
     }
 
+    /// <summary>
+    /// The KRPT registry is mounted as a sibling of the sentinel config directory, so the
+    /// deployment's krpt volumeMount must equal dirname(SENTINEL_CONFIG_PATH)/krpt.
+    /// </summary>
+    private string ResolveKrptTriggersPath() =>
+        Path.Combine(Path.GetDirectoryName(_configBasePath) ?? _configBasePath, "krpt", "triggers.yaml");
+
     public void Validate(MergedSentinelConfig config)
     {
         var errors = new List<string>();
@@ -512,7 +522,12 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
                 errors.Add("LIVE mode requires at least one escalation tier; none were loaded");
 
             if (config.KrptTriggers.Krpt.Triggers.Count == 0)
-                errors.Add("LIVE mode requires at least one KRPT trigger; none were loaded");
+            {
+                var krptPath = ResolveKrptTriggersPath();
+                errors.Add(
+                    $"LIVE mode requires at least one KRPT trigger; none were loaded from {krptPath} " +
+                    $"(SENTINEL_CONFIG_PATH={_configBasePath}, file present: {File.Exists(krptPath)})");
+            }
         }
 
         if (errors.Count > 0)

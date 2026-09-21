@@ -125,7 +125,7 @@ def execute_server_side_kip_resync():
 
         kip_command = [
             sys.executable,
-            "Scripts/resync_all_payments_with_kip.py",
+            "scripts/resync_all_payments_with_kip.py",
             "--out-dir",
             os.environ["KIP_OUT_DIR"],
             "--layout",

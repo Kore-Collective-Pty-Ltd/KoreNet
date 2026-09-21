@@ -91,7 +91,7 @@ spec:
             - name: AUTH_ALLOW_ALL_M365_USERS
               value: "true"
             - name: AUTH_ALLOWED_M365_DOMAINS
-              value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
+              value: "korenet.cloud,korenet.vip,korechain.cloud"
             - name: KORENET_SERVICE_SECRET
               valueFrom:
                 secretKeyRef:

@@ -26,7 +26,7 @@ def _ctx(**kw):
         amount=100.0,
         currency="ZAR",
         kore_id="KID",
-        uetr="d9c4f1a2-3b5e-4c8a-9f2d-6e7b1a4c8d30",
+        uetr="11111111-1111-4111-8111-111111111111",
     )
     base.update(kw)
     return BankDocumentContext(**base)
@@ -73,6 +73,9 @@ def test_pay_pack_bridge_derives_settlement_no_fabrication():
     assert tx_pending["confirmed_settlement"] is False
     assert tx_pending["reconciliation_passed"] is False
     assert tx_pending["blockchain_anchor"] == ""  # no fabricated sha256 anchor
+    assert tx_pending["gpi_status"] == "ACSP"
+    assert tx_pending["gpi_status_description"] == "Accepted Settlement In Process"
+    assert tx_pending["apo_state"] == "PENDING"
 
     tx_settled = build_template_tx(
         _ctx(settlement_confirmed=True, blockchain_anchor="0xREALTX"), profile
@@ -80,3 +83,6 @@ def test_pay_pack_bridge_derives_settlement_no_fabrication():
     assert tx_settled["settlement_status"] == "SETTLED"
     assert tx_settled["confirmed_settlement"] is True
     assert tx_settled["blockchain_anchor"] == "0xREALTX"
+    assert tx_settled["gpi_status"] == "ACSC"
+    assert tx_settled["gpi_status_description"] == "Accepted Settlement Completed"
+    assert tx_settled["apo_state"] == "SPENDABLE"

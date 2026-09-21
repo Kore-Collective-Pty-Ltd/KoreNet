@@ -6,7 +6,7 @@ Overview
 - Output: JSON response from the service which should include job/report identifiers or links.
 
 File
-- Tools/postpaymentreport_client.py
+- tools/postpaymentreport_client.py
 
 Prereqs
 - Python 3.12+
@@ -26,11 +26,11 @@ Environment variables
 
 Usage
 - With args:
-  python3 Tools/postpaymentreport_client.py bfj-20250913-uetr-094206 BFJ-20250913094206
+  python3 tools/postpaymentreport_client.py bfj-20250913-uetr-094206 BFJ-20250913094206
 - With env:
   export KORENET_UETR=bfj-20250913-uetr-094206
   export KORENET_PID=BFJ-20250913094206
-  python3 Tools/postpaymentreport_client.py
+  python3 tools/postpaymentreport_client.py
 
 Notes
 - The client uses a dynamic unary-unary call, so ensure package/service/method envs match the deployed App Service gRPC signature.

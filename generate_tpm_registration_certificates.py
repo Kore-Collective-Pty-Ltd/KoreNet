@@ -31,7 +31,10 @@ from custody_registration_guard import (  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from Tools.isin_registry import ISINRegistry
+try:
+    from tools.isin_registry import ISINRegistry
+except ModuleNotFoundError:
+    from Tools.isin_registry import ISINRegistry
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4

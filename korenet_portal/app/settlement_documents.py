@@ -1,11 +1,11 @@
-"""Bank-branded settlement PDFs: payslip, pay pack v7.7.7, SWIFT extracts, recon."""
+"""Internal settlement reports from supplied records, without bank attestation."""
 
 from __future__ import annotations
 
 import io
 import json
-from datetime import datetime, timezone
-from typing import Any, Optional
+from html import escape
+from typing import Any
 
 try:
     from reportlab.lib import colors
@@ -13,13 +13,13 @@ try:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table, TableStyle
 
     HAS_REPORTLAB = True
 except ImportError:
     HAS_REPORTLAB = False
 
-from app.deal_detail import build_text_pdf
+from .forensic_report import _text_pdf
 
 PAY_PACK_VERSION = "7.7.7"
 
@@ -55,36 +55,68 @@ def _bank_color(bank: str) -> str:
     return BANK_COLORS["default"]
 
 
+def _display_text(value: str) -> str:
+    return "".join(
+        f"\\x{ord(character):02x}" if ord(character) < 32 and character != "\n"
+        else character.encode("ascii", errors="backslashreplace").decode("ascii")
+        for character in value
+    )
+
+
 def _deal_fields(settlement: dict[str, Any]) -> dict[str, str]:
+    fields = {
+        "koreId": "koreId",
+        "reference": "reference",
+        "uetr": "uetr",
+        "beneficiary": "beneficiary",
+        "bank": "bank",
+        "amount": "amount",
+        "currency": "currency",
+        "status": "status",
+        "settled": "settlement_time",
+        "confirmation": "confirmation_code",
+    }
     return {
-        "koreId": str(settlement.get("koreId") or settlement.get("reference") or "-"),
-        "uetr": str(settlement.get("uetr") or settlement.get("confirmation_code") or "-"),
-        "beneficiary": str(settlement.get("beneficiary") or "-"),
-        "bank": str(settlement.get("bank") or "-"),
-        "amount": str(settlement.get("amount") or "0"),
-        "currency": str(settlement.get("currency") or "USD"),
-        "status": str(settlement.get("status") or "SETTLED"),
-        "settled": str(settlement.get("settlement_time") or datetime.now(timezone.utc).isoformat()),
-        "confirmation": str(settlement.get("confirmation_code") or "-"),
+        label: (
+            "NOT SUPPLIED" if key not in settlement else
+            "NULL" if settlement[key] is None else
+            '""' if settlement[key] == "" else
+            _display_text(str(settlement[key]))
+        )
+        for label, key in fields.items()
     }
 
 
 def _seal_footer() -> str:
     return (
-        "BANK STAMPED & SEALED · OMEGA777 · ETERNAL LIFE · SUPREME SATOSHI · "
-        "Kore Collective (Pty) Ltd · Reg 2020/118214/07 · LICK-SIGNED"
+        "INTERNAL REPORT | Supplied data only; not independently verified. "
+        "Not a bank-issued confirmation, stamp, seal, or digital signature. "
+        "Non-ASCII source characters are displayed as literal Unicode escapes. "
+        "Verified outcomes require authentic source evidence and independent validation."
     )
+
+
+def _supplied_evidence(settlement: dict[str, Any]) -> str:
+    evidence = settlement.get("evidence")
+    if evidence is None or evidence == "" or evidence == {} or evidence == []:
+        return "UNKNOWN - no evidence supplied."
+    if isinstance(evidence, str):
+        return _display_text(evidence)
+    return json.dumps(evidence, ensure_ascii=True, indent=2)
 
 
 def _plain_body(title: str, settlement: dict[str, Any], extra: str = "") -> str:
     f = _deal_fields(settlement)
     base = (
         f"{title}\n\n"
-        f"KoreId: {f['koreId']}\nUETR: {f['uetr']}\n"
+        f"{_seal_footer()}\n\n"
+        f"KoreId: {f['koreId']}\nReference: {f['reference']}\nUETR: {f['uetr']}\n"
         f"Beneficiary: {f['beneficiary']}\nBank: {f['bank']}\n"
-        f"Amount: {f['amount']} {f['currency']}\nStatus: {f['status']}\n"
-        f"Settled: {f['settled']}\nConfirmation: {f['confirmation']}\n\n"
-        f"{extra}\n\n{_seal_footer()}\n"
+        f"Amount: {f['amount']} {f['currency']}\nReported status: {f['status']}\n"
+        f"Reported settlement time: {f['settled']}\nReported confirmation: {f['confirmation']}\n"
+        "Verified outcome: UNKNOWN\n\n"
+        f"{extra}\n\nSupplied evidence (not independently verified):\n"
+        f"{_supplied_evidence(settlement)}\n\n{_seal_footer()}\n"
     )
     return base
 
@@ -101,20 +133,29 @@ def _build_reportlab_pdf(title: str, settlement: dict[str, Any], sections: list[
     seal_style = ParagraphStyle("S", parent=n_style, fontSize=7, alignment=TA_CENTER, textColor=colors.grey)
 
     story = [
-        Paragraph(f["bank"], t_style),
-        Paragraph(title, t_style),
+        Paragraph("KoreNet Internal Report", t_style),
+        Paragraph(escape(title), t_style),
+        Paragraph(escape(_seal_footer()), n_style),
         Spacer(1, 4),
-        Paragraph(f"KoreId {f['koreId']} · UETR {f['uetr']}", n_style),
+        Paragraph(escape(f"Reported bank: {f['bank']}"), n_style),
+        Paragraph(escape(f"KoreId {f['koreId']} | UETR {f['uetr']}"), n_style),
         Spacer(1, 8),
     ]
     summary = [
         ["Field", "Value"],
         ["Amount", f"{f['amount']} {f['currency']}"],
         ["Beneficiary", f["beneficiary"]],
-        ["Status", f["status"]],
-        ["Settled", f["settled"]],
+        ["Reported status", f["status"]],
+        ["Reported settlement time", f["settled"]],
+        ["Reference", f["reference"]],
+        ["Reported confirmation", f["confirmation"]],
+        ["Verified outcome", "UNKNOWN"],
     ]
-    tbl = Table(summary, colWidths=[90, 380])
+    tbl = Table(
+        [[Preformatted(value, n_style, maxLineLength=55) for value in row] for row in summary],
+        colWidths=[130, 340],
+        repeatRows=1,
+    )
     tbl.setStyle(
         TableStyle(
             [
@@ -129,112 +170,118 @@ def _build_reportlab_pdf(title: str, settlement: dict[str, Any], sections: list[
     story.append(tbl)
     story.append(Spacer(1, 10))
     for head, text in sections:
-        story.append(Paragraph(head, h_style))
-        story.append(Paragraph(text, n_style))
+        story.append(Paragraph(escape(head), h_style))
+        story.append(Paragraph(escape(text).replace("\n", "<br/>"), n_style))
         story.append(Spacer(1, 6))
-    story.append(Paragraph(_seal_footer(), seal_style))
+    story.append(Paragraph("Supplied evidence (not independently verified)", h_style))
+    story.append(Preformatted(_supplied_evidence(settlement), n_style, maxLineLength=85))
+    story.append(Paragraph(escape(_seal_footer()), seal_style))
     doc.build(story)
     return buf.getvalue()
 
 
 def generate_document_pdf(doc_type: str, settlement: dict[str, Any]) -> bytes:
-    """Generate a bank-branded PDF for the given settlement document type."""
+    """Generate an internal report; document type does not establish an outcome."""
     f = _deal_fields(settlement)
     templates: dict[str, tuple[str, list[tuple[str, str]]]] = {
         "payslip": (
-            "Settlement Payslip",
+            "Internal Settlement Payslip Report",
             [
-                ("Payment Summary", f"Net settlement {f['amount']} {f['currency']} to {f['beneficiary']}."),
-                ("Employer / Originator", f["bank"]),
-                ("Reference", f"UETR {f['uetr']} · KoreId {f['koreId']}"),
+                ("Payment Summary", f"Reported amount {f['amount']} {f['currency']}; beneficiary {f['beneficiary']}."),
+                ("Reported Bank", f["bank"]),
+                ("Reference", f"UETR {f['uetr']} | KoreId {f['koreId']}"),
             ],
         ),
         "credit-line-confirmation": (
-            "Credit Line Transmission Confirmation",
+            "Internal Credit Line Transmission Report",
             [
-                ("Attestation", "Sovereign credit line deed broadcast to beneficiary bank."),
-                ("Credit Line Type", "SOVEREIGN_TREASURY"),
-                ("Delivery", f"Confirmed sent via KoreNet treasury at {f['settled']}."),
+                ("Attestation", "UNKNOWN - credit line transmission has not been verified."),
+                ("Credit Line Type", "UNKNOWN - not inferred from settlement data."),
+                ("Delivery", "UNKNOWN - requires source delivery evidence."),
             ],
         ),
         "token-confirmation": (
-            "Token Issuance Confirmation",
+            "Internal Token Issuance Report",
             [
-                ("Token Class", "M1 against settled underlying"),
-                ("Amount", f"{f['amount']} {f['currency']} equivalent"),
-                ("Anchor", "LICK-signed · KoreChain-anchored"),
+                ("Token Class", "UNKNOWN - issuance and underlying settlement not verified."),
+                ("Reported Settlement Amount", f"{f['amount']} {f['currency']}"),
+                ("Anchor", "UNKNOWN - signature and chain anchoring not verified."),
             ],
         ),
         "comprehensive-recon": (
             "Comprehensive Reconciliation Report",
             [
-                ("Nostro", "Sender and beneficiary nostro positions reconciled."),
-                ("Ledger", "Customer, Core, Kore, Treasury, Compliance ledgers aligned."),
-                ("Credit Line", "UIL / credit line deed matched to settlement amount."),
-                ("Tokens", "M1 supply reconciled to underlying asset."),
-                ("Payment", f"Bank credit {f['amount']} {f['currency']} confirmed."),
+                ("Nostro", "UNKNOWN - position reconciliation not verified."),
+                ("Ledger", "UNKNOWN - ledger alignment not verified."),
+                ("Credit Line", "UNKNOWN - deed matching not verified."),
+                ("Tokens", "UNKNOWN - supply reconciliation not verified."),
+                ("Payment", f"Reported amount {f['amount']} {f['currency']}; bank credit not verified."),
             ],
         ),
         "proof-of-payment": (
-            "Proof of Payment",
-            [("Payment", f"Confirmed {f['amount']} {f['currency']} to {f['beneficiary']}.")],
+            "Internal Payment Report - Not Proof of Payment",
+            [("Payment", f"Reported {f['amount']} {f['currency']} to {f['beneficiary']}; outcome UNKNOWN.")],
         ),
         "transfer-slip": (
             "Transfer Slip",
-            [("Transfer", f"UETR {f['uetr']} · Ref {f['confirmation']}")],
+            [("Transfer", f"Reported UETR {f['uetr']} | Confirmation {f['confirmation']}")],
         ),
         "ott-remittance": (
             "OTT Remittance Advice",
-            [("OTT", "Out-of-territory treasury remittance advice with sovereign corridor routing.")],
+            [("OTT", "UNKNOWN - remittance and corridor routing not verified.")],
         ),
         "bank-acknowledgement": (
-            "Bank Acknowledgement",
-            [("ACK", f"{f['bank']} acknowledges receipt and booking of settlement.")],
+            "Internal Bank Acknowledgement Report",
+            [("ACK", "UNKNOWN - bank receipt and booking not verified.")],
         ),
         "settlement-confirmation": (
-            "Settlement Confirmation",
-            [("Settlement", f"T+0 settlement confirmed · Status {f['status']}.")],
+            "Internal Settlement Report",
+            [("Settlement", f"Reported status {f['status']}; settlement outcome UNKNOWN.")],
         ),
         "mt910": (
-            "SWIFT MT910 Confirmation of Credit",
+            "Internal MT910 Evidence Report",
             [
-                ("MT910", f":20:{f['koreId']}\n:21:{f['uetr']}\n:32A:{f['settled'][:8]}{f['currency']}{f['amount']}"),
+                ("MT910", "UNKNOWN - no SWIFT message is synthesized from settlement fields."),
             ],
         ),
         "mt950": (
-            "SWIFT MT950 Statement Message",
+            "Internal MT950 Evidence Report",
             [
-                ("MT950", f"Statement extract for deal {f['koreId']} showing credited amount."),
+                ("MT950", "UNKNOWN - statement entries and credit not verified."),
             ],
         ),
         "statement-extract-sender": (
-            "Sender Bank Statement Extract",
-            [("Debit Entry", f"Outgoing {f['amount']} {f['currency']} · UETR {f['uetr']}")],
+            "Internal Sender Statement Report",
+            [("Debit Entry", "UNKNOWN - sender debit not verified.")],
         ),
         "statement-extract-beneficiary": (
-            "Beneficiary Bank Statement Extract",
-            [("Credit Entry", f"Incoming {f['amount']} {f['currency']} · UETR {f['uetr']}")],
+            "Internal Beneficiary Statement Report",
+            [("Credit Entry", "UNKNOWN - beneficiary credit not verified.")],
         ),
         "deposit-slip": ("Deposit Slip", [("Deposit", f"Amount {f['amount']} {f['currency']}")]),
-        "wire-confirmation": ("Wire Confirmation", [("Wire", f"Fed/SWIFT wire confirmed {f['uetr']}")]),
-        "mt103-confirmation": ("SWIFT MT103", [("MT103", f"Customer transfer {f['uetr']}")]),
-        "release-notes": ("Release Notes", [("Release", "Treasury release against settled underlying.")]),
+        "wire-confirmation": ("Internal Wire Report", [("Wire", "UNKNOWN - wire execution not verified.")]),
+        "mt103-confirmation": ("Internal MT103 Evidence Report", [("MT103", "UNKNOWN - transfer message not verified.")]),
+        "release-notes": ("Release Notes", [("Release", "UNKNOWN - treasury release and underlying settlement not verified.")]),
     }
 
     if doc_type == "pay-pack-v777":
         return generate_pay_pack_v777(settlement)
 
     if doc_type not in templates:
-        return build_text_pdf(doc_type, _plain_body(doc_type, settlement))
+        title = f"Internal Report: {doc_type}"
+        return _text_pdf([("Supplied Record", _plain_body(title, settlement))], title)
 
     title, sections = templates[doc_type]
     if HAS_REPORTLAB:
         return _build_reportlab_pdf(title, settlement, sections)
-    return build_text_pdf(title, _plain_body(title, settlement, "\n".join(t for _, t in sections)))
+    return _text_pdf(
+        [("Supplied Record", _plain_body(title, settlement, "\n".join(t for _, t in sections)))],
+        title,
+    )
 
 
 def generate_pay_pack_v777(settlement: dict[str, Any]) -> bytes:
-    """Consolidated Pay Pack PDF v7.7.7 with all recons, traces, and bank-branded seals."""
+    """Consolidated internal Pay Pack with reported fields and supplied evidence."""
     f = _deal_fields(settlement)
     doc_types = [
         "payslip",
@@ -252,31 +299,32 @@ def generate_pay_pack_v777(settlement: dict[str, Any]) -> bytes:
         "statement-extract-beneficiary",
     ]
     if not HAS_REPORTLAB:
-        parts = [f"PAY PACK v{PAY_PACK_VERSION}", ""]
+        parts = [f"INTERNAL PAY PACK v{PAY_PACK_VERSION}", _seal_footer(), ""]
         for dt in doc_types:
             parts.append(_plain_body(dt.replace("-", " ").title(), settlement))
             parts.append("---")
-        return build_text_pdf(f"Pay Pack v{PAY_PACK_VERSION}", "\n".join(parts))
+        return _text_pdf([("Supplied Records", "\n".join(parts))], f"Internal Pay Pack v{PAY_PACK_VERSION}")
 
     sections: list[tuple[str, str]] = [
         ("Pay Pack Index", f"Consolidated settlement archive v{PAY_PACK_VERSION} for KoreId {f['koreId']}."),
     ]
     for dt in doc_types:
         title = dt.replace("-", " ").title()
-        sections.append((title, _plain_body(title, settlement).split("\n\n")[1][:500]))
+        sections.append((title, "Internal report section; verified outcome UNKNOWN. See supplied records and evidence."))
     sections.append(
         (
-            "Individual Trace Bundle",
+            "Internal Document Index",
             json.dumps(
                 {
                     "version": PAY_PACK_VERSION,
                     "koreId": f["koreId"],
                     "uetr": f["uetr"],
                     "documents": doc_types,
-                    "seals": ["OMEGA777", "ETERNAL_LIFE", "SUPREME_SATOSHI"],
+                    "verification": "UNKNOWN",
+                    "document_origin": "INTERNAL_REPORT",
                 },
                 indent=2,
-            )[:1200],
+            ),
         )
     )
-    return _build_reportlab_pdf(f"PAY PACK v{PAY_PACK_VERSION}", settlement, sections)
+    return _build_reportlab_pdf(f"INTERNAL PAY PACK v{PAY_PACK_VERSION}", settlement, sections)

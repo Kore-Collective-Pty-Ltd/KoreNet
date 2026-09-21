@@ -113,6 +113,25 @@ def _is_scanned(path: str) -> bool:
     return Path(path).suffix.lower() in SCANNED_SUFFIXES
 
 
+def test_deployment_backup_receipts_are_ignored_without_hiding_release_evidence(tmp_path):
+    subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
+    (tmp_path / ".gitignore").write_bytes((REPO_ROOT / ".gitignore").read_bytes())
+    cases = {
+        "Receipts/deploy-default-korenet-api.backup.yaml": True,
+        "Receipts/deploy-example.backup.yml": True,
+        "Receipts/rollout-verification.md": False,
+        "Receipts/rollout.parameters.json": False,
+        "deploy/k8s/example.yaml": False,
+    }
+    for path, ignored in cases.items():
+        result = subprocess.run(
+            ["git", "check-ignore", "--no-index", "--", path],
+            cwd=tmp_path, capture_output=True, text=True,
+        )
+        assert result.returncode in (0, 1), result.stderr
+        assert (result.returncode == 0) == ignored, path
+
+
 def _decoded_credential(blob: str) -> str | None:
     try:
         decoded = base64.b64decode(blob, validate=True).decode("utf-8", "ignore")
@@ -331,3 +350,93 @@ def test_credential_baseline_has_no_stale_entries():
         f"{len(stale)} baseline entr(ies) are fixed or gone. Remove them — the "
         "ratchet only holds if it shrinks:\n  " + "\n  ".join(stale)
     )
+
+
+# A bare `admin_pk = "0x<64 hex>"` is neither a rendered manifest nor a getenv
+# default, so both checks above missed the published Hardhat account[0] key that
+# turned out to own twelve tokens on chain 7777.
+KEY_ASSIGNMENT = re.compile(
+    r"""(?:^|[\s({\[,])(?:const |let |var |\$)?([A-Za-z_][A-Za-z0-9_]*)"""
+    r"""\s*[:=]\s*['"]?(?:0[xX])?[0-9a-fA-F]{64}['"]?"""
+)
+
+# setenv("KORE_RELAYER_SUBMITTER_KEY", "0x<64 hex>") — name and value are siblings.
+KEY_NAME_VALUE_PAIR = re.compile(
+    r"""['"]([A-Za-z0-9_.\-]+)['"]\s*[,:]\s*['"](?:0[xX])?[0-9a-fA-F]{64}['"]"""
+)
+
+# Public keys and digests share the 64-hex shape; neither is a credential.
+NON_SECRET_CONTEXT = DIGEST_CONTEXT + ("public", "pub")
+
+
+def _names_bound_to_hex64(line: str) -> list[str]:
+    return [m.group(1) for m in KEY_ASSIGNMENT.finditer(line)] + [
+        m.group(1) for m in KEY_NAME_VALUE_PAIR.finditer(line)
+    ]
+
+
+def _is_key_identifier(name: str) -> bool:
+    normalised = _normalise_identifier(name)
+    if any(marker in normalised for marker in NON_SECRET_CONTEXT):
+        return False
+    if any(marker in normalised for marker in PRIVATE_KEY_CONTEXT):
+        return True
+    return normalised.endswith("pk") or normalised.endswith("key")
+
+
+def _raw_private_keys_in_source() -> list[str]:
+    """``path:line`` for every 32-byte key literal bound to a key-shaped name."""
+    findings: list[str] = []
+    for rel in _tracked_files():
+        if Path(rel).suffix.lower() not in SOURCE_SUFFIXES:
+            continue
+        try:
+            content = (REPO_ROOT / rel).read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for line_number, line in enumerate(content.splitlines(), start=1):
+            match = HEX64_SCALAR.search(line)
+            if not match or _is_placeholder(line):
+                continue
+            # An all-zero or all-same value is a sentinel, not a key.
+            if len(set(match.group(1).lower())) <= 1:
+                continue
+            if any(_is_key_identifier(n) for n in _names_bound_to_hex64(line)):
+                # Location only, never the value.
+                findings.append(f"{rel}:{line_number}")
+    return sorted(set(findings))
+
+
+RAW_KEY_BASELINE = Path(__file__).with_name("raw_private_key_baseline.txt")
+
+
+def _raw_key_baseline() -> set[str]:
+    if not RAW_KEY_BASELINE.exists():
+        return set()
+    return {
+        line.split("#", 1)[0].strip()
+        for line in RAW_KEY_BASELINE.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    } - {""}
+
+
+def test_no_new_raw_private_keys_in_source():
+    """A 32-byte key literal in source is a live credential until rotated.
+
+    Keyed on file and line, because these are static one-off scripts; a moved
+    line is cheap to re-baseline and a wrong baseline is worse than a noisy one.
+    """
+    new = sorted(set(_raw_private_keys_in_source()) - _raw_key_baseline())
+    assert not new, (
+        f"{len(new)} new raw private key(s) in source. Read from Key Vault or the "
+        "environment and fail when absent:\n  " + "\n  ".join(new)
+    )
+
+
+def test_raw_key_baseline_has_no_stale_entries():
+    stale = sorted(_raw_key_baseline() - set(_raw_private_keys_in_source()))
+    assert not stale, (
+        f"{len(stale)} baseline entr(ies) are fixed or gone. Remove them — the "
+        "ratchet only holds if it shrinks:\n  " + "\n  ".join(stale)
+    )
+

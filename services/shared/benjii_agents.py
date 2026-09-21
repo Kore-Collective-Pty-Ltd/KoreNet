@@ -360,16 +360,15 @@ class NotificationAgent(Agent):
         channel = self.CHANNELS.get(category, "korenet-ops-platform")
         title = params.get("title", "")
         message = params.get("message", "")
-        delivered = True
-        if callable(self._sender):
-            delivered = bool(
-                self._sender(level, category, channel, title, message, correlation_id)
+        if not callable(self._sender):
+            raise RuntimeError("notification sender is not configured")
+        delivered = bool(
+            self._sender(level, category, channel, title, message, correlation_id)
+        )
+        if not delivered:
+            raise RuntimeError(
+                f"{level} notification to {channel} was not delivered"
             )
-            if not delivered:
-                # A failed CRITICAL notification must never be silent.
-                raise RuntimeError(
-                    f"{level} notification to {channel} was not delivered"
-                )
         return f"{level} notification -> {channel}", {
             "level": level,
             "category": category,

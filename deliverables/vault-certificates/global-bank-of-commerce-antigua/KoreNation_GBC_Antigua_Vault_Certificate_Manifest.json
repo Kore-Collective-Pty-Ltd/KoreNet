@@ -1,0 +1,242 @@
+{
+  "documentType": "KORENATION_GBC_ANTIGUA_VAULT_CERTIFICATE_PACK",
+  "generatedAtUtc": "2026-08-21T01:15:21.091594+00:00",
+  "source": "origin/main:config/tenants/global-bank-of-commerce-antigua.yaml",
+  "sourceSha256": "a18f8a3687b02aa3afc1c9c485e7e75474a4c510a7678464a7f8beb2c434bc22",
+  "tenantId": "global-bank-of-commerce-antigua",
+  "bank": "Global Bank of Commerce, Ltd.",
+  "bic": "GBCLAGAG",
+  "certificateCount": 7,
+  "financialMutationPerformed": false,
+  "bankAcknowledgementReceived": false,
+  "proposedSourceVaultId": "KORENET-MASTER-VAULT-001",
+  "proposedSourceStatus": "UNVERIFIED_SOURCE_PENDING_BALANCE_EVIDENCE",
+  "ownerAcceptanceRequired": true,
+  "pullDownExecuted": false,
+  "certificates": [
+    {
+      "certificateId": "KN-GBC-AG-CARDS-6B31A51C52AF",
+      "vaultId": "GBC-AG-CARDS",
+      "purpose": "cards",
+      "pdf": "KoreNation_GBC-AG-CARDS_Vault_Certificate.pdf",
+      "pdfSha256": "c70a2b2e9190e682acad004607a4c40b56dd8e673850434e69d7c62c15515187",
+      "vaultEvidenceSha256": "6b31a51c52af87c29b2467f04ad62473ab69f5eacc19e824d085c8ee2ae584ed",
+      "bookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "requestedOpeningBalances": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "proposedSourceVaultId": "KORENET-MASTER-VAULT-001",
+      "proposedSourceStatus": "UNVERIFIED_SOURCE_PENDING_BALANCE_EVIDENCE",
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "ownerAcceptanceStatus": "PENDING_SIGNATURE",
+      "pullDownExecuted": false,
+      "bankAcknowledged": false,
+      "funded": false
+    },
+    {
+      "certificateId": "KN-GBC-AG-PAYROLL-6E02BC92B4B7",
+      "vaultId": "GBC-AG-PAYROLL",
+      "purpose": "payroll",
+      "pdf": "KoreNation_GBC-AG-PAYROLL_Vault_Certificate.pdf",
+      "pdfSha256": "439dcd222a78db061a031ab78418ba4d1f1c3daf5feb8564191f46570a43da4c",
+      "vaultEvidenceSha256": "6e02bc92b4b7963eeb393c82fdcbe22005f49205f78f0c385e9e72ba01e0648a",
+      "bookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "requestedOpeningBalances": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "proposedSourceVaultId": "KORENET-MASTER-VAULT-001",
+      "proposedSourceStatus": "UNVERIFIED_SOURCE_PENDING_BALANCE_EVIDENCE",
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "ownerAcceptanceStatus": "PENDING_SIGNATURE",
+      "pullDownExecuted": false,
+      "bankAcknowledged": false,
+      "funded": false
+    },
+    {
+      "certificateId": "KN-GBC-AG-INSTITUTIONAL-BD5684638E04",
+      "vaultId": "GBC-AG-INSTITUTIONAL",
+      "purpose": "institutional",
+      "pdf": "KoreNation_GBC-AG-INSTITUTIONAL_Vault_Certificate.pdf",
+      "pdfSha256": "c286244f0e905c13b0136472fc6681b52aaba76cb15169b556f970db4743fba7",
+      "vaultEvidenceSha256": "bd5684638e04419f3f96a9d83e6ac3ea461a2d4bc0ad72eba69ce0050e0a2f91",
+      "bookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "requestedOpeningBalances": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "proposedSourceVaultId": "KORENET-MASTER-VAULT-001",
+      "proposedSourceStatus": "UNVERIFIED_SOURCE_PENDING_BALANCE_EVIDENCE",
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "ownerAcceptanceStatus": "PENDING_SIGNATURE",
+      "pullDownExecuted": false,
+      "bankAcknowledged": false,
+      "funded": false
+    },
+    {
+      "certificateId": "KN-GBC-AG-RESERVE-93FD008D555D",
+      "vaultId": "GBC-AG-RESERVE",
+      "purpose": "reserve",
+      "pdf": "KoreNation_GBC-AG-RESERVE_Vault_Certificate.pdf",
+      "pdfSha256": "3e81889f2c9de7eb5bb8119ef63d88805b18c7a81edace280f81cadaf5777d74",
+      "vaultEvidenceSha256": "93fd008d555d08c0bdcee4561ef018dbf4e648f5d87f3b88ce7b2ad1f148a2b4",
+      "bookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "requestedOpeningBalances": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "proposedSourceVaultId": "KORENET-MASTER-VAULT-001",
+      "proposedSourceStatus": "UNVERIFIED_SOURCE_PENDING_BALANCE_EVIDENCE",
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "ownerAcceptanceStatus": "PENDING_SIGNATURE",
+      "pullDownExecuted": false,
+      "bankAcknowledged": false,
+      "funded": false
+    },
+    {
+      "certificateId": "KN-GBC-AG-INSURANCE-E89071D7D158",
+      "vaultId": "GBC-AG-INSURANCE",
+      "purpose": "insurance",
+      "pdf": "KoreNation_GBC-AG-INSURANCE_Vault_Certificate.pdf",
+      "pdfSha256": "d1d0ab643c3b634a110eb0c7822900f8cd6a536fbbabc66c1833e10a74b7c229",
+      "vaultEvidenceSha256": "e89071d7d158a533e0090f4bcc8f3199b7aad64df49c9df75cfc2b061eeb38ff",
+      "bookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "requestedOpeningBalances": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "proposedSourceVaultId": "KORENET-MASTER-VAULT-001",
+      "proposedSourceStatus": "UNVERIFIED_SOURCE_PENDING_BALANCE_EVIDENCE",
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "ownerAcceptanceStatus": "PENDING_SIGNATURE",
+      "pullDownExecuted": false,
+      "bankAcknowledged": false,
+      "funded": false
+    },
+    {
+      "certificateId": "KN-GBC-AG-BONDS-5B8A09D7EC57",
+      "vaultId": "GBC-AG-BONDS",
+      "purpose": "bonds",
+      "pdf": "KoreNation_GBC-AG-BONDS_Vault_Certificate.pdf",
+      "pdfSha256": "d11f5ee206b24b1eb278873980ff8204db5bc38a458a9f98a80343ff831e729c",
+      "vaultEvidenceSha256": "5b8a09d7ec5736ba81915f01bf31cd6c7524b3323eb335d10daf2f925616ee3f",
+      "bookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "requestedOpeningBalances": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "proposedSourceVaultId": "KORENET-MASTER-VAULT-001",
+      "proposedSourceStatus": "UNVERIFIED_SOURCE_PENDING_BALANCE_EVIDENCE",
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "ownerAcceptanceStatus": "PENDING_SIGNATURE",
+      "pullDownExecuted": false,
+      "bankAcknowledged": false,
+      "funded": false
+    },
+    {
+      "certificateId": "KN-GBC-AG-PERPETUAL-SOVEREIGN-2F79B916DB41",
+      "vaultId": "GBC-AG-PERPETUAL-SOVEREIGN",
+      "purpose": "perpetual-sovereign",
+      "pdf": "KoreNation_GBC-AG-PERPETUAL-SOVEREIGN_Vault_Certificate.pdf",
+      "pdfSha256": "d9b18d464df9d6bd76dbecf945b0636c67435f9f18fd7618150a4134f4b2239d",
+      "vaultEvidenceSha256": "2f79b916db41d53ff40347f4a6802b0acf6b272cf5743b4d052302eeabd8b937",
+      "bookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "requestedOpeningBalances": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "proposedSourceVaultId": "KORENET-MASTER-VAULT-001",
+      "proposedSourceStatus": "UNVERIFIED_SOURCE_PENDING_BALANCE_EVIDENCE",
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "ownerAcceptanceStatus": "PENDING_SIGNATURE",
+      "pullDownExecuted": false,
+      "bankAcknowledged": false,
+      "funded": false
+    }
+  ]
+}

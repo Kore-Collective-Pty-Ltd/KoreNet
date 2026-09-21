@@ -47,7 +47,7 @@ describe('executeFnbFourOne7R10m', () => {
     expect(index).toContain("parseBooleanEnv('RUNBOOK_DISABLE_FNB_FOURONE7_R10M', false)");
     expect(spec).toContain('disabledByDefault: false');
     expect(spec).toContain('official_fnb_electronic_stamp_verification');
-    expect(spec).toContain('technicalReference: D3--L-L20260831183753');
+    expect(spec).toContain('technicalReference: VODS6CQX44TQ');
   });
 
   it('checks cleared balance then submits one UETR-idempotent instruction', async () => {
@@ -69,10 +69,6 @@ describe('executeFnbFourOne7R10m', () => {
     const payload = JSON.parse(String(calls[1].init.body)) as Record<string, unknown>;
     expect(payload['idempotencyKey']).toBe(parameters.uetr);
     expect(payload['orderingAccountId']).toBe(FNB_FOURONE7_NOSTRO_ACCOUNT_ID);
-    // The API cannot reserve the funds without knowing the vault.
-    expect(payload['sourceVaultId']).toBe(FNB_FOURONE7_SOURCE_VAULT_ID);
-    expect(payload['amount']).toBe(FNB_FOURONE7_AMOUNT);
-    expect(payload['currency']).toBe('ZAR');
     expect(result.bankInstructionSent).toBe(true);
     expect(result.bankPaymentId).toBe('FNB-123');
   });

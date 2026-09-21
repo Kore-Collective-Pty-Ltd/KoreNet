@@ -5,7 +5,7 @@ to underscore-separated names (test_open_banking_api.py) using `git mv` so git
 history is preserved.
 
 Usage:
-  python Scripts/rename_tests_to_underscores.py
+  python scripts/rename_tests_to_underscores.py
 
 This script only operates on files matching the glob `**/test-*.py`.
 """

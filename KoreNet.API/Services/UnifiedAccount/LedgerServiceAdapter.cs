@@ -78,12 +78,12 @@ namespace KoreNet.API.Services.UnifiedAccount
         {
             var credits = await _db.ShadowLedgerEntries.AsNoTracking()
                 .Where(e => e.VaultId == vaultId && e.Currency == currency && e.Direction == "CREDIT")
-                .SumAsync(e => (double?)e.Amount, ct) ?? 0d;
+                .SumAsync(e => (decimal?)e.Amount, ct) ?? 0m;
             var debits = await _db.ShadowLedgerEntries.AsNoTracking()
                 .Where(e => e.VaultId == vaultId && e.Currency == currency && e.Direction == "DEBIT")
-                .SumAsync(e => (double?)e.Amount, ct) ?? 0d;
+                .SumAsync(e => (decimal?)e.Amount, ct) ?? 0m;
 
-            var available = (decimal)(credits - debits);
+            var available = credits - debits;
 
             return new CF.LedgerBalanceResult
             {
@@ -142,10 +142,10 @@ namespace KoreNet.API.Services.UnifiedAccount
             KoreId = Guid.TryParse(entry.KoreId, out var koreId) ? koreId : Guid.Empty,
             VaultId = entry.VaultId,
             EntryType = entry.EntryType,
-            Amount = (decimal)entry.Amount,
+            Amount = entry.Amount,
             Currency = entry.Currency,
             Direction = entry.Direction,
-            BalanceAfter = (decimal)entry.BalanceAfter,
+            BalanceAfter = entry.BalanceAfter,
             CreatedAt = entry.CreatedAt.UtcDateTime,
             EntryHash = entry.EntryHash,
             PreviousEntryHash = entry.PreviousEntryHash,

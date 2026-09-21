@@ -10,7 +10,7 @@ The HSBC-HK → Investec EUR nostro bounce (master reference
 ``BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418``) landed with
 ``nodeDeskStatus=FINAL`` on all 4 legs (EUR 29,668,390,660.55 total) but the
 reconcile script's fail-closed gate (``check_inbound_credit_advice`` in
-``Scripts/execute_investec_eur_nostro_nodedesk_crossing_reconcile_hsbchk_bounce.py``)
+``scripts/execute_investec_eur_nostro_nodedesk_crossing_reconcile_hsbchk_bounce.py``)
 holds the APO state at ``AWAITING_BANK_CONFIRMATION`` until an inbound
 MT910 / camt.054 credit advice per UETR lands in
 ``investec_inbound_advice/``. Investec's outbound SWIFT leg hasn't posted
@@ -43,7 +43,7 @@ ecosystem.
 
 Usage
 -----
-    python Scripts/dispatch_investec_eur_nostro_nodedesk_mt910_ops_dynamics.py \
+    python scripts/dispatch_investec_eur_nostro_nodedesk_mt910_ops_dynamics.py \
         [--pack-dir investec_eur_nostro_nodedesk_crossing_20260418_113709] \
         [--operator "Bryan Maiden"] [--dry-run]
 
@@ -241,7 +241,7 @@ def dispatch_leg(
     # record regardless of dry_run), but defer writes until after the dry_run
     # guard. Writing the inbound advice file during a dry run would poison
     # the reconcile fail-closed gate — check_inbound_credit_advice() in
-    # Scripts/execute_investec_eur_nostro_nodedesk_crossing_reconcile_hsbchk_bounce.py
+    # scripts/execute_investec_eur_nostro_nodedesk_crossing_reconcile_hsbchk_bounce.py
     # scans investec_inbound_advice/ for the hyphen-stripped UETR substring
     # and would advance APO state from AWAITING_BANK_CONFIRMATION even though
     # no MT910 was actually dispatched to the API.
@@ -343,7 +343,7 @@ def dispatch_leg(
     # audit evidence + reconcile-gate trigger files. Writing before the POST
     # (or unconditionally after it) would leave files on disk after a 4xx/5xx
     # or network failure, poisoning check_inbound_credit_advice() in
-    # Scripts/execute_investec_eur_nostro_nodedesk_crossing_reconcile_hsbchk_bounce.py
+    # scripts/execute_investec_eur_nostro_nodedesk_crossing_reconcile_hsbchk_bounce.py
     # which scans investec_inbound_advice/ for the hyphen-stripped UETR
     # substring and would advance APO state from AWAITING_BANK_CONFIRMATION
     # even though no MT910 was actually accepted by the SWIFT controller.

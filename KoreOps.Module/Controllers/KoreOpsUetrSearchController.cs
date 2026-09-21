@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using KoreOps.Module.Services;
 
 namespace KoreOps.Module.Controllers;
@@ -8,6 +9,7 @@ namespace KoreOps.Module.Controllers;
 /// Fail-closed on any validation error. No stubs, no simulations, no fallbacks.
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("api/v1/koreops/uetr")]
 public class KoreOpsUetrSearchController : ControllerBase
 {
@@ -35,6 +37,10 @@ public class KoreOpsUetrSearchController : ControllerBase
         var result = await _service.SearchByKoreIdAsync(koreId, ct);
         return Ok(result);
     }
+
+    [HttpGet("search-by-kore-id")]
+    public Task<IActionResult> SearchByKoreIdQuery([FromQuery] string koreId, CancellationToken ct)
+        => SearchByKoreId(koreId, ct);
 
     /// <summary>Batch UETR search across KoreOps and all integrated services.</summary>
     [HttpPost("batch-search")]
