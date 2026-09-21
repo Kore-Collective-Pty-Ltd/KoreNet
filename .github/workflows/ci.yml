@@ -230,10 +230,10 @@ jobs:
           # 45m: the suite takes 16-32m depending on how many of the three
           # matrix jobs share a runner.
           set +e
-          timeout 45m pytest -rf > pytest-report.txt 2>&1
+          timeout 45m pytest -rf -o faulthandler_timeout=300 > pytest-report.txt 2>&1
           pytest_status=$?
           set -e
-          echo "PYTEST_EXIT=${pytest_status}" >> pytest-report.txt
+          printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
           tail -n 40 pytest-report.txt
           python Scripts/check_test_ratchet.py tests/known-failures.txt --report pytest-report.txt
 
