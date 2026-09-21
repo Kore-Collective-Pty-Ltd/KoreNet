@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: sentinel-remediation-merge-20260614
+  tag: 20260921-23f0d22f675b
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
