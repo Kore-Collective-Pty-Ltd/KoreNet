@@ -203,6 +203,7 @@ $scriptFiles = @(
     "Scripts/rb_crm_benjii_search_rollout_001.py",
     "Scripts/rb_investec_pb_secret_provision_001.py",
     "Scripts/rb_korebank_site_rollout_001.py",
+    "Scripts/rb_paylockx_site_deploy_001.py",
     "Scripts/rb_korenet_cloud_m365_signin_001.py",
     "Scripts/rb_koretradex_operational_rollout_001.py",
     "Scripts/rb_mtls_trust_bundle_rotate_001.py",
