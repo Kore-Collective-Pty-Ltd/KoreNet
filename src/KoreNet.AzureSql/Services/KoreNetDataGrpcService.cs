@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 
 // The generated proto types share names with the entities; alias to keep both readable.
 using Db = KoreNet.AzureSql.Entities.Settlement;
+using Ev = KoreNet.AzureSql.Entities.Evidence;
 using Pay = KoreNet.AzureSql.Entities.Payments;
 
 namespace KoreNet.AzureSql.Services;
@@ -36,7 +37,6 @@ public sealed class KoreNetDataGrpcService : KoreNetDataService.KoreNetDataServi
     internal static readonly IReadOnlyDictionary<string, string> PendingMigration =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["audit"] = "evidence.audit_events",
             ["compliance"] = "certification.compliance_checks",
             ["krpt"] = "krpt.trigger_runs",
         };
@@ -450,13 +450,140 @@ public sealed class KoreNetDataGrpcService : KoreNetDataService.KoreNetDataServi
         return new StatusResponse { Success = true, Message = $"state set to {request.Status}" };
     }
 
+    // ---------- audit (evidence.audit_events) ----------
+
+    public override async Task<StatusResponse> CreateAuditEvent(
+        AuditEventRequest request, ServerCallContext context)
+    {
+        var eventId = request.Details.TryGetValue("event_id", out var id) && !string.IsNullOrWhiteSpace(id)
+            ? id
+            : Guid.NewGuid().ToString("N");
+
+        var already = await _db.AuditEvents.AsNoTracking()
+            .AnyAsync(x => x.EventId == eventId, context.CancellationToken);
+        if (already)
+        {
+            return new StatusResponse { Success = true, Message = "already recorded" };
+        }
+
+        var actor = Nullable(request.UserId) ?? ResolveCaller(context);
+        var occurredAt = Instant(request.Timestamp) ?? DateTimeOffset.UtcNow;
+
+        var previousHash = await _db.AuditEvents.AsNoTracking()
+            .OrderByDescending(x => x.EventPk)
+            .Select(x => x.EntryHash)
+            .FirstOrDefaultAsync(context.CancellationToken);
+
+        var entity = new Ev.AuditEvent
+        {
+            EventId = eventId,
+            EventType = request.EventType,
+            EntityType = request.EntityType,
+            EntityId = request.EntityId,
+            Action = request.Action,
+            Actor = actor,
+            CorrelationId = request.Details.TryGetValue("correlation_id", out var cid)
+                && !string.IsNullOrWhiteSpace(cid) ? cid : Guid.NewGuid().ToString(),
+            Uetr = request.Details.TryGetValue("uetr", out var u) ? Nullable(u) : null,
+            KoreId = request.Details.TryGetValue("kore_id", out var k) ? Nullable(k) : null,
+            OccurredAt = occurredAt,
+            RecordedAt = DateTimeOffset.UtcNow,
+            Detail = request.Details.Count == 0 ? null : string.Join(";",
+                request.Details.OrderBy(p => p.Key, StringComparer.Ordinal)
+                    .Select(p => $"{p.Key}={p.Value}")),
+            PreviousHash = previousHash,
+        };
+
+        // Computed here, never taken from the caller: a chain hash supplied by the
+        // party being audited proves nothing.
+        entity.EntryHash = ComputeEntryHash(entity);
+
+        _db.AuditEvents.Add(entity);
+        try
+        {
+            await _db.SaveChangesAsync(context.CancellationToken);
+        }
+        catch (DbUpdateException ex)
+        {
+            // The chain trigger rejects a concurrent writer that read the same
+            // predecessor. Failing is correct; the caller retries onto the new tip.
+            _db.ChangeTracker.Clear();
+            throw new RpcException(new Status(StatusCode.Aborted,
+                "Audit chain advanced concurrently; retry. " + ex.GetBaseException().Message));
+        }
+
+        return new StatusResponse { Success = true, Message = entity.EntryHash };
+    }
+
+    public override async Task<AuditTrailResponse> GetAuditTrail(
+        AuditTrailRequest request, ServerCallContext context)
+    {
+        var q = _db.AuditEvents.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(request.EntityId))
+        {
+            q = q.Where(x => x.EntityId == request.EntityId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.EntityType))
+        {
+            q = q.Where(x => x.EntityType == request.EntityType);
+        }
+
+        if (Instant(request.DateFrom) is { } from)
+        {
+            q = q.Where(x => x.OccurredAt >= from);
+        }
+
+        if (Instant(request.DateTo) is { } to)
+        {
+            q = q.Where(x => x.OccurredAt <= to);
+        }
+
+        var total = await q.CountAsync(context.CancellationToken);
+        var limit = request.Limit is < 1 or > 1000 ? 200 : request.Limit;
+        var rows = await q.OrderBy(x => x.EventPk).Take(limit)
+            .ToListAsync(context.CancellationToken);
+
+        var response = new AuditTrailResponse { TotalCount = total };
+        foreach (var x in rows)
+        {
+            var e = new Grpc.AuditEvent
+            {
+                EventId = x.EventId,
+                EventType = x.EventType,
+                EntityId = x.EntityId,
+                EntityType = x.EntityType,
+                Action = x.Action,
+                UserId = x.Actor,
+                Timestamp = Text(x.OccurredAt),
+            };
+            e.Details.Add("entry_hash", x.EntryHash);
+            e.Details.Add("previous_hash", x.PreviousHash ?? string.Empty);
+            e.Details.Add("correlation_id", x.CorrelationId);
+            e.Details.Add("recorded_at", Text(x.RecordedAt));
+            response.Events.Add(e);
+        }
+
+        return response;
+    }
+
+    /// <summary>SHA-256 over the event's identifying fields and its predecessor's hash.</summary>
+    internal static string ComputeEntryHash(Ev.AuditEvent e)
+    {
+        var payload = string.Join("\u001f",
+            e.PreviousHash ?? string.Empty,
+            e.EventId, e.EventType, e.EntityType, e.EntityId, e.Action, e.Actor,
+            e.CorrelationId, e.Uetr ?? string.Empty, e.KoreId ?? string.Empty,
+            e.OccurredAt.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+            e.Detail ?? string.Empty);
+
+        return Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
+    }
+
     // ---------- carried over, pending migration ----------
-
-    public override Task<StatusResponse> CreateAuditEvent(AuditEventRequest r, ServerCallContext c)
-        => throw NotYetMigrated("audit");
-
-    public override Task<AuditTrailResponse> GetAuditTrail(AuditTrailRequest r, ServerCallContext c)
-        => throw NotYetMigrated("audit");
 
     public override Task<ComplianceCheckResponse> RunComplianceCheck(ComplianceCheckRequest r, ServerCallContext c)
         => throw NotYetMigrated("compliance");

@@ -1,3 +1,4 @@
+using KoreNet.AzureSql.Entities.Evidence;
 using KoreNet.AzureSql.Entities.Ledger;
 using KoreNet.AzureSql.Entities.Payments;
 using KoreNet.AzureSql.Entities.Reconciliation;
@@ -32,6 +33,9 @@ public class KoreNetSqlDbContext : DbContext
     public DbSet<SettlementRecord> Settlements => Set<SettlementRecord>();
     public DbSet<BankAcknowledgement> BankAcknowledgements => Set<BankAcknowledgement>();
     public DbSet<ReconciliationBreak> ReconciliationBreaks => Set<ReconciliationBreak>();
+
+    public DbSet<EvidenceArtefact> EvidenceArtefacts => Set<EvidenceArtefact>();
+    public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     public KoreNetSqlDbContext(DbContextOptions<KoreNetSqlDbContext> options)
         : base(options)
@@ -214,6 +218,111 @@ public class KoreNetSqlDbContext : DbContext
 
         ConfigureLedger(b);
         ConfigurePaymentsAndSettlement(b);
+        ConfigureEvidence(b);
+    }
+
+    private static void ConfigureEvidence(ModelBuilder b)
+    {
+        b.Entity<EvidenceArtefact>(e =>
+        {
+            e.ToTable("artefacts", "evidence", t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_evidence_artefacts_provenance",
+                    $"[provenance] IN ({EvidenceProvenance.SqlInList()})");
+                t.HasCheckConstraint(
+                    "CK_evidence_artefacts_reporting_state",
+                    $"[reporting_state] IN ({ReportingState.SqlInList()})");
+                t.HasCheckConstraint(
+                    "CK_evidence_artefacts_sha256_length",
+                    "LEN([source_sha256]) = 64");
+                // §16.1(3). An artefact can corroborate an external posting only if it
+                // came from outside AND carries a reference the outside party assigned.
+                // Otherwise the flag would be an assertion about itself.
+                t.HasCheckConstraint(
+                    "CK_evidence_artefacts_external_support_earned",
+                    "[supports_external_assertion] = 0 OR ("
+                    + $"[provenance] IN ({EvidenceProvenance.SqlExternalList()}) AND "
+                    + "([bank_reference] IS NOT NULL OR [provider_reference] IS NOT NULL))");
+            });
+
+            e.HasKey(x => x.ArtefactPk);
+            e.Property(x => x.ArtefactPk).HasColumnName("artefact_pk").UseIdentityColumn();
+            e.Property(x => x.ArtefactType).HasColumnName("artefact_type").HasMaxLength(40).IsRequired();
+            e.Property(x => x.Provenance).HasColumnName("provenance")
+                .HasMaxLength(24).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.SourceSha256).HasColumnName("source_sha256")
+                .HasColumnType("char(64)").IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.SourceFileName).HasColumnName("source_file_name").HasMaxLength(512);
+            e.Property(x => x.SourceChannel).HasColumnName("source_channel").HasMaxLength(32).IsRequired();
+            e.Property(x => x.BankReference).HasColumnName("bank_reference")
+                .HasMaxLength(140).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ProviderReference).HasColumnName("provider_reference")
+                .HasMaxLength(140).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.SupportsExternalAssertion)
+                .HasColumnName("supports_external_assertion").HasDefaultValue(false);
+            e.Property(x => x.Uetr).HasColumnName("uetr")
+                .HasMaxLength(36).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ReportingState).HasColumnName("reporting_state")
+                .HasMaxLength(32).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.OriginatedAt).HasColumnName("originated_at");
+            e.Property(x => x.ReceivedAt).HasColumnName("received_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.Detail).HasColumnName("detail");
+
+            e.HasIndex(x => x.SourceSha256)
+                .IsUnique().HasDatabaseName("UX_evidence_artefacts_sha256");
+            e.HasIndex(x => x.Uetr).HasDatabaseName("IX_evidence_artefacts_uetr")
+                .HasFilter("[uetr] IS NOT NULL");
+            e.HasIndex(x => new { x.Provenance, x.SupportsExternalAssertion })
+                .HasDatabaseName("IX_evidence_artefacts_provenance");
+        });
+
+        b.Entity<AuditEvent>(e =>
+        {
+            e.ToTable("audit_events", "evidence", t =>
+            {
+                t.HasCheckConstraint("CK_audit_events_hash_length", "LEN([entry_hash]) = 64");
+                t.HasCheckConstraint(
+                    "CK_audit_events_previous_hash_length",
+                    "[previous_hash] IS NULL OR LEN([previous_hash]) = 64");
+                // An unattributed event records that something happened but not who
+                // did it, which is not an audit record.
+                t.HasCheckConstraint("CK_audit_events_actor_present", "LEN(LTRIM([actor])) > 0");
+            });
+
+            e.HasKey(x => x.EventPk);
+            e.Property(x => x.EventPk).HasColumnName("event_pk").UseIdentityColumn();
+            e.Property(x => x.EventId).HasColumnName("event_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.EventType).HasColumnName("event_type").HasMaxLength(64).IsRequired();
+            e.Property(x => x.EntityType).HasColumnName("entity_type").HasMaxLength(64).IsRequired();
+            e.Property(x => x.EntityId).HasColumnName("entity_id")
+                .HasMaxLength(140).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Action).HasColumnName("action").HasMaxLength(64).IsRequired();
+            e.Property(x => x.Actor).HasColumnName("actor").HasMaxLength(256).IsRequired();
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Uetr).HasColumnName("uetr")
+                .HasMaxLength(36).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.KoreId).HasColumnName("kore_id")
+                .HasMaxLength(64).UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.OccurredAt).HasColumnName("occurred_at").IsRequired();
+            e.Property(x => x.RecordedAt).HasColumnName("recorded_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.Detail).HasColumnName("detail");
+            e.Property(x => x.PreviousHash).HasColumnName("previous_hash")
+                .HasColumnType("char(64)").UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.EntryHash).HasColumnName("entry_hash")
+                .HasColumnType("char(64)").IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+
+            e.HasIndex(x => x.EventId).IsUnique().HasDatabaseName("UX_audit_events_event_id");
+            e.HasIndex(x => x.EntryHash).IsUnique().HasDatabaseName("UX_audit_events_entry_hash");
+            e.HasIndex(x => new { x.EntityType, x.EntityId }).HasDatabaseName("IX_audit_events_entity");
+            e.HasIndex(x => x.CorrelationId).HasDatabaseName("IX_audit_events_correlation");
+        });
     }
 
     private static void ConfigureLedger(ModelBuilder b)
