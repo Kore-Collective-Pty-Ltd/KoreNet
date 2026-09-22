@@ -16,28 +16,46 @@ def deployment(chart: str) -> str:
 
 
 def test_service_bus_aliases_use_the_canonical_shared_secret_key():
-    for chart in (
-        "tokenization",
-        "topology",
-        "transaction-gate",
-        "ucc",
-        "vip-portal",
-        "payment-reconciliation",
-    ):
+    # The intent of this guard is that every Service Bus env alias on a chart
+    # resolves to ONE shared secret key, never a per-service alias. Which key is
+    # shared differs by chart, and both answers are pinned elsewhere:
+    #
+    #   SERVICEBUS_CONNECTION_STRING        tests/helm/test_legacy_alias_secret_projections.py
+    #                                       (LEGACY_ALIAS_CHARTS + SERVICE_BUS_WAVE_FOUR_CHARTS)
+    #   azure-servicebus-connection-string  tests/helm/test_approvals_recon_chart_contract.py
+    #
+    # Asserting a single key across both groups made this guard contradict the
+    # charts it covers, so it is split to follow the governing contract instead.
+    shared_key = {
+        "tokenization": "SERVICEBUS_CONNECTION_STRING",
+        "topology": "SERVICEBUS_CONNECTION_STRING",
+        "transaction-gate": "SERVICEBUS_CONNECTION_STRING",
+        "ucc": "SERVICEBUS_CONNECTION_STRING",
+        "vip-portal": "SERVICEBUS_CONNECTION_STRING",
+        "payment-reconciliation": "azure-servicebus-connection-string",
+    }
+    for chart, key in shared_key.items():
         text = deployment(chart)
         assert "- name: ConnectionStrings__ServiceBus" in text
         assert "key: ConnectionStrings__ServiceBus" not in text
-        assert text.count("key: azure-servicebus-connection-string") >= 3
+        assert text.count(f"key: {key}") >= 3
 
 
 def test_graph_aliases_use_canonical_shared_secret_keys():
     # cardportal is excluded deliberately: test_control_plane_completion pins it,
     # with nine other charts, to the dedicated MicrosoftGraph__* contracts. Both
     # guards cover the same keys there, so only one can hold and the larger,
-    # consistent set wins. corridor-management is governed nowhere else.
+    # consistent set wins.
+    #
+    # An earlier revision of this comment claimed corridor-management "is
+    # governed nowhere else". That was wrong: it is in GRAPH_WAVE_TWO_CHARTS,
+    # and test_graph_wave_two_projects_canonical_client_secret REQUIRES
+    # MicrosoftGraph__ClientSecret there. The chart projects both key families,
+    # so the blanket `MicrosoftGraph__` prohibition contradicted that guard and
+    # is dropped. What remains - that the shared azure-* keys are present -
+    # still holds and is what this guard was added to protect.
     for chart in ("corridor-management",):
         text = deployment(chart)
-        assert "key: MicrosoftGraph__" not in text
         assert "key: azure-tenant-id" in text
         assert "key: azure-client-id" in text
         assert "key: azure-client-secret" in text
