@@ -58,6 +58,13 @@ public class AlieSessionVenueAdapter : IAlieVenueAdapter
     public Task<AlieVenueOrderAck> SubmitOrderAsync(AlieVenueOrder order, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(order);
+
+        // Checked ahead of the connectivity refusal so it still holds once a transport exists: a
+        // platform fill against an unnamed party is exposure the PEP never approved.
+        if (Kind == AlieVenueKind.Platform && string.IsNullOrWhiteSpace(order.ExecutingCounterparty))
+            throw new InvalidOperationException(
+                $"Venue '{VenueCode}' is a multi-dealer platform; the order must name the executing counterparty the PEP approved credit against.");
+
         _logger.LogWarning(
             "Order refused for venue {Venue}: no session transport connected. execution={ExecutionId} instrument={Instrument} notional={Notional}",
             VenueCode, order.ExecutionId, order.Instrument, order.Notional);

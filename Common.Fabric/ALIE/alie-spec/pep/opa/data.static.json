@@ -28,7 +28,22 @@
     { "name": "HSBC", "limit": 50000000 },
     { "name": "LLOYDS", "limit": 50000000 },
     { "name": "STANDARD-BANK", "limit": 25000000 },
-    { "name": "TRACE", "limit": 200000000 }
+    { "name": "TRACE", "limit": 200000000 },
+    { "name": "BLOOMBERG", "limit": 20000000 },
+    { "name": "TRADEWEB", "limit": 10000000 },
+    { "name": "MARKETAXESS", "limit": 10000000 }
+  ],
+  "venue_kinds": [
+    { "name": "JPMORGAN", "kind": "DEALER" },
+    { "name": "GOLDMAN", "kind": "DEALER" },
+    { "name": "BARCLAYS", "kind": "DEALER" },
+    { "name": "HSBC", "kind": "DEALER" },
+    { "name": "LLOYDS", "kind": "DEALER" },
+    { "name": "STANDARD-BANK", "kind": "DEALER" },
+    { "name": "BLOOMBERG", "kind": "PLATFORM" },
+    { "name": "TRADEWEB", "kind": "PLATFORM" },
+    { "name": "MARKETAXESS", "kind": "PLATFORM" },
+    { "name": "TRACE", "kind": "PLATFORM" }
   ],
   "max_notional_per_order": 50000000,
   "time_in_force_default": "IOC"
