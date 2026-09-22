@@ -43,7 +43,7 @@ on:
 jobs:
   test:
     name: Run pre-deploy tests
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -71,7 +71,7 @@ jobs:
   build-push:
     name: Build & push image
     needs: test
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       image_tag: ${{ steps.tags.outputs.image_tag }}
       image_ref: ${{ steps.tags.outputs.image_ref }}
@@ -136,7 +136,7 @@ jobs:
   deploy:
     name: Roll out to AKS
     needs: build-push
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
     env:
       FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID }}

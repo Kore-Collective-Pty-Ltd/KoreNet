@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Validate GitHub Actions workflows against the KoreNet self-hosted-only posture.
+"""Validate GitHub Actions workflows against the KoreNet runner posture.
 
 Read-only. Enforces the runner posture declared in
 ``config/fleet/benjii-prime-control-plane-integration.option3.yaml``
-(``github.actions.runners.mode: self-hosted-only``): every workflow job MUST run
-on a self-hosted runner. GitHub-hosted labels (ubuntu-*, windows-*, macos-*) are
-violations.
+(``github.actions.runners.mode``). Owner decision 2026-09-22 changed that mode
+from ``self-hosted-only`` to ``github-hosted-default``. The gate is NOT removed:
+every job must still declare an explicit, statically-resolvable runner, and any
+job retaining a self-hosted runner must be recorded in
+``.github/runner-posture-exemptions.yml``. A runner nobody can determine
+statically is a runner nobody is governing.
 
 Usage:
     python Scripts/validate_self_hosted_runners.py            # report + exit code
@@ -58,11 +61,7 @@ def _load_required_labels() -> list[str]:
     except (OSError, KeyError, yaml.YAMLError):
         # Fail closed to the documented default label set.
         return [
-            "self-hosted",
-            "korenet",
-            "benjii-prime",
-            "production",
-            "fabric-approved",
+            "ubuntu-latest",
         ]
 
 
@@ -130,12 +129,14 @@ def _classify(runs_on: Any) -> tuple[bool, list[str], list[str]]:
             has_self_hosted = True
         elif HOSTED_PATTERN.match(low):
             hosted.append(tok)
-    if hosted:
-        return (False, tokens, hosted)
-    if has_expression and not has_self_hosted:
-        # Ambiguous expression that does not pin self-hosted -> manual review.
+    if has_expression:
+        # Unresolvable runner - cannot be governed statically, never compliant.
         return (False, tokens, [t for t in tokens if "${{" in t.lower()])
-    return (has_self_hosted, tokens, [])
+    if has_self_hosted:
+        # Permitted only where declared; `scan` routes this through exemptions.
+        return (False, tokens,
+                [t for t in tokens if t.strip().lower() == SELF_HOSTED_TOKEN])
+    return (bool(hosted), tokens, [])
 
 
 def scan() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
@@ -169,7 +170,7 @@ def scan() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, A
                 "file": rel,
                 "job": job_name,
                 "runs_on": tokens,
-                "hosted_or_ambiguous": hosted,
+                "deviating_or_ambiguous": hosted,
             }
             if (rel, str(job_name)) in exemptions:
                 exempted.append(record)
@@ -194,7 +195,7 @@ def main() -> int:
         print(
             json.dumps(
                 {
-                    "posture": "self-hosted-only",
+                    "posture": "github-hosted-default",
                     "requiredLabels": required_labels,
                     "violations": violations,
                     "exempted": exempted,
@@ -206,7 +207,7 @@ def main() -> int:
         )
         return 1 if (violations or parse_errors) else 0
 
-    print("KoreNet self-hosted-only runner posture check")
+    print("KoreNet runner posture check (github-hosted-default)")
     print(f"  contract:        {CONTRACT.relative_to(REPO_ROOT).as_posix()}")
     print(f"  required labels: {', '.join(required_labels)}")
     print(f"  workflows dir:   {WORKFLOW_DIR.relative_to(REPO_ROOT).as_posix()}")
@@ -227,9 +228,9 @@ def main() -> int:
         print()
 
     if not violations:
-        print("PASS: every non-exempt job targets a self-hosted runner.")
+        print("PASS: every non-exempt job declares an explicit GitHub-hosted runner.")
     else:
-        print(f"FAIL: {len(violations)} job(s) not on self-hosted runners:")
+        print(f"FAIL: {len(violations)} job(s) deviate from the declared posture:")
         for v in violations:
             print(
                 f"  - {v['file']} :: job '{v['job']}' "

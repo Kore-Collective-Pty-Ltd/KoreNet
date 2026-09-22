@@ -45,7 +45,7 @@ env:
 jobs:
   # ---------------------------------------------------------------- BUILD/TEST
   test:
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         service: [fnb-agent-node, fnb-bank-node]
@@ -80,7 +80,7 @@ jobs:
 
   # ------------------------------------------------------- CONFIG/INFRA CHECKS
   validate:
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -154,7 +154,7 @@ jobs:
   build:
     needs: [test, validate]
     if: github.event_name != 'pull_request'
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     environment: production
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
@@ -192,7 +192,7 @@ jobs:
   deploy:
     needs: build
     if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4
@@ -248,7 +248,7 @@ jobs:
   readiness:
     needs: deploy
     if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4

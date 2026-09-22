@@ -22,7 +22,7 @@ env:
 
 jobs:
   build-and-deploy:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     env:
       DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
     steps:

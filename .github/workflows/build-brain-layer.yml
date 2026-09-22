@@ -46,7 +46,7 @@ env:
 
 jobs:
   set-matrix:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       matrix_json: ${{ steps.m.outputs.matrix_json }}
     steps:
@@ -67,7 +67,7 @@ jobs:
 
   build:
     needs: set-matrix
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
