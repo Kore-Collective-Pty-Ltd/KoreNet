@@ -41,7 +41,7 @@ env:
 jobs:
   deploy:
     name: Deploy Teams Approval Integration
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
 
     steps:

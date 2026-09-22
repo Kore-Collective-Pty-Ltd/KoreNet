@@ -24,7 +24,7 @@ env:
 
 jobs:
   rollout:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 10
     steps:
