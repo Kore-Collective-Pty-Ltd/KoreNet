@@ -278,13 +278,17 @@ public static class StandardBankApiCredentialResolver
                 ?? "https://standardbank.edge.korenet.cloud";
         }
 
-        return FirstNonEmpty(ResolveFromConfiguration(configuration, BaseUrlKeys))
-            ?? "https://api.standardbank.co.za/open-banking/v3.1";
+        return ResolveRequiredHttpsUrl(
+            configuration,
+            BaseUrlKeys,
+            "STANDARD-BANK-API-BASE-URL");
     }
 
     public static string ResolveAuthUrl(IConfiguration configuration) =>
-        FirstNonEmpty(ResolveFromConfiguration(configuration, AuthUrlKeys))
-        ?? "https://identity.standardbank.co.za/oauth2/token";
+        ResolveRequiredHttpsUrl(
+            configuration,
+            AuthUrlKeys,
+            "STANDARD-BANK-AUTH-URL");
 
     public static string ResolveAuthUrl(IConfiguration configuration, StandardBankRail rail) =>
         rail == StandardBankRail.H2H
@@ -454,7 +458,7 @@ public static class StandardBankApiCredentialResolver
         if (string.IsNullOrWhiteSpace(value))
         {
             throw new InvalidOperationException(
-                $"Standard Bank H2H endpoint {canonicalAlias} is not configured. "
+                $"Standard Bank endpoint {canonicalAlias} is not configured. "
                 + "Use the bank-supplied endpoint; KoreNet does not guess bank hostnames.");
         }
 
