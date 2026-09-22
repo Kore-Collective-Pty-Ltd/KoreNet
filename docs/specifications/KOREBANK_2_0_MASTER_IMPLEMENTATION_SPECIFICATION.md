@@ -1015,3 +1015,425 @@ This completes the insurance record-inspection connection, not the full insuranc
 engine or ecosystem release. Policy adjudication, insurer/provider integration,
 approved reimbursement execution, escrow finality, and production acceptance gates
 remain outstanding.
+
+## 17. Employee Online Banking Handoff (2026-09-19)
+
+Source: owner-supplied `software_change_handoff`, schema `1.1.0`, handoff ID
+`KOREBANK-EMPLOYEE-ONLINE-BANKING-20260919-001`, supplied timestamp
+`2026-09-19T03:02:00-05:00`. This section supersedes conflicting personal-spending
+requirements in earlier handoffs; compatible requirements remain in force.
+The supplied COMPLETE/ACTIVE/VERIFIED/LIVE fields are historical assertions, not
+independently verified release evidence. The requested APPROVED final state is a
+target. No production certification, new deployment or transaction is attested here.
+
+### Privacy and Activation Contract
+
+Kore ID must establish the workforce identity and tenant. Before activation, verify
+the workforce relationship, payroll enrollment, destination ownership, required
+tax/payroll records and provider onboarding. Store the employee identifier,
+eligibility status, verification time/source, approving system/operator and activation
+receipt. An email allowlist, broad M365 role or login success is not this receipt.
+Termination revokes workforce entitlements and active sessions under an approved
+offboarding policy; it must not silently confiscate settled employee-owned funds.
+
+After settlement, payroll funds belong to the employee. No routine employer review
+of personal spending, manager/payroll transaction access, HR transaction retention,
+or use of spending in performance, discipline, promotion or compensation decisions.
+Treasury receives only aggregate funding and operational settlement information.
+Keep provider-required controls, legally required sanctions controls, fraud/security,
+settlement/reconciliation, returns, disputes, employee-requested support and binding
+legal process. Exceptional access needs documented purpose, minimum scope and
+reviewable privileged-access logs. Removing redundant employer review must not
+disable issuer, processor, bank or statutory controls or maker-checker approvals.
+ECB approval must never be presented as proof of a commercial-bank account.
+
+### Architecture and Data Flow
+
+```mermaid
+flowchart LR
+  Identity[Kore ID verified workforce identity] --> Portal[Employee portal]
+  Identity --> Eligibility[Pre-activation eligibility and provider onboarding]
+  Eligibility --> Receipt[Activation receipt]
+  Portal --> BFF[Authenticated tenant and owner-scoped banking API]
+  Receipt --> BFF
+  BFF --> Ledger[Employee accounts and personal ledger]
+  BFF --> Providers[Approved bank issuer and rail adapters]
+  Payroll[Payroll operations with dual control] --> Settlement[Payroll settlement]
+  Settlement --> Ledger
+  Settlement --> Aggregate[Aggregate funding and reconciliation]
+  Aggregate --> Treasury[Treasury operations]
+  BFF --> Employee[Private statements receipts and notifications]
+```
+
+This is the target flow, not a claim that every connection exists. HR and managers
+have no personal-ledger data flow. Operational audit records must minimize personal
+data; notifications and Teams operational alerts must not include spending details
+or sensitive push previews. Human financial actions retain application RBAC,
+delegated authority, maker-checker, idempotency and audit; no AI execution gate is
+added to ordinary employee actions.
+
+### Implementation Plan and Coverage
+
+| Phase / requirement | Inspected implementation or remaining acceptance work |
+| --- | --- |
+| 1: Identity and activation | Signed-in profile and module authorization exist. Kore ID workforce/tenant binding, eligibility receipts, SSO/MFA/passkeys/FIDO2 enforcement, device trust, login/session history, recovery, step-up and termination tests require integration evidence. |
+| 1: Dashboard and accounts | Existing responsive portal reads accounts. Verify chequing, savings, payroll, approved currencies and goals; available versus ledger balances, timestamps, aliases, filters, deposit details, closure requests, configurable widgets and pending requests. Never total unlike currencies without disclosed conversion. |
+| 1: Transactions and statements | Backend transaction and statement methods explicitly return `customer_ledger_scope_unavailable`. Implement only against a confirmed owner/tenant relationship, then PDF/CSV export, privacy, secure-download and reconciliation tests. Do not reopen global ledger reads. |
+| 1: Payroll | `/payroll` currently displays service readiness, not employee pay records. Connect deposits, payslips, tax documents, history, destination/split rules, bonuses and reimbursements. Batch validation, dual control, funding, deduplication, returns/retries, reconciliation and receipts require end-to-end tests. |
+| 1: Transfers | Existing submission creates a human review request, not completed settlement. Add ownership-verified own-account/employee/account-wallet transfers, beneficiary verification, fee/FX disclosure, schedules, recurring payments, tracking, receipts and supported recalls/returns. Every write needs durable principal/tenant-scoped idempotency and ambiguous-outcome recovery. |
+| 2: Wallets and FX | Requested wallets: CAD, USD, EUR, GBP, ZAR, USDT. Requested fiat FX: CAD, USD, EUR, GBP, ZAR. Verify funding, payroll allocation, conversion, source/time/spread/fees, quote expiry, rate lock, liquidity, failed settlement, history, exports, recurring transfers and supported spending/freeze controls. A USDT label is not custody or on-chain evidence. |
+| 3: Cards | Physical/virtual debit and separately approved credit; issuance, activation, freeze, PIN, limits, merchant/channel controls, replacement, tokens, disputes and supported travel notices. Apple Pay/Google Pay require issuer/processor/scheme/BIN/tokenization approvals. Existing card links do not attest approval. |
+| 4: External rails | Wise, Interac e-Transfer, Cash App, Venmo, domestic/international wires and SWIFT require actual production agreements, geography/product approval, certification, settlement/pricing, support, test and reconciliation evidence. The current active-rail catalogue is not a certification filter; employee enablement remains incomplete. |
+| Notifications and self-service | In-app/email/SMS/push preferences, quiet hours, mandatory security alerts and history. Cover payroll, transfer outcomes, cards, new payees/devices, profile changes and statements. Teams is for authorized operations only. |
+| Privacy and data protection | Local tests verify own-identity reads and denial for operational-only roles. Backend tenant/ownership checks, exceptional-access logging, HR segregation, encryption, retention schedules and export/privacy tests remain required. |
+| Mobile and operations | Existing portal tests are not WCAG 2.2 AA or PWA acceptance. Validate desktop/mobile and assistive technology, SLO and latency targets, degraded dependencies, tracing/metrics/synthetics, rail alerts, retry/circuit breakers, dead letters, backup/restore, DR, support and rollback. |
+
+The next integration dependency is the authoritative Kore ID-to-tenant/account
+ownership and eligibility contract, plus employee payroll/statement source APIs.
+Confirm these before designing queries or adapters; `linked_by` alone must not be
+assumed to establish employee account ownership. Provider endpoints and contracts
+must come from approved sources, never inferred URLs or invented account references.
+
+### API Contract
+
+The existing read API specification is
+[openapi.v2.yaml](../../services/banking-portal/openapi.v2.yaml). It includes the
+authenticated `GET /api/v1/platform-handoff` readiness response and the existing
+v2 profile, accounts, transactions, payment options and navigation routes.
+Readiness requires the System module, returns `correlationId`, and is non-cacheable.
+`equipmentReady` means configuration presence only, not successful connectivity.
+Backend errors remain visible and routed through the existing incident handler.
+
+The handoff's `/api/v1/profile`, `/accounts`, `/transactions`, `/payroll`, `/wallets`,
+`/cards`, `/transfers`, `/beneficiaries`, `/fx`, `/payment-rails`, `/statements` and
+`/notifications` paths are proposed contracts, not registered implementations.
+Do not advertise them as available. Complete their schemas against verified
+service contracts with OAuth2/OIDC, service mTLS, fine-grained ownership checks,
+rate limiting, correlation IDs, structured errors, privileged audit, versioning
+and deprecation policy. Writes must return stable receipts and reject conflicting
+reuses of an idempotency key; retries must not duplicate posting.
+
+### Evidence Index and Readiness Evaluation
+
+[platform_handoff.v1.json](../../services/banking-portal/platform_handoff.v1.json)
+now records the employee handoff and policy as requirements, with enforcement
+explicitly `NOT_VERIFIED`. Historical release fields are preserved, not reused as
+proof of this change. The evaluator additionally requires `employeePrivacy`,
+`activationEligibility`, `functionalAcceptance`, `operationsSupport`,
+`disasterRecovery` and `rollbackValidation`; every check needs PASS and evidence.
+
+An operator-controlled evidence index supplies `handoff.checkEvidence[checkName]`.
+Each record contains `status: PASS`, a relative artifact `reference`, hexadecimal
+SHA-256 `sha256`, `reviewedBy`, `reviewedAtUtc` (UTC Z, not in the future), and
+`releaseId`, `sourceCommit`, `imageDigest` matching `completionReceipt`.
+Every agreement also needs an `evidence` record for each string in both its
+`requiredEvidence` and `supportRequirements` lists. Missing/mismatched records,
+missing files, path escapes and modified bytes cannot pass.
+
+Set `KOREBANK_EVIDENCE_ROOT` to the protected evidence mount,
+`KOREBANK_RELEASE_COMMIT` to the running release's source SHA and
+`KOREBANK_RELEASE_IMAGE_DIGEST` to its immutable image digest. Keep these and
+`KOREBANK_PLATFORM_HANDOFF_PATH` operator-controlled and read-only to the service.
+They are not configured or deployed by this change. Hashes prove artifact integrity,
+not the authenticity or adequacy of an agreement or reviewer; authorized human
+review and controlled provenance of the index remain essential. Do not put secrets,
+full account/card numbers, CVV or identity documents in the index or its API response.
+
+`completionReceipt` must contain every requested field: `completedAtUtc`,
+`completedBy`, `releaseId`, `sourceCommit`, `imageDigest`, `rolloutRunId`,
+`environment`, `enabledFeatures`, `deferredFeatures`, `testReceiptReferences`,
+`privacyBoundaryTestReference`, `securityApprovalReference`,
+`providerCertificationReferences`, `evidenceRepositoryReference`,
+`rollbackReference`, `finalDecision`. The environment must be production and the
+decision operator-approved. No such production receipt is fabricated here.
+
+### Verification Receipt (Local Only)
+
+On 2026-09-22, the terminal interpreter `C:/Python313/python.exe` ran:
+
+```text
+python -m pytest services/banking-portal/tests --noconftest -q -o addopts=
+280 passed
+```
+
+Tests include the bare-PASS regression (observed failing before the repair),
+release/hash/path/reviewer/receipt rejection cases, positive synthetic evidence,
+manager own-data isolation, payroll/treasury/administrator/compliance-only denial,
+caller identity-override attempts, API correlation/no-store and JSON/YAML parsing.
+All evidence fixtures are synthetic. No payment, live provider test or production
+privacy certification was performed. Existing uncommitted identity-role changes
+were preserved and included in the suite; these results are not an isolated commit
+attestation. Browser/mobile acceptance, penetration test, SLO/DR and production
+support sign-offs are not supplied by this test run.
+
+### Release, Rollback and Final Decision
+
+Release in the four supplied phases using feature flags and an employee pilot.
+Hide external rails/card products until product/territory-specific evidence passes;
+the readiness evaluator alone does not implement that feature filter. Validate
+phase acceptance and required approvals before promotion; obtain the governed
+rollout confirmation and record exact source, digest and rollout result. Preserve
+ordinary human transaction controls throughout.
+
+Before rollout, record the previous serving image/configuration, backward-compatible
+schema strategy, backup/restore evidence and approved rollback procedure. Roll back
+through the approved deployment path on privacy/authentication failures, duplicate
+posting, reconciliation failure or breached release SLOs. Stop affected new
+submissions, reconcile ambiguous outcomes, preserve receipts/idempotency records,
+and never reverse employee ledger entries as a deployment rollback side effect.
+
+**Final decision: NOT APPROVED for production certification.** This change delivers
+evidence-based readiness evaluation, privacy regression coverage and the updated
+delivery contract, not the complete employee banking implementation. UI/mobile
+acceptance build, provider/network evidence, security sign-off, deployment receipt,
+recovery validation and final human approval remain outstanding. No commit, image,
+rollout ID or production verification is claimed for this working-tree change.
+
+### 17.1 Enforced Privacy Boundary and Activation Gate
+
+[employee_privacy.py](../../services/banking-portal/employee_privacy.py) enforces the
+boundary server-side in `_authorize_module`, so it covers every personal surface
+instead of each route separately. Personal ledger requests carrying a caller-supplied
+identity parameter (`email`, `employeeId`, `koreId`, `onBehalfOf`, `impersonate`,
+`tenantId` and comparable spellings) are refused with `403` and reason
+`personal_ledger_identity_override`, audited to `korenet-compliance-errors` with any
+operational roles held. A failed audit returns `503`; refusal is never silent.
+Previously such parameters were quietly ignored, which was safe but invisible.
+
+Identity **headers** are deliberately not refused. Ingress and service meshes inject
+tenant and identity headers routinely, so refusing them would deny every request.
+Headers already confer no authority and remain covered by existing tests.
+This is a portal-side control; backend tenant and ownership enforcement is still
+required and remains `NOT_VERIFIED`.
+
+[employee_activation.py](../../services/banking-portal/employee_activation.py)
+evaluates the six mandatory eligibility checks plus the activation receipt
+(`employeeIdentifier`, `verificationSource`, `approvedBy`, `activationReceiptId`,
+`verifiedAtUtc`, `status`). Evaluation is fail-closed: an absent, malformed,
+mismatched, future-dated or unreachable record leaves the employee unactivated, and
+`Accounts`, `Payments`, `Cards`, `Payroll` and `Vault` are withheld. `Profile`,
+navigation and readiness stay reachable so an unactivated employee can see status.
+
+Enforcement is opt-in through `KOREBANK_REQUIRE_EMPLOYEE_ACTIVATION=true`, with the
+eligibility source at `KOREBANK_ACTIVATION_PATH`. It is **off by default and not
+configured anywhere**, because the authoritative Kore ID eligibility source is not
+wired and defaulting to enforce would deny every employee on first deploy. Enabling
+it without that source denies all gated modules. Do not enable it until the source
+exists and a pilot has been validated.
+
+`INTERNAL_VERSION` is now
+`2.0.0+omegafinal.master-sovereign.omega777.infinity-prime.onekore.quest`, and the
+requested programme names are published as `designations` on the navigation contract
+and `/health/site-capabilities`, alongside `designationsAssertCapability: false`.
+These are build labels. They confer no capability, certification or readiness;
+`implementationStatus` stays `PARTIAL` and readiness is decided solely by the
+evidence gate in section 17.
+
+Verification on 2026-09-22 with `C:/Python313/python.exe`:
+
+```text
+python -m pytest services/banking-portal/tests tests/test_korebank_site_capabilities.py \
+  tests/runbooks/test_korebank_capability_contract.py tests/test_korebank_canonical_host.py \
+  --noconftest -q -o addopts=
+393 passed
+```
+
+Coverage includes override detection across query and form sources, benign parameters
+(`limit`, `amount`) staying permitted, audit-failure escalation, every eligibility
+check and receipt field failing closed individually, identity mismatch, future-dated
+receipts, source failure, and an activated employee passing the gate and reading only
+their own accounts. Statements and transaction history remain backend-blocked, and
+none of this constitutes provider certification, deployment or production approval.
+
+### 17.2 Ledger Scope Finding, New Surfaces, Continuity and Activation Approval
+
+**The customer ledger scope was not reopened, and must not be.** The repair was
+investigated against the live schema and rejected on evidence. `linked_bank_accounts`
+carries only institutional and vault roles, and joining it to `settlement_transactions`
+returns third-party institutional settlements, rows whose owner is the literal string
+`unknown`, and duplicate postings. `settlement_transactions` holds institutional NRSO
+run summaries, not employee spending. Serving those rows as an employee's own history
+would breach the privacy boundary in section 17 and fabricate personal transactions.
+
+`BankingTransactionsByEmail` and `BankingStatements` therefore still return
+`customer_ledger_scope_unavailable` with `503`, `no-store` and an error published to
+`korenet-infrastructure-errors`. A regression test asserts neither method touches
+`settlement_transactions`, `ledger_finality` or a Fabric connection before that guard,
+so the scope cannot be reopened silently. Reopening requires an employee-owned
+transaction source with a verified ownership key — not a `vault_id` or `linked_by` join.
+
+`ETransfer`, `Support`, `Security` and `Continuity` are now implemented and registered
+in navigation, so `unimplementedModules` is empty for an employee. Scope is deliberate:
+
+- `/etransfer` presents rail availability and **offers no send path**, because no
+  e-Transfer rail is certified. It carries no form and links to the reviewed payments
+  flow, so the absence of certification cannot be mistaken for a working transfer.
+- `/support` shows the correlation reference and the configured channel from
+  `KOREBANK_SUPPORT_CHANNEL`, and states plainly when none is configured rather than
+  inventing a contact.
+- `/security` reports the session and the controls actually enforced, and states that
+  device trust, login history and step-up are **not available in this release**.
+- `/continuity` and `GET /api/v1/continuity` are operator surfaces under the System
+  module; employees receive `403`.
+
+[continuity.py](../../services/banking-portal/continuity.py) reports declared recovery
+objectives (`KOREBANK_RTO_MINUTES`, `KOREBANK_RPO_MINUTES`), critical dependency state,
+and documented degraded behaviour per dependency. Disaster recovery is reported
+`VALIDATED` only when the readiness gate records reviewed, release-bound
+`disasterRecovery`, `rollbackValidation` and `operationsSupport` evidence, so a DR claim
+and its proof cannot diverge. Declared objectives and configuration presence are
+explicitly **not** a recovery test; with no evidence the posture is `NOT_VALIDATED`.
+
+Activation was approved by the owner on 2026-09-22. Because the Kore ID eligibility
+service is still not wired, approval is honoured through an operator-controlled
+register at `KOREBANK_ACTIVATION_REGISTER` — a JSON file, read-only to the service,
+holding a full activation receipt per employee. It takes precedence over
+`KOREBANK_ACTIVATION_PATH`; an unreadable or malformed register yields no record and
+never a pass. `activation_posture` reports `eligibilitySourceStatus: OPERATOR_REGISTER`
+so the source of an activation is never ambiguous.
+
+Enforcement remains off until an operator sets
+`KOREBANK_REQUIRE_EMPLOYEE_ACTIVATION=true` **and** provides the register; enabling it
+without one denies every gated module. The approval applies only to employees listed in
+that register.
+
+Verification on 2026-09-22 with `C:/Python313/python.exe`:
+
+```text
+python -m pytest services/banking-portal/tests --noconftest -q -o addopts=
+445 passed
+```
+
+New coverage proves an approved employee is admitted to gated banking and reads only
+their own accounts; approval does not activate a colleague; a `PENDING` status, blank
+`approvedBy` or future-dated receipt still denies; an activated employee still cannot
+select another identity; DR stays `NOT_VALIDATED` on declared objectives alone and on
+every individually unpassed evidence check; and the new surfaces reject unauthorised
+roles and unauthenticated access.
+
+Still outstanding and unchanged: the employee-owned transaction and statement source,
+Kore ID eligibility service, provider and card-scheme certification, penetration test,
+SLO and an executed DR test, production support readiness, and final human approval.
+**Production remains NOT APPROVED.**
+
+### 17.3 KoreID Binding, Tiered Eligibility and the Generated Register
+
+Activation receipts now require an issued `koreId`; a record without one cannot
+activate. The KoreID is bound to the session, surfaced on `/security` and
+`/api/v2/profile`, and carried in the activation decision, so an activation always
+resolves to a specific issued identity rather than an email string alone.
+
+**Eligibility is tiered by what each module does.** Requiring every check for every
+module activated nobody, because payroll data evidences neither tax records nor
+provider onboarding. Demanding provider onboarding to read your own balance would
+withhold core banking for a capability balance reads never use.
+
+| Tier | Modules | Required evidence |
+| --- | --- | --- |
+| Core | Accounts, Vault, Payroll | identity, employment, payroll enrolment |
+| Transfer | Payments | + destination ownership |
+| Issued | Cards | + tax and payroll records, provider onboarding |
+
+An unknown gated module demands the full set, so a new module fails closed.
+
+[generate_korebank_activation_register.py](../../Scripts/generate_korebank_activation_register.py)
+derives the register from `korenet_crm.public.crm_payroll_employees` inside a
+`SET TRANSACTION READ ONLY` transaction, joined to ACTIVE issued KoreIDs from the
+allocation list. Each check records the row and column it was derived from. Checks the
+data cannot evidence are marked `NOT_EVIDENCED` and are never inferred or defaulted.
+Destination ownership requires a recorded beneficial holder, not merely an account
+number, because a recorded account number is not verified ownership.
+
+Measured against live payroll on 2026-09-22 (236 portal-domain employees):
+
+| Outcome | Count |
+| --- | --- |
+| Activated into the register | 156 |
+| Skipped — no ACTIVE KoreID | 69 |
+| Skipped — duplicate payroll identity | 11 |
+| Activated for Accounts / Vault / Payroll | 156 |
+| Activated for Payments | 30 |
+| Activated for Cards | 0 |
+
+Two data findings arise from this and are **not** fixed here. First,
+`crm_payroll_employees.kore_id` is populated for **0 of 305** rows, so KoreID is not
+wired into CRM payroll; the register resolves identity from the allocation list
+instead. Backfilling that column is a production payroll write and must go through a
+governed runbook. Second, **11 employees share a payroll email with another row**;
+duplicates are refused rather than silently collapsed, because two payroll rows for one
+address cannot establish whose money it is. Both need owner action.
+
+**Enforcement is enabled in the manifest and is not yet deployed.**
+`KOREBANK_REQUIRE_EMPLOYEE_ACTIVATION=true` ships together with a read-only mount of
+the `korebank-activation-register` secret, and a test asserts enforcement can never
+ship without its register mounted. The register is written under `artifacts/`, which
+`.gitignore` excludes, so 156 employee identities are not committed to the repository.
+
+Before any rollout the operator must create the secret from the generated register:
+
+```bash
+kubectl -n default create secret generic korebank-activation-register \
+  --from-file=activation-register.json=artifacts/korebank/activation-register.json
+```
+
+Deploying enforcement without that secret denies every gated module to every employee.
+**On rollout, 69 employees who can sign in today lose Accounts, Payroll and Vault**
+until a KoreID is issued to them, and 126 of the 156 activated employees will not have
+Payments until a beneficial holder is recorded against their destination account. Those
+are consequences of the evidence, not defects in the gate.
+
+Verification on 2026-09-22 with `C:/Python313/python.exe`:
+
+```text
+python -m pytest services/banking-portal/tests --noconftest -q -o addopts=
+467 passed
+```
+
+Coverage proves the generator passes only what a row evidences, never passes provider
+onboarding from payroll data, refuses employees without an issued KoreID, refuses
+duplicate payroll identities, and produces a record that activates core banking and
+Payments but not Cards. The query is asserted read-only and scoped to the portal
+domain. The real generated register was smoke-tested through the portal's own
+activation logic: 156 core, 30 Payments, 0 Cards, unknown email rejected, and one
+employee's record refused for another identity.
+
+### 17.4 CRM KoreID Backfill Runbook (Authored, Not Registered)
+
+[RB-CRM-PAYROLL-KOREID-BACKFILL-001](../../config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml)
+and [its script](../../Scripts/rb_crm_payroll_koreid_backfill_001.py) close the first
+data finding in section 17.3: `crm_payroll_employees.kore_id` is empty on all 305 rows,
+so payroll carries no link to the 294 issued identities.
+
+The runbook copies an already-issued KoreID onto the payroll row for that exact email.
+It **never mints an identity** — issuance is a separate governed act, and an employee
+with no ACTIVE allocation record keeps an empty `kore_id` and is reported. Matching is
+by email only; name matching was rejected because names are not unique in the roster and
+a near-match would attach one employee's sovereign identity to another's salary record.
+Only `kore_id` and `updated_at` are written; salary, account, status and screening are
+untouched, and a test asserts no payroll or screening field appears in the update.
+
+The allocation export is **not committed** — `.gitignore` excludes `*-allocation-list.csv`
+because it carries 294 identities — so the operator supplies it at execution time and the
+approval pins its `mappingSha256`. A changed, absent or unreadable export refuses, as does
+a duplicate mapping, a moved eligible count, an email appearing on more than one payroll
+row, or any written value that is not the mapped identity. Execution is atomic,
+dry-run by default and idempotent.
+
+`registrationStatus` is `PENDING_OWNER_REGISTRATION`: no dispatcher is bound in the
+runbook executor, and a test asserts the identifier does not appear there. **Authoring a
+runbook must not make it executable** — registration is what confers execution, so it
+stays an owner decision. Until it is registered the runbook cannot run.
+
+Issuing KoreIDs to the 69 employees who have none was **not performed**. That mints
+sovereign identities in production and was not separately approved.
+
+Verification on 2026-09-22 with `C:/Python313/python.exe`:
+
+```text
+python -m pytest services/banking-portal/tests \
+  tests/scripts/test_rb_crm_payroll_koreid_backfill_001.py \
+  tests/test_korebank_site_capabilities.py \
+  tests/runbooks/test_korebank_capability_contract.py \
+  tests/test_korebank_canonical_host.py --noconftest -q -o addopts=
+507 passed
+```

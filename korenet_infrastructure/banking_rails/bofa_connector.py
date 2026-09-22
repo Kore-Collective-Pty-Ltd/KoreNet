@@ -59,7 +59,9 @@ class BofaConnector(InternationalConnector):
         """Submit journal to BoFA treasury HTTP API when configured."""
         payload = {
             "journalId": request.metadata.get("journalId"),
-            "journalType": request.metadata.get("journalType", "INTERNAL_BANK_JOURNAL_ENTRY"),
+            "journalType": request.metadata.get(
+                "journalType", "INTERNAL_BANK_JOURNAL_ENTRY"
+            ),
             "sourceAccount": request.sender_account,
             "destinationAccount": request.beneficiary_account,
             "amount": float(request.amount),
@@ -93,7 +95,10 @@ class BofaConnector(InternationalConnector):
                 error_code="BOFA_API_REJECTED",
                 error_message=str(body),
                 rail_type=BankingRailType.FEDWIRE,
-                raw_response={"http_status": api_result.get("status_code", 0), "api_body": body},
+                raw_response={
+                    "http_status": api_result.get("status_code", 0),
+                    "api_body": body,
+                },
             )
 
         posting_reference = (
@@ -106,7 +111,9 @@ class BofaConnector(InternationalConnector):
             or body.get("rail_payment_id")
             or f"BOFA-JNL-{uuid.uuid4().hex[:16].upper()}"
         )
-        confirmation_number = body.get("confirmationNumber") or body.get("confirmation_number", "")
+        confirmation_number = body.get("confirmationNumber") or body.get(
+            "confirmation_number", ""
+        )
 
         response = PaymentResponse(
             kore_id=request.kore_id,
@@ -115,7 +122,8 @@ class BofaConnector(InternationalConnector):
             rail_reference=posting_reference or rail_payment_id,
             status=PaymentStatus.SETTLED,
             rail_status=body.get("railStatus") or body.get("rail_status") or "ACSC",
-            status_message=body.get("statusMessage") or "BoFA intrabank GL journal posted via API",
+            status_message=body.get("statusMessage")
+            or "BoFA intrabank GL journal posted via API",
             rail_type=BankingRailType.FEDWIRE,
             settlement_date=now.strftime("%Y-%m-%d"),
             settlement_reference=posting_reference or rail_payment_id,
@@ -156,12 +164,16 @@ class BofaConnector(InternationalConnector):
         if request.sender_account == request.beneficiary_account:
             errors.append("Source and destination accounts must differ")
         if request.currency.upper() != BOFA_CURRENCY:
-            errors.append(f"Currency must be {BOFA_CURRENCY} for BoFA USD journal entries")
+            errors.append(
+                f"Currency must be {BOFA_CURRENCY} for BoFA USD journal entries"
+            )
 
         sender_bic = (request.sender_bic or BOFA_BIC).upper()
         beneficiary_bic = (request.beneficiary_bic or BOFA_BIC).upper()
         if not sender_bic.startswith("BOFA") or not beneficiary_bic.startswith("BOFA"):
-            errors.append("Intrabank journal requires both legs at Bank of America (BOFA BIC)")
+            errors.append(
+                "Intrabank journal requires both legs at Bank of America (BOFA BIC)"
+            )
 
         if errors:
             return PaymentResponse(
@@ -209,7 +221,11 @@ class BofaConnector(InternationalConnector):
             if api_response is not None:
                 return api_response
 
-        if is_production() and not allow_sovereign_override() and not self._live_api_configured():
+        if (
+            is_production()
+            and not allow_sovereign_override()
+            and not self._live_api_configured()
+        ):
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -225,7 +241,9 @@ class BofaConnector(InternationalConnector):
         posting_reference = (
             f"BOFA-GL-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:10].upper()}"
         )
-        confirmation_number = f"OWD{now.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
+        confirmation_number = (
+            f"OWD{now.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
+        )
 
         response = PaymentResponse(
             kore_id=request.kore_id,
@@ -249,7 +267,9 @@ class BofaConnector(InternationalConnector):
                 "bank": self._bank_name,
                 "bic": self._bic,
                 "settlementPrimitive": "JOURNAL_ENTRY",
-                "journalType": request.metadata.get("journalType", "INTERNAL_BANK_JOURNAL_ENTRY"),
+                "journalType": request.metadata.get(
+                    "journalType", "INTERNAL_BANK_JOURNAL_ENTRY"
+                ),
                 "rail": "LOCAL_BOOK",
                 "settlement": "T+0",
                 "sourceAccount": request.sender_account,

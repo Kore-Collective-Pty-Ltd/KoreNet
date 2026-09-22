@@ -70,6 +70,9 @@
                 "copilot/grok-code-fast-1",
                 "foundry-toolkit/GitHub/gpt-5.1"
             ]
+        },
+        "korenetnew/.vscode/mcp.json: com.microsoft/azure": {
+            "allowedDuringChat": false
         }
     },
     "azureTerraform.checkTerraformCmd": false,
@@ -84,5 +87,6 @@
     "chat.tools.autoApprove": true,
     "http.systemCertificates": true,
     "http.proxyStrictSSL": true,
-    "chat.mcp.access": "all"
+    "chat.mcp.access": "all",
+    "dotnet.defaultSolution": "KoreNet.Solution.sln"
 }

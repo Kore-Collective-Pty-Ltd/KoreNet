@@ -52,6 +52,8 @@ def _citi_api_base() -> str:
 
 def _citi_auth_url() -> str:
     return os.environ.get("CITIBANK_AUTH_URL", CITI_AUTH_URL_DEFAULT).strip()
+
+
 CITI_BIC = "CITIUS33XXX"
 CITI_ABA_ROUTING = "021000089"
 CITI_CHIPS_UID = "0008"
@@ -140,30 +142,34 @@ class CitibankConnector(BankingRailConnector):
             in truthy
         ):
             return True
-        if os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip() and os.environ.get(
-            "KORENET_SUPERADMIN_MTLS_KEY", ""
-        ).strip():
+        if (
+            os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip()
+            and os.environ.get("KORENET_SUPERADMIN_MTLS_KEY", "").strip()
+        ):
             return True
         return False
 
     def _bootstrap_superadmin_mtls(self) -> None:
         """Load universal SUPERADMIN mTLS from Key Vault when env PEM is absent."""
-        if os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip() and os.environ.get(
-            "KORENET_SUPERADMIN_MTLS_KEY", ""
-        ).strip():
+        if (
+            os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "").strip()
+            and os.environ.get("KORENET_SUPERADMIN_MTLS_KEY", "").strip()
+        ):
             return
         repo_root = Path(__file__).resolve().parents[2]
         if str(repo_root) not in sys.path:
             sys.path.insert(0, str(repo_root))
         try:
-            from korenet_mtls_config import load_superadmin_mtls_into_environ  # noqa: WPS433
+            from korenet_mtls_config import (  # noqa: WPS433
+                load_superadmin_mtls_into_environ,
+            )
 
             if load_superadmin_mtls_into_environ():
-                logger.info(
-                    "Citibank: SUPERADMIN universal mTLS loaded from Key Vault"
-                )
+                logger.info("Citibank: SUPERADMIN universal mTLS loaded from Key Vault")
         except Exception as exc:
-            logger.warning("Citibank: SUPERADMIN mTLS Key Vault bootstrap failed: %s", exc)
+            logger.warning(
+                "Citibank: SUPERADMIN mTLS Key Vault bootstrap failed: %s", exc
+            )
 
     def _tls_verify(self) -> bool:
         return os.environ.get("KORENET_VERIFY_SSL", "1").strip().lower() not in (
@@ -180,10 +186,16 @@ class CitibankConnector(BankingRailConnector):
             "X-KoreNet-Auth": "SUPERADMIN",
             "X-KoreNet-Auth-Method": "mTLS+LICK",
         }
-        if os.environ.get("KORENET_SOVEREIGN_STACK_OVERRIDE", "").strip().lower() in truthy:
+        if (
+            os.environ.get("KORENET_SOVEREIGN_STACK_OVERRIDE", "").strip().lower()
+            in truthy
+        ):
             headers["X-Sovereign-Stack-Override"] = "1"
             headers["X-KoreNet-Sovereign-Override"] = "1"
-        if os.environ.get("KORENET_MTLS_SUPERADMIN_OVERRIDE", "").strip().lower() in truthy:
+        if (
+            os.environ.get("KORENET_MTLS_SUPERADMIN_OVERRIDE", "").strip().lower()
+            in truthy
+        ):
             headers["X-Mtls-Superadmin-Override"] = "1"
             headers["X-KoreNet-Mtls-Superadmin-Override"] = "1"
         return headers
@@ -492,7 +504,9 @@ class CitibankConnector(BankingRailConnector):
         presentation outside the connector (e.g. a sidecar proxy).
         """
         kwargs: Dict[str, Any] = {
-            "verify": self._tls_ca_bundle if self._tls_ca_bundle else self._tls_verify(),
+            "verify": (
+                self._tls_ca_bundle if self._tls_ca_bundle else self._tls_verify()
+            ),
         }
         if self._mtls_loaded:
             return kwargs
@@ -507,7 +521,9 @@ class CitibankConnector(BankingRailConnector):
         """TLS kwargs for requests: use session.cert when SUPERADMIN mTLS is armed."""
         if getattr(session, "cert", None):
             return {
-                "verify": self._tls_ca_bundle if self._tls_ca_bundle else self._tls_verify(),
+                "verify": (
+                    self._tls_ca_bundle if self._tls_ca_bundle else self._tls_verify()
+                ),
             }
         return self._tls_request_kwargs()
 
@@ -1430,7 +1446,9 @@ class CitibankConnector(BankingRailConnector):
                 "sovereign_stack_override": sovereign_armed,
                 "mtls_superadmin_override": os.environ.get(
                     "KORENET_MTLS_SUPERADMIN_OVERRIDE", ""
-                ).strip().lower()
+                )
+                .strip()
+                .lower()
                 in ("1", "true", "yes", "on"),
             }
         )

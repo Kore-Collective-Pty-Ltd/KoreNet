@@ -49,15 +49,15 @@ _UNSET_PREFIX = "<"
 class LedgerAccount:
     """One bank account registered for scheduled statement pulling."""
 
-    label: str            # unique stable key (slug)
-    holder: str           # legal account-holder name
-    bank: str             # human-readable bank name
-    bic: str              # ISO 9362 BIC (connector key); "" if not yet known
-    country: str          # ISO 3166-1 alpha-2
-    currency: str         # ISO 4217 alpha-3
-    account: str = ""     # account number / IBAN — supplied via config, never hardcoded
+    label: str  # unique stable key (slug)
+    holder: str  # legal account-holder name
+    bank: str  # human-readable bank name
+    bic: str  # ISO 9362 BIC (connector key); "" if not yet known
+    country: str  # ISO 3166-1 alpha-2
+    currency: str  # ISO 4217 alpha-3
+    account: str = ""  # account number / IBAN — supplied via config, never hardcoded
     credential_secret: str = ""  # Key Vault secret name holding the bank API creds
-    rail: str = ""        # informational rail label
+    rail: str = ""  # informational rail label
 
     def __post_init__(self) -> None:
         if not self.label or not self.label.strip():
@@ -178,7 +178,9 @@ def _coerce_overrides(raw: object) -> dict[str, dict]:
     return out
 
 
-def _apply_override(base: LedgerAccount | None, label: str, body: dict) -> LedgerAccount:
+def _apply_override(
+    base: LedgerAccount | None, label: str, body: dict
+) -> LedgerAccount:
     """Merge a config override onto a built-in (or build a new) LedgerAccount."""
     if base is None:
         # New account defined entirely in config.
@@ -195,8 +197,14 @@ def _apply_override(base: LedgerAccount | None, label: str, body: dict) -> Ledge
         )
     fields = {}
     for key in (
-        "holder", "bank", "bic", "country", "currency",
-        "account", "credential_secret", "rail",
+        "holder",
+        "bank",
+        "bic",
+        "country",
+        "currency",
+        "account",
+        "credential_secret",
+        "rail",
     ):
         if key in body and body[key] is not None:
             fields[key] = str(body[key])
@@ -224,12 +232,15 @@ def _crm_entry_to_account(entry: dict) -> "LedgerAccount | None":
     acct_id = account or iban  # prefer account number; fall back to IBAN
     bic = str(entry.get("bic") or entry.get("swift_bic") or "").strip()
     holder = str(entry.get("holder") or entry.get("beneficiary") or "").strip()
-    currency = (str(entry.get("currency") or "ZAR").strip() or "ZAR")
+    currency = str(entry.get("currency") or "ZAR").strip() or "ZAR"
     if len(currency) != 3:
         return None
     country = str(entry.get("country") or (bic[:2] if len(bic) >= 2 else "ZA")).strip()
     explicit_label = str(entry.get("label") or "").strip()
-    label = explicit_label or f"crm-{slugify(holder or 'account')}-{slugify(acct_id or bic)}"
+    label = (
+        explicit_label
+        or f"crm-{slugify(holder or 'account')}-{slugify(acct_id or bic)}"
+    )
     try:
         return LedgerAccount(
             label=label,
@@ -316,6 +327,7 @@ def pull_entries(
             skipped.append({"label": acct.label, "missing": acct.missing})
             logger.warning(
                 "ledger account not pullable: label=%s missing=%s",
-                acct.label, ",".join(acct.missing),
+                acct.label,
+                ",".join(acct.missing),
             )
     return entries, skipped

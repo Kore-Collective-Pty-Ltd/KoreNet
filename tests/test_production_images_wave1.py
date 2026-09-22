@@ -21,7 +21,7 @@ def test_ledger_chart_supports_immutable_digest_and_minimal_secrets():
     assert "digest" in values["image"]
     assert values["image"]["tag"] == ""
     assert values["image"]["digest"] == (
-        "sha256:cc6e49d5fd090fe7390b0b65903799216b4aa246fe393ce26a99ca1a78c40384"
+        "sha256:5d4452d2b77dedbacb0bc51ec255bea064922d2b5751a99f7c837f2b9d6838da"
     )
     assert "@{{ .Values.image.digest }}" in deployment
     for forbidden in (
@@ -34,6 +34,29 @@ def test_ledger_chart_supports_immutable_digest_and_minimal_secrets():
         assert forbidden not in deployment
     assert "AUTH_SESSION_SECRET" in deployment
     assert "KORENET_JWT_SECRET" in deployment
+
+    helm = shutil.which("helm")
+    assert helm is not None, "helm is required for chart policy tests"
+    chart = ROOT / "Infrastructure/helm/korenet-umbrella/charts/ledger-dashboard"
+    rendered = subprocess.run(
+        [helm, "template", "ledger-ci", str(chart)],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    workload = next(
+        document
+        for document in yaml.safe_load_all(rendered)
+        if document and document.get("kind") == "Deployment"
+    )
+    container = next(
+        item
+        for item in workload["spec"]["template"]["spec"]["containers"]
+        if item["name"] == "ledger-dashboard"
+    )
+    assert container["image"] == (
+        f"{values['image']['repository']}@{values['image']['digest']}"
+    )
 
 
 def test_retired_umbrella_workloads_do_not_render_by_default():

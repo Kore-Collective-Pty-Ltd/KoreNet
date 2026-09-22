@@ -211,7 +211,11 @@ class SARailConnector(BankingRailConnector):
             )
             return True
         except Exception as exc:
-            from .sovereign_override_gate import allow_sovereign_override, is_production, require_live_oauth_or_raise
+            from .sovereign_override_gate import (
+                allow_sovereign_override,
+                is_production,
+                require_live_oauth_or_raise,
+            )
 
             if is_production() and not allow_sovereign_override():
                 self._connected = False
@@ -496,7 +500,9 @@ class SARailConnector(BankingRailConnector):
             settlement_date = next_day.strftime("%Y-%m-%d")
 
         # --- Submit to rail via real HTTP POST ---
-        submit_url, submit_payload = self._submit_target(selected_rail, request, pacs008)
+        submit_url, submit_payload = self._submit_target(
+            selected_rail, request, pacs008
+        )
         api_result = self._http_post(
             submit_url,
             submit_payload,
@@ -521,7 +527,11 @@ class SARailConnector(BankingRailConnector):
                 logger.warning(
                     "SA rail API unavailable [%s]%s — proceeding with computed dispatch",
                     api_result["status_code"],
-                    " (sovereign override)" if is_sovereign else " (rail fail-gate bypass)",
+                    (
+                        " (sovereign override)"
+                        if is_sovereign
+                        else " (rail fail-gate bypass)"
+                    ),
                 )
             else:
                 logger.error(

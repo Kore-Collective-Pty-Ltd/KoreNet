@@ -37,7 +37,10 @@ import jwt as pyjwt
 import requests
 from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request, session
 from flask_cors import CORS
-from banking_navigation import ENDPOINT_MODULES, INTERNAL_VERSION, card_management_links, integration_contract, modules_for_roles, navigation_for
+from banking_navigation import DESIGNATIONS, ENDPOINT_MODULES, INTERNAL_VERSION, card_management_links, integration_contract, modules_for_platform_roles, modules_for_roles, navigation_for
+from continuity import continuity_posture
+from employee_activation import ACTIVATION_GATED_MODULES, checks_for_module, enforcement_enabled, evaluate_activation, module_requires_activation, register_record
+from employee_privacy import employer_roles_present, identity_override_parameters
 from operational_fanout import IncidentRoutingError, route_incident, validate_fanout_config
 from platform_handoff import evaluate_platform_handoff
 from requests.adapters import HTTPAdapter
@@ -562,6 +565,44 @@ NOT_AUTHORIZED_TEMPLATE = """<!doctype html>
 </body></html>"""
 
 
+def _denied(reason: str, correlation_id: str, status: int, **context: object):
+  """Refuse and audit. A failed audit escalates to 503 rather than allowing access."""
+  slog("warning", reason, correlation_id=correlation_id, severity="MEDIUM", **context)
+  try:
+    route_incident(
+      event_type=f"banking.authorization.{reason}",
+      message="KoreBank refused a request at the employee access boundary.",
+      correlation_id=correlation_id,
+      causation_id=correlation_id,
+      severity="MEDIUM",
+      category="compliance" if reason == "personal_ledger_identity_override" else "auth",
+      context={"endpoint": request.endpoint, **context},
+    )
+  except IncidentRoutingError:
+    slog("error", "banking_authorization_audit_failed",
+       correlation_id=correlation_id, severity="HIGH")
+    return jsonify({"error": "Authorization audit unavailable",
+            "correlationId": correlation_id}), 503
+  return jsonify({"error": "Forbidden", "reason": reason,
+          "correlationId": correlation_id}), status
+
+
+def _activation_record(email: str, correlation_id: str):
+  """Read the authoritative eligibility record; unavailable stays unavailable."""
+  operator_record = register_record(email)
+  if operator_record is not None:
+    return operator_record
+  path = os.getenv("KOREBANK_ACTIVATION_PATH", "").strip()
+  if not path:
+    return None
+  try:
+    return _api.get(path, params={"email": email}, correlation_id=correlation_id)
+  except KoreNetAPIError as exc:
+    slog("error", "employee_activation_source_unavailable",
+       error=str(exc), correlation_id=correlation_id, severity="HIGH")
+    return None
+
+
 def _authorize_module(claims: dict):
   roles = claims.get("roles")
   g.banking_profile = {
@@ -569,10 +610,34 @@ def _authorize_module(claims: dict):
     "name": claims.get("name") if isinstance(claims.get("name"), str) else None,
     "roles": sorted({role for role in roles if isinstance(role, str)}) if isinstance(roles, (list, tuple)) else [],
     "authenticationMethod": request.auth_method,
+    "koreId": (register_record(request.user_email) or {}).get("koreId"),
   }
-  g.banking_modules = modules_for_roles(claims.get("roles"))
+  g.banking_modules = modules_for_platform_roles(claims.get("roles"))
   required_module = ENDPOINT_MODULES.get(request.endpoint or "")
   if request.endpoint == "api_v2_navigation" or required_module in g.banking_modules:
+    correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+    attempted = identity_override_parameters(request.endpoint, request.args, request.form)
+    if attempted:
+      return _denied(
+        "personal_ledger_identity_override", correlation_id, 403,
+        parameters=attempted, module=required_module,
+        operationalRoles=employer_roles_present(g.banking_profile["roles"]),
+      )
+    if enforcement_enabled() and module_requires_activation(required_module):
+      decision = evaluate_activation(
+        _activation_record(request.user_email, correlation_id),
+        employee_email=request.user_email,
+        module=required_module,
+      )
+      g.employee_activation = decision
+      g.employee_koreid = decision.get("koreId")
+      g.banking_profile["koreId"] = decision.get("koreId")
+      if not decision["activated"]:
+        return _denied(
+          "employee_activation_required", correlation_id, 403,
+          module=required_module, blockers=decision["blockers"],
+          requiredChecks=list(checks_for_module(required_module)),
+        )
     return None
   correlation_id = g.get("correlation_id", str(uuid.uuid4()))
   slog("warning", "banking_module_denied", module=required_module,
@@ -1037,6 +1102,147 @@ PLATFORM_READINESS_TEMPLATE = """<!DOCTYPE html>
   <div class="card"><div class="card-title">Handoff Contract</div>
     <pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#28463b;font-size:12px">{{ handoff|tojson(indent=2) }}</pre>
   </div>
+</div></body></html>"""
+
+ETRANSFER_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank — e-Transfer</title><style>""" + _BASE_CSS + """</style></head><body>
+""" + _TOPBAR + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">e-Transfer</div>
+  <div class="page-subtitle">Send to an email, mobile number or KoreID. This page does not move money.</div>
+  <div class="alert alert-error">Employee e-Transfer sending is not enabled. No e-Transfer provider has
+    passed production agreement and network certification, so no send path is offered here.
+    Certification status is shown on Platform Readiness.</div>
+  <div class="card"><div class="card-title">Configured rails</div>
+    {% if rails %}
+    <table class="tbl"><thead><tr><th>Rail</th><th>Status</th><th>Employee e-Transfer</th></tr></thead><tbody>
+      {% for rail in rails %}
+      <tr><td>{{ rail.name|default(rail.id)|default('—') }}</td>
+          <td>{{ rail.status|default('unknown') }}</td>
+          <td>Not certified</td></tr>
+      {% endfor %}
+    </tbody></table>
+    {% else %}
+    <p class="muted">No rails returned by the backend.</p>
+    {% endif %}
+  </div>
+  <div class="card"><div class="card-title">Available today</div>
+    <p class="muted">A transfer can be submitted for human review and approval from
+      <a href="/payments">Payments</a>. Review does not execute settlement.</p>
+  </div>
+</div></body></html>"""
+
+SUPPORT_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank — Support</title><style>""" + _BASE_CSS + """</style></head><body>
+""" + _TOPBAR + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Support</div>
+  <div class="page-subtitle">Get help with your KoreBank account.</div>
+  <div class="card"><div class="card-title">Raise a request</div>
+    {% if support_channel %}
+    <p>Contact <strong>{{ support_channel }}</strong> and quote the reference below.</p>
+    {% else %}
+    <div class="alert alert-error">No support channel is configured for this deployment.
+      Contact your KoreNet administrator.</div>
+    {% endif %}
+    <p class="muted">Quote this reference so your request can be traced:</p>
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#28463b;font-size:12px">{{ correlation_id }}</pre>
+  </div>
+  <div class="card"><div class="card-title">Your session</div>
+    <table class="tbl"><tbody>
+      <tr><th>Signed in as</th><td>{{ user_email }}</td></tr>
+      <tr><th>Authentication</th><td>{{ auth_method }}</td></tr>
+      <tr><th>Available modules</th><td>{{ modules|join(', ') if modules else 'None' }}</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card"><div class="card-title">Your privacy</div>
+    <p class="muted">Support staff act only on a request you raise. Your employer does not
+      receive your personal transaction detail, and personal spending is not used for
+      performance, disciplinary or compensation decisions.</p>
+  </div>
+</div></body></html>"""
+
+SECURITY_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank — Security</title><style>""" + _BASE_CSS + """</style></head><body>
+""" + _TOPBAR + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Security</div>
+  <div class="page-subtitle">How this session is protected.</div>
+  <div class="card"><div class="card-title">Current session</div>
+    <table class="tbl"><tbody>
+      <tr><th>Signed in as</th><td>{{ user_email }}</td></tr>
+      <tr><th>Authentication</th><td>{{ auth_method }}</td></tr>
+      <tr><th>Identity provider</th><td>{{ identity_provider }}</td></tr>
+      <tr><th>KoreID</th><td style="overflow-wrap:anywhere">{{ kore_id or 'Not issued' }}</td></tr>
+      <tr><th>Reference</th><td style="overflow-wrap:anywhere">{{ correlation_id }}</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card"><div class="card-title">Account protection</div>
+    <table class="tbl"><thead><tr><th>Control</th><th>State</th></tr></thead><tbody>
+      <tr><td>Personal ledger bound to your identity</td><td>Enforced</td></tr>
+      <tr><td>Requests selecting another identity</td><td>Refused and recorded</td></tr>
+      <tr><td>Employer audit of personal spending</td><td>Not permitted</td></tr>
+      <tr><td>Activation eligibility gate</td><td>{{ 'Enforced' if activation_enforced else 'Not enforced' }}</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card"><div class="card-title">Device trust, login history and step-up</div>
+    <div class="alert alert-error">Trusted device management, login history and step-up
+      authentication are not available in this release. Report anything unexpected through
+      <a href="/support">Support</a>.</div>
+  </div>
+  <div class="card"><div class="card-title">Lost access</div>
+    <p class="muted">If you believe your account is compromised, contact support immediately
+      and <a href="/auth/logout">sign out</a> of this session.</p>
+  </div>
+</div></body></html>"""
+
+CONTINUITY_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank — Continuity</title><style>""" + _BASE_CSS + """</style></head><body>
+""" + _TOPBAR + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Continuity &amp; Disaster Recovery</div>
+  <div class="page-subtitle">Measured configuration and recovery evidence. Not a recovery test.</div>
+  {% if continuity.disasterRecoveryValidated %}
+  <div class="alert">Disaster recovery is validated by reviewed, release-bound evidence.</div>
+  {% else %}
+  <div class="alert alert-error">Disaster recovery is <strong>not validated</strong>.
+    {{ continuity.blockers|length }} item(s) outstanding.</div>
+  {% endif %}
+  <div class="card"><div class="card-title">Recovery Objectives</div>
+    <table class="tbl"><thead><tr><th>Objective</th><th>Declared</th><th>State</th></tr></thead><tbody>
+      {% for item in continuity.recoveryObjectives %}
+      <tr><td>{{ item.description }}</td>
+        <td>{{ item.declaredMinutes ~ ' min' if item.declaredMinutes else 'Not declared' }}</td>
+        <td>{{ item.status }}</td></tr>
+      {% endfor %}
+    </tbody></table>
+  </div>
+  <div class="card"><div class="card-title">Critical Dependencies</div>
+    <table class="tbl"><thead><tr><th>Dependency</th><th>State</th><th>If unavailable</th></tr></thead><tbody>
+      {% for item in continuity.dependencies %}
+      <tr><td>{{ item.purpose }}</td><td>{{ item.status }}</td><td>{{ item.degradedBehaviour }}</td></tr>
+      {% endfor %}
+    </tbody></table>
+  </div>
+  <div class="card"><div class="card-title">Recovery Evidence</div>
+    <table class="tbl"><thead><tr><th>Check</th><th>Status</th></tr></thead><tbody>
+      {% for item in continuity.recoveryEvidence %}
+      <tr><td>{{ item.check }}</td><td>{{ item.status }}</td></tr>
+      {% endfor %}
+    </tbody></table>
+    <p class="muted">{{ continuity.note }}</p>
+  </div>
+  {% if continuity.blockers %}
+  <div class="card"><div class="card-title">Outstanding</div>
+    <table class="tbl"><tbody>
+      {% for blocker in continuity.blockers %}<tr><td>{{ blocker }}</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  {% endif %}
 </div></body></html>"""
 
 PIPELINE_PROJECT_TEMPLATE = """<!DOCTYPE html>
@@ -1809,7 +2015,7 @@ def _after_request(response):  # type: ignore[no-untyped-def]
     )
     response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
     response.headers["X-Correlation-ID"]          = g.get("correlation_id", "")
-    if request.path.startswith("/api/v2/") or (response.content_type and "text/html" in response.content_type):
+    if request.path.startswith("/api/") or (response.content_type and "text/html" in response.content_type):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     elapsed_ms = int((time.monotonic() - g.get("request_start", time.monotonic())) * 1000)
     if not request.path.startswith(("/health", "/ready")):
@@ -2176,6 +2382,75 @@ def payroll_readiness():
     )
 
 
+@app.route("/etransfer")
+@require_auth
+def etransfer_page():
+    correlation_id = g.get("correlation_id", "")
+    try:
+        rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
+        rails = _banking_collection(rails_data, "rails")
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    return render_template_string(
+        ETRANSFER_TEMPLATE,
+        active="etransfer",
+        user_email=request.user_email,  # type: ignore[attr-defined]
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        rails=rails,
+        correlation_id=correlation_id,
+    )
+
+
+@app.route("/support")
+@require_auth
+def support_page():
+    return render_template_string(
+        SUPPORT_TEMPLATE,
+        active="support",
+        user_email=request.user_email,  # type: ignore[attr-defined]
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        modules=sorted(g.get("banking_modules", frozenset())),
+        support_channel=os.getenv("KOREBANK_SUPPORT_CHANNEL", "").strip(),
+        correlation_id=g.get("correlation_id", ""),
+    )
+
+
+@app.route("/security")
+@require_auth
+def security_page():
+    return render_template_string(
+        SECURITY_TEMPLATE,
+        active="security",
+        user_email=request.user_email,  # type: ignore[attr-defined]
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        identity_provider="Kore ID",
+        kore_id=g.get("banking_profile", {}).get("koreId"),
+        activation_enforced=enforcement_enabled(),
+        correlation_id=g.get("correlation_id", ""),
+    )
+
+
+@app.route("/continuity")
+@require_auth
+def continuity_page():
+    return render_template_string(
+        CONTINUITY_TEMPLATE,
+        active="continuity",
+        user_email=request.user_email,  # type: ignore[attr-defined]
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        continuity=continuity_posture(evaluate_platform_handoff()),
+    )
+
+
+@app.route("/api/v1/continuity")
+@require_auth
+def api_continuity():
+    return jsonify({
+        **continuity_posture(evaluate_platform_handoff()),
+        "correlationId": g.get("correlation_id", ""),
+    }), 200
+
+
 @app.route("/platform-readiness")
 @require_auth
 def platform_readiness():
@@ -2191,7 +2466,10 @@ def platform_readiness():
 @app.route("/api/v1/platform-handoff")
 @require_auth
 def api_platform_handoff():
-    return jsonify(evaluate_platform_handoff()), 200
+  return jsonify({
+    **evaluate_platform_handoff(),
+    "correlationId": g.get("correlation_id", ""),
+  }), 200
 
 
 @app.route("/fx")
@@ -2544,6 +2822,17 @@ def site_capabilities():
                     "Vaults & Wallets",
                     "Payment Rails",
                 ],
+                "designations": list(DESIGNATIONS),
+                "designationsAssertCapability": False,
+                "employeePrivacy": {
+                    "personalLedgerIdentity": "SESSION_BOUND",
+                    "callerSelectedIdentity": "REJECTED",
+                    "ordinaryPersonalSpendingEmployerAudit": False,
+                },
+                "employeeActivation": {
+                    "enforcementEnabled": enforcement_enabled(),
+                    "gatedModules": sorted(ACTIVATION_GATED_MODULES),
+                },
                 "criticalRoutes": [
                     "/",
                     "/cards",

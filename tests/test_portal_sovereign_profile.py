@@ -11,7 +11,31 @@ from services.shared.portal_sovereign_profile import (
     merge_health_payload,
     render_ncd_tier_badges_html,
     render_sovereign_banner_html,
+    sovereign_activation_flags,
 )
+
+
+@pytest.mark.parametrize("value", ["false", "0", "off", "no", "disabled"])
+def test_explicit_disabled_profile_flag_overrides_default_and_alias(monkeypatch, value):
+    monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT", value)
+    monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT_ENABLED", "true")
+    assert sovereign_activation_flags()["quantum_global_audit"] is False
+
+
+@pytest.mark.parametrize("value", [None, "", "  "])
+def test_unconfigured_primary_profile_flag_uses_alias(monkeypatch, value):
+    if value is None:
+        monkeypatch.delenv("QUANTUM_GLOBAL_AUDIT", raising=False)
+    else:
+        monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT", value)
+    monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT_ENABLED", "false")
+    assert sovereign_activation_flags()["quantum_global_audit"] is False
+
+
+def test_explicit_enabled_profile_flag_takes_precedence_over_alias(monkeypatch):
+    monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT", "true")
+    monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT_ENABLED", "false")
+    assert sovereign_activation_flags()["quantum_global_audit"] is True
 
 
 @pytest.mark.parametrize("version", ["1.2.3", "release-source-sha", "", None])

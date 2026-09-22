@@ -55,6 +55,12 @@ spec:
           value: "http://banking-module.default.svc.cluster.local"
         - name: KOREBANK_PLATFORM_HANDOFF_PATH
           value: "/app/platform_handoff.v1.json"
+        # Enforcement and the register must ship together: enforcement without a
+        # mounted register denies every gated module to every employee.
+        - name: KOREBANK_REQUIRE_EMPLOYEE_ACTIVATION
+          value: "true"
+        - name: KOREBANK_ACTIVATION_REGISTER
+          value: "/etc/korebank/activation/activation-register.json"
         - name: BANKING_AUTHORIZED_EMAILS
           value: "@korenet.cloud"
         - name: LICK_HMAC_KEY
@@ -140,9 +146,15 @@ spec:
         volumeMounts:
         - name: tmp-volume
           mountPath: /tmp
+        - name: activation-register
+          mountPath: /etc/korebank/activation
+          readOnly: true
       volumes:
       - name: tmp-volume
         emptyDir: {}
+      - name: activation-register
+        secret:
+          secretName: korebank-activation-register
       topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname

@@ -22,6 +22,8 @@ RUN dotnet publish -c Release -r linux-x64 --self-contained true --no-restore -o
 # layers, so new files are added to whichever stage below has headroom).
 FROM scratch AS runtime-payload
 WORKDIR /payload
+COPY Scripts/rb_korekyc_entra_registration_001.py ./Scripts/rb_korekyc_entra_registration_001.py
+COPY config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml ./config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml
 COPY Scripts/rb_pipeline_rollout_001.py Scripts/rb_bob_mcp_agent_catalog_deploy_001.py ./Scripts/
 COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
 COPY services/korepipeline/k8s.yaml services/korepipeline/ingress.yaml ./services/korepipeline/
