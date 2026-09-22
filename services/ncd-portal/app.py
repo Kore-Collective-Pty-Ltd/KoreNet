@@ -1514,6 +1514,7 @@ def generate_ncd_pack(params):
         "tokenise_beneficiary": tokenise_beneficiary,
         "immediate_put": immediate_put,
         "callable": callable_by_holder,
+        "puttable": puttable_by_holder,
         "instrument_type": instrument_type,
         "gl_suffix": gl_suffix,
         "liability_label": liability_label,
