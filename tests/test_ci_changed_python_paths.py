@@ -166,6 +166,8 @@ def test_executor_python_install_is_isolated_and_fail_closed(
             "pytest==8.3.5",
             "PyYAML==6.0.2",
             "cryptography==50.0.1",
+            "requests==2.32.5",
+            "azure-identity==1.19.0",
         ],
         check=True,
     )
