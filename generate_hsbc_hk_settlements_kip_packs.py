@@ -7,25 +7,26 @@ Generates comprehensive KIP report packs for the 3 HSBC HK settlement payments:
 - 16B USD Settlement (UETR: 91826AF3-C7D6-5A7E-7C8C-B48289B1E44A)
 """
 
-import json
 import datetime
-import uuid
 import hashlib
+import json
 import os
-from typing import Dict, List, Any
+import uuid
+from typing import Any, Dict, List
+
+from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib import colors
-from reportlab.lib.units import inch
-from reportlab.pdfgen import canvas
 
 
 class HSBCHKSettlementsKIPPackGenerator:
@@ -338,8 +339,8 @@ class HSBCHKSettlementsKIPPackGenerator:
             "level_5_trace": {
                 "trace_type": "BLOCKCHAIN_ANCHORING",
                 "blockchain_network": "KoreNet Settlement Chain",
-                "block_hash": f"0x{hashlib.sha256(f'{settlement['uetr']}'.encode()).hexdigest()}",
-                "transaction_hash": f"0x{hashlib.sha256(f'{settlement['transaction_ref']}'.encode()).hexdigest()}",
+                "block_hash": f"""0x{hashlib.sha256(f"{settlement['uetr']}".encode()).hexdigest()}""",
+                "transaction_hash": f"""0x{hashlib.sha256(f"{settlement['transaction_ref']}".encode()).hexdigest()}""",
                 "anchor_timestamp": (
                     datetime.datetime.now()
                     - datetime.timedelta(days=30 - settlement["day"])
@@ -418,7 +419,7 @@ class HSBCHKSettlementsKIPPackGenerator:
                 },
             ],
             "blockchain_anchoring": {
-                "anchor_hash": f"0x{hashlib.sha256(f'{settlement['uetr']}notarized'.encode()).hexdigest()}",
+                "anchor_hash": f"""0x{hashlib.sha256(f"{settlement['uetr']}notarized".encode()).hexdigest()}""",
                 "anchor_timestamp": (
                     datetime.datetime.now()
                     - datetime.timedelta(days=30 - settlement["day"])
