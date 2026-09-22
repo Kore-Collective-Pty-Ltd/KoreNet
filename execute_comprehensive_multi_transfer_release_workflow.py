@@ -630,7 +630,7 @@ SECTION 8: BLOCKCHAIN ANCHORING
 Blockchain Anchor Details:
 - Block Hash: {hashlib.sha256(f"BLOCK_{transfer_details['transfer_id']}".encode()).hexdigest()}
 - Transaction Hash: {hashlib.sha256(f"TX_{transfer_details['kore_id']}".encode()).hexdigest()}
-- Merkle Root: {hashlib.sha256(f"MERKLE_{transfer_details.get("uetr", "")}".encode()).hexdigest()}
+- Merkle Root: {hashlib.sha256(f"MERKLE_{transfer_details.get('uetr', '')}".encode()).hexdigest()}
 - Timestamp: {self.execution_timestamp.isoformat()}
 - Confirmation: IMMUTABLE_RECORD_CREATED
 
@@ -893,13 +893,13 @@ Blockchain Immutable Record:
 - Blockchain Network: KORE_BLOCKCHAIN_MAINNET
 - Block Number: {abs(hash(transfer_details['transfer_id'])) % 1000000}
 - Block Hash: {hashlib.sha256(f"BLOCK_{transfer_details['transfer_id']}_{self.execution_timestamp}".encode()).hexdigest()}
-- Transaction Hash: {hashlib.sha256(f"TX_{transfer_details['kore_id']}_{transfer_details.get("uetr", "")}".encode()).hexdigest()}
+- Transaction Hash: {hashlib.sha256(f"TX_{transfer_details['kore_id']}_{transfer_details.get('uetr', '')}".encode()).hexdigest()}
 - Merkle Root: {hashlib.sha256(f"MERKLE_{transfer_details['transfer_id']}_{transfer_details['amount']}".encode()).hexdigest()}
 - Confirmation Count: 6_CONFIRMATIONS_ACHIEVED
 - Immutability Status: PERMANENTLY_RECORDED
 
 QR Code Verification:
-- QR Data: {hashlib.sha256(f"QR_{transfer_details['transfer_id']}_{transfer_details['kore_id']}_{transfer_details.get("uetr", "")}".encode()).hexdigest()[:32]}
+- QR Data: {hashlib.sha256(f"QR_{transfer_details['transfer_id']}_{transfer_details['kore_id']}_{transfer_details.get('uetr', '')}".encode()).hexdigest()[:32]}
 - Verification URL: https://verify.korenet.cloud/{transfer_details['transfer_id']}
 - Mobile Verification: SCAN_QR_FOR_INSTANT_VERIFICATION
 - Verification Method: BLOCKCHAIN_LOOKUP_VERIFICATION
@@ -959,14 +959,16 @@ def submit_to_production_rail(self, payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
+
 lick_key = _lick_shim()
 if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    raise RuntimeError(
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
