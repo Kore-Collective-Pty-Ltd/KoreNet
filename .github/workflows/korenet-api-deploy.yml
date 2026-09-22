@@ -63,7 +63,11 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install -r Scripts/requirements.txt
           python -m pip install -r infra/sql/requirements.txt
-          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy
+          # jsonschema, PyMuPDF, bcrypt and docxtpl are imported by the suite but
+          # declared in no requirements file. The self-hosted runners had them
+          # installed ambiently, so collection only broke once CI moved to clean
+          # ephemeral hosted runners.
+          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl
 
       - name: Run tests
         shell: bash
