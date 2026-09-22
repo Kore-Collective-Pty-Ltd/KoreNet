@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Google.Protobuf.WellKnownTypes;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Proto.V1;
@@ -17,7 +18,7 @@ public sealed class AlieTelemetryService : IAlieTelemetryService
     private const int WindowSize = 4096;
 
     private readonly ILogger<AlieTelemetryService> _logger;
-    private readonly IAlieEngineService _engineService;
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly IAlieObjectiveService _objectiveService;
     private readonly IAliePolicyService _policyService;
     private readonly DateTime _startedAtUtc = DateTime.UtcNow;
@@ -25,16 +26,14 @@ public sealed class AlieTelemetryService : IAlieTelemetryService
     private long _totalOperations;
     private long _failedOperations;
 
+    // Resolved per call, not injected: IAlieEngineService is scoped, and taking IAlieObjectiveService
+    // here would close the cycle Telemetry -> Objective -> Execution -> PEP -> Telemetry.
     public AlieTelemetryService(
         ILogger<AlieTelemetryService> logger,
-        IAlieEngineService engineService,
-        IAlieObjectiveService objectiveService,
-        IAliePolicyService policyService)
+        IServiceScopeFactory scopeFactory)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _engineService = engineService ?? throw new ArgumentNullException(nameof(engineService));
-        _objectiveService = objectiveService ?? throw new ArgumentNullException(nameof(objectiveService));
-        _policyService = policyService ?? throw new ArgumentNullException(nameof(policyService));
+        _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
     }
 
     public void RecordOperation(AlieOperationKind kind, double latencyMs, bool succeeded)
@@ -46,11 +45,15 @@ public sealed class AlieTelemetryService : IAlieTelemetryService
 
     public async Task<HealthResponse> GetHealthAsync(CancellationToken ct = default)
     {
-        var state = await _engineService.GetEngineStateAsync(ct);
-        var objectives = await _objectiveService.ListObjectivesAsync(new ListObjectivesRequest { PageSize = 1000 }, ct);
+        using var scope = _scopeFactory.CreateScope();
+        var state = await scope.ServiceProvider.GetRequiredService<IAlieEngineService>().GetEngineStateAsync(ct);
+
+        var objectiveService = scope.ServiceProvider.GetRequiredService<IAlieObjectiveService>();
+        var objectives = await objectiveService.ListObjectivesAsync(new ListObjectivesRequest { PageSize = 1000 }, ct);
         var activeObjectives = objectives.Items.Count(o => o.Status == ObjectiveStatus.Active);
 
-        var policies = await _policyService.ListPoliciesAsync(new ListPoliciesRequest { PageSize = 1000 }, ct);
+        var policyService = scope.ServiceProvider.GetRequiredService<IAliePolicyService>();
+        var policies = await policyService.ListPoliciesAsync(new ListPoliciesRequest { PageSize = 1000 }, ct);
         var activePolicyVersion = policies.Items
             .Where(p => p.Status == PolicyStatus.Active)
             .Select(p => p.Version)
