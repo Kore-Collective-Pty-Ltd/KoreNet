@@ -338,8 +338,8 @@ class HSBCHKSettlementsKIPPackGenerator:
             "level_5_trace": {
                 "trace_type": "BLOCKCHAIN_ANCHORING",
                 "blockchain_network": "KoreNet Settlement Chain",
-                "block_hash": f"0x{hashlib.sha256(f'{settlement['uetr']}'.encode()).hexdigest()}",
-                "transaction_hash": f"0x{hashlib.sha256(f'{settlement['transaction_ref']}'.encode()).hexdigest()}",
+                "block_hash": f"0x{hashlib.sha256(format(settlement['uetr'], '').encode()).hexdigest()}",
+                "transaction_hash": f"0x{hashlib.sha256(format(settlement['transaction_ref'], '').encode()).hexdigest()}",
                 "anchor_timestamp": (
                     datetime.datetime.now()
                     - datetime.timedelta(days=30 - settlement["day"])
@@ -418,7 +418,7 @@ class HSBCHKSettlementsKIPPackGenerator:
                 },
             ],
             "blockchain_anchoring": {
-                "anchor_hash": f"0x{hashlib.sha256(f'{settlement['uetr']}notarized'.encode()).hexdigest()}",
+                "anchor_hash": f"0x{hashlib.sha256((format(settlement['uetr'], '') + 'notarized').encode()).hexdigest()}",
                 "anchor_timestamp": (
                     datetime.datetime.now()
                     - datetime.timedelta(days=30 - settlement["day"])

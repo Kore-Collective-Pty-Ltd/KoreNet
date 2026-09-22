@@ -630,7 +630,7 @@ SECTION 8: BLOCKCHAIN ANCHORING
 Blockchain Anchor Details:
 - Block Hash: {hashlib.sha256(f"BLOCK_{transfer_details['transfer_id']}".encode()).hexdigest()}
 - Transaction Hash: {hashlib.sha256(f"TX_{transfer_details['kore_id']}".encode()).hexdigest()}
-- Merkle Root: {hashlib.sha256(f"MERKLE_{transfer_details.get("uetr", "")}".encode()).hexdigest()}
+- Merkle Root: {hashlib.sha256(f"MERKLE_{transfer_details.get('uetr', '')}".encode()).hexdigest()}
 - Timestamp: {self.execution_timestamp.isoformat()}
 - Confirmation: IMMUTABLE_RECORD_CREATED
 
@@ -893,13 +893,13 @@ Blockchain Immutable Record:
 - Blockchain Network: KORE_BLOCKCHAIN_MAINNET
 - Block Number: {abs(hash(transfer_details['transfer_id'])) % 1000000}
 - Block Hash: {hashlib.sha256(f"BLOCK_{transfer_details['transfer_id']}_{self.execution_timestamp}".encode()).hexdigest()}
-- Transaction Hash: {hashlib.sha256(f"TX_{transfer_details['kore_id']}_{transfer_details.get("uetr", "")}".encode()).hexdigest()}
+- Transaction Hash: {hashlib.sha256(f"TX_{transfer_details['kore_id']}_{transfer_details.get('uetr', '')}".encode()).hexdigest()}
 - Merkle Root: {hashlib.sha256(f"MERKLE_{transfer_details['transfer_id']}_{transfer_details['amount']}".encode()).hexdigest()}
 - Confirmation Count: 6_CONFIRMATIONS_ACHIEVED
 - Immutability Status: PERMANENTLY_RECORDED
 
 QR Code Verification:
-- QR Data: {hashlib.sha256(f"QR_{transfer_details['transfer_id']}_{transfer_details['kore_id']}_{transfer_details.get("uetr", "")}".encode()).hexdigest()[:32]}
+- QR Data: {hashlib.sha256(f"QR_{transfer_details['transfer_id']}_{transfer_details['kore_id']}_{transfer_details.get('uetr', '')}".encode()).hexdigest()[:32]}
 - Verification URL: https://verify.korenet.cloud/{transfer_details['transfer_id']}
 - Mobile Verification: SCAN_QR_FOR_INSTANT_VERIFICATION
 - Verification Method: BLOCKCHAIN_LOOKUP_VERIFICATION
