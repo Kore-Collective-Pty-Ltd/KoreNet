@@ -1,8 +1,23 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using Common.Fabric.Protos;
 using static Common.Fabric.Protos.SovereignAssetRegistryService;
 
-namespace Common.Fabric.Services;
+// Common.Fabric.Services declares domain POCOs with the same simple names as the
+// generated proto messages (SovereignRegistryRequest, AssetRegistryResponse, ...).
+// Declaring this adapter in that namespace made those POCOs win name resolution over
+// the `using Common.Fabric.Protos` import, so the overrides did not match the
+// generated base class. Sitting outside that namespace lets the proto types bind, and
+// the domain interface is pulled in by alias rather than by importing the whole
+// namespace (which would reintroduce the collision).
+using ISovereignAssetRegistryService = Common.Fabric.Services.ISovereignAssetRegistryService;
+using DomainRegistryRequest = Common.Fabric.Services.SovereignRegistryRequest;
+using DomainMultiJurisdictionalRequest = Common.Fabric.Services.MultiJurisdictionalRequest;
+using DomainSovereignFundRequest = Common.Fabric.Services.SovereignFundRequest;
+using DomainRegistryInfo = Common.Fabric.Services.SovereignRegistryInfo;
+using DomainJurisdictionalApproval = Common.Fabric.Services.JurisdictionalApproval;
+
+namespace Common.Fabric.Grpc;
 
 /// <summary>
 /// gRPC adapter for SovereignAssetRegistryService.
@@ -31,8 +46,13 @@ public sealed class SovereignAssetRegistryGrpcService : SovereignAssetRegistrySe
 
         try
         {
-            var result = await _service.RegisterSovereignAssetAsync(
-                request.AssetKoreId, request.Jurisdiction, request.AssetClass, request.SovereignAuthority);
+            var result = await _service.RegisterSovereignAssetAsync(new DomainRegistryRequest
+            {
+                AssetKoreId = request.AssetKoreId,
+                Jurisdiction = request.Jurisdiction,
+                AssetClass = request.AssetClass,
+                SovereignAuthority = request.SovereignAuthority
+            });
             return new SovereignRegistryResponse
             {
                 SovereignRegistryKoreId = result.SovereignRegistryKoreId,
@@ -66,8 +86,9 @@ public sealed class SovereignAssetRegistryGrpcService : SovereignAssetRegistrySe
             return new AssetRegistryResponse
             {
                 SovereignRegistryKoreId = result.SovereignRegistryKoreId,
-                Success = true,
-                StatusMessage = "OK"
+                Success = result.Success,
+                RegistryInfo = ToProto(result.RegistryInfo),
+                StatusMessage = result.StatusMessage ?? string.Empty
             };
         }
         catch (RpcException) { throw; }
@@ -87,8 +108,23 @@ public sealed class SovereignAssetRegistryGrpcService : SovereignAssetRegistrySe
 
         try
         {
-            var result = await _service.ProcessMultiJurisdictionalAssetAsync(request.AssetKoreId, request.Jurisdictions.ToList());
-            return new MultiJurisdictionalResponse { Success = result.Success, ProcessingId = result.ProcessingId, StatusMessage = result.StatusMessage };
+            var result = await _service.ProcessMultiJurisdictionalAssetAsync(new DomainMultiJurisdictionalRequest
+            {
+                AssetKoreId = request.AssetKoreId,
+                Jurisdictions = request.Jurisdictions.ToList(),
+                SovereignAuthorities = request.SovereignAuthorities.ToList()
+            });
+            var response = new MultiJurisdictionalResponse
+            {
+                ProcessKoreId = result.ProcessKoreId,
+                Success = result.Success,
+                TreatyValidation = result.TreatyValidation ?? string.Empty,
+                LegalHarmonization = result.LegalHarmonization ?? string.Empty,
+                StatusMessage = result.StatusMessage ?? string.Empty
+            };
+            foreach (var approval in result.JurisdictionalApprovals)
+                response.JurisdictionalApprovals.Add(ToProto(approval));
+            return response;
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
@@ -102,13 +138,30 @@ public sealed class SovereignAssetRegistryGrpcService : SovereignAssetRegistrySe
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
-        if (string.IsNullOrWhiteSpace(request.AssetKoreId))
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "AssetKoreId is required."));
+        if (string.IsNullOrWhiteSpace(request.SovereignFundKoreId))
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "SovereignFundKoreId is required."));
 
         try
         {
-            var result = await _service.ConnectToSovereignFundAsync(request.AssetKoreId, request.FundCode);
-            return new SovereignFundResponse { Success = result.Success, ConnectionId = result.ConnectionId, StatusMessage = result.StatusMessage };
+            var result = await _service.ConnectToSovereignFundAsync(new DomainSovereignFundRequest
+            {
+                SovereignFundKoreId = request.SovereignFundKoreId,
+                FundName = request.FundName,
+                Jurisdiction = request.Jurisdiction,
+                FundValue = request.FundValue,
+                Currency = request.Currency
+            });
+            var response = new SovereignFundResponse
+            {
+                ConnectionKoreId = result.ConnectionKoreId,
+                SovereignFundKoreId = result.SovereignFundKoreId,
+                Success = result.Success,
+                ConnectionStatus = result.ConnectionStatus ?? string.Empty,
+                M1Claims = result.M1Claims,
+                StatusMessage = result.StatusMessage ?? string.Empty
+            };
+            response.StructuredFacilities.AddRange(result.StructuredFacilities);
+            return response;
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
@@ -123,9 +176,9 @@ public sealed class SovereignAssetRegistryGrpcService : SovereignAssetRegistrySe
         try
         {
             var registries = await _service.GetAll155SovereignRegistriesAsync();
-            var response = new SovereignRegistriesResponse { TotalCount = registries.Count };
+            var response = new SovereignRegistriesResponse { TotalCount = registries.Count, Success = true, StatusMessage = "OK" };
             foreach (var r in registries)
-                response.Registries.Add(new SovereignRegistryEntry { RegistryId = r.RegistryId, Jurisdiction = r.Jurisdiction, Status = r.Status });
+                response.Registries.Add(ToProto(r));
             return response;
         }
         catch (RpcException) { throw; }
@@ -135,4 +188,37 @@ public sealed class SovereignAssetRegistryGrpcService : SovereignAssetRegistrySe
             throw new RpcException(new Status(StatusCode.Internal, $"GetAll155SovereignRegistries failed: {ex.Message}"));
         }
     }
+
+    // Timestamps cross the wire as round-trip ("O") ISO 8601 so no precision or offset is lost.
+    private static SovereignRegistryInfo ToProto(DomainRegistryInfo info)
+    {
+        var proto = new SovereignRegistryInfo
+        {
+            SovereignRegistryKoreId = info.SovereignRegistryKoreId ?? string.Empty,
+            AssetKoreId = info.AssetKoreId ?? string.Empty,
+            Jurisdiction = info.Jurisdiction ?? string.Empty,
+            AssetClass = info.AssetClass ?? string.Empty,
+            SovereignAuthority = info.SovereignAuthority ?? string.Empty,
+            RegistrationTimestamp = info.RegistrationTimestamp.ToString("O"),
+            Status = info.Status ?? string.Empty,
+            ComplianceLevel = info.ComplianceLevel ?? string.Empty,
+            LegalFramework = info.LegalFramework ?? string.Empty,
+            SovereignHash = info.SovereignHash ?? string.Empty,
+            LegalProof = info.LegalProof ?? string.Empty,
+            MultiJurisdictionalRecognition = info.MultiJurisdictionalRecognition
+        };
+        proto.TreatyRecognition.AddRange(info.TreatyRecognition);
+        return proto;
+    }
+
+    private static JurisdictionalApproval ToProto(DomainJurisdictionalApproval approval) => new()
+    {
+        ApprovalKoreId = approval.ApprovalKoreId ?? string.Empty,
+        AssetKoreId = approval.AssetKoreId ?? string.Empty,
+        Jurisdiction = approval.Jurisdiction ?? string.Empty,
+        Approved = approval.Approved,
+        ApprovalTimestamp = approval.ApprovalTimestamp.ToString("O"),
+        LegalAuthority = approval.LegalAuthority ?? string.Empty,
+        ComplianceStatus = approval.ComplianceStatus ?? string.Empty
+    };
 }
