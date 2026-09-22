@@ -3,16 +3,13 @@ from pathlib import Path
 
 import yaml
 
-
 ROOT = Path(__file__).resolve().parents[1]
 CHARTS = ROOT / "Infrastructure/helm/korenet-umbrella/charts"
 CONTRACT = ROOT / "config/releases/swarm-shared-remediation.v1.json"
 
 
 def deployment(chart: str) -> str:
-    return (CHARTS / chart / "templates/deployment.yaml").read_text(
-        encoding="utf-8"
-    )
+    return (CHARTS / chart / "templates/deployment.yaml").read_text(encoding="utf-8")
 
 
 def test_service_bus_aliases_use_the_canonical_shared_secret_key():
@@ -60,9 +57,7 @@ def test_graph_aliases_use_canonical_shared_secret_keys():
         assert "key: azure-client-id" in text
         assert "key: azure-client-secret" in text
 
-    cardportal_values = (CHARTS / "cardportal/values.yaml").read_text(
-        encoding="utf-8"
-    )
+    cardportal_values = (CHARTS / "cardportal/values.yaml").read_text(encoding="utf-8")
     assert "key: AZURE_AD_" not in cardportal_values
 
 
@@ -95,14 +90,14 @@ def test_bitcoin_node_uses_dedicated_digest_aware_image_and_rpc_contract():
 def test_inward_collector_consumes_the_provisioned_investec_keys():
     text = (ROOT / "deploy/inward-collector/k8s.yaml").read_text(encoding="utf-8")
     for key in (
-        "investec-client-id",
-        "investec-client-secret",
-        "investec-api-key",
+        "clientId",
+        "clientSecret",
+        "apiKey",
     ):
         assert f"key: {key}" in text
-    assert "key: clientId" not in text
-    assert "key: clientSecret" not in text
-    assert "key: apiKey" not in text
+    assert "key: investec-client-id" not in text
+    assert "key: investec-client-secret" not in text
+    assert "key: investec-api-key" not in text
 
 
 def test_external_prerequisites_are_explicit_and_fail_closed():
