@@ -28,7 +28,7 @@ def test_ci_retains_timeout_and_ratchet_with_stall_diagnostics(workflow):
         if "timeout 45m pytest" in step.get("run", "")
     ]
     assert len(commands) == 1
-    assert "pytest -rf -o faulthandler_timeout=300" in commands[0]
+    assert "timeout 45m pytest -rfE -o faulthandler_timeout=300" in commands[0]
     assert (
         "python Scripts/check_test_ratchet.py tests/known-failures.txt "
         "--report pytest-report.txt"
@@ -96,6 +96,8 @@ def test_exit_marker_is_separate_and_incomplete_runs_fail(
     monkeypatch.setattr(
         sys, "argv", ["check_test_ratchet.py", str(baseline), "--report", str(report)]
     )
-    assert ratchet.main() == (0 if exit_status in {0, 1} else 1)
-    if exit_status not in {0, 1}:
+    assert ratchet.main() == (0 if exit_status == 0 else 1)
+    if exit_status == 1:
+        assert "no FAILED or ERROR node IDs" in capsys.readouterr().err
+    elif exit_status != 0:
         assert f"pytest exited {exit_status}" in capsys.readouterr().err

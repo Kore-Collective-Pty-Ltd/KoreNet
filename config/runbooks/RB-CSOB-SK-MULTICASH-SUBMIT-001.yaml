@@ -54,7 +54,7 @@ preconditions:
       defined confirmation path means an instruction can fail silently.
   - id: FUNDS_EVIDENCED_BY_STATEMENT
     description: >-
-      A collected statement in settlement.bank_statements must show a closing
+      A collected statement in settlement.inward_statements must show a closing
       balance on the debtor account at least equal to the instructed amount.
       A vault balance is NOT acceptable evidence - vault rows are internal
       attribution and are not funds.
