@@ -277,14 +277,15 @@ ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet Runbook Executor — Gated State-Change API"
 
-ARG HELM_VERSION=v4.2.3
-ARG HELM_SHA256=e9b88b4ee95b18c706839c28d3a0220e5bc470e9cd9262410c90793c45ff8b7c
+ARG HELM_VERSION=v4.3.0
+ARG HELM_SHA256=86584a54def73570558f66f5111cc53dfed56689637ae32c1201205d494f54fb
 ARG KUBELOGIN_VERSION=v0.2.19
 ARG KUBELOGIN_SHA256=ebaeff02aa899c5cae6a2b954b64fc02738185319df2570f7dc053451efa4b2f
-ARG TERRAFORM_VERSION=1.13.3
-ARG TERRAFORM_SHA256=71fc43d92ea09907be5d416d2405a6a9c2d1ceaed633f5e175c0af26e8c4b365
+ARG TERRAFORM_VERSION=1.16.3
+ARG TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8
 
 RUN apt-get -o Acquire::Retries=5 update \
+  && apt-get -o Acquire::Retries=5 upgrade -y \
   && apt-get -o Acquire::Retries=5 install -y --no-install-recommends ca-certificates curl git python3 python3-pip python3-requests tar unzip wget \
   && ln -s /usr/bin/python3 /usr/local/bin/python \
   && rm -rf /var/lib/apt/lists/*
