@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import os
 from typing import Any, Dict, Optional
+from unittest.mock import Mock
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-os.environ.setdefault("LICK_HMAC_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
+os.environ.setdefault(
+    "LICK_HMAC_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+)
 
 PAYLOAD: Dict[str, Any] = {
     "journalId": "JNL-TEST-001",
@@ -38,7 +41,9 @@ class _FakeDispatcher:
 
 
 def _client(dispatcher: Optional[_FakeDispatcher] = None) -> TestClient:
-    from korenet_infrastructure.api.bofa_treasury_journal_router import router as bofa_router
+    from korenet_infrastructure.api.bofa_treasury_journal_router import (
+        router as bofa_router,
+    )
 
     app = FastAPI()
     app.state.rail_dispatcher = dispatcher or _FakeDispatcher()
@@ -93,10 +98,38 @@ def test_journal_log_records_entry():
     assert body["mode"] == "api_2xx"
 
 
-def test_treasury_journal_entry_alias_posts():
-    client = _client()
-    resp = client.post("/api/treasury/journal/entry", json=PAYLOAD)
-    assert resp.status_code == 200, resp.text
-    body = resp.json()
-    assert body["status"] == "POSTED"
-    assert body["mode"] == "api_2xx"
+@pytest.fixture
+def journal_alias_client():
+    from korenet_infrastructure.api.bofa_treasury_journal_router import _service, router
+
+    service = Mock(spec=["execute_journal_entry"])
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[_service] = lambda: service
+    return TestClient(app), service
+
+
+@pytest.mark.parametrize(
+    "path", ["/api/treasury/journal/entry", "/api/v1/treasury/journal-entry"]
+)
+def test_treasury_journal_entry_alias_posts(journal_alias_client, path):
+    client, service = journal_alias_client
+    expected = {"status": "PENDING", "postingReference": None}
+    service.execute_journal_entry.return_value = expected
+    response = client.post(path, json=PAYLOAD)
+    assert response.status_code == 200, response.text
+    assert response.json() == expected
+    service.execute_journal_entry.assert_called_once_with(PAYLOAD)
+
+
+@pytest.mark.parametrize(
+    "path", ["/api/treasury/journal/entry", "/api/v1/treasury/journal-entry"]
+)
+def test_treasury_journal_entry_alias_preserves_rejection(journal_alias_client, path):
+    client, service = journal_alias_client
+    detail = {"mode": "api_failclosed", "reason": "missing bank evidence"}
+    service.execute_journal_entry.side_effect = HTTPException(503, detail=detail)
+    response = client.post(path, json=PAYLOAD)
+    assert response.status_code == 503
+    assert response.json() == {"detail": detail}
+    service.execute_journal_entry.assert_called_once_with(PAYLOAD)

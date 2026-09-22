@@ -5,15 +5,25 @@ namespace KoreNet.RedisVerifier;
 
 public static class Program
 {
+    // Exit codes are the only diagnostic channel: the connection string must never reach stdout, stderr or logs.
+    public const int ExitVerified = 0;
+    public const int ExitUnknownFailure = 1;
+    public const int ExitInputRejected = 2;
+    public const int ExitConfigRejected = 3;
+    public const int ExitAuthFailed = 4;
+    public const int ExitConnectFailed = 5;
+    public const int ExitTimeout = 6;
+
     public static async Task<int> Main(string[] args)
     {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        ConfigurationOptions options;
         try
         {
             if (args.Length != 0)
-                return 2;
+                return ExitInputRejected;
             var buffer = new char[16385];
             var length = 0;
-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             while (length < buffer.Length)
             {
                 var read = await Console.In.ReadAsync(buffer.AsMemory(length), deadline.Token);
@@ -22,9 +32,21 @@ public static class Program
                 length += read;
             }
             if (length == 0 || length == buffer.Length)
-                return 2;
-            var options = Parse(new string(buffer, 0, length));
+                return ExitInputRejected;
+            options = Parse(new string(buffer, 0, length));
             Array.Clear(buffer);
+        }
+        catch (OperationCanceledException)
+        {
+            return Report(ExitTimeout, "REDIS_TIMEOUT");
+        }
+        catch
+        {
+            return Report(ExitConfigRejected, "REDIS_CONFIG_REJECTED");
+        }
+
+        try
+        {
             var connectionTask = ConnectionMultiplexer.ConnectAsync(options);
             ConnectionMultiplexer connection;
             try
@@ -45,13 +67,28 @@ public static class Program
             using (connection)
                 await connection.GetDatabase().PingAsync().WaitAsync(deadline.Token);
             Console.WriteLine("REDIS_VERIFIED");
-            return 0;
+            return ExitVerified;
+        }
+        catch (RedisConnectionException failure)
+        {
+            return failure.FailureType == ConnectionFailureType.AuthenticationFailure
+                ? Report(ExitAuthFailed, "REDIS_AUTH_FAILED")
+                : Report(ExitConnectFailed, "REDIS_CONNECT_FAILED");
+        }
+        catch (Exception failure) when (failure is OperationCanceledException or TimeoutException)
+        {
+            return Report(ExitTimeout, "REDIS_TIMEOUT");
         }
         catch
         {
-            Console.Error.WriteLine("REDIS_VERIFICATION_FAILED");
-            return 1;
+            return Report(ExitUnknownFailure, "REDIS_VERIFICATION_FAILED");
         }
+    }
+
+    private static int Report(int code, string category)
+    {
+        Console.Error.WriteLine(category);
+        return code;
     }
 
     public static ConfigurationOptions Parse(string value)
