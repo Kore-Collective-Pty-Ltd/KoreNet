@@ -107,9 +107,53 @@ describe('AzureTableApprovalNonceStore', () => {
     const listEntities = jest.fn().mockReturnValue((async function* () { yield entity; })());
     const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
 
-    await expect(store.query({ runbookId: 'RB-TEST-001', limit: 10 })).resolves.toEqual([
-      expect.objectContaining({ runbookId: 'RB-TEST-001', integrityValid: true }),
+    await expect(store.query({ runbookId: 'RB-TEST-001', limit: 10 })).resolves.toEqual({
+      records: [expect.objectContaining({ runbookId: 'RB-TEST-001', integrityValid: true })],
+      scanned: 1,
+      scanComplete: true,
+    });
+  });
+
+  it('returns the newest records when more match than the limit, regardless of storage order', async () => {
+    const at = (day: number): Record<string, unknown> => {
+      const recordedAt = `2026-07-${String(day).padStart(2, '0')}T10:00:00.000Z`;
+      const sealed = sealApprovalProvenanceClaim({
+        ...claim,
+        recordedAt,
+        nonceSha256: String(day).padStart(64, '0'),
+        correlationId: claim.correlationId,
+      });
+      return { partitionKey: 'approval-envelope-v1', rowKey: sealed.nonceSha256, ...sealed };
+    };
+    // Storage yields by row-key hash, so the oldest entities can arrive first.
+    const entities = [at(1), at(2), at(3), at(25), at(4)];
+    const listEntities = jest.fn().mockReturnValue((async function* () { yield* entities; })());
+    const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
+
+    const result = await store.query({ runbookId: 'RB-TEST-001', limit: 2 });
+
+    expect(result.records.map((record) => record.recordedAt)).toEqual([
+      '2026-07-25T10:00:00.000Z',
+      '2026-07-04T10:00:00.000Z',
     ]);
+    expect(result).toMatchObject({ scanned: 5, scanComplete: true });
+  });
+
+  it('reports an incomplete scan instead of implying the result is exhaustive', async () => {
+    const entity = {
+      partitionKey: 'approval-envelope-v1',
+      rowKey: claim.nonceSha256,
+      ...sealApprovalProvenanceClaim(claim),
+    };
+    const listEntities = jest.fn().mockReturnValue((async function* () {
+      for (let index = 0; index < 1200; index++) yield entity;
+    })());
+    const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
+
+    const result = await store.query({ limit: 1 });
+
+    expect(result.scanComplete).toBe(false);
+    expect(result.scanned).toBe(1000);
   });
 
   it('rejects unbounded direct queries', async () => {

@@ -8358,7 +8358,7 @@ function createMcpServer(): McpServer {
       limit: number;
     }) => {
       try {
-        const records = await getApprovalNonceStore().query({
+        const { records, scanned, scanComplete } = await getApprovalNonceStore().query({
           correlationId: approvalCorrelationId,
           runbookId,
           authorityId,
@@ -8368,6 +8368,7 @@ function createMcpServer(): McpServer {
           event: 'AUTHORITY_PROVENANCE_QUERIED',
           causationId: 'runbooks_getAuthorityProvenance',
           recordCount: records.length,
+          scanComplete,
           filters: { approvalCorrelationId, runbookId, authorityId },
         });
         return {
@@ -8379,6 +8380,9 @@ function createMcpServer(): McpServer {
               correlationId: requestCorrelationId,
               causationId: 'runbooks_getAuthorityProvenance',
               count: records.length,
+              scanned,
+              scanComplete,
+              absenceIsNotEvidence: !scanComplete,
               records,
             }),
           }],
