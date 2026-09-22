@@ -41,29 +41,13 @@
         <PackageReference Include="YamlDotNet" Version="16.3.0" />
         </ItemGroup>
   <ItemGroup>
-    <!-- Compile all CS files, excluding those with broken standalone dependencies: -->
-    <!-- (1) Files using Fabric.Data types (FabricDbContext/entities) — circular dep since Fabric.Data references Common.Fabric -->
-    <!-- (2) Files with gRPC server base types that don't resolve when building standalone -->
-    <!-- Interfaces/enums from PasaRailExecutionService.cs are re-exposed in IPasaRailExecutionService.cs -->
+    <!-- gRPC server base types that don't resolve when building standalone. -->
+    <!-- gRPC adapters for ALIE and Genesis delegate to ~16 domain service interfaces
+         that are not declared anywhere in the repository, so they cannot compile.
+         KoreDna/AlphaOmega adapters still need proto<->domain field mapping. -->
     <Compile Include="**/*.cs"
              Exclude="bin/**;obj/**;
-                      SettlementTruth/TreasuryBypassService.cs;
-                      SettlementTruth/PasaRailsSyncService.cs;
-                      SettlementTruth/PasaRailExecutionService.cs;
-                      SettlementTruth/CreditLineGovernanceService.cs;
-                      SettlementTruth/PasaBridgeService.cs;
-                      SettlementTruth/AfricanPaymentRailsService.cs;
-                      SettlementTruth/KoreDoctorService.cs;
-                      Services/LedgerService.cs;
-                      Services/TreasuryTransfer/TreasuryTransferRepository.cs;
-                      Services/UnifiedAuditTrailService.cs;
-                      Genesis/GenesisGrpcServices.cs;
-                      Services/KoreDnaIdentityGrpcService.cs;
-                      Services/SovereignAssetRegistryGrpcService.cs;
-                      Services/AlphaOmegaMirrorSyncGrpcService.cs;
-                      ALIE/AlieV1GrpcServices.cs;
-                      SettlementTruth/AfricanBankRailsSyncOrchestrator.cs;
-                      SettlementTruth/SABankRailsSyncOrchestrator.cs" />
+                       ALIE/AlieV1GrpcServices.cs" />
   </ItemGroup>
   <ItemGroup>
 <PackageReference Include="Grpc.Core" Version="2.*" />
@@ -83,6 +67,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
+    <!-- Layering: KoreNet.Data -> Common.Fabric -> Fabric.Data. Consumers reference
+         Common.Fabric only; Fabric.Data must not reference back. -->
+    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
   </ItemGroup>
 
 </Project>
