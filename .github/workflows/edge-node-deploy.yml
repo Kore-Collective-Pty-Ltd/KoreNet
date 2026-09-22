@@ -121,6 +121,24 @@ jobs:
             type=ref,event=branch
             type=semver,pattern={{version}}
 
+      # The hosted runner is killed outright during the Docker build and uploads
+      # no job log at all, so capacity is recorded here instead: a step summary is
+      # uploaded when THIS step ends, and therefore survives a later step taking
+      # the runner down. Indented output renders as a code block. See #7649.
+      - name: Record runner capacity before the Docker build
+        run: |
+          # set +e / exit 0: a diagnostic must never be what fails the job, and
+          # the default shell is bash -eo pipefail.
+          set +e
+          {
+            echo "### Runner capacity before the Docker build"
+            { df -h /; echo; free -h; echo; docker system df; } 2>&1 | sed "s/^/    /"
+          } >> "$GITHUB_STEP_SUMMARY"
+          df -h /
+          free -h
+          docker system df
+          exit 0
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
