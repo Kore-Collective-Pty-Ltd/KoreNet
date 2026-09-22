@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 from typing import Any, Dict, Optional
 from unittest.mock import Mock
 
@@ -10,9 +11,7 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-os.environ.setdefault(
-    "LICK_HMAC_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-)
+os.environ.setdefault("LICK_HMAC_KEY", secrets.token_hex(32))
 
 PAYLOAD: Dict[str, Any] = {
     "journalId": "JNL-TEST-001",
