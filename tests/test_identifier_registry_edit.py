@@ -11,17 +11,15 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "services" / "ncd-portal"))
 
-from identifier_registry import IdentifierRegistry, generate_cins_default
 from identifier_registry import (  # noqa: E402
+    IdentifierRegistry,
+    generate_cins_default,
     validate_cins_format as validate_portal_cins_format,
+    validate_cusip_format as validate_portal_cusip_format,
 )
-from identifier_registry import validate_cusip_format as validate_portal_cusip_format
-
-from korenet_infrastructure.persistence.identifier_schema import normalize_uetr
 from korenet_infrastructure.persistence.identifier_schema import (  # noqa: E402
+    normalize_uetr,
     validate_cins_format as validate_persistence_cins_format,
-)
-from korenet_infrastructure.persistence.identifier_schema import (
     validate_cusip_format,
     validate_isin_format,
     validate_uetr_canonical,
@@ -101,13 +99,24 @@ def test_portal_identifier_search_uses_authoritative_loader():
 
     app_path = REPO / "services" / "ncd-portal" / "app.py"
     tree = ast.parse(app_path.read_text(encoding="utf-8-sig"))
-    factory = next(node for node in tree.body
-                   if isinstance(node, ast.FunctionDef) and node.name == "_identifier_registry")
-    constructor = next(node for node in ast.walk(factory)
-                       if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
-                       and node.func.id == "IdentifierRegistry")
-    assert any(keyword.arg == "registry_loader" and isinstance(keyword.value, ast.Name)
-               and keyword.value.id == "_load_registry" for keyword in constructor.keywords)
+    factory = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_identifier_registry"
+    )
+    constructor = next(
+        node
+        for node in ast.walk(factory)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "IdentifierRegistry"
+    )
+    assert any(
+        keyword.arg == "registry_loader"
+        and isinstance(keyword.value, ast.Name)
+        and keyword.value.id == "_load_registry"
+        for keyword in constructor.keywords
+    )
 
 
 def test_edit_excludes_current_ncd_from_isin_search(registry):
