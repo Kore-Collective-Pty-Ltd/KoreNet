@@ -3,6 +3,7 @@ using System.Text.Json;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Proto.V1;
@@ -37,7 +38,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
     };
 
     private readonly ILogger<AlieExecutionService> _logger;
-    private readonly IAuditTrail _auditTrail;
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly IAliePepService _pepService;
     private readonly IAlieVenueRegistry _venues;
     private readonly IAlieEventService _events;
@@ -51,7 +52,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
 
     public AlieExecutionService(
         ILogger<AlieExecutionService> logger,
-        IAuditTrail auditTrail,
+        IServiceScopeFactory scopeFactory,
         IAliePepService pepService,
         IAlieVenueRegistry venues,
         IAlieEventService events,
@@ -59,12 +60,18 @@ public sealed class AlieExecutionService : IAlieExecutionService
         IConfiguration configuration)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
+        _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
         _pepService = pepService ?? throw new ArgumentNullException(nameof(pepService));
         _venues = venues ?? throw new ArgumentNullException(nameof(venues));
         _events = events ?? throw new ArgumentNullException(nameof(events));
         _telemetry = telemetry ?? throw new ArgumentNullException(nameof(telemetry));
         _stateStore = PostgresJsonStateStore.TryCreate(configuration);
+    }
+
+    private async Task AuditAsync(string action, object data)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IAuditTrail>().LogAsync(action, data);
     }
 
     public async Task<Execution> SubmitExecutionAsync(SubmitExecutionRequest request, CancellationToken ct = default)
@@ -130,7 +137,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
         _byIdempotencyKey[request.IdempotencyKey] = execution.ExecutionId;
         await PersistAsync(ct);
 
-        await _auditTrail.LogAsync("Alie.Execution.Authorized", new
+        await AuditAsync("Alie.Execution.Authorized", new
         {
             executionId = execution.ExecutionId,
             objectiveId = execution.ObjectiveId,
@@ -182,7 +189,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
             // Authorised and recorded, but never sent. Leaving it AUTHORIZED is the honest state --
             // marking it FAILED would assert a venue outcome that never happened.
             _logger.LogError(ex, "Execution {ExecutionId} authorized but not routed: {Reason}", execution.ExecutionId, ex.Message);
-            await _auditTrail.LogAsync("Alie.Execution.VenueUnavailable", new
+            await AuditAsync("Alie.Execution.VenueUnavailable", new
             {
                 executionId = execution.ExecutionId,
                 venue = execution.Venue,
@@ -235,7 +242,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
         execution.Status = ExecutionStatus.Cancelled;
         execution.UpdatedAt = Timestamp.FromDateTime(DateTime.UtcNow);
         await PersistAsync(ct);
-        await _auditTrail.LogAsync("Alie.Execution.Cancelled", new
+        await AuditAsync("Alie.Execution.Cancelled", new
         {
             executionId = execution.ExecutionId,
             previousStatus = previous.ToString(),
