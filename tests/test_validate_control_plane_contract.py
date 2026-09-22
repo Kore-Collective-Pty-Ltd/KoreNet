@@ -20,4 +20,4 @@ def test_control_plane_contract_covers_expected_checks() -> None:
     assert "postgres-mcp read-only" in joined
     assert "fabric-proxy-mcp controlled gateway" in joined
     assert "unified memory provider is VectorMesh" in joined
-    assert "self-hosted-only" in joined
+    assert "github-hosted-default" in joined
