@@ -14,24 +14,21 @@ securityPolicy:
   secretName: banking-portal-access-policy
   teamsWebhookKey: TEAMS_WEBHOOK_URL
   keyVaultCsi:
-    # Disabled: secret-provider-policy.yaml also requires authorizedEmailsObjectName
-    # and whitelistedIpsObjectName, which are defined nowhere in the repo or cluster.
-    # The live `banking` release carries no securityPolicy values and no
-    # SecretProviderClass, so this has never deployed. Enabling it without those two
-    # real Key Vault object names makes the chart unrenderable.
-    enabled: false
+    # Projects only the Teams webhook. The authorized-email domain and canonical
+    # host are plain values the deployment reads directly, and IP whitelisting is
+    # deliberately not used, so neither has a Key Vault object.
+    enabled: true
     keyVaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
     teamsWebhookObjectName: teams-webhook-url
 image:
-  repository: korenetsacr.azurecr.io/banking-portal
+  repository: korenetsacr.azurecr.io/korebank-portal
   pullPolicy: Always
-  # Built from services/banking-portal/ current source. The previous digest
-  # predated the startup guard rework and crash-looped on a required env var
-  # that current source no longer asks for.
-  tag: required-env-sync-20260906
-  digest: "sha256:896a09a8358c82c9404be1d8045ef85c56d590c3e917f108bdec2656ab252703"
+  # KoreBank's runtime identity is korebank-portal; banking-portal is the retired
+  # repository and must not be deployed. This is the digest live production serves.
+  tag: '9313227928'
+  digest: "sha256:b7083ee2d19f9b6705f3a43f24d291a3e994dcec3bd3a96e73cfc32b0aec8412"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
