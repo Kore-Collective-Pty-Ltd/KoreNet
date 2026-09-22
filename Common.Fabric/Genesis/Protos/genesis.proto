@@ -117,8 +117,28 @@ message CreateGenesisAnchorRequest {
   repeated KoreIdEntry kore_ids = 1;
   repeated VaultEntry vaults = 2;
   repeated OpeningBalanceEntry opening_balances = 3;
+  // Retained for callers that only echo a checksum. GenesisAnchorService ignores it and
+  // recomputes the checksum from `ruleset` below, which is also hashed into the Merkle
+  // tree -- so `ruleset` must be supplied or the epoch anchors an empty ruleset.
   string ruleset_checksum = 4;
   string created_by = 5;
+  GenesisRuleset ruleset = 6;
+}
+
+message GenesisRuleset {
+  string ruleset_id = 1;
+  string version = 2;
+  repeated GenesisRule rules = 3;
+  string checksum = 4;
+  Timestamp effective_from_utc = 5;
+}
+
+message GenesisRule {
+  string rule_id = 1;
+  string rule_type = 2;
+  string description = 3;
+  map<string, string> parameters = 4;
+  bool is_enforced = 5;
 }
 
 message KoreIdEntry {
@@ -126,6 +146,9 @@ message KoreIdEntry {
   string name = 2;
   string type = 3;
   string status = 4;
+  string owner_hash = 5;
+  Timestamp created_at_utc = 6;
+  map<string, string> metadata = 7;
 }
 
 message VaultEntry {
@@ -134,12 +157,20 @@ message VaultEntry {
   string vault_name = 3;
   string currency = 4;
   string status = 5;
+  DecimalValue opening_balance = 6;
+  Timestamp created_at_utc = 7;
+  repeated string authorized_signers = 8;
+  map<string, string> metadata = 9;
 }
 
 message OpeningBalanceEntry {
   string vault_id = 1;
   DecimalValue balance = 2;
   string currency = 3;
+  string account_id = 4;
+  Timestamp as_of_date_utc = 5;
+  string source_reference = 6;
+  string verification_hash = 7;
 }
 
 message CreateGenesisAnchorResponse {
@@ -476,6 +507,8 @@ message PostingInstructionInput {
   DecimalValue amount = 3;
   string currency = 4;
   string external_reference = 5;
+  // Carried into MT103 field 70 (remittance information).
+  string narrative = 6;
 }
 
 message GenerateInstructionsResponse {
@@ -621,6 +654,7 @@ message SyncBankVaultMirrorRequest {
   string bank_account_id = 3;
   DecimalValue bank_balance = 4;
   Timestamp bank_balance_as_of = 5;
+  string synced_by = 6;
 }
 
 message SyncBankVaultMirrorResponse {
