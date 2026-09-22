@@ -384,6 +384,12 @@
           "Polly.Extensions": "[8.2.0, )",
           "StackExchange.Redis": "[2.7.33, )"
         }
+      },
+      "railsync.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "[10.0.3, )"
+        }
       }
     }
   }

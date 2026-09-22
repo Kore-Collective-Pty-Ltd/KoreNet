@@ -1,8 +1,17 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using Common.Fabric.Protos;
 using static Common.Fabric.Protos.KoreDnaIdentityService;
 
-namespace Common.Fabric.Services;
+// See SovereignAssetRegistryGrpcService for why this adapter does not live in
+// Common.Fabric.Services: that namespace's domain POCOs shadow the generated proto
+// messages of the same name.
+using IKoreDnaIdentityService = Common.Fabric.Services.IKoreDnaIdentityService;
+using DomainBiometricIdentityRequest = Common.Fabric.Services.BiometricIdentityRequest;
+using DomainInheritanceChainRequest = Common.Fabric.Services.InheritanceChainRequest;
+using DomainSovereignAssetProofRequest = Common.Fabric.Services.SovereignAssetProofRequest;
+
+namespace Common.Fabric.Grpc;
 
 /// <summary>
 /// gRPC adapter for KoreDnaIdentityService.
@@ -33,8 +42,13 @@ public sealed class KoreDnaIdentityGrpcService : KoreDnaIdentityServiceBase
 
         try
         {
-            var result = await _service.CreateBiometricIdentityAsync(
-                request.UserKoreId, request.BiometricData, request.BiometricType, request.SovereignId);
+            var result = await _service.CreateBiometricIdentityAsync(new DomainBiometricIdentityRequest
+            {
+                UserKoreId = request.UserKoreId,
+                BiometricData = request.BiometricData,
+                BiometricType = request.BiometricType,
+                SovereignId = request.SovereignId
+            });
             return new BiometricIdentityResponse
             {
                 BiometricKoreId = result.BiometricKoreId,
@@ -65,11 +79,19 @@ public sealed class KoreDnaIdentityGrpcService : KoreDnaIdentityServiceBase
 
         try
         {
-            var result = await _service.CreateInheritanceChainAsync(
-                request.OriginatorKoreId, request.BeneficiaryKoreId, request.AssetKoreId, request.InheritanceType);
+            var result = await _service.CreateInheritanceChainAsync(new DomainInheritanceChainRequest
+            {
+                OriginatorKoreId = request.OriginatorKoreId,
+                BeneficiaryKoreId = request.BeneficiaryKoreId,
+                AssetKoreId = request.AssetKoreId,
+                InheritanceType = request.InheritanceType
+            });
             return new InheritanceChainResponse
             {
                 InheritanceKoreId = result.InheritanceKoreId,
+                ChainHash = result.ChainHash ?? string.Empty,
+                ProofOfOrigin = result.ProofOfOrigin ?? string.Empty,
+                RegulatoryTrace = result.RegulatoryTrace ?? string.Empty,
                 Success = result.Success,
                 StatusMessage = result.StatusMessage ?? string.Empty
             };
@@ -91,8 +113,22 @@ public sealed class KoreDnaIdentityGrpcService : KoreDnaIdentityServiceBase
 
         try
         {
-            var result = await _service.CreateSovereignAssetProofAsync(request.AssetKoreId, request.ProofType);
-            return new SovereignAssetProofResponse { ProofId = result.ProofId, ProofHash = result.ProofHash, Success = result.Success, StatusMessage = result.StatusMessage };
+            var result = await _service.CreateSovereignAssetProofAsync(new DomainSovereignAssetProofRequest
+            {
+                AssetKoreId = request.AssetKoreId,
+                SovereignRegistryKoreId = request.SovereignRegistryKoreId,
+                Jurisdiction = request.Jurisdiction,
+                AssetClass = request.AssetClass
+            });
+            return new SovereignAssetProofResponse
+            {
+                ProofKoreId = result.ProofKoreId,
+                SovereignHash = result.SovereignHash ?? string.Empty,
+                TimestampedHistory = result.TimestampedHistory ?? string.Empty,
+                WalletAuthorization = result.WalletAuthorization ?? string.Empty,
+                Success = result.Success,
+                StatusMessage = result.StatusMessage ?? string.Empty
+            };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
@@ -106,13 +142,19 @@ public sealed class KoreDnaIdentityGrpcService : KoreDnaIdentityServiceBase
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
-        if (string.IsNullOrWhiteSpace(request.BiometricKoreId))
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "BiometricKoreId is required."));
+        if (string.IsNullOrWhiteSpace(request.BiometricHash))
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "BiometricHash is required."));
+        if (string.IsNullOrWhiteSpace(request.KoreId))
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "KoreId is required."));
 
         try
         {
-            var result = await _service.ValidateBiometricHashAsync(request.BiometricKoreId, request.ProvidedHash);
-            return new BiometricHashValidationResponse { IsValid = result.IsValid, ConfidenceScore = result.ConfidenceScore, StatusMessage = result.StatusMessage };
+            var isValid = await _service.ValidateBiometricHashAsync(request.BiometricHash, request.KoreId);
+            return new BiometricHashValidationResponse
+            {
+                IsValid = isValid,
+                ValidationMessage = isValid ? "Biometric hash matched." : "Biometric hash did not match."
+            };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
@@ -126,13 +168,18 @@ public sealed class KoreDnaIdentityGrpcService : KoreDnaIdentityServiceBase
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
-        if (string.IsNullOrWhiteSpace(request.EntityKoreId))
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "EntityKoreId is required."));
+        if (string.IsNullOrWhiteSpace(request.BiometricData))
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "BiometricData is required."));
 
         try
         {
-            var result = await _service.GenerateKoreDnaHashAsync(request.EntityKoreId, request.EntityType);
-            return new KoreDnaHashResponse { KoreDnaHash = result.KoreDnaHash, GeneratedAt = result.GeneratedAt.ToString("O"), IsValid = result.IsValid };
+            var hash = await _service.GenerateKoreDnaHashAsync(request.BiometricData, request.SovereignData);
+            return new KoreDnaHashResponse
+            {
+                KoreDnaHash = hash ?? string.Empty,
+                Success = !string.IsNullOrWhiteSpace(hash),
+                StatusMessage = string.IsNullOrWhiteSpace(hash) ? "KoreDNA hash generation returned no value." : "OK"
+            };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
