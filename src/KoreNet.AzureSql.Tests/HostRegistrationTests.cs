@@ -75,7 +75,27 @@ public class HostRegistrationTests
     {
         // A readiness endpoint that returns OK without touching the store reports
         // the process is up, not that it can serve.
-        ProgramSource().Should().Contain("CanConnectAsync");
+        ProgramSource().Should().Contain("OpenConnectionAsync");
+    }
+
+    [Fact]
+    public void Readiness_reports_why_it_is_not_ready()
+    {
+        // CanConnectAsync returns a bare bool, which leaves a NOT_READY pod
+        // undiagnosable - that cost a full debugging cycle in the cluster.
+        var src = ProgramSource();
+        src.Should().NotMatchRegex(@"Database\.CanConnectAsync",
+            "it returns a bare bool and swallows the cause");
+        src.Should().Contain("detail = ex.Message");
+    }
+
+    [Fact]
+    public void Liveness_does_not_depend_on_the_database()
+    {
+        // Liveness gated on SQL means a database blip restarts the process
+        // instead of just marking the pod unready.
+        ProgramSource().Should().MatchRegex(
+            @"MapHealthChecks\(\s*""/healthz""\s*,\s*new HealthCheckOptions\s*\{\s*Predicate\s*=\s*_\s*=>\s*false");
     }
 
     [Fact]
