@@ -40,6 +40,12 @@ public sealed class AlieVenueOrder
     public double Notional { get; init; }
     public string TimeInForce { get; init; } = string.Empty;
 
+    /// <summary>
+    /// The counterparty the PEP approved credit against. On a Platform venue the adapter must
+    /// constrain the fill to this party; on a Dealer venue it equals the venue code.
+    /// </summary>
+    public string ExecutingCounterparty { get; init; } = string.Empty;
+
     /// <summary>Carried to the venue so a retry cannot double-submit.</summary>
     public string ClientOrderId { get; init; } = string.Empty;
 }

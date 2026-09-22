@@ -253,6 +253,9 @@ message PEPContext {
   double notional = 3;
   Side side = 4;
   MarketCondition market_regime = 5;
+  // The party that ends up owing us, which on a multi-dealer platform is not the venue.
+  // Required when venue is a PLATFORM; for a DEALER venue it defaults to the venue itself.
+  string executing_counterparty = 6;
 }
 
 enum Side {
@@ -300,6 +303,8 @@ message SubmitExecutionRequest {
   Side side = 7;
   double notional = 8;
   TimeInForce time_in_force = 9;
+  // Must match the counterparty the attestation was minted against.
+  string executing_counterparty = 10;
 }
 
 enum TimeInForce {
@@ -340,6 +345,7 @@ message Execution {
   string pep_attestation_token = 11;
   google.protobuf.Timestamp created_at = 12;
   google.protobuf.Timestamp updated_at = 13;
+  string executing_counterparty = 14;
 }
 
 enum ExecutionStatus {

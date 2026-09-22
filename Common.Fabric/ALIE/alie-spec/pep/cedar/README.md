@@ -38,7 +38,10 @@ Cedar uses a **default-deny** model:
 | `context.risk_flags.var_breached` | boolean | VaR limit breach active |
 | `context.risk_flags.liquidity_floor_breached` | boolean | Liquidity floor breach active |
 | `context.risk_flags.volatility_cap_breached` | boolean | Volatility cap breach active |
-| `context.counterparty_limit` | number | Counterparty exposure limit for the venue |
+| `context.counterparty_limit` | number | Per-order cap for the routing venue (channel cap, not a credit line) |
+| `context.venue_kind` | string | `DEALER` (venue is its own credit counterparty) or `PLATFORM` (routes only) |
+| `context.executing_counterparty_is_dealer` | boolean | Whether the named executing counterparty is a configured dealer |
+| `context.executing_counterparty_limit` | number | Credit limit of the dealer that fills; binds on `PLATFORM` orders |
 
 ## Resource Attributes
 
