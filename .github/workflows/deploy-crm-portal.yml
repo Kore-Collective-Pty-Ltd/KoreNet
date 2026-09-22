@@ -31,7 +31,7 @@ env:
 jobs:
   build-only:
     name: Build immutable CRM Portal image
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - name: Checkout requested source

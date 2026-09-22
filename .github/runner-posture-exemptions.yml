@@ -1,10 +1,15 @@
-# KoreNet self-hosted runner posture — declared exemptions
+# KoreNet runner posture — declared exemptions
 #
 # The control-plane contract
 # (config/fleet/benjii-prime-control-plane-integration.option3.yaml)
-# declares github.actions.runners.mode: self-hosted-only. This file records the
-# ONLY sanctioned exceptions, each with an explicit, auditable reason. Anything
-# not listed here MUST run on a self-hosted runner.
+# declares github.actions.runners.mode: github-hosted-default. This file records
+# the ONLY sanctioned deviations from that default, each with an explicit,
+# auditable reason.
+#
+# MEANING INVERTED 2026-09-22 by owner decision. It previously listed jobs
+# permitted to use GitHub-hosted runners; it now lists the opposite - jobs
+# permitted to deviate from the GitHub-hosted default, by retaining a
+# self-hosted runner or using an unresolvable runner expression.
 #
 # Consumed by Scripts/validate_self_hosted_runners.py. Adding an exemption is a
 # governance decision — it should be reviewed like any other production change.

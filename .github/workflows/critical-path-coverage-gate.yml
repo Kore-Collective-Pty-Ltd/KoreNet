@@ -33,7 +33,7 @@ concurrency:
 jobs:
   critical-path-coverage:
     name: Money / authorization path test and CI coverage
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     env:
       # Turns an absent discovery snapshot into a failure rather than a skip.
       # Locally the suite skips so a fresh checkout stays runnable; in CI a
