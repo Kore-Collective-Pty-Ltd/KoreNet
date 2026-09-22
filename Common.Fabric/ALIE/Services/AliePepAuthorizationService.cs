@@ -145,6 +145,13 @@ public sealed class AliePepAuthorizationService : IAliePepService
         if (counterparty is not null && context.Notional > counterparty.Limit)
             deny.Add($"Notional {context.Notional} exceeds counterparty limit {counterparty.Limit} for {context.Venue}.");
 
+        // DIVERGENCE from alie_pep.rego, deliberately fail-closed: the rego only caps a venue that
+        // HAS a limit, so a venue absent from counterparty_limits would trade uncapped. A credit
+        // limit is a treasury control and cannot be defaulted here. Mirror this back into
+        // alie_pep.rego and alie_pep.cedar so the three do not drift.
+        if (counterparty is null)
+            deny.Add($"Venue {context.Venue} has no counterparty limit configured. Set one in counterparty_limits before trading with it.");
+
         if (risk.VarBreached)
             deny.Add("VaR breach flag is active. All executions denied until resolved.");
 
