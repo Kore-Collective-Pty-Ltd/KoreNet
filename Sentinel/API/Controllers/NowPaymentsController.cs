@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Sentinel.Core.Models;
 using Sentinel.Core.Services;
 using System.Text.Json;
@@ -7,6 +8,7 @@ namespace SentinelWebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class NowPaymentsController : ControllerBase
 {
     private readonly ILogger<NowPaymentsController> _logger;
@@ -143,6 +145,7 @@ public class NowPaymentsController : ControllerBase
     /// <response code="400">Bad Request</response>
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
+    [AllowAnonymous]
     [HttpPost("webhook")]
     public async Task<IActionResult> HandleWebhook()
     {
