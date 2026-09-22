@@ -13,8 +13,14 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_ci_retains_timeout_and_ratchet_with_stall_diagnostics():
-    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+@pytest.fixture(scope="module", params=["ci.yml", "korenet-api-deploy.yml"])
+def workflow(request):
+    return yaml.safe_load(
+        (ROOT / ".github/workflows" / request.param).read_text(encoding="utf-8")
+    )
+
+
+def test_ci_retains_timeout_and_ratchet_with_stall_diagnostics(workflow):
     commands = [
         step["run"]
         for job in workflow["jobs"].values()
@@ -30,8 +36,7 @@ def test_ci_retains_timeout_and_ratchet_with_stall_diagnostics():
 
 
 @pytest.fixture(scope="module")
-def report_command():
-    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+def report_command(workflow):
     commands = [
         line.strip()
         for job in workflow["jobs"].values()
