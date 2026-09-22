@@ -25,54 +25,54 @@ class BankingRailType(Enum):
     """Supported banking rail types for South Africa and international."""
 
     # South Africa domestic
-    PASA_EFT = "PASA_EFT"                    # PASA Electronic Funds Transfer (T+1/T+2)
-    PASA_EFT_SAMEDAY = "PASA_EFT_SAMEDAY"    # PASA Same-Day EFT
-    PAYSHAP = "PAYSHAP"                        # PayShap real-time (low-value, R3000 limit)
-    RTC = "RTC"                                # BankservAfrica Real-Time Clearing (sub-R5m)
-    SAMOS_RTGS = "SAMOS_RTGS"                  # SARB SAMOS RTGS (real-time, high-value)
-    DEBICHECK = "DEBICHECK"                    # Authenticated debit orders
+    PASA_EFT = "PASA_EFT"  # PASA Electronic Funds Transfer (T+1/T+2)
+    PASA_EFT_SAMEDAY = "PASA_EFT_SAMEDAY"  # PASA Same-Day EFT
+    PAYSHAP = "PAYSHAP"  # PayShap real-time (low-value, R3000 limit)
+    RTC = "RTC"  # BankservAfrica Real-Time Clearing (sub-R5m)
+    SAMOS_RTGS = "SAMOS_RTGS"  # SARB SAMOS RTGS (real-time, high-value)
+    DEBICHECK = "DEBICHECK"  # Authenticated debit orders
 
     # Open Banking
-    OPEN_BANKING_SA = "OPEN_BANKING_SA"        # SA Open Banking (Stitch, TymeBank API)
-    OPEN_BANKING_PSD2 = "OPEN_BANKING_PSD2"    # PSD2 Open Banking (EU/UK)
+    OPEN_BANKING_SA = "OPEN_BANKING_SA"  # SA Open Banking (Stitch, TymeBank API)
+    OPEN_BANKING_PSD2 = "OPEN_BANKING_PSD2"  # PSD2 Open Banking (EU/UK)
 
     # International
-    SWIFT_GPI = "SWIFT_GPI"                    # SWIFT gpi (cross-border)
-    SWIFT_MT103 = "SWIFT_MT103"                # SWIFT MT103 single customer credit
-    SWIFT_PACS008 = "SWIFT_PACS008"            # ISO 20022 pacs.008
+    SWIFT_GPI = "SWIFT_GPI"  # SWIFT gpi (cross-border)
+    SWIFT_MT103 = "SWIFT_MT103"  # SWIFT MT103 single customer credit
+    SWIFT_PACS008 = "SWIFT_PACS008"  # ISO 20022 pacs.008
 
     # United States
-    ACH = "ACH"                                # Automated Clearing House (US domestic)
-    FEDWIRE = "FEDWIRE"                        # Fedwire Funds Service (US RTGS)
-    CHIPS = "CHIPS"                            # Clearing House Interbank Payments (US large-value)
+    ACH = "ACH"  # Automated Clearing House (US domestic)
+    FEDWIRE = "FEDWIRE"  # Fedwire Funds Service (US RTGS)
+    CHIPS = "CHIPS"  # Clearing House Interbank Payments (US large-value)
 
     # Canada
-    LYNX = "LYNX"                              # Bank of Canada Lynx high-value RTGS (ex-LVTS)
-    ACSS = "ACSS"                              # Automated Clearing Settlement System (retail batch)
-    INTERAC = "INTERAC"                        # Interac e-Transfer (real-time retail)
+    LYNX = "LYNX"  # Bank of Canada Lynx high-value RTGS (ex-LVTS)
+    ACSS = "ACSS"  # Automated Clearing Settlement System (retail batch)
+    INTERAC = "INTERAC"  # Interac e-Transfer (real-time retail)
 
     # Europe
-    SEPA_SCT = "SEPA_SCT"                      # SEPA Credit Transfer (EU/EEA)
-    SEPA_INST = "SEPA_INST"                    # SEPA Instant Credit Transfer
-    TARGET2 = "TARGET2"                        # Trans-European RTGS
+    SEPA_SCT = "SEPA_SCT"  # SEPA Credit Transfer (EU/EEA)
+    SEPA_INST = "SEPA_INST"  # SEPA Instant Credit Transfer
+    TARGET2 = "TARGET2"  # Trans-European RTGS
 
     # United Kingdom
-    BACS = "BACS"                              # Bankers' Automated Clearing Services (UK)
-    CHAPS = "CHAPS"                            # Clearing House Automated Payment System (UK RTGS)
-    FPS = "FPS"                                # Faster Payments Service (UK real-time)
+    BACS = "BACS"  # Bankers' Automated Clearing Services (UK)
+    CHAPS = "CHAPS"  # Clearing House Automated Payment System (UK RTGS)
+    FPS = "FPS"  # Faster Payments Service (UK real-time)
 
     # Middle East
-    UAEFTS = "UAEFTS"                          # UAE Funds Transfer System
-    IPP = "IPP"                                # UAE Instant Payment Platform
+    UAEFTS = "UAEFTS"  # UAE Funds Transfer System
+    IPP = "IPP"  # UAE Instant Payment Platform
 
     # Crypto
-    USDT_TRC20 = "USDT_TRC20"                 # USDT on Tron
-    USDT_ERC20 = "USDT_ERC20"                 # USDT on Ethereum
-    USDC_ERC20 = "USDC_ERC20"                 # USDC on Ethereum
-    BTC_ONCHAIN = "BTC_ONCHAIN"               # Bitcoin on-chain
-    ETH_ONCHAIN = "ETH_ONCHAIN"               # Ethereum on-chain
-    BNB_BSC = "BNB_BSC"                        # BNB on Binance Smart Chain
-    SOL_ONCHAIN = "SOL_ONCHAIN"               # Solana on-chain
+    USDT_TRC20 = "USDT_TRC20"  # USDT on Tron
+    USDT_ERC20 = "USDT_ERC20"  # USDT on Ethereum
+    USDC_ERC20 = "USDC_ERC20"  # USDC on Ethereum
+    BTC_ONCHAIN = "BTC_ONCHAIN"  # Bitcoin on-chain
+    ETH_ONCHAIN = "ETH_ONCHAIN"  # Ethereum on-chain
+    BNB_BSC = "BNB_BSC"  # BNB on Binance Smart Chain
+    SOL_ONCHAIN = "SOL_ONCHAIN"  # Solana on-chain
 
     @property
     def is_domestic_sa(self) -> bool:
@@ -272,18 +272,18 @@ class PaymentResponse:
     kore_id: str = ""
     uetr: str = ""
     rail_payment_id: str = ""  # Bank-specific payment ID
-    rail_reference: str = ""   # Bank-specific reference number
+    rail_reference: str = ""  # Bank-specific reference number
 
     # Status
     status: PaymentStatus = PaymentStatus.CREATED
-    rail_status: str = ""      # Raw status from the rail
+    rail_status: str = ""  # Raw status from the rail
     status_message: str = ""
 
     # Settlement
     rail_type: BankingRailType = BankingRailType.PASA_EFT
     settlement_date: str = ""
     settlement_reference: str = ""
-    sarb_reference: str = ""   # SARB/SAMOS reference for RTGS
+    sarb_reference: str = ""  # SARB/SAMOS reference for RTGS
 
     # Confirmation
     confirmation_number: str = ""
@@ -334,7 +334,9 @@ class PaymentResponse:
 class SlipCapture:
     """Bank confirmation slip artifact."""
 
-    slip_id: str = field(default_factory=lambda: f"SLIP-{uuid.uuid4().hex[:12].upper()}")
+    slip_id: str = field(
+        default_factory=lambda: f"SLIP-{uuid.uuid4().hex[:12].upper()}"
+    )
     kore_id: str = ""
     uetr: str = ""
 
@@ -345,7 +347,9 @@ class SlipCapture:
     reference_number: str = ""
 
     # Content
-    content_type: str = "application/json"  # application/json, application/pdf, text/plain
+    content_type: str = (
+        "application/json"  # application/json, application/pdf, text/plain
+    )
     content_hash: str = ""
     artifact_path: str = ""
     raw_data: Dict[str, Any] = field(default_factory=dict)
@@ -359,6 +363,7 @@ class SlipCapture:
     def compute_hash(self) -> str:
         """Compute SHA-256 hash of slip content for immutability."""
         import json as json_mod
+
         content = json_mod.dumps(self.raw_data, sort_keys=True, default=str)
         self.content_hash = hashlib.sha256(content.encode()).hexdigest()
         return self.content_hash
@@ -400,7 +405,9 @@ class BankingRailConnector(ABC):
         self._connectivity_status = "INTEGRATION_READY"
         logger.info(
             "%s connector initialized (BIC: %s, rail: %s)",
-            bank_name, bic, rail_type.value,
+            bank_name,
+            bic,
+            rail_type.value,
         )
 
     @property
@@ -489,7 +496,9 @@ class BankingRailConnector(ABC):
     # Production HTTP helpers — all subclasses inherit these
     # ------------------------------------------------------------------
 
-    def _lick_sign(self, payload: Dict[str, Any], timestamp: Optional[int] = None) -> str:
+    def _lick_sign(
+        self, payload: Dict[str, Any], timestamp: Optional[int] = None
+    ) -> str:
         """HMAC-SHA256 LICK signature.
 
         Canonical string: compact sorted JSON + "\\n" + unix timestamp (integer seconds).
@@ -502,6 +511,7 @@ class BankingRailConnector(ABC):
         import json as _json
         import os as _os
         import time as _time
+
         key_str = (
             _os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
             or _os.environ.get("KORE_LICK_HMAC_KEY")
@@ -515,12 +525,27 @@ class BankingRailConnector(ABC):
             )
             try:
                 _conn = _os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
-                _hub = _os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+                _hub = _os.environ.get(
+                    "KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors"
+                )
                 if _conn:
-                    from azure.eventhub import EventHubProducerClient as _EHP, EventData as _EHD  # type: ignore
-                    _pl = _json.dumps({"event_type": "LICK_KEY_MISSING", "severity": "CRITICAL", "source": "BankingRailConnector._lick_sign", "bank": self._bank_name}).encode()
+                    from azure.eventhub import EventData as _EHD
+                    from azure.eventhub import (
+                        EventHubProducerClient as _EHP,  # type: ignore
+                    )
+
+                    _pl = _json.dumps(
+                        {
+                            "event_type": "LICK_KEY_MISSING",
+                            "severity": "CRITICAL",
+                            "source": "BankingRailConnector._lick_sign",
+                            "bank": self._bank_name,
+                        }
+                    ).encode()
                     with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
-                        _b = _ehc.create_batch(); _b.add(_EHD(_pl)); _ehc.send_batch(_b)
+                        _b = _ehc.create_batch()
+                        _b.add(_EHD(_pl))
+                        _ehc.send_batch(_b)
             except Exception:
                 pass  # Absolute last-resort EH emit
             raise RuntimeError(
@@ -565,6 +590,7 @@ class BankingRailConnector(ABC):
         import os as _os
         import time as _time
         import uuid as _uuid
+
         headers: Dict[str, str] = {
             "Content-Type": "application/json",
             "X-Sovereign-Version": "7.7.7",
@@ -582,13 +608,21 @@ class BankingRailConnector(ABC):
             headers.update(extra_headers)
         # Pre-compute canonical hash for safe auth-failure logging (no key/sig leakage)
         import hashlib as _hashlib
+
         _sorted_body = _json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        _canonical_hash = _hashlib.sha256((_sorted_body + "\n" + str(ts)).encode()).hexdigest()
+        _canonical_hash = _hashlib.sha256(
+            (_sorted_body + "\n" + str(ts)).encode()
+        ).hexdigest()
         mtls_cert = self._resolve_mtls_cert()
         try:
             import requests as _req
-            _kwargs: Dict[str, Any] = {"json": payload, "headers": headers,
-                                       "timeout": timeout, "verify": False}
+
+            _kwargs: Dict[str, Any] = {
+                "json": payload,
+                "headers": headers,
+                "timeout": timeout,
+                "verify": False,
+            }
             if mtls_cert:
                 _kwargs["cert"] = mtls_cert
             r = _req.post(url, **_kwargs)
@@ -597,14 +631,21 @@ class BankingRailConnector(ABC):
                     "LICK_AUTH_FAILED [%s] %s: HTTP 401 Unauthorized. "
                     "canonical_payload_hash=%s ts=%s "
                     "(signature and key not logged for security).",
-                    self._bank_name, url, _canonical_hash, ts,
+                    self._bank_name,
+                    url,
+                    _canonical_hash,
+                    ts,
                 )
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
         except Exception as _req_exc:
-            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
         try:
             import ssl as _ssl
             import urllib.request as _ur
+
             data = _json.dumps(payload).encode()
             req = _ur.Request(url, data=data, headers=headers, method="POST")
             _ctx = _ssl.create_default_context()
@@ -620,7 +661,10 @@ class BankingRailConnector(ABC):
                         "LICK_AUTH_FAILED [%s] %s: HTTP 401 Unauthorized. "
                         "canonical_payload_hash=%s ts=%s "
                         "(signature and key not logged for security).",
-                        self._bank_name, url, _canonical_hash, ts,
+                        self._bank_name,
+                        url,
+                        _canonical_hash,
+                        ts,
                     )
                 return {
                     "status_code": _status,
@@ -645,6 +689,7 @@ class BankingRailConnector(ABC):
         """
         import os as _os
         import uuid as _uuid
+
         headers: Dict[str, str] = {
             "X-Sovereign-Version": "7.7.7",
             "X-Request-Id": str(_uuid.uuid4()),
@@ -657,16 +702,25 @@ class BankingRailConnector(ABC):
         mtls_cert = self._resolve_mtls_cert()
         try:
             import requests as _req
-            _kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout, "verify": False}
+
+            _kwargs: Dict[str, Any] = {
+                "headers": headers,
+                "timeout": timeout,
+                "verify": False,
+            }
             if mtls_cert:
                 _kwargs["cert"] = mtls_cert
             r = _req.get(url, **_kwargs)
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
         except Exception as _req_exc:
-            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
         try:
             import ssl as _ssl
             import urllib.request as _ur
+
             req = _ur.Request(url, headers=headers, method="GET")
             _ctx = _ssl.create_default_context()
             _ctx.check_hostname = False
@@ -685,13 +739,22 @@ class BankingRailConnector(ABC):
     def _resolve_mtls_cert(self) -> tuple:
         """Resolve mTLS client cert+key paths from instance or environment."""
         cert_path = getattr(self, "_cert_path", "") or os.environ.get(
-            "KORENET_MTLS_CLIENT_CERT", "")
+            "KORENET_MTLS_CLIENT_CERT", ""
+        )
         key_path = getattr(self, "_cert_key_path", "") or os.environ.get(
-            "KORENET_MTLS_CLIENT_KEY", "")
-        if cert_path and key_path and os.path.isfile(cert_path) and os.path.isfile(key_path):
+            "KORENET_MTLS_CLIENT_KEY", ""
+        )
+        if (
+            cert_path
+            and key_path
+            and os.path.isfile(cert_path)
+            and os.path.isfile(key_path)
+        ):
             return (cert_path, key_path)
         # Fallback: superadmin universal cert in repo certs/ directory
-        _base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        _base = os.path.dirname(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        )
         _sa_cert = os.path.join(_base, "certs", "superadmin-mtls-universal.pem")
         _sa_key = os.path.join(_base, "certs", "superadmin-mtls-universal-key.pem")
         if os.path.isfile(_sa_cert) and os.path.isfile(_sa_key):
@@ -711,6 +774,7 @@ class BankingRailConnector(ABC):
         NEVER raises.
         """
         import urllib.parse as _up
+
         encoded = _up.urlencode(form_data).encode()
         headers: Dict[str, str] = {
             "Content-Type": "application/x-www-form-urlencoded",
@@ -719,17 +783,26 @@ class BankingRailConnector(ABC):
         mtls_cert = self._resolve_mtls_cert()
         try:
             import requests as _req
-            kwargs: Dict[str, Any] = {"data": form_data, "headers": headers,
-                                      "timeout": timeout, "verify": False}
+
+            kwargs: Dict[str, Any] = {
+                "data": form_data,
+                "headers": headers,
+                "timeout": timeout,
+                "verify": False,
+            }
             if mtls_cert:
                 kwargs["cert"] = mtls_cert
             r = _req.post(url, **kwargs)
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
         except Exception as _req_exc:
-            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
         try:
             import ssl as _ssl
             import urllib.request as _ur
+
             req = _ur.Request(url, data=encoded, headers=headers, method="POST")
             _ctx = _ssl.create_default_context()
             _ctx.check_hostname = False

@@ -488,14 +488,75 @@ def test_aliases_and_api_denials_do_not_call_backend(portal, path) -> None:
 def test_v2_account_read_binds_identity_and_correlation(portal) -> None:
     module, fake_api = portal
     headers = {**_role_headers(["Employee"]), "X-Correlation-ID": "navigation-test"}
-    response = module.app.test_client().get(
-        "/api/v2/accounts?email=other@example.com", headers=headers
-    )
+    response = module.app.test_client().get("/api/v2/accounts", headers=headers)
     assert response.status_code == 200
     assert response.get_json()["accounts"][0]["balance"] == "1250.00"
     assert fake_api.gets[-1][1]["params"] == {"email": "bryan@korenet.cloud"}
     assert fake_api.gets[-1][1]["correlation_id"] == "navigation-test"
     assert "no-store" in response.headers["Cache-Control"]
+
+
+@pytest.mark.parametrize("roles", [["Employee"], ["Manager"], ["Employee", "Treasury"], ["Employee", "Administrator"]])
+@pytest.mark.parametrize("path", ["/api/v2/accounts", "/api/v2/accounts/transactions", "/transactions", "/wallets", "/vault"])
+def test_personal_banking_refuses_employer_selected_identity(portal, roles, path):
+    module, backend = portal
+    response = module.app.test_client().get(
+        path + "?email=other@example.test&employeeId=other&koreId=other&tenantId=other",
+        headers=_role_headers(roles),
+    )
+    assert response.status_code == 403
+    assert response.get_json()["reason"] == "personal_ledger_identity_override"
+    assert backend.gets == []
+    assert backend.posts == []
+
+
+@pytest.mark.parametrize("roles", [["Employee"], ["Manager"], ["Employee", "Treasury"], ["Employee", "Administrator"]])
+@pytest.mark.parametrize("path", ["/api/v2/accounts", "/transactions", "/wallets", "/vault"])
+def test_personal_banking_always_reads_the_signed_in_employee(portal, roles, path):
+    module, backend = portal
+    response = module.app.test_client().get(path, headers=_role_headers(roles))
+    assert response.status_code == 200
+    assert backend.gets
+    assert all(call[1]["params"]["email"] == "bryan@korenet.cloud" for call in backend.gets)
+    assert all("tenantId" not in call[1]["params"] for call in backend.gets)
+    assert "no-store" in response.headers["Cache-Control"]
+    assert backend.posts == []
+
+
+def test_identity_override_is_audited_and_fails_closed_without_audit(portal, monkeypatch):
+    module, backend = portal
+    incidents = []
+    monkeypatch.setattr(module, "route_incident", lambda **kwargs: incidents.append(kwargs))
+    denied = module.app.test_client().get(
+        "/api/v2/accounts?onBehalfOf=other@example.test", headers=_role_headers(["Employee", "Treasury"])
+    )
+    assert denied.status_code == 403
+    assert len(incidents) == 1
+    assert incidents[0]["category"] == "compliance"
+    assert incidents[0]["context"]["parameters"] == ["onBehalfOf"]
+    assert incidents[0]["context"]["operationalRoles"] == ["Treasury"]
+
+    def unavailable(**_kwargs):
+        raise module.IncidentRoutingError("Unavailable")
+
+    monkeypatch.setattr(module, "route_incident", unavailable)
+    unaudited = module.app.test_client().get(
+        "/api/v2/accounts?email=other@example.test", headers=_role_headers(["Employee"])
+    )
+    assert unaudited.status_code == 503
+    assert backend.gets == []
+
+
+@pytest.mark.parametrize("roles", [["Payroll"], ["PayrollAdministrator"], ["Treasury"], ["Administrator"], ["Compliance"]])
+def test_operational_role_alone_cannot_read_employee_spending(portal, roles):
+    module, backend = portal
+    response = module.app.test_client().get(
+        "/api/v2/accounts/transactions?email=other@example.test",
+        headers=_role_headers(roles),
+    )
+    assert response.status_code == 403
+    assert backend.gets == []
+    assert backend.posts == []
 
 
 @pytest.mark.parametrize("limit", ["0", "101", "1.5", "-1", "invalid"])
@@ -512,11 +573,18 @@ def test_v2_navigation_reports_only_role_scoped_implementation(portal) -> None:
     module, _ = portal
     response = module.app.test_client().get("/api/v2/navigation", headers=_role_headers(["Employee"]))
     data = response.get_json()
-    assert data["internalVersion"] == "2.0.0+omegafinal"
+    assert data["internalVersion"] == module.INTERNAL_VERSION
     assert data["implementationStatus"] == "PARTIAL"
-    assert data["unimplementedModules"] == ["ETransfer", "Support"]
+    assert data["designationsAssertCapability"] is False
+    assert {"omegafinal", "omega777", "infinity-prime", "onekore", "quest", "aiml"}.issubset(data["designations"])
+    assert data["employeePrivacy"]["callerSelectedIdentity"] == "REJECTED"
+    assert data["employeePrivacy"]["backendOwnershipEnforcement"] == "NOT_VERIFIED"
+    assert data["employeeActivation"]["enforcementEnabled"] is False
+    assert data["employeeActivation"]["eligibilitySourceStatus"] == "NOT_WIRED"
+    assert data["unimplementedModules"] == []
     assert [item["module"] for item in data["primaryNavigation"]] == [
-        "Dashboard", "Accounts", "Payments", "Cards", "Payroll", "Vault", "Profile"
+        "Dashboard", "Accounts", "Payments", "ETransfer", "Cards", "Payroll",
+        "Vault", "Support", "Profile"
     ]
     assert data["financialExecution"] is False
 
@@ -603,7 +671,9 @@ def test_openapi_matches_versioned_read_routes(portal) -> None:
     module, _ = portal
     contract = yaml.safe_load((SERVICE_ROOT / "openapi.v2.yaml").read_text(encoding="utf-8"))
     routes = {rule.rule for rule in module.app.url_map.iter_rules() if rule.rule.startswith("/api/v2/")}
-    assert set(contract["paths"]) == routes
+    documented_v1 = {"/api/v1/platform-handoff", "/api/v1/continuity"}
+    assert set(contract["paths"]) == routes | documented_v1
+    assert documented_v1.issubset({rule.rule for rule in module.app.url_map.iter_rules()})
     operation_ids = []
     for path, methods in contract["paths"].items():
         assert set(methods) == {"get"}
@@ -615,12 +685,29 @@ def test_openapi_matches_versioned_read_routes(portal) -> None:
     assert len(operation_ids) == len(set(operation_ids))
 
 
+def test_readiness_is_correlated_private_and_does_not_claim_employee_acceptance(portal):
+    module, backend = portal
+    response = module.app.test_client().get(
+        "/api/v1/platform-handoff",
+        headers={**_role_headers(["Administrator"]), "X-Correlation-ID": "employee-handoff-test"},
+    )
+    assert response.status_code == 200
+    result = response.get_json()
+    assert result["correlationId"] == "employee-handoff-test"
+    assert result["handoff"]["productionReady"] is False
+    assert result["employeeBanking"]["privacyPolicy"]["enforcementStatus"] == "NOT_VERIFIED"
+    assert "no-store" in response.headers["Cache-Control"]
+    assert backend.gets == []
+    assert backend.posts == []
+
+
 def test_public_health_identifies_candidate_without_claiming_completion(portal) -> None:
     module, _ = portal
     client = module.app.test_client()
     health = client.get("/health").get_json()
     capabilities = client.get("/health/site-capabilities").get_json()
-    assert health["internalVersion"] == "2.0.0+omegafinal"
+    assert health["internalVersion"] == module.INTERNAL_VERSION
+    assert health["internalVersion"].startswith("2.0.0+omegafinal")
     assert health["financialExecution"] is False
     assert capabilities["navigationContract"] == "/api/v2/navigation"
     assert capabilities["versionedReadApis"] == [
@@ -632,13 +719,15 @@ def test_profile_uses_only_authenticated_identity(portal) -> None:
     module, backend = portal
     client = module.app.test_client()
     headers = _role_headers(["Employee"])
-    response = client.get("/api/v2/profile?email=other@example.com&roles=Administrator", headers=headers)
+    refused = client.get("/api/v2/profile?email=other@example.com&roles=Administrator", headers=headers)
+    assert refused.status_code == 403
+    response = client.get("/api/v2/profile", headers=headers)
     assert response.status_code == 200
     profile = response.get_json()
     assert profile["email"] == "bryan@korenet.cloud"
     assert profile["roles"] == ["Employee"]
     assert profile["name"] == "bryan@korenet.cloud"
-    assert set(profile) == {"email", "name", "roles", "authenticationMethod", "correlationId"}
+    assert set(profile) == {"email", "name", "koreId", "roles", "authenticationMethod", "correlationId"}
     assert "no-store" in response.headers["Cache-Control"]
     page = client.get("/profile", headers=headers)
     assert page.status_code == 200

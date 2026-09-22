@@ -48,7 +48,8 @@ def test_registered_parameters_and_package_pass() -> None:
 
 
 def test_arbitrary_version_digest_and_action_fail_closed() -> None:
-    for key, value in (("version", "90014.0.0"), ("zipSha256", "0" * 64)):
+    other_version = f"{int(RUNBOOK.EXPECTED_VERSION.split('.')[0]) + 1}.0.0"
+    for key, value in (("version", other_version), ("zipSha256", "0" * 64)):
         parameters = valid_parameters()
         parameters[key] = value
         assert key in RUNBOOK.validate_parameters(parameters)
@@ -66,7 +67,7 @@ def test_executor_registration_and_app_only_publisher_are_bound() -> None:
     )
     dockerignore = (REPO / ".dockerignore").read_text(encoding="utf-8")
     source = SCRIPT.read_text(encoding="utf-8")
-    package_name = "bob-the-builder-copilot-manifest-v90013.0.0.zip"
+    package_name = package_path().name
     assert RUNBOOK.RUNBOOK_ID in index
     assert "rb_bob_m365_hub_plugin_publish_001.py" in index
     assert "rb_bob_m365_hub_plugin_publish_001.py" in dockerfile
@@ -96,19 +97,26 @@ def test_package_exposes_all_governed_operations_to_m365() -> None:
     }
     functions = {function["name"] for function in plugin["functions"]}
     runtime_bindings = set(plugin["runtimes"][0]["run_for_functions"])
+    required_operations = {
+        "requestRunbookRegistration",
+        "requestBoardQuorumApproval",
+        "requestSovereignSignature",
+        "requestTeamsApproval",
+        "writeSharePointDocument",
+    }
+    assert plugin["namespace"] == "KoreNetTools"
+    assert operations == functions == runtime_bindings
+    assert len(operations) == 64
+    assert {
+        "getPnrGoLiveStatus",
+        "prepareApprovalEnvelopeSigningRequest",
+        *required_operations,
+    } <= operations
     registration = next(
         function
         for function in plugin["functions"]
         if function["name"] == "requestRunbookRegistration"
     )
-    assert plugin["namespace"] == "KoreNetTools"
-    assert operations == functions == runtime_bindings
-    assert len(operations) == 60
-    assert {
-        "getPnrGoLiveStatus",
-        "prepareApprovalEnvelopeSigningRequest",
-        "requestRunbookRegistration",
-    } <= operations
     assert registration["capabilities"]["security_info"]["data_handling"] == [
         "ResourceStateUpdate"
     ]

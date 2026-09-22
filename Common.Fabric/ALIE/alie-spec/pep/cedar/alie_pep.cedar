@@ -83,6 +83,72 @@ when {
 };
 
 // ─────────────────────────────────────────────────────
+// DENY: Venue with no counterparty limit supplied
+// The rule above only binds when a limit is present, so an absent one would trade uncapped.
+// ─────────────────────────────────────────────────────
+forbid (
+    principal,
+    action == Action::"ExecuteTrade",
+    resource
+)
+unless {
+    context has counterparty_limit
+};
+
+// ─────────────────────────────────────────────────────
+// DENY: Credit counterparty not established
+// The cap above is on the routing channel. Credit is owed by whoever fills, which on a
+// multi-dealer platform is not the venue. Cedar takes these as resolved context inputs; the
+// resolution itself lives in ResolveCreditCounterparty in AliePepAuthorizationService.cs and
+// is mirrored in alie_pep.rego.
+// ─────────────────────────────────────────────────────
+forbid (
+    principal,
+    action == Action::"ExecuteTrade",
+    resource
+)
+unless {
+    context has venue_kind
+};
+
+// A platform order must name the dealer behind the fill.
+forbid (
+    principal,
+    action == Action::"ExecuteTrade",
+    resource
+)
+when {
+    context.venue_kind == "PLATFORM"
+}
+unless {
+    context has executing_counterparty_is_dealer &&
+    context.executing_counterparty_is_dealer == true
+};
+
+// The filling dealer's own limit is what binds.
+forbid (
+    principal,
+    action == Action::"ExecuteTrade",
+    resource
+)
+when {
+    context.venue_kind == "PLATFORM" &&
+    resource.notional > context.executing_counterparty_limit
+};
+
+forbid (
+    principal,
+    action == Action::"ExecuteTrade",
+    resource
+)
+when {
+    context.venue_kind == "PLATFORM"
+}
+unless {
+    context has executing_counterparty_limit
+};
+
+// ─────────────────────────────────────────────────────
 // PERMIT: Allowed instruments in normal/volatile regime
 // ─────────────────────────────────────────────────────
 permit (

@@ -22,3 +22,6 @@
 !scripts/
 !scripts/build-zlib-runtime.sh
 !scripts/zlib-regression.c
+!scripts/native/
+!scripts/native/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz
+!scripts/native/sharp-zlib-ng-provenance.json
