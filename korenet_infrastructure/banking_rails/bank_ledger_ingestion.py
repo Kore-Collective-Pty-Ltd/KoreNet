@@ -118,9 +118,9 @@ class BankStatement:
         return sum((e.amount for e in self.entries if not e.is_credit), Decimal("0.00"))
 
     def expected_closing(self) -> Decimal:
-        return (self.opening_balance + self.credit_total() - self.debit_total()).quantize(
-            _CENTS, rounding=ROUND_HALF_UP
-        )
+        return (
+            self.opening_balance + self.credit_total() - self.debit_total()
+        ).quantize(_CENTS, rounding=ROUND_HALF_UP)
 
     def is_balanced(self) -> bool:
         """Exact balance check: opening + credits - debits == closing."""
@@ -195,15 +195,27 @@ def statement_from_api(
         raise ValueError("statement body must be a JSON object")
 
     currency = str(_pick(body, "currency", "ccy") or default_currency).upper()
-    opening = _extract_balance(body, ("openingBalance", "opening_balance", "openingAvailableBalance"))
+    opening = _extract_balance(
+        body, ("openingBalance", "opening_balance", "openingAvailableBalance")
+    )
     closing = _extract_balance(
-        body, ("closingBalance", "closing_balance", "closingAvailableBalance", "availableBalance", "balance")
+        body,
+        (
+            "closingBalance",
+            "closing_balance",
+            "closingAvailableBalance",
+            "availableBalance",
+            "balance",
+        ),
     )
     if opening is None or closing is None:
         raise ValueError("statement missing opening/closing balance")
 
     raw_entries = (
-        _pick(body, "transactions", "entries", "statementEntries", "Ntry", "transaction") or []
+        _pick(
+            body, "transactions", "entries", "statementEntries", "Ntry", "transaction"
+        )
+        or []
     )
     if not isinstance(raw_entries, list):
         raise ValueError("statement entries must be a list")
@@ -221,7 +233,8 @@ def statement_from_api(
         if amount is None:
             continue
         ind = str(
-            _pick(t, "creditDebitIndicator", "CdtDbtInd", "side", "type", "direction") or ""
+            _pick(t, "creditDebitIndicator", "CdtDbtInd", "side", "type", "direction")
+            or ""
         ).upper()
         side = "CREDIT" if ind in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else "DEBIT"
         value_date = str(
@@ -229,19 +242,30 @@ def statement_from_api(
         )
         entries.append(
             LedgerEntry(
-                entry_ref=str(_pick(t, "reference", "entryRef", "id", "AcctSvcrRef", "ref") or f"ENTRY-{i}"),
+                entry_ref=str(
+                    _pick(t, "reference", "entryRef", "id", "AcctSvcrRef", "ref")
+                    or f"ENTRY-{i}"
+                ),
                 side=side,
                 amount=_money_str(amount),
                 currency=str(ccy or currency).upper(),
                 value_date=value_date,
-                counterparty=str(_pick(t, "counterparty", "creditorName", "debtorName", "payee") or ""),
-                remittance=str(_pick(t, "remittance", "description", "narrative", "RmtInf") or ""),
+                counterparty=str(
+                    _pick(t, "counterparty", "creditorName", "debtorName", "payee")
+                    or ""
+                ),
+                remittance=str(
+                    _pick(t, "remittance", "description", "narrative", "RmtInf") or ""
+                ),
                 uetr=_pick(t, "uetr", "UETR", "endToEndId"),
             )
         )
 
     return BankStatement(
-        statement_id=statement_id or str(_pick(body, "statementId", "id") or f"STMT-{account}-{uuid.uuid4().hex[:8]}"),
+        statement_id=statement_id
+        or str(
+            _pick(body, "statementId", "id") or f"STMT-{account}-{uuid.uuid4().hex[:8]}"
+        ),
         account=account,
         currency=currency,
         opening_balance=_money_str(opening),
@@ -339,7 +363,9 @@ class BankLedgerIngestor:
 
         credits = debits = 0
         for entry in statement.entries:
-            event_type = "BankCreditObserved" if entry.is_credit else "BankDebitObserved"
+            event_type = (
+                "BankCreditObserved" if entry.is_credit else "BankDebitObserved"
+            )
             if entry.is_credit:
                 credits += 1
             else:
@@ -389,8 +415,13 @@ class BankLedgerIngestor:
 
         logger.info(
             "ledger ingested | bank=%s bic=%s statement=%s entries=%d (C%d/D%d) corr=%s",
-            bank_name, bic, statement.statement_id, len(statement.entries),
-            credits, debits, correlation_id,
+            bank_name,
+            bic,
+            statement.statement_id,
+            len(statement.entries),
+            credits,
+            debits,
+            correlation_id,
         )
         return IngestionResult(
             bank_name=bank_name,
@@ -410,7 +441,9 @@ class BankLedgerIngestor:
         except Exception as exc:  # noqa: BLE001 - bus transport failure
             logger.error(
                 "FAIL-GATE [ledger-ingest] publish dropped topic=%s eventType=%s: %s",
-                topic, payload.get("eventType"), exc,
+                topic,
+                payload.get("eventType"),
+                exc,
             )
             raise
 
@@ -467,8 +500,7 @@ def ingest_ledgers_parallel(
 
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         futures = {
-            pool.submit(_one, bic, stmt): bic
-            for bic, stmt in statements_by_bic.items()
+            pool.submit(_one, bic, stmt): bic for bic, stmt in statements_by_bic.items()
         }
         for fut in as_completed(futures):
             results.append(fut.result())

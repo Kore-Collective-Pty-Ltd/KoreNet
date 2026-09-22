@@ -2,8 +2,20 @@
 
 from dataclasses import dataclass
 
+from employee_activation import activation_posture
+from employee_privacy import privacy_posture
 
-INTERNAL_VERSION = "2.0.0+omegafinal"
+INTERNAL_VERSION = (
+    "2.0.0+omegafinal.master-sovereign.omega777.infinity-prime.onekore.quest"
+)
+
+# Requested programme names. Labels for the build only; they assert no capability,
+# certification or production readiness, which the readiness evidence gate decides.
+DESIGNATIONS = (
+    "omegafinal", "master-sovereign", "quantum", "world-expert", "enterprise",
+    "passport", "symbolic", "omega777", "omega-celestial", "omega-transcendental",
+    "omega-ultra", "omegaomega", "infinity-prime", "onekore", "quest", "aiml",
+)
 HEADER_MODULES = (
     "Dashboard", "Accounts", "Payments", "ETransfer", "Cards", "Payroll",
     "Vault", "Support", "Profile",
@@ -20,6 +32,16 @@ ROLE_MODULES = {
     "Administrator": frozenset({"Users", "Roles", "Security", "Integrations", "System"}),
 }
 
+# KoreNet's auth layer issues platform roles; KoreBank v2 keys off business roles.
+# Administrator carries no Dashboard/Accounts/Payments, so administrators are also
+# granted Employee or they would sign in to an admin-only portal with no banking.
+PLATFORM_ROLE_GRANTS = {
+    "superadmin": ("Employee", "Administrator"),
+    "admin": ("Employee", "Administrator"),
+    "portal_admin": ("Employee", "Administrator"),
+    "m365_user": ("Employee",),
+}
+
 
 @dataclass(frozen=True)
 class Destination:
@@ -33,18 +55,22 @@ DESTINATIONS = (
     Destination("Dashboard", "Dashboard", "/dashboard", "dashboard"),
     Destination("Accounts", "Accounts", "/accounts", "accounts_page"),
     Destination("Payments", "Payments", "/payments", "transfer_page"),
+    Destination("ETransfer", "e-Transfer", "/etransfer", "etransfer_page"),
     Destination("Cards", "Cards", "/cards", "cards"),
     Destination("Payroll", "Payroll", "/payroll", "payroll_readiness"),
     Destination("Vault", "Vault", "/vault", "vaults_page"),
+    Destination("Support", "Support", "/support", "support_page"),
     Destination("Profile", "Profile", "/profile", "profile_page"),
     Destination("FX", "FX", "/fx", "fx_desk"),
     Destination("Integrations", "Integrations", "/pipeline-project", "pipeline_project"),
     Destination("System", "System", "/platform-readiness", "platform_readiness"),
+    Destination("System", "Continuity", "/continuity", "continuity_page"),
 )
 CONTEXT_DESTINATIONS = (
     Destination("Cards", "Card management", "/cards/management", "card_management"),
     Destination("Accounts", "Transactions", "/transactions", "transactions"),
     Destination("Accounts", "Linked wallets", "/wallets", "wallets_page"),
+    Destination("Profile", "Security", "/security", "security_page"),
 )
 ENDPOINT_MODULES = {
     destination.endpoint: destination.module
@@ -56,6 +82,7 @@ ENDPOINT_MODULES.update({
     "api_cards_wallet_provision": "Cards",
     "api_fx_convert": "FX",
     "api_platform_handoff": "System",
+    "api_continuity": "System",
     "api_v2_accounts": "Accounts",
     "api_v2_transactions": "Accounts",
     "api_v2_payment_options": "Payments",
@@ -126,6 +153,24 @@ def modules_for_roles(roles: object) -> frozenset[str]:
     )
 
 
+def korebank_roles_for(roles: object) -> frozenset[str]:
+    """Resolve KoreBank business roles from KoreNet platform roles."""
+    if not isinstance(roles, (list, tuple)):
+        return frozenset()
+    granted: set[str] = set()
+    for role in roles:
+        if not isinstance(role, str):
+            continue
+        if role in ROLE_MODULES:
+            granted.add(role)
+        granted.update(PLATFORM_ROLE_GRANTS.get(role.strip().lower(), ()))
+    return frozenset(granted)
+
+
+def modules_for_platform_roles(roles: object) -> frozenset[str]:
+    return modules_for_roles(sorted(korebank_roles_for(roles)))
+
+
 def navigation_for(modules: frozenset[str], endpoint: str | None) -> dict:
     active_module = ENDPOINT_MODULES.get(endpoint or "", "")
     primary = [item for item in DESTINATIONS if item.module in modules]
@@ -147,8 +192,12 @@ def integration_contract(modules: frozenset[str]) -> dict:
     return {
         "version": "2.0.0",
         "internalVersion": INTERNAL_VERSION,
+        "designations": list(DESIGNATIONS),
+        "designationsAssertCapability": False,
         "implementationStatus": "PARTIAL",
         "financialExecution": False,
+        "employeePrivacy": privacy_posture(),
+        "employeeActivation": activation_posture(),
         "primaryNavigation": [
             {"module": item.module, "label": item.label, "route": item.path}
             for item in destinations

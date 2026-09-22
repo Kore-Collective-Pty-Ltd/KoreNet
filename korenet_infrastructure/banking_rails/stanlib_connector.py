@@ -136,12 +136,14 @@ class StanlibConnector(SARailConnector):
         response = super().initiate_payment(request)
 
         if response.status != PaymentStatus.REJECTED:
-            response.raw_response.update({
-                "stanlib_custodian_bic": self._custodian_bic,
-                "stanlib_api_base": self._api_base_url,
-                "stanlib_settlement_type": "FUND_SETTLEMENT",
-                "parent_bank": "Standard Bank Group",
-            })
+            response.raw_response.update(
+                {
+                    "stanlib_custodian_bic": self._custodian_bic,
+                    "stanlib_api_base": self._api_base_url,
+                    "stanlib_settlement_type": "FUND_SETTLEMENT",
+                    "parent_bank": "Standard Bank Group",
+                }
+            )
 
         return response
 
@@ -169,10 +171,12 @@ class StanlibConnector(SARailConnector):
 
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()
-        base.update({
-            "stanlib_api": self._api_base_url,
-            "custodian_bic": self._custodian_bic,
-            "parent_bank": "Standard Bank Group",
-            "fund_types": list(STANLIB_ACCOUNT_TYPES.keys()),
-        })
+        base.update(
+            {
+                "stanlib_api": self._api_base_url,
+                "custodian_bic": self._custodian_bic,
+                "parent_bank": "Standard Bank Group",
+                "fund_types": list(STANLIB_ACCOUNT_TYPES.keys()),
+            }
+        )
         return base

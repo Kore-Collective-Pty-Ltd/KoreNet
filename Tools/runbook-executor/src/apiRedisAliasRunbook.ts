@@ -35,10 +35,22 @@ export type RedisRunbookIo = {
 };
 
 class RedisProcessError extends Error {
-  constructor(readonly reason: 'PROCESS_START_FAILED' | 'PROCESS_INPUT_FAILED' | 'PROCESS_OUTPUT_LIMIT' | 'PROCESS_EXIT_FAILED') {
+  constructor(
+    readonly reason: 'PROCESS_START_FAILED' | 'PROCESS_INPUT_FAILED' | 'PROCESS_OUTPUT_LIMIT' | 'PROCESS_EXIT_FAILED',
+    readonly exitCode: number | null = null,
+  ) {
     super(reason);
   }
 }
+
+/** The verifier reports only these categories; the connection string itself is never emitted. */
+const REDIS_VERIFIER_CATEGORIES = new Map<number, string>([
+  [2, 'REDIS_INPUT_REJECTED'],
+  [3, 'REDIS_CONFIG_REJECTED'],
+  [4, 'REDIS_AUTH_FAILED'],
+  [5, 'REDIS_CONNECT_FAILED'],
+  [6, 'REDIS_TIMEOUT'],
+]);
 
 async function processResult(command: string, args: string[], input = '', timeout = 25000): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -56,7 +68,7 @@ async function processResult(command: string, args: string[], input = '', timeou
     child.on('error', () => reject(new RedisProcessError('PROCESS_START_FAILED')));
     child.on('close', code => {
       if (exceeded) reject(new RedisProcessError('PROCESS_OUTPUT_LIMIT'));
-      else if (code !== 0) reject(new RedisProcessError('PROCESS_EXIT_FAILED'));
+      else if (code !== 0) reject(new RedisProcessError('PROCESS_EXIT_FAILED', code));
       else resolve(Buffer.concat(chunks).toString('utf8'));
     });
     child.stdin.end(input);
@@ -110,7 +122,16 @@ export async function readCanonicalRedis(): Promise<{ value: string; version: st
 }
 
 export async function verifyCanonicalRedis(value: string): Promise<void> {
-  if ((await processResult('/app/redis-verifier/RedisVerifier', [], value, 20000)).trim() !== 'REDIS_VERIFIED') {
+  let output: string;
+  try {
+    output = await processResult('/app/redis-verifier/RedisVerifier', [], value, 20000);
+  } catch (error: unknown) {
+    const category = error instanceof RedisProcessError && error.exitCode !== null
+      ? REDIS_VERIFIER_CATEGORIES.get(error.exitCode)
+      : undefined;
+    throw category ? new Error(`Canonical Redis verification failed: ${category}`) : error;
+  }
+  if (output.trim() !== 'REDIS_VERIFIED') {
     throw new Error('Canonical Redis verification failed');
   }
 }

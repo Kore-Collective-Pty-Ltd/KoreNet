@@ -12,12 +12,66 @@
   "realCustomerDataAllowed": false,
   "destination": {
     "origin": "https://onboarding.korenet.cloud",
-    "originApproved": false,
-    "disposition": "PROPOSED_NOT_PROVISIONED",
+    "originApproved": true,
+    "disposition": "SELECTED_NOT_PROVISIONED",
+    "decision": {
+      "basis": "OWNER_DELEGATED_DESTINATION_SELECTION",
+      "ownerInstruction": "you make the decisison",
+      "date": "2026-09-22",
+      "scope": "DESTINATION_SELECTION_ONLY"
+    },
     "dnsVerified": false,
     "tlsVerified": false,
     "ingressOwnershipVerified": false,
     "internalAccessVerified": false
+  },
+  "identityProvisioning": {
+    "status": "INTENT_ACCEPTED_EXECUTION_PENDING",
+    "ownerInstruction": "continue",
+    "date": "2026-09-22",
+    "scope": "DEDICATED_API_AND_PUBLIC_CLIENT_REGISTRATIONS_ONLY",
+    "proposedRunbookId": "RB-KOREKYC-ENTRA-REGISTRATION-001",
+    "registeredRunbookVerified": false,
+    "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "signInAudience": "AzureADMyOrg",
+    "api": {
+      "displayName": "KoreKYC API",
+      "accessTokenVersion": 2,
+      "delegatedScope": "Kyc.Access",
+      "consentType": "Admin",
+      "roles": ["Kyc.Applicant", "Kyc.Reviewer"],
+      "roleMemberTypes": ["User"]
+    },
+    "publicClient": {
+      "displayName": "KoreKYC Web and Android",
+      "flow": "AUTHORIZATION_CODE_PKCE_S256",
+      "spaRedirectUri": "https://onboarding.korenet.cloud/auth/callback",
+      "nativeRedirectUri": "cloud.korenet.korekyc://callback",
+      "implicitGrantEnabled": false,
+      "clientSecretsAllowed": false
+    },
+    "servicePrincipals": {
+      "createForDedicatedApplicationsOnly": true,
+      "appRoleAssignmentRequired": true
+    },
+    "excludedActions": [
+      "USER_OR_GROUP_ASSIGNMENTS",
+      "ADMIN_OR_USER_CONSENT_GRANTS",
+      "APPLICATION_PERMISSION_GRANTS",
+      "CLIENT_PREAUTHORIZATION",
+      "CREDENTIAL_CREATION",
+      "SHARED_APPLICATION_CHANGES",
+      "INFRASTRUCTURE_OR_APPLICATION_DEPLOYMENT"
+    ],
+    "executionRequirements": [
+      "A reviewed implementation registered in the governed executor; the proposed identifier is not an executable registration.",
+      "Exact runbook confirmation, context-bound signed approval, PNR preflight and unchanged kill-switch checks.",
+      "Verify the target tenant and reconcile existing objects before creating; reject ambiguous matches and incompatible pre-existing registrations.",
+      "Persist returned object identifiers before proceeding; after an unknown write outcome reconcile server state rather than blindly retrying.",
+      "Verify public metadata after creation; populate runtime identifiers only from returned and independently read-back objects.",
+      "Emit correlated audit events; report partial creation without deleting or modifying shared objects.",
+      "Registration alone does not authorize sign-in, role assignments, consent, provisioning of other resources or deployment."
+    ]
   },
   "proposedSettings": {
     "korevaults": {
@@ -74,7 +128,7 @@
     "KYC_FANOUT_TOPICS": null
   },
   "acceptanceRequirements": [
-    "UNAPPROVED PROPOSAL: onboarding.korenet.cloud is recommended for planning only. Obtain destination approval before applying launcher, callback or CORS settings; verify wildcard routing, ownership and restricted access. Observed DNS/TLS reachability and HTTP 405 do not prove KoreKYC readiness.",
+    "DESTINATION SELECTED: onboarding.korenet.cloud was selected under the owner's delegated decision on 2026-09-22 for synthetic-only internal acceptance. This approves the hostname choice only, not provisioning, identity changes, execution or real customer data. Verify wildcard routing, ownership and restricted access before applying settings; prior DNS/TLS reachability and HTTP 405 do not prove KoreKYC readiness.",
     "PRESERVE EXISTING SERVICE: kyc.korenet.cloud/ is assigned to default/omega30-kyc-intelligence. Do not replace its backend, create a competing ingress or weaken its client-certificate authentication. Evidence: services/vault-dashboard/KYC.md.",
     "Verify DNS, TLS and ingress ownership before applying the proposed origin.",
     "Establish restricted internal access; a hostname or CORS allowlist does not provide it.",

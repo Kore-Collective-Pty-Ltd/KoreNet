@@ -361,8 +361,10 @@ class IdentifierRegistry:
         global_registry_path: Optional[str] = None,
         portal_base_url: str = "https://ncd.korenet.cloud",
         repo_root: Optional[str] = None,
+        registry_loader: Optional[Callable[[], List[dict]]] = None,
     ):
         self.ncd_registry_path = ncd_registry_path
+        self.registry_loader = registry_loader
         self.global_registry_path = global_registry_path
         self.portal_base_url = portal_base_url
         self.repo_root = (
@@ -390,6 +392,11 @@ class IdentifierRegistry:
         return None
 
     def _load_ncd_registry(self) -> List[dict]:
+        if self.registry_loader is not None:
+            records = self.registry_loader()
+            if not isinstance(records, list):
+                raise ValueError("Authoritative instrument registry must return a list")
+            return records
         try:
             if os.path.exists(self.ncd_registry_path):
                 with open(self.ncd_registry_path, "r", encoding="utf-8") as f:
@@ -480,6 +487,8 @@ class IdentifierRegistry:
             ]
             if id_type in ("all", "isin") and _clean(isin_key) == needle:
                 pass
+            elif id_type == "isin":
+                continue
             elif id_type == "cusip" and needle not in (
                 _clean(rec.get("cusip")),
                 _clean(si.get("cusip")),

@@ -633,16 +633,29 @@ class RailDispatcher:
                 self._connectors[bic] = connector_type()
         return list(self._connectors)
 
-    def ingest_all_ledgers(self, statements_by_bic, *, max_workers=16, correlation_id=None):
+    def ingest_all_ledgers(
+        self, statements_by_bic, *, max_workers=16, correlation_id=None
+    ):
         """Publish statement observations through the existing ingestion service."""
         from .bank_ledger_ingestion import ingest_ledgers_parallel
 
         connectors = {bic: self.get_connector(bic) for bic in statements_by_bic}
         return ingest_ledgers_parallel(
-            connectors, statements_by_bic, max_workers=max_workers, correlation_id=correlation_id
+            connectors,
+            statements_by_bic,
+            max_workers=max_workers,
+            correlation_id=correlation_id,
         )
 
-    def pull_and_ingest_all(self, accounts_by_bic, *, since=None, until=None, max_workers=16, correlation_id=None):
+    def pull_and_ingest_all(
+        self,
+        accounts_by_bic,
+        *,
+        since=None,
+        until=None,
+        max_workers=16,
+        correlation_id=None,
+    ):
         """Fetch configured statements, distinguishing unavailable readers from errors."""
         from .bank_ledger_ingestion import BankStatement, _default_publish
 
@@ -655,8 +668,13 @@ class RailDispatcher:
                 continue
             try:
                 statement = connector.fetch_statement(account, since=since, until=until)
-                if not isinstance(statement, BankStatement) or statement.account != account:
-                    raise ValueError("Returned statement does not match the requested account")
+                if (
+                    not isinstance(statement, BankStatement)
+                    or statement.account != account
+                ):
+                    raise ValueError(
+                        "Returned statement does not match the requested account"
+                    )
                 statements[bic] = statement
             except NotImplementedError:
                 skipped.append(bic)
@@ -681,7 +699,9 @@ class RailDispatcher:
         )
         return results, skipped, errors
 
-    def pull_and_ingest_accounts(self, accounts, *, since=None, until=None, max_workers=16, correlation_id=None):
+    def pull_and_ingest_accounts(
+        self, accounts, *, since=None, until=None, max_workers=16, correlation_id=None
+    ):
         """Retain each account's outcome even when several share the same BIC."""
         accounts = list(accounts)
         labels = [label for _, _, label in accounts]
@@ -691,7 +711,10 @@ class RailDispatcher:
         results, skipped, errors = [], [], {}
         for bic, account, label in accounts:
             pulled, unavailable, failed = self.pull_and_ingest_all(
-                {bic: account}, since=since, until=until, max_workers=max_workers,
+                {bic: account},
+                since=since,
+                until=until,
+                max_workers=max_workers,
                 correlation_id=correlation_id,
             )
             results.extend(pulled)

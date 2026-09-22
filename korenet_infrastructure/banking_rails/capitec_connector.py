@@ -189,9 +189,11 @@ class CapitecConnector(SARailConnector):
 
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()
-        base.update({
-            "capitec_api": self._api_base_url,
-            "payshap_enabled": True,
-            "account_format": f"{CAPITEC_ACCOUNT_LENGTH} digits",
-        })
+        base.update(
+            {
+                "capitec_api": self._api_base_url,
+                "payshap_enabled": True,
+                "account_format": f"{CAPITEC_ACCOUNT_LENGTH} digits",
+            }
+        )
         return base

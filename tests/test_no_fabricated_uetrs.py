@@ -45,6 +45,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BASELINE_PATH = Path(__file__).with_name("fabricated_uetr_baseline.txt")
 
@@ -192,8 +194,13 @@ def load_baseline() -> set[str]:
     }
 
 
-def test_no_new_fabricated_uetrs() -> None:
-    findings = set(collect_findings(REPO_ROOT))
+@pytest.fixture(scope="module")
+def repository_findings() -> frozenset[str]:
+    return frozenset(collect_findings(REPO_ROOT))
+
+
+def test_no_new_fabricated_uetrs(repository_findings) -> None:
+    findings = repository_findings
     baseline = load_baseline()
 
     added = sorted(findings - baseline)
@@ -206,8 +213,8 @@ def test_no_new_fabricated_uetrs() -> None:
     )
 
 
-def test_baseline_has_no_stale_entries() -> None:
-    findings = set(collect_findings(REPO_ROOT))
+def test_baseline_has_no_stale_entries(repository_findings) -> None:
+    findings = repository_findings
     stale = sorted(load_baseline() - findings)
     assert not stale, (
         "These baseline entries no longer exist. Delete them so the ratchet "

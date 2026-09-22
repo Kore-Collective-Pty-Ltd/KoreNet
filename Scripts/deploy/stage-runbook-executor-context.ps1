@@ -49,6 +49,8 @@ Copy-RepoPath "Tools/runbook-executor/package-lock.json"
 Copy-RepoPath "Tools/runbook-executor/tsconfig.json"
 Copy-RepoPath "Tools/runbook-executor/Dockerfile"
 Copy-RepoPath "Tools/runbook-executor/src" -Recurse
+Copy-RepoPath "Scripts/rb_korekyc_entra_registration_001.py"
+Copy-RepoPath "config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml"
 Copy-RepoPath "Tools/runbook-executor/ledger-freeze.sql"
 Copy-RepoPath "config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml"

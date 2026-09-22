@@ -12,6 +12,11 @@ WORKDIR /dependencies
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 RUN mkdir /runtime-data && chown 65532:65532 /runtime-data
+COPY scripts/native/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz scripts/native/sharp-zlib-ng-provenance.json /backport/
+RUN printf '1e34b059643966a162b55d44b730b6ca332b0c4ff483874d8d8e53f4f6188c14  /backport/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz\n' | sha256sum -c - && \
+	test -f node_modules/@img/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.6 && \
+	tar -xzf /backport/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz -C node_modules/@img/sharp-libvips-linux-x64 lib/libvips-cpp.so.8.18.6 versions.json THIRD-PARTY-NOTICES.md && \
+	printf 'd5985b15b08a574106ca35b76fb9d1d378b73071f671b9aa43d7a1edb5027690  node_modules/@img/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.6\n47bfd0c9d352296f915938cedce0d8aff8ec246b01ef372ed21571d6f9a10818  node_modules/@img/sharp-libvips-linux-x64/versions.json\n' | sha256sum -c -
 
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:54df941ed0d06a1bd95ef5e0ce391fd8d9f94b64782dc9a60062727849ee3f97 AS runtime-base
 
@@ -29,6 +34,7 @@ RUN --mount=type=cache,id=korekyc-node-22.23.2-zlib-1.3.2-df84af25-${TARGETARCH}
 FROM scratch AS runtime
 COPY --from=native-build /runtime-root/ /
 COPY --from=native-build /native/node-v22.23.2/LICENSE /usr/share/korekyc/node-LICENSE
+COPY --from=dependencies /backport/sharp-zlib-ng-provenance.json /usr/share/korekyc/sharp-zlib-ng-provenance.json
 ENV NODE_ENV=production KYC_HOST=0.0.0.0 KYC_PORT=5187 KYC_DATA_DIRECTORY=/data
 WORKDIR /app
 COPY --from=dependencies --chown=65532:65532 /runtime-data /data

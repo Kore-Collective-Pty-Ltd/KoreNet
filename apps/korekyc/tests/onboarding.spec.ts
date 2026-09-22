@@ -11,7 +11,21 @@ async function login(page: Page, role = 'applicant') {
 async function checkLayout(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(page.locator('.brand img')).toHaveJSProperty('naturalWidth', 192);
+  await expect(page.locator('.skip-link')).not.toBeInViewport();
 }
+
+test('skip link stays offscreen until keyboard focus and targets the workspace', async ({ page }) => {
+  await page.goto('/');
+  const skip = page.getByRole('link', { name: 'Skip to main content' });
+  await expect(skip).not.toBeInViewport();
+  await page.getByRole('link', { name: 'KoreKYC home' }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#workspace-main')).toBeFocused();
+  await expect(skip).not.toBeInViewport();
+});
 
 test('applicant captures evidence and an independent reviewer records a documentary decision', async ({ page }, info) => {
   const errors: string[] = [];
