@@ -1,5 +1,207 @@
 # OpenAPI Endpoint Repair
 
+## RESOLVED: the 2026-09-18 rollout was approved; the suspicion was a tool artefact
+
+Everything below about unresolved attribution and a possible ungoverned change is
+**superseded**. It is retained only to show how the wrong conclusion was reached.
+
+After the provenance ordering fix was released, the same question was re-asked
+through the corrected read path. The store reported `scanned: 863`,
+`scanComplete: true` — the entire table, not a sample. Both envelopes previously
+believed missing were found (`7e82c302...` at `2026-09-18T21:22:19.628Z` and
+`45871e33...` at `2026-09-19T02:28:41.525Z`). The records were never absent; the
+old query truncated before sorting and returned an arbitrary subset.
+
+In the image-change window the record is unambiguous:
+
+```text
+2026-09-18T18:51:35.156Z  RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03  bryan-maiden
+```
+
+The container image was written at `2026-09-18T18:52:08Z` — 33 seconds after an
+approved executor-rollout envelope was accepted. The `kubectl-set` field manager
+was that runbook's own script executing inside the pod, which is precisely why a
+field-manager name was never treated as attribution.
+
+**The rollout was approved and governed.** The earlier reasoning that no approval
+existed was produced by the defective read path, not by any real gap in control.
+Absence of a record was never evidence, and is now reported as such by the tool.
+
+## Corrected finding: a build-lineage regression, not a bypass
+
+A real defect remains, but it is narrower than suspected. The approved rollout
+promoted an image built on a baseline that predated the Redis enablement, so it
+shipped the Redis client fix while reverting the enablement default from `false`
+to `true`. The runbook was consequently registered but disabled, and a dry run
+was refused at the registry gate with no change made to the API deployment.
+
+This was corrected through the governed two-stage path. The build receipt records
+`deploymentPerformed: false` and an authenticated human dispatch actor; the
+rollout was digest-pinned, PNR and kill-switch gated, with automatic rollback
+armed. Live state afterwards: generation 764, two of two replicas ready, zero
+restarts, evidence volume still mounted, and
+`RB-API-REDIS-ALIAS-RECONCILE-001` reporting `disabledForExecution: false`,
+`registrationStatus: ACTIVE`, `implementationStatus: READY`, with arming,
+execution-intent and approval gates all retained. 48 runbooks remain
+deliberately disabled.
+
+## Correction: Client Fix Is Now Live With Findings Outstanding
+
+An earlier section below states no rollout of the client fix was performed and
+that the candidate was not cleared for deployment. That statement is no longer
+accurate for the current cluster state and is retained only as history.
+
+Live inspection on `2026-09-21T18:16:19Z` found the executor deployment at
+generation/observed 763 with two updated, ready replicas, and both the pod
+specification and the running container image identities resolving to digest
+`4cfec809...e9549`, the published client-fix image. Template rollout identifier
+`d5ec8540-3c81-4f10-bc32-7195eb680269`. Evidence claim
+`runbook-executor-evidence` remains mounted on both pods.
+
+This rollout was not performed by this session. It was not observed being
+approved here, so the approving correlation identifier and approver are unknown
+from this vantage point and should be reconciled against executor audit
+evidence rather than assumed.
+
+### Rollout attribution attempted and left unresolved
+
+The deployment's `managedFields` show the container image field was last
+written by field manager `kubectl-set` at `2026-09-18T18:52:08Z`, immediately
+followed by `kubectl-patch` at `18:52:09Z`, which is when ReplicaSet revision
+477 carrying the client-fix digest was created. No other field manager has ever
+written the image field, and the deployment is not tracked by ArgoCD. The
+`korenet.cloud/self-rollout-id` value `d5ec8540-...` was written by that
+`kubectl-patch` call. A field manager name does not distinguish a human running
+`kubectl set image` from a runbook script invoking the same command inside the
+pod, so this alone does not attribute the change.
+
+The executor's own accepted-approval provenance shows no approval between
+`2026-09-18T04:58:37Z` (13.89 hours before the change) and
+`2026-09-19T02:17:38Z` (7.42 hours after). **That absence must not be read as
+proof the rollout was ungoverned.** The provenance store is demonstrably
+incomplete for this period: the previous container's own logs record two
+envelopes accepted at `2026-09-18T21:22:21Z` (nonce `7e82c302...`, correlation
+`167b6981-...`) and `2026-09-19T02:28:42Z` (nonce `45871e33...`), and neither
+appears in the returned records, even though records from both before and after
+those times are present. Two later envelopes from the same pod
+(`05fbd237...`, `1fd89869...`) were found. All 100 returned records reported
+`integrityValid: true`.
+
+Attribution of the rollout therefore remains unresolved and cannot be settled
+from these sources. It should be reconciled against Service Bus audit events
+and the evidence volume, which were not read here.
+
+### Audit completeness gap
+
+Independently of the rollout question, accepted approval envelopes proven by
+container logs are missing from the tamper-evident accepted-approval store.
+Individual record integrity is not the issue; set completeness is. For the
+component that enforces the approval gate, an incomplete approval record
+undermines after-the-fact review, and any reasoning that treats "no record" as
+"no approval" — including automated reasoning — will reach false conclusions.
+
+### Root cause: the records were never missing, the query was ordered wrongly
+
+Source analysis of `AzureTableApprovalNonceStore.query` identified the defect.
+Approval records are written to Azure Table Storage with `rowKey` set to
+`nonceSha256`. Azure Tables returns entities ordered by partition and row key,
+so records are enumerated in **hash order, which is unrelated to time**.
+
+The query then stopped as soon as it had collected `limit` matches and sorted
+**after** truncating:
+
+```text
+scan (hash order) -> stop at 100 matches -> sort those 100 by recordedAt
+```
+
+The result was an arbitrary sample of the table, sorted so that it *looked*
+like the most recent records. That is exactly what was observed: records from
+2026-07-22 present while two known 2026-09-18 and 2026-09-19 approvals were
+absent, with records on either side of them. A fixed scan ceiling of 1000
+entities was also applied silently, so a caller could not tell a partial answer
+from a total one. The store was not losing data; the read path misrepresented it.
+
+The query now collects all matching records within the scan budget, sorts by
+`recordedAt` descending, and only then truncates to `limit`. It also reports
+`scanned` and `scanComplete`, and the tool response carries
+`absenceIsNotEvidence` when the scan was truncated, so a partial result can no
+longer be mistaken for an exhaustive one.
+
+The in-memory store used by tests already filtered, sorted and truncated in the
+correct order, which is why the production defect was never caught. A
+regression test now feeds entities in an order where the newest record arrives
+last and asserts the newest are returned; that test fails against the previous
+implementation. Full executor suite: 2062 passing, with 3 pre-existing failures
+in unrelated suites (`paylockxSiteDeploy`, `teamsR1ReviewRelease`,
+`executorPnrDnsRepair`) that reference identifiers absent from both `HEAD` and
+the working tree and so fail independently of this change.
+
+This fix is source-only and uncommitted. It is **not** deployed, and it does
+not retroactively answer the attribution question above — it means the question
+can be answered correctly once the fix is released and the table is re-queried.
+
+### Replica restart cause not established
+
+The restart reported above was investigated and remains unexplained. The
+terminated container's final log line is a `CRITICAL` failure of
+`RB-TIER-ONE-TRADING-ROLLOUT-001` (exit 11) at `2026-09-20T22:46:29.776Z`; the
+container was killed roughly 0.2 seconds later at `22:46:30Z`.
+
+Three hypotheses were tested and none is supported. Resource exhaustion is
+implausible: the limit is 2Gi while live usage is 61Mi and 139Mi, and the
+termination reason is `Error`, not `OOMKilled`. A liveness timeout is
+arithmetically available — the probe tolerates 60s of unresponsiveness
+(20s x 3) and the failing runbook ran 89.6s — but this is contradicted by
+`RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001` runs of 776s and 752s on the same
+container that caused no kill. A node-level event is excluded: this pod was the
+only container terminated cluster-wide within ten minutes, and the only
+termination on node `aks-bytescache2-34018960-vmss000000` since 2026-09-13.
+
+What is established is correlation with a failing rollout runbook, not a cause.
+No remediation was attempted.
+
+Two consequences follow. First, the 19 Critical and 209 High scanner findings
+recorded below are no longer a prospective deployment blocker; they are open
+findings against a running production image, and the recorded
+`humanSecurityReviewRequired` state is still unsatisfied and unwaived. Second,
+one replica shows two restarts, with the previous container terminated at
+`2026-09-20T22:46:30Z` with exit code 137 and reason `Error`. Kubernetes
+retained no events for that pod, so the cause is not established; exit code 137
+indicates the process was killed, which is consistent with several causes and
+is not by itself evidence of a fault in the client fix.
+
+No deployment, remediation or reconciliation action was taken in response to
+these observations.
+
+## Refreshed Redis Dry-Run Request Prepared
+
+Because the fixed executor is now the running version, the outstanding Redis
+dry run can be retried, but the previously prepared packet is stale. The
+historical packet recorded resourceVersion `1242679422`; the live API
+deployment `default/korenet-korenet-api` now reports `1243389583` at
+generation 505 with two ready replicas.
+
+A refreshed, snapshot-bound request was prepared at
+[the dated parameters receipt](../../Receipts/api-redis-alias-reconciliation.20260921.dry-run.parameters.json).
+It pins cluster `ceec36d9-8979-4aa5-8949-a3670c9004fd`, deployment
+`865d11e1-2c4b-49db-a4f9-68f4edd46236`, specification hash
+`7c76817b...86ea9` and the current API image digest `2e1bc155...310b0`. The
+specification hash is unchanged from the historical packet, so the workload
+specification itself did not drift; only the resource version advanced.
+
+The request carries `execute: false`, with `movesMoney` and `rotateSecrets`
+both false. Planning was executed offline against the same planner contained in
+the live image, in a network-isolated, read-only container, and reported the
+aliases are still not reconciled. Two independent live reads produced the
+identical canonical parameter hash
+`304fa88d19b79416020f9b883324614aa94ac7bc733e173969b0d3ea6f1cbcb5`.
+
+The historical packet was left unmodified. Nothing was submitted to the
+executor. Execution still requires a fresh confirmation phrase, a freshly
+minted approval envelope bound to this parameter hash, and the PNR preflight
+gate; the prior approvals for this runbook are consumed and must not be
+replayed.
+
 ## Exact Client-Fix Scan Completed With Findings
 
 The [image-bound security receipt](../../Receipts/redis-client-fix-security-scan.json)
