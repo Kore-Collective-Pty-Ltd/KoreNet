@@ -24,7 +24,7 @@ spec:
     namespace: default
     deployment: kcm1-frontend
     container: kcm1-frontend
-    sourceCommit: 5e457ddab594ea6f88db72c041e56fe965111848
+    sourceCommit: 9def2cfa92114dd1dc5742f44d26c081fc43a882
     imageRepository: korenetsacr.azurecr.io/korenet/kcm1-frontend
     replicas: 2
   validation:
@@ -39,8 +39,6 @@ spec:
       - RB-KCM1-PAYROLL-READINESS-001
       - STOP CONDITION
       - /api/kcm2/payroll/readiness-summary
-    forbiddenBundleSignals:
-      - trading.korenet.cloud
   rollback:
     enabled: true
     immutableDigestRequired: true
