@@ -27,7 +27,7 @@ env:
 
 jobs:
   discover-modules:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:
@@ -69,7 +69,7 @@ jobs:
 
   deploy-concurrent:
     needs: discover-modules
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         module: ${{ fromJSON(needs.discover-modules.outputs.matrix_json) }}
@@ -326,7 +326,7 @@ jobs:
 
   deployment-summary:
     needs: [discover-modules, deploy-concurrent]
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     if: always()
     steps:
       - name: Checkout repo

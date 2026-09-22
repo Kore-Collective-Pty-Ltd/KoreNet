@@ -65,7 +65,7 @@ jobs:
   pre-deployment-security:
     name: Security & Compliance Checks
     needs: governance-gate
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       security-passed: ${{ steps.security-check.outputs.passed }}
       compliance-score: ${{ steps.compliance-check.outputs.score }}
@@ -120,7 +120,7 @@ jobs:
 
   build-and-push:
     name: Build & Push Container Images
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: pre-deployment-security
     if: needs['pre-deployment-security'].outputs.security-passed == 'true'
     strategy:
@@ -207,7 +207,7 @@ jobs:
 
   deploy-infrastructure:
     name: Deploy Infrastructure & Prerequisites
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: [pre-deployment-security, build-and-push]
     environment: production
     steps:
@@ -332,7 +332,7 @@ jobs:
 
   deploy-application:
     name: Deploy KoreNet Application
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: [deploy-infrastructure]
     environment: production
     steps:
@@ -451,7 +451,7 @@ jobs:
 
   deploy-gt-codes:
     name: Issue Level 0 GT Codes (Global/Financial/Telco Networks)
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: [deploy-application]
     environment: production
     steps:
@@ -531,7 +531,7 @@ jobs:
 
   post-deployment-tests:
     name: Post-Deployment Testing
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: [deploy-application, deploy-gt-codes]
     steps:
       - name: Checkout
@@ -640,7 +640,7 @@ jobs:
 
   monitoring-setup:
     name: Configure Monitoring & Alerting
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: [deploy-application]
     if: github.event.inputs.enable_monitoring == 'true' || github.event.inputs.enable_monitoring == ''
     steps:
@@ -751,7 +751,7 @@ jobs:
 
   deployment-summary:
     name: Deployment Summary
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: [pre-deployment-security, deploy-application, post-deployment-tests, monitoring-setup]
     if: always()
     steps:

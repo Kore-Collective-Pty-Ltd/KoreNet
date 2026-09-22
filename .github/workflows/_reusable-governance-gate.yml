@@ -53,7 +53,7 @@ permissions:
 
 jobs:
   gate:
-    runs-on: [self-hosted, linux]   # KoreNet self-hosted-only runner posture
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   test-python:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: services/omega10/treasury-os
@@ -47,7 +47,7 @@ jobs:
         run: pytest tests/ -q
 
   build-mcp:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Tools/mcp-treasury-os-server
@@ -61,7 +61,7 @@ jobs:
       - run: npm run lint
 
   test-koretreasury:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: services/koretreasury
