@@ -115,6 +115,6 @@ describe('verifyApprovalEnvelope', () => {
       allowed: false,
       reason: 'APPROVAL_RECEIPT_SIGNING_UNAVAILABLE',
     });
-    await expect(nonceStore.query({ limit: 10 })).resolves.toHaveLength(0);
+    await expect(nonceStore.query({ limit: 10 })).resolves.toMatchObject({ records: [] });
   });
 });
