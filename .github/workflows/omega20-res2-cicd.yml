@@ -31,7 +31,7 @@ env:
 
 jobs:
   test-python:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: services/omega20/resilience-intelligence
@@ -57,7 +57,7 @@ jobs:
         run: pytest tests/ -q
 
   test-mcp:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Tools/mcp-resilience-intelligence-server
@@ -75,7 +75,7 @@ jobs:
   build-and-push:
     needs: [test-python, test-mcp]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Azure login (OIDC)
@@ -99,7 +99,7 @@ jobs:
   deploy:
     needs: build-and-push
     if: github.event_name == 'workflow_dispatch'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Azure login (OIDC)
