@@ -469,6 +469,8 @@ namespace Common.Fabric.SettlementTruth
 
     public class CreditLineGovernanceRule
     {
+        /// <summary>Identity the rule is scoped to; without it a rule cannot be applied.</summary>
+        public string KoreId { get; set; } = string.Empty;
         public string RuleId { get; set; } = $"CLG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
         public SettlementStatus RequiredSettlementStatus { get; set; } = SettlementStatus.SETTLEMENT_PROVEN;
         public int AccelerationWindowHours { get; set; } = 48;
