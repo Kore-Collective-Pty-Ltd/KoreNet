@@ -26,6 +26,7 @@ except ImportError:
 BANK_API = "https://bank-api.korenet.cloud"
 RAIL_SWIFT_MX = "SWIFT_MX"
 GPI_COMPLETE = frozenset({"ACCC", "ACSC"})
+GPI_STATUSES = GPI_COMPLETE | {"ACSP", "RJCT", "PDNG", "CANC", "ACWC"}
 
 
 def _http_get(url: str, headers: dict) -> dict:
@@ -52,7 +53,8 @@ def _http_get(url: str, headers: dict) -> dict:
 def _gpi_from_body(body: object) -> str:
     if not isinstance(body, dict):
         return ""
-    return str(body.get("gpiStatus") or body.get("status") or "")
+    status = body.get("gpiStatus") or body.get("status")
+    return status.strip().upper() if isinstance(status, str) else ""
 
 
 def _probe_gpi(uetr: str, headers: dict) -> dict:
@@ -60,31 +62,37 @@ def _probe_gpi(uetr: str, headers: dict) -> dict:
     uetr_search = _http_get(f"{BANK_API}/api/v1/uetr/search/{uetr}", headers)
     swift_tracker = _http_get(f"{BANK_API}/api/v1/swift/trackers/{uetr}", headers)
 
-    for name, probe in (("uetr_search", uetr_search), ("swift_tracker", swift_tracker)):
-        if probe.get("http") in (401, 404, 0) and track.get("http") == 200:
-            probe["fallback"] = "transfers/track"
-            probe["http"] = track["http"]
-            probe["body"] = track["body"]
-            probe["ok"] = True
-
-    gpi = _gpi_from_body(track.get("body"))
-    if not gpi:
-        gpi = _gpi_from_body(uetr_search.get("body")) or _gpi_from_body(swift_tracker.get("body"))
+    gpi = ""
+    status_source = None
+    for name, probe in (
+        ("transfer_track", track),
+        ("uetr_search", uetr_search),
+        ("swift_tracker", swift_tracker),
+    ):
+        if probe.get("ok") is not True or probe.get("http") != 200:
+            continue
+        status = _gpi_from_body(probe.get("body"))
+        if status in GPI_STATUSES:
+            gpi = status
+            status_source = name
+            break
 
     if gpi in GPI_COMPLETE:
         verdict = "GPI_CONFIRMED"
     elif gpi == "ACSP":
         verdict = "GPI_IN_PROCESS"
-    elif track.get("http") == 200:
+    elif gpi:
         verdict = "GPI_TRACKED"
     else:
-        verdict = "GPI_NOT_FOUND"
+        verdict = "GPI_UNRESOLVED"
 
     return {
         "probes": {"transfer_track": track, "uetr_search": uetr_search, "swift_tracker": swift_tracker},
         "gpi_status": gpi or None,
+        "status_source": status_source,
         "verdict": verdict,
-        "confirmed": gpi in GPI_COMPLETE or track.get("http") == 200,
+        "tracked": bool(gpi),
+        "confirmed": gpi in GPI_COMPLETE,
     }
 
 
@@ -130,6 +138,8 @@ def main() -> int:
                 "gpi_status": probe["gpi_status"],
                 "gpi_verdict": probe["verdict"],
                 "gpi_confirmed": probe["confirmed"],
+                "gpi_tracked": probe["tracked"],
+                "gpi_status_source": probe["status_source"],
                 "beneficiary_name": track_body.get("beneficiaryName"),
                 "apo_state": track_body.get("apoState"),
                 "probes": probe["probes"],
@@ -138,7 +148,7 @@ def main() -> int:
 
     verdicts = Counter(r["gpi_verdict"] for r in gpi_rows)
     gpi_confirmed = sum(1 for r in gpi_rows if r["gpi_status"] in GPI_COMPLETE)
-    gpi_tracked = sum(1 for r in gpi_rows if r["gpi_confirmed"])
+    gpi_tracked = sum(1 for r in gpi_rows if r["gpi_tracked"])
 
     totals: dict[str, float] = defaultdict(float)
     for r in gpi_rows:
@@ -158,7 +168,7 @@ def main() -> int:
             "gpi_not_found": len(gpi_rows) - gpi_tracked,
             "verdicts": dict(verdicts),
             "totals_by_currency": {k: round(v, 2) for k, v in totals.items()},
-            "swift_gpi_reconciliation_passed": gpi_tracked == len(gpi_rows) and len(gpi_rows) > 0,
+            "swift_gpi_reconciliation_passed": gpi_confirmed == len(gpi_rows) and len(gpi_rows) > 0,
         },
         "payments": gpi_rows,
     }
@@ -190,7 +200,7 @@ def main() -> int:
     summary = recon.setdefault("summary", {})
     summary["swift_gpi_confirmed"] = gpi_confirmed
     summary["swift_gpi_tracked"] = gpi_tracked
-    summary["bank_delivery_confirmed"] = gpi_tracked > 0 or summary.get("live_bank_ack", 0) > 0
+    summary["bank_delivery_confirmed"] = gpi_confirmed > 0 or summary.get("live_bank_ack", 0) > 0
     summary["swift_gpi_reconciliation_passed"] = gpi_report["summary"]["swift_gpi_reconciliation_passed"]
 
     # Enrich per-line reconciliation for SWIFT rows
