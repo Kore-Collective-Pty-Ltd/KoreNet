@@ -88,7 +88,6 @@ issue_bny_mellon_100b_usd_negotiable_certificate_of_deposit_5y.py::204  digest
 korenet_infrastructure/services/mobile_orchestration_orchestrator.py::339  random
 korenet_infrastructure/services/mobile_orchestration_orchestrator.py::363  random
 korenet_v13_service_integration.py::71  random
-layer-3-blockchain/enhanced/hyperledger_fabric_network.py::1571  random
 layer-4-core-services/enhanced/enhanced_digital_notarization_service.py::897  digest
 layer-4-core-services/enhanced/enhanced_digital_notarization_service.py::899  digest
 layer-4-core-services/enhanced/enhanced_digital_notarization_service.py::901  digest
