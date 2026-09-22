@@ -15,8 +15,10 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("GenesisDb")
             ?? configuration.GetConnectionString("DefaultConnection")
+            // The umbrella charts inject ConnectionStrings__PostgresConnection.
+            ?? configuration.GetConnectionString("PostgresConnection")
             ?? configuration.GetValue<string>("Data:PostgresConnectionString")
-            ?? throw new InvalidOperationException("A connection string named 'GenesisDb', 'DefaultConnection', or config key 'Data:PostgresConnectionString' is required for Genesis Finalization.");
+            ?? throw new InvalidOperationException("A connection string named 'GenesisDb', 'DefaultConnection', 'PostgresConnection', or config key 'Data:PostgresConnectionString' is required for Genesis Finalization.");
 
         services.AddDbContext<GenesisDbContext>(options =>
         {
