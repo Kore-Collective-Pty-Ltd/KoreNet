@@ -76,7 +76,7 @@ public class NowPaymentsController : ControllerBase
 
             if (request.Amount >= 1_000_000)
             {
-                var unverified = await UnverifiedQuorumReason(2, "Bryan", "GeneralBenjii", "Lara", "Luke");
+                var unverified = await UnverifiedQuorumReason(2, "Bryan", "GeneralBenjii");
                 if (unverified is not null)
                 {
                     return BadRequest(new { error = unverified });
