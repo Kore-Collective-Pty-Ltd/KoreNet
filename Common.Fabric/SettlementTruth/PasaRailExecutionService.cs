@@ -124,6 +124,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly HttpClient _httpClient;
         private readonly IKoreDoctorGatewayResolver _gatewayResolver;
         private readonly IConfiguration _configuration;
+        private readonly FabricDbContext _db;
 
         // PASA Rail Gateway Endpoints (production)
         private static readonly Dictionary<PasaRail, PasaRailGatewayConfig> _railGateways = new()
