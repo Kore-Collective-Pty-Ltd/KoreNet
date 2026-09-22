@@ -71,36 +71,27 @@ UNREMEDIATED = frozenset(
         "execute_14_banks_forced_ops.py",
         "execute_200m_usd_jpm_chase_consummate_investments_e2e.py",
         "execute_30m_usd_wells_fargo_e2e_comprehensive.py",
-        "execute_50k_zar_bw_maiden_fnb_payment_execution_sync.py",
         "execute_6_deals_forced_ops.py",
         "execute_absa_treasury_10k_zar_justin_perreira.py",
-        "execute_absa_treasury_mj_laas_100m_gfo.py",
-        "execute_absa_treasury_mj_laas_30m_gfo.py",
         "execute_absa_uganda_treasury_transfer_150k_usd_joel_cox.py",
-        "execute_barclays_uk_treasury_8_99b_usd_lcm_nta_truist_gpi_mt103.py",
         "execute_bw_maiden_r10k_fnb_omnifinal_mx_t0.py",
         "execute_comprehensive_batch_forced_ops.py",
-        "execute_comprehensive_forced_operations.py",
-        "execute_fnb_950m_zar_rory_loader_zizhou_e2e_t0.py",
         "execute_hamilton_150m_kip_resync_gfo_post_transfer_completion.py",
         "execute_hsbc_hk_bofa_35b_forced_ops.py",
         "execute_hsbc_hk_pan_pasific_35b_e2e_t0_transfer.py",
         "execute_joel_cox_advocates_2m_usd_absa_uganda_omnifinal_mx_t0.py",
-        "execute_jpm_treasury_409500_usd_rhc_invoice_fedwire.py",
-        "execute_jpm_treasury_50b_usd_kore_collective_nordic_trust_alliance_t0.py",
         "execute_media_law_group_9m_usd_t0_escrow_settlement.py",
         "execute_mt199_hsbc_hk_franchi_redirection_investec.py",
         "execute_nbo_50m_usd_treasury_transfer_t0_override.py",
         "execute_sa_banks_forced_ops.py",
         "execute_sidney_phillips_25m_gbp_hsbc.py",
         "execute_uganda_kip_resync_gfo_t0_workflow.py",
-        "execute_wells_fargo_cottonwood_title_500m_gfo.py",
         "execute_woolworths_30752_zar_payment.py",
     }
 )
 
 # Count after the detection widening; must never increase.
-BASELINE_UNREMEDIATED_COUNT = 35
+BASELINE_UNREMEDIATED_COUNT = 26
 
 
 # Vendored or generated trees: not ours to fix, and scanning them buries real hits.
