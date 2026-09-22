@@ -7,6 +7,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 type Session = { server: McpServer; transport: StreamableHTTPServerTransport };
 const PRIMARY = (process.env['OPS_API_PRIMARY_URL'] ?? 'http://korenet-akskoreneet-unified-account-view.korenet.svc.cluster.local:80').replace(/\/+$/, '');
@@ -73,8 +74,8 @@ async function catalog(domain: string, correlationId: string) {
 function server() {
   const m = new McpServer({ name: 'mcp-enterprise-operations-server', version: '1.0.0' });
   const tool = m.tool.bind(m) as unknown as (n:string,d:string,s:Record<string,unknown>,h:(i:Record<string,unknown>)=>Promise<unknown>)=>void;
-  tool('operations_getView','Read a whitelisted incidents, cases, Sentinel, CRM, trade, search, pipeline, governance, compliance, or risk view.', { view: ViewEnum, correlationId: z.string().uuid().optional() }, async raw => { const i=z.object({view:ViewEnum,correlationId:z.string().uuid().optional()}).parse(raw); const c=i.correlationId??uuidv4(); try{return out(true,c,{view:i.view,...await get(VIEWS[i.view],c)});}catch(e){log('HIGH',c,'operations.getView unavailable',{view:i.view});return out(false,c,{view:i.view,reason:e instanceof Error?e.message:String(e),errorTopic:'korenet-infrastructure-errors'},true);} });
-  tool('operations_discoverDomain','Discover live read-only routes for an operational desk/domain. Empty results are reported accurately.', { domain: DomainEnum, correlationId: z.string().uuid().optional() }, async raw => { const i=z.object({domain:DomainEnum,correlationId:z.string().uuid().optional()}).parse(raw); const c=i.correlationId??uuidv4(); try{return out(true,c,await catalog(i.domain,c));}catch(e){return out(false,c,{domain:i.domain,reason:e instanceof Error?e.message:String(e)},true);} });
+  tool('operations_getView','Read a whitelisted incidents, cases, Sentinel, CRM, trade, search, pipeline, governance, compliance, or risk view.', { view: ViewEnum, correlationId: z.string().uuid().optional() }, async raw => { const i=z.object({view:ViewEnum,correlationId:z.string().uuid().optional()}).parse(raw); const c=i.correlationId??uuidv4(); try{return out(true,c,{view:i.view,...await get(VIEWS[i.view],c)});}catch(e){log('HIGH',c,'operations.getView unavailable',{view:i.view});return createToolFailureResult('operations.getView',c,{ok:false,data:{view:i.view,reason:e instanceof Error?e.message:String(e),errorTopic:'korenet-infrastructure-errors'}},e);} });
+  tool('operations_discoverDomain','Discover live read-only routes for an operational desk/domain. Empty results are reported accurately.', { domain: DomainEnum, correlationId: z.string().uuid().optional() }, async raw => { const i=z.object({domain:DomainEnum,correlationId:z.string().uuid().optional()}).parse(raw); const c=i.correlationId??uuidv4(); try{return out(true,c,await catalog(i.domain,c));}catch(e){return createToolFailureResult('operations.discoverDomain',c,{ok:false,data:{domain:i.domain,reason:e instanceof Error?e.message:String(e)}},e);} });
   tool('operations_getHealth','Report enterprise operations MCP health and failover posture.', {}, async()=>{const c=uuidv4();return out(true,c,{status:'ok',service:'mcp-enterprise-operations-server',primary:PRIMARY,fallbacks:FALLBACKS,bearerConfigured:Boolean(TOKEN),readOnly:true});});
   return m;
 }
