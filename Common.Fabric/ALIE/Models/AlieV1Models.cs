@@ -10,6 +10,10 @@ public sealed class AlieAttestation
     public string Action { get; set; } = string.Empty;
     public string Instrument { get; set; } = string.Empty;
     public string Venue { get; set; } = string.Empty;
+
+    /// <summary>Resolved credit counterparty. Equals Venue for a bilateral dealer.</summary>
+    public string ExecutingCounterparty { get; set; } = string.Empty;
+
     public double Notional { get; set; }
     public DateTime IssuedAtUtc { get; set; }
     public DateTime ExpiresAtUtc { get; set; }
@@ -45,6 +49,9 @@ public sealed class AliePepStaticData
     [JsonPropertyName("counterparty_limits")]
     public List<AliePepCounterpartyLimit> CounterpartyLimits { get; set; } = new();
 
+    [JsonPropertyName("venue_kinds")]
+    public List<AliePepVenueKind> VenueKinds { get; set; } = new();
+
     [JsonPropertyName("max_notional_per_order")]
     public double MaxNotionalPerOrder { get; set; }
 
@@ -59,6 +66,23 @@ public sealed class AliePepCounterpartyLimit
 
     [JsonPropertyName("limit")]
     public double Limit { get; set; }
+}
+
+/// <summary>
+/// Whether a venue is its own credit counterparty. A DEALER trades bilaterally, so the venue IS
+/// the counterparty. A PLATFORM only routes -- credit sits with the dealer who fills, which is why
+/// a platform order must name one.
+/// </summary>
+public sealed class AliePepVenueKind
+{
+    public const string Dealer = "DEALER";
+    public const string Platform = "PLATFORM";
+
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = string.Empty;
 }
 
 /// <summary>Risk flags the PEP policy reads. Derived from live engine state against the active config.</summary>
