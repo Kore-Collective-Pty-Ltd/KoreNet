@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import os
 import re
+import runpy
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -151,6 +152,28 @@ def _offenders() -> set[str]:
             if FABRICATION_PATTERN.search(text):
                 found.add(path.relative_to(REPO_ROOT).as_posix())
     return found
+
+
+def test_detector_patterns_are_not_counterparty_outcomes(tmp_path, monkeypatch):
+    detector_path = REPO_ROOT / "Scripts/detect_fabricated_evidence.py"
+    detector = runpy.run_path(str(detector_path))
+    source = detector_path.read_text(encoding="utf-8")
+    copied_detector = tmp_path / "Scripts/detect_fabricated_evidence.py"
+    copied_detector.parent.mkdir()
+    copied_detector.write_text(source, encoding="utf-8")
+    expected = set()
+    for index, marker in enumerate(("FORCED_POSITIVE", "FORCED_CUSTOMER_RELEASE")):
+        name = f"fabrication_{index}.py"
+        text = f'result = {{"bank_ack": "{marker}"}}\n'
+        (tmp_path / name).write_text(text, encoding="utf-8")
+        assert detector["PATTERNS"]["ack"].search(text)
+        expected.add(name)
+    (tmp_path / "genuine.py").write_text(
+        'result["bank_ack"] = bank_response.ack\n', encoding="utf-8"
+    )
+    monkeypatch.setitem(globals(), "REPO_ROOT", tmp_path)
+    assert _offenders() == expected
+    assert set(detector["scan"](tmp_path)["ack"]) == expected
 
 
 def test_no_new_offenders():
