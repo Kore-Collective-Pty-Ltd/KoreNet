@@ -108,6 +108,15 @@ public sealed class AlieExecutionService : IAlieExecutionService
             throw Rpc(StatusCode.PermissionDenied, AlieErrorCodes.InvalidAttestation,
                 "PEP attestation does not match the submitted instrument, venue and notional.");
 
+        // Checked separately so the message names the actual problem: the credit limit the PEP
+        // applied was the attested counterparty's, so filling against a different one would book
+        // exposure nobody authorised. An empty request value means "as attested".
+        var submittedCounterparty = request.ExecutingCounterparty?.Trim() ?? string.Empty;
+        if (submittedCounterparty.Length > 0 &&
+            !string.Equals(attestation.ExecutingCounterparty, submittedCounterparty, StringComparison.Ordinal))
+            throw Rpc(StatusCode.PermissionDenied, AlieErrorCodes.InvalidAttestation,
+                $"PEP attestation was minted against executing counterparty '{attestation.ExecutingCounterparty}', but submission names '{submittedCounterparty}'.");
+
         if (attestation.RequiresHumanApproval)
             throw Rpc(StatusCode.FailedPrecondition, AlieErrorCodes.ForbiddenByPolicy,
                 "PEP returned a require_human_approval obligation; the approval must be recorded before submission.");
@@ -126,6 +135,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
             Status = ExecutionStatus.Authorized,
             Instrument = request.Instrument,
             Venue = request.Venue,
+            ExecutingCounterparty = attestation.ExecutingCounterparty,
             Side = request.Side,
             Notional = request.Notional,
             PepAttestationToken = request.PepAttestationToken,
@@ -161,6 +171,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
                 Side = execution.Side.ToString(),
                 Notional = execution.Notional,
                 TimeInForce = request.TimeInForce.ToString(),
+                ExecutingCounterparty = execution.ExecutingCounterparty,
                 ClientOrderId = execution.ExecutionId
             }, ct);
 
