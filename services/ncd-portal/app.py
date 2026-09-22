@@ -2585,6 +2585,7 @@ def _identifier_registry() -> IdentifierRegistry:
         global_registry_path=global_path,
         portal_base_url=_PORTAL_BASE_URL,
         repo_root=_REPO_DATA_ROOT,
+        registry_loader=_load_registry,
     )
 
 
