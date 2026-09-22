@@ -1,8 +1,48 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "documentType": "banking_platform_handoff",
+  "employeeBankingHandoffId": "KOREBANK-EMPLOYEE-ONLINE-BANKING-20260919-001",
   "platform": "korebank.korenet.cloud",
   "implementationStatus": "CORE_VERIFIED_EXTERNALS_PENDING",
+  "employeeBanking": {
+    "implementationStatus": "NOT_VERIFIED",
+    "identityProvider": "Kore ID",
+    "activationRule": "All mandatory identity, employment, payroll, destination ownership, tax and provider onboarding checks must pass before activation.",
+    "requiredActivationChecks": [
+      "Kore ID identity verification",
+      "employment or approved workforce relationship confirmation",
+      "payroll enrollment confirmation",
+      "account ownership and destination verification",
+      "required tax and payroll records",
+      "required bank or payment-provider onboarding checks"
+    ],
+    "privacyPolicy": {
+      "payrollFundsAreEmployeeOwned": true,
+      "ordinaryPersonalSpendingEmployerAudit": false,
+      "employerTransactionVisibility": "NONE_BY_DEFAULT",
+      "employeeDataSharing": "MINIMUM_NECESSARY",
+      "payrollAccess": "Payroll amounts and payroll settlement status only; no subsequent personal spending.",
+      "treasuryAccess": "Aggregate funding and operational settlement data only; no personal spending details.",
+      "prohibitedEmployerUses": [
+        "routine monitoring of employee purchases",
+        "employee performance assessment based on personal transactions",
+        "sharing personal transaction details with managers or payroll staff",
+        "using personal spending for disciplinary, promotion or compensation decisions",
+        "retaining transaction-level data in general HR records"
+      ],
+      "retainedControls": [
+        "authentication and authorization",
+        "legally required bank, issuer, processor and payment-provider controls",
+        "fraud and account security",
+        "legally required sanctions screening",
+        "execution, settlement, reconciliation, returns, disputes and chargebacks",
+        "employee-requested support",
+        "binding legal process",
+        "documented, scoped and logged security investigations"
+      ],
+      "enforcementStatus": "NOT_VERIFIED"
+    }
+  },
   "verification": {
     "status": "PARTIALLY_VERIFIED",
     "verifiedAtUtc": "2026-09-03T00:00:00Z",
@@ -221,8 +261,15 @@
       "commercialAgreements": "UNKNOWN",
       "securityAssessment": "UNKNOWN",
       "networkCertification": "UNKNOWN",
-      "productionReadiness": "MISSING"
+      "productionReadiness": "MISSING",
+      "employeePrivacy": "MISSING",
+      "activationEligibility": "MISSING",
+      "functionalAcceptance": "MISSING",
+      "operationsSupport": "MISSING",
+      "disasterRecovery": "MISSING",
+      "rollbackValidation": "MISSING"
     },
-    "acceptanceRule": "Do not mark production-ready unless every required check is PASS."
+    "checkEvidence": {},
+    "acceptanceRule": "Every mandatory check must PASS with reviewed, release-bound, hash-verified evidence and a complete operator-approved production receipt. Configuration presence alone is not operational verification."
   }
 }

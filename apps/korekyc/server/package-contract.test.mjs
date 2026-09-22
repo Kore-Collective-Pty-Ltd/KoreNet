@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { ZipArchive } from 'archiver';
 import { collectPackageFiles, fileInventory } from '../scripts/package.mjs';
-import { allowedEntry, assertSafeContent, canonicalJson, inspectZip, validatePackage } from '../scripts/verify-package.mjs';
+import { compareRange } from '../scripts/review-libheif.mjs';
+import { allowedEntry, assertSafeContent, canonicalJson, inspectZip, sha256, validatePackage } from '../scripts/verify-package.mjs';
 
 async function zipEntries(files) {
   const archive = new ZipArchive({ zlib: { level: 9 } });
@@ -136,7 +137,8 @@ test('runtime selection includes all relative server imports and README links', 
 test('source package includes the container recipe and isolated verifier', async () => {
   const { fileURLToPath } = await import('node:url');
   const files = await collectPackageFiles(fileURLToPath(new URL('..', import.meta.url)), 'source');
-  for (const name of ['Dockerfile', '.dockerignore', 'scripts/container-smoke.mjs', 'scripts/verify-container.mjs']) {
+  for (const name of ['Dockerfile', '.dockerignore', 'scripts/container-smoke.mjs', 'scripts/verify-container.mjs',
+    'scripts/zlib-ng-regression.c', 'scripts/zlib-ng-check.Dockerfile']) {
     assert.ok(files.has(name), `Missing container source: ${name}`);
   }
   const ignore = files.get('.dockerignore').toString();
@@ -160,5 +162,40 @@ test('source package includes the container recipe and isolated verifier', async
     assert.ok(files.has(file));
     assert.ok(ignore.includes(`!${file}`));
   }
+  const nativeArchive = 'scripts/native/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz';
+  const nativeProvenance = 'scripts/native/sharp-zlib-ng-provenance.json';
+  for (const file of [nativeArchive, nativeProvenance]) {
+    assert.ok(files.has(file));
+    assert.ok(ignore.includes(`!${file}`));
+    assert.equal(allowedEntry('runtime', file), false);
+  }
+  const provenance = JSON.parse(files.get(nativeProvenance));
+  assert.equal(sha256(files.get(nativeArchive)), provenance.archiveSha256);
+  assert.ok(dockerfile.includes(provenance.archiveSha256));
+  assert.ok(dockerfile.includes(provenance.librarySha256));
+  assert.ok(dockerfile.includes(provenance.versionsSha256));
+  assert.equal(provenance.libheifVersion, '1.23.4');
+  const preparation = files.get('scripts/prepare-sharp-backport.ps1').toString();
+  assert.ok(preparation.includes(provenance.libheifSource));
+  assert.ok(preparation.includes(provenance.libheifSourceSha256));
+  assert.ok(dockerfile.includes('lib/libvips-cpp.so.8.18.6 versions.json THIRD-PARTY-NOTICES.md'));
+  assert.equal(provenance.patchCommit, 'c6df39a06a4d6aa701b25bd4b6b146dde4156e02');
+  assert.equal(provenance.signedAttestation, false);
   assert.ok(!dockerfile.includes('ARG NODE_IMAGE'));
+});
+
+test('native advisory comparison preserves unknown ranges and conflicting vendor evidence', () => {
+  for (const [affected, patched, expected] of [
+    ['>= v1.18.0, <= v1.23.2', 'v1.23.3', [true, false, false]],
+    ['<= 1.23.1', '1.23.2', [false, true, false]],
+    ['>= 1.19.0', '1.22.0', [true, true, true]],
+    ['current main; fixed version unknown', '', [null, null, false]],
+    ['', '', [null, null, false]],
+    ['none', 'master', [null, null, false]],
+    ['v1.19.0 - v1.21.2', 'v1.22.0', [false, true, false]],
+  ]) {
+    const result = compareRange('1.23.2', affected, patched);
+    assert.deepEqual([result.matchesAffectedRange, result.reportedFixedReleaseReached, result.rangeConflict], expected);
+  }
+  assert.throws(() => compareRange('unknown', '< 1.23.3', '1.23.3'), /Invalid observed version/);
 });

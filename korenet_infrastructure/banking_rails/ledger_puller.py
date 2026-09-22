@@ -23,7 +23,9 @@ from datetime import datetime, timedelta, timezone
 def _configure_logging() -> None:
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(
-        logging.Formatter('{"level":"%(levelname)s","logger":"%(name)s","message":"%(message)s"}')
+        logging.Formatter(
+            '{"level":"%(levelname)s","logger":"%(name)s","message":"%(message)s"}'
+        )
     )
     root = logging.getLogger("korenet.banking_rails")
     root.setLevel(logging.INFO)

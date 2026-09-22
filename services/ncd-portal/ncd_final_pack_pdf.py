@@ -88,6 +88,17 @@ LICK_VARIANTS = [
 ]
 
 
+def _holder_option_terms(ctx: dict) -> str:
+    rights = []
+    if ctx.get("callable") is True:
+        rights.append("callable")
+    if ctx.get("puttable", ctx.get("immediate_put")) is True:
+        rights.append("puttable")
+    if not rights:
+        return "No immediate holder call or put right recorded"
+    return "Immediately " + " and ".join(rights) + " by Holder"
+
+
 def _styles():
     base = getSampleStyleSheet()
     return {
@@ -556,8 +567,8 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
         )
         if wrap_provider and wrap_ratio:
             _long_rows.append(["Credit Wrap:", f"{wrap_ratio}% {wrap_provider}"])
-        if _is_ncd and (ctx.get("immediate_put") or ctx.get("callable")):
-            _long_rows.append(["Call/Put:", "Immediately callable and puttable"])
+        if _is_ncd:
+            _long_rows.append(["Call/Put:", _holder_option_terms(ctx)])
         els = _cert_elements(
             f"{instr_label} - Long Form Certificate",
             issue,

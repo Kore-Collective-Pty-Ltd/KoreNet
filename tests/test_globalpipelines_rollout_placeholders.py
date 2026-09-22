@@ -9,14 +9,14 @@ unpullable image reference.
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
+import yaml
+
+from Scripts.rb_globalpipelines_rollout_001 import render_manifest as _render
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "Scripts"))
 
 APPROVED_IMAGE = (
     "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:"
@@ -30,30 +30,48 @@ SHORT_TOKEN = "GLOBALPIPELINES_IMAGE_PLACEHOLDER"
 MANIFEST = ROOT / "deploy" / "k8s" / "globalpipelines" / "deployment.yaml"
 
 
-def _render(manifest_text: str, image: str) -> tuple[str, list[str]]:
-    """Mirror of the rollout script's substitution and residual check."""
-    rendered = manifest_text
-    for token in (LONG_TOKEN, SHORT_TOKEN):
-        rendered = rendered.replace(token, image)
-    residual = [
-        marker
-        for marker in ("REPLACE_WITH_APPROVED_DIGEST", "PLACEHOLDER", "${")
-        if marker in rendered
-    ]
-    return rendered, residual
+def _deployment(image: str) -> str:
+    return yaml.safe_dump(
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {"name": "globalpipelines", "namespace": "korenet-copilot"},
+            "spec": {
+                "template": {
+                    "spec": {
+                        "containers": [
+                            {"name": "globalpipelines", "image": image},
+                            {
+                                "name": "sidecar",
+                                "image": "example.invalid/sidecar:unchanged",
+                            },
+                        ]
+                    }
+                }
+            },
+        }
+    )
 
 
-@pytest.mark.parametrize("token", [LONG_TOKEN, SHORT_TOKEN])
-def test_both_placeholder_spellings_are_substituted(token: str) -> None:
-    rendered, residual = _render(f"          image: {token}\n", APPROVED_IMAGE)
+@pytest.mark.parametrize(
+    "token",
+    [
+        LONG_TOKEN,
+        SHORT_TOKEN,
+        "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:" + "a" * 64,
+    ],
+)
+def test_requested_image_is_rendered_from_tokens_or_digest(token: str) -> None:
+    rendered, residual = _render(_deployment(token), APPROVED_IMAGE)
     assert residual == []
-    assert APPROVED_IMAGE in rendered
-    assert token not in rendered
+    containers = yaml.safe_load(rendered)["spec"]["template"]["spec"]["containers"]
+    assert containers[0]["image"] == APPROVED_IMAGE
+    assert containers[1]["image"] == "example.invalid/sidecar:unchanged"
 
 
 def test_short_token_would_have_survived_the_old_single_substitution() -> None:
     """Regression: the old code left the short token in place and passed."""
-    manifest = f"          image: {SHORT_TOKEN}\n"
+    manifest = _deployment(SHORT_TOKEN)
     old_rendered = manifest.replace(LONG_TOKEN, APPROVED_IMAGE)
     old_passed = not (
         "REPLACE_WITH_APPROVED_DIGEST" in old_rendered or "${" in old_rendered
@@ -66,15 +84,82 @@ def test_short_token_would_have_survived_the_old_single_substitution() -> None:
 
 
 def test_unknown_placeholder_is_rejected() -> None:
-    _, residual = _render("          image: SOME_OTHER_PLACEHOLDER\n", APPROVED_IMAGE)
+    _, residual = _render(_deployment("SOME_OTHER_PLACEHOLDER"), APPROVED_IMAGE)
     assert "PLACEHOLDER" in residual
 
 
-def test_repo_manifest_carries_a_substitutable_token() -> None:
-    """A hardcoded digest here cannot be rendered, so the rollout can never run."""
-    text = MANIFEST.read_text(encoding="utf-8")
-    assert LONG_TOKEN in text or SHORT_TOKEN in text
+@pytest.mark.parametrize("token", [LONG_TOKEN, SHORT_TOKEN])
+def test_sidecar_placeholder_is_not_replaced(token: str) -> None:
+    document = yaml.safe_load(_deployment(APPROVED_IMAGE))
+    document["spec"]["template"]["spec"]["containers"][1]["image"] = token
+    rendered, residual = _render(yaml.safe_dump(document), APPROVED_IMAGE)
+    assert residual
+    containers = yaml.safe_load(rendered)["spec"]["template"]["spec"]["containers"]
+    assert containers[1]["image"] == token
 
+
+@pytest.mark.parametrize("image", [None, "", 123])
+def test_invalid_source_image_is_rejected(image) -> None:
+    document = yaml.safe_load(_deployment(APPROVED_IMAGE))
+    document["spec"]["template"]["spec"]["containers"][0]["image"] = image
+    _, residual = _render(yaml.safe_dump(document), APPROVED_IMAGE)
+    assert residual == ["INVALID_IMAGE"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "kind: [",
+        "kind: Service\n",
+        _deployment(APPROVED_IMAGE) + "---\n" + _deployment(APPROVED_IMAGE),
+    ],
+)
+def test_invalid_missing_or_ambiguous_target_is_rejected(text: str) -> None:
+    _, residual = _render(text, APPROVED_IMAGE)
+    assert residual
+
+
+def test_duplicate_deployment_with_only_one_target_container_is_rejected() -> None:
+    duplicate = yaml.safe_load(_deployment(APPROVED_IMAGE))
+    duplicate["spec"]["template"]["spec"]["containers"] = [
+        {"name": "other", "image": "example.invalid/other:unchanged"}
+    ]
+    text = _deployment(APPROVED_IMAGE) + "---\n" + yaml.safe_dump(duplicate)
+    _, residual = _render(text, APPROVED_IMAGE)
+    assert residual == ["GLOBALPIPELINES_CONTAINER_COUNT"]
+
+
+@pytest.mark.parametrize("field", ["namespace", "container"])
+def test_other_workload_targets_are_rejected(field: str) -> None:
+    document = yaml.safe_load(_deployment(APPROVED_IMAGE))
+    if field == "namespace":
+        document["metadata"]["namespace"] = "other-namespace"
+    else:
+        document["spec"]["template"]["spec"]["containers"][0][
+            "name"
+        ] = "other-container"
+    _, residual = _render(yaml.safe_dump(document), APPROVED_IMAGE)
+    assert residual == ["GLOBALPIPELINES_CONTAINER_COUNT"]
+
+
+def test_repo_manifest_renders_the_requested_image() -> None:
+    text = MANIFEST.read_text(encoding="utf-8")
     rendered, residual = _render(text, APPROVED_IMAGE)
     assert residual == []
-    assert APPROVED_IMAGE in rendered
+    documents = list(yaml.safe_load_all(rendered))
+    original = list(yaml.safe_load_all(text))
+    assert [document for document in documents if document["kind"] != "Deployment"] == [
+        document for document in original if document["kind"] != "Deployment"
+    ]
+    deployment = next(
+        document for document in documents if document["kind"] == "Deployment"
+    )
+    containers = deployment["spec"]["template"]["spec"]["containers"]
+    assert (
+        next(
+            container
+            for container in containers
+            if container["name"] == "globalpipelines"
+        )["image"]
+        == APPROVED_IMAGE
+    )

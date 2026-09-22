@@ -33,6 +33,81 @@ to the external launch URL, and no cross-origin trace continuity is claimed.
 
 ## Verification
 
+### Read-only Prerequisite Recheck (2026-09-22)
+
+#### Scope and Data Examined
+
+CorrelationId: `b6f8fa7d-02ab-4c94-b815-cda15c0f6d37`.
+Read-only ingress inventory from `akskoreneet` at `2026-09-22T00:32:37.7738633Z`;
+Microsoft Graph v1.0 application metadata from tenant
+`c44685be-fd01-4433-a3b6-c46d3e11b82c` at `2026-09-22T00:33:25.5358673Z`.
+
+#### Data Limitations and Quality Issues
+
+The full-inventory MCP request failed with ENOBUFS. A direct authenticated CLI
+query recovered it with bounded output; subsequent named MCP reads succeeded.
+Declared ingress routing does not establish the controller's effective backend.
+Directory discovery is not approval to reuse or create an identity.
+
+#### Verified Findings
+
+The live inventory declares `vault.korenet.cloud/` in both of these nginx ingresses:
+
+| Namespace/ingress | Backend | UID | Resource version |
+| --- | --- | --- | --- |
+| default/vault-dashboard | vault-dashboard:80 | 957f7d45-c220-480f-9223-e4c7ba2d215c | 1257687419 |
+| korenet/korenet-akskoreneet-korevault-master | korenet-akskoreneet-korevault-master:80 | 2841b3e8-bf83-4912-8af6-d439babb2866 | 1257702845 |
+
+Independent named reads of each ingress confirmed its host, path, backend and UID.
+Confidence: High for conflicting declarations, not for actual request routing.
+This supersedes the September 18 observation that a duplicate was not reproduced.
+
+No exact `onboarding.korenet.cloud` rule appeared in this cluster inventory.
+The wildcard still declares `/` to `korenet-portal:80` and `/api`, `/health` and
+`/swagger` to `korenet-akskoreneet-korenet-api:8080`. Confidence: High for this
+snapshot only; no reservation or end-to-end readiness is established.
+
+#### Calculated Results
+
+No financial calculations or readiness score were produced.
+
+#### Patterns and Anomalies
+
+The route conflict is defined by equal host, path and ingress class with different
+backends. It is not evidence that either backend currently wins or is unhealthy.
+
+#### Inferences
+
+The tested legacy launcher cannot yet be assumed to serve the public vault origin.
+Confidence: Moderate; controller behavior and authenticated public routing remain untested.
+
+#### Unknowns and Additional Data Required
+
+No application matched the directory criteria below. This does not establish
+absence of another identity provider or a differently configured future client.
+Approved API/client registrations, effective launcher ownership, restricted access,
+storage/key references, privacy/retention and deployment inputs remain unresolved.
+
+#### Methodology and Calculations
+
+Ingress source: `kubectl --context akskoreneet get ingress --all-namespaces -o json`;
+comparison used exact host/path/class fields. Individual reads of the named
+ingresses independently validated the conflicting rows above.
+Directory source: `GET https://graph.microsoft.com/v1.0/applications`, following
+every nextLink and selecting public identifiers, callbacks, roles and scopes only.
+Selection matched KYC/onboarding/identity-evidence display names, the selected web
+or native KoreKYC callback, or a `Kyc.*` role/scope. Pagination completed with no
+matches. Confidence: High for the returned metadata and stated criteria, not for
+tenant-wide suitability or approval. No credentials were retrieved.
+
+#### Concise Conclusion
+
+Route ownership requires human review before a launcher rollout; do not delete an
+ingress or change either backend on the basis of this discovery. Identity inputs
+cannot yet be populated from a verified matching registration. No resources or
+permissions changed. The infrastructure diagnostic was successfully published to
+`korenet-infrastructure-errors` with the correlationId above; Teams delivery was not verified.
+
 ### Internal Acceptance Handoff
 
 Repository inspection on 2026-09-18 establishes the following configuration
@@ -46,7 +121,7 @@ is inferred from the dashboard's existing configuration.
 | Portal host | [k8s.yaml](k8s.yaml) declares default/vault-dashboard and vault.korenet.cloud | Verify actual ingress owner, current image and authenticated session behavior |
 | Portal image | Manifest uses vault-dashboard:latest | Resolve a reviewed immutable image containing the KYC launcher; do not treat the tag as provenance |
 | Workload identity | Manifest contains a WORKLOAD_IDENTITY_CLIENT_ID placeholder | Verify its actual binding; a service identity is not a delegated browser client |
-| KYC destination | Planning record recommends https://onboarding.korenet.cloud with originApproved=false | Approve target and internal-access policy, then verify DNS/TLS/ingress; do not set the launcher origin yet |
+| KYC destination | Owner-delegated selection on 2026-09-22: https://onboarding.korenet.cloud with originApproved=true, scope DESTINATION_SELECTION_ONLY | Select hosting target and internal-access policy, then verify DNS/TLS/ingress; do not set the launcher origin yet |
 | Delegated login | [API verifier](../../apps/korekyc/server/app.mjs) requires RS256, configured issuer/audience/tenant, delegated scope and Kyc.Applicant or Kyc.Reviewer | Supply approved client/tenant/audience/JWKS references and test applicant/reviewer identities; do not reuse portal cookies or app-only tokens |
 | API permission | [Runtime configuration](../../apps/korekyc/server/index.mjs) defaults KYC_API_SCOPE to Kyc.Access | Confirm the delegated permission and requested OIDC scope agree; a default string is not an existing permission grant |
 | Persistent data | Minimal KYC image runs as 65532:65532 and uses single-instance SQLite | Select compatible persistent storage, mount permissions, key custody and backup ownership; local Docker-volume tests do not verify a production driver |
@@ -64,6 +139,28 @@ delegated identity references (identifiers only, never credentials). Read-only
 environment discovery may establish existing bindings; registration, role grants,
 publication and deployment require their respective approval paths. Keep provider
 processing and optional downstream fan-out disabled for this initial scope.
+
+### Destination Selected (2026-09-22)
+
+The owner's instruction "you make the decisison" delegated the hostname choice.
+The handoff now records https://onboarding.korenet.cloud as SELECTED_NOT_PROVISIONED
+for synthetic-only internal acceptance. Hostname selection does not authorize
+provisioning, deployment, identity changes or real customer data. Those flags remain
+false, missing configuration inputs remain null, and DNS/TLS/ingress/internal-access
+verification remains outstanding. No live launcher setting was changed.
+
+The dated September 18 observations below are historical. Their pending-origin
+approval statements are superseded by this selection, not by live acceptance.
+
+The owner's subsequent "continue" accepted dedicated API and public web/Android
+registration intent, excluding assignments and deployment. The
+[handoff](../../apps/korekyc/config/internal-deployment-handoff.json) now records
+INTENT_ACCEPTED_EXECUTION_PENDING with a source-only specification. The owner then
+approved local handler implementation/testing. The repository now contains the
+default-disabled adapter, executor wiring and offline tests, as detailed in the
+[release checklist](../../apps/korekyc/docs/release-checklist.md#dedicated-identity-registration-intent).
+No registration was performed and no live catalog update was verified. Consent,
+assignments and any new executor grants or rollout remain separate.
 
 ### Host Ownership Check (2026-09-18)
 
@@ -85,9 +182,9 @@ The original `https://kyc.korenet.cloud` proposal is BLOCKED for a new KoreKYC
 deployment: it is already assigned to another service. Do not create another
 ingress for it, replace its backend or apply the original launcher/callback
 settings. It is retained here as historical intent, not an available host.
-Obtain an approved unused origin or an explicit reviewed coexistence/migration
-plan before preparing executable configuration. The current handoff recommends
-onboarding.korenet.cloud for planning only; no alternative is approved or provisioned.
+The September 18 handoff recommended onboarding.korenet.cloud for planning only;
+no alternative was then approved or provisioned. The September 22 selection above
+resolves the hostname choice, while route ownership still requires validation.
 
 The earlier reported duplicate vault hostname claim was not reproduced in this
 snapshot: only one exact vault.korenet.cloud rule was returned. This does not
@@ -130,8 +227,8 @@ An approved migration is an alternative, not implied by the name KoreKYC.
 
 Confidence is high for the inspected field/handler incompatibility; actual deployed
 capabilities remain unverified. No adapter, gateway configuration, hostname change,
-permission grant or live analysis submission was made. The current blocker remains
-an approved workspace origin and delegated identity configuration.
+permission grant or live analysis submission was made. At the time of this inspection,
+the blockers included workspace-origin selection and delegated identity configuration.
 
 ### Candidate Origins: Decision Pending (2026-09-18)
 
@@ -149,10 +246,10 @@ the wildcard backend and must not be reported as KoreKYC deployment success.
 Confidence is high for the exact-rule comparison in this snapshot; availability
 and end-to-end route ownership remain unknown.
 
-Recommendation for owner review: `https://onboarding.korenet.cloud`, with
-`https://korekyc.korenet.cloud` as an alternative. The planning record now uses
+Recommendation at the time: `https://onboarding.korenet.cloud`, with
+`https://korekyc.korenet.cloud` as an alternative. The September 18 planning record used
 the recommended onboarding origin and aligned launcher/callback/CORS examples,
-with `originApproved: false`. This is a non-executing draft, not an owner approval.
+with `originApproved: false`. That draft preceded the September 22 selection above.
 Neither origin has been reserved, registered as an OIDC callback or provisioned
 by this work. Preserve the existing kyc.korenet.cloud lifecycle-intelligence service.
 Do not apply the draft settings until destination and execution requirements are met.

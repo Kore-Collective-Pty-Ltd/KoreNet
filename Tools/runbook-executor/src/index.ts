@@ -521,6 +521,7 @@ const INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID =
   'RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001';
 const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY-001';
 const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = 'RB-PORTAL-AAD-CALLBACKS-001';
+const KOREKYC_ENTRA_REGISTRATION_RUNBOOK_ID = 'RB-KOREKYC-ENTRA-REGISTRATION-001';
 const CRYPTO_BROWSER_ROLLOUT_RUNBOOK_ID = 'RB-CRYPTO-BROWSER-ROLLOUT-001';
 const KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-OPERATIONAL-ROLLOUT-001';
 const APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID =
@@ -3146,6 +3147,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     optionalParams: ['environment', 'minAmount', 'currencyFilter', 'maxBatchSize', 'execute'],
     specPath: 'config/runbooks/RB-GENESIS-RECONCILE-BANK-001.yaml',
     note: 'Bank-scoped DRY_RUN only; execute=true requests a plan, never financial execution.',
+  },
+  {
+    runbookId: KOREKYC_ENTRA_REGISTRATION_RUNBOOK_ID,
+    title: 'Dedicated KoreKYC Entra API and Public Client Registration',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREKYC_ENTRA_REGISTRATION', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['tenantId', 'provisioningId', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml',
+    registrationStatus: 'PENDING_IMPLEMENTATION',
+    implementationStatus: 'READY',
+    note: 'Disabled by default. Dedicated tenant-bound application definitions and disabled enterprise applications only. No assignments, consent, credentials or deployment. Persistent single-writer journal required for execution; unknown outcomes require reconciliation, never blind retries.',
   },
   {
     runbookId: PORTAL_AAD_CALLBACKS_RUNBOOK_ID,
@@ -8259,7 +8282,7 @@ function createMcpServer(): McpServer {
       limit: number;
     }) => {
       try {
-        const records = await getApprovalNonceStore().query({
+        const { records, scanned, scanComplete } = await getApprovalNonceStore().query({
           correlationId: approvalCorrelationId,
           runbookId,
           authorityId,
@@ -8269,6 +8292,7 @@ function createMcpServer(): McpServer {
           event: 'AUTHORITY_PROVENANCE_QUERIED',
           causationId: 'runbooks_getAuthorityProvenance',
           recordCount: records.length,
+          scanComplete,
           filters: { approvalCorrelationId, runbookId, authorityId },
         });
         return {
@@ -8280,6 +8304,9 @@ function createMcpServer(): McpServer {
               correlationId: requestCorrelationId,
               causationId: 'runbooks_getAuthorityProvenance',
               count: records.length,
+              scanned,
+              scanComplete,
+              absenceIsNotEvidence: !scanComplete,
               records,
             }),
           }],
@@ -9087,6 +9114,32 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review callback/build/rollout evidence.`
+        );
+      }
+    } else if (runbookId === KOREKYC_ENTRA_REGISTRATION_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_korekyc_entra_registration_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KOREKYC_ENTRA_REGISTRATION_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${KOREKYC_ENTRA_REGISTRATION_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Preserve the journal and reconcile pending Graph writes.`
         );
       }
     } else if (runbookId === PORTAL_AAD_CALLBACKS_RUNBOOK_ID) {

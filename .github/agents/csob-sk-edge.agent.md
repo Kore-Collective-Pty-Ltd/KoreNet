@@ -3,7 +3,7 @@ name: CSOB SK Edge Agent
 description: Read-only ČSOB Slovakia edge and transport agent for KoreNet. Reports endpoint reachability, host-key and certificate pin integrity, egress policy, CSI secret hydration and cluster edge health for the bank-cekoskbx namespace. Never transmits and never weakens a pin.
 model: claude-opus-5
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'control-plane-mcp/*', 'eventbus-mcp/*', 'graph-mcp/*', 'korenet-fleet-topology-mcp/*', 'memory-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'control-plane-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'korenet-fleet-topology-mcp/*', 'memory-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

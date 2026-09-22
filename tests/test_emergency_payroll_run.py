@@ -8,6 +8,7 @@ from scripts.emergency_payroll_run import (
     FULL_SOVEREIGN_AUTH_TIERS,
     FULL_SOVEREIGN_LICK_VARIANTS,
     FULL_SOVEREIGN_UV_MODES,
+    ApprovalAuthorityRefs,
     DocumentBundle,
     EmergencyExecutionEnvelope,
     EmergencyPayrollCoordinator,
@@ -208,6 +209,9 @@ def envelope_for(schedule, final_release=True, concurrency=25, whitelist=()):
             signing_key_ref="keyvault://signing-key",
         ),
         process_ack=gate("The Operator Ops", "OPS", "sig-ref-ops"),
+        approval_authorities=ApprovalAuthorityRefs(
+            ("Zaheer Sheikh CFO", "Bryan Maiden CEO"), ("The Operator Ops",)
+        ),
         constraints=EnvelopeConstraints(
             bounded_concurrency=concurrency,
             max_retry_attempts_per_payment=2,
@@ -236,6 +240,29 @@ def coordinator(
             "jwt-ref", "lick-envelope-hash-ref", "sovereign-envelope-hash-ref"
         ),
     )
+
+
+def test_unlisted_process_ack_authority_blocks_before_submission(tmp_path):
+    schedule = [payment()]
+    envelope = replace(
+        envelope_for(schedule),
+        process_ack=gate("Unlisted Test Operator", "OPS", "sig-ref-unlisted"),
+    )
+    envelope = envelope.with_input_hash(calculate_input_hash(envelope, schedule))
+    gateway = FakeGateway()
+    escrow = FakeEscrow()
+
+    result = coordinator(gateway=gateway, escrow=escrow).run(
+        envelope, schedule, tmp_path
+    )
+
+    assert result.run_status == "BLOCKED"
+    summary = json.loads((tmp_path / "RunSummary.json").read_text(encoding="utf-8"))
+    assert summary["failureCode"] == "PROCESS_ACK_AUTHORITY_MISMATCH"
+    assert result.payment_records == ()
+    assert gateway.prepared == []
+    assert gateway.submitted == []
+    assert escrow.initialize_calls == []
 
 
 def test_idempotency_skips_duplicate_without_submission(tmp_path):

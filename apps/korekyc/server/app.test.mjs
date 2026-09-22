@@ -82,6 +82,29 @@ test('image capture, persistence, review and retry work through authenticated HT
   } finally { store.close(); }
 });
 
+test('HEIF decoding is blocked before metadata parsing and spoofed uploads store no evidence', async () => {
+  const { app, store } = setup();
+  try {
+    const applicant = await token();
+    const image = await sharp({ create: { width: 320, height: 240, channels: 3, background: '#456789' } })
+      .avif({ effort: 0 }).toBuffer();
+    await assert.rejects(sharp(image).metadata(), /unsupported image format|blocked/i);
+    sharp.unblock({ operation: ['VipsForeignLoadHeif'] });
+    try { assert.equal((await sharp(image).metadata()).format, 'heif'); }
+    finally { sharp.block({ operation: ['VipsForeignLoadHeif'] }); }
+    const created = await request(app).post('/api/cases').auth(applicant, { type: 'bearer' })
+      .set('Idempotency-Key', randomUUID()).send(input).expect(201);
+    const record = created.body;
+    const rejected = await request(app).post(`/api/cases/${record.id}/evidence/selfie`)
+      .auth(applicant, { type: 'bearer' }).set('Idempotency-Key', randomUUID())
+      .set('If-Match', String(record.revision)).set('Content-Type', 'image/jpeg').send(image).expect(422);
+    assert.equal(rejected.body.code, 'invalid_image');
+    const unchanged = await request(app).get(`/api/cases/${record.id}`).auth(applicant, { type: 'bearer' }).expect(200);
+    assert.equal(unchanged.body.revision, record.revision);
+    assert.deepEqual(unchanged.body.evidence, []);
+  } finally { store.close(); }
+});
+
 test('consent, origin and unexpected profile fields are validated', async () => {
   const { app, store } = setup();
   try {

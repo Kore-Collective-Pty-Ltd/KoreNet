@@ -26,11 +26,23 @@ The PEP produces one of three decisions:
 1. Instrument is blacklisted
 2. Venue is blacklisted
 3. Instrument not in allowed list
-4. Notional exceeds counterparty limit for the venue
-5. VaR breach flag active
-6. Liquidity floor breached
-7. Volatility cap breached (buy-side only)
-8. PEP attestation missing when bypass is disabled
+4. Notional exceeds the venue's own limit (the routing-channel cap)
+5. Venue has no configured limit
+6. Venue has no `venue_kinds` classification
+7. Venue is a `PLATFORM` and the order names no executing counterparty
+8. Named executing counterparty is not a configured `DEALER`
+9. Venue is a `DEALER` and a different executing counterparty is named
+10. Notional exceeds the executing counterparty's limit, or that counterparty has none
+11. VaR breach flag active
+12. Liquidity floor breached
+13. Volatility cap breached (buy-side only)
+14. PEP attestation missing when bypass is disabled
+
+### Channel cap vs credit limit
+
+Rule 4 caps the **routing channel**. Rules 6-10 cover **who owes us**: a `DEALER` venue is its own
+counterparty, while a `PLATFORM` only routes and the dealer that fills carries the credit. Both
+apply, so a platform order is bound by the smaller of the two.
 
 ## Obligation Conditions
 

@@ -38,7 +38,9 @@ REASON_PORTAL_STRIPPED = "CITIDIRECT_UETR_STRIPPED_NO_AUTH"
 
 
 def _is_production() -> bool:
-    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    env = os.environ.get(
+        "ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")
+    ).lower()
     if env in ("production", "prod"):
         return True
     return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
@@ -102,7 +104,11 @@ def register_dispatch_anchor(
     if not transaction_id or not kore_id:
         raise ValueError("transaction_id and kore_id are required")
     canonical_norm = canonical_uetr(canonical)
-    creds_ok = citibank_credentials_configured() if credentials_ready is None else credentials_ready
+    creds_ok = (
+        citibank_credentials_configured()
+        if credentials_ready is None
+        else credentials_ready
+    )
     portal_visible = state == STATE_DISPATCHED and bool(observed_uetr)
     if state == STATE_CREDENTIALS_PENDING or not creds_ok:
         portal_visible = False
@@ -189,7 +195,9 @@ def register_observed_uetr(
             "updatedAt": _now(),
         },
     )
-    _STORE.append_audit("OBSERVED", canonical_norm, {"observedUetr": observed_norm, "portal": portal})
+    _STORE.append_audit(
+        "OBSERVED", canonical_norm, {"observedUetr": observed_norm, "portal": portal}
+    )
     return record
 
 
@@ -214,7 +222,9 @@ def resolve_portal_uetr(portal_uetr: str) -> Dict[str, Any]:
     if len(query) == 35:
         for _key, alias_val in _scan_aliases():
             observed = str(alias_val.get("observedUetr", ""))
-            if observed.startswith(query) or query.startswith(observed.replace("-", "")[:35]):
+            if observed.startswith(query) or query.startswith(
+                observed.replace("-", "")[:35]
+            ):
                 canonical = alias_val.get("canonicalUetr", "")
                 record = _STORE.get(_record_id(canonical)) if canonical else None
                 return {
@@ -241,7 +251,12 @@ def resolve_portal_uetr(portal_uetr: str) -> Dict[str, Any]:
 
     if _is_production():
         raise ValueError(f"UETR not found in Citidirect registry: {query}")
-    return {"found": False, "matchType": "NONE", "canonicalUetr": None, "observedUetr": query}
+    return {
+        "found": False,
+        "matchType": "NONE",
+        "canonicalUetr": None,
+        "observedUetr": query,
+    }
 
 
 def resolve_by_transaction(transaction_id: str) -> Dict[str, Any]:
@@ -331,7 +346,9 @@ def lift_citidirect_mask(
 ) -> Dict[str, Any]:
     """Lift CITIDIRECT_MASK / PORTAL_MASK for a registered payment."""
     if _is_production() and not lick_signature:
-        raise ValueError("LICK signature required to lift Citidirect mask in production")
+        raise ValueError(
+            "LICK signature required to lift Citidirect mask in production"
+        )
     canonical_norm = canonical_uetr(canonical)
     record = _STORE.get(_record_id(canonical_norm))
     if not record:
@@ -369,7 +386,9 @@ def lift_citidirect_mask(
         record["bpmWorkflowId"] = wf.get("workflowId")
     except Exception as exc:  # noqa: BLE001
         if _is_production():
-            raise RuntimeError(f"BPM visibility workflow failed after mask lift: {exc}") from exc
+            raise RuntimeError(
+                f"BPM visibility workflow failed after mask lift: {exc}"
+            ) from exc
         logger.warning("BPM workflow optional in dev after mask lift: %s", exc)
 
     return record

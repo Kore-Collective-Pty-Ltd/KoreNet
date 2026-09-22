@@ -64,5 +64,15 @@ def require_live_oauth_or_raise(bank_name: str, exc: Exception) -> None:
 
         _publish("korenet-vault-errors", payload)
     except Exception as routing_error:
-        logger.error(json.dumps({**payload, "eventType": "OAuthErrorRoutingFailed", "exceptionType": type(routing_error).__name__}))
-    raise SovereignOverrideBlocked("Production bank connection requires live OAuth authentication") from exc
+        logger.error(
+            json.dumps(
+                {
+                    **payload,
+                    "eventType": "OAuthErrorRoutingFailed",
+                    "exceptionType": type(routing_error).__name__,
+                }
+            )
+        )
+    raise SovereignOverrideBlocked(
+        "Production bank connection requires live OAuth authentication"
+    ) from exc
