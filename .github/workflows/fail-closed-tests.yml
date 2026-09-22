@@ -24,8 +24,8 @@ on:
       - 'EternalGateway.Module/**'
       - 'EternalGateway.Module.Tests/**'
       - 'PaymentReconciliation.Module/**'
-      - 'PaymentReconciliation.Module.Tests/**'
-      - 'KoreNet.Common/Krpt/**'
+      - 'PaymentReconciliation.Module.Tests/**'        - 'KoreOps.PNR.Module/**'
+        - 'KoreOps.PNR.Module.Tests/**'      - 'KoreNet.Common/Krpt/**'
       - 'KoreNet.Krpt.Tests/**'
       - 'config/krpt/**'
       - 'KoreReconcile.Core/Validation/**'
@@ -103,6 +103,14 @@ jobs:
       - name: Payment reconciliation fails closed without a reachable backend
         run: >-
           dotnet test PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj
+          --configuration Release
+
+      # The emergency-payroll release halts unless both written approvals and the
+      # canonical process acknowledgement are present. Nothing ran this project, so a
+      # reverted assertion here stayed invisible rather than failing.
+      - name: Emergency payroll halts without its approvals and process ACK
+        run: >-
+          dotnet test KoreOps.PNR.Module.Tests/KoreOps.PNR.Module.Tests.csproj
           --configuration Release
 
       # Every trigger in the canonical catalog must resolve to an explicit outcome. An
