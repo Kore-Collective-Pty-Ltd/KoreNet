@@ -13,6 +13,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 type Session = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -56,9 +57,9 @@ function result(data: unknown, correlationId: string) {
   return { content: [{ type: 'text' as const, text: JSON.stringify({ ok: true, correlationId, data }, null, 2) }] };
 }
 
-function failure(tool: string, correlationId: string, details: unknown) {
+function failure(tool: string, correlationId: string, details: unknown, error: unknown) {
   log({ correlationId, severity: 'HIGH', message: `${tool} unavailable`, data: details });
-  return { isError: true as const, content: [{ type: 'text' as const, text: JSON.stringify({ ok: false, correlationId, tool, errorTopic: 'korenet-infrastructure-errors', details }, null, 2) }] };
+  return createToolFailureResult(tool, correlationId, { ok: false, tool, errorTopic: 'korenet-infrastructure-errors', details }, error);
 }
 
 async function getJson(path: string, correlationId: string): Promise<{ base: string; status: number; body: unknown }> {
@@ -105,13 +106,13 @@ function createMcpServer(): McpServer {
   tool('suite_getView', 'Read a whitelisted BPM, PMO, project, workflow, or account view. GET-only; no mutation routes.', ViewInput.shape, async (raw) => {
     const input = ViewInput.parse(raw); const correlationId = input.correlationId ?? uuidv4();
     try { return result({ view: input.view, ...(await getJson(VIEW_PATHS[input.view], correlationId)) }, correlationId); }
-    catch (err) { return failure('suite.getView', correlationId, { view: input.view, reason: err instanceof Error ? err.message : String(err) }); }
+    catch (err) { return failure('suite.getView', correlationId, { view: input.view, reason: err instanceof Error ? err.message : String(err) }, err); }
   });
 
   tool('suite_discoverCatalog', 'Discover current live GET routes for BPM, PMO, projects, accounts, and workflows from OpenAPI.', CatalogInput.shape, async (raw) => {
     const input = CatalogInput.parse(raw); const correlationId = input.correlationId ?? uuidv4();
     try { return result(await discoverCatalog(input.filter, correlationId), correlationId); }
-    catch (err) { return failure('suite.discoverCatalog', correlationId, { filter: input.filter, reason: err instanceof Error ? err.message : String(err) }); }
+    catch (err) { return failure('suite.discoverCatalog', correlationId, { filter: input.filter, reason: err instanceof Error ? err.message : String(err) }, err); }
   });
 
   tool('suite_getHealth', 'Report suite MCP health, configured primary/fallbacks, and authentication posture.', {}, async () => {
