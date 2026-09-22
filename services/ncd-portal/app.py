@@ -9368,10 +9368,9 @@ def api_nexus_quantum_sovereign(ncd_id):
     """
     NEXUS Quantum Sovereign Audit for a specific NCD instrument.
 
-    Runs a fresh NEXUS Quantum Sovereign Audit (hash-chained, LICK-sealed)
-    across all NCD broadcast targets for the requested instrument.
-    Returns audit_complete=True only when every target verifies and the
-    top-level NEXUS seal holds; fail-closed on missing LICK key.
+    Seals an unchanged instrument snapshot and reports local integrity.
+    Local seals do not confirm broadcast delivery or external registration;
+    audit_complete remains false without verified external delivery evidence.
 
     GET  — read last stored nexus_quantum_sovereign block (no new audit).
     POST — run a fresh audit and persist the result.
