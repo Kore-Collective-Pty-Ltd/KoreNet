@@ -16,6 +16,18 @@ RUN dotnet restore -r linux-x64
 COPY Tools/runbook-executor/runtime/RedisVerifier/Program.cs ./
 RUN dotnet publish -c Release -r linux-x64 --self-contained true --no-restore -o /redis-publish
 
+# kubelogin ships no release newer than v0.2.19, whose published binary links a Go stdlib
+# carrying 9 HIGH findings. Rebuilding the same released commit on a current toolchain
+# clears them; the commit pin replaces the published-checksum check the download had.
+FROM golang:1.26 AS kubelogin-build
+ARG KUBELOGIN_VERSION=v0.2.19
+ARG KUBELOGIN_COMMIT=a9b10fbf8422f0c5b687eb58f26d7995f2fe206d
+ENV GOFLAGS=-buildvcs=false
+RUN git clone --depth 1 --branch "${KUBELOGIN_VERSION}" https://github.com/Azure/kubelogin /src \
+  && test "$(git -C /src rev-parse HEAD)" = "${KUBELOGIN_COMMIT}" \
+  && cd /src \
+  && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o /out/kubelogin .
+
 # Assemble late runtime assets across independent low-depth scratch stages
 # (each FROM scratch resets the graph-driver layer-depth counter; a single
 # stage hit "max depth exceeded" once this crossed ~130 individual COPY
@@ -280,7 +292,6 @@ LABEL org.opencontainers.image.description="KoreNet Runbook Executor — Gated S
 ARG HELM_VERSION=v4.3.0
 ARG HELM_SHA256=86584a54def73570558f66f5111cc53dfed56689637ae32c1201205d494f54fb
 ARG KUBELOGIN_VERSION=v0.2.19
-ARG KUBELOGIN_SHA256=ebaeff02aa899c5cae6a2b954b64fc02738185319df2570f7dc053451efa4b2f
 ARG TERRAFORM_VERSION=1.16.3
 ARG TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8
 
@@ -299,13 +310,9 @@ RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 RUN wget -qO /usr/local/bin/kubectl "https://dl.k8s.io/release/$(wget -qO- https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" \
   && chmod +x /usr/local/bin/kubectl
 
-RUN wget -qO /tmp/kubelogin.zip "https://github.com/Azure/kubelogin/releases/download/${KUBELOGIN_VERSION}/kubelogin-linux-amd64.zip" \
-  && echo "${KUBELOGIN_SHA256}  /tmp/kubelogin.zip" | sha256sum -c - \
-  && unzip -q /tmp/kubelogin.zip -d /tmp/kubelogin \
-  && mv /tmp/kubelogin/bin/linux_amd64/kubelogin /usr/local/bin/kubelogin \
-  && chmod +x /usr/local/bin/kubelogin \
-  && kubelogin --version \
-  && rm -rf /tmp/kubelogin.zip /tmp/kubelogin
+COPY --from=kubelogin-build /out/kubelogin /usr/local/bin/kubelogin
+RUN chmod +x /usr/local/bin/kubelogin \
+  && kubelogin --version
 
 RUN wget -qO /tmp/helm.tar.gz "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" \
   && echo "${HELM_SHA256}  /tmp/helm.tar.gz" | sha256sum -c - \
