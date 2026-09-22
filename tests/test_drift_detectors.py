@@ -39,12 +39,11 @@ DRIFT_DIR = REPO_ROOT / "Scripts" / "drift"
 sys.path.insert(0, str(DRIFT_DIR))
 
 import architecture_drift  # noqa: E402
+import common  # noqa: E402
 import data_drift  # noqa: E402
 import operations_drift  # noqa: E402
 import run_all  # noqa: E402
 import security_drift  # noqa: E402
-
-import common  # noqa: E402
 
 DETECTORS = {
     "architecture": architecture_drift.scan,
