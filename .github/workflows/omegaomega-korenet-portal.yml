@@ -41,12 +41,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Login to ACR
-        uses: azure/docker-login@v2
+      - name: Azure Login
+        uses: azure/login@v2
         with:
-          login-server: korenetsacr.azurecr.io
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      # Service-principal session rather than the ACR admin password.
+      - name: Login to ACR
+        run: az acr login --name korenetsacr
       - name: Build and push image
         run: |
           IMAGE=korenetsacr.azurecr.io/omegaomega-korenet-portal:${{ github.sha }}

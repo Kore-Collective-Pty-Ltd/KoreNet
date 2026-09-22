@@ -170,12 +170,9 @@ jobs:
           echo "Verifying Azure authentication..."
           az account show
 
+      # The azure/login step above already established the session.
       - name: Login to ACR
-        uses: docker/login-action@v3
-        with:
-          registry: korenetsacr.azurecr.io
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
+        run: az acr login --name korenetsacr
 
       - name: Extract metadata
         id: meta
@@ -380,14 +377,6 @@ jobs:
             --from-literal=bitcoin-rpc-password="${{ secrets.BITCOIN_RPC_PASSWORD }}" \
             --from-literal=jwt-bearer="${{ secrets.JWT_BEARER }}" \
             --from-literal=hsm-signing-key-name="${{ secrets.HSM_SIGNING_KEY_NAME }}" \
-            --dry-run=client -o yaml | kubectl apply -f -
-
-          # Create ACR pull secret
-          kubectl create secret docker-registry korenetsacr-secret \
-            --namespace korenet \
-            --docker-server=korenetsacr.azurecr.io \
-            --docker-username=${{ secrets.ACR_USERNAME }} \
-            --docker-password=${{ secrets.ACR_PASSWORD }} \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Validate Helm chart
