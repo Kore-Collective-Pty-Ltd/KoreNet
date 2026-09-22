@@ -100,12 +100,21 @@ public sealed class HostServesContractTests
     }
 
     [Fact]
-    public async Task Readiness_is_served_alongside_the_grpc_surface()
+    public async Task Readiness_is_served_and_names_its_verdict()
     {
         var response = await _fixture.CreateClient().GetAsync("/readyz");
+        var body = await response.Content.ReadAsStringAsync();
 
-        response.IsSuccessStatusCode.Should().BeTrue();
-        (await response.Content.ReadAsStringAsync())
-            .Should().Contain("azure-sql");
+        // The in-memory provider is not relational, so there is no connection to
+        // open and READY is not meaningful here. What matters is that the
+        // endpoint answers and says why - the thing a bare bool hid in-cluster.
+        ((int)response.StatusCode).Should().BeOneOf(200, 503);
+        body.Should().Contain("azure-sql");
+
+        if ((int)response.StatusCode == 503)
+        {
+            body.Should().Contain("reason");
+            body.Should().Contain("detail");
+        }
     }
 }
