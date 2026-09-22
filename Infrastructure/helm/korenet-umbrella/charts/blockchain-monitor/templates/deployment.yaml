@@ -49,6 +49,16 @@ spec:
           # of whether .Values.env is set by the operator. Rendered AFTER
           # the operator block so they win the last-one-wins resolution
           # and cannot be shadowed by plaintext values from values.yaml.
+          - name: VECTOR_ZULU_JWT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-vector-zulu-credentials
+                key: VECTOR_ZULU_JWT_SECRET
+          - name: VECTOR_ZULU_LICK_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-vector-zulu-credentials
+                key: VECTOR_ZULU_LICK_KEY
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:

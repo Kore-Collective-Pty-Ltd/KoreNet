@@ -53,6 +53,16 @@ spec:
             # rejects them outright. koreaudit was wired to both, which is why it
             # crash-looped. SERVICEBUS_CONNECTION_STRING carries a full SAS and is
             # already proven in-cluster by the banking portal.
+            - name: VECTOR_ZULU_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-vector-zulu-credentials
+                  key: VECTOR_ZULU_JWT_SECRET
+            - name: VECTOR_ZULU_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-vector-zulu-credentials
+                  key: VECTOR_ZULU_LICK_KEY
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
