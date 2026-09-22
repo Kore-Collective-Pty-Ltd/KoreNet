@@ -7,7 +7,7 @@ inherited set quarantined but makes any *new* failure fatal, so the number can
 only go down.
 
 Usage:
-    pytest -q -rf | python Scripts/check_test_ratchet.py tests/known-failures.txt
+    pytest -q -rfE | python Scripts/check_test_ratchet.py tests/known-failures.txt
 
 Prune the baseline whenever a test is fixed; a stale entry is reported, never
 enforced, so pruning is safe to defer but never silently required.
@@ -20,8 +20,8 @@ import pathlib
 import re
 import sys
 
-# pytest -rf emits "FAILED <nodeid> - <message>"; the message is volatile.
-RESULT = re.compile(r"^(?:FAILED|ERROR)\s+(\S+?)(?:\s+-\s.*)?$")
+# pytest -rfE emits "FAILED/ERROR <nodeid> - <message>"; the message is volatile.
+RESULT = re.compile(r"^(?:FAILED|ERROR)\s+([^\s\[]+(?:\[[^\r\n]*?\])?)(?:\s+-\s.*)?$")
 
 # The runner appends the pytest exit status as the last line. Output cannot be
 # used for this: pyproject sets addopts "-q", so a "-q" on the command line
@@ -97,6 +97,15 @@ def main() -> int:
             "timeout, 137 a kill. A truncated run reports fewer failures than "
             "it would have, which must not be read as an improvement. "
             "Refusing to report a pass.",
+            file=sys.stderr,
+        )
+        return 1
+
+    if status == 1 and not failing:
+        print(
+            "pytest reported failures but no FAILED or ERROR node IDs were "
+            "captured. Use -rfE to include setup/teardown errors. "
+            "Refusing to treat an incomplete report as a pass.",
             file=sys.stderr,
         )
         return 1
