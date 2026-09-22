@@ -43,6 +43,16 @@ spec:
         env:
           {{- toYaml .Values.env | nindent 10 }}
           {{- if .Values.secretProvider.enabled }}
+          - name: VECTOR_ZULU_JWT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-vector-zulu-credentials
+                key: VECTOR_ZULU_JWT_SECRET
+          - name: VECTOR_ZULU_LICK_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-vector-zulu-credentials
+                key: VECTOR_ZULU_LICK_KEY
           - name: ConnectionStrings__PaymentsSA
             valueFrom:
               secretKeyRef:
