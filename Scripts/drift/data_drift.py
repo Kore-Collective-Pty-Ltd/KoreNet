@@ -51,27 +51,99 @@ DETECTOR = "data"
 # Deliberately narrow. Each of these names asserts that an external record was
 # consulted, so setting one without consulting anything is a lie by assignment.
 RECONCILIATION_FLAGS = {
-    "reconciled", "is_reconciled", "reconciliation_verified", "reconciliation_confirmed",
-    "bank_confirmed", "bank_acknowledged", "settlement_confirmed", "settlement_verified",
-    "custody_confirmed", "funds_verified", "funds_confirmed", "proof_verified",
-    "credit_confirmed", "debit_confirmed", "payment_confirmed", "balance_verified",
-    "anchor_verified", "signature_verified", "counterparty_confirmed",
+    "reconciled",
+    "is_reconciled",
+    "reconciliation_verified",
+    "reconciliation_confirmed",
+    "bank_confirmed",
+    "bank_acknowledged",
+    "settlement_confirmed",
+    "settlement_verified",
+    "custody_confirmed",
+    "funds_verified",
+    "funds_confirmed",
+    "proof_verified",
+    "credit_confirmed",
+    "debit_confirmed",
+    "payment_confirmed",
+    "balance_verified",
+    "anchor_verified",
+    "signature_verified",
+    "counterparty_confirmed",
 }
 
-TRUTHY_LITERALS = {True, "CONFIRMED", "RECONCILED", "MATCHED", "VERIFIED", "SETTLED",
-                   "confirmed", "reconciled", "matched", "verified", "settled"}
+TRUTHY_LITERALS = {
+    True,
+    "CONFIRMED",
+    "RECONCILED",
+    "MATCHED",
+    "VERIFIED",
+    "SETTLED",
+    "confirmed",
+    "reconciled",
+    "matched",
+    "verified",
+    "settled",
+}
 
 # Calls that constitute actually checking something. Anything outside this set
 # still counts as work — the rule only fires when the function calls nothing at
 # all that could have reached a counterparty, a ledger or a store.
 INERT_CALLS = {
-    "dict", "list", "str", "int", "float", "bool", "len", "sorted", "append",
-    "get", "items", "keys", "values", "update", "format", "join", "split",
-    "isoformat", "now", "utcnow", "uuid4", "strip", "lower", "upper", "replace",
-    "print", "isinstance", "getattr", "setattr", "Decimal", "round", "abs",
-    "startswith", "endswith", "json", "dumps", "loads", "model_dump", "copy",
-    "range", "enumerate", "zip", "any", "all", "min", "max", "sum", "type",
-    "hexdigest", "sha256", "encode", "decode", "timedelta", "strftime",
+    "dict",
+    "list",
+    "str",
+    "int",
+    "float",
+    "bool",
+    "len",
+    "sorted",
+    "append",
+    "get",
+    "items",
+    "keys",
+    "values",
+    "update",
+    "format",
+    "join",
+    "split",
+    "isoformat",
+    "now",
+    "utcnow",
+    "uuid4",
+    "strip",
+    "lower",
+    "upper",
+    "replace",
+    "print",
+    "isinstance",
+    "getattr",
+    "setattr",
+    "Decimal",
+    "round",
+    "abs",
+    "startswith",
+    "endswith",
+    "json",
+    "dumps",
+    "loads",
+    "model_dump",
+    "copy",
+    "range",
+    "enumerate",
+    "zip",
+    "any",
+    "all",
+    "min",
+    "max",
+    "sum",
+    "type",
+    "hexdigest",
+    "sha256",
+    "encode",
+    "decode",
+    "timedelta",
+    "strftime",
 }
 
 
@@ -96,15 +168,21 @@ def _sets_flag_literally(fn: ast.AST) -> list[str]:
                 targets.append(node.target.attr)
         elif isinstance(node, ast.Dict):
             for key, val in zip(node.keys, node.values):
-                if (isinstance(key, ast.Constant) and isinstance(key.value, str)
-                        and key.value.lower() in RECONCILIATION_FLAGS
-                        and isinstance(val, ast.Constant) and val.value in TRUTHY_LITERALS):
+                if (
+                    isinstance(key, ast.Constant)
+                    and isinstance(key.value, str)
+                    and key.value.lower() in RECONCILIATION_FLAGS
+                    and isinstance(val, ast.Constant)
+                    and val.value in TRUTHY_LITERALS
+                ):
                     found.append(key.value.lower())
             continue
         elif isinstance(node, ast.keyword) and node.arg:
-            if (node.arg.lower() in RECONCILIATION_FLAGS
-                    and isinstance(node.value, ast.Constant)
-                    and node.value.value in TRUTHY_LITERALS):
+            if (
+                node.arg.lower() in RECONCILIATION_FLAGS
+                and isinstance(node.value, ast.Constant)
+                and node.value.value in TRUTHY_LITERALS
+            ):
                 found.append(node.arg.lower())
             continue
         else:
@@ -154,7 +232,10 @@ def _self_asserted_reconciliation(root: Path, report: DriftReport) -> None:
             ordinal = seen.get(node.name, 0)
             seen[node.name] = ordinal + 1
             report.add(
-                "SELF_ASSERTED_RECONCILIATION", rel, node.name, ordinal,
+                "SELF_ASSERTED_RECONCILIATION",
+                rel,
+                node.name,
+                ordinal,
                 detail=f"sets {sorted(set(flags))} with no verification call",
             )
 
@@ -183,10 +264,12 @@ _SQL_FLOAT_MONEY = re.compile(
 )
 
 # ``float`` on a rate, a ratio or a score is correct; only stored money is wrong.
-_NOT_MONEY = re.compile(r"rate|ratio|score|percent|pct|factor|weight|confidence"
-                        r"|latency|duration|seconds|ms\b|threshold|temperature"
-                        r"|time|elapsed",
-                        re.IGNORECASE)
+_NOT_MONEY = re.compile(
+    r"rate|ratio|score|percent|pct|factor|weight|confidence"
+    r"|latency|duration|seconds|ms\b|threshold|temperature"
+    r"|time|elapsed",
+    re.IGNORECASE,
+)
 
 # Bare generic identifiers match a money word but carry no evidence of holding
 # money: ``double Value`` is as likely a metric or a config reading. Flagging
@@ -219,7 +302,10 @@ def _float_money(root: Path, report: DriftReport) -> None:
             ordinal = seen.get(field_name.lower(), 0)
             seen[field_name.lower()] = ordinal + 1
             report.add(
-                "FLOAT_MONEY_FIELD", rel, field_name.lower(), ordinal,
+                "FLOAT_MONEY_FIELD",
+                rel,
+                field_name.lower(),
+                ordinal,
                 detail="monetary field typed as binary float; use decimal/numeric",
             )
 
@@ -234,11 +320,14 @@ _IDENTIFIER_KEY = re.compile(
     r"|sort_?code|routing_?number|aba|msisdn_?account|vault_?account)\b",
     re.IGNORECASE,
 )
+_IDENTIFIER_CANDIDATE = re.compile(
+    _IDENTIFIER_KEY.pattern.replace(r"\b", ""), _IDENTIFIER_KEY.flags
+)
 _PLACEHOLDER_VALUE = re.compile(
     r"^(?:"
-    r"[0Xx\-]{6,}"                      # 000000, XXXXXX, ------
-    r"|(\d)\1{5,}"                      # 111111...
-    r"|1234567\d*"                      # 1234567890
+    r"[0Xx\-]{6,}"  # 000000, XXXXXX, ------
+    r"|(\d)\1{5,}"  # 111111...
+    r"|1234567\d*"  # 1234567890
     r"|(?:ACCT|ACC|IBAN|BIC|UETR)[-_]?(?:PLACEHOLDER|TBD|PENDING|UNKNOWN|NA|NONE)"
     r"|TBD|PENDING|UNKNOWN|N/?A|NONE|NULL"
     r")$",
@@ -250,8 +339,11 @@ _ASSIGNMENT = re.compile(
 
 
 def _placeholder_identifiers(root: Path, report: DriftReport) -> None:
-    for path in iter_files(root, report=report, suffixes=(".py", ".cs", ".ts", ".js", ".json",
-                                           ".yaml", ".yml", ".sql")):
+    for path in iter_files(
+        root,
+        report=report,
+        suffixes=(".py", ".cs", ".ts", ".js", ".json", ".yaml", ".yml", ".sql"),
+    ):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue
@@ -262,16 +354,23 @@ def _placeholder_identifiers(root: Path, report: DriftReport) -> None:
             continue
         seen: dict[str, int] = {}
         for line in text.splitlines():
+            if not _IDENTIFIER_CANDIDATE.search(line):
+                continue
             for match in _ASSIGNMENT.finditer(line):
                 name, value = match.group(1), match.group(2).strip()
-                if not _IDENTIFIER_KEY.fullmatch(name) and not _IDENTIFIER_KEY.search(name):
+                if not _IDENTIFIER_KEY.fullmatch(name) and not _IDENTIFIER_KEY.search(
+                    name
+                ):
                     continue
                 if not _PLACEHOLDER_VALUE.match(value):
                     continue
                 ordinal = seen.get(name.lower(), 0)
                 seen[name.lower()] = ordinal + 1
                 report.add(
-                    "PLACEHOLDER_ACCOUNT_IDENTIFIER", rel, name.lower(), ordinal,
+                    "PLACEHOLDER_ACCOUNT_IDENTIFIER",
+                    rel,
+                    name.lower(),
+                    ordinal,
                     detail="placeholder-shaped value on a settlement identifier",
                 )
 
