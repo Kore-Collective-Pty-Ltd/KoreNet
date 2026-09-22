@@ -64,6 +64,10 @@ jobs:
           python -m pip install -r Scripts/requirements.txt
           python -m pip install -r infra/sql/requirements.txt
           python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy
+          # collect-only is enforced, so a module missing here fails the whole
+          # job before a single test runs. These three are imported by tests but
+          # declared in no requirements file.
+          python -m pip install jsonschema bcrypt pymupdf
 
       - name: Run tests
         shell: bash
