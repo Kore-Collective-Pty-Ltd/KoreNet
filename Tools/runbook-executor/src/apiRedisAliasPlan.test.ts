@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { prepareApiRedisAliases, redisSpecSha256 } from './apiRedisAliasPlan';
-import { API_REDIS_ALIAS_RUNBOOK_ID, apiRedisKube, dispatchApiRedisAliases, redisKubeConfiguration, RedisRunbookIo } from './apiRedisAliasRunbook';
+import { API_REDIS_ALIAS_RUNBOOK_ID, apiRedisKube, dispatchApiRedisAliases, redisKubeConfiguration, RedisRunbookIo, verifyCanonicalRedis } from './apiRedisAliasRunbook';
 
 const uid = '865d11e1-2c4b-49db-a4f9-68f4edd46236';
 const image = `korenetsacr.azurecr.io/korenet-api@sha256:${'a'.repeat(64)}`;
@@ -174,6 +174,47 @@ function harness(fault = '') {
   };
   return { parameters, io, events, patches: () => patches, deployment: () => deployment };
 }
+
+test.each([
+  [2, 'REDIS_INPUT_REJECTED'], [3, 'REDIS_CONFIG_REJECTED'], [4, 'REDIS_AUTH_FAILED'],
+  [5, 'REDIS_CONNECT_FAILED'], [6, 'REDIS_TIMEOUT'],
+])('verifier exit %s is reported as a non-sensitive category', async (exitCode, category) => {
+  const child = Object.assign(new EventEmitter(), {
+    stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough(), kill: jest.fn(),
+  });
+  const spawn = jest.spyOn(childProcess, 'spawn').mockReturnValue(child as unknown as ReturnType<typeof childProcess.spawn>);
+  try {
+    const pending = verifyCanonicalRedis('korenet-redis.redis.cache.windows.net:6380,password=synthetic-sensitive,ssl=true');
+    await new Promise<void>(resolve => setImmediate(resolve));
+    child.stderr.write(category);
+    child.emit('close', exitCode);
+    await expect(pending).rejects.toThrow(`Canonical Redis verification failed: ${category}`);
+    expect(spawn).toHaveBeenCalledWith('/app/redis-verifier/RedisVerifier', [], expect.anything());
+  } finally {
+    spawn.mockRestore();
+    child.stdin.destroy();
+    child.stdout.destroy();
+    child.stderr.destroy();
+  }
+});
+
+test('an unmapped verifier exit code never invents a category', async () => {
+  const child = Object.assign(new EventEmitter(), {
+    stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough(), kill: jest.fn(),
+  });
+  const spawn = jest.spyOn(childProcess, 'spawn').mockReturnValue(child as unknown as ReturnType<typeof childProcess.spawn>);
+  try {
+    const pending = verifyCanonicalRedis('korenet-redis.redis.cache.windows.net:6380,password=synthetic-sensitive,ssl=true');
+    await new Promise<void>(resolve => setImmediate(resolve));
+    child.emit('close', 1);
+    await expect(pending).rejects.toThrow('PROCESS_EXIT_FAILED');
+  } finally {
+    spawn.mockRestore();
+    child.stdin.destroy();
+    child.stdout.destroy();
+    child.stderr.destroy();
+  }
+});
 
 test.each([
   ['start', 'PROCESS_START_FAILED'], ['input', 'PROCESS_INPUT_FAILED'],

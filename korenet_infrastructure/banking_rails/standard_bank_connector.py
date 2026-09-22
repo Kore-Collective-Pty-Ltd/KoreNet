@@ -801,7 +801,9 @@ class StandardBankConnector(SARailConnector):
         API credentials (Key Vault-sourced); without them the account is skipped
         explicitly, and a non-OK HTTP response raises so the puller records it.
         """
-        if not getattr(self, "_client_id", "") or not getattr(self, "_client_secret", ""):
+        if not getattr(self, "_client_id", "") or not getattr(
+            self, "_client_secret", ""
+        ):
             raise NotImplementedError(
                 "Standard Bank statement retrieval requires "
                 "STANDARD_BANK_CLIENT_ID/STANDARD_BANK_CLIENT_SECRET"
@@ -821,7 +823,9 @@ class StandardBankConnector(SARailConnector):
                 f"HTTP {sb.get('http_status')}"
             )
         return statement_from_api(
-            account, {"transactions": sb.get("transactions", [])}, default_currency="ZAR"
+            account,
+            {"transactions": sb.get("transactions", [])},
+            default_currency="ZAR",
         )
 
     def health_check(self) -> Dict[str, Any]:

@@ -148,10 +148,16 @@ class MorganStanleyConnector(BankingRailConnector):
             "X-KoreNet-Auth": "SUPERADMIN",
             "X-KoreNet-Auth-Method": "mTLS+LICK",
         }
-        if os.environ.get("KORENET_SOVEREIGN_STACK_OVERRIDE", "").strip().lower() in truthy:
+        if (
+            os.environ.get("KORENET_SOVEREIGN_STACK_OVERRIDE", "").strip().lower()
+            in truthy
+        ):
             headers["X-Sovereign-Stack-Override"] = "1"
             headers["X-KoreNet-Sovereign-Override"] = "1"
-        if os.environ.get("KORENET_MTLS_SUPERADMIN_OVERRIDE", "").strip().lower() in truthy:
+        if (
+            os.environ.get("KORENET_MTLS_SUPERADMIN_OVERRIDE", "").strip().lower()
+            in truthy
+        ):
             headers["X-Mtls-Superadmin-Override"] = "1"
             headers["X-KoreNet-Mtls-Superadmin-Override"] = "1"
         return headers
@@ -198,7 +204,9 @@ class MorganStanleyConnector(BankingRailConnector):
         if secret:
             return secret
 
-        vault_name = os.environ.get("MORGAN_STANLEY_OPERATOR_APPROVAL_KEYVAULT_NAME", "")
+        vault_name = os.environ.get(
+            "MORGAN_STANLEY_OPERATOR_APPROVAL_KEYVAULT_NAME", ""
+        )
         secret_name = os.environ.get(
             "MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET_NAME",
             OPERATOR_APPROVAL_SECRET_DEFAULT_NAME,
@@ -255,17 +263,21 @@ class MorganStanleyConnector(BankingRailConnector):
 
         FAIL-GATED: Missing credentials = connection failure, NOT sovereign override.
         """
-        self._client_id = credentials.get("morgan_stanley_client_id", "") or os.environ.get(
-            "MORGAN_STANLEY_CLIENT_ID", ""
-        ) or os.environ.get("morgan_stanley_client_id", "")
-        self._client_secret = credentials.get(
-            "morgan_stanley_client_secret", ""
-        ) or os.environ.get("MORGAN_STANLEY_CLIENT_SECRET", "") or os.environ.get(
-            "morgan_stanley_client_secret", ""
+        self._client_id = (
+            credentials.get("morgan_stanley_client_id", "")
+            or os.environ.get("MORGAN_STANLEY_CLIENT_ID", "")
+            or os.environ.get("morgan_stanley_client_id", "")
         )
-        self._api_key = credentials.get("morgan_stanley_api_key", "") or os.environ.get(
-            "MORGAN_STANLEY_API_KEY", ""
-        ) or os.environ.get("morgan_stanley_api_key", "")
+        self._client_secret = (
+            credentials.get("morgan_stanley_client_secret", "")
+            or os.environ.get("MORGAN_STANLEY_CLIENT_SECRET", "")
+            or os.environ.get("morgan_stanley_client_secret", "")
+        )
+        self._api_key = (
+            credentials.get("morgan_stanley_api_key", "")
+            or os.environ.get("MORGAN_STANLEY_API_KEY", "")
+            or os.environ.get("morgan_stanley_api_key", "")
+        )
         self._channel = credentials.get("channel", "API_GATEWAY")
         self._lick_variants = credentials.get("lick_variants", [])
         self._uv_variants = credentials.get("uv_variants", [])

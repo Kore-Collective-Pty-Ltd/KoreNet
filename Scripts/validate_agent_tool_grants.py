@@ -14,9 +14,9 @@ This validator turns that binding into an assertion:
    authorised-agent list. An agent holding that server without being on the
    list has authority AGENTS.md never granted it.
 
-Grants are server-level globs (``graph-mcp/*``) while the AGENTS.md lists are
-tool-level, so holding the server implies holding its gated write tools. That
-coarseness is the drift: it is recorded per surface in ``DRIFT_BASELINE`` as a
+Wildcard grants (``graph-mcp/*``) imply all gated tools on that server. Explicit
+grants are checked against known tool names and their individual write surfaces.
+Unknown explicit tools fail closed. Existing wildcard drift is recorded in ``DRIFT_BASELINE`` as a
 ratchet that may only shrink. A new holder fails the build; a holder removed
 from a manifest without being removed from the baseline also fails, so the
 baseline cannot go stale.
@@ -143,6 +143,11 @@ GATED_SURFACES = (
 # amending governance, so this is tracked as a holder census that may only
 # shrink, never as an authorisation check.
 UNGOVERNED_GATED_SERVERS = ("runbook-mcp",)
+
+NON_GATED_EXPLICIT_TOOLS = {
+    "eventbus-mcp": frozenset({"eventbus_peek", "eventbus_publish"}),
+    "graph-mcp": frozenset({"msgraph_listSubscriptions", "msgraph_postTeamsMessage"}),
+}
 
 # Pre-existing drift, recorded 2026-09-13. RATCHET: entries may be removed as
 # grants are revoked or AGENTS.md lists are extended under the governance gate,
@@ -381,7 +386,8 @@ def parse_tools(text: str) -> list[str] | None:
             or re.fullmatch(
                 r"[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*(?:/\*)?",
                 tool.value,
-            ) is None
+            )
+            is None
             or tool.value in seen
         ):
             return None
@@ -390,10 +396,23 @@ def parse_tools(text: str) -> list[str] | None:
     return tools
 
 
-def server_id(grant: str) -> str:
-    """``graph-mcp/*`` -> ``graph-mcp``. Only the trailing glob is stripped:
-    ``microsoft/playwright-mcp`` legitimately contains a slash."""
-    return grant[:-2] if grant.endswith("/*") else grant
+def server_id(grant: str, known_servers: Iterable[str] = ()) -> str:
+    """Resolve explicit tools against known server IDs, preserving namespaced IDs."""
+    if grant.endswith("/*"):
+        return grant[:-2]
+    servers = set(known_servers)
+    if grant in servers:
+        return grant
+    for server in sorted(servers, key=len, reverse=True):
+        if grant.startswith(server + "/") and "/" not in grant[len(server) + 1 :]:
+            return server
+    return grant
+
+
+def grants_surface(tools: Iterable[str], surface: Surface) -> bool:
+    accepted = {surface.server, surface.server + "/*"}
+    accepted.update(surface.server + "/" + tool for tool in surface.tools)
+    return bool(set(tools) & accepted)
 
 
 def fleet_table(agents_md: str) -> dict[str, str]:
@@ -481,16 +500,33 @@ def main() -> int:
         return 1
 
     grants: dict[str, set[str]] = {}
+    tool_grants: dict[str, list[str]] = {}
+    known_servers = hub_servers | BUILTIN_TOOLS | EXTENSION_CONTRIBUTED
     for path in manifests:
         slug = path.name[: -len(".agent.md")]
         tools = parse_tools(path.read_text(encoding="utf-8"))
         if tools is None:
-            failures.append(f"{slug}: missing, malformed or ambiguous frontmatter tool grants")
+            failures.append(
+                f"{slug}: missing, malformed or ambiguous frontmatter tool grants"
+            )
             continue
-        grants[slug] = {server_id(t) for t in tools}
+        tool_grants[slug] = tools
+        grants[slug] = {server_id(tool, known_servers) for tool in tools}
+        for tool in tools:
+            server = server_id(tool, known_servers)
+            if tool in {server, server + "/*"}:
+                continue
+            allowed_tools = set(NON_GATED_EXPLICIT_TOOLS.get(server, ()))
+            for surface in GATED_SURFACES:
+                if surface.server == server:
+                    allowed_tools.update(surface.tools)
+            if tool[len(server) + 1 :] not in allowed_tools:
+                failures.append(f"{slug}: unknown explicit tool grant -> '{tool}'")
 
         if slug not in name_to_slug.values():
-            failures.append(f"{slug}: manifest is not listed in the AGENTS.md fleet table")
+            failures.append(
+                f"{slug}: manifest is not listed in the AGENTS.md fleet table"
+            )
 
     # (b) every granted server must be loadable from the hub.
     for slug, servers in sorted(grants.items()):
@@ -516,7 +552,11 @@ def main() -> int:
                 f"{HUB.relative_to(REPO).as_posix()} - the authorised list governs nothing"
             )
         allowed = authorised_agents(agents_md, surface.section, name_to_slug, failures)
-        holders = {slug for slug, servers in grants.items() if surface.server in servers}
+        holders = {
+            slug
+            for slug, tools in tool_grants.items()
+            if grants_surface(tools, surface)
+        }
 
         missing = sorted(allowed - holders)
         if missing:
@@ -527,7 +567,12 @@ def main() -> int:
             )
 
         unauthorised = holders - allowed
-        ratchet(surface.key, unauthorised, DRIFT_BASELINE.get(surface.key, frozenset()), failures)
+        ratchet(
+            surface.key,
+            unauthorised,
+            DRIFT_BASELINE.get(surface.key, frozenset()),
+            failures,
+        )
         surface_report.append(
             f"  {surface.key:<22} server={surface.server:<14} "
             f"authorised={len(allowed):<3} holders={len(holders):<3} "
@@ -554,7 +599,9 @@ def main() -> int:
         )
 
     print(f"agents checked: {len(grants)}")
-    print(f"hub servers registered: {len(hub_servers)} ({len(watched)} watchdog-monitored)")
+    print(
+        f"hub servers registered: {len(hub_servers)} ({len(watched)} watchdog-monitored)"
+    )
     print("gated write surfaces:")
     for line in surface_report:
         print(line)

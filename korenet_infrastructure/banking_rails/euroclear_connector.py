@@ -20,13 +20,13 @@ Kill-switch: EUROCLEAR-KILL-OVERRIDE-OMEGA
 
 from __future__ import annotations
 
-import hmac
 import hashlib
+import hmac
 import json
 import logging
 import os
-from decimal import Decimal, InvalidOperation
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Dict, Optional
 from urllib.parse import urlparse
@@ -51,8 +51,11 @@ EUROCLEAR_BIC = "MGTCBEBEECL"
 def rail_request_id(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()[:32]
 
+
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [euroclear_connector]: event_bus_singleton import failed -- "
@@ -155,12 +158,26 @@ class EuroclearConnector(BankingRailConnector):
             )
             try:
                 _conn = os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
-                _hub = os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+                _hub = os.environ.get(
+                    "KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors"
+                )
                 if _conn:
-                    from azure.eventhub import EventHubProducerClient as _EHP, EventData as _EHD  # type: ignore
-                    _pl = json.dumps({"event_type": "LICK_KEY_MISSING", "severity": "CRITICAL", "source": "euroclear_connector._lick_sign"}).encode()
+                    from azure.eventhub import EventData as _EHD
+                    from azure.eventhub import (
+                        EventHubProducerClient as _EHP,  # type: ignore
+                    )
+
+                    _pl = json.dumps(
+                        {
+                            "event_type": "LICK_KEY_MISSING",
+                            "severity": "CRITICAL",
+                            "source": "euroclear_connector._lick_sign",
+                        }
+                    ).encode()
                     with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
-                        _b = _ehc.create_batch(); _b.add(_EHD(_pl)); _ehc.send_batch(_b)
+                        _b = _ehc.create_batch()
+                        _b.add(_EHD(_pl))
+                        _ehc.send_batch(_b)
             except Exception:
                 pass  # Absolute last-resort EH emit
             raise RuntimeError(
@@ -176,8 +193,10 @@ class EuroclearConnector(BankingRailConnector):
             "X-Sovereign-Version": VERSION,
         }
         try:
-            import requests
             from urllib.parse import urlencode
+
+            import requests
+
             resp = requests.post(
                 url,
                 data=urlencode(form_data),
@@ -191,16 +210,25 @@ class EuroclearConnector(BankingRailConnector):
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
         except Exception as _req_exc:
-            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
         try:
-            import urllib.request, urllib.parse
+            import urllib.parse
+            import urllib.request
+
             data = urllib.parse.urlencode(form_data).encode()
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-            raise RuntimeError("urllib fallback does not support required Euroclear mTLS")
+            raise RuntimeError(
+                "urllib fallback does not support required Euroclear mTLS"
+            )
         except Exception as e:
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
-    def _http_post(self, url: str, payload: dict, token: str = "", timeout: int = 15) -> dict:
+    def _http_post(
+        self, url: str, payload: dict, token: str = "", timeout: int = 15
+    ) -> dict:
         headers = {
             "Content-Type": "application/json",
             "X-Sovereign-Version": VERSION,
@@ -212,8 +240,13 @@ class EuroclearConnector(BankingRailConnector):
             headers["Authorization"] = f"Bearer {bearer}"
         try:
             import requests
+
             resp = requests.post(
-                url, json=payload, headers=headers, cert=self._mtls_cert(), timeout=timeout
+                url,
+                json=payload,
+                headers=headers,
+                cert=self._mtls_cert(),
+                timeout=timeout,
             )
             try:
                 body = resp.json()
@@ -221,9 +254,14 @@ class EuroclearConnector(BankingRailConnector):
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
         except Exception as _req_exc:
-            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
         try:
-            raise RuntimeError("urllib fallback does not support required Euroclear mTLS")
+            raise RuntimeError(
+                "urllib fallback does not support required Euroclear mTLS"
+            )
         except Exception as e:
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
@@ -237,16 +275,24 @@ class EuroclearConnector(BankingRailConnector):
             headers["Authorization"] = f"Bearer {bearer}"
         try:
             import requests
-            resp = requests.get(url, headers=headers, cert=self._mtls_cert(), timeout=timeout)
+
+            resp = requests.get(
+                url, headers=headers, cert=self._mtls_cert(), timeout=timeout
+            )
             try:
                 body = resp.json()
             except Exception:
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
         except Exception as _req_exc:
-            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
         try:
-            raise RuntimeError("urllib fallback does not support required Euroclear mTLS")
+            raise RuntimeError(
+                "urllib fallback does not support required Euroclear mTLS"
+            )
         except Exception as e:
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
@@ -281,7 +327,9 @@ class EuroclearConnector(BankingRailConnector):
         body = result["body"]
         self._oauth_token = str(body.get("access_token", "")).strip()
         if not self._oauth_token:
-            raise ConnectionError("Euroclear auth response did not include access_token")
+            raise ConnectionError(
+                "Euroclear auth response did not include access_token"
+            )
         expires_in = body.get("expires_in", 3600)
         self._token_expiry = datetime.now(timezone.utc) + timedelta(seconds=expires_in)
         logger.info("Euroclear: OAuth2 token acquired, expires in %ds", expires_in)
@@ -306,20 +354,27 @@ class EuroclearConnector(BankingRailConnector):
         if credentials.get("euroclear_api_base"):
             self._api_base = str(credentials["euroclear_api_base"]).strip().rstrip("/")
         if credentials.get("euroclear_client_cert_path"):
-            self._client_cert_path = str(credentials["euroclear_client_cert_path"]).strip()
+            self._client_cert_path = str(
+                credentials["euroclear_client_cert_path"]
+            ).strip()
         if credentials.get("euroclear_client_key_path"):
-            self._client_key_path = str(credentials["euroclear_client_key_path"]).strip()
+            self._client_key_path = str(
+                credentials["euroclear_client_key_path"]
+            ).strip()
 
         try:
             self._authenticate()
             self._connected = True
             self._connectivity_status = "CONNECTED"
-            _eb_publish("banking-rail-events", {
-                "event": "euroclear_connected",
-                "bic": EUROCLEAR_BIC,
-                "version": VERSION,
-                "ts": datetime.now(timezone.utc).isoformat(),
-            })
+            _eb_publish(
+                "banking-rail-events",
+                {
+                    "event": "euroclear_connected",
+                    "bic": EUROCLEAR_BIC,
+                    "version": VERSION,
+                    "ts": datetime.now(timezone.utc).isoformat(),
+                },
+            )
             return True
         except Exception as exc:
             self._oauth_token = None
@@ -353,7 +408,9 @@ class EuroclearConnector(BankingRailConnector):
         if amount <= 0:
             raise ValueError("Euroclear amount must be positive")
         if not request.idempotency_key or not request.uetr or not request.kore_id:
-            raise ValueError("Euroclear submission requires idempotency_key, UETR, and KoreID")
+            raise ValueError(
+                "Euroclear submission requires idempotency_key, UETR, and KoreID"
+            )
 
         settlement_payload = {
             "sovereign_version": VERSION,
@@ -393,7 +450,9 @@ class EuroclearConnector(BankingRailConnector):
             raw_response=body,
             error_code="" if accepted else "EUROCLEAR_PROVIDER_ID_MISSING",
             error_message=(
-                "" if accepted else "Euroclear did not return a provider-issued instruction ID"
+                ""
+                if accepted
+                else "Euroclear did not return a provider-issued instruction ID"
             ),
         )
 
@@ -471,7 +530,9 @@ class EuroclearConnector(BankingRailConnector):
         result = self._http_post(
             f"{self._api_base}/beneficiaries/validate",
             {
-                "idempotency_key": rail_request_id(f"{account}|{branch}|{account_type}"),
+                "idempotency_key": rail_request_id(
+                    f"{account}|{branch}|{account_type}"
+                ),
                 "account": account,
                 "branch": branch,
                 "account_type": account_type,

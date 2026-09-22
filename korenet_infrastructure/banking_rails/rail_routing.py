@@ -42,6 +42,7 @@ from typing import List, Optional
 
 from .base import BankingRailType
 
+
 def _dec_env(name: str, default: str) -> Decimal:
     raw = os.environ.get(name, "").strip()
     try:

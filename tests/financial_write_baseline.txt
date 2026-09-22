@@ -5,7 +5,6 @@ Scripts/allocate_royal_dragon_vaults.py::allocate#0
 Scripts/backfill_gfo36_transaction_parties.py::backfill#0
 Scripts/complete_vault_pairing_and_deliverables.py::main#0
 Scripts/deploy_vault_pairings_to_postgres.py::deploy_vault_pairings#0
-Scripts/morgan_stanley/ms_vale_proxy_server.py::_upsert_settlement#0
 Scripts/ops/seed_deutsche_vault_data_plane.py::seed#0
 Scripts/ops/seed_kraken_vault_data_plane.py::seed#0
 Scripts/provision_royal_dragon_vaults.py::seed#0

@@ -58,8 +58,9 @@ def _truthy(raw: str | None) -> bool:
 
 def _env_flag(*keys: str, default: bool = False) -> bool:
     for key in keys:
-        if _truthy(os.environ.get(key)):
-            return True
+        value = os.environ.get(key)
+        if value is not None and value.strip():
+            return _truthy(value)
     return default
 
 

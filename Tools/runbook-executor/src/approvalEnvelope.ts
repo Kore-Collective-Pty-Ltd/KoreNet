@@ -7,6 +7,7 @@ import {
 import {
   type ApprovalProvenanceClaim,
   type ApprovalProvenanceQuery,
+  type ApprovalProvenanceQueryResult,
   type VerifiedApprovalProvenanceRecord,
   createApprovalProvenanceClaim,
   hashApprovalEnvelope,
@@ -90,7 +91,7 @@ export type ApprovalVerificationResult =
 
 export interface ApprovalNonceStore {
   consume(claim: ApprovalProvenanceClaim): Promise<boolean>;
-  query(query: ApprovalProvenanceQuery): Promise<VerifiedApprovalProvenanceRecord[]>;
+  query(query: ApprovalProvenanceQuery): Promise<ApprovalProvenanceQueryResult>;
   assertReady(): Promise<void>;
 }
 
@@ -104,12 +105,12 @@ export class InMemoryApprovalNonceStore implements ApprovalNonceStore {
     return true;
   }
 
-  async query(query: ApprovalProvenanceQuery): Promise<VerifiedApprovalProvenanceRecord[]> {
+  async query(query: ApprovalProvenanceQuery): Promise<ApprovalProvenanceQueryResult> {
     validateApprovalProvenanceQuery(query);
-    return [...this.records.values()]
+    const matches = [...this.records.values()]
       .filter((record) => matchesApprovalProvenanceQuery(record, query))
-      .sort((left, right) => right.recordedAt.localeCompare(left.recordedAt))
-      .slice(0, query.limit);
+      .sort((left, right) => right.recordedAt.localeCompare(left.recordedAt));
+    return { records: matches.slice(0, query.limit), scanned: this.records.size, scanComplete: true };
   }
 
   async assertReady(): Promise<void> {}

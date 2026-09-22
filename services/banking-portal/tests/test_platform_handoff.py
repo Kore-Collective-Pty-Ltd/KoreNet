@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -10,7 +11,7 @@ import pytest
 SERVICE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SERVICE_ROOT))
 
-from platform_handoff import CONTRACT_PATH, EQUIPMENT_ENV, evaluate_platform_handoff
+from platform_handoff import CONTRACT_PATH, EQUIPMENT_ENV, REQUIRED_CHECKS, evaluate_platform_handoff
 
 DEPLOYED_IMAGE = re.compile(
     r"^\s*image:\s*(korenetsacr\.azurecr\.io/korebank-portal@sha256:[a-f0-9]{64})\s*$",
@@ -115,7 +116,7 @@ def test_incomplete_evidence_cannot_promote_production_ready(tmp_path, defect):
     assert result["implementationStatus"] != "PRODUCTION_READY"
 
 
-def test_complete_passing_contract_retains_existing_readiness_semantics(tmp_path):
+def test_pass_labels_without_evidence_cannot_approve_production(tmp_path):
     document = json.loads(CONTRACT_PATH.read_text("utf-8"))
     document["handoff"]["requiredChecks"] = {
         name: "PASS" for name in document["handoff"]["requiredChecks"]
@@ -128,8 +129,128 @@ def test_complete_passing_contract_retains_existing_readiness_semantics(tmp_path
         **{variable: "configured" for variable in EQUIPMENT_ENV.values()},
         "KOREBANK_PLATFORM_HANDOFF_PATH": str(path),
     })
+    assert result["evidenceCoverageBlockers"]
+    assert result["handoff"]["productionReady"] is False
+
+
+@pytest.fixture()
+def evidenced_release(tmp_path):
+    document = json.loads(CONTRACT_PATH.read_text("utf-8"))
+    artifact = tmp_path / "fixture-receipt.txt"
+    artifact.write_text("Synthetic test evidence only", encoding="utf-8")
+    receipt = {
+        "completedAtUtc": "2026-01-01T00:00:00Z",
+        "completedBy": "test-reviewer",
+        "releaseId": "test-release",
+        "sourceCommit": "a" * 40,
+        "imageDigest": "sha256:" + "b" * 64,
+        "rolloutRunId": "test-rollout",
+        "environment": "production",
+        "enabledFeatures": ["accounts.read"],
+        "deferredFeatures": [],
+        "testReceiptReferences": [artifact.name],
+        "privacyBoundaryTestReference": artifact.name,
+        "securityApprovalReference": artifact.name,
+        "providerCertificationReferences": [artifact.name],
+        "evidenceRepositoryReference": "test-evidence",
+        "rollbackReference": artifact.name,
+        "finalDecision": "APPROVED",
+    }
+    record = {
+        "status": "PASS",
+        "reference": artifact.name,
+        "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+        "reviewedBy": "test-reviewer",
+        "reviewedAtUtc": "2026-01-01T00:00:00Z",
+        **{key: receipt[key] for key in ("releaseId", "sourceCommit", "imageDigest")},
+    }
+    document["completionReceipt"] = receipt
+    document["handoff"]["requiredChecks"] = {name: "PASS" for name in REQUIRED_CHECKS}
+    document["handoff"]["checkEvidence"] = {name: dict(record) for name in REQUIRED_CHECKS}
+    for agreement in document["agreementSupportMatrix"]:
+        agreement["status"] = "PASS"
+        agreement["evidence"] = {
+            name: dict(record)
+            for name in agreement["requiredEvidence"] + agreement["supportRequirements"]
+        }
+    environment = {
+        **{variable: "configured" for variable in EQUIPMENT_ENV.values()},
+        "KOREBANK_PLATFORM_HANDOFF_PATH": str(tmp_path / "handoff.json"),
+        "KOREBANK_EVIDENCE_ROOT": str(tmp_path),
+        "KOREBANK_RELEASE_COMMIT": receipt["sourceCommit"],
+        "KOREBANK_RELEASE_IMAGE_DIGEST": receipt["imageDigest"],
+    }
+    return document, environment, artifact
+
+
+def _evaluate_release(document, environment):
+    Path(environment["KOREBANK_PLATFORM_HANDOFF_PATH"]).write_text(json.dumps(document), encoding="utf-8")
+    return evaluate_platform_handoff(environment)
+
+
+def test_reviewed_release_bound_artifacts_allow_readiness(evidenced_release):
+    document, environment, _ = evidenced_release
+    result = _evaluate_release(document, environment)
     assert result["evidenceCoverageBlockers"] == []
     assert result["handoff"]["productionReady"] is True
+    assert result["implementationStatus"] == "PRODUCTION_READY"
+
+
+@pytest.mark.parametrize("defect", [
+    "tampered", "missing-artifact", "traversal", "absolute-path", "missing-root",
+    "wrong-release", "wrong-runtime", "missing-reviewer", "future-review",
+    "missing-privacy", "missing-recovery", "missing-support", "missing-receipt",
+    "missing-approval", "missing-rollback", "invalid-hash", "extra-check",
+    "weakened-agreement", "invalid-agreement-requirements", "unverified-receipt-reference",
+])
+def test_invalid_release_evidence_fails_closed(evidenced_release, defect):
+    document, environment, artifact = evidenced_release
+    record = document["handoff"]["checkEvidence"]["employeePrivacy"]
+    if defect == "tampered":
+        artifact.write_text("Changed", encoding="utf-8")
+    elif defect == "missing-artifact":
+        artifact.unlink()
+    elif defect == "traversal":
+        (artifact.parent.parent / "outside.txt").write_bytes(artifact.read_bytes())
+        record["reference"] = "../outside.txt"
+    elif defect == "absolute-path":
+        record["reference"] = str(artifact)
+    elif defect == "missing-root":
+        environment.pop("KOREBANK_EVIDENCE_ROOT")
+    elif defect == "wrong-release":
+        record["imageDigest"] = "sha256:" + "c" * 64
+    elif defect == "wrong-runtime":
+        environment["KOREBANK_RELEASE_COMMIT"] = "c" * 40
+    elif defect == "missing-reviewer":
+        record["reviewedBy"] = " "
+    elif defect == "future-review":
+        record["reviewedAtUtc"] = "2999-01-01T00:00:00Z"
+    elif defect == "missing-privacy":
+        document["handoff"]["requiredChecks"].pop("employeePrivacy")
+    elif defect == "missing-recovery":
+        document["handoff"]["checkEvidence"].pop("disasterRecovery")
+    elif defect == "missing-support":
+        agreement = document["agreementSupportMatrix"][0]
+        agreement["evidence"].pop(agreement["supportRequirements"][0])
+    elif defect == "missing-receipt":
+        document.pop("completionReceipt")
+    elif defect == "missing-approval":
+        document["completionReceipt"]["finalDecision"] = "PENDING"
+    elif defect == "missing-rollback":
+        document["completionReceipt"].pop("rollbackReference")
+    elif defect == "invalid-hash":
+        record["sha256"] = "not-a-hash"
+    elif defect == "weakened-agreement":
+        document["agreementSupportMatrix"][0]["requiredEvidence"].pop()
+    elif defect == "invalid-agreement-requirements":
+        document["agreementSupportMatrix"][0]["supportRequirements"] = None
+    elif defect == "unverified-receipt-reference":
+        document["completionReceipt"]["privacyBoundaryTestReference"] = "not-validated.txt"
+    else:
+        document["handoff"]["requiredChecks"]["additionalReview"] = "PASS"
+    result = _evaluate_release(document, environment)
+    assert result["handoff"]["productionReady"] is False
+    assert result["evidenceCoverageBlockers"]
 
 
 def test_agreement_support_matrix_is_actionable_and_fail_closed() -> None:
