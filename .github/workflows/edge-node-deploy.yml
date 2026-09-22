@@ -103,6 +103,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      # GitHub-hosted images carry no pytest; the self-hosted images this job
+      # used to run on did. See #7649.
+      - name: Install test tooling
+        run: python -m pip install pytest
+
       - name: Validate bank MCP router parity
         run: python -m pytest tests/test_bank_mcp_router_registration.py -q
 
