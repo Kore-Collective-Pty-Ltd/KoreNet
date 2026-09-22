@@ -83,6 +83,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
+    <!-- Layering: KoreNet.Data -> Common.Fabric -> Fabric.Data. Consumers reference
+         Common.Fabric only; Fabric.Data must not reference back. -->
+    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
   </ItemGroup>
 
 </Project>
