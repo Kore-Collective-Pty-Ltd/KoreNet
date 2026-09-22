@@ -113,15 +113,6 @@ jobs:
             --namespace ${{ env.NAMESPACE }} \
             --dry-run=client -o yaml | kubectl apply -f -
       
-      - name: Create ACR pull secret
-        run: |
-          kubectl create secret docker-registry acr-secret \
-            --docker-server=${{ env.ACR_NAME }}.azurecr.io \
-            --docker-username=${{ secrets.ACR_USERNAME }} \
-            --docker-password=${{ secrets.ACR_PASSWORD }} \
-            --namespace ${{ env.NAMESPACE }} \
-            --dry-run=client -o yaml | kubectl apply -f -
-      
       - name: Deploy with Helm
         run: |
           helm upgrade --install stripe-webhook-injector \
