@@ -26,12 +26,20 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
     }
 
     assert runtime["productionCount"] == 53
-    assert runtime["candidateCount"] == 4
+    assert runtime["candidateCount"] == 6
     assert set(records) == manifests
-    for slug in {"builder-agent", "deployer-agent", "worker-swarm", "csob-sk-rail"}:
+    for slug in {
+        "builder-agent",
+        "deployer-agent",
+        "worker-swarm",
+        "csob-sk-bank",
+        "csob-sk-edge",
+        "csob-sk-rail",
+    }:
         assert records[slug]["lifecycle"] == "candidate"
         assert records[slug]["identityRegistered"] is False
         assert records[slug]["governanceEmbedded"] is True
+        assert "agentId" not in records[slug]
 
 
 def test_module_and_control_plane_ownership_follows_shared_runtime_model() -> None:
@@ -42,8 +50,9 @@ def test_module_and_control_plane_ownership_follows_shared_runtime_model() -> No
 
     assert records["builder-agent"]["moduleOwnership"] == "none"
     assert records["builder-agent"]["controlPlaneOwnership"] == "none"
-    assert records["csob-sk-rail"]["moduleOwnership"] == "none"
-    assert records["csob-sk-rail"]["controlPlaneOwnership"] == "none"
+    for slug in {"csob-sk-bank", "csob-sk-edge", "csob-sk-rail"}:
+        assert records[slug]["moduleOwnership"] == "none"
+        assert records[slug]["controlPlaneOwnership"] == "none"
     assert records["deployer-agent"]["moduleOwnership"] == "governed-deployment-adapter"
     assert (
         records["deployer-agent"]["controlPlaneOwnership"]
@@ -97,6 +106,26 @@ def test_sovereign_nodes_use_existing_fleet_identity() -> None:
     )
     assert contract["operatorBindings"]["sovereign-cloud"]["moduleOwnership"] == "none"
     assert contract["operatorBindings"]["the-commander"]["moduleOwnership"] == "none"
+
+
+def test_csob_graph_and_eventbus_grants_are_explicit_and_limited() -> None:
+    expected = {
+        "eventbus-mcp/eventbus_peek",
+        "eventbus-mcp/eventbus_publish",
+        "graph-mcp/msgraph_listSubscriptions",
+        "graph-mcp/msgraph_postTeamsMessage",
+    }
+    for slug in ("csob-sk-bank", "csob-sk-edge", "csob-sk-rail"):
+        text = (REPO / ".github/agents" / f"{slug}.agent.md").read_text(
+            encoding="utf-8"
+        )
+        frontmatter = yaml.safe_load(text.split("---", 2)[1])
+        grants = {
+            tool
+            for tool in frontmatter["tools"]
+            if tool.startswith(("eventbus-mcp/", "graph-mcp/"))
+        }
+        assert grants == expected
 
 
 def test_deployer_manifest_has_no_direct_infrastructure_mutation_grants() -> None:

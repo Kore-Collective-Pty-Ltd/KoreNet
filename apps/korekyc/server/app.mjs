@@ -12,6 +12,8 @@ import { Operations, integrationContract, operatingMode } from './operations.mjs
 import { authorizeCase, caseStates, createCase, evidenceKinds, KycError, requireEditable, requireRole,
   reviewCase, submitCase, withdrawCase } from './domain.mjs';
 
+sharp.block({ operation: ['VipsForeignLoadHeif'] });
+
 const profileSchema = z.object({
   fullName: z.string().trim().min(2).max(160),
   dateOfBirth: z.iso.date().refine(value => value < new Date().toISOString().slice(0, 10), 'invalid_birth_date'),

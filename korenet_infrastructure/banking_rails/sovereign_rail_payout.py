@@ -140,11 +140,9 @@ class BeneficiaryResolver(Protocol):
     MUST raise if the reference is unknown or not cleared for payout.
     """
 
-    def resolve(self, beneficiary_ref: str) -> Dict[str, Any]:
-        ...
+    def resolve(self, beneficiary_ref: str) -> Dict[str, Any]: ...
 
-    def is_onboarded(self, beneficiary_ref: str) -> bool:
-        ...
+    def is_onboarded(self, beneficiary_ref: str) -> bool: ...
 
 
 class UnconfiguredBeneficiaryResolver:
@@ -224,7 +222,9 @@ class SovereignRailPayoutAdapter:
         resolver: Optional[BeneficiaryResolver] = None,
     ) -> None:
         self._rail_type = rail_type
-        self._resolver: BeneficiaryResolver = resolver or UnconfiguredBeneficiaryResolver()
+        self._resolver: BeneficiaryResolver = (
+            resolver or UnconfiguredBeneficiaryResolver()
+        )
 
     @property
     def rail_type(self) -> BankingRailType:

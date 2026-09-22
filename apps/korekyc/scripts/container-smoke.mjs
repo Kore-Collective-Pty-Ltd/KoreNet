@@ -152,8 +152,41 @@ try {
   rmSync(directory, { recursive: true, force: true });
 }
 const sharp = require('sharp');
-const image = await sharp({ create: { width: 320, height: 240, channels: 3, background: '#16634f' } }).png().toBuffer();
-assert.equal((await sharp(image).metadata()).width, 320);
+const heifProbe = await sharp({ create: { width: 320, height: 240, channels: 3, background: '#16634f' } })
+  .avif({ effort: 0 }).toBuffer();
+assert.equal((await sharp(heifProbe).metadata()).format, 'heif');
+await import('/app/server/app.mjs');
+await assert.rejects(sharp(heifProbe).metadata(), /unsupported image format|blocked/i);
+const imageFormats = ['jpeg', 'png', 'webp'];
+for (const format of imageFormats) {
+  const image = await sharp({ create: { width: 320, height: 240, channels: 3, background: '#16634f' } })
+    .toFormat(format).toBuffer();
+  assert.equal((await sharp(image).metadata()).format, format);
+  const normalized = await sharp(image, { limitInputPixels: 16000000 }).rotate()
+    .resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 90 }).toBuffer();
+  const metadata = await sharp(normalized).metadata();
+  assert.equal(metadata.format, 'jpeg');
+  assert.equal(metadata.width, 320);
+  assert.equal(metadata.height, 240);
+  assert.equal(metadata.exif, undefined);
+}
+const sharpProvenance = JSON.parse(readFileSync('/usr/share/korekyc/sharp-zlib-ng-provenance.json', 'utf8'));
+assert.equal(sharpProvenance.schema, 'korekyc.sharp-zlib-ng/v1');
+assert.equal(sharpProvenance.patchCommit, 'c6df39a06a4d6aa701b25bd4b6b146dde4156e02');
+assert.equal(sharpProvenance.patchSha256, '38e9f9f9d0091f670d152194052d4b627e266fd95a44ecdfb878c45201d65499');
+assert.equal(sharpProvenance.archiveSha256, '1e34b059643966a162b55d44b730b6ca332b0c4ff483874d8d8e53f4f6188c14');
+assert.equal(sharpProvenance.librarySha256, 'd5985b15b08a574106ca35b76fb9d1d378b73071f671b9aa43d7a1edb5027690');
+assert.equal(sharpProvenance.libheifVersion, '1.23.4');
+assert.equal(sharp.versions.heif, sharpProvenance.libheifVersion);
+assert.equal(sharpProvenance.libheifSourceSha256, 'd0c02b4b0e978f34a1974b6f3eea7975a537bf7a9195ffeea38e7242ff316fdd');
+assert.equal(sharpProvenance.versionsSha256, '47bfd0c9d352296f915938cedce0d8aff8ec246b01ef372ed21571d6f9a10818');
+assert.equal(createHash('sha256').update(readFileSync('/app/node_modules/@img/sharp-libvips-linux-x64/versions.json')).digest('hex'), sharpProvenance.versionsSha256);
+assert.equal(createHash('sha256').update(readFileSync(sharpProvenance.libraryPath)).digest('hex'), sharpProvenance.librarySha256);
+assert.ok(readFileSync('/proc/self/maps', 'utf8').includes(sharpProvenance.libraryPath));
+assert.equal(sharp.versions['zlib-ng'], sharpProvenance.zlibNgVersion);
+const sharpNotices = readFileSync('/app/node_modules/@img/sharp-libvips-linux-x64/THIRD-PARTY-NOTICES.md');
+assert.ok(sharpNotices.length > 0);
 assert.ok(readFileSync('/app/dist/index.html', 'utf8').includes('KoreKYC'));
 const child = spawn(process.execPath, ['/app/server/index.mjs'], { stdio: ['ignore', 'pipe', 'pipe'] });
 let stderr = '';
@@ -194,14 +227,18 @@ try {
   const runtimeHashes = Object.fromEntries(['package.json', ...['app.mjs', 'domain.mjs', 'index.mjs', 'store.mjs',
     'verification.mjs', 'verification-cases.mjs', 'operations.mjs'].map(name => `server/${name}`)]
     .map(path => [path, createHash('sha256').update(readFileSync(`/app/${path}`)).digest('hex')]));
-  process.stdout.write(`${JSON.stringify({ status: 'PASS', uid: process.getuid(), imageDecoder: 'PASS', runtimeHashes,
-    zlibRemediation: { provenance: zlibProvenance, regression: zlibRegression, nodeSharedLibraryVerified: true,
+  process.stdout.write(`${JSON.stringify({ status: 'PASS', uid: process.getuid(), imageDecoder: 'PASS', imageFormats,
+    heifDecoder: 'BLOCKED_BEFORE_METADATA', runtimeHashes,
+    zlibRemediation: { provenance: zlibProvenance, provenanceScope: 'SYSTEM_AND_NODE_BUILD_STAGE',
+      regression: zlibRegression, nodeSharedLibraryVerified: true,
       nodeCompressionRoundTrips: 'PASS', malformedGzipRejected: true,
       nodeLicenseSha256: createHash('sha256').update(nodeLicense).digest('hex') },
+    sharpZlibNgRemediation: { provenance: sharpProvenance, loadedLibraryVerified: true,
+      noticesSha256: createHash('sha256').update(sharpNotices).digest('hex') },
     nativeRuntime: { node: process.version, nodeZlib: process.versions.zlib,
       nodeUsesSharedZlib: process.config.variables.node_shared_zlib,
       nodeOpenSsl: process.versions.openssl, sharp: sharp.versions,
-      vulnerabilityAssessment: 'NOT_PERFORMED_FOR_BUNDLED_LIBRARIES' },
+      vulnerabilityAssessment: 'ZLIB_TARGETED_CHECKS_ONLY_OTHER_BUNDLED_LIBRARIES_NOT_ASSESSED' },
     packageManagers: 'ABSENT', perlAndShells: 'ABSENT', encryptedStorageReopen: 'PASS',
     systemTrustBundle: 'PARSED', identityLibrary: 'IMPORTED_NOT_AUTHENTICATED',
     publicAssets: 'PASS', unconfiguredCollection: 'BLOCKED', readiness: 'NOT_READY', productionExecuted: false })}\n`);

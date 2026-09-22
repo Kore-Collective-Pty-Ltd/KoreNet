@@ -16,8 +16,28 @@ const schema = z.strictObject({
   mode: z.literal('OMEGA_FULL'), profile: z.literal('OMEGAFINAL'), scope: z.literal('INTERNAL_ACCEPTANCE_SYNTHETIC_DATA_ONLY'),
   execute: z.literal(false), deploymentPerformed: z.literal(false), identityChangesAuthorized: z.literal(false),
   realCustomerDataAllowed: z.literal(false),
-  destination: z.strictObject({ origin: z.literal(origin), disposition: z.literal('PROPOSED_NOT_PROVISIONED'),
-    originApproved: z.literal(false),
+  identityProvisioning: z.strictObject({
+    status: z.literal('INTENT_ACCEPTED_EXECUTION_PENDING'), ownerInstruction: z.literal('continue'), date: z.literal('2026-09-22'),
+    scope: z.literal('DEDICATED_API_AND_PUBLIC_CLIENT_REGISTRATIONS_ONLY'),
+    proposedRunbookId: z.literal('RB-KOREKYC-ENTRA-REGISTRATION-001'), registeredRunbookVerified: z.literal(false),
+    tenantId: z.literal('c44685be-fd01-4433-a3b6-c46d3e11b82c'), signInAudience: z.literal('AzureADMyOrg'),
+    api: z.strictObject({ displayName: z.literal('KoreKYC API'), accessTokenVersion: z.literal(2),
+      delegatedScope: z.literal('Kyc.Access'), consentType: z.literal('Admin'),
+      roles: z.tuple([z.literal('Kyc.Applicant'), z.literal('Kyc.Reviewer')]), roleMemberTypes: z.tuple([z.literal('User')]) }),
+    publicClient: z.strictObject({ displayName: z.literal('KoreKYC Web and Android'),
+      flow: z.literal('AUTHORIZATION_CODE_PKCE_S256'), spaRedirectUri: z.literal(`${origin}/auth/callback`),
+      nativeRedirectUri: z.literal('cloud.korenet.korekyc://callback'), implicitGrantEnabled: z.literal(false), clientSecretsAllowed: z.literal(false) }),
+    servicePrincipals: z.strictObject({ createForDedicatedApplicationsOnly: z.literal(true), appRoleAssignmentRequired: z.literal(true) }),
+    excludedActions: z.tuple([z.literal('USER_OR_GROUP_ASSIGNMENTS'), z.literal('ADMIN_OR_USER_CONSENT_GRANTS'),
+      z.literal('APPLICATION_PERMISSION_GRANTS'), z.literal('CLIENT_PREAUTHORIZATION'), z.literal('CREDENTIAL_CREATION'),
+      z.literal('SHARED_APPLICATION_CHANGES'), z.literal('INFRASTRUCTURE_OR_APPLICATION_DEPLOYMENT')]),
+    executionRequirements: z.array(z.string().min(1)).min(7),
+  }),
+  destination: z.strictObject({ origin: z.literal(origin), disposition: z.literal('SELECTED_NOT_PROVISIONED'),
+    originApproved: z.literal(true),
+    decision: z.strictObject({ basis: z.literal('OWNER_DELEGATED_DESTINATION_SELECTION'),
+      ownerInstruction: z.literal('you make the decisison'), date: z.literal('2026-09-22'),
+      scope: z.literal('DESTINATION_SELECTION_ONLY') }),
     dnsVerified: z.literal(false), tlsVerified: z.literal(false), ingressOwnershipVerified: z.literal(false), internalAccessVerified: z.literal(false) }),
   proposedSettings: z.strictObject({
     korevaults: z.strictObject({ KOREVAULTS_KYC_ORIGIN: z.literal(origin) }),
@@ -51,17 +71,36 @@ test('handoff cannot silently become executable, real-data-enabled or provisione
     assert.equal(schema.safeParse({ ...handoff, [field]: true }).success, false);
   }
   assert.equal(schema.safeParse({ ...handoff, command: 'deploy' }).success, false);
-  assert.equal(schema.safeParse({ ...handoff, destination: { ...handoff.destination, originApproved: true } }).success, false);
+  assert.equal(schema.safeParse({ ...handoff, destination: { ...handoff.destination, decision: undefined } }).success, false);
+  assert.equal(schema.safeParse({ ...handoff, destination: { ...handoff.destination,
+    decision: { ...handoff.destination.decision, scope: 'DEPLOYMENT_AUTHORIZED' } } }).success, false);
   assert.equal(schema.safeParse({ ...handoff, destination: { ...handoff.destination, origin: 'https://kyc.korenet.cloud' } }).success, false);
   assert.equal(schema.safeParse({ ...handoff, destination: { ...handoff.destination, dnsVerified: true } }).success, false);
   assert.equal(schema.safeParse({ ...handoff, unresolvedInputs: { ...handoff.unresolvedInputs, KYC_DATA_KEY_FILE: 'invented' } }).success, false);
+});
+
+test('identity provisioning intent cannot grant access or claim execution', () => {
+  const identity = handoff.identityProvisioning;
+  for (const mutation of [{ registeredRunbookVerified: true }, { status: 'EXECUTED' },
+    { tenantId: 'another-tenant' }, { signInAudience: 'AzureADMultipleOrgs' }, { excludedActions: [] },
+    { clientId: 'invented' }, { api: { ...identity.api, roleMemberTypes: ['Application'] } },
+    { publicClient: { ...identity.publicClient, clientSecretsAllowed: true } },
+    { publicClient: { ...identity.publicClient, implicitGrantEnabled: true } },
+    { servicePrincipals: { ...identity.servicePrincipals, appRoleAssignmentRequired: false } }]) {
+    assert.equal(schema.safeParse({ ...handoff, identityProvisioning: { ...identity, ...mutation } }).success, false);
+  }
+  assert.equal(identity.publicClient.spaRedirectUri, handoff.proposedSettings.korekyc.KYC_WEB_REDIRECT_URI);
+  const verifier = readFileSync(new URL('../server/app.mjs', import.meta.url), 'utf8');
+  for (const role of identity.api.roles) assert.ok(verifier.includes(role));
 });
 
 test('candidate proposal keeps all origin examples aligned without claiming transport acceptance', () => {
   assert.equal(handoff.proposedSettings.korevaults.KOREVAULTS_KYC_ORIGIN, handoff.destination.origin);
   assert.equal(handoff.proposedSettings.korekyc.KYC_WEB_REDIRECT_URI, `${handoff.destination.origin}/auth/callback`);
   assert.deepEqual(handoff.proposedSettings.korekyc.KYC_ALLOWED_ORIGINS.split(','), [handoff.destination.origin, 'https://localhost']);
-  for (const field of ['originApproved', 'dnsVerified', 'tlsVerified', 'ingressOwnershipVerified', 'internalAccessVerified']) {
+  assert.equal(handoff.destination.originApproved, true);
+  assert.equal(handoff.destination.decision.scope, 'DESTINATION_SELECTION_ONLY');
+  for (const field of ['dnsVerified', 'tlsVerified', 'ingressOwnershipVerified', 'internalAccessVerified']) {
     assert.equal(handoff.destination[field], false);
   }
   assert.ok(handoff.acceptanceRequirements.some(requirement => requirement.startsWith('PRESERVE EXISTING SERVICE:')));

@@ -426,21 +426,27 @@ namespace Fabric.Data.Data
                 .Property(v => v.Id)
                 .HasMaxLength(34);
 
+            // Empty-set defaults: a NULL array fails materialisation into the
+            // non-nullable string[] properties and takes the whole vault list down.
             model.Entity<VaultRecord>()
                 .Property(e => e.AuthorizedSigners)
-                .HasColumnType("text[]");
+                .HasColumnType("text[]")
+                .HasDefaultValueSql("'{}'::text[]");
 
             model.Entity<VaultRecord>()
                 .Property(e => e.PairedWallets)
-                .HasColumnType("text[]");
+                .HasColumnType("text[]")
+                .HasDefaultValueSql("'{}'::text[]");
 
             model.Entity<VaultRecord>()
                 .Property(e => e.IssuedCards)
-                .HasColumnType("text[]");
+                .HasColumnType("text[]")
+                .HasDefaultValueSql("'{}'::text[]");
 
             model.Entity<VaultRecord>()
                 .Property(e => e.IntegrationTags)
-                .HasColumnType("text[]");
+                .HasColumnType("text[]")
+                .HasDefaultValueSql("'{}'::text[]");
 
             // ── VaultBalance ──────────────────────────────────────────────────────
             model.Entity<VaultBalance>(b =>
