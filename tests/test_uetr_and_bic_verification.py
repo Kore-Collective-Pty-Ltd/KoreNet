@@ -292,9 +292,7 @@ class TestCINSGeneration:
         # Redirect /data writes to tmp_path so the test doesn't need a PVC.
         ncd_dir = REPO / "services" / "ncd-portal"
         sys.path.insert(0, str(ncd_dir))
-        monkeypatch.setenv("NCD_DATA_DIR", str(tmp_path))
-        monkeypatch.setenv("NCD_PACKS_DIR", str(tmp_path / "packs"))
-        monkeypatch.setenv("NCD_REGISTRY_FILE", str(tmp_path / "ncd_registry.json"))
+        monkeypatch.setenv("DATA_DIR", str(tmp_path))
         if "app" in sys.modules:
             del sys.modules["app"]
         import app as ncd_app  # type: ignore
