@@ -42,11 +42,6 @@ fi
 echo "Logging in to ACR: $ACR_NAME"
 az acr login --name "$ACR_NAME" >/dev/null
 
-if [ -n "${ACR_USERNAME:-}" ] && [ -n "${ACR_PASSWORD:-}" ]; then
-  echo "Docker login to $ACR_FQDN with provided username/password"
-  echo "$ACR_PASSWORD" | docker login "$ACR_FQDN" -u "$ACR_USERNAME" --password-stdin >/dev/null
-fi
-
 echo "Generating build list from manifests and modules.json"
 bash "$SCRIPTS_DIR/gen_build_list.sh" "$BUILD_LIST" >/dev/null
 
