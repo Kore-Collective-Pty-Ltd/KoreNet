@@ -83,6 +83,19 @@ when {
 };
 
 // ─────────────────────────────────────────────────────
+// DENY: Venue with no counterparty limit supplied
+// The rule above only binds when a limit is present, so an absent one would trade uncapped.
+// ─────────────────────────────────────────────────────
+forbid (
+    principal,
+    action == Action::"ExecuteTrade",
+    resource
+)
+unless {
+    context has counterparty_limit
+};
+
+// ─────────────────────────────────────────────────────
 // PERMIT: Allowed instruments in normal/volatile regime
 // ─────────────────────────────────────────────────────
 permit (
