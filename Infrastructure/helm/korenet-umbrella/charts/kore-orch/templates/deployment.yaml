@@ -50,6 +50,16 @@ spec:
             {{- toYaml .Values.env | nindent 12 }}
             # azure-servicebus-connection-string is truncated (102 chars, no SharedAccessKey value);
             # SERVICEBUS_CONNECTION_STRING holds the complete credential.
+            - name: VECTOR_ZULU_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-vector-zulu-credentials
+                  key: VECTOR_ZULU_JWT_SECRET
+            - name: VECTOR_ZULU_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-vector-zulu-credentials
+                  key: VECTOR_ZULU_LICK_KEY
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
