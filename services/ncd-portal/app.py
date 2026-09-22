@@ -84,6 +84,7 @@ from identifier_registry import (  # noqa: E402
     validate_cusip_format,
     validate_isin_format,
 )
+from korenet_auth import register_auth, require_role
 from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
@@ -109,8 +110,6 @@ from portal_sovereign_profile import (  # noqa: E402
     render_sovereign_banner_html,
 )
 from portal_sync_contract import build_sync_summary, sync_http_status  # noqa: E402
-
-from korenet_auth import register_auth, require_role
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -9368,10 +9367,9 @@ def api_nexus_quantum_sovereign(ncd_id):
     """
     NEXUS Quantum Sovereign Audit for a specific NCD instrument.
 
-    Runs a fresh NEXUS Quantum Sovereign Audit (hash-chained, LICK-sealed)
-    across all NCD broadcast targets for the requested instrument.
-    Returns audit_complete=True only when every target verifies and the
-    top-level NEXUS seal holds; fail-closed on missing LICK key.
+    Seals an unchanged instrument snapshot and reports local integrity.
+    Local seals do not confirm broadcast delivery or external registration;
+    audit_complete remains false without verified external delivery evidence.
 
     GET  — read last stored nexus_quantum_sovereign block (no new audit).
     POST — run a fresh audit and persist the result.

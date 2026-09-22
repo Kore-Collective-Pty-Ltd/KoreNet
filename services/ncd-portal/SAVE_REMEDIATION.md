@@ -223,6 +223,22 @@ Neither an internal reference nor a UI checkbox becomes external evidence.
 
 ## Outstanding Acceptance Criteria
 
+### Quantum Audit Evidence Boundary
+
+New NCD quantum audits use assessment version 2 and scope
+`LOCAL_INTEGRITY_ONLY`. A SHA-256 digest binds the complete JSON instrument
+snapshot without changing identifiers, amounts, or other source values.
+Non-finite numeric values are rejected. Per-target HMACs and the composite seal
+report local integrity only; the complete seals are retained for verification.
+
+`targets_locally_sealed` and `local_integrity_complete` distinguish this local
+result from external delivery. `targets_verified` remains zero, each target's
+`delivery_status` is `NOT_VERIFIED`, and `audit_complete` remains false because
+this function performs no external delivery verification. These are classical
+hashes/HMACs, not a claim of post-quantum cryptography or depository acceptance.
+Existing stored audits are historical records and are not rewritten by this
+change. Version 1 delivery labels must not be treated as verified acknowledgments.
+
 ### OmegaFinal Evidence Assessment Integration
 
 The existing tenant-authenticated evidence-mapping GET and POST responses now
