@@ -134,7 +134,11 @@ public static class DependencyInjectionExtensions
         services.TryAddSingleton<AutomatedSecretRotationService>();
         services.TryAddSingleton<IAutomatedSecretRotationService>(provider =>
             provider.GetRequiredService<AutomatedSecretRotationService>());
-        services.AddHostedService(provider => provider.GetRequiredService<AutomatedSecretRotationService>());
+        if (!string.IsNullOrWhiteSpace(configuration["DatabaseRotation:Endpoint"]) &&
+            !string.IsNullOrWhiteSpace(configuration["DatabaseRotation:Audience"]))
+        {
+            services.AddHostedService(provider => provider.GetRequiredService<AutomatedSecretRotationService>());
+        }
         
         services.AddScoped<IKeyVaultService, KeyVaultService>();
         services.AddScoped<IBarclaysPdfService, BarclaysPdfService>();
