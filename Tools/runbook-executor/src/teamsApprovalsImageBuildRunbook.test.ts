@@ -16,7 +16,10 @@ test('Teams approvals image build contract is build-only and source-bound', () =
   expect(spec).toContain('deploysResources: false');
   expect(spec).toContain('sourceMustEqualMainHead: true');
   expect(spec).toContain('does not invoke or broaden .github/workflows/deploy-teams-approval-integration.yml');
-  expect(workflow).toContain('runs-on: self-hosted');
+  // Policy is github-hosted-default; the runner must still be explicit and statically resolvable.
+  const runner = workflow.match(/^\s*runs-on:\s*(\S.*)$/m);
+  expect(runner).not.toBeNull();
+  expect(runner![1].trim()).not.toContain('${{');
   expect(workflow).toContain('id-token: write');
   expect(workflow).toContain('uses: azure/login@v2');
   expect(workflow).toContain("EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-TEAMS-APPROVALS-IMAGE-BUILD-001'");
