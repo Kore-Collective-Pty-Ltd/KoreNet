@@ -61,7 +61,7 @@ env:
 
 jobs:
   build:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       image_tag: ${{ steps.meta.outputs.version }}
 
@@ -142,7 +142,7 @@ jobs:
 
   validate-seven-bank-chart:
     needs: build
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         bank: [absa, standard_bank, fnb, capitec, investec, nedbank, bidvest]
@@ -173,7 +173,7 @@ jobs:
     # Production rollout is owned by RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001
     # through the runbook executor, signed approval, and PNR preflight.
     if: ${{ false }}
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         bank: [absa, standard_bank, fnb, capitec, investec, nedbank, bidvest]
@@ -225,7 +225,7 @@ jobs:
     needs: build
     # No direct deployment is permitted from this validation workflow.
     if: ${{ false }}
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         bank:
@@ -307,7 +307,7 @@ jobs:
   apply-ug-compliance-routes:
     continue-on-error: true
     if: ${{ false }}
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment || 'production' }}
     steps:
       - uses: actions/checkout@v4

@@ -16,7 +16,7 @@ Checks:
      controlled gateway.
   6. Unified memory is VectorMesh AND VectorMesh is declared in the mesh
      topology persistenceFabric.
-  7. GitHub runner mode is self-hosted-only.
+  7. GitHub runner mode is github-hosted-default.
 
 Usage:
     python Scripts/validate_control_plane_contract.py [--json]
@@ -186,14 +186,14 @@ def validate() -> list[tuple[bool, str]]:
         "VectorMesh declared in mesh topology persistenceFabric",
     )
 
-    # 7. self-hosted-only runners
+    # 7. github-hosted-default runners (owner decision 2026-09-22)
     runner_mode = (
         ((contract.get("github") or {}).get("actions") or {}).get("runners") or {}
     ).get("mode")
     _check(
         results,
-        runner_mode == "self-hosted-only",
-        f"github runner mode is self-hosted-only (got {runner_mode})",
+        runner_mode == "github-hosted-default",
+        f"github runner mode is github-hosted-default (got {runner_mode})",
     )
 
     return results

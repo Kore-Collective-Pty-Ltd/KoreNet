@@ -37,7 +37,7 @@ env:
 
 jobs:
   bump-and-verify-pr:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 60
 
     steps:
