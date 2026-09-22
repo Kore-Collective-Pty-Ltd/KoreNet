@@ -16,6 +16,12 @@ public interface IAlieObjectiveService
     Task<Objective> UpdateObjectiveAsync(UpdateObjectiveRequest request, CancellationToken ct = default);
     Task<Objective> ArchiveObjectiveAsync(ArchiveObjectiveRequest request, CancellationToken ct = default);
     Task<ObjectiveListResponse> ListObjectivesAsync(ListObjectivesRequest request, CancellationToken ct = default);
+
+    /// <summary>
+    /// Internal-only: the state machine defines activate/suspend/resume but neither alie.v1.proto
+    /// nor the OpenAPI exposes them, so ACTIVE and SUSPENDED are reachable only from the engine.
+    /// </summary>
+    Task<Objective> TransitionStatusAsync(string objectiveId, ObjectiveStatus target, string actor, CancellationToken ct = default);
 }
 
 public interface IAliePolicyService

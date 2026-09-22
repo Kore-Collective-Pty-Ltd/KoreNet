@@ -45,9 +45,7 @@
     <!-- gRPC adapters for ALIE and Genesis delegate to ~16 domain service interfaces
          that are not declared anywhere in the repository, so they cannot compile.
          KoreDna/AlphaOmega adapters still need proto<->domain field mapping. -->
-    <Compile Include="**/*.cs"
-             Exclude="bin/**;obj/**;
-                       ALIE/AlieV1GrpcServices.cs" />
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
   </ItemGroup>
   <ItemGroup>
 <PackageReference Include="Grpc.Core" Version="2.*" />
