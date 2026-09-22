@@ -324,7 +324,10 @@ RUN wget -qO /tmp/terraform.zip "https://releases.hashicorp.com/terraform/${TERR
 
 WORKDIR /app
 COPY Tools/runbook-executor/package*.json ./
-RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
+# npm is only needed to install; the runtime entrypoint is node, and npm's bundled
+# dependencies are the largest remaining vulnerability source in this image.
+RUN npm install --omit=dev --ignore-scripts && npm cache clean --force \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY --from=builder /app/dist ./dist
 COPY --from=redis-verifier-build /redis-publish ./redis-verifier
