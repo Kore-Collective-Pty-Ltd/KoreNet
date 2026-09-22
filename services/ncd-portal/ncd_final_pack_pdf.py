@@ -15,9 +15,6 @@ import sys
 sys.path.insert(
     0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared")
 )
-from custody_registration_guard import (  # noqa: E402
-    is_custody_registration_verified,
-)
 import re
 import uuid
 from datetime import datetime, timezone
@@ -28,15 +25,16 @@ from xml.dom.minidom import parseString as xml_pretty
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 import qrcode
+from custody_registration_guard import is_custody_registration_verified  # noqa: E402
 from qrcode.constants import ERROR_CORRECT_M
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.platypus import HRFlowable
+from reportlab.platypus import Image as RLImage
 from reportlab.platypus import (
-    HRFlowable,
-    Image as RLImage,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -86,6 +84,17 @@ LICK_VARIANTS = [
     "globalScreen",
     "omniversalLock",
 ]
+
+
+def _holder_option_terms(ctx: dict) -> str:
+    rights = []
+    if ctx.get("callable") is True:
+        rights.append("callable")
+    if ctx.get("puttable", ctx.get("immediate_put")) is True:
+        rights.append("puttable")
+    if not rights:
+        return "No immediate holder call or put right recorded"
+    return "Immediately " + " and ".join(rights) + " by Holder"
 
 
 def _styles():
@@ -190,7 +199,9 @@ def _bank_sub_brand_block(st, ctx: dict[str, Any]) -> list:
     jurisdiction = (ctx.get("bank_jurisdiction") or "").strip()
     logo_path = _resolve_bank_logo_path(ctx)
     j_line = (
-        f'<br/><font size="7" color="#888888">{jurisdiction}</font>' if jurisdiction else ""
+        f'<br/><font size="7" color="#888888">{jurisdiction}</font>'
+        if jurisdiction
+        else ""
     )
     text_cell = Paragraph(
         f'<font color="#003366"><b>{bank}</b></font><br/>'
@@ -202,7 +213,9 @@ def _bank_sub_brand_block(st, ctx: dict[str, Any]) -> list:
     if logo_path:
         cells.append(RLImage(logo_path, width=40 * mm, height=10 * mm))
     cells.append(text_cell)
-    sub = Table([cells], colWidths=[44 * mm, 106 * mm] if len(cells) == 2 else [150 * mm])
+    sub = Table(
+        [cells], colWidths=[44 * mm, 106 * mm] if len(cells) == 2 else [150 * mm]
+    )
     sub.setStyle(
         TableStyle(
             [
@@ -299,7 +312,9 @@ def _korenation_footer(st) -> list:
     seal = SEAL_PATH
     if os.path.isfile(seal):
         els.append(Spacer(1, 6 * mm))
-        t = Table([[RLImage(seal, width=22 * mm, height=22 * mm)]], colWidths=[150 * mm])
+        t = Table(
+            [[RLImage(seal, width=22 * mm, height=22 * mm)]], colWidths=[150 * mm]
+        )
         t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "RIGHT")]))
         els.append(t)
     els.append(
@@ -512,7 +527,9 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
         generated.append(basename)
         manifest["documents"].append(doc_label)
 
-    def _cert_elements(title: str, subtitle: str, body: list, extra_rows: list | None = None):
+    def _cert_elements(
+        title: str, subtitle: str, body: list, extra_rows: list | None = None
+    ):
         els = _issuer_page_header(st, ctx, title, subtitle)
         els.append(_table(_id_rows(extra_rows)))
         els.extend(body)
@@ -556,8 +573,8 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
         )
         if wrap_provider and wrap_ratio:
             _long_rows.append(["Credit Wrap:", f"{wrap_ratio}% {wrap_provider}"])
-        if _is_ncd and (ctx.get("immediate_put") or ctx.get("callable")):
-            _long_rows.append(["Call/Put:", "Immediately callable and puttable"])
+        if _is_ncd:
+            _long_rows.append(["Call/Put:", _holder_option_terms(ctx)])
         els = _cert_elements(
             f"{instr_label} - Long Form Certificate",
             issue,
@@ -665,7 +682,9 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     # PACS.008 + XML
     if ctx.get("include_pacs", True):
         msg_id = f"PACS008-{ncd_id}-{ts}"
-        root = Element("Document", xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09")
+        root = Element(
+            "Document", xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09"
+        )
         fi = SubElement(root, "FIToFICstmrCdtTrf")
         gh = SubElement(fi, "GrpHdr")
         SubElement(gh, "MsgId").text = msg_id
@@ -679,7 +698,9 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
         amt_el.text = str(amount)
         xml_fn = f"PACS008_{ncd_id}_{ts}.xml"
         with open(os.path.join(out, xml_fn), "w", encoding="utf-8") as xf:
-            xf.write(xml_pretty(tostring(root, encoding="unicode")).toprettyxml(indent="  "))
+            xf.write(
+                xml_pretty(tostring(root, encoding="unicode")).toprettyxml(indent="  ")
+            )
         generated.append(xml_fn)
 
         qr_data = _pacs_qr_payload(
@@ -736,7 +757,9 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     fn = f"LICK_Certification_{ts}.pdf"
     els = []
     if os.path.isfile(CREST_PATH):
-        t = Table([[RLImage(CREST_PATH, width=24 * mm, height=24 * mm)]], colWidths=[150 * mm])
+        t = Table(
+            [[RLImage(CREST_PATH, width=24 * mm, height=24 * mm)]], colWidths=[150 * mm]
+        )
         t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER")]))
         els.extend([t, Spacer(1, 4 * mm)])
     els.append(
@@ -860,7 +883,9 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     fn = f"MT950_Statement_{ts}.pdf"
     els = _issuer_page_header(st, ctx, "MT950 Statement Message")
     for line in mt950_text.split("\n"):
-        els.append(Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), st["mono"]))
+        els.append(
+            Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), st["mono"])
+        )
     els.extend(_signatories(st, now))
     add_pdf(fn, "MT950 Statement", els)
 
@@ -999,7 +1024,10 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
                         ["Beneficiary:", ben_name],
                         ["Instrument KoreID:", instrument_kore_id],
                         ["Blockchain anchor:", f"KORE-ANCHOR-{instrument_kore_id}"],
-                        ["Central bank rail:", "Repo-configured sovereign corridor only"],
+                        [
+                            "Central bank rail:",
+                            "Repo-configured sovereign corridor only",
+                        ],
                     ]
                 )
             )
@@ -1120,7 +1148,9 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     els.append(Spacer(1, 4 * mm))
     els.append(Paragraph("<b>MT103 FIN message:</b>", st["heading"]))
     for line in mt103_text.split("\n"):
-        els.append(Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), st["mono"]))
+        els.append(
+            Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), st["mono"])
+        )
     els.extend(_signatories(st, now))
     els.extend(_korenation_footer(st))
     add_pdf(fn, "Proof of Payment (MT103 Customer Copy)", els)
