@@ -4,6 +4,7 @@ import type { ApprovalNonceStore } from './approvalEnvelope';
 import {
   type ApprovalProvenanceClaim,
   type ApprovalProvenanceQuery,
+  type ApprovalProvenanceQueryResult,
   type ApprovalProvenanceRecord,
   type VerifiedApprovalProvenanceRecord,
   matchesApprovalProvenanceQuery,
@@ -33,21 +34,25 @@ export class AzureTableApprovalNonceStore implements ApprovalNonceStore {
     }
   }
 
-  async query(query: ApprovalProvenanceQuery): Promise<VerifiedApprovalProvenanceRecord[]> {
+  async query(query: ApprovalProvenanceQuery): Promise<ApprovalProvenanceQueryResult> {
     validateApprovalProvenanceQuery(query);
-    const records: VerifiedApprovalProvenanceRecord[] = [];
+    const matches: VerifiedApprovalProvenanceRecord[] = [];
     let scanned = 0;
+    let scanComplete = true;
     for await (const entity of this.tableClient.listEntities({
       queryOptions: { filter: `PartitionKey eq '${APPROVAL_NONCE_PARTITION}'` },
     })) {
+      if (scanned >= MAX_QUERY_SCAN) {
+        scanComplete = false;
+        break;
+      }
       scanned++;
-      if (scanned > MAX_QUERY_SCAN) break;
       const record = mapApprovalProvenanceRecord(entity as Record<string, unknown>);
       if (!matchesApprovalProvenanceQuery(record, query)) continue;
-      records.push({ ...record, integrityValid: verifyApprovalProvenanceRecord(record) });
-      if (records.length >= query.limit) break;
+      matches.push({ ...record, integrityValid: verifyApprovalProvenanceRecord(record) });
     }
-    return records.sort((left, right) => right.recordedAt.localeCompare(left.recordedAt));
+    matches.sort((left, right) => right.recordedAt.localeCompare(left.recordedAt));
+    return { records: matches.slice(0, query.limit), scanned, scanComplete };
   }
 
   async assertReady(): Promise<void> {
