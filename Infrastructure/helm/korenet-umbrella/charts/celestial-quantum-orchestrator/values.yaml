@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260921-23f0d22f675b
+  tag: 20260922-848301ef19c0
 command:
   - /bin/sh
   - -c
