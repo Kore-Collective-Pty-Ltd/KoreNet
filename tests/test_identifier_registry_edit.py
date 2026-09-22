@@ -11,15 +11,17 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "services" / "ncd-portal"))
 
+from identifier_registry import IdentifierRegistry, generate_cins_default
 from identifier_registry import (  # noqa: E402
-    IdentifierRegistry,
-    generate_cins_default,
     validate_cins_format as validate_portal_cins_format,
-    validate_cusip_format as validate_portal_cusip_format,
 )
+from identifier_registry import validate_cusip_format as validate_portal_cusip_format
+
+from korenet_infrastructure.persistence.identifier_schema import normalize_uetr
 from korenet_infrastructure.persistence.identifier_schema import (  # noqa: E402
-    normalize_uetr,
     validate_cins_format as validate_persistence_cins_format,
+)
+from korenet_infrastructure.persistence.identifier_schema import (
     validate_cusip_format,
     validate_isin_format,
     validate_uetr_canonical,
