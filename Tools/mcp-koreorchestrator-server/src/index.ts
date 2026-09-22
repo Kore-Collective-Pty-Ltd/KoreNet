@@ -16,6 +16,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 type Session = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -53,9 +54,9 @@ function result(data: unknown, correlationId: string) {
   return { content: [{ type: 'text' as const, text: JSON.stringify({ ok: true, correlationId, data }, null, 2) }] };
 }
 
-function failure(tool: string, correlationId: string, details: unknown) {
+function failure(tool: string, correlationId: string, details: unknown, error: unknown) {
   log({ correlationId, severity: 'HIGH', message: `${tool} unavailable`, data: details });
-  return { isError: true as const, content: [{ type: 'text' as const, text: JSON.stringify({ ok: false, correlationId, tool, errorTopic: 'korenet-infrastructure-errors', details }, null, 2) }] };
+  return createToolFailureResult(tool, correlationId, { ok: false, tool, errorTopic: 'korenet-infrastructure-errors', details }, error);
 }
 
 async function getJson(path: string, correlationId: string): Promise<{ base: string; status: number; body: unknown }> {
@@ -90,13 +91,13 @@ function createMcpServer(): McpServer {
   tool('orchestrator_getView', 'Read a whitelisted KoreOrchestrator observability view (capabilities, health, dashboard, corridors, omega portal, nostro unified view, institution topology). GET-only; no orchestration/execution routes.', ViewInput.shape, async (raw) => {
     const input = ViewInput.parse(raw); const correlationId = input.correlationId ?? uuidv4();
     try { return result({ view: input.view, ...(await getJson(VIEW_PATHS[input.view], correlationId)) }, correlationId); }
-    catch (err) { return failure('orchestrator.getView', correlationId, { view: input.view, reason: err instanceof Error ? err.message : String(err) }); }
+    catch (err) { return failure('orchestrator.getView', correlationId, { view: input.view, reason: err instanceof Error ? err.message : String(err) }, err); }
   });
 
   tool('orchestrator_getServiceMetrics', 'Read orchestration metrics for a named downstream service. Read-only.', MetricsInput.shape, async (raw) => {
     const input = MetricsInput.parse(raw); const correlationId = input.correlationId ?? uuidv4();
     try { return result(await getJson(`/api/orchestrator/metrics/${encodeURIComponent(input.serviceName)}`, correlationId), correlationId); }
-    catch (err) { return failure('orchestrator.getServiceMetrics', correlationId, { serviceName: input.serviceName, reason: err instanceof Error ? err.message : String(err) }); }
+    catch (err) { return failure('orchestrator.getServiceMetrics', correlationId, { serviceName: input.serviceName, reason: err instanceof Error ? err.message : String(err) }, err); }
   });
 
   tool('orchestrator_getHealth', 'Report KoreOrchestrator MCP health, configured primary/fallbacks, authentication posture, and the whitelisted read-only views.', {}, async () => {
