@@ -81,12 +81,13 @@ namespace Common.Fabric.Services
                 result.EntryHash = Convert.ToHexString(hashBytes);
 
                 // Compute balance from existing entries
+                // Amount is decimal; summing via double loses cents on large balances.
                 var creditSum = await _db.ShadowLedgerEntries.AsNoTracking()
                     .Where(e => e.VaultId == request.VaultId && e.Currency == request.Currency && e.Direction == "CREDIT")
-                    .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
+                    .SumAsync(e => (decimal?)e.Amount, ct) ?? 0m;
                 var debitSum = await _db.ShadowLedgerEntries.AsNoTracking()
                     .Where(e => e.VaultId == request.VaultId && e.Currency == request.Currency && e.Direction == "DEBIT")
-                    .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
+                    .SumAsync(e => (decimal?)e.Amount, ct) ?? 0m;
                 var currentBalance = creditSum - debitSum;
 
                 var balanceAfter = request.Direction == "CREDIT"
@@ -176,10 +177,10 @@ namespace Common.Fabric.Services
         {
             var creditSum = await _db.ShadowLedgerEntries.AsNoTracking()
                 .Where(e => e.VaultId == vaultId && e.Currency == currency && e.Direction == "CREDIT")
-                .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
+                .SumAsync(e => (decimal?)e.Amount, ct) ?? 0m;
             var debitSum = await _db.ShadowLedgerEntries.AsNoTracking()
                 .Where(e => e.VaultId == vaultId && e.Currency == currency && e.Direction == "DEBIT")
-                .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
+                .SumAsync(e => (decimal?)e.Amount, ct) ?? 0m;
             var available = creditSum - debitSum;
 
             return new LedgerBalanceResult
