@@ -328,46 +328,4 @@ namespace Common.Fabric.Services.TreasuryTransfer
             };
         }
     }
-
-    /// <summary>
-    /// Factory for creating bank treasury connectors.
-    /// </summary>
-    public class BankTreasuryConnectorFactory : IBankTreasuryConnectorFactory
-    {
-        private readonly ILogger<BankTreasuryConnectorFactory> _logger;
-        private readonly Dictionary<string, IBankTreasuryConnector> _connectors = new(StringComparer.OrdinalIgnoreCase);
-        private readonly IBankTreasuryConnector _defaultConnector;
-
-        public BankTreasuryConnectorFactory(
-            ILogger<BankTreasuryConnectorFactory> logger,
-            GenericManualOpsConnector defaultConnector)
-        {
-            _logger = logger;
-            _defaultConnector = defaultConnector;
-        }
-
-        public IBankTreasuryConnector GetConnector(string bankName)
-        {
-            if (_connectors.TryGetValue(bankName, out var connector))
-            {
-                _logger.LogInformation(
-                    "BankTreasuryConnectorFactory: Using registered connector for {BankName}",
-                    bankName);
-                return connector;
-            }
-
-            _logger.LogInformation(
-                "BankTreasuryConnectorFactory: No specific connector for {BankName}, using GenericManualOpsConnector",
-                bankName);
-            return _defaultConnector;
-        }
-
-        public void RegisterConnector(string bankName, IBankTreasuryConnector connector)
-        {
-            _connectors[bankName] = connector;
-            _logger.LogInformation(
-                "BankTreasuryConnectorFactory: Registered connector {ConnectorType} for {BankName}",
-                connector.GetType().Name, bankName);
-        }
-    }
 }
