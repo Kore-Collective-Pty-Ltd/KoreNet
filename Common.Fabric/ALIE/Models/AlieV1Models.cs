@@ -66,6 +66,27 @@ public sealed class AliePepCounterpartyLimit
 
     [JsonPropertyName("limit")]
     public double Limit { get; set; }
+
+    /// <summary>
+    /// The legal person the limit is against. Null on entries predating this field; new
+    /// counterparties must supply it, which AlieCounterpartyLegalEntityTests enforces.
+    /// </summary>
+    [JsonPropertyName("legal_entity")]
+    public AliePepLegalEntity? LegalEntity { get; set; }
+}
+
+/// <summary>
+/// A counterparty code is a brand, and a brand is not a legal person: the BIC directory carries
+/// 200 entities named "Morgan". Credit is extended to one of them, so the code has to resolve to
+/// a specific entity rather than a family.
+/// </summary>
+public sealed class AliePepLegalEntity
+{
+    [JsonPropertyName("bic")]
+    public string Bic { get; set; } = string.Empty;
+
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
 }
 
 /// <summary>
