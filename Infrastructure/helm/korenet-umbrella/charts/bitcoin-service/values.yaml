@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260921-23f0d22f675b
+  tag: 20260922-848301ef19c0
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -824,7 +824,7 @@ databaseMigration:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 20260921-23f0d22f675b
+    tag: 20260922-848301ef19c0
   resources:
     limits:
       cpu: 1000m
