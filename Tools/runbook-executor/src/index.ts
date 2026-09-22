@@ -6131,6 +6131,7 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
   // bound and none will be added by an agent; the fail-closed pending registry
   // below already forces disabledForExecution/executable/directExecutionSupported.
   ['RB-SENTINEL-ARM-001', 'Sentinel Security Control Plane Arming', 'CRITICAL', 'docs/runbooks/RB-SENTINEL-ARM-001.yaml'],
+  ['RB-MULTI-VAULT-CURRENCY-ALLOCATION-001', 'Cards, Insurance, and Escrow Multi-Currency Allocation', 'CRITICAL', 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml'],
   ['rb-autonomous-operator-access-v1', 'Autonomous Operator Access', 'HIGH', 'config/runbooks/rb-autonomous-operator-access-v1.yaml'],
   ['rb-autonomous-operator-activate-v1', 'Autonomous Operator Activation', 'HIGH', 'config/runbooks/rb-autonomous-operator-activate-v1.yaml'],
   ['RB-APPROVAL-SIGNOFF-001', 'Approval and Sign-off Governance Spine', 'HIGH', 'config/runbooks/RB-APPROVAL-SIGNOFF-001.yaml'],
