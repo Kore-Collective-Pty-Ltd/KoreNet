@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Grpc.Core;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Proto.V1;
@@ -29,25 +30,21 @@ public sealed class AliePepAuthorizationService : IAliePepService
     private const int AttestationTtlSeconds = 60;
 
     private readonly ILogger<AliePepAuthorizationService> _logger;
-    private readonly IAuditTrail _auditTrail;
-    private readonly IAlieEngineService _engineService;
-    private readonly IAlieConfigRegistryService _configRegistry;
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly IAlieTelemetryService _telemetry;
     private readonly AliePepStaticData? _staticData;
     private readonly ConcurrentDictionary<string, AlieAttestation> _attestations = new();
 
+    // Attestations must outlive a request, so this is a singleton; IAuditTrail, IAlieEngineService
+    // and IAlieConfigRegistryService are scoped and are resolved per call rather than captured.
     public AliePepAuthorizationService(
         ILogger<AliePepAuthorizationService> logger,
-        IAuditTrail auditTrail,
-        IAlieEngineService engineService,
-        IAlieConfigRegistryService configRegistry,
+        IServiceScopeFactory scopeFactory,
         IAlieTelemetryService telemetry,
         IConfiguration configuration)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
-        _engineService = engineService ?? throw new ArgumentNullException(nameof(engineService));
-        _configRegistry = configRegistry ?? throw new ArgumentNullException(nameof(configRegistry));
+        _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
         _telemetry = telemetry ?? throw new ArgumentNullException(nameof(telemetry));
         _staticData = LoadStaticData(configuration, logger);
     }
@@ -91,7 +88,7 @@ public sealed class AliePepAuthorizationService : IAliePepService
             response.AttestationToken = MintAttestation(request, obligations);
         }
 
-        await _auditTrail.LogAsync("Alie.Pep.Authorize", new
+        await AuditAsync("Alie.Pep.Authorize", new
         {
             objectiveId = request.ObjectiveId,
             action = request.Action,
@@ -195,8 +192,12 @@ public sealed class AliePepAuthorizationService : IAliePepService
 
     private async Task<AlieRiskFlags> DeriveRiskFlagsAsync(string objectiveId, CancellationToken ct)
     {
-        var state = await _engineService.GetEngineStateAsync(ct);
-        var version = string.IsNullOrWhiteSpace(objectiveId) ? null : await _configRegistry.GetActiveConfigAsync(objectiveId, ct);
+        using var scope = _scopeFactory.CreateScope();
+        var engineService = scope.ServiceProvider.GetRequiredService<IAlieEngineService>();
+        var configRegistry = scope.ServiceProvider.GetRequiredService<IAlieConfigRegistryService>();
+
+        var state = await engineService.GetEngineStateAsync(ct);
+        var version = string.IsNullOrWhiteSpace(objectiveId) ? null : await configRegistry.GetActiveConfigAsync(objectiveId, ct);
         var config = version?.Config;
 
         // No active config means no thresholds to measure against, so nothing can be cleared.
@@ -229,6 +230,12 @@ public sealed class AliePepAuthorizationService : IAliePepService
             ObligationTypes = obligations.Select(o => o.Type).ToList()
         };
         return token;
+    }
+
+    private async Task AuditAsync(string action, object data)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IAuditTrail>().LogAsync(action, data);
     }
 
     private static AliePepStaticData? LoadStaticData(IConfiguration configuration, ILogger logger)
