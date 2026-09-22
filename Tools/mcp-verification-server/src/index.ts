@@ -204,13 +204,13 @@ function runPwsh(args: string[]): Promise<{ stdout: string; stderr: string; code
   });
 }
 
-async function runSuite(only?: string[], query?: string, skipCluster?: boolean): Promise<unknown> {
+async function runSuite(correlationId: string, only?: string[], query?: string, skipCluster?: boolean): Promise<unknown> {
   // validate keys against the allow-list (no arbitrary -Only injection)
   if (only && only.length) {
     const bad = only.filter((k) => !VALID_KEYS.has(k));
     if (bad.length) throw new Error(`unknown tool key(s): ${bad.join(', ')}. Use verify.listTools.`);
   }
-  const args = ['-NoProfile', '-File', SCRIPT_PATH];
+  const args = ['-NoProfile', '-File', SCRIPT_PATH, '-CorrelationId', correlationId];
   if (only && only.length) { args.push('-Only', only.join(',')); }
   if (query) { args.push('-Query', query); }
   if (skipCluster) { args.push('-SkipCluster'); }
@@ -298,7 +298,7 @@ async function writeVerificationReceipt(kind: string, correlationId: string, pay
 }
 
 async function runNamedReport(report: string, keys: readonly string[], correlationId: string, query?: string, skipCluster?: boolean): Promise<Record<string, unknown>> {
-  const receipt = await runSuite([...keys], query, skipCluster);
+  const receipt = await runSuite(correlationId, [...keys], query, skipCluster);
   return { report, correlationId, requestedChecks: keys, receipt };
 }
 
@@ -342,7 +342,7 @@ function createMcpServer(): McpServer {
     async (a: { only?: string[]; query?: string; skipCluster?: boolean; correlationId?: string }) => {
       const corrId = a.correlationId ?? uuidv4();
       return tool('verify.run', corrId, async () => {
-        const receipt = await runSuite(a.only, a.query, a.skipCluster);
+        const receipt = await runSuite(corrId, a.only, a.query, a.skipCluster);
         return { correlationId: corrId, receipt };
       }, { only: a.only, query: a.query, skipCluster: a.skipCluster });
     }
