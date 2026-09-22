@@ -159,6 +159,38 @@ catch (Exception ex)
     throw new InvalidOperationException("Key Vault client initialization failed", ex);
 }
 
+// MultisigApproverResolver reads these through IConfiguration, and the vault is not a
+// configuration provider - without this the signer ids resolve to null and the quorum
+// refuses every large transfer. Scoped to the signer-id prefix; no other secret is loaded.
+if (secretClient != null)
+{
+    try
+    {
+        var multisigSignerIds = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        await foreach (var secretProperties in secretClient.GetPropertiesOfSecretsAsync())
+        {
+            if (secretProperties.Enabled == true &&
+                secretProperties.Name.StartsWith("MULTISIG-SIGNER-ID-", StringComparison.OrdinalIgnoreCase))
+            {
+                var signerSecret = await secretClient.GetSecretAsync(secretProperties.Name);
+                multisigSignerIds[secretProperties.Name] = signerSecret.Value.Value;
+            }
+        }
+
+        if (multisigSignerIds.Count > 0)
+        {
+            builder.Configuration.AddInMemoryCollection(multisigSignerIds);
+        }
+
+        Console.WriteLine($"Multisig signer ids loaded from Key Vault: {multisigSignerIds.Count}");
+    }
+    catch (Exception ex)
+    {
+        // Leave them unresolved; the quorum then refuses rather than approving unverified.
+        Console.WriteLine($"Multisig signer ids unavailable, quorum will refuse: {ex.Message}");
+    }
+}
+
 string connectionString;
 
 // Prefer explicit PostgreSQL connection string from environment
