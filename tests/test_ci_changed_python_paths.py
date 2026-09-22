@@ -1,7 +1,10 @@
 import os
+import runpy
 import shutil
 import subprocess
+import venv
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 import yaml
@@ -117,10 +120,65 @@ def test_sql_runner_dependencies_are_required_before_collection():
     assert step["run"].index(command) < step["run"].index("pytest --collect-only")
 
 
+@pytest.mark.parametrize("install_fails", [False, True])
+def test_executor_python_install_is_isolated_and_fail_closed(
+    tmp_path, monkeypatch, install_fails
+):
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/runbook-executor-ci.yml").read_text(encoding="utf-8")
+    )
+    step = next(
+        item
+        for item in workflow["jobs"]["verify"]["steps"]
+        if item.get("name") == "Install Python test dependencies"
+    )
+    assert step["shell"] == "python"
+    assert not step.get("continue-on-error")
+    script = tmp_path / "install.py"
+    script.write_text(step["run"], encoding="utf-8")
+    github_path = tmp_path / "github-path"
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    monkeypatch.setenv("GITHUB_PATH", str(github_path))
+    builder = Mock()
+    factory = Mock(return_value=builder)
+    install = Mock()
+    monkeypatch.setattr(venv, "EnvBuilder", factory)
+    monkeypatch.setattr(subprocess, "run", install)
+    if install_fails:
+        install.side_effect = subprocess.CalledProcessError(7, "pip")
+        with pytest.raises(subprocess.CalledProcessError):
+            runpy.run_path(str(script))
+        assert not github_path.exists()
+    else:
+        runpy.run_path(str(script))
+    factory.assert_called_once_with(with_pip=True, system_site_packages=False)
+    environment = builder.create.call_args.args[0]
+    assert environment.parent == tmp_path
+    assert environment.name.startswith("executor-python-")
+    executable_dir = environment / ("Scripts" if os.name == "nt" else "bin")
+    python = executable_dir / ("python.exe" if os.name == "nt" else "python")
+    install.assert_called_once_with(
+        [
+            str(python),
+            "-m",
+            "pip",
+            "install",
+            "pytest==8.3.5",
+            "PyYAML==6.0.2",
+            "cryptography==50.0.1",
+        ],
+        check=True,
+    )
+    if not install_fails:
+        assert github_path.read_text(encoding="utf-8").splitlines() == [
+            str(executable_dir)
+        ]
+
+
 def test_ledger_ci_runs_both_suites_without_suppressing_failures():
     workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     job = workflow["jobs"]["korebank-ledger-tests"]
-    assert job["runs-on"] == ["self-hosted", "linux"]
+    assert job["runs-on"] == "ubuntu-latest"
     assert job["permissions"] == {"contents": "read"}
     assert job["env"] == {
         "KORENET_PG_CONNECTION_STRING": "",
