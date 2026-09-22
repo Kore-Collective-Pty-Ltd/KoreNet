@@ -6,12 +6,12 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 
-const targetImage = 'korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:fe38b17350fb6f02e22067f0fa1a422f2260b3c7a6856f4eb9bef1f4d87b9eeb';
+const targetImage = 'korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:b539a1da92a6025fa3242fba7148887ecedc1c0f02af9d3cc4808440fe602689';
 const rollbackImage = `korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:${'b'.repeat(64)}`;
 const parameters = {
   image: targetImage,
   rollbackImage,
-  sourceCommit: '6739a9f2be804159b8509af37e34f1f42de1f7b0',
+  sourceCommit: '9def2cfa92114dd1dc5742f44d26c081fc43a882',
   autoRollbackOnFailure: true,
   execute: true,
   executionIntentObject: {
@@ -163,6 +163,6 @@ test('is registered as an armed, approval-gated, exact-target rollout', () => {
   expect(spec).toContain('singleUseNonce: required');
   expect(spec).toContain('namespace: default');
   expect(spec).toContain('deployment: kcm1-frontend');
-  expect(spec).toContain('forbiddenBundleSignals:');
-  expect(spec).toContain('trading.korenet.cloud');
+  expect(spec).toContain('requiredBundleSignals:');
+  expect(spec).not.toContain('trading.korenet.cloud');
 });
