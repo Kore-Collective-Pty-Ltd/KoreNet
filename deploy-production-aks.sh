@@ -208,14 +208,6 @@ deploy_secrets() {
         --from-literal=bitcoin-rpc-password="bitcoin-prod-password" \
         --dry-run=client -o yaml | kubectl apply -f -
     
-    # ACR pull secret
-    kubectl create secret docker-registry korenetsacr-secret \
-        --namespace "$NAMESPACE" \
-        --docker-server=korenetsacr.azurecr.io \
-        --docker-username=korenetsacr \
-        --docker-password="$ACR_PASSWORD" \
-        --dry-run=client -o yaml | kubectl apply -f - 2>/dev/null || log_warn "ACR secret creation failed - may need manual configuration"
-    
     log_info "Secrets deployed successfully"
 }
 
