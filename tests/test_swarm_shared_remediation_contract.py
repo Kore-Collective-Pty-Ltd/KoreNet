@@ -31,7 +31,11 @@ def test_service_bus_aliases_use_the_canonical_shared_secret_key():
 
 
 def test_graph_aliases_use_canonical_shared_secret_keys():
-    for chart in ("cardportal", "corridor-management"):
+    # cardportal is excluded deliberately: test_control_plane_completion pins it,
+    # with nine other charts, to the dedicated MicrosoftGraph__* contracts. Both
+    # guards cover the same keys there, so only one can hold and the larger,
+    # consistent set wins. corridor-management is governed nowhere else.
+    for chart in ("corridor-management",):
         text = deployment(chart)
         assert "key: MicrosoftGraph__" not in text
         assert "key: azure-tenant-id" in text
