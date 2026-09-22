@@ -48,9 +48,7 @@
                       Services/KoreDnaIdentityGrpcService.cs;
                       Services/SovereignAssetRegistryGrpcService.cs;
                       Services/AlphaOmegaMirrorSyncGrpcService.cs;
-                      ALIE/AlieV1GrpcServices.cs;
-                      SettlementTruth/AfricanBankRailsSyncOrchestrator.cs;
-                      SettlementTruth/SABankRailsSyncOrchestrator.cs" />
+                       ALIE/AlieV1GrpcServices.cs" />
   </ItemGroup>
   <ItemGroup>
 <PackageReference Include="Grpc.Core" Version="2.*" />
