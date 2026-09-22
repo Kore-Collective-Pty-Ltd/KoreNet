@@ -106,6 +106,23 @@ public sealed class AliePepVenueKind
     public string Kind { get; set; } = string.Empty;
 }
 
+/// <summary>
+/// Whether a venue is its own credit counterparty. A DEALER trades bilaterally, so the venue IS
+/// the counterparty. A PLATFORM only routes -- credit sits with the dealer who fills, which is why
+/// a platform order must name one.
+/// </summary>
+public sealed class AliePepVenueKind
+{
+    public const string Dealer = "DEALER";
+    public const string Platform = "PLATFORM";
+
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = string.Empty;
+}
+
 /// <summary>Risk flags the PEP policy reads. Derived from live engine state against the active config.</summary>
 public sealed class AlieRiskFlags
 {
