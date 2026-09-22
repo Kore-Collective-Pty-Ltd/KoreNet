@@ -147,7 +147,9 @@ jobs:
           venv.EnvBuilder(with_pip=True, system_site_packages=False).create(environment)
           executable_dir = environment / ("Scripts" if os.name == "nt" else "bin")
           python = executable_dir / ("python.exe" if os.name == "nt" else "python")
-          subprocess.run([str(python), "-m", "pip", "install", "pytest==8.3.5", "PyYAML==6.0.2", "cryptography==50.0.1"], check=True)
+          # Jest spawns Scripts/*.py through this venv, so their runtime imports must resolve here too.
+          subprocess.run([str(python), "-m", "pip", "install", "pytest==8.3.5", "PyYAML==6.0.2", "cryptography==50.0.1",
+                          "requests==2.32.5", "azure-identity==1.19.0"], check=True)
           with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as path_file:
               path_file.write(str(executable_dir) + "\n")
 
