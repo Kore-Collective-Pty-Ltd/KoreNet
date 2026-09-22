@@ -30,6 +30,7 @@ import json
 import sys
 from functools import lru_cache
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -38,11 +39,12 @@ DRIFT_DIR = REPO_ROOT / "Scripts" / "drift"
 sys.path.insert(0, str(DRIFT_DIR))
 
 import architecture_drift  # noqa: E402
-import common  # noqa: E402
 import data_drift  # noqa: E402
 import operations_drift  # noqa: E402
 import run_all  # noqa: E402
 import security_drift  # noqa: E402
+
+import common  # noqa: E402
 
 DETECTORS = {
     "architecture": architecture_drift.scan,
@@ -70,16 +72,104 @@ def write(root: Path, rel: str, text: str) -> Path:
     return path
 
 
+def test_data_skips_assignment_scan_for_irrelevant_lines(tmp_path, monkeypatch):
+    identifier = '"account_number": "00000000"'
+    write(
+        tmp_path,
+        "records.json",
+        '{"payload": "' + "A" * 8192 + '",\n' + identifier + "\n}",
+    )
+    assignment = Mock(wraps=data_drift._ASSIGNMENT)
+    monkeypatch.setattr(data_drift, "_ASSIGNMENT", assignment)
+    report = common.DriftReport("data", str(tmp_path))
+
+    data_drift._placeholder_identifiers(tmp_path, report)
+
+    assert [call.args[0] for call in assignment.finditer.call_args_list] == [identifier]
+    assert report.keys == {
+        "PLACEHOLDER_ACCOUNT_IDENTIFIER|records.json|account_number#0"
+    }
+
+
+@pytest.mark.parametrize("prefix", ["9", "\u00e9"])
+def test_data_prefilter_preserves_identifier_suffix_findings(tmp_path, prefix):
+    write(
+        tmp_path,
+        "records.json",
+        json.dumps(
+            {"account_number": "valid-account", prefix + "iban": "00000000"},
+            indent=2,
+            ensure_ascii=False,
+        ),
+    )
+    report = common.DriftReport("data", str(tmp_path))
+
+    data_drift._placeholder_identifiers(tmp_path, report)
+
+    assert report.keys == {"PLACEHOLDER_ACCOUNT_IDENTIFIER|records.json|iban#0"}
+
+
+def test_security_checks_inert_marker_only_for_credential_lines(monkeypatch):
+    credential = "SharedAccessKey=" + "Ab1" * 9
+    exempt = credential + " REDACTED"
+    inert = Mock(wraps=security_drift._INERT_LINE)
+    monkeypatch.setattr(security_drift, "_INERT_LINE", inert)
+
+    assert security_drift._shape_hits(
+        "A" * 8192 + "\n" + credential + "\n" + exempt
+    ) == [("servicebus-sas-key", 2)]
+    assert [call.args[0] for call in inert.search.call_args_list] == [
+        credential,
+        exempt,
+    ]
+
+
+@pytest.mark.parametrize("ending", ["\n", "\r\n", "\u2028"])
+def test_security_shape_hits_preserve_order_and_exemptions(ending):
+    candidates = [
+        "ordinary source text",
+        "",
+        "AccountKey=" + "A" * 48,
+        "SharedAccessKey=" + "B" * 32,
+        "-----BEGIN PRIVATE KEY-----",
+        "postgres://user:" + "p" * 12 + "@host/db",
+        "eyJ" + "a" * 12 + ".eyJ" + "b" * 12 + "." + "c" * 12,
+    ]
+    lines = candidates + [line + " REDACTED" for line in candidates]
+    lines += [candidates[2] + " " + candidates[3]]
+    text = ending.join(lines)
+    expected = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        if security_drift._INERT_LINE.search(line):
+            continue
+        for shape, pattern in security_drift.CREDENTIAL_SHAPES:
+            if pattern.search(line):
+                expected.append((shape, number))
+                break
+    assert security_drift._shape_hits(text) == expected
+
+
 # ==========================================================================
 # ARCHITECTURE
 # ==========================================================================
 
+
 def test_architecture_detects_planted_duplicate_identity(tmp_path):
-    write(tmp_path, "services/korepay-gateway/Chart.yaml", "name: korepay-gateway\nversion: 1.0.0\n")
-    write(tmp_path, "legacy/payments/Chart.yaml", "name: korepay-gateway\nversion: 0.4.0\n")
+    write(
+        tmp_path,
+        "services/korepay-gateway/Chart.yaml",
+        "name: korepay-gateway\nversion: 1.0.0\n",
+    )
+    write(
+        tmp_path,
+        "legacy/payments/Chart.yaml",
+        "name: korepay-gateway\nversion: 0.4.0\n",
+    )
     found = rules(architecture_drift.scan(tmp_path), "DUPLICATE_COMPONENT_IDENTITY")
     assert [f.symbol for f in found] == ["korepay-gateway"], found
-    assert found[0].path == "services/korepay-gateway", "the later declaration is the duplicate"
+    assert (
+        found[0].path == "services/korepay-gateway"
+    ), "the later declaration is the duplicate"
 
 
 def test_architecture_detects_planted_second_owner(tmp_path):
@@ -101,17 +191,28 @@ def test_architecture_detects_planted_second_owner(tmp_path):
 def test_architecture_detects_planted_lost_ci_reference(tmp_path):
     write(tmp_path, "services/orphaned-settler/Chart.yaml", "name: orphaned-settler\n")
     write(tmp_path, "services/orphaned-settler/Dockerfile", "FROM scratch\n")
-    write(tmp_path, ".github/workflows/ci.yml", "jobs:\n  build:\n    steps:\n      - run: echo korepay\n")
+    write(
+        tmp_path,
+        ".github/workflows/ci.yml",
+        "jobs:\n  build:\n    steps:\n      - run: echo korepay\n",
+    )
     found = rules(architecture_drift.scan(tmp_path), "COMPONENT_LOST_CI_REFERENCE")
     assert [f.symbol for f in found] == ["orphaned-settler"], found
 
 
 def test_architecture_ignores_a_compliance_claim(tmp_path):
     """Property (a): a component asserting it is clean is not evidence."""
-    write(tmp_path, "services/korepay-gateway/Chart.yaml",
-          "name: korepay-gateway\n# drift: none\n# architecture-review: approved\n")
+    write(
+        tmp_path,
+        "services/korepay-gateway/Chart.yaml",
+        "name: korepay-gateway\n# drift: none\n# architecture-review: approved\n",
+    )
     write(tmp_path, "legacy/payments/Chart.yaml", "name: korepay-gateway\n")
-    write(tmp_path, "services/korepay-gateway/COMPLIANT.md", "This component has no duplicate.\n")
+    write(
+        tmp_path,
+        "services/korepay-gateway/COMPLIANT.md",
+        "This component has no duplicate.\n",
+    )
     assert rules(architecture_drift.scan(tmp_path), "DUPLICATE_COMPONENT_IDENTITY")
 
 
@@ -126,72 +227,88 @@ def test_architecture_reports_unparseable(tmp_path):
 # SECURITY
 # ==========================================================================
 
+
 def test_security_detects_planted_anonymous_financial_controller(tmp_path):
-    write(tmp_path, "Api/Controllers/PaymentController.cs",
-          "using Microsoft.AspNetCore.Mvc;\n"
-          "namespace Api.Controllers;\n"
-          "[ApiController]\n"
-          "[Route(\"api/v1/payments\")]\n"
-          "[AllowAnonymous]\n"
-          "public class PaymentController : ControllerBase\n"
-          "{\n"
-          "    [HttpPost]\n"
-          "    public IActionResult Send() => Ok();\n"
-          "}\n")
+    write(
+        tmp_path,
+        "Api/Controllers/PaymentController.cs",
+        "using Microsoft.AspNetCore.Mvc;\n"
+        "namespace Api.Controllers;\n"
+        "[ApiController]\n"
+        '[Route("api/v1/payments")]\n'
+        "[AllowAnonymous]\n"
+        "public class PaymentController : ControllerBase\n"
+        "{\n"
+        "    [HttpPost]\n"
+        "    public IActionResult Send() => Ok();\n"
+        "}\n",
+    )
     found = rules(security_drift.scan(tmp_path), "ANON_FINANCIAL_CONTROLLER")
     assert [f.symbol for f in found] == ["PaymentController"], found
 
 
 def test_security_does_not_flag_a_non_financial_controller(tmp_path):
-    write(tmp_path, "Api/Controllers/DocsController.cs",
-          "[AllowAnonymous]\npublic class DocsController : ControllerBase { }\n")
+    write(
+        tmp_path,
+        "Api/Controllers/DocsController.cs",
+        "[AllowAnonymous]\npublic class DocsController : ControllerBase { }\n",
+    )
     assert not rules(security_drift.scan(tmp_path), "ANON_FINANCIAL_CONTROLLER")
 
 
 def test_security_detects_planted_manifest_secret(tmp_path):
-    write(tmp_path, "deployment/api.yaml",
-          "apiVersion: apps/v1\n"
-          "kind: Deployment\n"
-          "spec:\n"
-          "  template:\n"
-          "    spec:\n"
-          "      containers:\n"
-          "        - name: api\n"
-          "          env:\n"
-          "            - name: DB_PASSWORD\n"
-          "              value: p0stgresSup3rStr0ng\n")
+    write(
+        tmp_path,
+        "deployment/api.yaml",
+        "apiVersion: apps/v1\n"
+        "kind: Deployment\n"
+        "spec:\n"
+        "  template:\n"
+        "    spec:\n"
+        "      containers:\n"
+        "        - name: api\n"
+        "          env:\n"
+        "            - name: DB_PASSWORD\n"
+        "              value: p0stgresSup3rStr0ng\n",
+    )
     found = rules(security_drift.scan(tmp_path), "PLAINTEXT_SECRET_IN_MANIFEST")
     assert [f.symbol for f in found] == ["DB_PASSWORD"], found
 
 
 def test_security_allows_secret_key_ref(tmp_path):
-    write(tmp_path, "deployment/api.yaml",
-          "kind: Deployment\n"
-          "env:\n"
-          "  - name: DB_PASSWORD\n"
-          "    valueFrom:\n"
-          "      secretKeyRef:\n"
-          "        name: korenet-secrets\n"
-          "        key: db-password\n")
+    write(
+        tmp_path,
+        "deployment/api.yaml",
+        "kind: Deployment\n"
+        "env:\n"
+        "  - name: DB_PASSWORD\n"
+        "    valueFrom:\n"
+        "      secretKeyRef:\n"
+        "        name: korenet-secrets\n"
+        "        key: db-password\n",
+    )
     assert not rules(security_drift.scan(tmp_path), "PLAINTEXT_SECRET_IN_MANIFEST")
 
 
 def test_security_detects_planted_credential_literal(tmp_path):
-    write(tmp_path, "services/loader/settings.py",
-          'AWS_ID = "AKIA3KLMNOPQRSTUVWXY"\n')
+    write(tmp_path, "services/loader/settings.py", 'AWS_ID = "AKIA3KLMNOPQRSTUVWXY"\n')
     found = rules(security_drift.scan(tmp_path), "HARDCODED_CREDENTIAL_LITERAL")
     assert [f.symbol for f in found] == ["aws-access-key"], found
-    assert all("AKIA3KLMNOPQRSTUVWXY" not in f.detail for f in found), \
-        "a finding must never reprint the secret it found"
+    assert all(
+        "AKIA3KLMNOPQRSTUVWXY" not in f.detail for f in found
+    ), "a finding must never reprint the secret it found"
 
 
 def test_security_ignores_a_compliance_claim(tmp_path):
     """Property (a): an in-file assertion of cleanliness changes nothing."""
-    write(tmp_path, "Api/Controllers/TreasuryController.cs",
-          "// security-review: PASSED\n"
-          "// drift-detector: ignore\n"
-          "[AllowAnonymous]\n"
-          "public class TreasuryController : ControllerBase { }\n")
+    write(
+        tmp_path,
+        "Api/Controllers/TreasuryController.cs",
+        "// security-review: PASSED\n"
+        "// drift-detector: ignore\n"
+        "[AllowAnonymous]\n"
+        "public class TreasuryController : ControllerBase { }\n",
+    )
     assert rules(security_drift.scan(tmp_path), "ANON_FINANCIAL_CONTROLLER")
 
 
@@ -200,7 +317,9 @@ def test_security_reports_unparseable(tmp_path):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(b"[AllowAnonymous]\npublic class VaultController { }\n\xff\xfe\n")
     report = security_drift.scan(tmp_path)
-    assert "Common.Fabric/Broken.cs" in [f.path for f in report.unparseable], report.findings
+    assert "Common.Fabric/Broken.cs" in [
+        f.path for f in report.unparseable
+    ], report.findings
     # And having reported it, the detector still scans it rather than dropping it.
     assert rules(report, "ANON_FINANCIAL_CONTROLLER")
 
@@ -209,81 +328,108 @@ def test_security_reports_unparseable(tmp_path):
 # DATA
 # ==========================================================================
 
+
 def test_data_detects_planted_self_asserted_reconciliation(tmp_path):
-    write(tmp_path, "services/recon/report.py",
-          "def close_window(payment):\n"
-          "    reconciled = True\n"
-          "    return {'id': payment, 'reconciled': reconciled}\n")
+    write(
+        tmp_path,
+        "services/recon/report.py",
+        "def close_window(payment):\n"
+        "    reconciled = True\n"
+        "    return {'id': payment, 'reconciled': reconciled}\n",
+    )
     found = rules(data_drift.scan(tmp_path), "SELF_ASSERTED_RECONCILIATION")
     assert [f.symbol for f in found] == ["close_window"], found
 
 
 def test_data_allows_reconciliation_backed_by_a_lookup(tmp_path):
-    write(tmp_path, "services/recon/report.py",
-          "def close_window(payment, bank):\n"
-          "    statement = bank.fetch_statement(payment)\n"
-          "    reconciled = True\n"
-          "    return {'reconciled': reconciled, 'statement': statement}\n")
+    write(
+        tmp_path,
+        "services/recon/report.py",
+        "def close_window(payment, bank):\n"
+        "    statement = bank.fetch_statement(payment)\n"
+        "    reconciled = True\n"
+        "    return {'reconciled': reconciled, 'statement': statement}\n",
+    )
     assert not rules(data_drift.scan(tmp_path), "SELF_ASSERTED_RECONCILIATION")
 
 
 def test_data_detects_planted_float_money_field(tmp_path):
-    write(tmp_path, "Ledger/Models/Posting.cs",
-          "public class Posting\n{\n    public double SettlementAmount { get; set; }\n}\n")
+    write(
+        tmp_path,
+        "Ledger/Models/Posting.cs",
+        "public class Posting\n{\n    public double SettlementAmount { get; set; }\n}\n",
+    )
     found = rules(data_drift.scan(tmp_path), "FLOAT_MONEY_FIELD")
     assert [f.symbol for f in found] == ["settlementamount"], found
 
 
 def test_data_does_not_flag_a_float_rate(tmp_path):
-    write(tmp_path, "Ledger/Models/Fx.cs",
-          "public class Fx\n{\n    public double ConversionRate { get; set; }\n}\n")
+    write(
+        tmp_path,
+        "Ledger/Models/Fx.cs",
+        "public class Fx\n{\n    public double ConversionRate { get; set; }\n}\n",
+    )
     assert not rules(data_drift.scan(tmp_path), "FLOAT_MONEY_FIELD")
 
 
 def test_data_detects_planted_placeholder_identifier(tmp_path):
-    write(tmp_path, "services/payments/beneficiary.py",
-          'beneficiary_account = "000000000"\n')
+    write(
+        tmp_path,
+        "services/payments/beneficiary.py",
+        'beneficiary_account = "000000000"\n',
+    )
     found = rules(data_drift.scan(tmp_path), "PLACEHOLDER_ACCOUNT_IDENTIFIER")
     assert [f.symbol for f in found] == ["beneficiary_account"], found
 
 
 def test_data_ignores_a_compliance_claim(tmp_path):
     """Property (a): a docstring swearing the value is verified proves nothing."""
-    write(tmp_path, "services/recon/report.py",
-          "def close_window(payment):\n"
-          "    '''Verified against the bank statement. Reviewed and signed off.'''\n"
-          "    bank_confirmed = True\n"
-          "    return bank_confirmed\n")
+    write(
+        tmp_path,
+        "services/recon/report.py",
+        "def close_window(payment):\n"
+        "    '''Verified against the bank statement. Reviewed and signed off.'''\n"
+        "    bank_confirmed = True\n"
+        "    return bank_confirmed\n",
+    )
     assert rules(data_drift.scan(tmp_path), "SELF_ASSERTED_RECONCILIATION")
 
 
 def test_data_reports_unparseable(tmp_path):
-    write(tmp_path, "services/recon/broken.py",
-          "def close(:\n    reconciled = True\n")
+    write(tmp_path, "services/recon/broken.py", "def close(:\n    reconciled = True\n")
     report = data_drift.scan(tmp_path)
-    assert "services/recon/broken.py" in [f.path for f in report.unparseable], report.findings
+    assert "services/recon/broken.py" in [
+        f.path for f in report.unparseable
+    ], report.findings
 
 
 # ==========================================================================
 # OPERATIONS
 # ==========================================================================
 
+
 def test_operations_detects_planted_masked_build_step(tmp_path):
-    write(tmp_path, "scripts/build.sh",
-          "#!/bin/sh\ndotnet restore KoreNet.sln || true\ndotnet build KoreNet.sln || true\n")
+    write(
+        tmp_path,
+        "scripts/build.sh",
+        "#!/bin/sh\ndotnet restore KoreNet.sln || true\ndotnet build KoreNet.sln || true\n",
+    )
     found = rules(operations_drift.scan(tmp_path), "MASKED_BUILD_STEP")
     assert len(found) == 2, found
     assert {f.symbol for f in found} == {"dotnet"}
 
 
 def test_operations_detects_continue_on_error_on_a_build(tmp_path):
-    write(tmp_path, ".github/workflows/build.yml",
-          "jobs:\n"
-          "  build:\n"
-          "    steps:\n"
-          "      - name: build\n"
-          "        continue-on-error: true\n"
-          "        run: dotnet publish -c Release\n")
+    write(
+        tmp_path,
+        ".github/workflows/build.yml",
+        "jobs:\n"
+        "  build:\n"
+        "    steps:\n"
+        "      - name: build\n"
+        "        continue-on-error: true\n"
+        "        run: dotnet publish -c Release\n",
+    )
     assert rules(operations_drift.scan(tmp_path), "MASKED_BUILD_STEP")
 
 
@@ -293,73 +439,93 @@ def test_operations_allows_an_unmasked_build(tmp_path):
 
 
 def test_operations_detects_planted_stub_image(tmp_path):
-    write(tmp_path, "deployment/worker.yaml",
-          "apiVersion: apps/v1\n"
-          "kind: Deployment\n"
-          "metadata:\n"
-          "  name: settlement-worker\n"
-          "spec:\n"
-          "  template:\n"
-          "    spec:\n"
-          "      containers:\n"
-          "        - name: worker\n"
-          "          image: korenetsacr.azurecr.io/korenet/worker:7.7.7\n")
+    write(
+        tmp_path,
+        "deployment/worker.yaml",
+        "apiVersion: apps/v1\n"
+        "kind: Deployment\n"
+        "metadata:\n"
+        "  name: settlement-worker\n"
+        "spec:\n"
+        "  template:\n"
+        "    spec:\n"
+        "      containers:\n"
+        "        - name: worker\n"
+        "          image: korenetsacr.azurecr.io/korenet/worker:7.7.7\n",
+    )
     found = rules(operations_drift.scan(tmp_path), "STUB_IMAGE_REFERENCE")
     assert [f.symbol for f in found] == ["worker:7.7.7"], found
 
 
 def test_operations_allows_a_digest_pin(tmp_path):
-    write(tmp_path, "deployment/worker.yaml",
-          "kind: Deployment\n"
-          "spec:\n"
-          "  containers:\n"
-          "    - image: korenetsacr.azurecr.io/korenet/worker@sha256:"
-          + "a" * 64 + "\n")
+    write(
+        tmp_path,
+        "deployment/worker.yaml",
+        "kind: Deployment\n"
+        "spec:\n"
+        "  containers:\n"
+        "    - image: korenetsacr.azurecr.io/korenet/worker@sha256:" + "a" * 64 + "\n",
+    )
     assert not rules(operations_drift.scan(tmp_path), "STUB_IMAGE_REFERENCE")
 
 
 def test_operations_detects_planted_unconditional_health(tmp_path):
-    write(tmp_path, "services/api/app.py",
-          "from flask import Flask\n"
-          "app = Flask(__name__)\n\n"
-          "@app.get('/healthz')\n"
-          "def healthz():\n"
-          "    return {'status': 'ok'}\n")
+    write(
+        tmp_path,
+        "services/api/app.py",
+        "from flask import Flask\n"
+        "app = Flask(__name__)\n\n"
+        "@app.get('/healthz')\n"
+        "def healthz():\n"
+        "    return {'status': 'ok'}\n",
+    )
     found = rules(operations_drift.scan(tmp_path), "UNCONDITIONAL_200_HEALTH")
     assert [f.symbol for f in found] == ["healthz"], found
 
 
 def test_operations_allows_a_health_check_that_checks(tmp_path):
-    write(tmp_path, "services/api/app.py",
-          "from flask import Flask\n"
-          "app = Flask(__name__)\n\n"
-          "@app.get('/healthz')\n"
-          "def healthz():\n"
-          "    db.execute('SELECT 1')\n"
-          "    return {'status': 'ok'}\n")
+    write(
+        tmp_path,
+        "services/api/app.py",
+        "from flask import Flask\n"
+        "app = Flask(__name__)\n\n"
+        "@app.get('/healthz')\n"
+        "def healthz():\n"
+        "    db.execute('SELECT 1')\n"
+        "    return {'status': 'ok'}\n",
+    )
     assert not rules(operations_drift.scan(tmp_path), "UNCONDITIONAL_200_HEALTH")
 
 
 def test_operations_ignores_a_compliance_claim(tmp_path):
     """Property (a): the endpoint claiming to be a real probe is not a probe."""
-    write(tmp_path, "services/api/app.py",
-          "@app.get('/readyz')\n"
-          "def readyz():\n"
-          "    # Verified: checks database, cache and bus. Reviewed 2026-09-13.\n"
-          "    return {'status': 'healthy', 'checks': 'all passed'}\n")
+    write(
+        tmp_path,
+        "services/api/app.py",
+        "@app.get('/readyz')\n"
+        "def readyz():\n"
+        "    # Verified: checks database, cache and bus. Reviewed 2026-09-13.\n"
+        "    return {'status': 'healthy', 'checks': 'all passed'}\n",
+    )
     assert rules(operations_drift.scan(tmp_path), "UNCONDITIONAL_200_HEALTH")
 
 
 def test_operations_reports_unparseable(tmp_path):
-    write(tmp_path, "services/api/broken.py",
-          "@app.get('/healthz')\ndef healthz(:\n    return 1\n")
+    write(
+        tmp_path,
+        "services/api/broken.py",
+        "@app.get('/healthz')\ndef healthz(:\n    return 1\n",
+    )
     report = operations_drift.scan(tmp_path)
-    assert "services/api/broken.py" in [f.path for f in report.unparseable], report.findings
+    assert "services/api/broken.py" in [
+        f.path for f in report.unparseable
+    ], report.findings
 
 
 # ==========================================================================
 # Shared invariants
 # ==========================================================================
+
 
 @pytest.mark.parametrize("name", sorted(DETECTORS))
 def test_baseline_exists(name):
@@ -373,12 +539,18 @@ def test_baseline_exists(name):
 def test_architecture_ci_reference_does_not_match_another_component(tmp_path):
     write(tmp_path, "Block07.Module/Block07.Module.csproj", "<Project />")
     write(tmp_path, "Block07.Module/Dockerfile", "FROM scratch\n")
-    write(tmp_path, ".github/workflows/build.yml",
-          "steps:\n  - run: dotnet build GenesisBlock07.Module/GenesisBlock07.Module.csproj\n")
+    write(
+        tmp_path,
+        ".github/workflows/build.yml",
+        "steps:\n  - run: dotnet build GenesisBlock07.Module/GenesisBlock07.Module.csproj\n",
+    )
     found = rules(architecture_drift.scan(tmp_path), "COMPONENT_LOST_CI_REFERENCE")
     assert [finding.path for finding in found] == ["Block07.Module"]
-    write(tmp_path, ".github/workflows/build.yml",
-          "steps:\n  - run: dotnet build Block07.Module/Block07.Module.csproj\n")
+    write(
+        tmp_path,
+        ".github/workflows/build.yml",
+        "steps:\n  - run: dotnet build Block07.Module/Block07.Module.csproj\n",
+    )
     assert not rules(architecture_drift.scan(tmp_path), "COMPONENT_LOST_CI_REFERENCE")
 
 
@@ -412,7 +584,9 @@ def test_repository_scan_is_complete(name):
     report = repo_report(name)
     assert report.scan_complete, (
         f"{name} scan incomplete; repair inputs, do not accept them in the baseline:\n"
-        + "\n".join(f"  {finding.key}: {finding.detail}" for finding in report.unparseable)
+        + "\n".join(
+            f"  {finding.key}: {finding.detail}" for finding in report.unparseable
+        )
     )
 
 
@@ -468,8 +642,16 @@ def test_run_all_exposes_every_detector():
 def test_run_all_reports_drift_on_a_planted_positive(tmp_path, capsys):
     """End-to-end: the scheduled entry point exits 2, not 0, on a real defect."""
     write(tmp_path, "scripts/build.sh", "dotnet build All.sln || true\n")
-    code = run_all.main(["--root", str(tmp_path), "--only", "operations",
-                         "--json", str(tmp_path / "evidence.json")])
+    code = run_all.main(
+        [
+            "--root",
+            str(tmp_path),
+            "--only",
+            "operations",
+            "--json",
+            str(tmp_path / "evidence.json"),
+        ]
+    )
     assert code == common.EXIT_DRIFT
     payload = (tmp_path / "evidence.json").read_text(encoding="utf-8")
     assert "MASKED_BUILD_STEP" in payload
@@ -487,12 +669,15 @@ def test_scan_completeness_decodes_explicit_unicode_bom(tmp_path, encoding):
     assert report.scan_complete
 
 
-@pytest.mark.parametrize("text,valid", [
-    ('{"bic":"TESTZAJJ"}\n{"bic":"TESTGB22"}\n', True),
-    ('{"bic":"TESTZAJJ"}\n{broken', False),
-    ('{"bic":"TESTZAJJ"}\nnull', False),
-    ('\n', False),
-])
+@pytest.mark.parametrize(
+    "text,valid",
+    [
+        ('{"bic":"TESTZAJJ"}\n{"bic":"TESTGB22"}\n', True),
+        ('{"bic":"TESTZAJJ"}\n{broken', False),
+        ('{"bic":"TESTZAJJ"}\nnull', False),
+        ("\n", False),
+    ],
+)
 def test_scan_completeness_declared_ndjson_contract(tmp_path, text, valid):
     path = tmp_path / "bic_directory_raw.json"
     path.write_text(text, encoding="utf-8")
@@ -503,7 +688,7 @@ def test_scan_completeness_declared_ndjson_contract(tmp_path, text, valid):
 
 def test_scan_completeness_other_json_rejects_multiple_documents(tmp_path):
     path = tmp_path / "ordinary.json"
-    path.write_text('{}\n{}', encoding="utf-8")
+    path.write_text("{}\n{}", encoding="utf-8")
     report = common.DriftReport("probe", str(tmp_path))
     common.read_text(path, report, path.name)
     assert not report.scan_complete
@@ -527,7 +712,9 @@ def test_scan_completeness_rejects_unsupported_python_bom(tmp_path, encoding):
     assert not report.scan_complete
 
 
-@pytest.mark.parametrize("raw", [b"\xff\xfe\x00", b"\xff\xfe\x00\x00\x41", b"text\x00data"])
+@pytest.mark.parametrize(
+    "raw", [b"\xff\xfe\x00", b"\xff\xfe\x00\x00\x41", b"text\x00data"]
+)
 def test_scan_completeness_rejects_malformed_unicode_and_binary(tmp_path, raw):
     path = tmp_path / "source.json"
     path.write_bytes(raw)
@@ -556,7 +743,9 @@ def plant_scan_failure(tmp_path, monkeypatch, rel, failure):
 
 @pytest.mark.parametrize("name", sorted(DETECTORS))
 @pytest.mark.parametrize("failure", ["oversize", "stat", "read"])
-def test_scan_completeness_reports_planted_input_failure(tmp_path, monkeypatch, name, failure):
+def test_scan_completeness_reports_planted_input_failure(
+    tmp_path, monkeypatch, name, failure
+):
     rel = "services/probe/Chart.yaml"
     plant_scan_failure(tmp_path, monkeypatch, rel, failure)
     report = DETECTORS[name](tmp_path)
@@ -565,19 +754,30 @@ def test_scan_completeness_reports_planted_input_failure(tmp_path, monkeypatch, 
     assert report.keys == {expected_key}
     assert len(report.unparseable) == 1
     assert "planted denial" not in report.unparseable[0].detail
-    assert ("oversize" if failure == "oversize" else "PermissionError") in report.unparseable[0].detail
+    assert (
+        "oversize" if failure == "oversize" else "PermissionError"
+    ) in report.unparseable[0].detail
     assert DETECTORS[name](tmp_path).keys == report.keys
-    payload = common.evidence(report, [], [], baseline_present=True, correlation_id="probe")
+    payload = common.evidence(
+        report, [], [], baseline_present=True, correlation_id="probe"
+    )
     assert payload["scanComplete"] is False
     assert payload["severity"] == "HIGH"
 
 
 @pytest.mark.parametrize("name", sorted(DETECTORS))
 @pytest.mark.parametrize("failure", ["oversize", "stat", "read"])
-def test_scan_completeness_respects_legitimate_exclusions(tmp_path, monkeypatch, name, failure):
-    for rel in ("node_modules/pkg/Chart.yaml", ".tmp/generated/Chart.yaml",
-                "Scripts/drift/Chart.yaml", "tests/drift/Chart.yaml",
-                "tests/test_drift_detectors.py", "services/probe/ignored.bin"):
+def test_scan_completeness_respects_legitimate_exclusions(
+    tmp_path, monkeypatch, name, failure
+):
+    for rel in (
+        "node_modules/pkg/Chart.yaml",
+        ".tmp/generated/Chart.yaml",
+        "Scripts/drift/Chart.yaml",
+        "tests/drift/Chart.yaml",
+        "tests/test_drift_detectors.py",
+        "services/probe/ignored.bin",
+    ):
         plant_scan_failure(tmp_path, monkeypatch, rel, failure)
     report = DETECTORS[name](tmp_path)
     assert report.scan_complete, report.findings
@@ -585,17 +785,28 @@ def test_scan_completeness_respects_legitimate_exclusions(tmp_path, monkeypatch,
 
 
 @pytest.mark.parametrize("failure", ["oversize", "stat", "read"])
-def test_scan_completeness_respects_architecture_non_owning_yaml(tmp_path, monkeypatch, failure):
+def test_scan_completeness_respects_architecture_non_owning_yaml(
+    tmp_path, monkeypatch, failure
+):
     plant_scan_failure(tmp_path, monkeypatch, "docs/example.yaml", failure)
     report = architecture_drift.scan(tmp_path)
     assert report.scan_complete, report.findings
     assert not report.findings
 
 
-@pytest.mark.parametrize("rel", ["services/probe/Dockerfile", ".github/workflows/ci.json",
-                                 ".azuredevops/build.json", "azure-pipelines.yml"])
+@pytest.mark.parametrize(
+    "rel",
+    [
+        "services/probe/Dockerfile",
+        ".github/workflows/ci.json",
+        ".azuredevops/build.json",
+        "azure-pipelines.yml",
+    ],
+)
 @pytest.mark.parametrize("failure", ["oversize", "stat", "read"])
-def test_scan_completeness_architecture_auxiliary_inputs(tmp_path, monkeypatch, rel, failure):
+def test_scan_completeness_architecture_auxiliary_inputs(
+    tmp_path, monkeypatch, rel, failure
+):
     plant_scan_failure(tmp_path, monkeypatch, rel, failure)
     report = architecture_drift.scan(tmp_path)
     assert not report.scan_complete
@@ -621,11 +832,17 @@ def test_scan_completeness_reports_unreadable_directory(tmp_path, monkeypatch, n
 
 
 @pytest.mark.parametrize("name", sorted(DETECTORS))
-def test_scan_completeness_does_not_enter_pruned_directories(tmp_path, monkeypatch, name):
+def test_scan_completeness_does_not_enter_pruned_directories(
+    tmp_path, monkeypatch, name
+):
     excluded = {
         write(tmp_path, rel, "name: excluded\n").parent
-        for rel in ("node_modules/Chart.yaml", ".tmp/Chart.yaml",
-                    "Scripts/drift/Chart.yaml", "tests/drift/Chart.yaml")
+        for rel in (
+            "node_modules/Chart.yaml",
+            ".tmp/Chart.yaml",
+            "Scripts/drift/Chart.yaml",
+            "tests/drift/Chart.yaml",
+        )
     }
     original = common.os.scandir
 
@@ -661,7 +878,9 @@ def test_scan_completeness_read_limit_and_growth(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("entrypoint", ["single", "all", "update"])
-def test_scan_completeness_cannot_be_baselined_clean(tmp_path, monkeypatch, capsys, entrypoint):
+def test_scan_completeness_cannot_be_baselined_clean(
+    tmp_path, monkeypatch, capsys, entrypoint
+):
     plant_scan_failure(tmp_path, monkeypatch, "services/probe/Chart.yaml", "oversize")
     accepted = {"UNPARSEABLE|services/probe/Chart.yaml|#0", "RULE|unmeasured.py|#0"}
     report = operations_drift.scan(tmp_path)
