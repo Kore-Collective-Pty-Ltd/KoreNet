@@ -46,6 +46,15 @@ deny contains msg if {
     msg := sprintf("Notional %v exceeds counterparty limit %v for %s.", [input.context.notional, cp.limit, input.context.venue])
 }
 
+# A venue with no configured limit would otherwise trade uncapped, since the rule above only
+# binds when a matching entry exists. A credit limit is a treasury control, not a default.
+deny contains msg if {
+    every cp in data.static.counterparty_limits {
+        cp.name != input.context.venue
+    }
+    msg := sprintf("Venue %s has no counterparty limit configured. Set one in counterparty_limits before trading with it.", [input.context.venue])
+}
+
 deny contains msg if {
     input.risk_flags.var_breached == true
     msg := "VaR breach flag is active. All executions denied until resolved."

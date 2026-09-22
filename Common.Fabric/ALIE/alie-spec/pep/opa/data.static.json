@@ -26,6 +26,7 @@
     { "name": "GOLDMAN", "limit": 75000000 },
     { "name": "BARCLAYS", "limit": 50000000 },
     { "name": "HSBC", "limit": 50000000 },
+    { "name": "LLOYDS", "limit": 50000000 },
     { "name": "STANDARD-BANK", "limit": 25000000 },
     { "name": "TRACE", "limit": 200000000 }
   ],
