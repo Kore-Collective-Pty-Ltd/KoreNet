@@ -17,6 +17,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 type Session = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -41,9 +42,9 @@ function result(data: unknown, correlationId: string) {
   return { content: [{ type: 'text' as const, text: JSON.stringify({ ok: true, correlationId, data }, null, 2) }] };
 }
 
-function failure(tool: string, correlationId: string, details: unknown) {
+function failure(tool: string, correlationId: string, details: unknown, error: unknown) {
   log({ correlationId, severity: 'HIGH', message: `${tool} unavailable`, data: details });
-  return { isError: true as const, content: [{ type: 'text' as const, text: JSON.stringify({ ok: false, correlationId, tool, errorTopic: 'korenet-infrastructure-errors', details }, null, 2) }] };
+  return createToolFailureResult(tool, correlationId, { ok: false, tool, errorTopic: 'korenet-infrastructure-errors', details }, error);
 }
 
 async function requestJson(method: 'GET' | 'POST', path: string, correlationId: string, jsonBody?: unknown): Promise<{ base: string; status: number; body: unknown }> {
@@ -80,38 +81,38 @@ function createMcpServer(): McpServer {
   tool('koreid_resolveDid', 'Resolve a KoreID decentralized identifier (DID) to its DID document. Read-only.', DidInput.shape, async (raw) => {
     const input = DidInput.parse(raw); const correlationId = input.correlationId ?? uuidv4();
     try { return result(await requestJson('GET', `/api/v1/dids/resolve?did=${encodeURIComponent(input.did)}`, correlationId), correlationId); }
-    catch (err) { return failure('koreid.resolveDid', correlationId, { did: input.did, reason: err instanceof Error ? err.message : String(err) }); }
+    catch (err) { return failure('koreid.resolveDid', correlationId, { did: input.did, reason: err instanceof Error ? err.message : String(err) }, err); }
   });
 
   tool('koreid_getIdentity', 'Look up a sovereign identity aggregate by its aggregate id. Read-only.', IdentityInput.shape, async (raw) => {
     const input = IdentityInput.parse(raw); const correlationId = input.correlationId ?? uuidv4();
     try { return result(await requestJson('GET', `/api/v1/identities/${encodeURIComponent(input.aggregateId)}`, correlationId), correlationId); }
-    catch (err) { return failure('koreid.getIdentity', correlationId, { aggregateId: input.aggregateId, reason: err instanceof Error ? err.message : String(err) }); }
+    catch (err) { return failure('koreid.getIdentity', correlationId, { aggregateId: input.aggregateId, reason: err instanceof Error ? err.message : String(err) }, err); }
   });
 
   tool('koreid_listIdentities', 'List registered sovereign identities, optionally filtered by status. Read-only.', ListInput.shape, async (raw) => {
     const input = ListInput.parse(raw); const correlationId = input.correlationId ?? uuidv4();
     const query = input.status === 'all' ? '' : `?status=${encodeURIComponent(input.status)}`;
     try { return result(await requestJson('GET', `/api/v1/identities${query}`, correlationId), correlationId); }
-    catch (err) { return failure('koreid.listIdentities', correlationId, { status: input.status, reason: err instanceof Error ? err.message : String(err) }); }
+    catch (err) { return failure('koreid.listIdentities', correlationId, { status: input.status, reason: err instanceof Error ? err.message : String(err) }, err); }
   });
 
   tool('koreid_getIdentityAudit', 'Read the immutable audit trail for a sovereign identity aggregate. Read-only.', IdentityInput.shape, async (raw) => {
     const input = IdentityInput.parse(raw); const correlationId = input.correlationId ?? uuidv4();
     try { return result(await requestJson('GET', `/api/v1/identities/${encodeURIComponent(input.aggregateId)}/audit`, correlationId), correlationId); }
-    catch (err) { return failure('koreid.getIdentityAudit', correlationId, { aggregateId: input.aggregateId, reason: err instanceof Error ? err.message : String(err) }); }
+    catch (err) { return failure('koreid.getIdentityAudit', correlationId, { aggregateId: input.aggregateId, reason: err instanceof Error ? err.message : String(err) }, err); }
   });
 
   tool('koreid_getCredentialStatus', 'Get the revocation/validity status of an issued verifiable credential. Read-only.', CredentialStatusInput.shape, async (raw) => {
     const input = CredentialStatusInput.parse(raw); const correlationId = input.correlationId ?? uuidv4();
     try { return result(await requestJson('GET', `/api/v1/credentials/${encodeURIComponent(input.credentialId)}/status`, correlationId), correlationId); }
-    catch (err) { return failure('koreid.getCredentialStatus', correlationId, { credentialId: input.credentialId, reason: err instanceof Error ? err.message : String(err) }); }
+    catch (err) { return failure('koreid.getCredentialStatus', correlationId, { credentialId: input.credentialId, reason: err instanceof Error ? err.message : String(err) }, err); }
   });
 
   tool('koreid_verifyCredential', 'Verify a presented verifiable credential (signature, issuer, expiry, revocation). Idempotent verification only — does not mutate the registry.', VerifyInput.shape, async (raw) => {
     const input = VerifyInput.parse(raw); const correlationId = input.correlationId ?? uuidv4();
     try { return result(await requestJson('POST', '/api/v1/credentials/verify', correlationId, input.credential), correlationId); }
-    catch (err) { return failure('koreid.verifyCredential', correlationId, { reason: err instanceof Error ? err.message : String(err) }); }
+    catch (err) { return failure('koreid.verifyCredential', correlationId, { reason: err instanceof Error ? err.message : String(err) }, err); }
   });
 
   tool('koreid_getHealth', 'Report KoreID MCP health, configured primary/fallbacks, and authentication posture.', {}, async () => {
