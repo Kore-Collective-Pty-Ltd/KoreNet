@@ -75,6 +75,7 @@ _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from forensic_pack import generate_forensic_pack  # noqa: E402
+from identifier_provenance_guard import classify_identifier  # noqa: E402
 from identifier_registry import (  # noqa: E402
     IdentifierRegistry,
     derive_isin_from_cusip,
@@ -1373,6 +1374,28 @@ def generate_ncd_pack(params):
     output_dir = os.path.join(_PACKS_DIR, f"ncd_pack_{ts}_{uuid.uuid4().hex[:8]}")
     os.makedirs(output_dir, exist_ok=True)
 
+    # Fail-closed identifier-provenance gate (anti-fabrication policy #3),
+    # mirroring the custody-registration gate below. A correct check digit is
+    # arithmetic, not registration: only a numbering agency assigns an ISIN or
+    # CUSIP, and no code path here contacts one. Without supplied assignment
+    # evidence the identifiers are internal references, so the certificate that
+    # asserts 'REGISTERED -- GLOBALLY SEARCHABLE' is withheld rather than issued.
+    _identifier_provenance = {
+        kind: classify_identifier(kind, value).as_dict()
+        for kind, value in (("ISIN", isin), ("CUSIP", cusip))
+        if value
+    }
+    _identifiers_agency_assigned = bool(_identifier_provenance) and all(
+        entry["provenance"] == "AGENCY_ASSIGNED"
+        for entry in _identifier_provenance.values()
+    )
+    _identifier_certificates_omitted = (
+        ["ISIN & CUSIP Registration Certificate"]
+        if include_isin and not _identifiers_agency_assigned
+        else []
+    )
+    include_isin = include_isin and _identifiers_agency_assigned
+
     generated_files = []
     manifest = {
         "ncd_id": ncd_id,
@@ -1411,6 +1434,8 @@ def generate_ncd_pack(params):
         "callable": callable_by_holder,
         "puttable": puttable_by_holder,
         "globally_searchable": include_isin,
+        "identifier_provenance": _identifier_provenance,
+        "identifier_certificates_omitted": _identifier_certificates_omitted,
         "long_form": long_form,
         "include_pacs": include_pacs,
         "include_mt103": include_mt103,
