@@ -2,6 +2,7 @@ using System.Text.Json;
 using KoreNet.AzureSql;
 using KoreNet.AzureSql.Configuration;
 using KoreNet.AzureSql.Services;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,14 +46,32 @@ if (app.Environment.IsDevelopment())
     app.MapGrpcReflectionService();
 }
 
-app.MapHealthChecks("/healthz");
+app.MapHealthChecks("/healthz", new HealthCheckOptions { Predicate = _ => false });
 
-app.MapGet("/readyz", async (KoreNetSqlDbContext db, CancellationToken ct) =>
+app.MapGet("/readyz", async (
+    KoreNetSqlDbContext db, ILoggerFactory logs, CancellationToken ct) =>
 {
-    var reachable = await db.Database.CanConnectAsync(ct);
-    return reachable
-        ? Results.Ok(new { status = "READY", store = "azure-sql" })
-        : Results.Json(new { status = "NOT_READY", store = "azure-sql" }, statusCode: 503);
+    try
+    {
+        await db.Database.OpenConnectionAsync(ct);
+        await db.Database.CloseConnectionAsync();
+        return Results.Ok(new { status = "READY", store = "azure-sql" });
+    }
+    catch (Exception ex)
+    {
+        // CanConnectAsync swallows the cause, which makes a NOT_READY pod
+        // undiagnosable. Name the failure instead.
+        logs.CreateLogger("readyz").LogError(ex, "azure-sql not reachable");
+        return Results.Json(
+            new
+            {
+                status = "NOT_READY",
+                store = "azure-sql",
+                reason = ex.GetType().Name,
+                detail = ex.Message,
+            },
+            statusCode: 503);
+    }
 });
 
 // Names the domains still served elsewhere. Empty means every RPC has a table.
