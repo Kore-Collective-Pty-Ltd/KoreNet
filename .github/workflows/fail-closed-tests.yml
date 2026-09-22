@@ -92,6 +92,14 @@ jobs:
           --configuration Release
           --filter "FullyQualifiedName~UllComplianceBroadcastFailClosedTests"
 
+      # Filtered for the same reason as the step above. Matches on ~Alie rather than naming
+      # the two classes, so a later ALIE test is picked up instead of silently never running.
+      - name: ALIE PEP refuses rather than assuming a counterparty
+        run: >-
+          dotnet test Common.Fabric.Tests/Common.Fabric.Tests.csproj
+          --configuration Release
+          --filter "FullyQualifiedName~Alie"
+
       - name: Fabric ledger routes fail-closed (auth required, no fabricated board)
         run: >-
           dotnet test Fabric.LedgerApi.Tests/Fabric.LedgerApi.Tests.csproj
