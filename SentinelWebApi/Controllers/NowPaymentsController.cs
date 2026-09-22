@@ -19,6 +19,7 @@ public class NowPaymentsController : ControllerBase
     private readonly IUserAccountService _userAccountService;
     private readonly IBlockchainTransactionService _blockchainTransactionService;
     private readonly IKoreIDValidationService _koreIDValidation;
+    private readonly IConfiguration _configuration;
 
     public NowPaymentsController(
         ILogger<NowPaymentsController> logger,
@@ -27,7 +28,8 @@ public class NowPaymentsController : ControllerBase
         IUserAccountService userAccountService,
         IOvexApiService ovexApiService,
         IBlockchainTransactionService blockchainTransactionService,
-        IKoreIDValidationService koreIDValidation)
+        IKoreIDValidationService koreIDValidation,
+        IConfiguration configuration)
     {
         _logger = logger;
         _nowPaymentsService = nowPaymentsService;
@@ -36,6 +38,7 @@ public class NowPaymentsController : ControllerBase
         _ovexApiService = ovexApiService;
         _blockchainTransactionService = blockchainTransactionService;
         _koreIDValidation = koreIDValidation;
+        _configuration = configuration;
     }
 
     /// <summary>
@@ -74,22 +77,10 @@ public class NowPaymentsController : ControllerBase
 
             if (request.Amount >= 1_000_000)
             {
-                var requiredApprovers = new[] { "Bryan", "GeneralBenjii", "Lara", "Luke" };
-                if (request.ApproverSignatures.Count < 2)
+                var unverified = await UnverifiedQuorumReason(2, "Bryan", "GeneralBenjii", "Lara", "Luke");
+                if (unverified is not null)
                 {
-                    return BadRequest(new { error = "Large transactions require 2-of-4 multisig approval" });
-                }
-
-                foreach (var signature in request.ApproverSignatures)
-                {
-                    var isValid = await _lickValidation.ValidateSignatureAsync(
-                        Convert.FromBase64String(signature), 
-                        Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_SIGNER_ID"), out var signerId) ? signerId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_SIGNER_ID"), out var fallbackSignerId) ? fallbackSignerId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_PAYMENT_SIGNER_ID"), out var defaultSignerId) ? defaultSignerId : new Guid("12345678-1234-5678-9abc-123456789012"));
-                    
-                    if (!isValid)
-                    {
-                        return BadRequest(new { error = "Invalid approver signature" });
-                    }
+                    return BadRequest(new { error = unverified });
                 }
             }
 
@@ -824,5 +815,74 @@ public class NowPaymentsController : ControllerBase
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Returns null when at least <paramref name="required"/> DISTINCT eligible approvers each
+    /// supplied a LICK-verified signature, and the reason to refuse otherwise.
+    /// The signer id is resolved server-side per approver and never read from the request: a
+    /// caller that nominates the key which verifies its own signature is not being verified.
+    /// </summary>
+    private async Task<string?> UnverifiedQuorumReason(int required, params string[] eligibleApprovers)
+    {
+        if (!Request.Headers.TryGetValue(ApprovalsHeader, out var raw) || string.IsNullOrWhiteSpace(raw.ToString()))
+        {
+            return $"No approvals supplied. Send {ApprovalsHeader} carrying LICK-verifiable signatures from {required} of: {string.Join(", ", eligibleApprovers)}";
+        }
+
+        List<PaymentApproval>? approvals;
+        try
+        {
+            approvals = JsonSerializer.Deserialize<List<PaymentApproval>>(
+                System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(raw.ToString())),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+        catch (Exception ex) when (ex is FormatException or JsonException)
+        {
+            return $"{ApprovalsHeader} is not base64-encoded JSON.";
+        }
+
+        if (approvals is null || approvals.Count == 0)
+        {
+            return $"{ApprovalsHeader} carried no approvals.";
+        }
+
+        var verified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var approval in approvals)
+        {
+            var approver = eligibleApprovers.FirstOrDefault(e =>
+                string.Equals(e, approval.Approver, StringComparison.OrdinalIgnoreCase));
+
+            if (approver is null || verified.Contains(approver) || string.IsNullOrWhiteSpace(approval.Signature))
+            {
+                continue;
+            }
+
+            var signerId = Sentinel.Core.Configuration.MultisigApproverResolver.ResolveSignerId(_configuration, approver);
+            if (signerId is null)
+            {
+                return $"Approver {approver} has no configured signer id ({Sentinel.Core.Configuration.MultisigApproverResolver.SecretName(approver)}).";
+            }
+
+            byte[] signature;
+            try
+            {
+                signature = Convert.FromBase64String(approval.Signature);
+            }
+            catch (FormatException)
+            {
+                return $"Approval from {approver} is not valid base64.";
+            }
+
+            if (await _lickValidation.ValidateSignatureAsync(signature, signerId.Value))
+            {
+                verified.Add(approver);
+            }
+        }
+
+        return verified.Count >= required
+            ? null
+            : $"Large transactions require {required}-of-{eligibleApprovers.Length} multisig approval from distinct approvers; {verified.Count} verified.";
     }
 }
