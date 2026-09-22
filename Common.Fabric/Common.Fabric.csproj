@@ -47,7 +47,6 @@
          KoreDna/AlphaOmega adapters still need proto<->domain field mapping. -->
     <Compile Include="**/*.cs"
              Exclude="bin/**;obj/**;
-                      Genesis/GenesisGrpcServices.cs;
                        ALIE/AlieV1GrpcServices.cs" />
   </ItemGroup>
   <ItemGroup>
