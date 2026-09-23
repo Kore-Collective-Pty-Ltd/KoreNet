@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <QuickFixVersion>1.13.0</QuickFixVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QuickFIXn.Core" Version="$(QuickFixVersion)" />
+    <PackageReference Include="QuickFIXn.FIX4.4" Version="$(QuickFixVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+
+  <!-- QuickFIX loads the dictionary from disk, and the package does not copy it. Without this the
+       engine throws FileNotFoundException on the first session rather than at startup. -->
+  <ItemGroup>
+    <Content Include="$(NuGetPackageRoot)quickfixn.fix4.4\$(QuickFixVersion)\DataDictionary\FIX44.xml">
+      <Link>FIX44.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- Deliberately NOT referenced by Common.Fabric: a FIX engine has no business in the assembly
+       every service links. Hosts that route ALIE orders reference this one. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+  </ItemGroup>
+
+</Project>
