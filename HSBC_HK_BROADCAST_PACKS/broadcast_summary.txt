@@ -8,3 +8,9 @@ The following comprehensive documentation packs have been broadcast to KoreNet l
 - 15B USD: HSBC_HK_15000000000.00_Comprehensive_PDF_Package_20251015_192807.json
 
 All packs are now available in this folder for your records and audit. KoreNet ledger, KorePulse, KoreGuard, KoreRouter, and KoreSettlement nodes have been notified.
+
+CORRECTION (repository audit): the four pack files listed above do not contain
+pack content. The broadcast step wrote a self-referential copy stub into each
+one, and no source pack exists in this repository. Each file now records
+"status": "PLACEHOLDER_UNRESOLVED". The availability claim in the paragraph
+above is therefore not supported by the files in this folder.

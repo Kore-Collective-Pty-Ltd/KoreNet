@@ -1,3 +1,4 @@
+[
 {
   "message_type": "operational_authority_confirmation",
   "access": {
@@ -31,7 +32,7 @@
     "authorization_status": "Primary Signatory"
   },
   "timestamp": "2026-07-06"
-}
+},
 {
   "message_type": "sealed_operational_authority",
   "security": {
@@ -49,3 +50,4 @@
   "issued_by": "Board of Directors",
   "date": "2026-07-06"
 }
+]
