@@ -234,7 +234,8 @@ def generate_lick_headers(body_dict):
     body_json = json.dumps(body_dict, separators=(",", ":"))
 
     # Production: LICK HMAC key must be configured via env var or Azure Key Vault
-    secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not secret:
+    secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+    if not secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
     message = (body_json + timestamp_unix).encode("utf-8")
@@ -833,14 +834,16 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
+
 lick_key = _lick_shim()
 if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    raise RuntimeError(
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
