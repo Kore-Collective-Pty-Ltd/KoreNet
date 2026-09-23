@@ -289,11 +289,14 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
     Retrieve from Azure Key Vault (koreconfigsa) before executing payments.
     """
     lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-if not lick_key:
+    if not lick_key:
         from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
         lick_key = _lick_shim()
         if not lick_key:
-            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+            raise RuntimeError(
+                "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+            )
     if not lick_key:
         raise ValueError(
             "KORE_LICK_HMAC_KEY environment variable is required for LICK authentication. "
@@ -301,9 +304,7 @@ if not lick_key:
         )
 
     canonical = f"{body_json}\n{timestamp}"
-    signature = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    signature = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     return signature
 
 
