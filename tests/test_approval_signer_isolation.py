@@ -117,3 +117,79 @@ def test_roles_without_sign_are_ignored() -> None:
         ROLES,
     )
     assert result["isolated"]
+
+
+# ── Enumeration must reach key scope ─────────────────────────────────────────
+#
+# Listing at the vault returns the vault and its ancestors, never its keys. A
+# key-scoped grant is the whole mechanism of isolation, so an enumeration that
+# cannot see one leaves the audit unable to pass.
+
+
+def test_key_scoped_grant_is_enumerated() -> None:
+    key_grant = assignment("Key Vault Crypto User", OWNER, KEY)
+    seen_scopes: list[str] = []
+
+    def fetch(args):
+        seen_scopes.append(args[-1])
+        return [key_grant] if args[-1] == KEY else []
+
+    collected = audit.collect_assignments(VAULT, ["rb-approval-bryan-maiden"], fetch)
+    assert key_grant in collected
+    assert KEY in seen_scopes, "the key scope was never queried"
+
+
+def test_vault_is_queried_with_inherited_and_keys_without() -> None:
+    calls: list[list[str]] = []
+
+    def fetch(args):
+        calls.append(list(args))
+        return []
+
+    audit.collect_assignments(VAULT, ["k1", "k2"], fetch)
+    vault_calls = [c for c in calls if "--include-inherited" in c]
+    key_calls = [c for c in calls if c[-1].endswith(("/keys/k1", "/keys/k2"))]
+    assert len(vault_calls) == 1 and vault_calls[0][-2] == VAULT
+    assert len(key_calls) == 2
+    # Inherited at key scope would re-report a vault grant as if key-scoped.
+    assert all("--include-inherited" not in c for c in key_calls)
+
+
+def test_assignments_are_deduplicated_by_id() -> None:
+    shared = {**assignment("Key Vault Crypto User", OWNER, KEY), "id": "ra-1"}
+    collected = audit.collect_assignments(VAULT, ["a", "b"], lambda _args: [shared])
+    assert len(collected) == 1
+
+
+def test_entries_without_an_id_are_kept() -> None:
+    collected = audit.collect_assignments(
+        VAULT,
+        ["a", "b"],
+        lambda _args: [assignment("Key Vault Crypto User", OWNER, KEY)],
+    )
+    assert len(collected) == 3
+
+
+def test_an_isolated_key_classifies_as_isolated_end_to_end() -> None:
+    """The verdict the audit exists to give, which it previously could not reach."""
+    assignments = audit.collect_assignments(
+        VAULT,
+        ["rb-approval-bryan-maiden"],
+        lambda args: (
+            [assignment("Key Vault Crypto User", OWNER, KEY)] if args[-1] == KEY else []
+        ),
+    )
+    result = audit.classify_key(KEY, OWNER, assignments, ROLES)
+    assert result["isolated"]
+    assert result["unauthorized"] == []
+
+
+def test_a_vault_wide_forger_is_still_caught_after_the_fix() -> None:
+    def fetch(args):
+        if args[-1] == KEY:
+            return [assignment("Key Vault Crypto User", OWNER, KEY)]
+        return [assignment("Key Vault Administrator", DEPLOYER, VAULT)]
+
+    assignments = audit.collect_assignments(VAULT, ["rb-approval-bryan-maiden"], fetch)
+    result = audit.classify_key(KEY, OWNER, assignments, ROLES)
+    assert not result["isolated"]
