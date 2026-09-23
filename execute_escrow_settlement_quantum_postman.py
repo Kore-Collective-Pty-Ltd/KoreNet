@@ -84,7 +84,8 @@ def execute_quantum_postman_escrow():
     """Execute escrow settlement via Quantum Postman API"""
 
     jwt_secret = os.getenv("JWT_API_KEY")
-    lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_secret:
+    lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+    if not lick_secret:
         lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if not jwt_secret or not lick_secret:
         print(
