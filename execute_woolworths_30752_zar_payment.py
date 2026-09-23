@@ -142,7 +142,8 @@ class WoolworthsPaymentOrchestrator:
 
     def get_lick_key(self) -> Optional[str]:
         """Get LICK HMAC key from environment"""
-        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_key:
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+        if not lick_key:
             logger.warning("⚠️ LICK key not found in environment")
         return lick_key
 

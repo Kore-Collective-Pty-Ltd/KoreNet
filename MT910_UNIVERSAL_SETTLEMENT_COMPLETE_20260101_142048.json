@@ -47,7 +47,7 @@
   "api_request": {
     "endpoint": "https://api.korenet.cloud/api/escrow/settlement/initiate",
     "http_status": "400",
-    "response": "{"error":"Beneficiary account details are required"}"
+    "response": "{\"error\":\"Beneficiary account details are required\"}"
   },
   "request_timestamp": "2026-01-01T14:20:48Z",
   "status": "SUBMITTED_WITH_FULL_AUTHENTICATION"
