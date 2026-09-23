@@ -5,6 +5,7 @@ EXPOSE 80 443 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
+COPY . .
 COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]

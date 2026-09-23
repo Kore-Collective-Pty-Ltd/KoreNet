@@ -402,3 +402,10 @@ koretradex:
     clientId: "806affba-91cf-427b-b5bd-2442e24b4961"
   serviceBus:
     namespaceFqdn: "korenet-servicebus.servicebus.windows.net"
+
+# serviceaccount.yaml uses `required` on this, so an empty default fails the
+# umbrella render outright. Value is the client id already annotated on the
+# live microsoftfabric-integration-sa, so this records what is deployed.
+microsoftfabric-integration:
+  serviceAccount:
+    workloadIdentityClientId: 153559a8-cfd1-4b80-b370-44b03a2ba721
