@@ -3,7 +3,7 @@
 
 import {
   evaluateTreasuryApprovalPolicy,
-  isAutomatedTreasuryRole,
+  isTreasuryRole,
   parseAmountMinorUnits,
   resolveAutomatedCheckerCeiling,
 } from './treasuryAuthorityPolicy';
@@ -15,22 +15,54 @@ function decide(
   position: 'maker' | 'checker' | 'sole',
   parameters: unknown = { amount: '10.00', currency: 'ZAR' },
   ceilingMinorUnits = CEILING,
+  authorityIsAutomated = true,
 ) {
-  return evaluateTreasuryApprovalPolicy({ authorityRole, position, parameters, ceilingMinorUnits });
+  return evaluateTreasuryApprovalPolicy({
+    authorityRole,
+    authorityIsAutomated,
+    position,
+    parameters,
+    ceilingMinorUnits,
+  });
 }
 
-describe('automated treasury role identification', () => {
+describe('treasury role identification', () => {
   it.each(['commander-of-the-treasury', 'governor-of-the-treasury'])('recognises %s', (role) => {
-    expect(isAutomatedTreasuryRole(role)).toBe(true);
-    expect(isAutomatedTreasuryRole(role.toUpperCase())).toBe(true);
+    expect(isTreasuryRole(role)).toBe(true);
+    expect(isTreasuryRole(role.toUpperCase())).toBe(true);
   });
 
   it.each(['treasurer', 'board-member', '', 'commander', undefined, null, 7])(
-    'does not treat %s as an automated treasury role',
+    'does not treat %s as a treasury role',
     (role) => {
-      expect(isAutomatedTreasuryRole(role)).toBe(false);
+      expect(isTreasuryRole(role)).toBe(false);
     },
   );
+});
+
+describe('the bound attaches to the authority, not the role name', () => {
+  // A person holding the title must not be locked out of it.
+  it.each(['maker', 'checker', 'sole'] as const)(
+    'a human holding the treasury title is unrestricted as %s',
+    (position) => {
+      expect(decide('commander-of-the-treasury', position, {}, CEILING, false)).toEqual({
+        allowed: true,
+      });
+    },
+  );
+
+  it('a human is unrestricted even above the ceiling', () => {
+    expect(
+      decide('commander-of-the-treasury', 'checker', { amount: '9999999.00' }, CEILING, false),
+    ).toEqual({ allowed: true });
+  });
+
+  it('an agent holding the same title is still bounded', () => {
+    expect(decide('commander-of-the-treasury', 'maker', {}, CEILING, true)).toMatchObject({
+      allowed: false,
+      reason: 'TREASURY_AUTOMATED_ROLE_AS_MAKER',
+    });
+  });
 });
 
 describe('restriction 1: checker-only, never maker', () => {
