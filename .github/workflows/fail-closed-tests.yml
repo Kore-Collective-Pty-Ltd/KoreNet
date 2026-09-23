@@ -18,6 +18,8 @@ on:
       # break anywhere in it takes this workflow down without triggering it.
       - 'Common.Fabric/**'
       - 'Common.Fabric.Tests/**'
+      - 'Alie.Fix/**'
+      - 'Alie.Fix.Tests/**'
       - 'Fabric.LedgerApi/**'
       - 'Fabric.LedgerApi.Tests/**'
       - 'KoreLedger.Module/**'
@@ -99,6 +101,14 @@ jobs:
           dotnet test Common.Fabric.Tests/Common.Fabric.Tests.csproj
           --configuration Release
           --filter "FullyQualifiedName~Alie"
+
+      # Drives the FIX initiator against a real acceptor on loopback. Asserts the engine refuses
+      # rather than fabricates: unonboarded, not-logged-on, silent venue and unnamed platform
+      # counterparty must all fail closed rather than read as a fill.
+      - name: ALIE FIX transport conformance (real session, loopback acceptor)
+        run: >-
+          dotnet test Alie.Fix.Tests/Alie.Fix.Tests.csproj
+          --configuration Release
 
       - name: Fabric ledger routes fail-closed (auth required, no fabricated board)
         run: >-
