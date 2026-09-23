@@ -242,6 +242,7 @@ def test_ncd_auth_accepts_crm_service_key_for_internal_callers(monkeypatch):
 
 def test_ncd_m365_claims_grant_bryan_superadmin_roles(monkeypatch):
     _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SUPERADMIN_EMAILS", "bryan@korenet.cloud")
     module = _load_auth_module(
         "ncd_portal_bryan_superadmin",
         REPO_ROOT / "services" / "ncd-portal" / "korenet_auth.py",
@@ -253,6 +254,7 @@ def test_ncd_m365_claims_grant_bryan_superadmin_roles(monkeypatch):
 
 def test_ncd_aad_jwt_grants_bryan_superadmin_roles(monkeypatch):
     _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SUPERADMIN_EMAILS", "bryan@korenet.cloud")
     monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
     monkeypatch.setenv("AZURE_CLIENT_ID", "client")
     monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
@@ -289,6 +291,7 @@ def test_ncd_aad_jwt_grants_bryan_superadmin_roles(monkeypatch):
 
 def test_shared_auth_grants_bryan_superadmin_roles_to_cluster_sites(monkeypatch):
     _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SUPERADMIN_EMAILS", "bryan@korenet.cloud")
 
     module = _load_auth_module(
         "shared_portal_bryan_superadmin",
@@ -358,15 +361,12 @@ def test_patch_all_portals_auth_uses_full_admin_list_and_secret_ref():
         REPO_ROOT / "_patch_all_portals_auth.py",
     )
 
+    # Owner-set 2026-09-23: admin/superadmin is this list only. Everyone else
+    # keeps portal_admin via the M365/domain path.
     expected_admins = {
         "bryan@korenet.cloud",
-        "millicent@korenet.cloud",
         "buddy@korenet.cloud",
         "guy@korenet.cloud",
-        "zaheer@korenet.cloud",
-        "sarah@korenet.cloud",
-        "brett@korenet.cloud",
-        "thabiso@korenet.cloud",
     }
     configured_admins = set(module.SUPERADMIN_EMAILS.split(","))
     session_secret_env = next(
@@ -386,6 +386,7 @@ def test_patch_all_portals_auth_uses_full_admin_list_and_secret_ref():
 
 def test_shared_auth_aad_jwt_grants_bryan_superadmin_roles(monkeypatch):
     _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SUPERADMIN_EMAILS", "bryan@korenet.cloud")
     monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
     monkeypatch.setenv("AZURE_CLIENT_ID", "client")
     monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
@@ -436,6 +437,7 @@ def test_cluster_site_auth_grants_bryan_superadmin_roles(
     monkeypatch, module_name, module_path
 ):
     _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SUPERADMIN_EMAILS", "bryan@korenet.cloud")
     module = _load_auth_module(module_name + "_bryan_superadmin", module_path)
     roles = module._grant_superadmin_roles("bryan@korenet.cloud", [])
 
@@ -447,6 +449,7 @@ def test_cluster_site_aad_jwt_grants_bryan_superadmin_roles(
     monkeypatch, module_name, module_path
 ):
     _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SUPERADMIN_EMAILS", "bryan@korenet.cloud")
     monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
     monkeypatch.setenv("AZURE_CLIENT_ID", "client")
     monkeypatch.setenv("AZURE_CLIENT_SECRET", "secret")
