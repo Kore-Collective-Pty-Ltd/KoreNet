@@ -9,7 +9,8 @@ export type KoreBankSiteRolloutResult = {
   stderrTail: string;
 };
 
-const BANKING_IMAGE = /^korenetsacr\.azurecr\.io\/banking-portal@sha256:[a-f0-9]{64}$/;
+// Must stay in lockstep with IMAGE_PATTERN in Scripts/rb_korebank_site_rollout_001.py.
+const BANKING_IMAGE = /^korenetsacr\.azurecr\.io\/korebank-portal@sha256:[a-f0-9]{64}$/;
 const SHA256 = /^[a-f0-9]{64}$/;
 
 function fail(message: string): KoreBankSiteRolloutResult {
@@ -24,7 +25,7 @@ export function dispatchKoreBankSiteRolloutRunbook(
 ): KoreBankSiteRolloutResult {
   if (runbookId !== KOREBANK_SITE_ROLLOUT_RUNBOOK_ID) return fail('runbookId mismatch');
   if (typeof parameters['bankingImage'] !== 'string' || !BANKING_IMAGE.test(parameters['bankingImage'])) {
-    return fail('bankingImage must be an immutable banking-portal ACR digest');
+    return fail('bankingImage must be an immutable korebank-portal ACR digest');
   }
   for (const name of ['pipelineMapSha256', 'fleetInventorySha256']) {
     if (typeof parameters[name] !== 'string' || !SHA256.test(parameters[name])) {
