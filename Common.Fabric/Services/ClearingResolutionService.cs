@@ -256,12 +256,21 @@ namespace Common.Fabric.Services
                 classification.RecommendedAction = "Contact nostro desk for settlement status and expedite";
                 classification.Priority = "MEDIUM";
             }
-            else
+            else if (analysisFactors.HasReceivingBankDelay)
             {
                 classification.DelayCause = DelayCause.ReceivingBankCreditNotActioned;
                 classification.Description = "Receiving bank has not actioned credit to beneficiary";
                 classification.RecommendedAction = "Contact receiving bank treasury ops for immediate credit action";
                 classification.Priority = "HIGH";
+            }
+            else
+            {
+                // No factor is evidenced. Naming a cause here would attribute a delay
+                // to a counterparty on no evidence, so the absence is reported instead.
+                classification.DelayCause = DelayCause.Undetermined;
+                classification.Description = "Delay cause cannot be determined from the available data";
+                classification.RecommendedAction = "Obtain ledger, suspense and nostro state for this transaction before attributing a cause";
+                classification.Priority = "UNKNOWN";
             }
 
             await _auditTrail.LogAsync("ClearingResolution.DelayCauseClassified", new
@@ -698,19 +707,31 @@ namespace Common.Fabric.Services
             }
         }
 
+        /// <summary>
+        /// Returns the delay evidence held for a transaction. No evidence source is
+        /// wired, so every factor is false and the caller reports Undetermined.
+        /// </summary>
+        /// <remarks>
+        /// This previously derived all four factors from
+        /// <c>new Random(transactionReference.GetHashCode())</c>. Seeding on the
+        /// reference made the answer stable per transaction, so it read as a real
+        /// lookup while querying nothing. A caller cannot tell an invented cause from
+        /// an observed one, so it is not produced at all. To implement this, read the
+        /// ledger, suspense and nostro state and set only the factors that state
+        /// evidences.
+        /// </remarks>
         private async Task<TransactionDelayFactors> AnalyzeTransactionDelayFactorsAsync(
             string transactionReference,
             CancellationToken ct)
         {
+            await Task.CompletedTask;
 
-            var random = new Random(transactionReference.GetHashCode());
-            return new TransactionDelayFactors
-            {
-                HasPendingTreasuryOpsRelease = random.Next(100) < 30,
-                IsInSuspenseOrControl = random.Next(100) < 25,
-                HasPendingNostroSettlement = random.Next(100) < 20,
-                HasReceivingBankDelay = random.Next(100) < 25
-            };
+            _logger.LogWarning(
+                "CLEARING_RESOLUTION: No delay-evidence source is wired; " +
+                "delay cause for {TransactionReference} is undetermined",
+                transactionReference);
+
+            return new TransactionDelayFactors();
         }
 
         private async Task<OpsInstructionDispatchResult> DispatchOpsInstructionAsync(
@@ -984,7 +1005,11 @@ namespace Common.Fabric.Services
         AwaitingManualTreasuryOpsRelease = 0,
         HeldInSuspenseOrIntradayControl = 1,
         NostroSettlementPending = 2,
-        ReceivingBankCreditNotActioned = 3
+        ReceivingBankCreditNotActioned = 3,
+
+        /// <summary>No delay factor is evidenced. Existing values keep their
+        /// numbering; this is persisted by name via DelayCause.ToString().</summary>
+        Undetermined = 99
     }
 
     public class ClearingResolutionRequest
