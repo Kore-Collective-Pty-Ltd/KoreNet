@@ -31,6 +31,7 @@ from korenet_infrastructure.genesis.block07_canonical import (
     Block07VerificationResult,
     CanonicalizationError,
     CheckStatus,
+    SignerAuthority,
     build_canonical_block07,
     canonical_bytes,
     canonical_digest,
@@ -691,3 +692,218 @@ def test_result_serialises_for_machine_consumption():
         set(c) == {"id", "question", "status", "detail"} for c in payload["checks"]
     )
     json.dumps(payload)  # must be JSON-serialisable for audit/Sentinel emission
+
+
+# ── Chain linkage, B07-18 (§3) ───────────────────────────────────────────────
+
+PREV = "0x" + "9" * 64
+
+
+def test_canonical_projection_key_set_is_pinned():
+    """The projection must never pass through unknown keys.
+
+    If it did, a sealed pack could embed its own commitment and the commitment
+    would stop being stable. The report calls this out as the fragility to guard.
+    """
+    canonical = build_canonical_block07(evidence(previous_block_hash=PREV))
+    assert set(canonical) == {
+        "protocolVersion",
+        "chainId",
+        "deployerAddress",
+        "previousBlock",
+        "sarb",
+        "investec",
+        "m1Burn",
+    }
+    noise = build_canonical_block07(
+        evidence(
+            previous_block_hash=PREV,
+            operator_note="ignore me",
+            canonical_commitment="x",
+        )
+    )
+    assert noise == canonical
+
+
+def test_absent_previous_block_is_unresolved_not_passed():
+    result = verify_block07(evidence())
+    assert _status(result, "B07-18") is CheckStatus.UNRESOLVED
+    assert result.canonical is False
+
+
+@pytest.mark.parametrize("bad", ["0xdeadbeef", "not-a-hash", "0x" + "z" * 64, 7, ""])
+def test_malformed_previous_block_fails(bad):
+    result = verify_block07(evidence(previous_block_hash=bad))
+    assert _status(result, "B07-18") is CheckStatus.FAIL
+
+
+def test_wellformed_previous_block_without_expectation_is_unresolved():
+    result = verify_block07(evidence(previous_block_hash=PREV))
+    assert _status(result, "B07-18") is CheckStatus.UNRESOLVED
+
+
+def test_previous_block_mismatch_fails():
+    result = verify_block07(
+        evidence(previous_block_hash=PREV), expected_previous_block="0x" + "8" * 64
+    )
+    assert _status(result, "B07-18") is CheckStatus.FAIL
+
+
+def test_previous_block_match_passes_and_is_case_insensitive():
+    result = verify_block07(
+        evidence(previous_block_hash=PREV.upper().replace("0X", "0x")),
+        expected_previous_block=PREV,
+    )
+    assert _status(result, "B07-18") is CheckStatus.PASS
+
+
+def test_malformed_expectation_fails_rather_than_being_ignored():
+    result = verify_block07(
+        evidence(previous_block_hash=PREV), expected_previous_block="garbage"
+    )
+    assert _status(result, "B07-18") is CheckStatus.FAIL
+
+
+def test_previous_block_is_committed_to():
+    """An unlinked pack must not share a commitment with a linked one."""
+    unlinked = compute_commitment(evidence())
+    linked = compute_commitment(evidence(previous_block_hash=PREV))
+    other = compute_commitment(evidence(previous_block_hash="0x" + "8" * 64))
+    assert len({unlinked, linked, other}) == 3
+
+
+# ── Signer authority, B07-14 (§5) ────────────────────────────────────────────
+
+
+def _authority(**kw):
+    base = {
+        "key_id": "genesis-signer-01",
+        "key_vault_ref": "https://vault.example/keys/genesis-signer-01",
+    }
+    base.update(kw)
+    return SignerAuthority(**base)
+
+
+@pytest.mark.parametrize(
+    "kw",
+    [
+        {"key_id": ""},
+        {"key_id": "   "},
+        {"key_id": None},
+        {"key_vault_ref": ""},
+        {"key_vault_ref": None},
+        {"certificate_thumbprint": "nothex"},
+        {"certificate_thumbprint": "ab"},
+    ],
+)
+def test_signer_authority_rejects_unusable_declarations(kw):
+    with pytest.raises(ValueError):
+        _authority(**kw)
+
+
+def _sealed(tmp_path, key, **envelope_extra):
+    from korenet_infrastructure.sovereign._evidence import seal_phase
+
+    payload = evidence()
+    payload.pop("lick_signature")
+    payload["canonical_commitment"] = compute_commitment(payload)
+    sealed = seal_phase(key, tmp_path, "block07-signer-test", payload)
+    envelope = json.loads(Path(sealed["evidence_path"]).read_text())
+    envelope.update(envelope_extra)
+    return envelope
+
+
+def test_verified_hmac_without_declared_authority_stays_unresolved(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(tmp_path, key, signer_key_id="genesis-signer-01")
+    result = verify_sealed_block07(envelope, verification_key=key)
+    assert _status(result, "B07-16") is CheckStatus.PASS
+    assert _status(result, "B07-14") is CheckStatus.UNRESOLVED
+
+
+def test_declared_authority_without_signer_claim_is_unresolved(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(tmp_path, key)
+    result = verify_sealed_block07(
+        envelope, verification_key=key, signer_authority=_authority()
+    )
+    assert _status(result, "B07-14") is CheckStatus.UNRESOLVED
+
+
+def test_signer_mismatch_fails(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(tmp_path, key, signer_key_id="some-other-key")
+    result = verify_sealed_block07(
+        envelope, verification_key=key, signer_authority=_authority()
+    )
+    assert _status(result, "B07-14") is CheckStatus.FAIL
+
+
+def test_matching_signer_without_trust_anchor_is_unresolved(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(tmp_path, key, signer_key_id="genesis-signer-01")
+    result = verify_sealed_block07(
+        envelope, verification_key=key, signer_authority=_authority()
+    )
+    assert _status(result, "B07-14") is CheckStatus.UNRESOLVED
+
+
+def test_fully_anchored_signer_passes(tmp_path):
+    key = secrets.token_bytes(32)
+    thumb = "A" * 40
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id="genesis-signer-01",
+        signer_certificate_thumbprint=thumb.lower(),
+    )
+    result = verify_sealed_block07(
+        envelope,
+        verification_key=key,
+        signer_authority=_authority(certificate_thumbprint=thumb),
+    )
+    assert _status(result, "B07-14") is CheckStatus.PASS
+
+
+def test_thumbprint_mismatch_fails(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id="genesis-signer-01",
+        signer_certificate_thumbprint="b" * 40,
+    )
+    result = verify_sealed_block07(
+        envelope,
+        verification_key=key,
+        signer_authority=_authority(certificate_thumbprint="a" * 40),
+    )
+    assert _status(result, "B07-14") is CheckStatus.FAIL
+
+
+def test_failed_signature_makes_signer_trust_fail(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(tmp_path, key, signer_key_id="genesis-signer-01")
+    result = verify_sealed_block07(
+        envelope,
+        verification_key=secrets.token_bytes(32),
+        signer_authority=_authority(certificate_thumbprint="a" * 40),
+    )
+    assert _status(result, "B07-16") is CheckStatus.FAIL
+    assert _status(result, "B07-14") is CheckStatus.FAIL
+
+
+def test_sealed_pack_never_becomes_canonical_through_signer_trust(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id="genesis-signer-01",
+        signer_certificate_thumbprint="a" * 40,
+    )
+    result = verify_sealed_block07(
+        envelope,
+        verification_key=key,
+        signer_authority=_authority(certificate_thumbprint="a" * 40),
+    )
+    assert result.canonical is False
