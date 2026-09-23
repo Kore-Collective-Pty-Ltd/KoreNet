@@ -399,6 +399,12 @@ jobs:
           test "$(kubectl auth can-i patch deployments.apps/korenet-akskoreneet-koreoracle-shadow \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "no"
+          test "$(kubectl auth can-i patch deployments.apps/koreoracle \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/koreoracle-shadow \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
           test "$(kubectl auth can-i patch configmaps/mcp-koreoracle-config \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet-copilot)" = "yes"
