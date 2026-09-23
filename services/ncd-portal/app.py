@@ -9184,35 +9184,45 @@ def _build_enterprise_passport(instrument: dict) -> dict:
     # Payment history from KoreNet API (best-effort)
     korenet_payments = _korenet_api_get(f"/api/v1/payments?reference={isin}&limit=10")
 
-    # Registries
+    # Registries. These assert the SAME external registration as the PDF
+    # certificates, so they reuse the same fail-closed confirmation gate and the
+    # same instrument key. A reference built from the ISIN (f"EC-{isin}") is a
+    # local string, never something a depository issued, so no reference is
+    # emitted unless a confirmation supplied one. An exchange account id is not
+    # a registration reference and is reported separately as account_ref.
+    _passport_instrument_id = isin or instrument.get("ncd_id", "")
+
+    def _registry_entry(registry, system=None, account_ref=""):
+        entry = {"registry": registry, "status": "UNVERIFIED", "ref": ""}
+        if system:
+            try:
+                confirmation = require_verified_custody_registration(
+                    system, _passport_instrument_id
+                )
+            except CustodyRegistrationUnverifiedError:
+                return entry
+            entry["status"] = "REGISTERED"
+            entry["ref"] = str(confirmation.get("reference", "")).strip()
+        elif account_ref:
+            entry["account_ref"] = account_ref
+        return entry
+
     registries = []
     if instrument.get("include_euroclear"):
-        registries.append(
-            {"registry": "Euroclear", "status": "REGISTERED", "ref": f"EC-{isin}"}
-        )
+        registries.append(_registry_entry("Euroclear", "EUROCLEAR"))
     if instrument.get("include_clearstream"):
-        registries.append(
-            {"registry": "Clearstream", "status": "REGISTERED", "ref": f"CS-{isin}"}
-        )
+        registries.append(_registry_entry("Clearstream", "CLEARSTREAM"))
     if instrument.get("include_bloomberg"):
-        registries.append(
-            {"registry": "Bloomberg", "status": "REGISTERED", "ref": f"BB-{isin}"}
-        )
+        registries.append(_registry_entry("Bloomberg"))
     if instrument.get("include_binance"):
         registries.append(
-            {
-                "registry": "Binance",
-                "status": "REGISTERED",
-                "ref": instrument.get("binance_account_id", ""),
-            }
+            _registry_entry(
+                "Binance", account_ref=instrument.get("binance_account_id", "")
+            )
         )
     if instrument.get("register_okx"):
         registries.append(
-            {
-                "registry": "OKX",
-                "status": "REGISTERED",
-                "ref": instrument.get("okx_account_id", ""),
-            }
+            _registry_entry("OKX", account_ref=instrument.get("okx_account_id", ""))
         )
 
     return {
