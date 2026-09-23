@@ -24,7 +24,8 @@ SERVICE_KEY = "test-ncd-service-key"
 SERVICE_HEADERS = {"X-KoreNet-Service-Key": SERVICE_KEY}
 
 
-def test_creation_pack_policy_requires_external_euroclear_evidence():
+@pytest.mark.parametrize("euroclear_requested", [True, False, None])
+def test_creation_pack_policy_preserves_euroclear_selection(euroclear_requested):
     sys.path.insert(0, str(PORTAL_DIR))
     from ncd_update_guard import (
         ProtectedAssetBoundaryViolation,
@@ -45,19 +46,31 @@ def test_creation_pack_policy_requires_external_euroclear_evidence():
         ),
         namespace,
     )
-    candidate = namespace["_apply_locked_pack_policy"](
-        {
-            "ncd_id": "TEST-CREATION",
-            "instrument_kore_id": "TEST-KORE-ID",
-            "isin": "US5949181045",
-            "cusip": "594918104",
-            "cins": "",
-            "amount": "1.00",
-            "currency": "USD",
-            "include_euroclear": False,
-        }
-    )
-    assert candidate["include_euroclear"] is True
+    original = {
+        "ncd_id": "TEST-CREATION",
+        "instrument_kore_id": "TEST-KORE-ID",
+        "isin": "US5949181045",
+        "cusip": "594918104",
+        "cins": "",
+        "amount": "1.00",
+        "currency": "USD",
+    }
+    if euroclear_requested is not None:
+        original["include_euroclear"] = euroclear_requested
+    baseline = copy.deepcopy(original)
+    candidate = namespace["_apply_locked_pack_policy"](original)
+    assert original == baseline
+    assert candidate["include_euroclear"] is bool(euroclear_requested)
+    if not euroclear_requested:
+
+        def unexpected_verification(*args):
+            pytest.fail("An unclaimed Euroclear registration must not be verified")
+
+        result = validate_instrument_registration(
+            candidate, euroclear_verifier=unexpected_verification
+        )
+        assert result["outcome"] == "ALLOW"
+        return
     with pytest.raises(ProtectedAssetBoundaryViolation) as caught:
         validate_instrument_registration(
             candidate, euroclear_verifier=lambda *args: None
