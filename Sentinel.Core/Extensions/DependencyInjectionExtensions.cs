@@ -35,9 +35,10 @@ public static class DependencyInjectionExtensions
 
         services.AddScoped<SentinelTriggerProcessor>();
         services.AddScoped<ScriptRunnerService>();
-        services.AddScoped<LICKValidationService>();
         services.AddScoped<IVaultManagementService, VaultManagementService>();
-        services.AddScoped<ILICKValidationService, LICKValidationService>();
+        // Resolve the AddHttpClient-configured instance; a plain AddScoped here would
+        // rebuild it with the default HttpClient, losing the LICK BaseAddress.
+        services.AddScoped<ILICKValidationService>(sp => sp.GetRequiredService<LICKValidationService>());
         services.AddScoped<IKeyVaultService, KeyVaultService>();
         services.AddScoped<IHSMVaultService, HSMVaultService>();
         services.AddSingleton<IAuditLogService, AuditLogService>();
