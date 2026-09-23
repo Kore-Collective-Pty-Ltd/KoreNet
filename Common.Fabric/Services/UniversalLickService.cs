@@ -469,23 +469,38 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Validating escrow authentication for {EscrowId} with {Count} signers", 
                     escrowId, signerIds.Count);
 
-                var authorizedSigners = new HashSet<string>
-                {
-                    "bryan-maiden",
-                    "general-benjii",
-                    "lara-escrow-agent",
-                    "luke-compliance-officer",
-                    "marjorie-trustee"
-                };
+                var authorizedSigners = LoadEscrowAuthorizedSigners();
 
-                var authorizedCount = signerIds.Count(id => authorizedSigners.Contains(id.ToLower()));
-                var isAuthorized = authorizedCount >= 2; // Minimum 2-of-N multi-sig for escrow
+                // Distinct: Count() counts occurrences, so the same signer repeated
+                // twice previously satisfied the 2-of-N threshold on its own.
+                var approvingSigners = signerIds
+                    .Where(id => !string.IsNullOrWhiteSpace(id))
+                    .Select(id => id.Trim().ToLowerInvariant())
+                    .Distinct(StringComparer.Ordinal)
+                    .Where(authorizedSigners.Contains)
+                    .ToList();
+
+                var authorizedCount = approvingSigners.Count;
+                var isAuthorized = authorizedCount >= EscrowMinimumDistinctSigners;
+
+                if (authorizedSigners.Count == 0)
+                {
+                    _logger.LogWarning(
+                        "No escrow signer allowlist configured ({EnvVar}); escrow {EscrowId} is not authorised",
+                        EscrowAuthorizedSignersEnvVar, escrowId);
+                }
 
                 await _auditTrail.LogAsync("UniversalEscrowAuthenticationValidated", new
                 {
                     escrowId,
                     signerIds,
                     authorizedCount,
+                    distinctSignersPresented = signerIds
+                        .Where(id => !string.IsNullOrWhiteSpace(id))
+                        .Select(id => id.Trim().ToLowerInvariant())
+                        .Distinct(StringComparer.Ordinal)
+                        .Count(),
+                    allowlistConfigured = authorizedSigners.Count > 0,
                     isAuthorized
                 });
 
@@ -496,6 +511,36 @@ namespace Common.Fabric.Services
                 _logger.LogError(ex, "Failed to validate escrow authentication");
                 return false;
             }
+        }
+
+        /// <summary>Environment variable holding the comma-separated escrow signer allowlist.</summary>
+        internal const string EscrowAuthorizedSignersEnvVar = "KORE_ESCROW_AUTHORIZED_SIGNERS";
+
+        /// <summary>Distinct authorised signers required to approve an escrow.</summary>
+        internal const int EscrowMinimumDistinctSigners = 2;
+
+        /// <summary>
+        /// Escrow signer allowlist, read from configuration. An unset value authorises
+        /// nobody; it deliberately does not fall back to a built-in roster.
+        /// </summary>
+        /// <remarks>
+        /// This is an identifier allowlist, NOT signature verification.
+        /// <see cref="ValidateEscrowAuthenticationAsync"/> receives identifiers only, so it
+        /// cannot prove the named signers consented. Proving that requires the callers and
+        /// the gRPC contract to carry per-signer signatures over the escrow payload.
+        /// </remarks>
+        private static HashSet<string> LoadEscrowAuthorizedSigners()
+        {
+            var raw = Environment.GetEnvironmentVariable(EscrowAuthorizedSignersEnvVar);
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return new HashSet<string>(StringComparer.Ordinal);
+            }
+
+            return raw
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(entry => entry.ToLowerInvariant())
+                .ToHashSet(StringComparer.Ordinal);
         }
 
         private string ComputeHmacSha256Signature(string payload, string key)
