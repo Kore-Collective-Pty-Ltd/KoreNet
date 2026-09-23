@@ -140,11 +140,14 @@ def get_production_jwt_token():
 def generate_lick_signature(payload, timestamp):
     """Generate universal LICK HMAC signature"""
     lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-if not lick_key:
+    if not lick_key:
         from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
         lick_key = _lick_shim()
         if not lick_key:
-            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+            raise RuntimeError(
+                "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+            )
     canonical_string = (
         json.dumps(payload, separators=(",", ":"), sort_keys=True)
         + "\n"
@@ -602,16 +605,17 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
     lick_key = _lick_shim()
     if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
