@@ -21,7 +21,8 @@ from payments_pb2_grpc import PaymentsStub
 # Use localhost via kubectl port-forward (insecure channel)
 FABRIC_ENDPOINT = "localhost:50051"
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()PAYMENT_34K_ZAR = {
+LICK_HMAC_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+PAYMENT_34K_ZAR = {
     "name": "R34,000 ZAR to DR LI STRYDOM",
     "from_vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
     "to_recipient_code": "ABSA-ZA",
@@ -55,14 +56,16 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
+
 lick_key = _lick_shim()
 if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    raise RuntimeError(
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
