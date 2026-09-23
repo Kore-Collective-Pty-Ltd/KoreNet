@@ -240,7 +240,6 @@ builder.Services.AddScoped<IPersonaAlertService, PersonaAlertService>();
 builder.Services.AddHostedService<PersonaAlertService>();
 builder.Services.AddScoped<IVaultManagementService, VaultManagementService>();
 builder.Services.AddScoped<IQuantumBarclaysService, QuantumBarclaysService>();
-builder.Services.AddScoped<ILICKValidationService, LICKValidationService>();
 builder.Services.AddScoped<IBarclaysPdfService, BarclaysPdfService>();
 
 builder.Services.AddHostedService<SniffSniffBackgroundScanner>();
