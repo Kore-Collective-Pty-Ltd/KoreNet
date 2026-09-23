@@ -19,6 +19,7 @@ import logging
 import os
 import urllib.error
 import urllib.request
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
@@ -146,3 +147,13 @@ def pnr_preflight(correlation_id: str, source: str) -> Dict[str, Any]:
         raise HTTPException(status_code=423, detail=event["error"])
 
     return {"state": "Armed", "killSwitchArmed": False, "skipped": False}
+
+
+def require_pnr_armed(source: str, correlation_id: Optional[str] = None) -> None:
+    """Refuse unless PNR is Armed and the kill-switch is clear.
+
+    Thin fail-closed wrapper over :func:`pnr_preflight` for call sites that carry
+    no correlation id. Returns ``None`` or raises; it deliberately hands back no
+    verdict object, so a caller cannot mistake a refusal for a result.
+    """
+    pnr_preflight(correlation_id or f"pnr-gate-{uuid.uuid4().hex}", source)
