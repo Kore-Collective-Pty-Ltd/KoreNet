@@ -16,15 +16,8 @@ M365_DOMAIN = "korenet.cloud"
 SUPERADMIN_EMAILS = ",".join(
     [
         "bryan@korenet.cloud",
-        "millicent@korenet.cloud",
         "buddy@korenet.cloud",
         "guy@korenet.cloud",
-        "zaheer@korenet.cloud",
-        "sarah@korenet.cloud",
-        "brett@korenet.cloud",
-        "thabiso@korenet.cloud",
-        "corne@korenet.cloud",
-        "shaun@korenet.cloud",
     ]
 )
 
