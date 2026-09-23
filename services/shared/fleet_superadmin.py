@@ -17,20 +17,9 @@ FLEET_ALLOWED_M365_DOMAINS_ENV_VALUE = ",".join(sorted(FLEET_ALLOWED_M365_DOMAIN
 
 FLEET_EXEC_SUPERADMIN_EMAILS: frozenset[str] = frozenset(
     {
-        "millicent@korenet.cloud",
-        "millicent.bozeman@korenet.cloud",
-        "guy@korenet.cloud",
-        "guy.vandal@korenet.cloud",
-        "brett@korenet.cloud",
-        "brett.riley@korenet.cloud",
+        "bryan@korenet.cloud",
         "buddy@korenet.cloud",
-        "buddyf@korenet.cloud",
-        "sarah@korenet.cloud",
-        "sarah.thompson@korenet.cloud",
-        "jonathan@korenet.cloud",
-        "jonathan.adams@korenet.cloud",
-        "corne@korenet.cloud",
-        "shaun@korenet.cloud",
+        "guy@korenet.cloud",
     }
 )
 
