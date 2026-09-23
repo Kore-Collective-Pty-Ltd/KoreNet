@@ -33,6 +33,7 @@ __all__ = [
     "CheckStatus",
     "Block07Check",
     "Block07VerificationResult",
+    "SignerAuthority",
     "canonical_bytes",
     "canonical_json",
     "canonical_digest",
@@ -42,6 +43,7 @@ __all__ = [
     "verify_block07",
     "verify_sealed_block07",
     "COMMITMENT_DOMAIN",
+    "COMMITMENT_DOMAIN_V1",
     "CANONICAL_PROTOCOL_VERSION",
     "SOVEREIGN_ANCHOR_BLOCK",
     "SOVEREIGN_ANCHOR_WINDOW_END",
@@ -49,7 +51,14 @@ __all__ = [
 
 # Domain separation: a Block 07 commitment must never collide with any other
 # SHA-256 digest produced elsewhere in the platform.
-COMMITMENT_DOMAIN = b"korenet.genesis.block07.commitment.v1\x00"
+#
+# v2 adds the `previousBlock` chain-linkage field to the canonical subset, which
+# changes every commitment. That was only safe to do because no authoritative
+# sealed pack has ever been produced, so no production commitment exists to
+# invalidate; v1 is retained so a v1 artifact can still be identified as v1
+# rather than silently mis-verified under v2.
+COMMITMENT_DOMAIN_V1 = b"korenet.genesis.block07.commitment.v1\x00"
+COMMITMENT_DOMAIN = b"korenet.genesis.block07.commitment.v2\x00"
 
 CANONICAL_PROTOCOL_VERSION = "7.7.7"
 
@@ -81,6 +90,34 @@ class Block07Check:
     question: str
     status: CheckStatus
     detail: str
+
+
+@dataclass(frozen=True)
+class SignerAuthority:
+    """The declared identity permitted to seal Block 07.
+
+    This is supplied by the caller from an authoritative source (Key Vault +
+    the certificate that anchors it). This module never derives, defaults or
+    infers a signer: absent a declared authority, signer trust stays
+    ``UNRESOLVED`` and the pack cannot be treated as canonical.
+    """
+
+    key_id: str
+    key_vault_ref: str
+    certificate_thumbprint: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.key_id, str) or not self.key_id.strip():
+            raise ValueError("SignerAuthority.key_id must be a nonempty string")
+        if not isinstance(self.key_vault_ref, str) or not self.key_vault_ref.strip():
+            raise ValueError("SignerAuthority.key_vault_ref must be a nonempty string")
+        if self.certificate_thumbprint is not None and (
+            not isinstance(self.certificate_thumbprint, str)
+            or re.fullmatch(r"[0-9a-fA-F]{40,64}", self.certificate_thumbprint) is None
+        ):
+            raise ValueError(
+                "SignerAuthority.certificate_thumbprint must be a 40-64 char hex thumbprint"
+            )
 
 
 @dataclass
@@ -149,18 +186,14 @@ def _canonicalize(value: Any, path: str = "$") -> Any:
         out: Dict[str, Any] = {}
         for key in value:
             if not isinstance(key, str):
-                raise CanonicalizationError(
-                    f"non-string mapping key {key!r} at {path}"
-                )
+                raise CanonicalizationError(f"non-string mapping key {key!r} at {path}")
             out[key] = _canonicalize(value[key], f"{path}.{key}")
         # Sort here so that insertion order can never influence the digest.
         return {k: out[k] for k in sorted(out)}
     if isinstance(value, Sequence):
         # Sequence order is semantic and is preserved verbatim.
         return [_canonicalize(v, f"{path}[{i}]") for i, v in enumerate(value)]
-    raise CanonicalizationError(
-        f"unsupported type {type(value).__name__} at {path}"
-    )
+    raise CanonicalizationError(f"unsupported type {type(value).__name__} at {path}")
 
 
 def canonical_json(value: Any) -> str:
@@ -251,6 +284,9 @@ def build_canonical_block07(evidence: Mapping[str, Any]) -> Dict[str, Any]:
         "protocolVersion": evidence.get("version"),
         "chainId": evidence.get("chain_id"),
         "deployerAddress": _norm_addr(evidence.get("deployer_address")),
+        # Always emitted, None when undeclared, so that an unlinked block commits
+        # to its own unlinkedness instead of being indistinguishable from a linked one.
+        "previousBlock": _norm_hash(evidence.get("previous_block_hash")),
         "sarb": {
             "bic": sarb.get("bic"),
             "txHash": _norm_hash(sarb.get("tx_hash")),
@@ -282,7 +318,9 @@ def build_canonical_block07(evidence: Mapping[str, Any]) -> Dict[str, Any]:
             "deadAddress": DEAD_ADDRESS_CANONICAL if burn else None,
             "tokenDecimals": burn.get("token_decimals"),
             "burnBaseUnits": (
-                str(burn["burn_base_units"]) if burn.get("burn_base_units") is not None else None
+                str(burn["burn_base_units"])
+                if burn.get("burn_base_units") is not None
+                else None
             ),
             "txHash": _norm_hash(burn.get("tx_hash")),
             "blockNumber": burn.get("block_number"),
@@ -314,6 +352,7 @@ def verify_block07(
     *,
     expected_commitment: Optional[str] = None,
     known_commitments: Optional[Sequence[str]] = None,
+    expected_previous_block: Optional[str] = None,
 ) -> Block07VerificationResult:
     """Independently determine whether ``evidence`` is a canonical Block 07.
 
@@ -362,9 +401,11 @@ def verify_block07(
         "B07-01",
         "Is Block 07 structurally valid?",
         CheckStatus.FAIL if missing or invalid else CheckStatus.PASS,
-        f"missing legs: {', '.join(missing)}; invalid fields: {', '.join(invalid)}"
-        if missing or invalid
-        else "all three legs and chain identifiers structurally valid",
+        (
+            f"missing legs: {', '.join(missing)}; invalid fields: {', '.join(invalid)}"
+            if missing or invalid
+            else "all three legs and chain identifiers structurally valid"
+        ),
     )
 
     # 2. Protocol version
@@ -387,7 +428,12 @@ def verify_block07(
         )
     except CanonicalizationError as exc:
         commitment = None
-        add("B07-03", "Is its canonical serialization valid?", CheckStatus.FAIL, str(exc))
+        add(
+            "B07-03",
+            "Is its canonical serialization valid?",
+            CheckStatus.FAIL,
+            str(exc),
+        )
 
     # 4. Commitment match
     if expected_commitment is None:
@@ -397,7 +443,9 @@ def verify_block07(
             CheckStatus.UNRESOLVED,
             "no expected_commitment supplied",
         )
-    elif not isinstance(expected_commitment, str) or not _COMMITMENT_HEX.fullmatch(expected_commitment):
+    elif not isinstance(expected_commitment, str) or not _COMMITMENT_HEX.fullmatch(
+        expected_commitment
+    ):
         add(
             "B07-04",
             "Does its commitment match the recorded one?",
@@ -421,7 +469,12 @@ def verify_block07(
         payload = leg.get("attestation")
         calldata = leg.get("calldata")
         if not isinstance(payload, Mapping):
-            add(cid, f"Is the {name} attestation payload present?", CheckStatus.FAIL, "absent")
+            add(
+                cid,
+                f"Is the {name} attestation payload present?",
+                CheckStatus.FAIL,
+                "absent",
+            )
         elif not isinstance(calldata, str):
             add(
                 cid,
@@ -464,7 +517,12 @@ def verify_block07(
             )
             continue
         if status_value is None:
-            add(cid, f"Did the {name} transaction succeed on chain?", CheckStatus.FAIL, "no receipt status")
+            add(
+                cid,
+                f"Did the {name} transaction succeed on chain?",
+                CheckStatus.FAIL,
+                "no receipt status",
+            )
         else:
             ok = str(status_value).lower() == "0x1"
             add(
@@ -521,13 +579,18 @@ def verify_block07(
             "empty registry supplies no evidence of canonical membership or uniqueness",
         )
     else:
-        others = {entry.lower() for entry in known_commitments if entry.lower() != commitment}
+        others = {
+            entry.lower() for entry in known_commitments if entry.lower() != commitment
+        }
         add(
             "B07-13",
             "Is there another conflicting Block 07?",
             CheckStatus.FAIL if others else CheckStatus.PASS,
-            "conflicting commitments supplied" if others
-            else "supplied commitments match; registry authority and completeness not established",
+            (
+                "conflicting commitments supplied"
+                if others
+                else "supplied commitments match; registry authority and completeness not established"
+            ),
         )
 
     # 10. Signature / signer trust are the sealing layer's responsibility. This
@@ -548,6 +611,10 @@ def verify_block07(
             "evidence pack carries no seal signature",
         )
 
+    # 11. Chain linkage (§3). A predecessor this module was not told to expect
+    # cannot be confirmed, so it is reported unresolved rather than accepted.
+    add("B07-18", *_check_chain_linkage(evidence, expected_previous_block))
+
     canonical = all(c.status is CheckStatus.PASS for c in checks)
     return Block07VerificationResult(
         canonical=canonical,
@@ -563,11 +630,11 @@ def verify_sealed_block07(
     verification_key: Optional[bytes] = None,
     expected_commitment: Optional[str] = None,
     known_commitments: Optional[Sequence[str]] = None,
+    expected_previous_block: Optional[str] = None,
+    signer_authority: Optional["SignerAuthority"] = None,
 ) -> Block07VerificationResult:
     """Verify a persisted seal_phase envelope without granting canonical authority."""
-    from korenet_infrastructure.sovereign._evidence import (
-        canonical_json as seal_json,
-    )
+    from korenet_infrastructure.sovereign._evidence import canonical_json as seal_json
 
     payload = envelope.get("evidence") if isinstance(envelope, Mapping) else None
     if not isinstance(payload, dict):
@@ -575,10 +642,14 @@ def verify_sealed_block07(
             canonical=False,
             commitment=None,
             protocol_version=None,
-            checks=[Block07Check(
-                "B07-15", "Is the persisted evidence envelope valid?",
-                CheckStatus.FAIL, "evidence must be a JSON object",
-            )],
+            checks=[
+                Block07Check(
+                    "B07-15",
+                    "Is the persisted evidence envelope valid?",
+                    CheckStatus.FAIL,
+                    "evidence must be a JSON object",
+                )
+            ],
         )
 
     try:
@@ -589,16 +660,21 @@ def verify_sealed_block07(
             canonical=False,
             commitment=None,
             protocol_version=None,
-            checks=[Block07Check(
-                "B07-15", "Is the persisted evidence envelope valid?",
-                CheckStatus.FAIL, "evidence cannot be canonically serialized",
-            )],
+            checks=[
+                Block07Check(
+                    "B07-15",
+                    "Is the persisted evidence envelope valid?",
+                    CheckStatus.FAIL,
+                    "evidence cannot be canonically serialized",
+                )
+            ],
         )
 
     result = verify_block07(
         payload,
         expected_commitment=expected_commitment,
         known_commitments=known_commitments,
+        expected_previous_block=expected_previous_block,
     )
     computed_hash = hashlib.sha256(payload_bytes).hexdigest()
     recorded_hash = envelope.get("canonical_sha256")
@@ -607,15 +683,25 @@ def verify_sealed_block07(
         and re.fullmatch(r"[0-9a-f]{64}", recorded_hash) is not None
         and hmac.compare_digest(computed_hash, recorded_hash)
     )
-    result.checks.append(Block07Check(
-        "B07-15", "Does the full persisted payload match its sealed hash?",
-        CheckStatus.PASS if hash_matches else CheckStatus.FAIL,
-        "full payload hash matches" if hash_matches else "full payload hash missing or mismatched",
-    ))
+    result.checks.append(
+        Block07Check(
+            "B07-15",
+            "Does the full persisted payload match its sealed hash?",
+            CheckStatus.PASS if hash_matches else CheckStatus.FAIL,
+            (
+                "full payload hash matches"
+                if hash_matches
+                else "full payload hash missing or mismatched"
+            ),
+        )
+    )
 
     signature = envelope.get("lick_signature_hex")
     signature_status = CheckStatus.FAIL
-    if not isinstance(signature, str) or re.fullmatch(r"[0-9a-f]{64}", signature) is None:
+    if (
+        not isinstance(signature, str)
+        or re.fullmatch(r"[0-9a-f]{64}", signature) is None
+    ):
         detail = "LICK signature missing or malformed"
     elif not hash_matches:
         detail = "payload integrity failed; signature cannot establish integrity"
@@ -625,36 +711,160 @@ def verify_sealed_block07(
     elif not isinstance(verification_key, bytes) or not verification_key:
         detail = "verification key must be nonempty bytes"
     else:
-        signed_bytes = seal_json({
-            "canonical_sha256": recorded_hash, "payload": payload,
-        }).encode("utf-8")
-        expected_signature = hmac.new(verification_key, signed_bytes, hashlib.sha256).hexdigest()
+        signed_bytes = seal_json(
+            {
+                "canonical_sha256": recorded_hash,
+                "payload": payload,
+            }
+        ).encode("utf-8")
+        expected_signature = hmac.new(
+            verification_key, signed_bytes, hashlib.sha256
+        ).hexdigest()
         signature_status = (
-            CheckStatus.PASS if hmac.compare_digest(expected_signature, signature)
+            CheckStatus.PASS
+            if hmac.compare_digest(expected_signature, signature)
             else CheckStatus.FAIL
         )
         detail = (
             "HMAC matches supplied key; signer authority not established"
-            if signature_status is CheckStatus.PASS else "HMAC verification failed"
+            if signature_status is CheckStatus.PASS
+            else "HMAC verification failed"
         )
-    result.checks.append(Block07Check(
-        "B07-16", "Does the persisted LICK HMAC verify?", signature_status, detail,
-    ))
+    result.checks.append(
+        Block07Check(
+            "B07-16",
+            "Does the persisted LICK HMAC verify?",
+            signature_status,
+            detail,
+        )
+    )
     result.checks = [check for check in result.checks if check.id != "B07-14"]
-    result.checks.append(Block07Check(
-        "B07-14", "Is the seal signature valid and the signer trusted?",
-        CheckStatus.FAIL if signature_status is CheckStatus.FAIL else CheckStatus.UNRESOLVED,
-        "signer authority, key provenance and certificate trust require independent evidence",
-    ))
+    signer_status, signer_detail = _check_signer_authority(
+        envelope,
+        signer_authority,
+        signature_status,
+    )
+    result.checks.append(
+        Block07Check(
+            "B07-14",
+            "Is the seal signature valid and the signer trusted?",
+            signer_status,
+            signer_detail,
+        )
+    )
     recorded_commitment = payload.get("canonical_commitment")
-    result.checks.append(Block07Check(
-        "B07-17", "Does the sealed candidate commitment match reconstruction?",
-        CheckStatus.PASS if recorded_commitment == result.commitment and result.commitment is not None
-        else CheckStatus.FAIL,
-        "candidate comparison does not establish authoritative registry membership",
-    ))
+    result.checks.append(
+        Block07Check(
+            "B07-17",
+            "Does the sealed candidate commitment match reconstruction?",
+            (
+                CheckStatus.PASS
+                if recorded_commitment == result.commitment
+                and result.commitment is not None
+                else CheckStatus.FAIL
+            ),
+            "candidate comparison does not establish authoritative registry membership",
+        )
+    )
     result.canonical = False
     return result
+
+
+def _check_chain_linkage(
+    evidence: Mapping[str, Any],
+    expected_previous_block: Optional[str],
+):
+    question = "Is the previous-block reference present, well-formed and as expected?"
+    raw = evidence.get("previous_block_hash")
+    if raw is None:
+        return (
+            question,
+            CheckStatus.UNRESOLVED,
+            "no previous_block_hash supplied; \u00a73 chain linkage is undefined and "
+            "cannot be validated",
+        )
+    actual = _norm_hash(raw)
+    if actual is None:
+        return (
+            question,
+            CheckStatus.FAIL,
+            "previous_block_hash is not a 32-byte 0x-prefixed hex hash",
+        )
+    if expected_previous_block is None:
+        return (
+            question,
+            CheckStatus.UNRESOLVED,
+            "reference is well-formed but no expected predecessor was declared to "
+            "compare it against",
+        )
+    expected = _norm_hash(expected_previous_block)
+    if expected is None:
+        return (
+            question,
+            CheckStatus.FAIL,
+            "expected_previous_block is not a 32-byte 0x-prefixed hex hash",
+        )
+    if not hmac.compare_digest(actual, expected):
+        return (
+            question,
+            CheckStatus.FAIL,
+            f"previous-block mismatch: pack links to {actual}, expected {expected}",
+        )
+    return question, CheckStatus.PASS, f"chain linkage confirmed to {expected}"
+
+
+def _check_signer_authority(
+    envelope: Mapping[str, Any],
+    authority: Optional[SignerAuthority],
+    signature_status: CheckStatus,
+):
+    if signature_status is CheckStatus.FAIL:
+        return CheckStatus.FAIL, "seal signature did not verify; signer trust is moot"
+    if authority is None:
+        return (
+            CheckStatus.UNRESOLVED,
+            "no signer authority declared; key provenance and certificate trust "
+            "require independent evidence",
+        )
+    claimed = envelope.get("signer_key_id")
+    if not isinstance(claimed, str) or not claimed.strip():
+        return (
+            CheckStatus.UNRESOLVED,
+            "envelope carries no signer_key_id, so the sealing key cannot be "
+            "attributed to the declared authority",
+        )
+    if not hmac.compare_digest(claimed.strip(), authority.key_id):
+        return (
+            CheckStatus.FAIL,
+            f"seal attributes itself to signer {claimed.strip()!r}, which is not "
+            f"the declared authority {authority.key_id!r}",
+        )
+    if signature_status is not CheckStatus.PASS:
+        return (
+            CheckStatus.UNRESOLVED,
+            f"signer {authority.key_id} matches the declared authority, but the "
+            "HMAC was not verified against a supplied key",
+        )
+    if authority.certificate_thumbprint is None:
+        return (
+            CheckStatus.UNRESOLVED,
+            f"signer {authority.key_id} verified, but no certificate thumbprint "
+            "was declared, so the trust chain is not anchored",
+        )
+    claimed_thumb = envelope.get("signer_certificate_thumbprint")
+    if not isinstance(claimed_thumb, str) or not hmac.compare_digest(
+        claimed_thumb.strip().lower(), authority.certificate_thumbprint.lower()
+    ):
+        return (
+            CheckStatus.FAIL,
+            "seal certificate thumbprint is missing or does not match the "
+            "declared trust anchor",
+        )
+    return (
+        CheckStatus.PASS,
+        f"signature verified and attributed to declared signer {authority.key_id} "
+        f"anchored at {authority.key_vault_ref}",
+    )
 
 
 def _check_monetary_consistency(burn: Mapping[str, Any]):
