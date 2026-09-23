@@ -43,7 +43,7 @@
         "HKD"
       ],
       "credit_line": 1000000000000.0,
-      "account_limit": Infinity,
+      "account_limit": null,
       "current_balance": 1000000000000.0,
       "available_credit": 1000000000000.0,
       "relationship_manager": {
@@ -124,7 +124,7 @@
         "HKD"
       ],
       "credit_line": 1000000000000.0,
-      "account_limit": Infinity,
+      "account_limit": null,
       "current_balance": 500000000000.0,
       "available_credit": 1000000000000.0,
       "relationship_manager": {
