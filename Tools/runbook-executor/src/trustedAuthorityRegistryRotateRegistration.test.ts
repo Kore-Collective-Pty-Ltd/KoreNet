@@ -23,7 +23,7 @@ describe('trusted authority registry rotation registration', () => {
       'runbookId: TRUSTED_AUTHORITY_REGISTRY_ROTATE_RUNBOOK_ID',
     );
     expect(indexSource).toContain("executionPath: 'registration-only'");
-    expect(indexSource).toContain("implementationStatus: 'BLOCKED_CIRCULAR_AUTHORITY_RECOVERY'");
+    expect(indexSource).toContain("implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT'");
     expect(indexSource).not.toContain(
       'runbookId === TRUSTED_AUTHORITY_REGISTRY_ROTATE_RUNBOOK_ID',
     );
@@ -40,5 +40,19 @@ describe('trusted authority registry rotation registration', () => {
     expect(spec).toContain('privateKeyExportAllowed: false');
     expect(spec).toContain('mutableFields: [publicKeyPem]');
     expect(spec).toContain('dispatcherBound: false');
+  });
+
+  it('records the disproven circularity without unblocking execution', () => {
+    // The premise was retired on evidence, so it must stay visible as superseded
+    // rather than be deleted, and retiring it must not relax any control.
+    expect(spec).toContain('supersededReason:');
+    expect(spec).toContain('status: BLOCKED_IMPLEMENTATION_NOT_BUILT');
+    expect(spec).not.toContain('status: BLOCKED_CIRCULAR_AUTHORITY_RECOVERY');
+    expect(spec).toContain('required: true');
+    expect(spec).toContain('executable: false');
+    expect(spec).toContain('directExecutionSupported: false');
+    expect(spec).toContain('dispatcherBound: false');
+    expect(spec).toContain('risk: CRITICAL');
+    expect(indexSource).toContain("executable: false");
   });
 });
