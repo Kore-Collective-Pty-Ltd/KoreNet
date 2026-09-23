@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Proto.V1;
+using Common.Fabric.ALIE.Venues;
 using AlieOperationKind = Common.Fabric.ALIE.Models.AlieOperationKind;
 using DomainMarketCondition = Common.Fabric.ALIE.Models.MarketCondition;
 
@@ -19,6 +20,7 @@ public sealed class AlieTelemetryService : IAlieTelemetryService
 
     private readonly ILogger<AlieTelemetryService> _logger;
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IAlieVenueRegistry _venues;
     private readonly IAlieObjectiveService _objectiveService;
     private readonly IAliePolicyService _policyService;
     private readonly DateTime _startedAtUtc = DateTime.UtcNow;
@@ -28,12 +30,15 @@ public sealed class AlieTelemetryService : IAlieTelemetryService
 
     // Resolved per call, not injected: IAlieEngineService is scoped, and taking IAlieObjectiveService
     // here would close the cycle Telemetry -> Objective -> Execution -> PEP -> Telemetry.
+    // The venue registry is a singleton with no such cycle, so it is injected directly.
     public AlieTelemetryService(
         ILogger<AlieTelemetryService> logger,
-        IServiceScopeFactory scopeFactory)
+        IServiceScopeFactory scopeFactory,
+        IAlieVenueRegistry venues)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
+        _venues = venues ?? throw new ArgumentNullException(nameof(venues));
     }
 
     public void RecordOperation(AlieOperationKind kind, double latencyMs, bool succeeded)
@@ -60,18 +65,52 @@ public sealed class AlieTelemetryService : IAlieTelemetryService
             .DefaultIfEmpty(0)
             .Max();
 
+        var venues = await CountVenuesAsync(ct).ConfigureAwait(false);
+
         return new HealthResponse
         {
-            Status = DeriveHealth(state.ShutdownTriggered, state.IsRunning, state.DataSourceFailureCount),
+            Status = DeriveHealth(state.ShutdownTriggered, state.IsRunning, state.DataSourceFailureCount, venues.Ready),
             EngineState = MapEngineState(state.IsRunning, state.ShutdownTriggered),
             ActiveObjectives = activeObjectives,
             ActivePolicyVersion = activePolicyVersion,
             MarketCondition = MapMarketCondition(state.CurrentMarketCondition),
+            VenuesTotal = venues.Total,
+            VenuesConfigured = venues.Configured,
+            VenuesReady = venues.Ready,
             Timestamp = Timestamp.FromDateTime(DateTime.UtcNow)
         };
     }
 
-    public Task<MetricsResponse> GetMetricsAsync(CancellationToken ct = default)
+    /// <summary>
+    /// Ready means the adapter itself reports healthy, not merely that configuration exists. The
+    /// fail-closed placeholder always reports unhealthy, so an un-onboarded venue never counts.
+    /// </summary>
+    private async Task<(int Total, int Configured, int Ready)> CountVenuesAsync(CancellationToken ct)
+    {
+        var all = _venues.All;
+        var configured = all.Count(v => v.IsConfigured);
+        var ready = 0;
+
+        foreach (var venue in all)
+        {
+            if (!venue.IsConfigured) continue;
+            try
+            {
+                var health = await venue.HealthCheckAsync(ct).ConfigureAwait(false);
+                if (health.Healthy) ready++;
+            }
+            catch (Exception ex)
+            {
+                // A venue that throws on a health check is not ready; it must not take the whole
+                // health endpoint down with it.
+                _logger.LogWarning(ex, "Venue {Venue} failed its health check", venue.VenueCode);
+            }
+        }
+
+        return (all.Count, configured, ready);
+    }
+
+    public async Task<MetricsResponse> GetMetricsAsync(CancellationToken ct = default)
     {
         var decisions = _windows.TryGetValue(AlieOperationKind.Decision, out var d) ? d : LatencyWindow.Empty;
         var executions = _windows.TryGetValue(AlieOperationKind.Execution, out var e) ? e : LatencyWindow.Empty;
@@ -79,8 +118,9 @@ public sealed class AlieTelemetryService : IAlieTelemetryService
 
         var total = Interlocked.Read(ref _totalOperations);
         var failed = Interlocked.Read(ref _failedOperations);
+        var venues = await CountVenuesAsync(ct).ConfigureAwait(false);
 
-        return Task.FromResult(new MetricsResponse
+        return new MetricsResponse
         {
             DecisionsTotal = decisions.Count,
             ExecutionsTotal = executions.Count,
@@ -90,14 +130,20 @@ public sealed class AlieTelemetryService : IAlieTelemetryService
             ExecutionLatencyP95Ms = executions.Percentile(0.95),
             PepLatencyP95Ms = pep.Percentile(0.95),
             ErrorRatePct = total == 0 ? 0d : Math.Round((double)failed / total * 100d, 4),
-            UptimeSeconds = (long)(DateTime.UtcNow - _startedAtUtc).TotalSeconds
-        });
+            UptimeSeconds = (long)(DateTime.UtcNow - _startedAtUtc).TotalSeconds,
+            VenuesTotal = venues.Total,
+            VenuesConfigured = venues.Configured,
+            VenuesReady = venues.Ready
+        };
     }
 
-    private static HealthStatus DeriveHealth(bool shutdownTriggered, bool isRunning, int dataSourceFailures)
+    private static HealthStatus DeriveHealth(bool shutdownTriggered, bool isRunning, int dataSourceFailures, int venuesReady)
     {
         if (shutdownTriggered) return HealthStatus.Unhealthy;
         if (!isRunning) return HealthStatus.Degraded;
+        // A running engine with nowhere to execute is not healthy. It can still decide, which is why
+        // this degrades rather than fails -- but reporting HEALTHY would overstate what it can do.
+        if (venuesReady == 0) return HealthStatus.Degraded;
         return dataSourceFailures > 0 ? HealthStatus.Degraded : HealthStatus.Healthy;
     }
 
