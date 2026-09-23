@@ -1,6 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 LABEL version="7.7.7"
 WORKDIR /src
+COPY . .
 COPY ["src/KoreNet.SentinelEnforce/KoreNet.SentinelEnforce.csproj", "src/KoreNet.SentinelEnforce/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]

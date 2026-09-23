@@ -92,8 +92,12 @@ export async function verifyDualApproval(
   // Applied after signature verification so an unverified envelope can never
   // reach the policy, and before any nonce is spent so a rejection is replayable.
   const ceilingMinorUnits = resolveAutomatedCheckerCeiling();
+  // An unknown authority cannot have proven itself human, so it is treated as automated.
+  const isAutomated = (authorityId: string): boolean =>
+    authorities.find((candidate) => candidate.authorityId === authorityId)?.automated !== false;
   const makerPolicy = evaluateTreasuryApprovalPolicy({
     authorityRole: maker.authorityRole,
+    authorityIsAutomated: isAutomated(maker.authorityId),
     position: 'maker',
     parameters: context.parameters,
     ceilingMinorUnits,
@@ -103,6 +107,7 @@ export async function verifyDualApproval(
   }
   const checkerPolicy = evaluateTreasuryApprovalPolicy({
     authorityRole: checker.authorityRole,
+    authorityIsAutomated: isAutomated(checker.authorityId),
     position: 'checker',
     parameters: context.parameters,
     ceilingMinorUnits,
