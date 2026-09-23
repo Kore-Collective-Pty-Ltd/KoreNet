@@ -19,7 +19,7 @@ import shutil
 import subprocess
 import sys
 from fnmatch import fnmatchcase
-from typing import Any, Iterable, Sequence
+from typing import Any, Callable, Iterable, Sequence
 
 SIGN_ACTION = "Microsoft.KeyVault/vaults/keys/sign/action"
 
@@ -116,6 +116,39 @@ def _az(args: Sequence[str]) -> Any:
     return json.loads(completed.stdout or "null")
 
 
+def collect_assignments(
+    vault_id: str,
+    key_names: Sequence[str],
+    fetch: Callable[[Sequence[str]], Any] = _az,
+) -> list[dict[str, Any]]:
+    """Every assignment that can bear on signing a key in this vault.
+
+    Listing at the vault reaches the vault and its ancestors. An assignment made
+    directly on a key is a CHILD scope and is not returned, so each key is
+    enumerated too: without this a correctly isolated key — whose whole point is
+    a key-scoped grant — reports as having no grant at all, and the audit could
+    never pass.
+    """
+    collected: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    queries = [
+        ["role", "assignment", "list", "--scope", vault_id, "--include-inherited"],
+        *[
+            ["role", "assignment", "list", "--scope", f"{vault_id}/keys/{name}"]
+            for name in key_names
+        ],
+    ]
+    for query in queries:
+        for assignment in fetch(query) or []:
+            identifier = str(assignment.get("id") or "")
+            if identifier and identifier in seen:
+                continue
+            if identifier:
+                seen.add(identifier)
+            collected.append(assignment)
+    return collected
+
+
 def discover_sign_capable_roles(candidates: Sequence[str]) -> frozenset[str]:
     capable: set[str] = set()
     for name in candidates:
@@ -157,9 +190,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     roles = discover_sign_capable_roles(
         ["Key Vault Administrator", "Key Vault Crypto Officer", "Key Vault Crypto User"]
     )
-    assignments = _az(
-        ["role", "assignment", "list", "--scope", args.vault_id, "--include-inherited"]
-    )
+    assignments = collect_assignments(args.vault_id, list(bindings))
 
     results = [
         classify_key(f"{args.vault_id}/keys/{name}", principal, assignments, roles)
