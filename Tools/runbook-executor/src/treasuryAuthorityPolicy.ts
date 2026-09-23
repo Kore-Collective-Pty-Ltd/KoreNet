@@ -5,6 +5,10 @@
 // treasury role an actual shape, enforced here rather than described in a
 // manifest, so the dangerous configuration cannot be expressed by editing prose.
 //
+// The bound attaches to the AUTHORITY, not the role name. A treasury role can be
+// held by a person or by an agent; only the agent is restricted. Keying off the
+// role alone would lock a human out of a title they legitimately hold.
+//
 // Two rules:
 //   1. An automated treasury authority may never be the MAKER, and may never be
 //      the SOLE approver. It can withhold or confirm; it cannot originate.
@@ -14,7 +18,7 @@
 //
 // Non-treasury roles are not affected by any of this.
 
-export const AUTOMATED_TREASURY_ROLES: ReadonlySet<string> = new Set([
+export const TREASURY_ROLES: ReadonlySet<string> = new Set([
   'commander-of-the-treasury',
   'governor-of-the-treasury',
 ]);
@@ -28,8 +32,8 @@ export type TreasuryPolicyDecision =
 // Matches the decimal-string convention the runbooks already use ("1000.00").
 const AMOUNT_PATTERN = /^(0|[1-9]\d{0,17})\.(\d{2})$/;
 
-export function isAutomatedTreasuryRole(role: unknown): boolean {
-  return typeof role === 'string' && AUTOMATED_TREASURY_ROLES.has(role.trim().toLowerCase());
+export function isTreasuryRole(role: unknown): boolean {
+  return typeof role === 'string' && TREASURY_ROLES.has(role.trim().toLowerCase());
 }
 
 /**
@@ -58,11 +62,14 @@ export function resolveAutomatedCheckerCeiling(
 
 export function evaluateTreasuryApprovalPolicy(input: {
   authorityRole: string;
+  authorityIsAutomated: boolean;
   position: ApprovalPosition;
   parameters: unknown;
   ceilingMinorUnits: bigint;
 }): TreasuryPolicyDecision {
-  if (!isAutomatedTreasuryRole(input.authorityRole)) return { allowed: true };
+  if (!isTreasuryRole(input.authorityRole)) return { allowed: true };
+  // A person holding the title is bounded by the ordinary gate, not by this.
+  if (!input.authorityIsAutomated) return { allowed: true };
 
   if (input.position === 'maker') {
     return {
