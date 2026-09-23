@@ -149,6 +149,9 @@ def _load_oauth_flow(state: str) -> Optional[Dict[str, Any]]:
 
 _PUBLIC_METHODS = {"OPTIONS"}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
+# Granted to any signed-in M365 / @korenet.cloud user: portal access only,
+# never admin or superadmin. Those require AUTH_SUPERADMIN_EMAILS.
+_PORTAL_ROLES = ["portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
 
@@ -162,11 +165,11 @@ def _superadmin_emails_from_env() -> set[str]:
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
-    if m365:
+    em = (email or "").lower().strip()
+    if em and em in _superadmin_emails_from_env():
         return sorted(set(roles) | set(_SUPERADMIN_ROLES))
-    em = email.lower()
-    if em in _superadmin_emails_from_env() or em.endswith("@korenet.cloud"):
-        return sorted(set(roles) | set(_SUPERADMIN_ROLES))
+    if m365 or em.endswith("@korenet.cloud"):
+        return sorted(set(roles) | set(_PORTAL_ROLES))
     return roles
 
 
