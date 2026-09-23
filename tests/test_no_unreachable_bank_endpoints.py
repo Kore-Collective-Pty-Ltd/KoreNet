@@ -116,8 +116,7 @@ def _host_pattern(host: str) -> re.Pattern[str]:
 
 
 _PATTERNS = {
-    host: _host_pattern(host)
-    for host in list(UNREACHABLE_HOSTS) + list(SERVES_NO_API)
+    host: _host_pattern(host) for host in list(UNREACHABLE_HOSTS) + list(SERVES_NO_API)
 }
 
 
