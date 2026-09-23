@@ -73,16 +73,13 @@ public sealed class FixVenueAdapterConformanceTests
     [Fact]
     public async Task Logs_on_and_fills_a_real_order_over_the_wire()
     {
-        var options = Options(FakeDealerAcceptor.FreePort());
-
-        using var dealer = new FakeDealerAcceptor(options, (msg, _) =>
+        using var dealer = FakeDealerAcceptor.StartOnFreePort(Options, (msg, _) =>
         {
             if (msg.Header.GetString(Tags.MsgType) != MsgType.NEWORDERSINGLE) return null;
             return BuildReport(msg, 1, ExecType.FILL, OrdStatus.FILLED, 1_000_000m, 99.25m);
         });
-        dealer.Start();
 
-        using var adapter = new FixVenueAdapter(options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
+        using var adapter = new FixVenueAdapter(dealer.Options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
 
         Assert.True(await adapter.ConnectAsync(), "initiator did not reach logged-on against the acceptor");
 
@@ -98,16 +95,13 @@ public sealed class FixVenueAdapterConformanceTests
     [Fact]
     public async Task A_venue_rejection_is_surfaced_as_a_rejection_not_a_fill()
     {
-        var options = Options(FakeDealerAcceptor.FreePort());
-
-        using var dealer = new FakeDealerAcceptor(options, (msg, _) =>
+        using var dealer = FakeDealerAcceptor.StartOnFreePort(Options, (msg, _) =>
         {
             if (msg.Header.GetString(Tags.MsgType) != MsgType.NEWORDERSINGLE) return null;
             return BuildReport(msg, 7, ExecType.REJECTED, OrdStatus.REJECTED, 0m, 0m, "Credit limit exceeded at dealer");
         });
-        dealer.Start();
 
-        using var adapter = new FixVenueAdapter(options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
+        using var adapter = new FixVenueAdapter(dealer.Options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
         Assert.True(await adapter.ConnectAsync());
 
         var ack = await adapter.SubmitOrderAsync(Order("EXE-TEST-0002"));
@@ -125,13 +119,11 @@ public sealed class FixVenueAdapterConformanceTests
     [Fact]
     public async Task A_silent_venue_yields_UNKNOWN_rather_than_a_fabricated_outcome()
     {
-        var options = Options(FakeDealerAcceptor.FreePort());
-        var slow = options with { AckTimeout = TimeSpan.FromSeconds(2) };
+        using var dealer = FakeDealerAcceptor.StartOnFreePort(
+            port => Options(port) with { AckTimeout = TimeSpan.FromSeconds(2) },
+            (_, _) => null);
 
-        using var dealer = new FakeDealerAcceptor(slow, (_, _) => null);
-        dealer.Start();
-
-        using var adapter = new FixVenueAdapter(slow, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
+        using var adapter = new FixVenueAdapter(dealer.Options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
         Assert.True(await adapter.ConnectAsync());
 
         var ack = await adapter.SubmitOrderAsync(Order("EXE-TEST-0003"));
@@ -145,16 +137,13 @@ public sealed class FixVenueAdapterConformanceTests
     [Fact]
     public async Task A_partial_fill_reports_the_filled_amount_not_the_requested_amount()
     {
-        var options = Options(FakeDealerAcceptor.FreePort());
-
-        using var dealer = new FakeDealerAcceptor(options, (msg, _) =>
+        using var dealer = FakeDealerAcceptor.StartOnFreePort(Options, (msg, _) =>
         {
             if (msg.Header.GetString(Tags.MsgType) != MsgType.NEWORDERSINGLE) return null;
             return BuildReport(msg, 3, ExecType.PARTIAL_FILL, OrdStatus.PARTIALLY_FILLED, 250_000m, 99.10m);
         });
-        dealer.Start();
 
-        using var adapter = new FixVenueAdapter(options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
+        using var adapter = new FixVenueAdapter(dealer.Options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
         Assert.True(await adapter.ConnectAsync());
 
         var ack = await adapter.SubmitOrderAsync(Order("EXE-TEST-0004"));
@@ -193,13 +182,11 @@ public sealed class FixVenueAdapterConformanceTests
     [Fact]
     public async Task A_platform_order_without_a_named_dealer_never_reaches_the_wire()
     {
-        var options = Options(FakeDealerAcceptor.FreePort());
         var reachedWire = false;
 
-        using var dealer = new FakeDealerAcceptor(options, (_, _) => { reachedWire = true; return null; });
-        dealer.Start();
+        using var dealer = FakeDealerAcceptor.StartOnFreePort(Options, (_, _) => { reachedWire = true; return null; });
 
-        using var adapter = new FixVenueAdapter(options, AlieVenueKind.Platform, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
+        using var adapter = new FixVenueAdapter(dealer.Options, AlieVenueKind.Platform, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
         Assert.True(await adapter.ConnectAsync());
 
         var order = Order("EXE-TEST-0007", counterparty: "");
@@ -211,12 +198,9 @@ public sealed class FixVenueAdapterConformanceTests
     [Fact]
     public async Task Health_reports_logged_on_only_when_a_session_actually_exists()
     {
-        var options = Options(FakeDealerAcceptor.FreePort());
+        using var dealer = FakeDealerAcceptor.StartOnFreePort(Options, (_, _) => null);
 
-        using var dealer = new FakeDealerAcceptor(options, (_, _) => null);
-        dealer.Start();
-
-        using var adapter = new FixVenueAdapter(options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
+        using var adapter = new FixVenueAdapter(dealer.Options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
 
         var before = await adapter.HealthCheckAsync();
         Assert.False(before.Healthy);
@@ -231,12 +215,9 @@ public sealed class FixVenueAdapterConformanceTests
     [Fact]
     public async Task Cancelling_an_order_this_session_never_saw_is_refused_rather_than_guessed()
     {
-        var options = Options(FakeDealerAcceptor.FreePort());
+        using var dealer = FakeDealerAcceptor.StartOnFreePort(Options, (_, _) => null);
 
-        using var dealer = new FakeDealerAcceptor(options, (_, _) => null);
-        dealer.Start();
-
-        using var adapter = new FixVenueAdapter(options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
+        using var adapter = new FixVenueAdapter(dealer.Options, AlieVenueKind.Dealer, _ => "pw", NullLogger<FixVenueAdapter>.Instance);
         Assert.True(await adapter.ConnectAsync());
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => adapter.CancelOrderAsync("VENUE-NEVER-SEEN"));
