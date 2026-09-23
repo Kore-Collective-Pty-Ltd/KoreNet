@@ -32,9 +32,17 @@ The estate starts with a known set, so this is a ratchet against
 ``fabricated_uetr_baseline.txt``: a new impossible UETR fails the build, and
 removing one requires deleting its line.
 
-Regenerate after fixing a path::
+Regenerate after fixing a path -- ON LINUX, never on Windows::
 
-    python tests/test_no_fabricated_uetrs.py --update-baseline
+    docker run --rm -v "$PWD":/w -w /w python:3.11-slim \
+        sh -c "pip install -q pytest; python tests/test_no_fabricated_uetrs.py --update-baseline"
+
+This repo tracks ``Scripts/`` and ``scripts/`` as two directories of 1802 files
+each. Linux treats them as distinct; Windows does not, so a baseline generated
+on Windows reads the same file twice and records BOTH spellings. Eighteen such
+phantom ``scripts/`` entries shipped in the original baseline and failed
+``test_baseline_has_no_stale_entries`` on every CI run until they were removed.
+A local pass on Windows is not evidence this guard passes in CI.
 """
 
 from __future__ import annotations
