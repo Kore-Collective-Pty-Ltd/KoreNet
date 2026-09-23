@@ -7929,8 +7929,8 @@ function createMcpServer(): McpServer {
               risk: 'CRITICAL',
               specPath: 'config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml',
               registrationStatus: 'REGISTERED_BOOTSTRAP_REQUIRED',
-              implementationStatus: 'BLOCKED_CIRCULAR_AUTHORITY_RECOVERY',
-              note: 'REGISTRATION-ONLY. The trusted registry cannot authorize replacement of its own public key after signer drift. A separately attested Phase-0 operator must validate and stage the public-key-only Key Vault version change; private keys are never exported. No dispatcher is bound.',
+              implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+              note: 'REGISTRATION-ONLY. No dispatcher is bound and the public-key-only mutation is not implemented. The earlier signer-drift circularity was disproven on 2026-09-23 - the live registry accepts signatures from the scoped key - so the remaining block is unbuilt implementation, not authority recovery. A separately attested Phase-0 operator must still validate and stage the Key Vault version change; private keys are never exported.',
             },
             {
               runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
