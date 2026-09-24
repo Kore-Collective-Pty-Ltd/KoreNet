@@ -30,6 +30,7 @@ from korenet_infrastructure.genesis.block07_canonical import (
     Block07VerificationResult,
     CanonicalizationError,
     CheckStatus,
+    SignerAuthority,
     build_canonical_block07,
     canonical_bytes,
     canonical_digest,
@@ -80,7 +81,10 @@ def test_persisted_seal_verifies_real_hmac_without_claiming_authority(tmp_path):
 
     assert _status(verify_sealed_block07(envelope), "B07-16") is CheckStatus.UNRESOLVED
     wrong_key = secrets.token_bytes(32)
-    assert _status(verify_sealed_block07(envelope, verification_key=wrong_key), "B07-16") is CheckStatus.FAIL
+    assert (
+        _status(verify_sealed_block07(envelope, verification_key=wrong_key), "B07-16")
+        is CheckStatus.FAIL
+    )
 
     envelope["evidence"]["operator_metadata"] = "modified after sealing"
     tampered = verify_sealed_block07(envelope, verification_key=key)
@@ -148,10 +152,14 @@ def test_verification_cli_reads_existing_pack_without_writing(tmp_path):
     sealed = seal_phase(secrets.token_bytes(32), tmp_path, "block07-cli-test", payload)
     pack = Path(sealed["evidence_path"])
     before = pack.read_bytes()
-    command = Path(__file__).resolve().parents[1] / "Scripts" / "verify_genesis_block07.py"
+    command = (
+        Path(__file__).resolve().parents[1] / "Scripts" / "verify_genesis_block07.py"
+    )
     result = subprocess.run(
         [sys.executable, "-S", str(command), str(pack)],
-        capture_output=True, text=True, timeout=30,
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     assert result.returncode == 2, result.stderr
     output = json.loads(result.stdout)
@@ -164,13 +172,19 @@ def test_verification_cli_reads_existing_pack_without_writing(tmp_path):
 def test_verification_cli_rejects_duplicate_fields(tmp_path):
     pack = tmp_path / "duplicate.json"
     pack.write_text('{"evidence":{},"evidence":{}}', encoding="utf-8")
-    command = Path(__file__).resolve().parents[1] / "Scripts" / "verify_genesis_block07.py"
+    command = (
+        Path(__file__).resolve().parents[1] / "Scripts" / "verify_genesis_block07.py"
+    )
     result = subprocess.run(
         [sys.executable, "-S", str(command), str(pack)],
-        capture_output=True, text=True, timeout=30,
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     assert result.returncode == 1
-    assert json.loads(result.stdout)["errorCode"] == "GENESIS_VERIFICATION_INPUT_INVALID"
+    assert (
+        json.loads(result.stdout)["errorCode"] == "GENESIS_VERIFICATION_INPUT_INVALID"
+    )
 
 
 def _calldata(attestation: dict) -> str:
@@ -315,8 +329,7 @@ def test_commitment_is_domain_separated():
     body = canonical_bytes(build_canonical_block07(pack))
     assert compute_commitment(pack) != hashlib.sha256(body).hexdigest()
     assert (
-        compute_commitment(pack)
-        == hashlib.sha256(COMMITMENT_DOMAIN + body).hexdigest()
+        compute_commitment(pack) == hashlib.sha256(COMMITMENT_DOMAIN + body).hexdigest()
     )
 
 
@@ -326,7 +339,9 @@ def test_address_and_hash_casing_is_normalised():
 
 
 def test_malformed_address_becomes_none_rather_than_being_accepted():
-    assert build_canonical_block07({"deployer_address": "nope"})["deployerAddress"] is None
+    assert (
+        build_canonical_block07({"deployer_address": "nope"})["deployerAddress"] is None
+    )
 
 
 @pytest.mark.parametrize(
@@ -472,7 +487,9 @@ def test_structural_check_rejects_malformed_chain_identity(section, field, value
 
 
 def test_wrong_protocol_version_fails():
-    assert _status(verify_block07(evidence(version="6.0.0")), "B07-02") is CheckStatus.FAIL
+    assert (
+        _status(verify_block07(evidence(version="6.0.0")), "B07-02") is CheckStatus.FAIL
+    )
 
 
 def test_tampered_calldata_fails_attestation_binding():
@@ -617,7 +634,9 @@ def test_monetary_verification_detail_preserves_exact_quantity():
 
 def test_conflicting_commitment_is_detected():
     pack = evidence()
-    result = verify_block07(pack, known_commitments=[compute_commitment(pack), "0" * 64])
+    result = verify_block07(
+        pack, known_commitments=[compute_commitment(pack), "0" * 64]
+    )
     assert _status(result, "B07-13") is CheckStatus.FAIL
 
 
@@ -637,6 +656,580 @@ def test_malformed_commitment_registry_fails_structurally(registry):
     result = verify_block07(evidence(), known_commitments=registry)
     assert _status(result, "B07-13") is CheckStatus.FAIL
     json.dumps(result.to_dict())
+
+
+# ── Chain linkage, B07-18 (§3) ───────────────────────────────────────────────
+
+PREV = "0x" + "9" * 64
+
+
+def test_canonical_projection_key_set_is_pinned():
+    """The projection must never pass through unknown keys.
+
+    If it did, a sealed pack could embed its own commitment and the commitment
+    would stop being stable. The report calls this out explicitly as the
+    fragility to guard.
+    """
+    canonical = build_canonical_block07(evidence(previous_block_hash=PREV))
+    assert set(canonical) == {
+        "protocolVersion",
+        "chainId",
+        "deployerAddress",
+        "previousBlock",
+        "sarb",
+        "investec",
+        "m1Burn",
+    }
+    noise = build_canonical_block07(
+        evidence(
+            previous_block_hash=PREV,
+            operator_note="ignore me",
+            canonical_commitment="x",
+        )
+    )
+    assert noise == canonical
+
+
+def test_absent_previous_block_is_unresolved_not_passed():
+    result = verify_block07(evidence())
+    assert _status(result, "B07-18") is CheckStatus.UNRESOLVED
+    assert result.canonical is False
+
+
+@pytest.mark.parametrize("bad", ["0xdeadbeef", "not-a-hash", "0x" + "z" * 64, 7, ""])
+def test_malformed_previous_block_fails(bad):
+    result = verify_block07(evidence(previous_block_hash=bad))
+    assert _status(result, "B07-18") is CheckStatus.FAIL
+
+
+def test_wellformed_previous_block_without_expectation_is_unresolved():
+    result = verify_block07(evidence(previous_block_hash=PREV))
+    assert _status(result, "B07-18") is CheckStatus.UNRESOLVED
+
+
+def test_previous_block_mismatch_fails():
+    result = verify_block07(
+        evidence(previous_block_hash=PREV), expected_previous_block="0x" + "8" * 64
+    )
+    assert _status(result, "B07-18") is CheckStatus.FAIL
+
+
+def test_previous_block_match_passes_and_is_case_insensitive():
+    result = verify_block07(
+        evidence(previous_block_hash=PREV.upper().replace("0X", "0x")),
+        expected_previous_block=PREV,
+    )
+    assert _status(result, "B07-18") is CheckStatus.PASS
+
+
+def test_malformed_expectation_fails_rather_than_being_ignored():
+    result = verify_block07(
+        evidence(previous_block_hash=PREV), expected_previous_block="garbage"
+    )
+    assert _status(result, "B07-18") is CheckStatus.FAIL
+
+
+def test_previous_block_is_committed_to():
+    """An unlinked pack must not share a commitment with a linked one."""
+    unlinked = compute_commitment(evidence())
+    linked = compute_commitment(evidence(previous_block_hash=PREV))
+    other = compute_commitment(evidence(previous_block_hash="0x" + "8" * 64))
+    assert len({unlinked, linked, other}) == 3
+
+
+# ── Signer authority, B07-14 (§5) ────────────────────────────────────────────
+
+
+def _authority(**kw):
+    base = {
+        "key_id": "genesis-signer-01",
+        "key_vault_ref": "https://kv.example/keys/genesis-signer-01",
+    }
+    base.update(kw)
+    return SignerAuthority(**base)
+
+
+@pytest.mark.parametrize(
+    "kw",
+    [
+        {"key_id": ""},
+        {"key_id": "   "},
+        {"key_id": None},
+        {"key_vault_ref": ""},
+        {"key_vault_ref": None},
+        {"certificate_thumbprint": "nothex"},
+        {"certificate_thumbprint": "ab"},
+    ],
+)
+def test_signer_authority_rejects_unusable_declarations(kw):
+    with pytest.raises(ValueError):
+        _authority(**kw)
+
+
+def _sealed(tmp_path, key, **envelope_extra):
+    from korenet_infrastructure.sovereign._evidence import seal_phase
+
+    payload = evidence()
+    payload.pop("lick_signature")
+    payload["canonical_commitment"] = compute_commitment(payload)
+    sealed = seal_phase(key, tmp_path, "block07-signer-test", payload)
+    envelope = json.loads(Path(sealed["evidence_path"]).read_text())
+    envelope.update(envelope_extra)
+    return envelope
+
+
+def test_verified_hmac_without_declared_authority_stays_unresolved(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(tmp_path, key, signer_key_id="genesis-signer-01")
+    result = verify_sealed_block07(envelope, verification_key=key)
+    assert _status(result, "B07-16") is CheckStatus.PASS
+    assert _status(result, "B07-14") is CheckStatus.UNRESOLVED
+
+
+def test_declared_authority_without_signer_claim_is_unresolved(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(tmp_path, key)
+    result = verify_sealed_block07(
+        envelope, verification_key=key, signer_authority=_authority()
+    )
+    assert _status(result, "B07-14") is CheckStatus.UNRESOLVED
+
+
+def test_signer_mismatch_fails(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(tmp_path, key, signer_key_id="some-other-key")
+    result = verify_sealed_block07(
+        envelope, verification_key=key, signer_authority=_authority()
+    )
+    assert _status(result, "B07-14") is CheckStatus.FAIL
+
+
+def test_matching_signer_without_trust_anchor_is_unresolved(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(tmp_path, key, signer_key_id="genesis-signer-01")
+    result = verify_sealed_block07(
+        envelope, verification_key=key, signer_authority=_authority()
+    )
+    assert _status(result, "B07-14") is CheckStatus.UNRESOLVED
+
+
+def test_matching_signer_metadata_does_not_establish_trust(tmp_path):
+    key = secrets.token_bytes(32)
+    thumb = "A" * 40
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id="genesis-signer-01",
+        signer_certificate_thumbprint=thumb.lower(),
+    )
+    result = verify_sealed_block07(
+        envelope,
+        verification_key=key,
+        signer_authority=_authority(certificate_thumbprint=thumb),
+    )
+    assert _status(result, "B07-14") is CheckStatus.UNRESOLVED
+
+
+def test_thumbprint_mismatch_fails(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id="genesis-signer-01",
+        signer_certificate_thumbprint="b" * 40,
+    )
+    result = verify_sealed_block07(
+        envelope,
+        verification_key=key,
+        signer_authority=_authority(certificate_thumbprint="a" * 40),
+    )
+    assert _status(result, "B07-14") is CheckStatus.FAIL
+
+
+@pytest.fixture
+def rsa_seal_authority(request):
+    from datetime import datetime, timedelta, timezone
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec, rsa
+    from cryptography.x509.oid import NameOID
+
+    options = getattr(request, "param", {})
+    if options.get("algorithm") == "ES256":
+        private_key = ec.generate_private_key(
+            ec.SECP256R1()
+            if options.get("curve", "P-256") == "P-256"
+            else ec.SECP384R1()
+        )
+    else:
+        private_key = rsa.generate_private_key(
+            public_exponent=65537, key_size=options.get("key_size", 2048)
+        )
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "offline-test-signer")])
+    now = datetime.now(timezone.utc)
+    builder = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(private_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now + timedelta(hours=options.get("not_before", -1)))
+        .not_valid_after(now + timedelta(hours=options.get("not_after", 1)))
+    )
+    if not options.get("omit_usage"):
+        builder = builder.add_extension(
+            x509.KeyUsage(
+                options.get("digital_signature", True),
+                False,
+                False,
+                False,
+                False,
+                False,
+                False,
+                None,
+                None,
+            ),
+            critical=True,
+        )
+    certificate = builder.sign(private_key, hashes.SHA256())
+    return private_key, _authority(
+        certificate_thumbprint=certificate.fingerprint(hashes.SHA256()).hex(),
+        certificate_pem=certificate.public_bytes(serialization.Encoding.PEM),
+        algorithm=options.get("algorithm", "RS256"),
+    )
+
+
+def _rsa_cosign(envelope, authority, private_key):
+    import base64
+
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import ec, padding, utils
+
+    from korenet_infrastructure.genesis.block07_canonical import seal_signing_bytes
+
+    envelope["sovereign_signature_algorithm"] = authority.algorithm
+    if authority.algorithm == "ES256":
+        signature = private_key.sign(
+            seal_signing_bytes(envelope, authority), ec.ECDSA(hashes.SHA256())
+        )
+        scalar_r, scalar_s = utils.decode_dss_signature(signature)
+        signature = scalar_r.to_bytes(32, "big") + scalar_s.to_bytes(32, "big")
+    else:
+        signature = private_key.sign(
+            seal_signing_bytes(envelope, authority), padding.PKCS1v15(), hashes.SHA256()
+        )
+    envelope["sovereign_signature_base64"] = base64.b64encode(signature).decode("ascii")
+
+
+def test_rsa_cosignature_verifies_only_with_pinned_certificate(
+    tmp_path, rsa_seal_authority
+):
+    private_key, authority = rsa_seal_authority
+    key = secrets.token_bytes(32)
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id=authority.key_id,
+        signer_certificate_thumbprint=authority.certificate_thumbprint,
+    )
+    _rsa_cosign(envelope, authority, private_key)
+    result = verify_sealed_block07(
+        envelope, verification_key=key, signer_authority=authority
+    )
+    assert _status(result, "B07-14") is CheckStatus.PASS
+    assert result.canonical is False
+
+
+def test_cli_verifies_rsa_cosignature_using_public_certificate(
+    tmp_path, rsa_seal_authority
+):
+    import os
+
+    private_key, authority = rsa_seal_authority
+    key = secrets.token_bytes(32)
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id=authority.key_id,
+        signer_certificate_thumbprint=authority.certificate_thumbprint,
+    )
+    _rsa_cosign(envelope, authority, private_key)
+    pack = tmp_path / "seal.json"
+    certificate = tmp_path / "signer.pem"
+    pack.write_text(json.dumps(envelope), encoding="utf-8")
+    certificate.write_bytes(authority.certificate_pem)
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(
+                Path(__file__).resolve().parents[1]
+                / "Scripts"
+                / "verify_genesis_block07.py"
+            ),
+            str(pack),
+            "--verification-key-env",
+            "OFFLINE_SEAL_TEST_KEY",
+            "--signer-key-id",
+            authority.key_id,
+            "--signer-vault-ref",
+            authority.key_vault_ref,
+            "--signer-thumbprint",
+            authority.certificate_thumbprint,
+            "--signer-certificate",
+            str(certificate),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env={**os.environ, "OFFLINE_SEAL_TEST_KEY": key.hex()},
+    )
+    assert result.returncode == 2, result.stderr
+    checks = {
+        check["id"]: check["status"] for check in json.loads(result.stdout)["checks"]
+    }
+    assert checks["B07-14"] == "PASS"
+    assert json.loads(result.stdout)["canonical"] is False
+
+
+@pytest.mark.parametrize(
+    "rsa_seal_authority",
+    [
+        {"not_before": -2, "not_after": -1},
+        {"not_before": 1, "not_after": 2},
+        {"digital_signature": False},
+        {"omit_usage": True},
+        {"key_size": 1024},
+    ],
+    indirect=True,
+)
+def test_rsa_cosignature_rejects_unusable_certificate(tmp_path, rsa_seal_authority):
+    private_key, authority = rsa_seal_authority
+    key = secrets.token_bytes(32)
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id=authority.key_id,
+        signer_certificate_thumbprint=authority.certificate_thumbprint,
+    )
+    _rsa_cosign(envelope, authority, private_key)
+    result = verify_sealed_block07(
+        envelope, verification_key=key, signer_authority=authority
+    )
+    assert _status(result, "B07-14") is CheckStatus.FAIL
+
+
+@pytest.mark.parametrize(
+    "mutation", ["payload", "signature", "algorithm", "vault", "certificate"]
+)
+def test_rsa_cosignature_rejects_tampering(tmp_path, rsa_seal_authority, mutation):
+    import hmac
+    from dataclasses import replace
+
+    from korenet_infrastructure.sovereign._evidence import canonical_json as seal_json
+
+    private_key, authority = rsa_seal_authority
+    key = secrets.token_bytes(32)
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id=authority.key_id,
+        signer_certificate_thumbprint=authority.certificate_thumbprint,
+    )
+    _rsa_cosign(envelope, authority, private_key)
+    if mutation == "payload":
+        envelope["evidence"]["operator_metadata"] = "changed after RSA signing"
+        envelope["canonical_sha256"] = hashlib.sha256(
+            seal_json(envelope["evidence"]).encode()
+        ).hexdigest()
+        envelope["lick_signature_hex"] = hmac.new(
+            key,
+            seal_json(
+                {
+                    "canonical_sha256": envelope["canonical_sha256"],
+                    "payload": envelope["evidence"],
+                }
+            ).encode(),
+            hashlib.sha256,
+        ).hexdigest()
+    elif mutation == "signature":
+        envelope["sovereign_signature_base64"] = "invalid!"
+    elif mutation == "algorithm":
+        envelope["sovereign_signature_algorithm"] = "HS256"
+    elif mutation == "vault":
+        authority = replace(
+            authority, key_vault_ref="https://other.example/keys/signer/version"
+        )
+    else:
+        authority = replace(authority, certificate_pem=b"invalid certificate")
+    result = verify_sealed_block07(
+        envelope, verification_key=key, signer_authority=authority
+    )
+    assert _status(result, "B07-14") is CheckStatus.FAIL
+
+
+@pytest.mark.parametrize(
+    "rsa_seal_authority", [{}, {"algorithm": "ES256"}], indirect=True
+)
+@pytest.mark.parametrize("tamper", [False, True])
+def test_prepare_unsigned_attestation_envelope(tmp_path, rsa_seal_authority, tamper):
+    import base64
+    import os
+
+    from korenet_infrastructure.genesis.block07_canonical import seal_signing_bytes
+    from korenet_infrastructure.sovereign._evidence import seal_phase
+
+    private_key, authority = rsa_seal_authority
+    key = secrets.token_bytes(32)
+    payload = evidence(previous_block_hash=PREV)
+    payload.pop("lick_signature")
+    payload["canonical_commitment"] = compute_commitment(payload)
+    sealed = seal_phase(key, tmp_path, "offline-attestation-request", payload)
+    pack = Path(sealed["evidence_path"])
+    if tamper:
+        envelope = json.loads(pack.read_text())
+        envelope["evidence"]["operator_metadata"] = "tampered"
+        pack.write_text(json.dumps(envelope), encoding="utf-8")
+    original = pack.read_bytes()
+    certificate = tmp_path / "public.pem"
+    certificate.write_bytes(authority.certificate_pem)
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(
+                Path(__file__).resolve().parents[1]
+                / "Scripts"
+                / "verify_genesis_block07.py"
+            ),
+            str(pack),
+            "--prepare-signing-envelope",
+            "--signer-algorithm",
+            authority.algorithm,
+            "--verification-key-env",
+            "OFFLINE_SEAL_TEST_KEY",
+            "--expected-previous-block",
+            PREV,
+            "--signer-key-id",
+            authority.key_id,
+            "--signer-vault-ref",
+            authority.key_vault_ref,
+            "--signer-thumbprint",
+            authority.certificate_thumbprint,
+            "--signer-certificate",
+            str(certificate),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env={**os.environ, "OFFLINE_SEAL_TEST_KEY": key.hex()},
+    )
+    assert pack.read_bytes() == original
+    output = json.loads(result.stdout)
+    if tamper:
+        assert result.returncode == 1
+        assert output["errorCode"] == "GENESIS_VERIFICATION_INPUT_INVALID"
+        return
+    assert result.returncode == 0, result.stderr
+    assert output["status"] == "AWAITING_SIGNATURE"
+    assert output["executionAuthorized"] is False
+    signing_payload = base64.b64decode(output["payloadBase64"])
+    assert signing_payload == seal_signing_bytes(output["envelope"], authority)
+    assert (
+        base64.b64decode(output["digestBase64"])
+        == hashlib.sha256(signing_payload).digest()
+    )
+    _rsa_cosign(output["envelope"], authority, private_key)
+    verified = verify_sealed_block07(
+        output["envelope"], verification_key=key, signer_authority=authority
+    )
+    assert _status(verified, "B07-14") is CheckStatus.PASS
+    assert verified.canonical is False
+
+
+@pytest.mark.parametrize("rsa_seal_authority", [{"algorithm": "ES256"}], indirect=True)
+@pytest.mark.parametrize("mutation", ["none", "short", "der", "algorithm", "payload"])
+def test_es256_uses_keyvault_p1363_signature(tmp_path, rsa_seal_authority, mutation):
+    import base64
+
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    from korenet_infrastructure.genesis.block07_canonical import seal_signing_bytes
+
+    private_key, authority = rsa_seal_authority
+    key = secrets.token_bytes(32)
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id=authority.key_id,
+        signer_certificate_thumbprint=authority.certificate_thumbprint,
+    )
+    _rsa_cosign(envelope, authority, private_key)
+    assert len(base64.b64decode(envelope["sovereign_signature_base64"])) == 64
+    if mutation == "short":
+        envelope["sovereign_signature_base64"] = base64.b64encode(b"x" * 63).decode(
+            "ascii"
+        )
+    elif mutation == "der":
+        envelope["sovereign_signature_base64"] = base64.b64encode(
+            private_key.sign(
+                seal_signing_bytes(envelope, authority), ec.ECDSA(hashes.SHA256())
+            )
+        ).decode("ascii")
+    elif mutation == "algorithm":
+        envelope["sovereign_signature_algorithm"] = "RS256"
+    elif mutation == "payload":
+        envelope["evidence"]["operator_metadata"] = "altered"
+    verified = verify_sealed_block07(
+        envelope, verification_key=key, signer_authority=authority
+    )
+    assert _status(verified, "B07-14") is (
+        CheckStatus.PASS if mutation == "none" else CheckStatus.FAIL
+    )
+    assert verified.canonical is False
+
+
+@pytest.mark.parametrize(
+    "rsa_seal_authority", [{"algorithm": "ES256", "curve": "P-384"}], indirect=True
+)
+def test_es256_rejects_other_ec_curves(rsa_seal_authority):
+    from korenet_infrastructure.genesis.block07_signature import load_trusted_signer_key
+
+    _, authority = rsa_seal_authority
+    with pytest.raises(ValueError, match="P-256"):
+        load_trusted_signer_key(
+            authority.certificate_pem,
+            authority.certificate_thumbprint,
+            authority.algorithm,
+        )
+
+
+def test_failed_signature_makes_signer_trust_fail(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(tmp_path, key, signer_key_id="genesis-signer-01")
+    result = verify_sealed_block07(
+        envelope,
+        verification_key=secrets.token_bytes(32),
+        signer_authority=_authority(certificate_thumbprint="a" * 40),
+    )
+    assert _status(result, "B07-16") is CheckStatus.FAIL
+    assert _status(result, "B07-14") is CheckStatus.FAIL
+
+
+def test_sealed_pack_never_becomes_canonical_through_signer_trust(tmp_path):
+    key = secrets.token_bytes(32)
+    envelope = _sealed(
+        tmp_path,
+        key,
+        signer_key_id="genesis-signer-01",
+        signer_certificate_thumbprint="a" * 40,
+    )
+    result = verify_sealed_block07(
+        envelope,
+        verification_key=key,
+        signer_authority=_authority(certificate_thumbprint="a" * 40),
+    )
+    assert result.canonical is False
 
 
 @pytest.mark.parametrize("expected", [1, False, b"a" * 64, "", "bad"])
@@ -664,5 +1257,7 @@ def test_result_serialises_for_machine_consumption():
         "unresolvedCount",
         "checks",
     }
-    assert all(set(c) == {"id", "question", "status", "detail"} for c in payload["checks"])
+    assert all(
+        set(c) == {"id", "question", "status", "detail"} for c in payload["checks"]
+    )
     json.dumps(payload)  # must be JSON-serialisable for audit/Sentinel emission

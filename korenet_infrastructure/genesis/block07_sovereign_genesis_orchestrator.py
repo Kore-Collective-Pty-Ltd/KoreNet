@@ -327,6 +327,19 @@ class Block07SovereignGenesisOrchestrator:
             raise Block07GenesisError(f"Block {block_number} not found on chain")
         return block["hash"]
 
+    def _get_block_parent_hash(self, block_number: int) -> str:
+        """The anchor block's parent is Block 07's §3 chain predecessor."""
+        block = self._rpc("eth_getBlockByNumber", [hex(block_number), False])
+        if not block:
+            raise Block07GenesisError(f"Block {block_number} not found on chain")
+        parent = block.get("parentHash")
+        if not isinstance(parent, str) or not parent.startswith("0x"):
+            raise Block07GenesisError(
+                f"Block {block_number} reports no usable parentHash; refusing to "
+                "seal a pack whose chain linkage cannot be established"
+            )
+        return parent
+
     def _get_token_decimals(self, contract: str) -> int:
         """Read ERC-20 ``decimals()`` from the contract itself."""
         result = self._rpc(
@@ -556,6 +569,7 @@ class Block07SovereignGenesisOrchestrator:
             "anchor_block": sarb["block_number"],
             "anchor_block_observed_at_start": current_block,
             "anchor_window": [SOVEREIGN_ANCHOR_BLOCK, SOVEREIGN_ANCHOR_WINDOW_END],
+            "previous_block_hash": self._get_block_parent_hash(sarb["block_number"]),
             "started_at": started,
             "finished_at": utcnow(),
             "sovereignProfile": self._sovereign_profile,

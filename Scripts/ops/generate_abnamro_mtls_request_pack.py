@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Generate ABN AMRO mTLS client-certificate request and handoff instructions."""
 
+import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -11,6 +15,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import HRFlowable, ListFlowable, ListItem, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 OUTPUT = Path("docs/abn_amro/KoreNet_ABN_AMRO_mTLS_Certificate_Request.pdf")
+CSR_PATH = Path("artifacts/abnamro/korenet-abnamro-client.csr")
 NAVY = colors.HexColor("#17324D")
 YELLOW = colors.HexColor("#FFD200")
 LIGHT = colors.HexColor("#F3F6F8")
@@ -64,8 +69,42 @@ def code(text, s):
     return result
 
 
+def _colon_hex(digest: bytes) -> str:
+    return ":".join(f"{b:02X}" for b in digest)
+
+
+def csr_facts(path: Path = CSR_PATH) -> dict[str, str]:
+    """Public facts from the exported Key Vault CSR; raises if the file is absent or empty."""
+    pem = path.read_bytes()
+    if not pem.strip():
+        raise ValueError(f"{path} is empty; export the pending Key Vault CSR first")
+    csr = x509.load_pem_x509_csr(pem)
+    if not csr.is_signature_valid:
+        raise ValueError(f"{path} has an invalid self-signature")
+    key = csr.public_key()
+    if isinstance(key, ec.EllipticCurvePublicKey):
+        algorithm = f"ECDSA {key.curve.name} / {csr.signature_hash_algorithm.name.upper()}"
+    elif isinstance(key, rsa.RSAPublicKey):
+        algorithm = f"RSA {key.key_size} / {csr.signature_hash_algorithm.name.upper()}"
+    else:
+        algorithm = type(key).__name__
+    spki = key.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    try:
+        eku = ", ".join(u._name for u in csr.extensions.get_extension_for_class(x509.ExtendedKeyUsage).value)
+    except x509.ExtensionNotFound:
+        eku = "(none)"
+    return {
+        "subject": csr.subject.rfc4514_string(),
+        "algorithm": algorithm,
+        "eku": eku,
+        "csr_sha256": _colon_hex(hashlib.sha256(csr.public_bytes(serialization.Encoding.DER)).digest()),
+        "key_sha256": _colon_hex(hashlib.sha256(spki).digest()),
+    }
+
+
 def build():
     s = styles()
+    facts = csr_facts()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     doc = SimpleDocTemplate(
         str(OUTPUT), pagesize=A4, leftMargin=24 * mm, rightMargin=24 * mm,
@@ -122,6 +161,20 @@ def build():
     ], s))
 
     flow.append(PageBreak())
+    flow.append(Paragraph("3a. Certificate signing request (generated)", s["h2"]))
+    flow.append(p(
+        "The CSR below was generated inside Azure Key Vault (<font face='Courier'>koreconfigsa</font>, "
+        "certificate <font face='Courier'>korenet-abnamro-client</font>); the private key is non-exportable and "
+        "never left the vault. Values are read from the exported CSR, not typed by hand.", s))
+    flow.append(grid([
+        [p("<b>Field</b>", s), p("<b>Value</b>", s)],
+        [p("Subject", s), p(facts["subject"], s)],
+        [p("Key / signature", s), p(facts["algorithm"], s)],
+        [p("Extended key usage", s), p(facts["eku"], s)],
+        [p("CSR SHA-256", s), Paragraph(facts["csr_sha256"], s["mono"])],
+        [p("Public key SHA-256", s), Paragraph(facts["key_sha256"], s["mono"])],
+    ], [42 * mm, 120 * mm]))
+
     flow.append(Paragraph("4. Deliverables to ABN AMRO", s["h2"]))
     flow.append(bullets([
         "Public client certificate in PEM/CRT format.",

@@ -1,3 +1,6 @@
+using System.Data.Common;
+using System.Security.Cryptography;
+using System.Text;
 using KoreOracle.Module.Services;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
@@ -17,9 +20,9 @@ public static class KoreOracleApiEndpoints
         group.MapGet("/fx/cross", GetCrossRatesAsync);
         group.MapGet("/market/summary", GetMarketSummaryAsync);
         group.MapGet("/market/{symbol}", GetMarketDataAsync);
-        group.MapGet("/chain/{network}/{dataType}", (Delegate)UnavailableAsync);
-        group.MapGet("/integrity/verify", (Delegate)UnavailableAsync);
-        group.MapGet("/provenance/{dataId}", (Delegate)UnavailableAsync);
+        group.MapGet("/chain/{network}/{dataType}", GetBlockchainDataAsync);
+        group.MapGet("/integrity/verify", VerifyIntegrityAsync);
+        group.MapGet("/provenance/{dataId}", GetProvenanceAsync);
         group.RequireAuthorization("KoreOracle.Read");
 
         return endpoints;
@@ -152,7 +155,7 @@ public static class KoreOracleApiEndpoints
         {
             return Results.BadRequest(Error(context, exception.Message));
         }
-        catch (Exception exception) when (exception is OracleProviderException or HttpRequestException or TaskCanceledException)
+        catch (Exception exception) when (exception is OracleProviderException or HttpRequestException or TaskCanceledException or DbException)
         {
             var correlationId = GetCorrelationId(context);
             context.RequestServices.GetRequiredService<ILoggerFactory>()
@@ -163,21 +166,112 @@ public static class KoreOracleApiEndpoints
         }
     }
 
-    private static async Task<IResult> UnavailableAsync(HttpContext context)
-    {
-        await PublishInfrastructureErrorAsync(
-            context,
-            "KOREORACLE_CAPABILITY_UNAVAILABLE",
-            $"No approved provider is configured for {context.Request.Path}");
-        return Results.Json(new
+    private static async Task<IResult> GetBlockchainDataAsync(
+        string network,
+        string dataType,
+        IBlockchainReadClient chain,
+        HttpContext context,
+        CancellationToken cancellationToken) =>
+        await ExecuteAsync(context, async () =>
         {
-            error = "No approved provider is configured for this capability",
-            correlationId = GetCorrelationId(context),
-            causationId = context.Request.Headers["x-causation-id"].FirstOrDefault(),
-            tenantId = context.Request.Headers["x-tenant-id"].FirstOrDefault(),
-            timestampUtc = DateTime.UtcNow,
-            eventType = "koreoracle.capability.unavailable"
-        }, statusCode: StatusCodes.Status503ServiceUnavailable);
+            var observation = await chain.GetDataAsync(network, dataType, cancellationToken);
+            return Results.Ok(new
+            {
+                network = observation.Network,
+                dataType = observation.DataType,
+                value = observation.Value,
+                unit = observation.Unit,
+                blockNumber = observation.BlockNumber,
+                source = observation.Source,
+                timestamp = observation.Timestamp,
+                additionalData = observation.AdditionalData
+            });
+        });
+
+    private static async Task<IResult> GetProvenanceAsync(
+        string dataId,
+        IOracleProvenanceStore provenanceStore,
+        HttpContext context,
+        CancellationToken cancellationToken) =>
+        await ExecuteAsync(context, async () =>
+        {
+            var provenance = await provenanceStore.GetAsync(dataId, cancellationToken);
+            return Results.Ok(new
+            {
+                dataId = provenance.DataId,
+                actualHash = provenance.ActualHash,
+                epochId = provenance.EpochId,
+                state = provenance.State,
+                anchoredAtUtc = provenance.AnchoredAtUtc,
+                sources = provenance.Sources,
+                provenanceData = provenance.ProvenanceData
+            });
+        });
+
+    private static async Task<IResult> VerifyIntegrityAsync(
+        string id,
+        string hash,
+        IOracleProvenanceStore provenanceStore,
+        IConfiguration configuration,
+        HttpContext context,
+        CancellationToken cancellationToken) =>
+        await ExecuteAsync(context, async () =>
+        {
+            var verification = await provenanceStore.VerifyAsync(id, hash, cancellationToken);
+
+            // Signed over the caller's ORIGINAL `hash`, not the normalised one the
+            // store echoes back - the MCP client recomputes over exactly what it sent
+            // and fails closed on any divergence.
+            var signature = ComputeIntegritySignature(configuration, id, hash);
+
+            return Results.Ok(new
+            {
+                dataId = verification.DataId,
+                valid = verification.IsValid,
+                actualHash = verification.ActualHash,
+                expectedHash = verification.ExpectedHash,
+                sources = verification.Sources,
+                verifiedAt = verification.VerifiedAt,
+                provenanceData = verification.ProvenanceData,
+                signature,
+                correlationId = GetCorrelationId(context),
+                eventType = "koreoracle.integrity.verified"
+            });
+        });
+
+    /// <remarks>
+    /// Not <see cref="Common.Fabric.Security.LickSigner"/>: that signs
+    /// <c>canonical + "\n" + ts</c> for request authentication. This envelope is signed
+    /// over <c>dataId|expectedHash</c> with no timestamp, which is what the MCP client
+    /// recomputes. Key derivation is kept identical to LickSigner so both agree.
+    /// </remarks>
+    internal static string ComputeIntegritySignature(
+        IConfiguration configuration,
+        string dataId,
+        string expectedHash)
+    {
+        var secret = configuration["LICK:HmacKey"]
+            ?? configuration["KORE_LICK_HMAC_KEY"]
+            ?? configuration["Lick:HmacKey"];
+        if (string.IsNullOrWhiteSpace(secret))
+        {
+            throw new OracleProviderException(
+                "LICK HMAC key is not configured; refusing to return an unsigned integrity verification");
+        }
+
+        byte[] key;
+        try
+        {
+            key = Convert.FromBase64String(secret);
+        }
+        catch (FormatException)
+        {
+            key = Encoding.UTF8.GetBytes(secret);
+        }
+
+        using var hmac = new HMACSHA256(key);
+        var signature = hmac.ComputeHash(Encoding.UTF8.GetBytes($"{dataId}|{expectedHash}"));
+        return Convert.ToHexString(signature).ToLowerInvariant();
     }
 
     private static async Task PublishInfrastructureErrorAsync(
