@@ -1,12 +1,85 @@
 """Document regeneration must not silently change stored identifiers."""
 
 import ast
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from flask import Flask, jsonify, request, send_file
 
 APP = Path(__file__).resolve().parents[1] / "services/ncd-portal/app.py"
+
+
+@pytest.mark.parametrize(
+    "existing_only, present, expected_status, expected_calls",
+    [
+        ("true", True, 200, ["find"]),
+        ("true", False, 404, ["find"]),
+        ("false", True, 200, ["cleanup", "find"]),
+        (None, False, 404, ["cleanup", "find", "regenerate"]),
+        ("TRUE", False, 400, []),
+        ("1", False, 400, []),
+        ("", False, 400, []),
+    ],
+)
+def test_existing_only_download_never_cleans_or_regenerates(
+    tmp_path, existing_only, present, expected_status, expected_calls
+):
+    app = Flask(__name__)
+    document = tmp_path / "test-document.pdf"
+    original = b"TEST-ONLY ORIGINAL DOCUMENT BYTES"
+    document.write_bytes(original)
+    calls = []
+
+    def find(filename):
+        calls.append("find")
+        assert filename == document.name
+        return str(document) if present else None
+
+    def cleanup():
+        calls.append("cleanup")
+        assert existing_only in (None, "false")
+
+    def regenerate(filename):
+        calls.append("regenerate")
+        assert existing_only in (None, "false")
+        return None
+
+    tree = ast.parse(APP.read_text(encoding="utf-8-sig"))
+    function = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "api_download"
+    )
+    namespace = {
+        "app": app,
+        "os": os,
+        "request": request,
+        "jsonify": jsonify,
+        "send_file": send_file,
+        "_find_pack_file": find,
+        "_cleanup_old_ncd_packs": cleanup,
+        "_regenerate_pack_for_download": regenerate,
+    }
+    exec(
+        compile(ast.Module(body=[function], type_ignores=[]), str(APP), "exec"),
+        namespace,
+    )
+    query = {} if existing_only is None else {"existing_only": existing_only}
+    with app.test_client().get(
+        f"/api/download/{document.name}", query_string=query
+    ) as response:
+        assert response.status_code == expected_status
+        if expected_status == 200:
+            assert response.data == original
+            if existing_only == "true":
+                assert response.headers["Cache-Control"] == "no-store"
+                assert response.headers["X-NCD-Document-Source"] == "existing-file"
+        elif existing_only == "true":
+            assert response.get_json()["regenerationPerformed"] is False
+    assert calls == expected_calls
+    assert document.read_bytes() == original
 
 
 def identifier_slice():
@@ -66,26 +139,14 @@ def test_regeneration_preserves_stored_identifiers_without_resolution(
         "isin_immutable": locked,
         "cusip_immutable": locked,
     }
-    namespace = {
-        "params": params,
-        "bank_jurisdiction": isin.strip()[:2],
-        "swift_code": "TESTUS00",
-        "instrument_kore_id": "TEST-KORE-ID",
-        "cins": cins,
-        "_PORTAL_BASE_URL": "https://example.invalid",
-        "_coerce_bool": lambda value, default: (
-            default if value is None else bool(value)
-        ),
-        "_identifier_registry": forbidden,
-        "generate_isin": forbidden,
-        "generate_cusip": forbidden,
-        "generate_cins_default": forbidden,
-        "_resolve_locked_identifier": forbidden,
-        "populate_anna_fields": lambda identifiers, **kwargs: observed.append(
-            identifiers.copy()
-        )
-        or {},
-    }
+    namespace = {"params": params, "bank_jurisdiction": isin.strip()[:2], "swift_code": "TESTUS00",
+                 "instrument_kore_id": "TEST-KORE-ID", "cins": cins,
+                 "_PORTAL_BASE_URL": "https://example.invalid",
+                 "_coerce_bool": lambda value, default: default if value is None else bool(value),
+                 "_identifier_registry": forbidden, "generate_isin": forbidden,
+                 "generate_cusip": forbidden, "generate_cins_default": forbidden,
+                 "_resolve_locked_identifier": forbidden,
+                 "populate_anna_fields": lambda identifiers, **kwargs: observed.append(identifiers.copy()) or {}}
     exec(identifier_slice(), namespace)
     assert (namespace["isin"], namespace["cusip"], namespace["cins"]) == (
         isin,

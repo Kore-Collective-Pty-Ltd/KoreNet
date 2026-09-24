@@ -24,7 +24,7 @@ public sealed class EcosystemControlController : ControllerBase
         new("kcm1", "KCM1 / CRM", "crm-portal", "https://kcm1.korenet.cloud"),
         new("kcm2", "KCM2 / Card Management", "cardportal", "https://kcm2.korenet.cloud"),
         new("ncd", "NCD Portal", "ncd-portal", "https://ncd.korenet.cloud"),
-        new("trading", "KoreTradeX", "koretradex-platform", "https://trading.korenet.cloud")
+        new("trading", "Tier One Trading Platform", "tier-one-trading", "https://trading.korenet.cloud")
     ];
 
     public EcosystemControlController(

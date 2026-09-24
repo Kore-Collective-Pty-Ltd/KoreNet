@@ -20,7 +20,7 @@ EQUIPMENT_ENV = {
 }
 REQUIRED_CHECKS = frozenset({
     "providerAvailability", "commercialAgreements", "securityAssessment",
-    "networkCertification", "productionReadiness",
+    "networkCertification", "kycGoLive", "productionReadiness",
     "employeePrivacy", "activationEligibility", "functionalAcceptance",
     "operationsSupport", "disasterRecovery", "rollbackValidation",
 })

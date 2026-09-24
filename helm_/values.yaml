@@ -20,7 +20,7 @@ apiGateway:
   replicaCount: 1
   image:
     repository: korenet/api-gateway
-    tag: "2024.1"
+    tag: 77.7.7
     pullPolicy: Always
   service:
     type: LoadBalancer
@@ -66,7 +66,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/auth-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8081
     resources:
@@ -94,7 +94,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/payment-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8082
     resources:
@@ -127,7 +127,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/settlement-engine
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8083
     resources:
@@ -152,7 +152,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/compliance-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8084
     resources:
@@ -175,7 +175,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/audit-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8085
     resources:
@@ -192,7 +192,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/notification-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8086
     resources:
@@ -209,7 +209,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/risk-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8087
     resources:
@@ -226,7 +226,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/reporting-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8088
     resources:
@@ -243,7 +243,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/config-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8089
     resources:
@@ -260,7 +260,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/health-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8090
     resources:
@@ -277,7 +277,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/escrow-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8091
     resources:
@@ -307,7 +307,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/vault-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8092
     resources:
@@ -340,7 +340,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/ledger-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8093
     resources:
@@ -373,7 +373,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/sentinel-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8094
     resources:
@@ -403,7 +403,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/ull-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8095
     resources:
@@ -431,7 +431,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/genesis-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8096
     resources:
@@ -456,7 +456,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/reconciliation-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8097
     resources:
@@ -484,7 +484,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/fabric-data
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 50051
     resources:
@@ -514,7 +514,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/nostro-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8098
     resources:
@@ -537,7 +537,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/treasury-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8099
     resources:
@@ -560,7 +560,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/kip-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8100
     resources:
@@ -577,7 +577,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/orchestrator-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8101
     resources:
@@ -602,7 +602,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/crypto-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8102
     resources:
@@ -630,7 +630,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/lick-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8103
     resources:
@@ -658,7 +658,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/cards-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8104
     resources:
@@ -686,7 +686,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/bonds-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8105
     resources:
@@ -703,7 +703,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/omniview-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8106
     resources:
@@ -720,7 +720,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/swift-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8107
     resources:
@@ -745,7 +745,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/forensics-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8108
     resources:
@@ -762,7 +762,7 @@ microservices:
     replicaCount: 1
     image:
       repository: korenet/visibility-service
-      tag: "2024.1"
+      tag: 77.7.7
     service:
       port: 8109
     resources:

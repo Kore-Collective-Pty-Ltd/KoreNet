@@ -241,7 +241,7 @@ test('catalogue stays disabled and dispatch routes failures to the vault topic',
   const source = readFileSync(join(__dirname, 'index.ts'), 'utf8');
   expect(source).toContain("disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BENJII_SIGNING_CERTIFICATE', true)");
   const branch = source.slice(source.indexOf('} else if (runbookId === BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID)'),
-    source.indexOf('} else if (runbookId === FNB_THORIUM_EFT_RUNBOOK_ID)'));
+    source.indexOf('} else if (runbookId === BENJII_CERTIFICATE_ENABLE_RUNBOOK_ID)'));
   expect(branch.length).toBeGreaterThan(0);
   expect(branch).toContain('await provisionBenjiiSigningCertificate({ parameters, correlationId: corrId, persistence: executionStore })');
   expect(branch).toContain("'korenet-vault-errors'");

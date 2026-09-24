@@ -35,7 +35,7 @@ parameters:
     rule: exact 40-character lowercase hex image tag
   rollbackImage:
     required: true
-    exact: "korenetsacr.azurecr.io/koretradex-platform:1.0.0"
+    exact: "korenetsacr.azurecr.io/koretradex-platform:77.7.7"
   rollbackOnFailure: { required: true, exact: true }
   verificationUrls:
     required: true

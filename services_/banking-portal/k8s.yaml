@@ -61,6 +61,13 @@ spec:
           value: "true"
         - name: KOREBANK_ACTIVATION_REGISTER
           value: "/etc/korebank/activation/activation-register.json"
+        # Pre-spend KYC gate (handoff v1.2.0). Same rule as activation: the flag
+        # stays false until the operator kyc-register secret is mounted, or
+        # every spending function is denied to every employee.
+        - name: KOREBANK_REQUIRE_PRESPEND_KYC
+          value: "false"
+        - name: KOREBANK_KYC_REGISTER
+          value: "/etc/korebank/kyc/kyc-register.json"
         - name: BANKING_AUTHORIZED_EMAILS
           value: "@korenet.cloud"
         - name: LICK_HMAC_KEY
@@ -149,12 +156,21 @@ spec:
         - name: activation-register
           mountPath: /etc/korebank/activation
           readOnly: true
+        - name: kyc-register
+          mountPath: /etc/korebank/kyc
+          readOnly: true
       volumes:
       - name: tmp-volume
         emptyDir: {}
       - name: activation-register
         secret:
           secretName: korebank-activation-register
+      # Optional until the KYC provider workflow is certified: pods start and the
+      # gate stays disabled while the secret does not exist.
+      - name: kyc-register
+        secret:
+          secretName: korebank-kyc-register
+          optional: true
       topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname
