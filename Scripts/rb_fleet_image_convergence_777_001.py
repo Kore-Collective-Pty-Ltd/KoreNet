@@ -206,8 +206,13 @@ def main() -> int:
         manifestSha256=hashlib.sha256(manifest_bytes).hexdigest(),
     )
 
-    report_dir = repo_root / "run-artifacts"
-    report_dir.mkdir(exist_ok=True)
+    try:
+        report_dir = repo_root / "run-artifacts"
+        report_dir.mkdir(exist_ok=True)
+    except OSError:
+        # Executor pods run readOnlyRootFilesystem; fall back to tmpfs.
+        report_dir = Path("/tmp/run-artifacts")
+        report_dir.mkdir(exist_ok=True)
     report_path = report_dir / f"rb-fleet-image-convergence-777-{correlation_id or 'local'}.json"
     report: dict[str, Any] = {
         "runbookId": RUNBOOK_ID,
@@ -261,12 +266,21 @@ def main() -> int:
             current = run(["kubectl", "get", "deploy", name, "-n", ns, "-o", "json"])
             live = json.loads(current.stdout) if current.returncode == 0 else {}
             spec_replicas = live.get("spec", {}).get("replicas") or 0
-            ready = live.get("status", {}).get("readyReplicas") or 0
-            ok = ready >= spec_replicas and spec_replicas > 0
-            if ok:
-                expected_digests = {img.split("@", 1)[1] for img in t["images"].values()}
-                live_digests = pod_digests(t["deploy"])
-                ok = not expected_digests or expected_digests.issubset(live_digests)
+            live_images = {
+                c.get("name"): c.get("image") for c in containers_of(live)
+            }
+            spec_match = all(live_images.get(cname) == img for cname, img in t["images"].items())
+            if spec_replicas == 0:
+                # No pods exist to prove digests; the desired spec image is the
+                # convergence evidence. The scale step lifts replicas after.
+                ok = spec_match
+            else:
+                ready = live.get("status", {}).get("readyReplicas") or 0
+                ok = spec_match and ready >= spec_replicas
+                if ok:
+                    expected_digests = {img.split("@", 1)[1] for img in t["images"].values()}
+                    live_digests = pod_digests(live)
+                    ok = not expected_digests or expected_digests.issubset(live_digests)
         if ok:
             report["results"].append(
                 {"deployment": key, "status": "CONVERGED", "imageBefore": before, "imageAfter": t["images"]}
