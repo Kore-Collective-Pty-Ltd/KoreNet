@@ -1028,6 +1028,14 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptReconLifecycleAuditSink>(
     new KoreNet.API.Messaging.KrptReconLifecycleAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptReconLifecycleRegistration.AddKrptReconLifecycleTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptPairAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptPairAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptPairRegistration.AddKrptPairTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptSaAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptSaAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptSaRegistration.AddKrptSaTriggers(builder.Services);
 
 var dbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
     builder.Configuration.GetConnectionString("FabricDb"));
@@ -3859,7 +3867,9 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 // ZeroTrustMiddleware validates this request exactly like any other (HMAC, Bearer, mTLS, CIDR).
 // nginx sends original request headers here via auth-url; 200 → allow, 4xx → block.
 // This endpoint MUST NOT be added to any bypass list in ZeroTrustMiddleware.
-app.MapGet("/api/v1/fleet/zero-trust/validate", (HttpContext ctx) =>
+// nginx auth_request replays the caller's method, so a POST to a gated host probes
+// this endpoint with POST; GET-only would answer 405 and nginx reads that as a denial.
+app.MapMethods("/api/v1/fleet/zero-trust/validate", new[] { HttpMethods.Get, HttpMethods.Post }, (HttpContext ctx) =>
     Results.Ok(new
     {
         validated = true,

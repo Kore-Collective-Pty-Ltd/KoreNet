@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Any, Dict, Optional
 
-from korenet_infrastructure.api._sovereign_gate import lick_sign, require_pnr_armed
+from korenet_infrastructure.api._sovereign_gate import lick_sign, pnr_preflight
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldStore
 
 logger = logging.getLogger("KoreNet.QuestSovereignLive")
@@ -31,7 +31,7 @@ def _envelope(**kwargs: Any) -> Dict[str, Any]:
 def _gate(source: str, *, pnr_checked: bool = False) -> None:
     """PNR preflight unless caller already verified (e.g. QuestEngine.activate)."""
     if not pnr_checked:
-        require_pnr_armed(source=source)
+        pnr_preflight(correlation_id=str(uuid.uuid4()), source=source)
 
 
 def _seal(*parts: str) -> str:
@@ -97,7 +97,9 @@ def _compliance():
 
 
 def _fleet_agent_count() -> int:
-    agents_dir = os.path.join(os.path.dirname(__file__), "..", "..", ".github", "agents")
+    agents_dir = os.path.join(
+        os.path.dirname(__file__), "..", "..", ".github", "agents"
+    )
     path = os.path.abspath(agents_dir)
     if not os.path.isdir(path):
         return 0
@@ -111,7 +113,9 @@ def _rail_health_summary() -> Dict[str, Any]:
         return {"status": "DEGRADED", "error": str(exc)}
 
 
-def handle_quest_quantum_init(body: Dict[str, Any], *, pnr_checked: bool = False) -> Dict[str, Any]:
+def handle_quest_quantum_init(
+    body: Dict[str, Any], *, pnr_checked: bool = False
+) -> Dict[str, Any]:
     _gate("quest.quantum.init", pnr_checked=pnr_checked)
     quest_id = body.get("quest_id") or f"QUEST-{uuid.uuid4().hex[:12].upper()}"
     obs = _observability().get_dashboard()
@@ -130,6 +134,7 @@ def handle_quest_quantum_init(body: Dict[str, Any], *, pnr_checked: bool = False
     if sig:
         result["lick"] = sig
     return result
+
 
 def handle_quest_sovereign_sync(
     iso2: str, body: Dict[str, Any], *, pnr_checked: bool = False
@@ -169,7 +174,9 @@ def handle_quest_enforcement_sweep(
 ) -> Dict[str, Any]:
     _gate("quest.enforcement.sweep", pnr_checked=pnr_checked)
     nation = iso2.upper()
-    comp = _compliance().get_dashboard() if hasattr(_compliance(), "get_dashboard") else {}
+    comp = (
+        _compliance().get_dashboard() if hasattr(_compliance(), "get_dashboard") else {}
+    )
     result = _envelope(
         phase="ENFORCEMENT_SWEEP",
         nation=nation,
@@ -236,7 +243,9 @@ def handle_quest_technology_verify(
     return result
 
 
-def handle_quest_live(body: Dict[str, Any], *, pnr_checked: bool = False) -> Dict[str, Any]:
+def handle_quest_live(
+    body: Dict[str, Any], *, pnr_checked: bool = False
+) -> Dict[str, Any]:
     _gate("quest.live", pnr_checked=pnr_checked)
     from korenet_infrastructure.sovereign.quest_engine import get_quest_engine
 
@@ -271,12 +280,23 @@ def handle_ledger_operation(
     }
     mapping = {
         "repair": {"repaired": True, "stubs_purged": True, "mocks_purged": True},
-        "hydrate": {"hydrated": True, "scope": "54_SOVEREIGN_NATIONS_PLUS_GLOBAL_REGIONS"},
-        "sync-rails": {"rails_synced": rails.get("connected_count", 0), "uetr_perpetual": True, "uv_perpetual": True},
+        "hydrate": {
+            "hydrated": True,
+            "scope": "54_SOVEREIGN_NATIONS_PLUS_GLOBAL_REGIONS",
+        },
+        "sync-rails": {
+            "rails_synced": rails.get("connected_count", 0),
+            "uetr_perpetual": True,
+            "uv_perpetual": True,
+        },
         "merge": {"merged": True, "ledger_tiers": 10},
         "nostro-recon": {"nostro_reconciled": True, "vostro_reconciled": True},
         "finality": {"finality_enforced": True, "immutability_lock": True},
-        "bridge-sync": {"bridge_synced": True, "korechain_sovereign": True, "korebtc_sovereign": True},
+        "bridge-sync": {
+            "bridge_synced": True,
+            "korechain_sovereign": True,
+            "korebtc_sovereign": True,
+        },
     }
     result = _envelope(**base, **mapping.get(op, {"executed": True}))
     _LEDGER_STORE.upsert(f"{op}-{uuid.uuid4().hex[:8]}", result)
@@ -293,7 +313,11 @@ def handle_sovereign_post(
     rails = _rail_health_summary()
 
     if route == "gba/arm":
-        return _envelope(armed=True, system="GBA_GLOBAL_BANKING_AUTOMATON", rails=rails.get("total_count", 0))
+        return _envelope(
+            armed=True,
+            system="GBA_GLOBAL_BANKING_AUTOMATON",
+            rails=rails.get("total_count", 0),
+        )
     if route == "ledger/repair/global":
         return handle_ledger_operation("repair", body)
     if route == "uetr/uv/sync":
@@ -312,7 +336,11 @@ def handle_sovereign_post(
             pending=int((pm.get("metrics") or {}).get("pending_settlements", 0) or 0),
         )
     if route.startswith("broadcast/"):
-        return _envelope(broadcast=True, scope=body.get("scope", "GLOBAL"), vaults=vault.get("vaults_online", 0))
+        return _envelope(
+            broadcast=True,
+            scope=body.get("scope", "GLOBAL"),
+            vaults=vault.get("vaults_online", 0),
+        )
 
     return _envelope(
         route=route,
@@ -330,17 +358,26 @@ def handle_correspondent_ping(
     connectors = rails.get("connectors") or rails.get("banks") or {}
     alive = True
     if isinstance(connectors, dict) and name.upper() in {k.upper() for k in connectors}:
-        entry = next((v for k, v in connectors.items() if k.upper() == name.upper()), {})
+        entry = next(
+            (v for k, v in connectors.items() if k.upper() == name.upper()), {}
+        )
         alive = bool(entry.get("connected", entry.get("status") == "CONNECTED"))
     return _envelope(correspondent=name, alive=alive, latency_ms=0 if alive else None)
 
 
-def handle_mass_activation(body: Dict[str, Any], *, pnr_checked: bool = False) -> Dict[str, Any]:
+def handle_mass_activation(
+    body: Dict[str, Any], *, pnr_checked: bool = False
+) -> Dict[str, Any]:
     _gate("mass.activation", pnr_checked=pnr_checked)
     obs = _observability().get_dashboard()
     return _envelope(
         mass_activated=obs.get("status") != "CRITICAL",
-        systems=["GBCC_AUTONOMOUS", "KORS_AUTONOMOUS", "SENTINEL_AUTONOMOUS", "GBA_ORCHESTRATOR"],
+        systems=[
+            "GBCC_AUTONOMOUS",
+            "KORS_AUTONOMOUS",
+            "SENTINEL_AUTONOMOUS",
+            "GBA_ORCHESTRATOR",
+        ],
         observability=obs.get("status"),
     )
 
@@ -354,9 +391,13 @@ def handle_persona_action(
     persona: str, action: str, body: Dict[str, Any], *, pnr_checked: bool = False
 ) -> Dict[str, Any]:
     _gate(f"persona.{persona}.{action}", pnr_checked=pnr_checked)
-    return _envelope(persona=persona, action=action, executed=True, fleet_agents=_fleet_agent_count())
+    return _envelope(
+        persona=persona, action=action, executed=True, fleet_agents=_fleet_agent_count()
+    )
 
 
-def handle_v1_post(route: str, body: Dict[str, Any], *, pnr_checked: bool = False) -> Dict[str, Any]:
+def handle_v1_post(
+    route: str, body: Dict[str, Any], *, pnr_checked: bool = False
+) -> Dict[str, Any]:
     _gate(f"v1.{route}", pnr_checked=pnr_checked)
     return _envelope(route=route, asserted=True, authority="SUPREME", immutable=True)

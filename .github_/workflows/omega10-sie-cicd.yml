@@ -37,7 +37,7 @@ env:
 
 jobs:
   test-python:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: services/omega10/settlement-intelligence
@@ -62,7 +62,7 @@ jobs:
         run: pytest tests/ -q
 
   build-mcp:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Tools/mcp-settlement-intelligence-server
@@ -78,7 +78,7 @@ jobs:
   build-and-push:
     needs: [test-python, build-mcp]
     if: github.event_name != 'pull_request'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Compute tag
@@ -109,7 +109,7 @@ jobs:
   deploy:
     needs: build-and-push
     if: github.ref == 'refs/heads/main'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4

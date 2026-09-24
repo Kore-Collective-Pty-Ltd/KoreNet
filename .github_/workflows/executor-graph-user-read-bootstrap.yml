@@ -42,7 +42,7 @@ concurrency:
 jobs:
   authorize:
     if: github.ref == 'refs/heads/main'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - name: Verify runner allowlist before credentials

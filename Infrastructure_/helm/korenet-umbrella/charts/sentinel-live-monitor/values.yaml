@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: sentinel-remediation-merge-20260614
+  tag: 20260922-848301ef19c0
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -110,7 +110,7 @@ env:
   - name: FABRIC_DATA_GRPC_URL
     value: http://fabric-data:50051
   - name: AZURE_SERVICEBUS_NAMESPACE
-    value: korenet-servicebus.servicebus.windows.net
+    value: korenet-servicebus
   - name: AZURE_SERVICEBUS_PORT
     value: '5671'
   - name: REDIS_HOST

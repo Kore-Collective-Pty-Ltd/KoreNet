@@ -12,6 +12,7 @@ Generates Treasury account confirmations for Citibank and JPMorgan with:
 import hashlib
 import hmac
 import json
+import math
 import os
 import secrets
 import uuid
@@ -31,6 +32,26 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+
+
+def _json_safe(value):
+    """Encode non-finite floats as ``null`` so the artifact stays valid JSON.
+
+    ``account_limit`` is held internally as ``float("inf")`` to mean "no
+    limit", but JSON has no literal for infinity. A plain ``json.dump`` emits a
+    bare ``Infinity`` token that no conforming parser accepts, which is how the
+    previously generated configuration became unreadable. Callers pair this
+    with ``allow_nan=False`` so any non-finite value that this function does
+    not convert fails loudly instead of being written out unparseable.
+    """
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    return value
+
 
 # Output directory
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/omniview_godmode_12month"
@@ -308,10 +329,8 @@ def generate_lick_authentication(bank_name):
 
     # Use real LICK secret from environment (Devin secrets) or fallback
     lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-        "KORE_LICK_HMAC_KEY", ""
-    )
     lick_signature = hmac.new(
-        lick_secret.encode(), lick_payload_str.encode(), hashlib.sha256
+        lick_secret, lick_payload_str.encode(), hashlib.sha256
     ).hexdigest()
 
     return {
@@ -1027,7 +1046,7 @@ def main():
     }
 
     with open(config_file, "w") as f:
-        json.dump(summary, f, indent=2)
+        json.dump(_json_safe(summary), f, indent=2, allow_nan=False)
     print(f"Generated: {config_file}")
 
     # Print summary

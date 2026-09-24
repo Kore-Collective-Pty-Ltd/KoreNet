@@ -54,7 +54,10 @@ def generate_uv_lick_headers(
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     body_compact = json.dumps(payload, separators=(",", ":"))
 
-    KORE_LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not KORE_LICK_HMAC_KEY:
+    KORE_LICK_HMAC_KEY = __import__(
+        "kore_lick_key_shim"
+    ).fetch_lick_hmac_key_from_azure()
+    if not KORE_LICK_HMAC_KEY:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     signature = generate_lick_signature(body_compact, timestamp, KORE_LICK_HMAC_KEY)
 

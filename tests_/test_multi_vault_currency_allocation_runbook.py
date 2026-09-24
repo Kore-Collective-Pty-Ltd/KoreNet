@@ -135,6 +135,11 @@ def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> 
         "executionAuthorized": False,
     }
     assert "RB-MULTI-VAULT-CURRENCY-ALLOCATION-001" in pending_registry
+    mapping_end = index_source.index("}));", pending_end)
+    pending_mapping = index_source[pending_end:mapping_end]
+    assert "disabledForExecution: true" in pending_mapping
+    assert "executable: false" in pending_mapping
+    assert "directExecutionSupported: false" in pending_mapping
 
 
 def test_operator_checklist_is_complete_but_remains_blocked() -> None:

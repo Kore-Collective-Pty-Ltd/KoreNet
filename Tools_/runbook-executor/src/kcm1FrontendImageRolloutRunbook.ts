@@ -19,8 +19,8 @@ const DEPLOYMENT = 'kcm1-frontend';
 const CONTAINER = 'kcm1-frontend';
 const SELECTOR = 'app=kcm1-frontend';
 const PUBLIC_ORIGIN = 'https://kcm1.korenet.cloud';
-const REQUIRED_SOURCE_COMMIT = '6739a9f2be804159b8509af37e34f1f42de1f7b0';
-const REQUIRED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:fe38b17350fb6f02e22067f0fa1a422f2260b3c7a6856f4eb9bef1f4d87b9eeb';
+const REQUIRED_SOURCE_COMMIT = '9def2cfa92114dd1dc5742f44d26c081fc43a882';
+const REQUIRED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:b539a1da92a6025fa3242fba7148887ecedc1c0f02af9d3cc4808440fe602689';
 const IMAGE = /^korenetsacr\.azurecr\.io\/korenet\/kcm1-frontend@sha256:[a-f0-9]{64}$/;
 const REQUIRED_SIGNALS = [
   'payroll-readiness',
@@ -29,7 +29,10 @@ const REQUIRED_SIGNALS = [
   'STOP CONDITION',
   '/api/kcm2/payroll/readiness-summary',
 ];
-const FORBIDDEN_SIGNALS = ['trading.korenet.cloud'];
+// trading.korenet.cloud caught KCM1 serving the TRADING bundle. It is now a
+// deliberate nav link in KCM1's own UI, so forbidding it fails correct images;
+// REQUIRED_SIGNALS still identify the bundle positively.
+const FORBIDDEN_SIGNALS: string[] = [];
 const VERIFY_ATTEMPTS = 37;
 const VERIFY_DELAY_MS = 5_000;
 

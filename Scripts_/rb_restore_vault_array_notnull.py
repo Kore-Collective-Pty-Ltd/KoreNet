@@ -22,7 +22,10 @@ from datetime import datetime, timezone
 import psycopg2
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+from korenet_infrastructure.gates.autonomy_latch import (  # noqa: E402
+    AutonomyHaltedError,
+    require_autonomy,
+)
 
 MIGRATION_ID = "20260914000001_RestoreVaultArrayNotNull"
 PRODUCT_VERSION = "10.0.3"
@@ -63,8 +66,12 @@ def _already_applied(cur) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Restore Vaults array NOT NULL + DEFAULT")
-    parser.add_argument("--execute", action="store_true", help="Apply changes (default: dry run)")
+    parser = argparse.ArgumentParser(
+        description="Restore Vaults array NOT NULL + DEFAULT"
+    )
+    parser.add_argument(
+        "--execute", action="store_true", help="Apply changes (default: dry run)"
+    )
     parser.add_argument("--correlation-id", default="")
     parser.add_argument("--output-json", default="")
     args = parser.parse_args()
@@ -101,7 +108,9 @@ def main() -> int:
                 }
                 conn.rollback()
             else:
-                require_autonomy(cur, "restore_vault_array_notnull")
+                # Same cursor as the writes, so the latch cannot be read from a
+                # transaction that differs from the one doing the mutation.
+                require_autonomy(cur, "fabric_vault_array_notnull_repair")
                 for col in COLUMNS:
                     cur.execute(
                         f'UPDATE "Vaults" SET "{col}" = ARRAY[]::text[] WHERE "{col}" IS NULL'
@@ -111,7 +120,9 @@ def main() -> int:
                         f'ALTER TABLE "Vaults" ALTER COLUMN "{col}" SET DEFAULT ARRAY[]::text[]'
                     )
                 for col in COLUMNS:
-                    cur.execute(f'ALTER TABLE "Vaults" ALTER COLUMN "{col}" SET NOT NULL')
+                    cur.execute(
+                        f'ALTER TABLE "Vaults" ALTER COLUMN "{col}" SET NOT NULL'
+                    )
 
                 if not report["alreadyApplied"]:
                     cur.execute(
@@ -140,6 +151,12 @@ def main() -> int:
                     "nullCounts": after_nulls,
                     "isNullable": after_nullable,
                 }
+    except AutonomyHaltedError as exc:
+        conn.rollback()
+        report["result"] = "HALTED"
+        report["halt"] = str(exc)
+        print(json.dumps(report, indent=2))
+        return 1
     finally:
         conn.close()
 

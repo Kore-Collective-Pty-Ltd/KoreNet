@@ -4,6 +4,7 @@ WORKDIR /app
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
+COPY . .
 
 COPY ["Sentinel.Inbound.Worker/Sentinel.Inbound.Worker.csproj", "Sentinel.Inbound.Worker/"]
 COPY ["Sentinel.Inbound.Module/Sentinel.Inbound.Module.csproj", "Sentinel.Inbound.Module/"]

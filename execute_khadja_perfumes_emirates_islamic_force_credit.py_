@@ -161,7 +161,7 @@ class KhadjaPerfumesForcedCreditExecutor:
         logger.info("Initializing UV/LICK credentials...")
 
         hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-if not hmac_key:
+        if not hmac_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         if hmac_key:
             try:

@@ -99,7 +99,9 @@ def main() -> int:
     if parameter_error:
         return fail(correlation_id, parameter_error, 5)
 
-    repo_root = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])).resolve()
+    repo_root = Path(
+        os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])
+    ).resolve()
     zip_path = (
         repo_root
         / "MSTeamsNotification.Module"
@@ -115,7 +117,9 @@ def main() -> int:
 
     refresh_cache = Path(os.environ.get("TEMP", "")) / "fleet-deploy-refresh.dat"
     if not refresh_cache.is_file():
-        return fail(correlation_id, "Delegated Graph refresh-token cache unavailable", 8)
+        return fail(
+            correlation_id, "Delegated Graph refresh-token cache unavailable", 8
+        )
 
     publisher = repo_root / "Scripts" / "Publish-And-Install-Agent.ps1"
     if not publisher.is_file():

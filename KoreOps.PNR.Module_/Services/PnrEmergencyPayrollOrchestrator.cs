@@ -210,7 +210,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
                 $"Await remaining dual approval from {string.Join(", ", missing)}");
 
         return Ok(updated, BuildTeamsMessage(updated, "approved"),
-            "Send MT199 pre-advice to Standard Bank; process acknowledgement must resolve to Guy Vandal Ops before execution");
+            "Send MT199 pre-advice to Standard Bank; process acknowledgement must resolve to The Operator Ops before execution");
     }
 
     public async Task<EmergencyPayrollOperationResult> RecordPayslipDeliveryAsync(
@@ -264,7 +264,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         await _auditTrail.LogAsync("EmergencyPayrollMt199Sent", new { ticketId, mt199Ref = updated.Mt199Reference });
 
         return Ok(updated, BuildTeamsMessage(updated, "mt199-sent"),
-            "Record Guy Vandal Ops process acknowledgement via POST .../mt199/ack before executing payments; bank ACK/NACK is captured after rail submission");
+            "Record The Operator Ops process acknowledgement via POST .../mt199/ack before executing payments; bank ACK/NACK is captured after rail submission");
     }
 
     public async Task<EmergencyPayrollOperationResult> RecordMt199AckAsync(
@@ -468,17 +468,17 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             $"Batch: {release.BatchName} | Run: {release.PayrollRunDate:yyyy-MM-dd} | Employees: {release.EmployeeCount}\n" +
             $"Totals: {FormatTotals(release.TotalAmountByCurrency)} | RosterHash: {release.PayrollRosterHash[..16]}�\n" +
             $"Source: {release.SourceAccountLabel} (SSI: {release.SourceSsiRef}) | CRM: {release.CrmCaseId ?? "pending"}\n" +
-            "Required approvals: Zaheer Sheikh CFO + Bryan Maiden CEO; process ACK: Guy Vandal Ops",
+            "Required approvals: Zaheer Sheikh CFO + Bryan Maiden CEO; process ACK: The Operator Ops",
         "approval-recorded" =>
             $"? APPROVAL RECORDED - {release.TicketId}\n" +
             $"Recorded: {string.Join(" + ", release.ApprovalAuthorityRefs.Select(a => a.AuthorityRef))}\n" +
             $"Outstanding: {string.Join(", ", MissingApprovalAuthorityRefs(release.ApprovalAuthorityRefs))}",
         "approved" =>
             $"? APPROVED - {release.TicketId} by {release.ApprovedBy} @ {release.ApprovedAtUtc:O}\n" +
-            "Next: MT199 pre-advice to Standard Bank; record Guy Vandal Ops process ACK before execution",
+            "Next: MT199 pre-advice to Standard Bank; record The Operator Ops process ACK before execution",
         "mt199-sent" =>
             $"?? MT199 SENT - {release.TicketId} | Ref: {release.Mt199Reference}\n" +
-            "Awaiting Guy Vandal Ops process ACK; bank ACK/NACK is captured after rail submission",
+            "Awaiting The Operator Ops process ACK; bank ACK/NACK is captured after rail submission",
         "ack-received" =>
             $"? ACK RECEIVED - {release.TicketId} | ACK: {release.Mt199AckReference}\n" +
             $"Process ACK: {release.ProcessAcknowledgedBy} @ {release.ProcessAcknowledgedAtUtc:O}\n" +

@@ -1402,6 +1402,10 @@ namespace Common.Fabric
             services.AddScoped<IKoreNationMasterPromptService, KoreNationMasterPromptService>();
             services.AddScoped<UniversalAIOrchestrationService>();
             services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
+            services.AddSingleton<Common.Fabric.Security.IEscrowApprovalNonceStore, Common.Fabric.Security.InMemoryEscrowApprovalNonceStore>();
+            services.AddSingleton<Common.Fabric.Security.IEscrowApprovalVerifier>(sp =>
+                Common.Fabric.Security.EscrowApprovalVerifier.FromEnvironment(
+                    sp.GetRequiredService<Common.Fabric.Security.IEscrowApprovalNonceStore>(), TimeProvider.System));
             services.AddScoped<IOmegaEscrowOrchestrator, OmegaEscrowOrchestrator>();
             services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
             services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();

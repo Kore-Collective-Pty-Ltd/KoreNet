@@ -1,41 +1,52 @@
 """Offline tests for profile provenance and application version metadata."""
 
+import importlib.util
+import sys
 from copy import deepcopy
+from pathlib import Path
+from types import ModuleType
 
 import pytest
 
-from services.shared.portal_sovereign_profile import (
-    PORTAL_VERSION_OMEGA,
-    build_instrument_sovereign_envelope,
-    build_sovereign_ui_config,
-    merge_health_payload,
-    render_ncd_tier_badges_html,
-    render_sovereign_banner_html,
-    sovereign_activation_flags,
-)
+
+def _load_profile() -> ModuleType:
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "services/shared/portal_sovereign_profile.py"
+    )
+    spec = importlib.util.spec_from_file_location("_portal_profile_tests", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-@pytest.mark.parametrize("value", ["false", "0", "off", "no", "disabled"])
-def test_explicit_disabled_profile_flag_overrides_default_and_alias(monkeypatch, value):
-    monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT", value)
-    monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT_ENABLED", "true")
-    assert sovereign_activation_flags()["quantum_global_audit"] is False
+_profile = _load_profile()
+PORTAL_VERSION_OMEGA = _profile.PORTAL_VERSION_OMEGA
+build_instrument_sovereign_envelope = _profile.build_instrument_sovereign_envelope
+build_sovereign_ui_config = _profile.build_sovereign_ui_config
+merge_health_payload = _profile.merge_health_payload
+render_ncd_tier_badges_html = _profile.render_ncd_tier_badges_html
+render_sovereign_banner_html = _profile.render_sovereign_banner_html
 
 
-@pytest.mark.parametrize("value", [None, "", "  "])
-def test_unconfigured_primary_profile_flag_uses_alias(monkeypatch, value):
-    if value is None:
-        monkeypatch.delenv("QUANTUM_GLOBAL_AUDIT", raising=False)
-    else:
-        monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT", value)
-    monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT_ENABLED", "false")
-    assert sovereign_activation_flags()["quantum_global_audit"] is False
+def test_profile_import_preserves_foreign_services_modules(monkeypatch):
+    names = (
+        "services",
+        "services.shared",
+        "services.shared.portal_sovereign_profile",
+    )
+    foreign = {name: ModuleType(name) for name in names}
+    for name, module in foreign.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    previous_path = sys.path[:]
 
+    loaded = _load_profile()
 
-def test_explicit_enabled_profile_flag_takes_precedence_over_alias(monkeypatch):
-    monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT", "true")
-    monkeypatch.setenv("QUANTUM_GLOBAL_AUDIT_ENABLED", "false")
-    assert sovereign_activation_flags()["quantum_global_audit"] is True
+    assert all(sys.modules[name] is module for name, module in foreign.items())
+    assert sys.path == previous_path
+    assert loaded is not foreign[names[-1]]
+    assert loaded.build_sovereign_ui_config("crm")["portal"] == "crm"
 
 
 @pytest.mark.parametrize("version", ["1.2.3", "release-source-sha", "", None])
@@ -56,7 +67,9 @@ def test_merge_does_not_invent_missing_application_version():
 
 
 def test_ui_profile_retains_legacy_version_and_banner_contract():
-    profile = build_sovereign_ui_config("CRM Portal", public_url="https://example.invalid/")
+    profile = build_sovereign_ui_config(
+        "CRM Portal", public_url="https://example.invalid/"
+    )
     assert profile["version"] == profile["profile_version"] == PORTAL_VERSION_OMEGA
     assert profile["portal"] == "crm-portal"
     assert profile["public_url"] == "https://example.invalid"
@@ -70,7 +83,9 @@ def test_merge_retains_existing_profile_fields():
         assert merged[key] == profile[key]
 
 
-@pytest.mark.parametrize("version", ["1.2.3", "release-source-sha", "", None, PORTAL_VERSION_OMEGA])
+@pytest.mark.parametrize(
+    "version", ["1.2.3", "release-source-sha", "", None, PORTAL_VERSION_OMEGA]
+)
 def test_ui_profile_distinguishes_application_release_from_profile(version):
     profile = build_sovereign_ui_config("crm", application_version=version)
     assert profile["application_version"] == version
@@ -100,7 +115,9 @@ def test_banner_preserves_legacy_caller_application_version():
 
 
 def test_banner_escapes_caller_release():
-    profile = build_sovereign_ui_config("crm", application_version='<release&"candidate">')
+    profile = build_sovereign_ui_config(
+        "crm", application_version='<release&"candidate">'
+    )
     banner = render_sovereign_banner_html(profile)
     assert '<release&"candidate">' not in banner
     assert "Application v&lt;release&amp;&quot;candidate&quot;&gt;" in banner

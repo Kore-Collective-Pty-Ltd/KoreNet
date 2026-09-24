@@ -9,7 +9,8 @@ imagePullSecrets:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 80
+  # the image binds 8080 regardless of ASPNETCORE_URLS; probes use the named port
+  targetPort: 8080
   name: http
   grpcPort: 50051
 ingress:
@@ -57,7 +58,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
-    value: http://+:80;http://+:50051
+    value: http://+:8080;http://+:50051
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

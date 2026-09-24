@@ -41,6 +41,7 @@ ESCROW_CONFIG = {
     "amount": 7700000.0,
 }
 
+
 def get_auth_token():
     """Retrieve production token for KoreNet API authentication"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -52,6 +53,7 @@ def get_auth_token():
         )
     return token
 
+
 def get_auth_headers():
     """Get authentication headers for API requests"""
     return {
@@ -61,14 +63,17 @@ def get_auth_headers():
         "X-KoreNet-Operation": "FORCE_CREDIT_ESCROW",
     }
 
+
 def generate_kore_id():
     """Generate KoreID for transaction tracking"""
     timestamp = int(time.time())
     return f"KORE-TXN-{timestamp:x}-{uuid.uuid4().hex[:8].upper()}"
 
+
 def generate_transaction_reference():
     """Generate transaction reference for SWIFT messaging"""
     return f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+
 
 def execute_force_credit_7_7m_usd():
     """Execute 7.7M USD force credit to escrow account with T+0 settlement"""
@@ -124,15 +129,15 @@ def execute_force_credit_7_7m_usd():
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
-            logger.info("Executing force credit application...")
-            response = session.post(
-                f"{API_BASE_URL}/api/v1/forced-credit/apply-all",
-                json=force_credit_payload,
-                headers=headers,
-                timeout=120,
-            )
-            response.raise_for_status()
-            result = response.json()
+        logger.info("Executing force credit application...")
+        response = session.post(
+            f"{API_BASE_URL}/api/v1/forced-credit/apply-all",
+            json=force_credit_payload,
+            headers=headers,
+            timeout=120,
+        )
+        response.raise_for_status()
+        result = response.json()
 
         logger.info("✅ FORCE CREDIT EXECUTED SUCCESSFULLY!")
         logger.info(
@@ -157,6 +162,7 @@ def execute_force_credit_7_7m_usd():
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
+
 
 def execute_mt199_nudge_escrow(force_credit_data):
     """Execute MT199 nudge for escrow settlement confirmation"""
@@ -202,15 +208,15 @@ def execute_mt199_nudge_escrow(force_credit_data):
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
-            logger.info("Sending MT199 nudge message...")
-            response = session.post(
-                f"{API_BASE_URL}/api/swift/mt199",
-                json=mt199_payload,
-                headers=headers,
-                timeout=90,
-            )
-            response.raise_for_status()
-            result = response.json()
+        logger.info("Sending MT199 nudge message...")
+        response = session.post(
+            f"{API_BASE_URL}/api/swift/mt199",
+            json=mt199_payload,
+            headers=headers,
+            timeout=90,
+        )
+        response.raise_for_status()
+        result = response.json()
 
         logger.info("✅ MT199 NUDGE SENT SUCCESSFULLY!")
         logger.info(
@@ -234,8 +240,9 @@ def execute_mt199_nudge_escrow(force_credit_data):
             logger.error(f"Response body: {e.response.text}")
         raise
 
+
 def execute_vault_operation(operation_name, endpoint, payload, description):
-    """Generic function to execute vault operations """
+    """Generic function to execute vault operations"""
     headers = get_auth_headers()
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
@@ -243,12 +250,12 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
-            logger.info(f"Executing {operation_name}...")
-            response = session.post(
-                f"{VAULT_URL}{endpoint}", json=payload, headers=headers, timeout=90
-            )
-            response.raise_for_status()
-            result = response.json()
+        logger.info(f"Executing {operation_name}...")
+        response = session.post(
+            f"{VAULT_URL}{endpoint}", json=payload, headers=headers, timeout=90
+        )
+        response.raise_for_status()
+        result = response.json()
 
         logger.info(f"✅ {operation_name.upper()} COMPLETED!")
         return result
@@ -259,6 +266,7 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
+
 
 def release_vault_funds():
     """Release funds from vault after force credit settlement"""
@@ -296,6 +304,7 @@ def release_vault_funds():
 
     return result
 
+
 def dissolve_vault_pairings():
     """Dissolve vault pairings (excluding preserved escrow accounts)"""
     logger.info("ðŸ”— DISSOLVING VAULT PAIRINGS")
@@ -322,6 +331,7 @@ def dissolve_vault_pairings():
 
     return result
 
+
 def sync_with_master_vault():
     """Sync with master vault for broadcast targets"""
     logger.info("ðŸ”„ SYNCING WITH MASTER VAULT")
@@ -347,6 +357,7 @@ def sync_with_master_vault():
     logger.info(f"   Status: {result.get('status', 'SYNCED')}")
 
     return result
+
 
 def broadcast_to_ull():
     """Broadcast released transaction to ULL (Universal Ledger Layer)"""
@@ -383,6 +394,7 @@ def broadcast_to_ull():
 
     return result
 
+
 def reinstate_vault_pairings():
     """Reinstate vault pairings after broadcast completion"""
     logger.info("ðŸ”— REINSTATING VAULT PAIRINGS")
@@ -406,6 +418,7 @@ def reinstate_vault_pairings():
     logger.info(f"   Status: {result.get('status', 'REINSTATED')}")
 
     return result
+
 
 def generate_comprehensive_documentation(
     force_credit_data, nudge_data, release_workflow_data
@@ -534,18 +547,18 @@ def generate_comprehensive_documentation(
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
-            logger.info("Generating comprehensive documentation...")
-            response = session.post(
-                f"{API_BASE_URL}/api/documentation/generate-comprehensive",
-                json=documentation_payload,
-                headers=headers,
-                timeout=300,
-            )
-            response.raise_for_status()
-            result = response.json()
+        logger.info("Generating comprehensive documentation...")
+        response = session.post(
+            f"{API_BASE_URL}/api/documentation/generate-comprehensive",
+            json=documentation_payload,
+            headers=headers,
+            timeout=300,
+        )
+        response.raise_for_status()
+        result = response.json()
 
-            document_id = result.get("documentId")
-            pdf_url = result.get("pdfUrl")
+        document_id = result.get("documentId")
+        pdf_url = result.get("pdfUrl")
 
         logger.info("✅ COMPREHENSIVE DOCUMENTATION GENERATED!")
         logger.info(f"   Document ID: {document_id}")
@@ -567,6 +580,7 @@ def generate_comprehensive_documentation(
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
+
 
 def execute_vault_release_workflow():
     """Execute complete vault release workflow in sequence"""
@@ -596,6 +610,7 @@ def execute_vault_release_workflow():
     except Exception as e:
         logger.error(f"❌ Vault release workflow failed at step: {str(e)}")
         raise
+
 
 def main():
     """Main function to execute 7.7M USD flash settlement with complete workflow"""
@@ -678,10 +693,10 @@ def main():
         logger.error("Operation terminated due to critical error")
         return False
 
+
 if __name__ == "__main__":
     success = main()
     exit(0 if success else 1)
-
 
 
 def submit_to_production_rail(payload):
@@ -695,18 +710,19 @@ def submit_to_production_rail(payload):
             "JWT_BEARER environment variable is required for production rail submission"
         )
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
     lick_key = _lick_shim()
     if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
         )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -724,14 +740,14 @@ def submit_to_production_rail(payload):
     return response.json()
 
 
-
-
 if __name__ == "__main__":
     try:
-        rail_result = submit_to_production_rail({
-            "status": "SETTLED",
-            "settlementMode": "PRODUCTION_RAIL",
-        })
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
         logger.info(f"Production rail settlement: {rail_result}")
     except Exception as e:
         logger.error(f"Production rail submission failed: {e}")

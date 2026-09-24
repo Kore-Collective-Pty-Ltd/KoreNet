@@ -1,4 +1,6 @@
+using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
+using Fabric.Data.Gates;
 using KoreNet.API.Messaging;
 using KoreNet.API.Services;
 using KoreNet.Governance.Contracts;
@@ -87,6 +89,22 @@ public sealed class MovementOrchestratorWorker : BackgroundService
         using var scope = _scopeFactory.CreateScope();
         var transferService = scope.ServiceProvider.GetRequiredService<ITreasuryTransferService>();
         var recipientService = scope.ServiceProvider.GetRequiredService<ITreasuryRecipientService>();
+
+        // Checked before claiming, not after: a claim followed by a refusal would leave
+        // transfers leased to a cycle that never dispatches them.
+        var latchContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        try
+        {
+            await AutonomyLatch.RequireAutonomyAsync(
+                latchContext, "movement_orchestrator_dispatch", ct);
+        }
+        catch (AutonomyHaltedException halted)
+        {
+            _logger.LogWarning(
+                "MovementOrchestrator paused: autonomy latch is {State}. No transfers claimed or dispatched.",
+                halted.State);
+            return;
+        }
 
         var leaseTimeout = TimeSpan.FromSeconds(_opts.LeaseTimeoutSeconds);
         var pending = await transferService.ClaimPendingTransfersAsync(_opts.PollerBatchSize, leaseTimeout, ct);

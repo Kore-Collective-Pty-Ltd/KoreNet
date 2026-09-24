@@ -16,18 +16,28 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 def test_fabric_plan_never_connects_or_loads_credentials(monkeypatch, capsys):
     from types import SimpleNamespace
 
-    module = _load_module("fabric_plan_test", REPO_ROOT / "Scripts/run_migration_orchestration.py")
-    registry = SimpleNamespace(MIGRATION_IDS=["new-migration"], DEFERRED_MIGRATIONS={"held": "review"})
+    module = _load_module(
+        "fabric_plan_test", REPO_ROOT / "Scripts/run_migration_orchestration.py"
+    )
+    registry = SimpleNamespace(
+        MIGRATION_IDS=["new-migration"], DEFERRED_MIGRATIONS={"held": "review"}
+    )
     monkeypatch.setattr(module, "migration_registry", lambda: registry)
-    monkeypatch.setattr(module, "_connect", lambda: pytest.fail("Plan attempted database access"))
-    monkeypatch.setattr(module, "_load_dotenv", lambda: pytest.fail("Plan loaded credentials"))
+    monkeypatch.setattr(
+        module, "_connect", lambda: pytest.fail("Plan attempted database access")
+    )
+    monkeypatch.setattr(
+        module, "_load_dotenv", lambda: pytest.fail("Plan loaded credentials")
+    )
     monkeypatch.setattr(sys, "argv", ["orchestrator", "--plan"])
     assert module.main() == 0
     report = json.loads(capsys.readouterr().out)
     assert report["migrations"] == registry.MIGRATION_IDS
     assert report["deferredMigrations"] == registry.DEFERRED_MIGRATIONS
     assert report["executionAuthorized"] is False
-    assert report["verificationRunbook"]["requiredMigrationIds"] == registry.MIGRATION_IDS
+    assert (
+        report["verificationRunbook"]["requiredMigrationIds"] == registry.MIGRATION_IDS
+    )
     assert report["verificationRunbook"]["tenantIdRequired"] is True
     assert report["verificationRunbook"]["approvalRequired"] is True
     freeze = report["separateGovernedMigrations"][0]
@@ -39,7 +49,9 @@ def test_fabric_verify_uses_apply_registry(monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
-    module = _load_module("fabric_verify_test", REPO_ROOT / "Scripts/run_migration_orchestration.py")
+    module = _load_module(
+        "fabric_verify_test", REPO_ROOT / "Scripts/run_migration_orchestration.py"
+    )
     registry = SimpleNamespace(MIGRATION_IDS=["old", "new"], DEFERRED_MIGRATIONS={})
     monkeypatch.setattr(module, "migration_registry", lambda: registry)
     monkeypatch.setattr(module, "VERIFY_CHECKS", [])
@@ -57,9 +69,12 @@ def test_fabric_verify_uses_apply_registry(monkeypatch):
 
 
 def test_fabric_registry_accounts_for_sql_without_enabling_reviewed_deferrals():
-    module = _load_module("fabric_registry_test", REPO_ROOT / "Scripts/run_migration_orchestration.py")
+    module = _load_module(
+        "fabric_registry_test", REPO_ROOT / "Scripts/run_migration_orchestration.py"
+    )
     plan = module.migration_plan()
     assert "20260918000002_ShadowLedgerAmountNumeric" in plan["deferredMigrations"]
+    assert "20260918000001_AddBankRailSequenceOrdering" in plan["deferredMigrations"]
     assert "20260906000001_ExtendGenesisAnchorColumns" in plan["deferredMigrations"]
     assert set(plan["migrations"]).isdisjoint(plan["deferredMigrations"])
 
@@ -68,10 +83,18 @@ def test_fabric_verify_closes_failed_connection(monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
-    module = _load_module("fabric_close_test", REPO_ROOT / "Scripts/run_migration_orchestration.py")
-    monkeypatch.setattr(module, "migration_registry", lambda: SimpleNamespace(MIGRATION_IDS=["new"], DEFERRED_MIGRATIONS={}))
+    module = _load_module(
+        "fabric_close_test", REPO_ROOT / "Scripts/run_migration_orchestration.py"
+    )
+    monkeypatch.setattr(
+        module,
+        "migration_registry",
+        lambda: SimpleNamespace(MIGRATION_IDS=["new"], DEFERRED_MIGRATIONS={}),
+    )
     connection = MagicMock()
-    connection.cursor.return_value.__enter__.return_value.execute.side_effect = RuntimeError("offline failure")
+    connection.cursor.return_value.__enter__.return_value.execute.side_effect = (
+        RuntimeError("offline failure")
+    )
     monkeypatch.setattr(module, "_connect", lambda: connection)
     with pytest.raises(RuntimeError, match="offline failure"):
         module.phase_verify()
@@ -79,7 +102,9 @@ def test_fabric_verify_closes_failed_connection(monkeypatch):
 
 
 def test_bank_rail_sequence_migration_is_present_and_deferred():
-    module = _load_module("fabric_sequence_test", REPO_ROOT / "Scripts/run_migration_orchestration.py")
+    module = _load_module(
+        "fabric_sequence_test", REPO_ROOT / "Scripts/run_migration_orchestration.py"
+    )
     migration_id = "20260918000001_AddBankRailSequenceOrdering"
     plan = module.migration_plan()
     assert (REPO_ROOT / "Fabric.Data/Migrations" / f"{migration_id}.sql").is_file()
@@ -88,19 +113,31 @@ def test_bank_rail_sequence_migration_is_present_and_deferred():
 
 
 def test_fabric_coverage_rejects_missing_deferred_sql(monkeypatch, tmp_path):
-    module = _load_module("fabric_missing_deferred_test", REPO_ROOT / "_apply_pending_migrations.py")
+    module = _load_module(
+        "fabric_missing_deferred_test", REPO_ROOT / "_apply_pending_migrations.py"
+    )
     monkeypatch.setattr(module, "MIGRATIONS_DIR", tmp_path)
     monkeypatch.setattr(module, "MIGRATION_IDS", [])
     monkeypatch.setattr(module, "STRUCTURAL_BACKFILL", [])
-    monkeypatch.setattr(module, "DEFERRED_MIGRATIONS", {"missing-reviewed-script": "review required"})
-    with pytest.raises(RuntimeError, match="DEFERRED_MIGRATIONS.*missing-reviewed-script"):
+    monkeypatch.setattr(
+        module, "DEFERRED_MIGRATIONS", {"missing-reviewed-script": "review required"}
+    )
+    with pytest.raises(
+        RuntimeError, match="DEFERRED_MIGRATIONS.*missing-reviewed-script"
+    ):
         module.assert_migration_coverage()
 
 
-@pytest.mark.parametrize("flag", ["--verify-only", "--skip-verify", "--probe-orchestrate"])
+@pytest.mark.parametrize(
+    "flag", ["--verify-only", "--skip-verify", "--probe-orchestrate"]
+)
 def test_fabric_plan_rejects_combined_modes(monkeypatch, flag):
-    module = _load_module("fabric_modes_test", REPO_ROOT / "Scripts/run_migration_orchestration.py")
-    monkeypatch.setattr(module, "_load_dotenv", lambda: pytest.fail("Loaded credentials"))
+    module = _load_module(
+        "fabric_modes_test", REPO_ROOT / "Scripts/run_migration_orchestration.py"
+    )
+    monkeypatch.setattr(
+        module, "_load_dotenv", lambda: pytest.fail("Loaded credentials")
+    )
     monkeypatch.setattr(sys, "argv", ["orchestrator", "--plan", flag])
     with pytest.raises(SystemExit) as result:
         module.main()
@@ -108,13 +145,17 @@ def test_fabric_plan_rejects_combined_modes(monkeypatch, flag):
 
 
 def test_fabric_coverage_failure_precedes_connection(monkeypatch):
-    module = _load_module("fabric_coverage_test", REPO_ROOT / "Scripts/run_migration_orchestration.py")
+    module = _load_module(
+        "fabric_coverage_test", REPO_ROOT / "Scripts/run_migration_orchestration.py"
+    )
 
     def uncovered():
         raise RuntimeError("Migration coverage gap")
 
     monkeypatch.setattr(module, "migration_registry", uncovered)
-    monkeypatch.setattr(module, "_connect", lambda: pytest.fail("Connected before coverage check"))
+    monkeypatch.setattr(
+        module, "_connect", lambda: pytest.fail("Connected before coverage check")
+    )
     with pytest.raises(RuntimeError, match="coverage gap"):
         module.phase_verify()
 
@@ -257,7 +298,7 @@ def test_orchestrator_dry_run_subprocess():
     proc = subprocess.run(
         [
             sys.executable,
-            str(REPO_ROOT / "scripts" / "orchestrate_migrations.py"),
+            str(REPO_ROOT / "Scripts" / "orchestrate_migrations.py"),
             "--dry-run",
         ],
         capture_output=True,
@@ -323,7 +364,9 @@ def test_every_migration_module_is_registered():
     never run. Catch the next orphan at test time rather than in production."""
     pkg_dir = REPO_ROOT / "korenet_infrastructure" / "persistence" / "migrations"
     on_disk = {p.stem for p in pkg_dir.glob("v[0-9][0-9][0-9]_*.py")}
-    registered = {m["module"].__name__.rsplit(".", 1)[-1] for m in _registry().list_migrations()}
+    registered = {
+        m["module"].__name__.rsplit(".", 1)[-1] for m in _registry().list_migrations()
+    }
     orphans = sorted(on_disk - registered)
     assert not orphans, f"migration modules present but not registered: {orphans}"
 
@@ -332,11 +375,14 @@ def test_every_target_database_has_a_connection_string_mapping():
     """A TARGET_DATABASE with no CONN_STRING_ENV_VARS entry aborts at run time with
     ABORTED_NO_CONN_STRING - it is a wiring bug, not a deployment condition."""
     orchestrator = _load_module(
-        "orchestrate_migrations_targets", REPO_ROOT / "Scripts" / "orchestrate_migrations.py"
+        "orchestrate_migrations_targets",
+        REPO_ROOT / "Scripts" / "orchestrate_migrations.py",
     )
     targets = {m["target_database"] for m in _registry().list_migrations()}
     unmapped = sorted(targets - set(orchestrator.CONN_STRING_ENV_VARS))
-    assert not unmapped, f"migration targets with no connection-string mapping: {unmapped}"
+    assert (
+        not unmapped
+    ), f"migration targets with no connection-string mapping: {unmapped}"
 
 
 @pytest.mark.parametrize(
@@ -352,7 +398,8 @@ def test_error_text_never_carries_the_password(raw):
     """psycopg2 embeds the whole connection string in some errors, and the recorded
     error is written to the --summary-out evidence file."""
     orchestrator = _load_module(
-        "orchestrate_migrations_redact", REPO_ROOT / "Scripts" / "orchestrate_migrations.py"
+        "orchestrate_migrations_redact",
+        REPO_ROOT / "Scripts" / "orchestrate_migrations.py",
     )
     redacted = orchestrator.redact_secrets(raw)
     assert "S3cr3t!" not in redacted
@@ -361,8 +408,8 @@ def test_error_text_never_carries_the_password(raw):
 
 def test_redaction_leaves_non_secret_text_intact():
     orchestrator = _load_module(
-        "orchestrate_migrations_redact2", REPO_ROOT / "Scripts" / "orchestrate_migrations.py"
+        "orchestrate_migrations_redact2",
+        REPO_ROOT / "Scripts" / "orchestrate_migrations.py",
     )
     msg = "connection failed: FATAL: password authentication failed for user"
     assert orchestrator.redact_secrets(msg) == msg
-

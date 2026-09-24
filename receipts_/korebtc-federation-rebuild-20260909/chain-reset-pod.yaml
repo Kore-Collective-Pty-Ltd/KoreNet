@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: korebtc-chain-reset
+  namespace: korebtc
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsUser: 0
+  containers:
+    - name: reset
+      image: busybox:1.36
+      command:
+        - /bin/sh
+        - -euc
+        - |
+          # The PVC root IS the bitcoind datadir (mounted at /data/bitcoin in the
+          # StatefulSet), so signet data sits at /data/signet here.
+          D=/data/signet
+          echo "--- before ---"
+          ls -la /data || true
+          ls -la "$D" || true
+          du -sh "$D" || true
+          # Genesis changes with the federation challenge, so the old block
+          # index and chainstate cannot be reused. Wallets are preserved.
+          rm -rf "$D/blocks" "$D/chainstate" "$D/indexes"
+          rm -f "$D/banlist.json" "$D/peers.dat" "$D/mempool.dat" "$D/fee_estimates.dat"
+          rm -f /data/bitcoin.conf
+          mv "$D/debug.log" "$D/debug.log.pre-rebuild-20260909" 2>/dev/null || true
+          echo "--- after ---"
+          ls -la "$D" || true
+          echo "wallets preserved:"
+          ls -la "$D/wallets" || true
+      volumeMounts:
+        - name: chaindata
+          mountPath: /data
+  volumes:
+    - name: chaindata
+      persistentVolumeClaim:
+        claimName: chaindata-korebtc-node-korebtc-node-0

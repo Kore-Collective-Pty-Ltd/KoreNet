@@ -54,8 +54,30 @@ def _entry(ref, side, amount, currency):
 
 
 def test_all_three_banks_are_registered():
-    assert registered_bics() == ("CEKOSKBX", "FIRNZAJJ", "SBZAZAJJ")
+    assert registered_bics() == ("BSHROMRU", "CEKOSKBX", "FIRNZAJJ", "SBZAZAJJ")
     assert profile_for("sbzazajj").bic == "SBZAZAJJ"
+
+
+def test_sohar_attributes_to_a_fresh_vault_not_the_config_record():
+    # Attributing to `oman_sohar_islamic_banking` would stack bank-confirmed
+    # credits on top of an unconfirmed OMR 12bn config figure.
+    sohar = profile_for("BSHROMRU")
+    assert sohar.vault_id == "VAULT-BSHROMRU"
+    assert sohar.currency == "OMR"
+    assert sohar.country_iso2 == "OM"
+
+
+def test_sohar_has_no_account_until_the_bank_confirms_one():
+    assert profile_for("BSHROMRU").account_identifier == ""
+
+
+def test_sohar_attributes_to_a_fresh_vault_not_the_config_record():
+    # Attributing to `oman_sohar_islamic_banking` would stack bank-confirmed
+    # credits on top of an unconfirmed OMR 12bn config figure.
+    sohar = profile_for("BSHROMRU")
+    assert sohar.vault_id == "VAULT-BSHROMRU"
+    assert sohar.currency == "OMR"
+    assert sohar.account_identifier == ""
 
 
 def test_unknown_bic_fails_closed():

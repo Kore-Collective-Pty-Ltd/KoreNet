@@ -21,10 +21,9 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import express from 'express';
 import type { Request, Response } from 'express';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID as uuidv4 } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 
@@ -204,33 +203,35 @@ function runPwsh(args: string[]): Promise<{ stdout: string; stderr: string; code
   });
 }
 
-async function runSuite(only?: string[], query?: string, skipCluster?: boolean): Promise<unknown> {
+async function runSuite(correlationId: string, only?: string[], query?: string, skipCluster?: boolean): Promise<unknown> {
   // validate keys against the allow-list (no arbitrary -Only injection)
   if (only && only.length) {
     const bad = only.filter((k) => !VALID_KEYS.has(k));
     if (bad.length) throw new Error(`unknown tool key(s): ${bad.join(', ')}. Use verify.listTools.`);
   }
-  const args = ['-NoProfile', '-File', SCRIPT_PATH];
+  const args = ['-NoProfile', '-File', SCRIPT_PATH, '-CorrelationId', correlationId, '-ReceiptDir', RECEIPT_DIR];
   if (only && only.length) { args.push('-Only', only.join(',')); }
   if (query) { args.push('-Query', query); }
   if (skipCluster) { args.push('-SkipCluster'); }
 
-  const startTs = Date.now();
   const { stdout, stderr, code } = await runPwsh(args);
 
   // The script prints the receipt id; read that receipt (the authoritative evidence).
   const idMatch = stdout.match(/RCPT-KRN-\d{4}-VS\d{6,}/);
   if (idMatch) {
     const rid = idMatch[0];
-    try {
-      const raw = await fs.readFile(path.join(RECEIPT_DIR, `${rid}.json`), 'utf-8');
-      return JSON.parse(raw);
-    } catch { /* fall through to stdout summary */ }
+    const raw = await fs.readFile(path.join(RECEIPT_DIR, `${rid}.json`), 'utf-8');
+    return z.object({
+      receiptId: z.literal(rid),
+      correlationId: z.literal(correlationId),
+      readOnly: z.literal(true),
+      results: z.array(z.object({ correlationId: z.literal(correlationId) }).passthrough()),
+    }).passthrough().parse(JSON.parse(raw));
   }
   if (code !== 0 && !idMatch) {
     throw new Error(`verification suite failed (exit ${code}): ${(stderr || stdout).slice(-500)}`);
   }
-  return { note: 'receipt not located; returning raw output tail', exitCode: code, durationMs: Date.now() - startTs, outputTail: stdout.slice(-2000) };
+  throw new Error('verification suite returned no authoritative receipt');
 }
 
 function assertAllowedEvidenceUrl(raw: string): URL {
@@ -257,13 +258,16 @@ function structuralHtmlEvidence(body: string): Record<string, number> {
   };
 }
 
-async function fetchPageEvidence(base: URL, route: string): Promise<Record<string, unknown>> {
+async function fetchPageEvidence(base: URL, route: string, correlationId: string): Promise<Record<string, unknown>> {
   const routePath = route.startsWith('/') ? route : `/${route}`;
   const url = new URL(routePath, base);
+  if (url.origin !== base.origin || url.username || url.password) {
+    throw new Error('evidence routes must remain on the approved origin');
+  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12_000);
   try {
-    const response = await fetch(url, { method: 'GET', redirect: 'manual', signal: controller.signal, headers: { 'user-agent': SERVICE_NAME, 'x-correlation-id': uuidv4() } });
+    const response = await fetch(url, { method: 'GET', redirect: 'manual', signal: controller.signal, headers: { 'user-agent': SERVICE_NAME, 'x-correlation-id': correlationId } });
     const body = (await response.text()).slice(0, 2_000_000);
     return {
       url: url.toString(),
@@ -298,7 +302,7 @@ async function writeVerificationReceipt(kind: string, correlationId: string, pay
 }
 
 async function runNamedReport(report: string, keys: readonly string[], correlationId: string, query?: string, skipCluster?: boolean): Promise<Record<string, unknown>> {
-  const receipt = await runSuite([...keys], query, skipCluster);
+  const receipt = await runSuite(correlationId, [...keys], query, skipCluster);
   return { report, correlationId, requestedChecks: keys, receipt };
 }
 
@@ -342,7 +346,7 @@ function createMcpServer(): McpServer {
     async (a: { only?: string[]; query?: string; skipCluster?: boolean; correlationId?: string }) => {
       const corrId = a.correlationId ?? uuidv4();
       return tool('verify.run', corrId, async () => {
-        const receipt = await runSuite(a.only, a.query, a.skipCluster);
+        const receipt = await runSuite(corrId, a.only, a.query, a.skipCluster);
         return { correlationId: corrId, receipt };
       }, { only: a.only, query: a.query, skipCluster: a.skipCluster });
     }
@@ -399,8 +403,8 @@ function createMcpServer(): McpServer {
         const target = assertAllowedEvidenceUrl(targetUrl);
         const rows: Record<string, unknown>[] = [];
         for (const route of expectedPaths) {
-          const sourceEvidence = await fetchPageEvidence(source, route);
-          const targetEvidence = await fetchPageEvidence(target, route);
+          const sourceEvidence = await fetchPageEvidence(source, route, corrId);
+          const targetEvidence = await fetchPageEvidence(target, route, corrId);
           const sourceBody = String(sourceEvidence.body ?? '');
           const targetBody = String(targetEvidence.body ?? '');
           const markers = expectedText ?? [];

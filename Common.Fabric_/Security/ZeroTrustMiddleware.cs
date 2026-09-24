@@ -466,6 +466,14 @@ namespace Common.Fabric.Security
                 return true;
             }
 
+            // The gate probe carries the caller's public IP in X-Real-IP, so the
+            // trusted-CIDR check below can never pass for real external traffic.
+            // Honour the same staged rollout as ValidateRequestAsync.
+            if (IsSovereignGateProbe(context) && _gateProbeMode != ZeroTrustGateProbeMode.Enforce)
+            {
+                return true;
+            }
+
             if (TeamsEmbedStaticPathPolicy.IsAllowed(context) ||
                 IsFleetGovernancePath(context) ||
                 IsSovereignOperationsHealthPath(context) ||
