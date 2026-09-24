@@ -266,6 +266,10 @@ import {
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
 } from './omegaFinalRolloutRunbook';
 import {
+  dispatchGenesisMcpRolloutRunbook,
+  MCP_GENESIS_ROLLOUT_RUNBOOK_ID,
+} from './genesisMcpRolloutRunbook';
+import {
   dispatchSentinelRecoveryRunbook,
   SENTINEL_RECOVERY_RUNBOOK_ID,
 } from './sentinelRecoveryRunbook';
@@ -4270,6 +4274,30 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Image-only upgrade of existing korenet-copilot/mcp-bob. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, Bob suite readiness, and automatic rollback. Never changes credentials, RBAC, replicas, or configuration. Suite readiness does not attest executor credentials.',
+  },
+  {
+    runbookId: MCP_GENESIS_ROLLOUT_RUNBOOK_ID,
+    title: 'Genesis MCP Scoped Immutable Image Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_GENESIS_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'expectedSnapshotSha256',
+      'buildEvidenceSha256', 'rollbackEvidenceSha256', 'correlationId',
+      'rollbackOnFailure', 'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Genesis-only image update; requires signed evidence, fresh owned-pod snapshot, verified source CI/runtime hash, TLS SDK probes without cookies, per-pod verification and compare-and-swap rollback. No Genesis activation or configuration changes.',
   },
   {
     runbookId: SENTINEL_RECOVERY_RUNBOOK_ID,
@@ -10327,6 +10355,22 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Verify kubeconfig path, PNR Armed, helm/kubectl reachability. Review stdout/stderr tails.`
         );
+      }
+    } else if (runbookId === MCP_GENESIS_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchGenesisMcpRolloutRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, dispatched.rollback === 'FAILED' ? 'CRITICAL' : 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}; rollback=${dispatched.rollback}`);
       }
     } else if (runbookId === SENTINEL_RECOVERY_RUNBOOK_ID) {
       const dispatched = await dispatchSentinelRecoveryRunbook(corrId, runbookId, parameters);
