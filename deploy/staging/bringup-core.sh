@@ -8,7 +8,10 @@
 # right-sizes staging to a runnable CORE and parks everything else at 0.
 #
 # It provisions STAGING-SCOPED DEV secrets (generated at runtime, never copied
-# from prod) so the Python / diagnostic core comes up. It does NOT fabricate a
+# from prod) so the Python / diagnostic core comes up. Redis keys are left EMPTY
+# (Python core falls back to in-memory) until provision-backing-and-secrets.sh
+# wires Azure Cache for Redis; no in-cluster Redis/RabbitMQ/Postgres is deployed.
+# It does NOT fabricate a
 # real Azure Service Bus / Postgres, so the fail-closed .NET services
 # (atomic-settlement, auth, korenet-api) remain down BY DESIGN until a real
 # staging Service Bus + Postgres are provisioned and wired in.
@@ -58,8 +61,8 @@ kubectl --context "${CTX}" create secret generic korenet-secrets -n "${NS}" \
   --from-literal="KORE_LICK_HMAC_KEY=${LICK}" \
   --from-literal="LICK_HMAC_KEY=${LICK}" \
   --from-literal="KORENET_ADMIN_PASSWORD=admin" \
-  --from-literal="redis-connection-string=redis-staging.default.svc.cluster.local:6379" \
-  --from-literal="REDIS_CONNECTION_STRING=redis-staging.default.svc.cluster.local:6379" \
+  --from-literal="redis-connection-string=" \
+  --from-literal="REDIS_CONNECTION_STRING=" \
   --from-literal="KORENET_PG_CONNECTION_STRING=" \
   --from-literal="KORENET_PRODUCTION=" \
   --dry-run=client -o yaml | kubectl --context "${CTX}" apply -f -
