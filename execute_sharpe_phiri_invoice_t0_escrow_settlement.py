@@ -395,10 +395,10 @@ class T0EscrowSettlementOrchestrator:
 
     def _generate_mt103(self) -> str:
         """Generate SWIFT MT103 message"""
-        mt103 = f"""{1:F01IVESZAJJAXXX0000000000}
-{2:I103SBICZMLXXXXXN}
-{3:{{108:{self.uetr}}}
-{4:
+        mt103 = f"""{{1:F01IVESZAJJAXXX0000000000}}
+{{2:I103SBICZMLXXXXXN}}
+{{3:{{108:{self.uetr}}}}}
+{{4:
 :20:{self.transaction_reference}
 :23B:CRED
 :32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{BENEFICIARY_DETAILS['currency']}{BENEFICIARY_DETAILS['amount']:,.2f}
