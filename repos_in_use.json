@@ -1,0 +1,2632 @@
+{
+"benjii-prime": [
+"7f78722bb873",
+"c7c4eebfea68"
+],
+"korenet/korechain-validators": [
+"real-c3c2e6419446"
+],
+"koreid": [
+"7.7.7"
+],
+"korenet/korepulse": [
+"7.7.7"
+],
+"korenet/korevalues": [
+"7.7.7"
+],
+"stripehook": [
+"10.7.7",
+"7.7.7"
+],
+"acquisition-bond": [
+"7.7.7",
+"77.7.7"
+],
+"admin-portal": [
+"7.7.7",
+"77.7.7",
+"deploy-20260613-prime-infinity",
+"live-20260726"
+],
+"korenet/afri-commodity-nexus": [
+"7.7.7"
+],
+"korenet/afri-token": [
+"7.7.7"
+],
+"korenet/african-ai-engine": [
+"2.0.3",
+"2.0.4"
+],
+"korenet/africa-dashboard": [
+"77.7.7"
+],
+"aile-dashboard": [
+"apex-20260717-2",
+"sso-20260625a"
+],
+"korenet/alie": [
+"7.7.8"
+],
+"apex-elite-console": [
+"apex-console-20260724-1"
+],
+"apikoremesh": [
+"7.7.7",
+"77.7.38"
+],
+"korenet/artifact-writer": [
+"livefix-20260507-fix1"
+],
+"atomic-settlement": [
+"corr-warn-20260714"
+],
+"atomic-swap": [
+"77.7.38",
+"77.7.7"
+],
+"korenet/auth": [
+"7.7.7"
+],
+"auth-dashboard": [
+"apex-20260717-2",
+"sso-20260625a"
+],
+"korenet/autoheal-monitoring": [
+"77.7.7"
+],
+"azure-event-grid-integration": [
+"77.7.38"
+],
+"korenet/azureaifoundry": [
+"7.7.7"
+],
+"korenet/azureeventgrid-integration": [
+"real-20260805-1929"
+],
+"korenet/balkc-ledger": [
+"7.7.7"
+],
+"bank-dashboard": [
+"20260713-finalize-hop2",
+"live-20260726"
+],
+"bank-onboarding": [
+"7.7.7",
+"77.7.7"
+],
+"bank-onboarding-enhanced": [
+"7.7.7",
+"77.7.7"
+],
+"banking-portal": [
+"deploy-20260608-final"
+],
+"banking-module": [
+"20260703-sovereign-tier",
+"7.7.7"
+],
+"korebank-portal@sha256": [
+"b7083ee2d19f9b6705f3a43f24d291a3e994dcec3bd3a96e73cfc32b0aec8412",
+"edee5cad6ae7459f47b42ddb85646855a0fe5b3beec1d0167874a6a3ee32ae2c"
+],
+"benjii": [
+"77.7.28"
+],
+"benjii-controlplane": [
+"memwire-fix-20260714"
+],
+"benjii-dashboard": [
+"apex-20260717-2",
+"sso-20260625a"
+],
+"korenet/api": [
+"20260816-a4aa62f5d682",
+"7.7.7",
+"deploy-20260608c"
+],
+"bitcoin-service": [
+"77.7.38"
+],
+"korenet/bitcoinservice": [
+"7.7.7",
+"real-c3c2e6419446"
+],
+"blockchain-monitor": [
+"7.7.7"
+],
+"blockchainmonitor": [
+"7.7.7",
+"77.7.7",
+"pg-persist-20260621"
+],
+"blockchainswiftbridge": [
+"7.7.7"
+],
+"bonds": [
+"7.7.7"
+],
+"korenet/bridge-bsc-polygon": [
+"77.7.7"
+],
+"korenet/bridge-eth-btc": [
+"7.7.7"
+],
+"korenet/bridge-tron-eth": [
+"77.7.7"
+],
+"bitcoin-node": [
+"7.7.7"
+],
+"korenet/bullion-backed-carbon": [
+"7.7.7"
+],
+"business-suite-api": [
+"20260806-2110e7dd9694"
+],
+"business-suite-portal": [
+"apex-20260717-2"
+],
+"korenet/carbon-credits": [
+"77.7.7"
+],
+"card-processor": [
+"77.7.38"
+],
+"card-token-vault": [
+"77.7.38"
+],
+"card-correspondence@sha256": [
+"dc2f19ab4f433ed3409150db305238e86748b59d72d6bb2a132e357ccb79c271"
+],
+"korecardorchestrator": [
+"7.7.7",
+"77.7.11"
+],
+"korenet/kcm2-portal@sha256": [
+"5228c6ec7c0c1b896424023c6cfcae86a4a07f80c5331a6d0a43ff5c1cf5fb76"
+],
+"cardprocessor": [
+"7.7.7",
+"bodyfix-20260622"
+],
+"korenet/cardtokenvault": [
+"real-20260805-1841",
+"real-c3c2e6419446"
+],
+"certifications": [
+"7.7.7"
+],
+"command-dashboard": [
+"live-20260725",
+"sso-20260625a"
+],
+"common-fabric": [
+"blockers-078e3b1"
+],
+"korenet/community-projects-tax": [
+"77.7.7"
+],
+"compliance-dashboard@sha256": [
+"622767aee3f3ce2209183e73493f262c111dfedac22df9942d1a6a2b45d5adf7"
+],
+"configmap-governance": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/controlcenter": [
+"20260427-cc-livefix2",
+"20260508-livefix1",
+"7.7.7"
+],
+"controlcenter-frontend": [
+"7.7.7",
+"deploy-20260602-retry2"
+],
+"crm-portal@sha256": [
+"d4659bcf25257d9ee4c8e1758d091020722b20a09a8fd92654d0c453337de92a"
+],
+"korenet/cryptohost": [
+"real-c3c2e6419446"
+],
+"korenet/cryptohost-service": [
+"node-fix-20260612-0533"
+],
+"korenet/cryptohostservice": [
+"real-20260805-1850"
+],
+"customer-portal": [
+"live-20260726",
+"sso-20260625a"
+],
+"korenet/deploy-job": [
+"77.7.7"
+],
+"korenet/devinai-integration": [
+"real-20260801-0502"
+],
+"dex-dashboard": [
+"apex-20260717-2",
+"m365-browser-20260915-428eeecac2db",
+"sso-20260625a"
+],
+"korenet/diamond-certification": [
+"77.7.7"
+],
+"korenet/digitalbridge": [
+"77.7.7"
+],
+"ecostress-lab": [
+"77.7.11"
+],
+"elite-bank": [
+"7.7.7",
+"7.7.8-gunicornfix-9e086e6235",
+"77.7.7",
+"fnb-portal-credentials-20260526"
+],
+"email-service": [
+"7.7.7"
+],
+"korenet/emirates-islamic-bank-module": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/emperor-satoshi": [
+"main-39c244f621"
+],
+"korenet/energy-credits": [
+"77.7.7"
+],
+"korenet/enterprise-orchestration": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/escrow": [
+"real-20260805-1723"
+],
+"escrow-webhook": [
+"apex-20260717-2"
+],
+"korenet/eternal-dragon": [
+"main-39c244f621"
+],
+"korenet/ethereum-node": [
+"77.7.7"
+],
+"event-compliance-monitor": [
+"1.0.0-20260920-6fca51f"
+],
+"exchange-dashboard": [
+"apex-20260717-2",
+"deploy-20260608-final"
+],
+"korenet/exchangeliquidity": [
+"20260703-sovereign-tier"
+],
+"korenet/extensions": [
+"77.7.7"
+],
+"external-integrations": [
+"7.7.9-hotfix-hfcfix15"
+],
+"external-integrations-diagnostics": [
+"blockers-078e3b1"
+],
+"korenet/fabric-data": [
+"7.7.7",
+"livefix-20260506-1045"
+],
+"fastapi": [
+"20260706-sqga"
+],
+"fiatbridge": [
+"7.7.7"
+],
+"financialdataproviders": [
+"20260429-live1"
+],
+"flashloan": [
+"77.7.7"
+],
+"flashmint": [
+"7.7.7"
+],
+"korenet/form-43-101": [
+"77.7.7"
+],
+"frontend": [
+"20260424-safe1"
+],
+"frontliners": [
+"7.7.7"
+],
+"korenet/fux-token": [
+"77.7.7"
+],
+"korenet/fx": [
+"pg-persist-20260621"
+],
+"gadget-portal": [
+"1.1.0"
+],
+"korenet/gbcc": [
+"7.7.7",
+"77.7.8"
+],
+"gbcc-dashboard": [
+"apex-20260717-2",
+"sso-20260625a"
+],
+"gbcc-transaction-flow": [
+"7.7.7"
+],
+"korenet/genesis-reconcile": [
+"7.7.7"
+],
+"korenet/genesisblock07@sha256": [
+"dd15ffbc2f30746b6115cb5fdd8fe8138aa1c8c470c57e0190da294064f3ea92"
+],
+"korenet/gfv-tokens": [
+"77.7.7"
+],
+"korenet/globalmesh": [
+"real-20260801-0530",
+"real-c3c2e6419446"
+],
+"globalpassport": [
+"7.7.7"
+],
+"gold-tourism": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/governance": [
+"7.7.7"
+],
+"governance-dashboard": [
+"7.7.7",
+"live-20260726",
+"sso-20260625a"
+],
+"korenet/grafana-dashboard": [
+"77.7.7"
+],
+"grandmaster": [
+"7.7.7"
+],
+"korenet/green-bonds": [
+"77.7.7"
+],
+"korenet/gssc": [
+"real-20260805-1921"
+],
+"help-token": [
+"7.7.7",
+"77.7.7"
+],
+"kore-reconcile": [
+"7.7.7"
+],
+"korenet/hummingbird": [
+"real-20260802-1635"
+],
+"ifich": [
+"20260429-live1"
+],
+"inspectorgadget": [
+"20260703-sovereign-tier",
+"7.7.7",
+"77.7.7"
+],
+"inspectorgadget-web": [
+"nginxfix-20260801-0446"
+],
+"integrations": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/international-receptors": [
+"real-20260802-1646"
+],
+"investec-pb": [
+"1.0.0-20260920-6fca51f"
+],
+"inward-collector": [
+"20260814-1"
+],
+"inward-confirmation-ingestor": [
+"20260814-bankapi"
+],
+"korenet/iot-rfid-tracking": [
+"77.7.7"
+],
+"irr-dashboard": [
+"apex-20260717-2",
+"sso-20260625a"
+],
+"isdo": [
+"77.7.7"
+],
+"itt": [
+"7.7.7"
+],
+"itt-dashboard": [
+"7.7.7"
+],
+"jpm": [
+"7.7.7",
+"77.7.7"
+],
+"jpm-primeval-source": [
+"4adee676ec05b01b60b0ea12e744b5913f05798a"
+],
+"jurist": [
+"7.7.7"
+],
+"korenet/kcm1-frontend@sha256": [
+"e1a720c69288e28d8ceea1dfa24c544c8593240399f1bf6dd904451d15f3d07f"
+],
+"kcm1-trading-frontend@sha256": [
+"a2822999f24071ea2fb25ec9a4e75208ca5002a17579c2979e87668f1319ec84"
+],
+"kcsa": [
+"7.7.7"
+],
+"kesf": [
+"20260429-live1"
+],
+"keymanagement": [
+"7.7.7"
+],
+"kip": [
+"7.7.7"
+],
+"kip-dashboard": [
+"apex-20260717-2",
+"sso-20260625a"
+],
+"korenet/kma": [
+"7.7.7"
+],
+"kore-aegis": [
+"77.7.38",
+"77.7.39"
+],
+"kore-diplomat": [
+"77.7.38",
+"77.7.39"
+],
+"kore-jpm-callback-unifier": [
+"jwt-failclosed-20260731-1551"
+],
+"kore-jpm-gateway-v2": [
+"7.7.7"
+],
+"kore-jpm-ledger-oracle": [
+"20260429-live1"
+],
+"korenet/kore-jpm-liquidity-turbine": [
+"20260723-live",
+"7.7.7"
+],
+"kore-jpm-regulator-hologram": [
+"7.7.7"
+],
+"kore-jpm-simulator-multiverse": [
+"7.7.7"
+],
+"kore-jpm-visibility-godmode": [
+"7.7.7"
+],
+"kore-orchestrator": [
+"livehealth-20260603c"
+],
+"kore-praetor": [
+"77.7.38",
+"77.7.39"
+],
+"kore-veritas": [
+"77.7.38",
+"77.7.39"
+],
+"koreacademy": [
+"apex-20260717-2"
+],
+"koreai-integration": [
+"7.7.7",
+"gpt55-20260709"
+],
+"koreaudit": [
+"7.7.7",
+"77.7.7"
+],
+"korebank-ledger": [
+"1.0.0"
+],
+"korebilling": [
+"1.0.0"
+],
+"korenet/korebridge": [
+"real-20260805-1716"
+],
+"korecard": [
+"7.7.7",
+"77.7.7"
+],
+"korecard-issuing": [
+"1.0.0"
+],
+"korenet/korecardgateway": [
+"7.7.7"
+],
+"korecert": [
+"latest"
+],
+"korechain-api@sha256": [
+"38822356ab9f7ab75560a59741de4976b469046a31916cb10b9a83d67b5ff407",
+"c7dbab6ddc5496a72f21b0f913fa8c0321cc5f2edc94056d872c237a577df872"
+],
+"korechain-broadcaster@sha256": [
+"75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7"
+],
+"korechain-listener": [
+"7.7.7",
+"fix-20260622",
+"relayer-latest"
+],
+"korechain-api": [
+"7.7.7",
+"77.7.7",
+"fix-20260622",
+"rebuild-202607030513"
+],
+"korechain-settlement": [
+"1.0.0"
+],
+"korechain-validator@sha256": [
+"fff82ae17c569f21cc2fce11bee7143367dc1a7ed716894368deb8740bd4339b"
+],
+"korechain-validators": [
+"7.7.7"
+],
+"korecollateral": [
+"1.0.0"
+],
+"korecollect": [
+"1.0.0-20260717-27d38f8"
+],
+"korecustody": [
+"1.0.0"
+],
+"koredex": [
+"7.7.7"
+],
+"korenet/koreexchange": [
+"real-20260805-1703"
+],
+"korefees": [
+"1.0.0"
+],
+"korefleet": [
+"7.7.7"
+],
+"korefx-treasury": [
+"1.0.0"
+],
+"koregl": [
+"1.0.0"
+],
+"korenet/koreglobal": [
+"real-20260805-1855"
+],
+"korenet/koreguard": [
+"real-20260804-1820"
+],
+"korehq": [
+"77.7.7"
+],
+"korenet/koreid": [
+"real-20260805-1654"
+],
+"koreid-bank-settlement-control@sha256": [
+"8dda73ad75ea94ab782bfee8aa909acf531dc2c7865ab5618a50c80099d08a2e"
+],
+"koreid-platform": [
+"1.0.0"
+],
+"koreinsure": [
+"1.0.0"
+],
+"koreiso": [
+"20260722"
+],
+"koreiso20022-module": [
+"7.7.7"
+],
+"korenet/koreledger": [
+"real-20260805-1733"
+],
+"korelend-platform": [
+"1.0.0"
+],
+"korelimit": [
+"1.0.0"
+],
+"koreliquidity-intel": [
+"20260722"
+],
+"korenet/koremesh": [
+"77.7.7",
+"real-20260804-1835"
+],
+"korenet/korenation-module": [
+"real-20260805-1914"
+],
+"korenet-accounts-orchestrator": [
+"7.7.7"
+],
+"korenet-activation": [
+"77.7.41-portal"
+],
+"korenet-api": [
+"20260429-live1",
+"20260510-live5",
+"20260922-848301ef19c0",
+"7.7.7",
+"77.7.31",
+"abnamro-20260729c",
+"deploy-20260613-prime-infinity",
+"deploy-f92a0bdd29",
+"ecb-regulatory-20260729b",
+"livehealth-20260603c",
+"sentinel-remediation-merge-20260614",
+"sov-full-remediation-20260525c",
+"zt-m365-20260608"
+],
+"korenet-api@sha256": [
+"07695fc024c3c3ce0a7038767eeb19c28b0b79af6ff44b61e92875be123b8871",
+"332442bdd7bbfa57601776f095f862c7791c644f4536e791fd6f791afc3d2223",
+"5d4452d2b77dedbacb0bc51ec255bea064922d2b5751a99f7c837f2b9d6838da",
+"7a1111e8ae6dd63a5fcf34e23f4120ce61d929200ee65916c75c559a7931e93c",
+"7fcc4ddd52b6d6fece3c44cfb9b877fadbe6dd0f0701d7396688cd7d42e1cf7f"
+],
+"korenet/approvals": [
+"20260704-lick-idempotency"
+],
+"atomic-settlement-service": [
+"20260429-live1",
+"7.7.7"
+],
+"azureaifoundry": [
+"7.7.7",
+"77.7.7"
+],
+"korenet-azuresql-host@sha256": [
+"18f4a6dcee2cda7cb2a60334cb45b59af448818e5e5fd212100054405bc75c22"
+],
+"banks": [
+"77.7.38"
+],
+"benjii-allocation": [
+"7.7.7"
+],
+"benjii-commandcenter": [
+"7.7.7"
+],
+"binance": [
+"7.7.7"
+],
+"korenet-blockchain-server": [
+"blockers-078e3b1"
+],
+"bridgedeployment": [
+"7.7.7"
+],
+"korenet/cardprocessor": [
+"real-c3c2e6419446"
+],
+"chaindeployment": [
+"7.7.7"
+],
+"corridormanagement": [
+"7.7.7"
+],
+"cryptohost@sha256": [
+"c1a572c9a1dcf90c1cbba6c1aa4318478535d63585cc94e4cbe8368a6dbddcf8"
+],
+"korenet-data": [
+"7.7.7"
+],
+"enterprise-orchestration": [
+"7.7.7"
+],
+"escrow": [
+"7.7.7",
+"77.7.38",
+"77.7.41-openapi-fix"
+],
+"korenet-extensions": [
+"7.7.7"
+],
+"korenet-fastapi": [
+"a10bb087e0ed"
+],
+"korenet-fx": [
+"7.7.7"
+],
+"gssc": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/korenet-infrastructure-fastapi": [
+"a886c0ea937e"
+],
+"korenet-integrations": [
+"7.7.7"
+],
+"korenet-jpm-genesis": [
+"7.7.7"
+],
+"korenet/kcsa": [
+"real-c3c2e6419446"
+],
+"korechain-orchestration@sha256": [
+"b8a9f8f3188c390bd248c129d7b91fca7c995acc2b3c80651fd35b5a65c382f3"
+],
+"korenet-koredoctor": [
+"7.7.7"
+],
+"korenet-koreid": [
+"7.7.7"
+],
+"korenet-koremesh": [
+"77.7.7"
+],
+"korenet/korenet-api-client": [
+"7.7.7"
+],
+"korenet-msteams": [
+"90009.0.0",
+"opus5-primary-gpt54pro-fallback-20260727"
+],
+"korenet-korepulse": [
+"7.7.7"
+],
+"koretradex@sha256": [
+"3280cd327a022ef1f3839a68165b75a2cc129155d87aba9ce8be5fdf89b4b7e2"
+],
+"korenet/koretunnel": [
+"7.7.7",
+"real-c3c2e6419446"
+],
+"korenet-korevalues": [
+"7.7.7"
+],
+"korenet/korevaultdao": [
+"7.7.7",
+"real-c3c2e6419446"
+],
+"korenet-ledger-core": [
+"77.7.7"
+],
+"korenet-ledgertruth": [
+"genesis-b423c4db87"
+],
+"korenet-lick": [
+"77.7.7"
+],
+"korenet-liquiditycard": [
+"7.7.7"
+],
+"korenet-monitoring": [
+"7.7.7"
+],
+"korenet/onofframp": [
+"real-c3c2e6419446"
+],
+"korenet-ops": [
+"v2"
+],
+"paymentreconciliation": [
+"7.7.7"
+],
+"korenet-payments-sa": [
+"20260704-error-routing"
+],
+"korenet-posting": [
+"7.7.7"
+],
+"korenet-prime": [
+"1.2.0"
+],
+"korenet/quantumhandshake": [
+"7.7.7"
+],
+"rrr": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/sa-payment-visibility": [
+"7.7.7",
+"real-c3c2e6419446"
+],
+"korenet/sentinel/api": [
+"77.7.31"
+],
+"sentinel-enforce": [
+"77.7.7",
+"api-live-health-d60e107910"
+],
+"korenet/sentinel-persona": [
+"77.7.30",
+"77.7.31"
+],
+"settlement-authority": [
+"7.7.7"
+],
+"settlement-clearing@sha256": [
+"fad203514e05bdfd1e95231d760cc32d7e7850572d137d8464dbcb08eb7d99b2"
+],
+"korenet-smartcontract": [
+"7.7.7"
+],
+"sovereign-core": [
+"20260429-live1",
+"20260509-live2",
+"7.7.7"
+],
+"korenet-stablecoin": [
+"7.7.7"
+],
+"superadmin-dashboard@sha256": [
+"4266769a0dd26c95233239caee91ee4cbf9bf21e2e2e29c570b126c3367342a9"
+],
+"togglemanagement": [
+"20260429-live1",
+"7.7.7"
+],
+"korenet/tokenization": [
+"real-c3c2e6419446"
+],
+"korenet/topology": [
+"77.7.7"
+],
+"korenet/transaction-gate": [
+"77.7.7"
+],
+"treasury-assert": [
+"7.7.7",
+"77.7.40",
+"77.7.7"
+],
+"korenet/ucc": [
+"real-c3c2e6419446"
+],
+"korenet-ull": [
+"7.7.7",
+"77.7.7"
+],
+"korenet-v13-api": [
+"7.7.7"
+],
+"korenet-validation": [
+"7.7.7"
+],
+"vip-portal-frontend": [
+"m365-20260727"
+],
+"workflow-job": [
+"7.7.7",
+"77.7.7"
+],
+"korenext": [
+"20260429-live1",
+"7.7.7"
+],
+"korenow": [
+"7.7.7"
+],
+"koreone-chip": [
+"1.0.1"
+],
+"koreorch@sha256": [
+"ea983734dbdc2f18b622b71436416bfb25414113a41ce25fff393f14362855ed"
+],
+"kore-orchestrator@sha256": [
+"de4d06e032b85400e7e30a37cd840c285808347b4e5c238bef6fa0abde80edd0"
+],
+"korepassport": [
+"7.7.7"
+],
+"korenet/korepay": [
+"7.7.7"
+],
+"korepay": [
+"1.0.0",
+"7.7.7"
+],
+"korepaymentmirror": [
+"20260429-live1",
+"7.7.7"
+],
+"korenet/korepayx": [
+"7.7.7"
+],
+"korepipeline": [
+"20260725"
+],
+"korepricing": [
+"1.0.0"
+],
+"korequantum": [
+"7.7.7",
+"77.7.28",
+"77.7.7"
+],
+"korerecognition": [
+"77.7.38"
+],
+"korerecon": [
+"1.0.0"
+],
+"korerecon-ops": [
+"20260722"
+],
+"korereconcile": [
+"7.7.7"
+],
+"korereg": [
+"1.0.0"
+],
+"korenet/korerouter": [
+"7.7.7"
+],
+"korenet/kores2siban": [
+"real-c3c2e6419446"
+],
+"koresafe": [
+"10.7.7",
+"7.7.8"
+],
+"koresentinel": [
+"7.7.7"
+],
+"koresettle": [
+"20260725"
+],
+"koresettlement": [
+"7.7.7",
+"full-deploy-20260608"
+],
+"korenet/koresshdelivery": [
+"7.7.7"
+],
+"koreswiftnet": [
+"7.7.10-statusreq-resilient",
+"7.7.8-statusreq-aebaf39f29"
+],
+"koretax": [
+"1.0.0"
+],
+"koretradex": [
+"20260429-live1",
+"7.7.7"
+],
+"koretradex-platform@sha256": [
+"6b3c1f4d64d657d0140ad60ed9416b226e55f2f5cd6e0f027833ab90c8152b86"
+],
+"koretreasury": [
+"1.0.0"
+],
+"koretreasury-foundation": [
+"20260722"
+],
+"korevault": [
+"7.7.7"
+],
+"korevault-credit-reconciliation": [
+"7.7.7"
+],
+"korenet/korevault-ledger": [
+"7.7.7"
+],
+"korenet/korevault-master": [
+"77.7.7"
+],
+"korevirtualcardmanager": [
+"pg-persist-20260621"
+],
+"kors-audit-replay": [
+"7.7.7"
+],
+"kors-crl": [
+"7.7.7"
+],
+"kors-directory": [
+"7.7.7"
+],
+"kors-gate": [
+"7.7.7"
+],
+"kors-golive": [
+"full-20260607",
+"golive-discovery-fix-20260607"
+],
+"kors-monetary": [
+"7.7.7"
+],
+"kors-policy": [
+"7.7.7"
+],
+"kors-proofs": [
+"7.7.7"
+],
+"kors-risk": [
+"7.7.7"
+],
+"kors-stabilization": [
+"7.7.7"
+],
+"ledger-core": [
+"7.7.7"
+],
+"ledger-dashboard": [
+"apex-20260717-2"
+],
+"ledger-truth": [
+"7.7.7",
+"77.7.7"
+],
+"lick-dashboard": [
+"apex-20260717-2",
+"sso-20260625a"
+],
+"korenet/lickcli": [
+"7.7.7"
+],
+"licksovereign": [
+"20260429-live1",
+"7.7.7"
+],
+"life-os@sha256": [
+"28dc0921d10cf2b42d04041d973eb9d1f7214c1e03b9f750c648fd72301dca56"
+],
+"liquiditycard": [
+"7.7.7",
+"rebuild-202607030513"
+],
+"livinci-orchestrator": [
+"7.7.7"
+],
+"korenet/m1tokendeployment": [
+"7.7.7"
+],
+"mcp-access-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-aml-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-api-contract-intelligence-server": [
+"1.0.0-20260720-037b082"
+],
+"mcp-capacity-intelligence-server": [
+"1.0.0-20260719-2832113"
+],
+"mcp-carbon-intelligence-server": [
+"1.0.0-20260720-037b082"
+],
+"mcp-collective-intelligence-server": [
+"1.0.0-20260718-614e27b"
+],
+"mcp-compliance-mesh-server": [
+"1.0.0-20260719-5986541"
+],
+"mcp-config-drift-intelligence-server": [
+"1.0.0"
+],
+"mcp-corridor-intelligence-server": [
+"1.0.0-20260719-754ee2a"
+],
+"mcp-counterparty-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-data-quality-intelligence-server": [
+"1.0.0-20260719-5a4b976"
+],
+"mcp-dr-intelligence-server": [
+"1.0.0-20260719-2832113"
+],
+"mcp-enterprise-kg-server": [
+"1.0.0-20260718-614e27b"
+],
+"mcp-finops-intelligence-server": [
+"1.0.0-20260719-2832113"
+],
+"mcp-fraud-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-incident-pattern-intelligence-server": [
+"1.0.0-20260719-2832113"
+],
+"mcp-kyc-intelligence-server": [
+"1.0.0"
+],
+"mcp-lineage-intelligence-server": [
+"1.0.0-20260720-5c618eb"
+],
+"mcp-liquidity-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-network-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-obs-coverage-intelligence-server:77.7.7@sha256": [
+"c0a4208adceda4c0f84f4d13e07edbd8d4856c1b9ccadf633a47e1d20f06c5a3"
+],
+"mcp-recon-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-regreporting-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-release-intelligence-server": [
+"1.0.0-20260720-037b082"
+],
+"mcp-residency-intelligence-server": [
+"1.0.0-20260719-5a4b976"
+],
+"mcp-resilience-intelligence-server": [
+"1.0.0"
+],
+"mcp-sanctions-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-secrets-intelligence-server": [
+"1.0.0"
+],
+"mcp-self-healing-server": [
+"1.0.0-20260914-c84dcf4"
+],
+"mcp-settlement-intelligence-server": [
+"1.0.0-20260718-614e27b"
+],
+"mcp-settlement-risk-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-slo-intelligence-server": [
+"1.0.0-20260719-2832113"
+],
+"mcp-software-factory-server": [
+"1.0.0-20260718-614e27b"
+],
+"mcp-supplychain-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-surveillance-intelligence-server": [
+"1.0.0-20260719-7fd2d9d"
+],
+"mcp-treasury-efficiency-intelligence-server": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp-treasury-os-server": [
+"1.0.0-20260806-68fd319"
+],
+"mcp-vendor-intelligence-server": [
+"1.0.0-20260720-037b082"
+],
+"korenet/mesh": [
+"latest"
+],
+"messagingrail-adapters": [
+"20260429-live1",
+"7.7.7"
+],
+"korenet/microsoftfabric-integration": [
+"7.7.7"
+],
+"korenet/migration-runner": [
+"7.7.7"
+],
+"migration-runner-infra": [
+"7.7.7"
+],
+"module-registry": [
+"7.7.7"
+],
+"moneysupply": [
+"7.7.3",
+"77.7.7"
+],
+"monitoring": [
+"7.7.7",
+"77.7.7"
+],
+"morrison": [
+"7.7.7",
+"77.7.7"
+],
+"morrisonbank@sha256": [
+"2e8c9e619c186fa613ddadd598de22b22ad5a31fa9ab612772a9ec98954d851f"
+],
+"korenet/movement-orchestrator": [
+"livefix-20260507-fix1"
+],
+"msteams-notification@sha256": [
+"7c6bd32a2f41a3fdc7cee2571e5520e35bcb5c97c66292369552bc150a121184"
+],
+"mt910-force-api": [
+"77.7.40"
+],
+"network-token-service": [
+"7.7.7",
+"77.7.7"
+],
+"nomfc-community": [
+"7.7.7",
+"77.7.7"
+],
+"nostro-fx-monitor": [
+"blockers-078e3b1"
+],
+"korenet/kore-ops/nostro-reconcile": [
+"blockers-b4c588e5"
+],
+"nostro-stuck-retry": [
+"blockers-078e3b1"
+],
+"korenet/nvidiaaifoundry-integration": [
+"7.7.7"
+],
+"omega10-autonomous-software-factory": [
+"1.0.0-20260718-614e27b"
+],
+"omega10-collective-intelligence": [
+"1.0.0-20260718-614e27b"
+],
+"omega10-compliance-mesh": [
+"1.0.0-20260719-5986541"
+],
+"omega10-enterprise-knowledge-graph": [
+"1.0.0-20260718-614e27b"
+],
+"omega10-self-healing": [
+"1.0.0-20260914-c84dcf4"
+],
+"omega10-settlement-intelligence": [
+"1.0.0-20260718-614e27b"
+],
+"omega10-treasury-os": [
+"1.0.0-20260806-68fd319"
+],
+"omega20-access-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega20-api-contract-intelligence": [
+"1.0.0-20260720-037b082"
+],
+"omega20-capacity-intelligence": [
+"1.0.0-20260719-2832113"
+],
+"omega20-carbon-intelligence": [
+"1.0.0-20260720-5c618eb"
+],
+"omega20-config-drift-intelligence": [
+"1.0.0"
+],
+"omega20-data-quality-intelligence": [
+"1.0.0-20260720-5c618eb"
+],
+"omega20-dr-intelligence": [
+"1.0.0-20260719-2832113"
+],
+"omega20-finops-intelligence": [
+"1.0.0-20260719-2832113"
+],
+"omega20-incident-pattern-intelligence": [
+"1.0.0-20260719-2832113"
+],
+"omega20-lineage-intelligence": [
+"1.0.0-20260720-5c618eb"
+],
+"omega20-network-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega20-obs-coverage-intelligence:77.7.7@sha256": [
+"18e126ade042202bc5357af452584a2221ef91168a5629ddfeae1fda88536071"
+],
+"omega20-release-intelligence": [
+"1.0.0-20260720-037b082"
+],
+"omega20-residency-intelligence": [
+"1.0.0-20260719-5a4b976"
+],
+"omega20-resilience-intelligence": [
+"1.0.0"
+],
+"omega20-secrets-intelligence": [
+"1.0.0"
+],
+"omega20-slo-intelligence": [
+"1.0.0-20260719-2832113"
+],
+"omega20-supplychain-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega20-treasury-efficiency-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega20-vendor-intelligence": [
+"1.0.0-20260720-037b082"
+],
+"omega30-aml-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega30-counterparty-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega30-fraud-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega30-kyc-intelligence": [
+"1.0.0"
+],
+"omega30-liquidity-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega30-recon-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega30-regreporting-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega30-sanctions-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega30-settlement-risk-intelligence": [
+"1.0.0-20260920-6fca51f"
+],
+"omega30-surveillance-intelligence": [
+"1.0.0-20260719-7fd2d9d"
+],
+"omega40-corridor-intelligence": [
+"1.0.0-20260719-754ee2a"
+],
+"omega777-api": [
+"7.7.7"
+],
+"omegaomega-korenet-portal": [
+"7.7.7",
+"77.7.8"
+],
+"korenet/omnibridge": [
+"7.7.7"
+],
+"korenet/omniview": [
+"7.7.7"
+],
+"omniview-krpt-listener": [
+"7.7.7"
+],
+"onboarding-portal": [
+"apex-20260717-2",
+"sso-20260625a"
+],
+"one-dashboard": [
+"live-20260726",
+"sso-20260625a"
+],
+"korenet/one-korenet": [
+"20260703-m365"
+],
+"onofframp": [
+"7.7.7",
+"77.7.7"
+],
+"sentinel/orchestration": [
+"7.7.7"
+],
+"orchestration-service": [
+"20260707-failclose"
+],
+"overdraft-dashboard": [
+"live-20260726b",
+"sso-20260625a"
+],
+"korenet/paired-wallet-service": [
+"livefix-20260507-fix1"
+],
+"payblockx": [
+"7.7.7"
+],
+"paylocksx": [
+"20260429-live1",
+"7.7.7"
+],
+"paylockx": [
+"77.7.7"
+],
+"payment-confirmation-reconciler": [
+"latest"
+],
+"payment-diagnostics": [
+"7.7.7"
+],
+"paymentdiagnostics": [
+"20260429-live1",
+"7.7.7"
+],
+"korenet/paymentreconciliation": [
+"7.7.7"
+],
+"payments": [
+"7.7.7"
+],
+"paystack": [
+"7.7.7"
+],
+"korenet/physical-storage-network": [
+"7.7.7"
+],
+"prometheus": [
+"7.7.7"
+],
+"korenet/quantum-handshake@sha256": [
+"32509e986224fc42551f112935070c323339ee095cdc491c113f8400ed3c5c74"
+],
+"quantum-sovereign-launcher": [
+"7.7.8"
+],
+"korenet/quest": [
+"latest"
+],
+"rail-maturity-scoring": [
+"7.7.7"
+],
+"rails-provisioning": [
+"7.7.7"
+],
+"korenet/reconciliation-cron": [
+"7.7.7"
+],
+"korenet/regulatory-gateway": [
+"7.7.7",
+"real-c3c2e6419446"
+],
+"korenet/rememberme": [
+"7.7.7"
+],
+"korenet/reporting-platform": [
+"7.7.7"
+],
+"revolut": [
+"7.7.7"
+],
+"korenet/rtgs-connector": [
+"7.7.7"
+],
+"korenet/sahara": [
+"7.7.7"
+],
+"satellite-feed": [
+"7.7.7"
+],
+"korenet/satellite-verification": [
+"7.7.7"
+],
+"satellitemesh": [
+"20260429-live1",
+"7.7.7"
+],
+"search-events@sha256": [
+"d0341579c7b6e2e5be890a6bb13155955961f4a311e20a58980ed41380b17b4a"
+],
+"korenet/sentinel": [
+"7.7.7",
+"77.7.7",
+"latest"
+],
+"korenet/sentinel-chat": [
+"7.7.7"
+],
+"sentinel-dashboard": [
+"apex-20260717-2",
+"sso-20260625a"
+],
+"korenet/sentinel-forceclear-engine": [
+"20260429-live1",
+"20260509-live2"
+],
+"korenet/sentinel-forceclear-service": [
+"20260429-live1",
+"20260509-live2"
+],
+"korenet/sentinel-inbound-worker": [
+"7.7.7"
+],
+"sentinel-krpt-api": [
+"7.7.7",
+"77.7.7"
+],
+"sentinel-ledger-finality": [
+"7.7.7"
+],
+"sentinel-module": [
+"77.7.38"
+],
+"sentinel-web": [
+"7.7.7"
+],
+"sentinelcli": [
+"20260609-go2",
+"7.7.7"
+],
+"settlement": [
+"7.7.7"
+],
+"korenet/settlement-authority": [
+"7.7.7"
+],
+"settlement-observability": [
+"latest"
+],
+"settlements-dashboard": [
+"deploy-20260608-final",
+"live-20260726"
+],
+"korenet/shadow-balancing": [
+"7.7.7"
+],
+"korenet/signalr-integration": [
+"7.7.7"
+],
+"skr-issuance": [
+"7.7.7",
+"77.7.7"
+],
+"smart-contracts": [
+"77.7.38"
+],
+"korenet/smartcity": [
+"7.7.7"
+],
+"smartcontracts": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/sniffsniff": [
+"7.7.7"
+],
+"korenet/sovereignbridge": [
+"77.7.40"
+],
+"korenet/spot-commodity-exchange": [
+"7.7.7"
+],
+"sre-monitoring": [
+"7.7.7"
+],
+"korenet/stablecoin": [
+"latest"
+],
+"stripe-webhook-injector": [
+"7.7.7"
+],
+"korenet/stripehook": [
+"7.7.7"
+],
+"superadmin-dashboard": [
+"c8a8f9a55e379bc5b5ecbcd671d43e3346cad704",
+"superadmin-live-20260725-2"
+],
+"sustainable-gold": [
+"7.7.7",
+"77.7.7"
+],
+"swift-dashboard": [
+"live-20260726",
+"ux-9489071b1a"
+],
+"swift-gateway": [
+"7.7.10-statusreq-resilient"
+],
+"korenet/teams-integration": [
+"7.7.7"
+],
+"tenant-identity": [
+"7.7.7"
+],
+"tenant-platform": [
+"1.0.0"
+],
+"tenant-provisioning": [
+"7.7.7"
+],
+"korenet/tier-one-trading@sha256": [
+"7801bc01dd4ab8e0423e6e1ba27a1c471bf3003f2875032fa367f68f26a5bd3f"
+],
+"tokenization": [
+"7.7.7"
+],
+"treasury": [
+"20260703-sovereign-tier"
+],
+"treasury-dashboard": [
+"deploy-20260608-final"
+],
+"treasury-dashboard@sha256": [
+"528e3b841847584cbc321ba6e1af3eb076ab01e5b2ee71b11d92918e86b4735c"
+],
+"korenet/ual": [
+"7.7.7"
+],
+"ucc": [
+"7.7.7",
+"77.7.38"
+],
+"ufg": [
+"7.7.7"
+],
+"ull-module": [
+"7.7.7"
+],
+"uma": [
+"7.7.7"
+],
+"umbrella-api": [
+"7.7.7"
+],
+"umbrella-dashboard": [
+"7.7.7"
+],
+"umbrella-evidence-worker": [
+"7.7.7"
+],
+"umbrella-pdf-renderer": [
+"7.7.7"
+],
+"umbrella-snapshotter": [
+"blockers-b4c588e5"
+],
+"korenet/unify": [
+"7.7.7"
+],
+"universal-bridges": [
+"7.7.7"
+],
+"universal-settlement": [
+"7.7.7"
+],
+"korenet/v13api@sha256": [
+"e3af45e5c37184a9fbd8d2d46e606d82c0f451f3743ee6882a320448be18c3ef"
+],
+"korenet/vale": [
+"7.7.7"
+],
+"validation": [
+"7.7.7",
+"77.7.7"
+],
+"vault-dashboard": [
+"apex-20260717-2",
+"sso-20260625a"
+],
+"verification-portal": [
+"20260706-failclose"
+],
+"korenet/verify": [
+"7.7.7"
+],
+"korenet/watchdog": [
+"7.7.7"
+],
+"watchtower-dashboard": [
+"latest"
+],
+"wise-portal": [
+"77.7.41",
+"apex-20260717-2"
+],
+"korenet/workflow-job": [
+"7.7.7"
+],
+"dragon-crown-backend": [
+"v20260603-portal-escalations-omega-ultra"
+],
+"dragon-crown-frontend": [
+"v20260603-portal-escalations-omega-ultra"
+],
+"eternal-dragon": [
+"7.7.7"
+],
+"eternal-gateway": [
+"7.7.7",
+"7.7.8"
+],
+"fastpass": [
+"7.7.7"
+],
+"kore-bank-artifacts": [
+"7.7.7"
+],
+"kore-regulator-packs": [
+"7.7.8"
+],
+"kore-verification-portal": [
+"7.7.9-defab2-1783348138"
+],
+"autoheal-controller": [
+"0.3.0-errorbus-20260811"
+],
+"korebridge": [
+"10.7.7",
+"7.7.7"
+],
+"validator": [
+"10.7.7",
+"77.7.7"
+],
+"korenet/koreoracle": [
+"7.7.7"
+],
+"chat-gateway@sha256": [
+"695f3838d9235bdcd8b0a9f3bb8e4fc79719a6cae1f8a9de5d64247f14d7f31f"
+],
+"korenet/globalpipelines@sha256": [
+"bee6380c3634a9823329257b9116b5051862aef0b40aec3da9c683e0e69658f8"
+],
+"mcp/jwt-issuance": [
+"omega777-20260723"
+],
+"korepulse@sha256": [
+"8c411a6118f066e86ceabfb7712dd2fe1b7730bba55f30014fa1b4969e52c4af"
+],
+"platform/korenet-platform@sha256": [
+"8647abfb285bd2134b35e22c0887c73e741cf67f294800ecaa269f550d79c251"
+],
+"mcp-atomic-settlement": [
+"20260715-showerr-fix"
+],
+"mcp/bank": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/blockchainmonitor": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/bob@sha256": [
+"58442e76c5ad7a9760dfd394a4589192a0cc0c03a3a28710b91176c7638d2c38"
+],
+"mcp/churn-intelligence": [
+"latest"
+],
+"mcp/compliance": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp-control-plane": [
+"auth-f4a21065f1"
+],
+"mcp/coordinator@sha256": [
+"91e7cee27907bb2088e5d580c90b89bf94aed61775e741e6dcf883fb8204a40b"
+],
+"mcp/corebanking": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/devin": [
+"20260716-toolnames-dualreg"
+],
+"mcp/dream@sha256": [
+"333465f7b469b8c380e252f588f3ff9c0464a5a5991e777b72a61034e9366f84"
+],
+"mcp/economic-brain@sha256": [
+"5c1c881e881c6c8f6d0fa911c92e01f62adc5c2ae357730bacbb64185d8ce86a"
+],
+"mcp/enterprise-operations": [
+"1.0.1-20260721-mcpfleet"
+],
+"mcp/escrow-smart-contracts": [
+"20260715-showerr-fix"
+],
+"mcp/eventbus": [
+"20260715-showerr-fix"
+],
+"mcp/eventgrid": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/fabric-proxy": [
+"20260721-health-repair"
+],
+"mcp/flashloan": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/forex": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/foundry-toolkit": [
+"20260716-toolnames-dualreg"
+],
+"mcp/fundstracker": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/gbcc": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/genesis@sha256": [
+"7627e814dbe2d2e60ca881c368673635a7861d57f53ea679fc8661afe9459313"
+],
+"mcp/github@sha256": [
+"32cb2dcc34c3ea62d96e3047af9690a7e3b582637e463e1a7e36702f724c3ae7"
+],
+"mcp/golive": [
+"20260719-showerr-fix"
+],
+"mcp/governance": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/graph": [
+"1.2.1"
+],
+"mcp/intent@sha256": [
+"61778610273ca7e9b5854aac24fd6f40c877ab10588c652dcdb6281854275de0"
+],
+"mcp/knowledge-graph@sha256": [
+"949e0fc5b0c2179c67c32cb5ca9853970b3a79d6ee5d862ed0c077836de0af30"
+],
+"mcp/koreaudit": [
+"1.0.0-audit1"
+],
+"mcp/korebridge": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/korehq": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/koreid": [
+"1.0.0-20260725-mcpfleet"
+],
+"mcp/korenation": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/korenet-server@sha256": [
+"e52f3a4de112bff7163ccb48eaa6fa4e5c682fa9d6aa95ea19f102c439deb03a"
+],
+"mcp/koreops": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/koreoracle@sha256": [
+"1824767fc238e457ab9324f53cb1cc5da8b81f8d6b59020f15920166a7d606cb"
+],
+"mcp/koreorchestrator": [
+"1.0.0-20260725-mcpfleet"
+],
+"mcp/korepay": [
+"latest"
+],
+"mcp/korerouter": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/koretradex": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/korevaults@sha256": [
+"eebaeac0839f17b1646832f4b8c6de1b015eaba93ba888c9e6aaebcecc90445d"
+],
+"mcp/kors": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/ledger": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/lickdashboard": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp-life-os-server": [
+"1.0.0"
+],
+"mcp/logicapps": [
+"1.0.0"
+],
+"mcp/memory@sha256": [
+"a0195fff716ad400b8e04c9c91d40f57a5f2c969d605e4f8fde27fa5977b8140"
+],
+"mcp/omniview": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/onboarding": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/onekore": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/payments": [
+"20260715-showerr-fix"
+],
+"mcp/pnr": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/postgres": [
+"20260716-toolnames-dualreg"
+],
+"mcp/presence@sha256": [
+"af42f4f661cbdc35e551649d84ff20fe5caed6bd1e4ff1f2f481f13a379376eb"
+],
+"mcp/railsync": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/reconciliation": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/redis": [
+"20260716-toolnames-dualreg"
+],
+"mcp/runbook-executor@sha256": [
+"3302ca28d8d0a541d394aaae506521b0ee0549cbe8c294de4baf1320658ddb13"
+],
+"mcp/sentinel@sha256": [
+"e1a441b091ab48b8585c35b825d755f8247494e013a65f2e1608bd2566ec8386"
+],
+"mcp/sentinel-monitor": [
+"1.0.2-20260725-fabric"
+],
+"mcp/servicebus": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/settlement-server": [
+"20260715-showerr-fix"
+],
+"mcp/simulation@sha256": [
+"4da677aa05953ecb600d59ab64dd59866ad9c979542500f4093b9309408b1915"
+],
+"mcp/skills": [
+"1.0.0"
+],
+"mcp/sovereign-signing@sha256": [
+"36b05223bd1722756dc45c25918b9177fd38887ed23f85d1292d8345de70bab3"
+],
+"mcp/stablecoin": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/suite-products": [
+"1.0.0-20260721-mcpfleet"
+],
+"mcp/testing": [
+"1.0.0"
+],
+"mcp/treasury-ops": [
+"1.0.0-20260920-6fca51f"
+],
+"mcp/ull": [
+"20260715-showerr-fix"
+],
+"mcp/vectormesh@sha256": [
+"1f38cddd9ff8b35dcb8763e8d1a2c26db71fdd9181313b315acf1d14afcf6bab"
+],
+"mcp/verification": [
+"1.0.0"
+],
+"mcp/workiq-copilot": [
+"1.0.0"
+],
+"mcp/workiq-onedrive": [
+"1.0.0"
+],
+"mcp/workiq-sharepoint": [
+"1.0.0"
+],
+"mcp/workiq-teams": [
+"1.0.0"
+],
+"korenet/teams-inbound-responder": [
+"1.1.0"
+],
+"acb-module": [
+"77.7.38"
+],
+"afra-module": [
+"afra-site-20260814"
+],
+"block07-module": [
+"77.7.38"
+],
+"bryan-module": [
+"7.7.7"
+],
+"education-module": [
+"77.7.38"
+],
+"gru-module": [
+"77.7.38"
+],
+"healthcare-module": [
+"77.7.38"
+],
+"laura-module": [
+"7.7.7"
+],
+"life-orchestrator": [
+"7.7.7"
+],
+"sovereignglobal-module": [
+"77.7.38"
+],
+"treaty-module": [
+"77.7.38"
+],
+"ubi-module": [
+"77.7.38"
+],
+"afri-commodity-nexus": [
+"7.7.7",
+"77.7.7"
+],
+"afri-token": [
+"7.7.7",
+"77.7.7"
+],
+"africa-dashboard": [
+"7.7.7",
+"svc-48e766f422"
+],
+"korenet/agent-heartbeat": [
+"latest"
+],
+"alie": [
+"7.7.7"
+],
+"autoheal-monitoring": [
+"7.7.7",
+"77.7.7"
+],
+"balkc-ledger": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/benjii-dashboard@sha256": [
+"e3e45f832b2c0b4c78e4d4278a92d1e8c5be51360c9cf58b2c2af1d437ec85d4"
+],
+"bitcoinservice": [
+"7.7.7"
+],
+"bridge-bsc-polygon": [
+"7.7.7",
+"77.7.7"
+],
+"bridge-eth-btc": [
+"7.7.7",
+"77.7.7"
+],
+"bridge-tron-eth": [
+"7.7.7",
+"77.7.7"
+],
+"bullion-backed-carbon": [
+"7.7.7",
+"77.7.7"
+],
+"carbon-credits": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/card-pairing-portal": [
+"3.0.0",
+"7.7.7"
+],
+"korenet/cards-portal": [
+"3.0.0",
+"7.7.7"
+],
+"community-projects-tax": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/controlcenter-frontend": [
+"20260725-kcm1payroll",
+"7.7.7"
+],
+"credential-lifecycle": [
+"7.7.7",
+"77.7.7"
+],
+"cryptohostservice": [
+"7.7.7"
+],
+"deploy-job": [
+"7.7.7",
+"77.7.7"
+],
+"devinai-integration": [
+"7.7.7"
+],
+"diamond-certification": [
+"7.7.7",
+"77.7.7"
+],
+"emperor-satoshi": [
+"7.7.7"
+],
+"energy-credits": [
+"7.7.7",
+"77.7.7"
+],
+"eternal-dragon@sha256": [
+"87facc68160503a31a9722f19ffd9e1386c0f017cd828c03f05562e5d77b1e56"
+],
+"ethereum-node": [
+"7.7.7",
+"77.7.7"
+],
+"extensions": [
+"7.7.7",
+"77.7.7"
+],
+"fnb-edge@sha256": [
+"ed68eac445ee219d8d4b1474fde8bbc03b4493e864ca7af998fd54568f6d84e2"
+],
+"fnb-qa-harness": [
+"1.0.1"
+],
+"form-43-101": [
+"7.7.7",
+"77.7.7"
+],
+"fux-token": [
+"7.7.7",
+"77.7.7"
+],
+"fx": [
+"7.7.7"
+],
+"gfv-tokens": [
+"7.7.7",
+"77.7.7"
+],
+"globalmesh": [
+"7.7.7"
+],
+"korenet/globalmesh-dashboard": [
+"7.7.7",
+"77.7.7"
+],
+"grafana-dashboard": [
+"7.7.7",
+"77.7.7"
+],
+"green-bonds": [
+"7.7.7",
+"77.7.7"
+],
+"hummingbird": [
+"7.7.7"
+],
+"international-receptors": [
+"7.7.7",
+"77.7.7"
+],
+"iot-rfid-tracking": [
+"7.7.7",
+"77.7.7"
+],
+"kma": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/kore-jpm-callback-unifier": [
+"77.7.8"
+],
+"korenet/kore-jpm-gateway-v2": [
+"20260723-live"
+],
+"korenet/kore-jpm-ledger-oracle": [
+"20260723-live"
+],
+"korenet/kore-jpm-regulator-hologram": [
+"20260723-live"
+],
+"korenet/kore-jpm-visibility-godmode": [
+"20260723-live"
+],
+"koredoctor": [
+"7.7.7"
+],
+"koreexchange": [
+"7.7.7"
+],
+"koreguard": [
+"7.7.7"
+],
+"koremesh": [
+"7.7.7"
+],
+"korenation": [
+"4.5.2",
+"7.7.7"
+],
+"accounts-orchestrator": [
+"20260429-live1",
+"7.7.7"
+],
+"korenet/benjii-frontend": [
+"77.7.7"
+],
+"cardportal": [
+"20260921-upstreamfix",
+"m365-20260727"
+],
+"central-orchestration": [
+"7.7.7",
+"77.7.7"
+],
+"compliance-policy": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/compliance-sa": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/cryptohostservice@sha256": [
+"a32acfa17f0c0989f2715de265ca7162cee7de8145f04ebcec375829f22825ad"
+],
+"cryptohost-service": [
+"7.7.7"
+],
+"korenet/customer-portal": [
+"77.7.7"
+],
+"korenet/dead-man-switch": [
+"20260429-live1"
+],
+"deploymentorchestrator": [
+"registry-20260427-live-3"
+],
+"forensic-pack": [
+"77.7.38",
+"77.7.7"
+],
+"gbcc-transactionflow": [
+"20260429-live1"
+],
+"governance-audit": [
+"7.7.7",
+"77.7.7"
+],
+"jpm-genesis": [
+"20260429-live1"
+],
+"kcm1-launch@sha256": [
+"ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292"
+],
+"kore-orch": [
+"77.7.7"
+],
+"koreglobal": [
+"7.7.7",
+"77.7.7"
+],
+"korenation-module": [
+"7.7.7"
+],
+"korenet-api-client": [
+"7.7.7",
+"77.7.7"
+],
+"koreoracle": [
+"7.7.7"
+],
+"koreorchestrator": [
+"20260429-live1",
+"7.7.7"
+],
+"kores2siban": [
+"7.7.7",
+"77.7.7"
+],
+"lick": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/microsoftfabric-integration@sha256": [
+"7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e"
+],
+"migration-runner": [
+"7.7.7",
+"77.7.7"
+],
+"mlg-anomaly-hunt": [
+"20260429-live2",
+"7.7.7"
+],
+"one-korenet": [
+"7.7.7",
+"77.7.38"
+],
+"optimization-engine": [
+"7.7.7",
+"77.7.7"
+],
+"paylockx-frontend": [
+"7.7.7"
+],
+"physical-storage-network": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/post-genesis-verification": [
+"20260429-live1"
+],
+"korenet/pre-genesis-readiness": [
+"20260429-live1"
+],
+"reliability-service": [
+"7.7.7",
+"77.7.7"
+],
+"risk-engine": [
+"7.7.7",
+"77.7.7"
+],
+"satellite-verification": [
+"7.7.7",
+"77.7.7"
+],
+"security-enforcement": [
+"7.7.7",
+"77.7.7"
+],
+"sentinel-inbound-worker": [
+"7.7.7",
+"7814941cfa5c87f3e5d904113f7f163fa36a5141"
+],
+"korenet/sentinel-sa": [
+"20260429-live1"
+],
+"korenet/sentinel-worker": [
+"4e785e7e2fcb5ef93c8ea37efbed9765c458f58b",
+"7.7.7"
+],
+"shadow-balancing": [
+"7.7.7",
+"77.7.7"
+],
+"spot-commodity-exchange": [
+"7.7.7",
+"77.7.7"
+],
+"korenet/approvals-host@sha256": [
+"e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+],
+"threat-defense": [
+"7.7.7",
+"77.7.7"
+],
+"treasury-dashboard-build": [
+"7.7.7",
+"77.7.7"
+],
+"ual": [
+"7.7.7",
+"77.7.7"
+],
+"vale": [
+"10.7.7",
+"7.7.7",
+"77.7.7"
+],
+"watchdog@sha256": [
+"92125ac9a108efca0798900c49044e02cfe45e5cf7887f2272951a309a4119ac"
+],
+"korenet/genesis": [
+"7.7.8-fix"
+],
+"korenet-portal@sha256": [
+"ad2a2bf22c1be1275c60e620211a59573c0c591b364f4f88d9a51d13c8c557e3"
+],
+"watchdog": [
+"7.7.7",
+"77.7.42"
+],
+"koreops-pnr": [
+"20260731-golivestate"
+],
+"korepulse": [
+"7.7.7"
+],
+"korerouter": [
+"7.7.7"
+],
+"koresshdelivery": [
+"7.7.7"
+],
+"koretunnel": [
+"7.7.7"
+],
+"korevalues": [
+"7.7.7"
+],
+"korevaultdao": [
+"7.7.7"
+],
+"lickcli": [
+"7.7.7",
+"77.7.11"
+],
+"microsoftfabric-integration": [
+"7.7.7"
+],
+"nvidiaaifoundry-integration": [
+"7.7.7"
+],
+"omniview": [
+"20260427-omniview-livefix1",
+"7.7.7"
+],
+"paymentreconciliation@sha256": [
+"5445d54450af370659bf2f61d31a3eb4cb1516c854931f0a37345cc09bfd1d5e"
+],
+"quantum-handshake": [
+"7.7.7"
+],
+"reconciliation-cron": [
+"7.7.7"
+],
+"sentinel-omniview@sha256": [
+"ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a"
+],
+"sentinel-persona": [
+"7.7.7"
+],
+"signalr-integration": [
+"7.7.7"
+],
+"sniffsniff": [
+"7.7.7"
+],
+"stablecoin": [
+"7.7.7"
+],
+"ull": [
+"7.7.7"
+],
+"arming-control-plane:7.7.7@sha256": [
+"cea0f2dba213c54c755e1e30b4e2991a1ca98d917b6cee6b5f9ddb3360dbf0de"
+],
+"bank-onboarding@sha256": [
+"d8180591450a43d18bf753bd638f778cb4db444b628126836ac5190facaca5d8"
+],
+"validation-gate": [
+"7.7.7"
+],
+"blockchain-monitor@sha256": [
+"c4eb4c724a960f42c8cfa1b99af39bb80b010d77536aa3118cb78182c24a4aa0"
+],
+"celestial-quantum-orchestrator@sha256": [
+"7ce3835874a798022c27e49e7e92f0b922ec7bbc74e9d8144d80bba5b0a301aa"
+],
+"cryptohostservice.module": [
+"7.7.7"
+],
+"korenet": [
+"7.7.7"
+],
+"auth": [
+"7.7.7"
+],
+"azureeventgrid-integration": [
+"7.7.7"
+],
+"banking@sha256": [
+"7f3eccc3a5204693fab1f4c42162659149eb623591ef00f3c85c5657f72ecc00"
+],
+"korenet/bankserv-sa": [
+"7.7.7"
+],
+"cardtokenvault": [
+"7.7.7"
+],
+"korenet/cases": [
+"7.7.7"
+],
+"korenet/channel-sa": [
+"7.7.7"
+],
+"korenet/clearing-sa": [
+"7.7.7"
+],
+"crypto": [
+"7.7.7"
+],
+"korenet.data": [
+"7.7.7"
+],
+"digitalbridge": [
+"7.7.7"
+],
+"fabric-data": [
+"7.7.14"
+],
+"korenet/glcontrol-sa": [
+"7.7.7"
+],
+"globalmesh-dashboard": [
+"7.7.7"
+],
+"korepayx": [
+"7.7.7"
+],
+"korevault-ledger": [
+"7.7.7"
+],
+"network-token-service@sha256": [
+"19e83feb3e10e56a5a245f5af52369aca18153f43b0683cf76730b9c15d99f4e"
+],
+"omnibridge": [
+"7.7.7"
+],
+"korenet/payments-sa": [
+"7.7.7"
+],
+"playbook-service": [
+"7.7.7"
+],
+"api": [
+"7.7.7"
+],
+"razorpay": [
+"7.7.7"
+],
+"rememberme": [
+"7.7.7"
+],
+"sahara": [
+"7.7.7"
+],
+"sentinel": [
+"7.7.7"
+],
+"smartcity": [
+"7.7.7"
+],
+"sovereignbridge": [
+"7.7.7"
+],
+"korenet/treasury-sa": [
+"7.7.7"
+],
+"uv": [
+"7.7.7"
+],
+"verify": [
+"7.7.7"
+],
+"korenet/visibility-engine-sa": [
+"7.7.7"
+],
+"wise": [
+"7.7.7"
+],
+"orchestration": [
+"7.7.7"
+],
+"payment-reconciliation": [
+"7.7.7"
+],
+"reporting-platform": [
+"7.7.7"
+],
+"sentinel-chat": [
+"7.7.7"
+],
+"sentinel-live-monitor": [
+"7.7.7"
+],
+"sentinel-omniview": [
+"7.7.7"
+],
+"satellite-network": [
+"77.7.7"
+],
+"universal-core": [
+"77.7.7"
+]
+}
