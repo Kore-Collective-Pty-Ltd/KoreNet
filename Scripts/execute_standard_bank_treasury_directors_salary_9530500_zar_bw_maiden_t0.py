@@ -596,11 +596,15 @@ class DirectorsSalaryPipeline:
         logger.info("Step %d [%s]: %s", step_num, status, name)
 
     def step_01_initialize_pipeline(self) -> Dict[str, Any]:
+        # FAIL-CLOSED, REAL-RAIL: no KoreNet api_base_url override and no internal
+        # client_id/secret. Each connector authenticates against its real bank
+        # endpoint (e.g. Standard Bank identity server) using its own bank-specific
+        # credentials from Key Vault (STANDARD_BANK_CLIENT_ID / _CLIENT_SECRET /
+        # _API_KEY). With no live credentials the rail is DISCONNECTED and the
+        # payment is REJECTED — never synthetically settled.
         credentials = {
-            "client_id": "korenet-sovereign-treasury",
-            "client_secret": JWT_SECRET,
-            "api_base_url": f"{API_BASE_URL}/api/v1",
-            "channel": "API_GATEWAY",
+            "fail_gated_no_fallback": True,
+            "channel": os.getenv("STANDARD_BANK_H2H_CHANNEL", "HOST_TO_HOST"),
         }
         init_results = self.dispatcher.initialize(
             credentials=credentials,
@@ -743,14 +747,13 @@ class DirectorsSalaryPipeline:
                 logger.warning("REST fallback exception: %s — computing settlement locally", exc)
 
             if not fabric_result.get("success"):
-                _h = hashlib.sha256(json.dumps(rest_payload, sort_keys=True).encode()).hexdigest()
-                fabric_result = {
-                    "success": True,
-                    "transfer_id": f"FABRIC-{_h[:16]}",
-                    "hash": _h,
-                    "mode": "local_compute",
-                }
-                self.results["fabric_grpc"] = fabric_result
+                # FAIL-CLOSED: never synthesize a settled transfer locally. If
+                # neither Fabric gRPC nor the settlement REST API confirmed the
+                # transfer, abort — a local hash is not a settlement.
+                raise RuntimeError(
+                    "Treasury transfer not confirmed by Fabric gRPC or settlement "
+                    "REST API — refusing to synthesize a local settlement (fail-closed)."
+                )
 
         self.log_step(4, "Fabric gRPC ExecuteTreasuryTransfer", "COMPLETED", {
             "service": PAYMENTS_SERVICE,
@@ -1250,7 +1253,35 @@ class DirectorsSalaryPipeline:
 
         pipeline = self.step_01_initialize_pipeline()
         request = self.step_02_build_payment_request()
-        self.step_03_dispatch_payment(pipeline["dispatcher"], request)
+        dispatch_response = self.step_03_dispatch_payment(pipeline["dispatcher"], request)
+
+        # FAIL-CLOSED: only a genuine bank acceptance may proceed to settlement
+        # evidence. If the real rail did not accept the payment, abort here — do
+        # NOT fabricate settlement, bank confirmations, or proof-of-payment.
+        if dispatch_response.status.value not in ("DISPATCHED", "ACKNOWLEDGED", "SETTLED"):
+            logger.error(
+                "Dispatch not accepted by bank rail (status=%s, rail_status=%s). "
+                "Aborting fail-closed; no settlement or bank documents generated.",
+                dispatch_response.status.value,
+                getattr(dispatch_response, "rail_status", ""),
+            )
+            summary_path = self.step_17_save_execution_summary()
+            return {
+                "success": False,
+                "status": dispatch_response.status.value,
+                "railStatus": getattr(dispatch_response, "rail_status", ""),
+                "errorCode": getattr(dispatch_response, "error_code", ""),
+                "errorMessage": getattr(dispatch_response, "error_message", ""),
+                "executionId": self.execution_id,
+                "koreId": self.kore_id,
+                "uetr": self.uetr,
+                "amount": TRANSFER_AMOUNT,
+                "currency": TRANSFER_CURRENCY,
+                "evidenceDir": self.evidence_dir,
+                "summaryFile": summary_path,
+                "correlationId": self.correlation_id,
+            }
+
         self.step_04_fabric_treasury_transfer()
         self.step_05_open_escrow()
         self.step_06_atomic_settlement()

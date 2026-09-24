@@ -34,7 +34,6 @@ CLIENT_ID_RE = re.compile(
 CLIENT_ID_PLACEHOLDER = "REPLACE_WITH_TIER_ONE_CLIENT_ID"
 FIELD_MANAGER = "tier-one-trading-rollout"
 RESOURCES = (
-    ("configmap", "tier-one-trading-upstreams"),
     ("networkpolicy", "allow-tier-one-trading-to-koreoracle"),
     ("secretproviderclass", "tier-one-trading-keyvault"),
     ("serviceaccount", "tier-one-trading"),
@@ -110,7 +109,6 @@ def build_reconciliation_manifest(rendered: str) -> str:
     secret_provider = by_kind["SecretProviderClass"]
     service_account = by_kind["ServiceAccount"]
     deployment = by_kind["Deployment"]
-    config_map = by_kind["ConfigMap"]
     container = next(
         item
         for item in deployment["spec"]["template"]["spec"]["containers"]
@@ -118,7 +116,6 @@ def build_reconciliation_manifest(rendered: str) -> str:
     )
     m365_env = [item for item in container["env"] if item["name"] in M365_AUTH_ENV]
     reconciliation = [
-        config_map,
         {
             "apiVersion": secret_provider["apiVersion"],
             "kind": "SecretProviderClass",
@@ -166,7 +163,7 @@ def build_reconciliation_manifest(rendered: str) -> str:
 
 
 def build_remaining_manifest(rendered: str) -> str:
-    reconciled_kinds = {"ConfigMap", "SecretProviderClass", "ServiceAccount", "Deployment"}
+    reconciled_kinds = {"SecretProviderClass", "ServiceAccount", "Deployment"}
     documents = [
         document
         for document in yaml.safe_load_all(rendered)

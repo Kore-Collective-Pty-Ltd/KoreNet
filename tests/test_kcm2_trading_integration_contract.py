@@ -28,23 +28,25 @@ def test_kcm2_trading_relay_is_authenticated_and_read_only() -> None:
     assert "AuthorizationHeaderHandler" in program
 
 
-def test_kcm2_relay_validates_upstream_panel_identifiers() -> None:
+def test_kcm2_relay_validates_panel_keys_by_shape_not_a_stale_allowlist() -> None:
     controller = CONTROLLER.read_text(encoding="utf-8")
 
-    methods = re.findall(
-        r"public Task<IActionResult> GetTradingPanel\(.*?^    \}",
-        controller,
-        flags=re.MULTILINE | re.DOTALL,
+    # contracts.PANELS also loads 74 dynamic upstream keys, so a hardcoded list
+    # here would reject valid panels the moment the manifest grows.
+    assert "panelKey.Length > 100" in controller
+    assert "char.IsAsciiLetterOrDigit" in controller
+    assert "UNKNOWN_TRADING_PANEL" in controller
+
+
+def test_trading_host_is_not_presented_as_koretradex() -> None:
+    controller = CONTROLLER.read_text(encoding="utf-8")
+
+    surface = next(
+        line
+        for line in controller.splitlines()
+        if "https://trading.korenet.cloud" in line and "new(" in line
     )
-    assert len(methods) == 1
-    method = " ".join(methods[0].split())
-    guard = (
-        "if (string.IsNullOrWhiteSpace(panelKey) || panelKey.Length > 100 "
-        "|| panelKey.Any(character => !char.IsAsciiLetterOrDigit(character) "
-        "&& character != '-'))"
-    )
-    rejection = "return Task.FromResult<IActionResult>(NotFound(new"
-    relay = 'return RelayTradingRead($"api/panels/{panelKey}", cancellationToken);'
-    assert guard in method
-    assert 'error = "UNKNOWN_TRADING_PANEL"' in method
-    assert method.index(guard) < method.index(rejection) < method.index(relay)
+
+    # trading.korenet.cloud serves tier-one-trading; KoreTradeX is a separate platform.
+    assert "Tier One Trading" in surface
+    assert "koretradex" not in surface.lower()

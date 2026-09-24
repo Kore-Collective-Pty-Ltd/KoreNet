@@ -28,7 +28,7 @@ currentState:
   winningIngressCreated: "2026-06-14T00:05:40Z"
   backend: admin-portal:8080
   deployment: default/admin-portal
-  runningImage: korenetsacr.azurecr.io/admin-portal:live-20260726
+  runningImage: korenetsacr.azurecr.io/admin-portal:77.7.7
   ready: 2/2
   authCallbackRegistered: true
   shadowedIngresses:

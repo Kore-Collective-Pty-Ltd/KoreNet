@@ -42,6 +42,7 @@ __all__ = [
     "compute_commitment",
     "verify_block07",
     "verify_sealed_block07",
+    "seal_signing_bytes",
     "COMMITMENT_DOMAIN",
     "COMMITMENT_DOMAIN_V1",
     "CANONICAL_PROTOCOL_VERSION",
@@ -105,19 +106,30 @@ class SignerAuthority:
     key_id: str
     key_vault_ref: str
     certificate_thumbprint: Optional[str] = None
+    certificate_pem: Optional[bytes] = None
+    algorithm: str = "RS256"
 
     def __post_init__(self) -> None:
+        if self.algorithm not in ("RS256", "ES256"):
+            raise ValueError("SignerAuthority.algorithm must be RS256 or ES256")
         if not isinstance(self.key_id, str) or not self.key_id.strip():
             raise ValueError("SignerAuthority.key_id must be a nonempty string")
         if not isinstance(self.key_vault_ref, str) or not self.key_vault_ref.strip():
             raise ValueError("SignerAuthority.key_vault_ref must be a nonempty string")
         if self.certificate_thumbprint is not None and (
             not isinstance(self.certificate_thumbprint, str)
-            or re.fullmatch(r"[0-9a-fA-F]{40,64}", self.certificate_thumbprint) is None
+            or re.fullmatch(
+                r"(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})", self.certificate_thumbprint
+            )
+            is None
         ):
             raise ValueError(
-                "SignerAuthority.certificate_thumbprint must be a 40-64 char hex thumbprint"
+                "SignerAuthority.certificate_thumbprint must be a 40 or 64 char hex thumbprint"
             )
+        if self.certificate_pem is not None and (
+            not isinstance(self.certificate_pem, bytes) or not self.certificate_pem
+        ):
+            raise ValueError("SignerAuthority.certificate_pem must be nonempty bytes")
 
 
 @dataclass
@@ -813,6 +825,28 @@ def _check_chain_linkage(
     return question, CheckStatus.PASS, f"chain linkage confirmed to {expected}"
 
 
+def seal_signing_bytes(
+    envelope: Mapping[str, Any], authority: SignerAuthority
+) -> bytes:
+    """Domain-separated co-signature input; excludes the co-signature itself."""
+    domain = (
+        f"korenet.genesis.block07.seal.{authority.algorithm.lower()}.v1\x00".encode(
+            "ascii"
+        )
+    )
+    return domain + canonical_bytes(
+        {
+            "algorithm": authority.algorithm,
+            "signerKeyId": authority.key_id,
+            "signerKeyVaultRef": authority.key_vault_ref,
+            "certificateThumbprint": (authority.certificate_thumbprint or "").lower(),
+            "canonicalSha256": envelope.get("canonical_sha256"),
+            "lickSignatureHex": envelope.get("lick_signature_hex"),
+            "evidence": envelope.get("evidence"),
+        }
+    )
+
+
 def _check_signer_authority(
     envelope: Mapping[str, Any],
     authority: Optional[SignerAuthority],
@@ -860,10 +894,44 @@ def _check_signer_authority(
             "seal certificate thumbprint is missing or does not match the "
             "declared trust anchor",
         )
+    if authority.certificate_pem is None:
+        return CheckStatus.UNRESOLVED, "trusted signer certificate was not supplied"
+    signature = envelope.get("sovereign_signature_base64")
+    if signature is None:
+        return CheckStatus.UNRESOLVED, "sovereign co-signature was not supplied"
+    if envelope.get("sovereign_signature_algorithm") != authority.algorithm:
+        return (
+            CheckStatus.FAIL,
+            "co-signature algorithm differs from the trusted authority",
+        )
+    if not isinstance(signature, str) or not signature:
+        return CheckStatus.FAIL, "sovereign co-signature must be nonempty base64"
+    try:
+        from korenet_infrastructure.genesis.block07_signature import (
+            verify_seal_signature,
+        )
+
+        verify_seal_signature(
+            seal_signing_bytes(envelope, authority),
+            signature,
+            authority.certificate_pem,
+            authority.certificate_thumbprint,
+            authority.algorithm,
+        )
+    except ImportError:
+        return (
+            CheckStatus.UNRESOLVED,
+            "cryptography dependency unavailable for signature verification",
+        )
+    except (ValueError, TypeError):
+        return (
+            CheckStatus.FAIL,
+            "sovereign co-signature or trusted certificate is invalid",
+        )
     return (
         CheckStatus.PASS,
-        f"signature verified and attributed to declared signer {authority.key_id} "
-        f"anchored at {authority.key_vault_ref}",
+        "Co-signature verifies against the externally pinned certificate; "
+        "this is certificate pinning, not CA-chain or revocation validation",
     )
 
 

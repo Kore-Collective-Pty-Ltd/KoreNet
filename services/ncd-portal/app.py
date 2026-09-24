@@ -2646,9 +2646,14 @@ def _pg_registry_enabled() -> bool:
     NCD pod reads/writes the single shared Postgres DB instead of its per-pod
     PVC ``ncd_registry.json``.
     """
-    if os.environ.get("KORENET_NCD_PG_REGISTRY", "").strip() == "0":
-        return False
-    return bool(os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip())
+    from korenet_infrastructure.persistence import ncd_event_outbox
+
+    configured = os.environ.get("KORENET_NCD_PG_REGISTRY", "").strip() != "0" and bool(
+        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    )
+    if ncd_event_outbox.enabled() and not configured:
+        raise RuntimeError("NCD outbox requires the authoritative PostgreSQL registry")
+    return configured
 
 
 def _load_registry() -> list:
@@ -6804,6 +6809,27 @@ def api_download(filename):
     safe_filename = os.path.basename(filename)
     if not safe_filename or safe_filename != filename:
         return jsonify({"error": "Invalid filename"}), 400
+    existing_only = request.args.get("existing_only")
+    if existing_only not in (None, "true", "false"):
+        return jsonify({"error": "existing_only must be true or false"}), 400
+    if existing_only == "true":
+        existing = _find_pack_file(safe_filename)
+        if not existing:
+            return (
+                jsonify(
+                    {
+                        "error": "Existing document not found on this replica",
+                        "code": "NCD-DOC-NOT-FOUND",
+                        "existingOnly": True,
+                        "regenerationPerformed": False,
+                    }
+                ),
+                404,
+            )
+        response = send_file(existing, as_attachment=True, download_name=safe_filename)
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-NCD-Document-Source"] = "existing-file"
+        return response
     # Clean up old packs before searching
     _cleanup_old_ncd_packs()
     newest = _find_pack_file(safe_filename)

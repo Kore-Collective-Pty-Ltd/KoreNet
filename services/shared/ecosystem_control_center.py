@@ -111,8 +111,12 @@ def load_product_fabric() -> Dict[str, Any]:
         raise RuntimeError(f"OmegaFinal product fabric is unavailable: {path}") from error
     if not isinstance(document, dict) or document.get("schema") != PRODUCT_FABRIC_SCHEMA:
         raise RuntimeError("OmegaFinal product fabric schema is invalid")
+    if document.get("mode") not in ("OMEGAFINAL", "OMEGA_FULL"):
+        raise RuntimeError("unsupported product-fabric mode")
     if not isinstance(document.get("products"), list) or not document["products"]:
         raise RuntimeError("OmegaFinal product fabric has no product panels")
+    document["operatingMode"] = "OMEGA_FULL"
+    document["modeEvidenceScope"] = "CONFIGURATION_ONLY"
     return document
 
 

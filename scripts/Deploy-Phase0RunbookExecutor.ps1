@@ -151,7 +151,7 @@ function Test-TrustedAuthorityRegistry {
         $i++
     }
     # Return the minified JSON to store verbatim (schema-validated).
-    return ($list | ConvertTo-Json -Depth 20 -Compress)
+    return (ConvertTo-Json -InputObject $list -Depth 20 -Compress)
 }
 
 # ===========================================================================
