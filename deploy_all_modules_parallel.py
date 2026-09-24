@@ -4,13 +4,14 @@ Deploy All KoreNet Modules in Parallel
 Deploys all modules from modules.json using kubectl to bypass Helm ownership issues
 """
 
-import subprocess
-import json
 import concurrent.futures
-import yaml
+import json
 import os
+import subprocess
 import time
 from datetime import datetime
+
+import yaml
 
 
 def fix_secret_ownership():
