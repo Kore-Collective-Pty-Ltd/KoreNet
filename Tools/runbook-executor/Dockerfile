@@ -285,6 +285,7 @@ COPY Scripts/rb_bank_pairing_nostro_classify_001.py ./Scripts/rb_bank_pairing_no
 # cannot silently diverge from Fabric.Data without the handler refusing to run it.
 COPY Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql ./fabric-amount-migration.sql
 COPY config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml ./config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml
+COPY config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
