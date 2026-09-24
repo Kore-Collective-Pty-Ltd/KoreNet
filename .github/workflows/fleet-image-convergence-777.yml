@@ -43,6 +43,11 @@ on:
         required: false
         default: "3"
         type: string
+      exclude_deployments:
+        description: "Comma-separated namespace/name list to skip (known-bad targets)"
+        required: false
+        default: ""
+        type: string
       executor_image:
         description: "Executor image digest for provenance logging only"
         required: false
@@ -105,6 +110,7 @@ jobs:
           IN_OFFSET: ${{ inputs.batch_offset }}
           IN_SIZE: ${{ inputs.batch_size }}
           IN_MAXFAIL: ${{ inputs.max_failures }}
+          IN_EXCLUDE: ${{ inputs.exclude_deployments }}
         run: |
           set -euo pipefail
           pip install --quiet cryptography
