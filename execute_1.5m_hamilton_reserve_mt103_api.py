@@ -269,10 +269,10 @@ UETR:                 {mt103_data['uetr']}
 :20:{mt103_data['fields']['20']}
 :23B:{mt103_data['fields']['23B']}
 :32A:{mt103_data['fields']['32A']}
-:50K:{mt103_data['fields']['50K'].replace(chr(10), '\n')}
+:50K:{mt103_data['fields']['50K'].replace(chr(10), chr(10))}
 :52A:{mt103_data['fields']['52A']}
 :57A:{mt103_data['fields']['57A']}
-:59:{mt103_data['fields']['59'].replace(chr(10), '\n')}
+:59:{mt103_data['fields']['59'].replace(chr(10), chr(10))}
 :70:{mt103_data['fields']['70']}
 :71A:{mt103_data['fields']['71A']}
 :72:{mt103_data['fields']['72']}
@@ -445,14 +445,16 @@ def submit_to_production_rail(self, payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
+
 lick_key = _lick_shim()
 if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    raise RuntimeError(
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",

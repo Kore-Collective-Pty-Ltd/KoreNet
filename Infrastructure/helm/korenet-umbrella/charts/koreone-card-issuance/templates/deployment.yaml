@@ -77,7 +77,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
-            - name: Redis__ConnectionString
+            - name: ConnectionStrings__Redis
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
