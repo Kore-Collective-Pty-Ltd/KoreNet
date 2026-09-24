@@ -40,6 +40,11 @@ spec:
                 secretKeyRef:
                   name: korenet-api-vector-zulu-credentials
                   key: VECTOR_ZULU_LICK_KEY
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
             - name: Azure__Storage__ConnectionString
               valueFrom:
                 secretKeyRef:

@@ -54,8 +54,17 @@ def _entry(ref, side, amount, currency):
 
 
 def test_all_three_banks_are_registered():
-    assert registered_bics() == ("CEKOSKBX", "FIRNZAJJ", "SBZAZAJJ")
+    assert registered_bics() == ("BSHROMRU", "CEKOSKBX", "FIRNZAJJ", "SBZAZAJJ")
     assert profile_for("sbzazajj").bic == "SBZAZAJJ"
+
+
+def test_sohar_attributes_to_a_fresh_vault_not_the_config_record():
+    # Attributing to `oman_sohar_islamic_banking` would stack bank-confirmed
+    # credits on top of an unconfirmed OMR 12bn config figure.
+    sohar = profile_for("BSHROMRU")
+    assert sohar.vault_id == "VAULT-BSHROMRU"
+    assert sohar.currency == "OMR"
+    assert sohar.account_identifier == ""
 
 
 def test_unknown_bic_fails_closed():
@@ -66,7 +75,7 @@ def test_unknown_bic_fails_closed():
 def test_a_profile_requires_a_vault():
     with pytest.raises(ValueError, match="vault_id"):
         BankProfile(
-            bic="ZZTESTZZ",
+            bic="XXXXXXXX",
             bank_name="X",
             country_iso2="ZA",
             currency="ZAR",

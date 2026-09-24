@@ -208,4 +208,8 @@ def test_release_attestation_matches_deployed_digest() -> None:
     assert pinned[0].endswith("@" + release["imageDigest"])
     assert re.fullmatch(r"[a-f0-9]{40}", release["sourceCommit"])
     assert re.fullmatch(r"[a-z0-9]+", release["acrBuildId"])
-    assert re.fullmatch(r"[0-9]+", release["rolloutRunId"])
+    # A GitHub Actions run id, or the correlation id when the governed runbook rolled it.
+    assert re.fullmatch(
+        r"[0-9]+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+        release["rolloutRunId"],
+    )

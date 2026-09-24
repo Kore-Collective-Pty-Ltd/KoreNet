@@ -67,8 +67,31 @@ STANDARD_BANK_PROFILE = BankProfile(
     vault_id="STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
 )
 
+#: Sohar International Bank, Oman. No account exists yet - the bank has not
+#: answered whether one does (Form F-6), so account_identifier stays empty and
+#: nothing can post until a statement arrives bearing a resolved account.
+#:
+#: vault_id is deliberately a FRESH vault rather than the OMR 12,000,000,000
+#: `oman_sohar_islamic_banking` record in config/portal. That record is a
+#: config-file entry with no database row, no account number and no bank
+#: confirmation; attributing real credits to it would stack confirmed money on
+#: top of an unconfirmed figure and report the sum as one balance.
+SOHAR_OM_PROFILE = BankProfile(
+    bic="BSHROMRU",
+    bank_name="Sohar International Bank S.A.O.G",
+    country_iso2="OM",
+    currency="OMR",
+    vault_id="VAULT-BSHROMRU",
+)
+
 _PROFILES: Dict[str, BankProfile] = {
-    p.bic: p for p in (CSOB_SK_PROFILE, FNB_PROFILE, STANDARD_BANK_PROFILE)
+    p.bic: p
+    for p in (
+        CSOB_SK_PROFILE,
+        FNB_PROFILE,
+        STANDARD_BANK_PROFILE,
+        SOHAR_OM_PROFILE,
+    )
 }
 
 
