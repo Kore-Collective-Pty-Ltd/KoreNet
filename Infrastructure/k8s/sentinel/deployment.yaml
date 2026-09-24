@@ -43,7 +43,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: korenetsacr.azurecr.io/korenet/sentinel:77.7.7@sha256:176affe86065f5f04b551df1e896f1f0664a8a564de1acb30505810baf9c6232
+          image: korenetsacr.azurecr.io/korenet/sentinel:77.7.7@sha256:21d5ea6839d5af6f2b1dca0d6a613a7f8fdddddb32b0a5b743f2a5a756c04370
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

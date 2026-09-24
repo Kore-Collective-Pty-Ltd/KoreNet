@@ -1,0 +1,20 @@
+{{- if .Values.gateway.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "korenet-edge.fullname" . }}-gateway
+  labels:
+    {{- include "korenet-edge.labels" . | nindent 4 }}
+    korenet.io/component: mtls-gateway
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: korenet-edge-gateway
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: https
+      port: 443
+      targetPort: https
+      protocol: TCP
+{{- end }}

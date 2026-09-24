@@ -1,6 +1,6 @@
 image:
   repository: korenetsacr.azurecr.io/lick
-  tag: "77.7.7@sha256:e8e24a6bf7e5dbfc1a82512098b923c38f2956d681183dc8382f6a06bd7a63a3"
+  tag: "77.7.7@sha256:726df501f3c7beb768c04aa317259971665609819793b84a60a697bf40bf05c2"
   pullPolicy: Always
 replicaCount: 1
 service:

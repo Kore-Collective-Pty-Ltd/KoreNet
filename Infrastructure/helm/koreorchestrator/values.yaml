@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/koreorchestrator
-  tag: "77.7.7@sha256:5ceb34f47cd1a2760e93a52da45b834c135149e3b4369925402c2b74cdd1e96e"
+  tag: "77.7.7@sha256:9bd6054e87521fc68839049a11c47ab0066bece0e9a90ebcbe5654dd829c9251"
   pullPolicy: Always
 service:
   type: ClusterIP
