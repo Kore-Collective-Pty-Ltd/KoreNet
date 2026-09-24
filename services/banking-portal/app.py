@@ -40,6 +40,8 @@ from flask_cors import CORS
 from banking_navigation import DESIGNATIONS, ENDPOINT_MODULES, INTERNAL_VERSION, card_management_links, integration_contract, modules_for_platform_roles, modules_for_roles, navigation_for
 from continuity import continuity_posture
 from employee_activation import ACTIVATION_GATED_MODULES, checks_for_module, enforcement_enabled, evaluate_activation, module_requires_activation, register_record
+from employee_kyc import NON_SPENDING_FUNCTIONS, SPENDING_FUNCTIONS, evaluate_kyc, kyc_register_record, spending_function_for
+from employee_kyc import enforcement_enabled as kyc_enforcement_enabled
 from employee_privacy import employer_roles_present, identity_override_parameters
 from operational_fanout import IncidentRoutingError, route_incident, validate_fanout_config
 from platform_handoff import evaluate_platform_handoff
@@ -565,7 +567,8 @@ NOT_AUTHORIZED_TEMPLATE = """<!doctype html>
 </body></html>"""
 
 
-def _denied(reason: str, correlation_id: str, status: int, **context: object):
+def _denied(reason: str, correlation_id: str, status: int,
+        response_fields: dict | None = None, **context: object):
   """Refuse and audit. A failed audit escalates to 503 rather than allowing access."""
   slog("warning", reason, correlation_id=correlation_id, severity="MEDIUM", **context)
   try:
@@ -583,8 +586,10 @@ def _denied(reason: str, correlation_id: str, status: int, **context: object):
        correlation_id=correlation_id, severity="HIGH")
     return jsonify({"error": "Authorization audit unavailable",
             "correlationId": correlation_id}), 503
-  return jsonify({"error": "Forbidden", "reason": reason,
-          "correlationId": correlation_id}), status
+  body = {"error": "Forbidden", "reason": reason, "correlationId": correlation_id}
+  if response_fields:
+    body.update(response_fields)
+  return jsonify(body), status
 
 
 def _activation_record(email: str, correlation_id: str):
@@ -599,6 +604,22 @@ def _activation_record(email: str, correlation_id: str):
     return _api.get(path, params={"email": email}, correlation_id=correlation_id)
   except KoreNetAPIError as exc:
     slog("error", "employee_activation_source_unavailable",
+       error=str(exc), correlation_id=correlation_id, severity="HIGH")
+    return None
+
+
+def _kyc_record(email: str, correlation_id: str):
+  """Read the authoritative KYC decision record; unavailable stays unavailable."""
+  operator_record = kyc_register_record(email)
+  if operator_record is not None:
+    return operator_record
+  path = os.getenv("KOREBANK_KYC_PATH", "").strip()
+  if not path:
+    return None
+  try:
+    return _api.get(path, params={"email": email}, correlation_id=correlation_id)
+  except KoreNetAPIError as exc:
+    slog("error", "employee_kyc_source_unavailable",
        error=str(exc), correlation_id=correlation_id, severity="HIGH")
     return None
 
@@ -637,6 +658,26 @@ def _authorize_module(claims: dict):
           "employee_activation_required", correlation_id, 403,
           module=required_module, blockers=decision["blockers"],
           requiredChecks=list(checks_for_module(required_module)),
+        )
+    spending_function = spending_function_for(request.endpoint)
+    if kyc_enforcement_enabled() and spending_function is not None:
+      kyc_decision = evaluate_kyc(
+        _kyc_record(request.user_email, correlation_id),
+        employee_email=request.user_email,
+      )
+      g.employee_kyc = kyc_decision
+      if not kyc_decision["spendingAllowed"]:
+        return _denied(
+          "pre_spend_kyc_required", correlation_id, 403,
+          response_fields={
+            "reasonCode": kyc_decision["reasonCode"],
+            "kycState": kyc_decision["state"],
+            "spendingFunction": spending_function,
+          },
+          spendingFunction=spending_function,
+          kycState=kyc_decision["state"],
+          reasonCode=kyc_decision["reasonCode"],
+          blockers=kyc_decision["blockers"],
         )
     return None
   correlation_id = g.get("correlation_id", str(uuid.uuid4()))
@@ -2468,6 +2509,51 @@ def platform_readiness():
 def api_platform_handoff():
   return jsonify({
     **evaluate_platform_handoff(),
+    "correlationId": g.get("correlation_id", ""),
+  }), 200
+
+
+def _kyc_decision_for_session() -> dict:
+  return evaluate_kyc(
+    _kyc_record(request.user_email, g.get("correlation_id", "")),  # type: ignore[attr-defined]
+    employee_email=request.user_email,  # type: ignore[attr-defined]
+  )
+
+
+@app.route("/api/v1/kyc/status")
+@require_auth
+def api_v1_kyc_status():
+  """Compact KYC state for the signed-in employee (KYC_status_view).
+
+  Always reachable: viewing the decision that gates spending is itself a
+  permitted non-spending function. Carries state and receipt references only —
+  never identity documents.
+  """
+  decision = _kyc_decision_for_session()
+  return jsonify({
+    "state": decision["state"],
+    "spendingAllowed": decision["spendingAllowed"],
+    "reasonCode": decision["reasonCode"],
+    "kycVerificationId": decision["evidence"].get("kycVerificationId"),
+    "verifiedAtUtc": decision["evidence"].get("verifiedAtUtc"),
+    "correlationId": g.get("correlation_id", ""),
+  }), 200
+
+
+@app.route("/api/v1/kyc")
+@require_auth
+def api_v1_kyc():
+  """Full KYC decision posture for the signed-in employee."""
+  decision = _kyc_decision_for_session()
+  return jsonify({
+    "state": decision["state"],
+    "spendingAllowed": decision["spendingAllowed"],
+    "reasonCode": decision["reasonCode"],
+    "blockers": decision["blockers"],
+    "minimumRequirement": decision["minimumRequirement"],
+    "evidence": decision["evidence"],
+    "spendingFunctionsBlockedUntilApproved": list(SPENDING_FUNCTIONS),
+    "nonSpendingFunctionsPermitted": list(NON_SPENDING_FUNCTIONS),
     "correlationId": g.get("correlation_id", ""),
   }), 200
 
