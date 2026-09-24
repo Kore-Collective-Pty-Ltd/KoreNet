@@ -431,6 +431,7 @@ const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
   'RB-CRM-BENJII-SEARCH-ROLLOUT-001';
 const HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
 const KORETRADEX_INGRESS_RECONCILE_RUNBOOK_ID = 'RB-KORETRADEX-INGRESS-RECONCILE-001';
+const FLEET_IMAGE_CONVERGENCE_777_RUNBOOK_ID = 'RB-FLEET-IMAGE-CONVERGENCE-777-001';
 const KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID = 'RB-KORETRADEX-GITOPS-PREPARE-001';
 const KOREKYC_ENTRA_REGISTRATION_RUNBOOK_ID = 'RB-KOREKYC-ENTRA-REGISTRATION-001';
 const ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID =
@@ -5516,6 +5517,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Disabled by default pending reviewed GitOps retirement. Retires only default/korenet-koretradex after the Helm-owned ingress has been removed through its owning ArgoCD application. Refuses additional claimants before deletion, controller-managed targets, duplicate targets and an implicit execution mode. Keeps the declared console and Trading site separate. Spec and declared ingress remain SHA-256 pinned.',
   },
   {
+    runbookId: FLEET_IMAGE_CONVERGENCE_777_RUNBOOK_ID,
+    title: 'Fleet Image Convergence to Digest-Pinned 77.7.7',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FLEET_IMAGE_CONVERGENCE_777', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_fleet_image_convergence_777_001.py',
+    requiredParams: ['digestsManifestSha256', 'verificationOnly', 'scaleZeroToOne', 'batchOffset', 'batchSize'],
+    optionalParams: ['maxFailures'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FLEET-IMAGE-CONVERGENCE-777-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Disabled by default. Sets deployment container images to the SHA-256-pinned 77.7.7 digests from config/fleet/image-digests-77.7.7.json in bounded (namespace,name)-sorted batches of at most 50, waits on rollout, restores prior images on failure, and can scale spec.replicas=0 deployments to 1. Repos absent from the manifest fail closed — the deployment is skipped whole. Image and replica fields only; no ingress, service, secret, or deletion.',
+  },
+  {
     runbookId: CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID,
     title: 'CRM Benjii Search Static Asset Rollout',
     registered: true,
@@ -10384,6 +10406,25 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${KORETRADEX_INGRESS_RECONCILE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review ingress claimant and rollback evidence for koretradex.korenet.cloud.`);
+      }
+    } else if (runbookId === FLEET_IMAGE_CONVERGENCE_777_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_fleet_image_convergence_777_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(FLEET_IMAGE_CONVERGENCE_777_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${FLEET_IMAGE_CONVERGENCE_777_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review the batch report artifact and per-deployment rollback evidence before re-running.`);
       }
     } else if (runbookId === KOREBANK_SITE_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchKoreBankSiteRolloutRunbook(
