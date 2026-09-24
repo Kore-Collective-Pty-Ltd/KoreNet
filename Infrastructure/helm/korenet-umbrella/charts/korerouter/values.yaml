@@ -77,7 +77,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
-    value: http://+:80
+    value: http://+:8080
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: Orchestration__WorkflowEnabled
