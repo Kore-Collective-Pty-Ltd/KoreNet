@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/sentinel-web
   pullPolicy: IfNotPresent
-  tag: 77.7.7
+  tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 imagePullSecrets:
   - name: acr-secret
@@ -143,7 +143,7 @@ africanAiSidecar:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/african-ai-engine
-    tag: 77.7.7
+    tag: "77.7.7@sha256:6dab73a11c81d97f25d0363bd0da11aab29a29c11f1258aa99d05063f138a54e"
     pullPolicy: Always
   port: 8080
   env:

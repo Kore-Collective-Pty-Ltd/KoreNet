@@ -30,7 +30,7 @@ spec:
 
       containers:
         - name: mcp-github
-          image: "korenetsacr.azurecr.io/mcp/github:77.7.7"
+          image: "korenetsacr.azurecr.io/mcp/github:77.7.7@sha256:e11eaeb980db63d6fbff65e79f3cc5c52412ebe041ecbbf0db44782f5e6c2510"
           imagePullPolicy: Always
 
           ports:

@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/paylocksx
   pullPolicy: Always
-  tag: 77.7.7
+  tag: "77.7.7@sha256:75fe57360df0608f72ccf176227b93a52245f84158c74b5b2547a95bfb4247be"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:

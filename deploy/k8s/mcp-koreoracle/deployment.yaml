@@ -30,7 +30,7 @@ spec:
 
       containers:
         - name: mcp-koreoracle
-          image: "korenetsacr.azurecr.io/mcp/koreoracle:77.7.7"
+          image: "korenetsacr.azurecr.io/mcp/koreoracle:77.7.7@sha256:65dece080185ae57d75d900055b846467bb183270472faadc1b397320277dbfd"
           imagePullPolicy: Always
 
           ports:

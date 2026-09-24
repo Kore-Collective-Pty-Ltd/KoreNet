@@ -125,7 +125,7 @@ spec:
               app: omega30-kyc-intelligence
       containers:
         - name: kyc
-          image: korenetsacr.azurecr.io/omega30-kyc-intelligence:77.7.7
+          image: korenetsacr.azurecr.io/omega30-kyc-intelligence:77.7.7@sha256:cdf88741f81779eda4458b62f6d92868ee434da02657e1721b25f3ab502c8554
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -221,7 +221,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp
-          image: korenetsacr.azurecr.io/mcp-kyc-intelligence-server:77.7.7
+          image: korenetsacr.azurecr.io/mcp-kyc-intelligence-server:77.7.7@sha256:b228109dae479f0d896cf9977a1902ea6b357458f88875f8953eacd3fd4a009e
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

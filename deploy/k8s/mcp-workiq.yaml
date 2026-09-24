@@ -38,7 +38,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-workiq-teams
-          image: "korenetsacr.azurecr.io/mcp/workiq-teams:77.7.7"
+          image: "korenetsacr.azurecr.io/mcp/workiq-teams:77.7.7@sha256:eff656daed68b692cb89d1c5969df2e9a60d09e56deb5af1725649ce0674fdc8"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-common-config } }]
@@ -106,7 +106,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-workiq-copilot
-          image: "korenetsacr.azurecr.io/mcp/workiq-copilot:77.7.7"
+          image: "korenetsacr.azurecr.io/mcp/workiq-copilot:77.7.7@sha256:295f210e8bdfda60e56948be9f38a5395d8cc9cde96ea6069e24e2902f398cdf"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-common-config } }]
@@ -174,7 +174,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-workiq-sharepoint
-          image: "korenetsacr.azurecr.io/mcp/workiq-sharepoint:77.7.7"
+          image: "korenetsacr.azurecr.io/mcp/workiq-sharepoint:77.7.7@sha256:86d293ebdff2bcfb7631fc9db9eb74ab068749a1b85fbb28c0f105606e72de1b"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-common-config } }]
@@ -242,7 +242,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-workiq-onedrive
-          image: "korenetsacr.azurecr.io/mcp/workiq-onedrive:77.7.7"
+          image: "korenetsacr.azurecr.io/mcp/workiq-onedrive:77.7.7@sha256:56bf2687b52ee516bf9650b4b4cfcfa1f985771902aad617f808f6dba0594f31"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-common-config } }]
