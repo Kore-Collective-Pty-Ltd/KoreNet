@@ -272,6 +272,10 @@ import {
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
 } from './omegaFinalRolloutRunbook';
 import {
+  dispatchVerificationMcpRolloutRunbook,
+  MCP_VERIFICATION_ROLLOUT_RUNBOOK_ID,
+} from './verificationMcpRolloutRunbook';
+import {
   dispatchGenesisMcpRolloutRunbook,
   MCP_GENESIS_ROLLOUT_RUNBOOK_ID,
 } from './genesisMcpRolloutRunbook';
@@ -4324,6 +4328,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Image-only upgrade of existing korenet-copilot/mcp-bob. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, Bob suite readiness, and automatic rollback. Never changes credentials, RBAC, replicas, or configuration. Suite readiness does not attest executor credentials.',
+  },
+  {
+    runbookId: MCP_VERIFICATION_ROLLOUT_RUNBOOK_ID,
+    title: 'Verification MCP Scoped Immutable Image Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_VERIFICATION_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: ['image', 'rollbackImage', 'sourceCommit', 'expectedUid', 'expectedSpecSha256', 'rollbackOnFailure', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Existing akskoreneet/korenet-copilot/mcp-verification only. Image-only CAS update; validates UID/spec baseline, Ready owned pod digests, server dry-run and public readiness. Restores only its own unchanged target spec on failure. Requires reviewed image/source provenance and existing signed approval/PNR gates; never changes credentials, replicas or RBAC.',
   },
   {
     runbookId: MCP_GENESIS_ROLLOUT_RUNBOOK_ID,
@@ -10467,6 +10491,22 @@ function createMcpServer(): McpServer {
           script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+      }
+    } else if (runbookId === MCP_VERIFICATION_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchVerificationMcpRolloutRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}; rollback=${dispatched.rollback}`);
       }
     } else if (
       runbookId === FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID
