@@ -9,26 +9,27 @@ Generate comprehensive SWIFT documentation for transfers:
 - Compile all into PDF per payment
 """
 
-import json
 import datetime
+import json
+import os
 from datetime import timezone
+
 from PIL import Image, ImageDraw, ImageFont
-from reportlab.lib.pagesizes import letter, A4
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
+from reportlab.pdfgen import canvas
+from reportlab.platypus import Image as RLImage
 from reportlab.platypus import (
-    SimpleDocTemplate,
-    Paragraph,
-    Spacer,
-    Image as RLImage,
     PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_LEFT, TA_CENTER, TA_RIGHT
-from reportlab.lib import colors
-from reportlab.pdfgen import canvas
-import os
 
 TRANSFERS = [
     {
@@ -107,7 +108,7 @@ LAYER 4: SWIFT MESSAGE GENERATION
 Message Type: MT103 (Single Customer Credit Transfer)
 Transaction Reference: {transfer_data.get("swiftDetails", {}).get("field20")}
 Value Date: {transfer_data.get("swiftDetails", {}).get("field32A")[:6]}
-Ordering Customer: {transfer_data.get("swiftDetails", {}).get("field50K", "").replace("\\n", " / ")}
+Ordering Customer: {transfer_data.get("swiftDetails", {}).get("field50K", "").replace(chr(92) + "n", " / ")}
 Ordering Institution: {transfer_data.get("swiftDetails", {}).get("field52A")}
 Beneficiary Bank: {transfer_data.get("swiftDetails", {}).get("field57A")}
 Beneficiary: {ben.get("accountHolder")}
@@ -296,11 +297,11 @@ def generate_swift_mt103_official_copy(transfer_data):
 {{4:
 :20:{swift_details.get('field20', '')}
 :32A:{swift_details.get('field32A', '')}
-:50K:{swift_details.get('field50K', '').replace('\\n', chr(10))}
+:50K:{swift_details.get('field50K', '').replace(chr(92) + 'n', chr(10))}
 :52A:{swift_details.get('field52A', '')}
 :57A:{field57a}
-:59:{swift_details.get('field59', '').replace('\\n', chr(10))}
-:70:{swift_details.get('field70', '').replace('\\n', chr(10))}
+:59:{swift_details.get('field59', '').replace(chr(92) + 'n', chr(10))}
+:70:{swift_details.get('field70', '').replace(chr(92) + 'n', chr(10))}
 :71A:{swift_details.get('field71A', '')}
 :72:{swift_details.get('field72', '')}
 -}}
