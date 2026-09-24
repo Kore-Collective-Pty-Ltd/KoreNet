@@ -129,6 +129,7 @@ import { executeThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID, type FnbThoriumEftResult
 import { executeGenesisBurn, GENESIS_BURN_RUNBOOK_ID, type GenesisBurnResult } from './genesisBurnRunbook';
 import { provisionBenjiiSigningCertificate, BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID, type BenjiiCertificateResult } from './benjiiSigningCertificateRunbook';
 import { dispatchCertificateEnablement, BENJII_CERTIFICATE_ENABLE_RUNBOOK_ID } from './benjiiCertificateEnablementRunbook';
+import { dispatchFleetConvergenceEnablement, FLEET_CONVERGENCE_ENABLE_RUNBOOK_ID } from './fleetConvergenceEnablementRunbook';
 import { createExecutorPersistence, type ExecutorPersistence } from './executorPersistence';
 import {
   executeFnbKoreCollectiveR25m,
@@ -5538,6 +5539,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Disabled by default. Sets deployment container images to the SHA-256-pinned 77.7.7 digests from config/fleet/image-digests-77.7.7.json in bounded (namespace,name)-sorted batches of at most 50, waits on rollout, restores prior images on failure, and can scale spec.replicas=0 deployments to 1. Repos absent from the manifest fail closed — the deployment is skipped whole. Image and replica fields only; no ingress, service, secret, or deletion.',
   },
   {
+    runbookId: FLEET_CONVERGENCE_ENABLE_RUNBOOK_ID,
+    title: 'Enable Fleet Image Convergence Runbook Settings',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FLEET_CONVERGENCE_ENABLE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'detached-job-executor-settings',
+    requiredParams: ['image', 'expectedDeploymentUid', 'expectedResourceVersion', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FLEET-IMAGE-CONVERGENCE-ENABLE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default. Sets only RUNBOOK_DISABLE_FLEET_IMAGE_CONVERGENCE_777=false on the executor via a compare-and-swap JSON patch (uid, resourceVersion, image, original env) applied by a detached Job, which verifies the rollout and restores the original env on failure. Never changes the image, RBAC, or secrets.',
+  },
+  {
     runbookId: CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID,
     title: 'CRM Benjii Search Static Asset Rollout',
     registered: true,
@@ -10426,6 +10448,19 @@ function createMcpServer(): McpServer {
         });
         throw new Error(`[RUNBOOK] ${FLEET_IMAGE_CONVERGENCE_777_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review the batch report artifact and per-deployment rollback evidence before re-running.`);
       }
+    } else if (runbookId === FLEET_CONVERGENCE_ENABLE_RUNBOOK_ID) {
+      const dispatched = dispatchFleetConvergenceEnablement(corrId, confirmationPhrase, parameters, executorDnsKube);
+      const eventType = `FLEET_CONVERGENCE_SETTINGS_${dispatched.status}`;
+      log(corrId, dispatched.status === 'FAILED' ? 'HIGH' : 'MEDIUM', eventType, { runbookId, status: dispatched.status });
+      await publishAuditEvent(corrId, dispatched.status === 'FAILED' ? 'HIGH' : 'MEDIUM', 'korenet-infrastructure-errors', {
+        event: eventType, eventType, status: dispatched.status, runbookId, causationId: corrId,
+        timestampUtc: new Date().toISOString(), paymentSubmitted: false, detail: dispatched.stderrTail || undefined,
+      });
+      if (dispatched.status === 'FAILED') {
+        throw new Error(`Fleet convergence settings change refused: ${dispatched.stderrTail}`);
+      }
+      result = { status: dispatched.status, message: 'Executor fleet convergence settings change; no payment submitted',
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
     } else if (runbookId === KOREBANK_SITE_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchKoreBankSiteRolloutRunbook(
         corrId,
