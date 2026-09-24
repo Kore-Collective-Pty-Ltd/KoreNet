@@ -610,7 +610,7 @@ Ledger Entry: DR KORENET-VAULT-SOVEREIGN-001 USD 50,000,000.00
         level4_trace = f"""
 Settlement Path Analysis:
 - Source: KoreNet Sovereign Vault (KORENET-VAULT-SOVEREIGN-001)
-- Intermediary: FirstRand Bank (FIRNZAJJ) 
+- Intermediary: FirstRand Bank (FIRNZAJJ)
 - Destination: Bank ABC Kenya (ABCOKENA)
 - Settlement Status: IN_PROGRESS
 - Routing Instructions: SWIFT MT103 + ISO 20022 PACS.008

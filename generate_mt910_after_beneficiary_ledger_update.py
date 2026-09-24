@@ -524,14 +524,14 @@ def generate_comprehensive_pdf(
     notarization_text = f"""
     This document certifies that the MT910 credit notification for transfer {ORIGINAL_TRANSFER['transfer_id']}
     was generated AFTER the beneficiary ledger was updated. The workflow sequence confirms:
-    
+
     1. Dynamics posting from ops completed
     2. Beneficiary ledger updated with credit of USD {ORIGINAL_TRANSFER['amount']:,.2f}
     3. MT910 credit notification generated and transmitted
-    
+
     The beneficiary account {BENEFICIARY['account']} at {BENEFICIARY['bank']} has been credited.
     Funds are POSTED, AVAILABLE, and SPENDABLE.
-    
+
     This document has been digitally signed and notarized by the following authorized signatories:
     """
     story.append(Paragraph(notarization_text, normal_style))
