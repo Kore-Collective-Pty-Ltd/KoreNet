@@ -30,6 +30,15 @@ namespace KoreNet.API.Controllers
             _fabricDb = fabricDb;
             _logger = logger;
         }
+
+        private static bool UpstreamSucceeded(object? result)
+        {
+            if (result is JsonElement je && je.ValueKind == JsonValueKind.Object
+                && je.TryGetProperty("success", out var s))
+                return s.ValueKind == JsonValueKind.True;
+            var prop = result?.GetType().GetProperty("success");
+            return prop is not null && prop.GetValue(result) is bool b && b;
+        }
         /// <summary>
         /// Retrieve MT103 confirmation for a payment by UETR.
         /// Fail-gated: returns proper error if service unavailable.
@@ -77,6 +86,20 @@ namespace KoreNet.API.Controllers
                     ["priority"] = priority ?? "STANDARD",
                 });
 
+                if (!UpstreamSucceeded(result))
+                {
+                    return StatusCode(StatusCodes.Status502BadGateway, new
+                    {
+                        success = false,
+                        error = "DOC_SERVICE_UNAVAILABLE",
+                        failGate = "SERVICE_UNAVAILABLE",
+                        message = "Bank documentation service did not generate the MT103 confirmation.",
+                        uetr,
+                        serviceResult = result,
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+
                 var txnRef = transactionId ?? $"PAY-{DateTime.UtcNow:yyyyMMdd}-{uetr[..Math.Min(8, uetr.Length)]}";
                 var beneSwift = beneficiarySwift ?? "";
                 var beneCountry = beneSwift.Length >= 6 ? beneSwift.Substring(4, 2) : "";
@@ -86,7 +109,7 @@ namespace KoreNet.API.Controllers
                     success = true,
                     status_code = 200,
                     documentType = "MT103_CONFIRMATION",
-                    documentId = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{uetr[..Math.Min(6, uetr.Length)].ToUpper()}",
+                    documentId = $"KORE-DOC-{DateTime.UtcNow:yyyyMMddHHmmss}-{uetr[..Math.Min(6, uetr.Length)].ToUpper()}",
                     uetr,
                     transactionId = txnRef,
                     koreId,
@@ -106,7 +129,6 @@ namespace KoreNet.API.Controllers
                         field72 = "/ACK/REQUEST ACKNOWLEDGMENT"
                     },
                     block3 = new { tag108 = uetr },
-                    barcodeGenerated = true,
                     riskClassification = beneCountry.Equals("ZA", StringComparison.OrdinalIgnoreCase) ? "domestic" : "international",
                     clearanceLevel,
                     priority,
@@ -120,7 +142,6 @@ namespace KoreNet.API.Controllers
                         bankName = settlement.BankName,
                         bankSwift = settlement.BankSwift,
                     } : null,
-                    digitalNotarization = new { notarizedBy = "KORE_SOVEREIGN_DAO", timestamp = DateTime.UtcNow.ToString("O") },
                     serviceResult = result,
                     generatedAt = DateTime.UtcNow.ToString("O")
                 });
@@ -176,12 +197,26 @@ namespace KoreNet.API.Controllers
                     ["bankBrand"] = bankBrand ?? "KORE_COLLECTIVE",
                 });
 
+                if (!UpstreamSucceeded(result))
+                {
+                    return StatusCode(StatusCodes.Status502BadGateway, new
+                    {
+                        success = false,
+                        error = "DOC_SERVICE_UNAVAILABLE",
+                        failGate = "SERVICE_UNAVAILABLE",
+                        message = "Bank documentation service did not generate the MT910 notification.",
+                        uetr,
+                        serviceResult = result,
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+
                 return Ok(new
                 {
                     success = true,
                     status_code = 200,
                     documentType = "MT910_CREDIT_NOTIFICATION",
-                    documentId = $"MT910-{DateTime.UtcNow:yyyyMMddHHmmss}-{uetr[..Math.Min(6, uetr.Length)].ToUpper()}",
+                    documentId = $"KORE-DOC-{DateTime.UtcNow:yyyyMMddHHmmss}-{uetr[..Math.Min(6, uetr.Length)].ToUpper()}",
                     uetr,
                     transactionId = transactionId ?? uetr,
                     koreId,

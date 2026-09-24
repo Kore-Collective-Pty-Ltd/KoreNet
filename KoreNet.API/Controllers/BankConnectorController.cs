@@ -15,10 +15,10 @@ public sealed class BankConnectorController : ControllerBase
     [SkipProductionOperationalGuard]
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => LiveHealthResponses.HealthyStub("BankConnector");
+    public IActionResult Health() => LiveHealthResponses.Health(this);
 
     [SkipProductionOperationalGuard]
     [HttpGet("readiness")]
     [AllowAnonymous]
-    public IActionResult Readiness() => LiveHealthResponses.HealthyStub("BankConnector");
+    public IActionResult Readiness() => LiveHealthResponses.Readiness(this);
 }

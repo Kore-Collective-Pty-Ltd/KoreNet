@@ -120,15 +120,9 @@ namespace KoreNet.API.Controllers
 
             var docId = $"DOC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
 
-            var documents = new[]
-            {
-                new { type = "MT103_CONFIRMATION", id = $"MT103-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "AVAILABLE", format = "PDF" },
-                new { type = "PROOF_OF_PAYMENT", id = $"POP-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "AVAILABLE", format = "PDF" },
-                new { type = "DEPOSIT_SLIP", id = $"DS-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "AVAILABLE", format = "PDF" },
-                new { type = "SWIFT_SCREEN", id = $"SS-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "AVAILABLE", format = "PDF" },
-                new { type = "MT910_CREDIT_NOTIFICATION", id = $"MT910-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "AVAILABLE", format = "PDF" },
-                new { type = "STATEMENT_EXTRACT", id = $"SE-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "AVAILABLE", format = "PDF" }
-            };
+            // No document store is wired in this deployment. Return an empty,
+            // truthful listing rather than synthesising document IDs/statuses.
+            var documents = Array.Empty<object>();
 
             return Ok(new
             {
@@ -165,32 +159,7 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrWhiteSpace(accountNumber))
                 return BadRequest(new { success = false, error = "accountNumber query parameter is required" });
 
-            var statementId = $"STMT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
-            var fromDt = fromDate ?? DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd");
-            var toDt = toDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd");
-
-            return Ok(new
-            {
-                success = true,
-                statementId,
-                accountNumber,
-                bankId = bankId ?? "FIRNZAJJ",
-                fromDate = fromDt,
-                toDate = toDt,
-                format,
-                branded,
-                stamped,
-                entries = new[]
-                {
-                    new { date = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd"), description = "Treasury Transfer", amount = 30000.00m, balance = 30000.00m, type = "CREDIT", reference = $"KC-{Guid.NewGuid().ToString()[..8].ToUpper()}" }
-                },
-                closingBalance = 30000.00m,
-                currency = "ZAR",
-                generatedAt = DateTime.UtcNow.ToString("O"),
-                documentUrl = $"/documents/statements/{statementId}.pdf",
-                service = "V1BankStatement",
-                timestamp = DateTime.UtcNow
-            });
+            return ProductionEndpointUnavailable("bank/statement");
         }
 
         // ─────────────────────────────────────────────────────────────────
