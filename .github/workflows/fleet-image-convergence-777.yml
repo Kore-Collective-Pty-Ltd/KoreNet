@@ -67,6 +67,12 @@ jobs:
     timeout-minutes: 480
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            Scripts/rb_fleet_image_convergence_777_001.py
+            config/fleet/image-digests-77.7.7.json
+            .github/workflows/scripts/verify_fleet_envelope.py
 
       - name: Install kubelogin
         uses: azure/use-kubelogin@v1
