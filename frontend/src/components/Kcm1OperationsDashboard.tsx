@@ -370,9 +370,11 @@ export const Kcm1ApexOperations: React.FC = () => {
             <div><dt>Evidence source</dt><dd>{selectedPanelConfigured ? 'Tier One Trading Platform' : 'Source not connected'}</dd></div>
             <div><dt>Current state</dt><dd>{readiness === 'checking' ? 'CHECKING' : selectedPanelConfigured ? 'CONFIGURED' : 'UNAVAILABLE'}</dd></div>
           </dl>
-          <a href={selectedPanel.href ?? 'https://trading.korenet.cloud'}>
-            Open {selectedPanel.href ? selectedPanel.label : 'authenticated Trading Platform'}
-          </a>
+          {selectedPanel.href ? (
+            <a href={selectedPanel.href}>Open {selectedPanel.label}</a>
+          ) : (
+            <span className="kcm1-operation-link-unavailable">Destination not configured</span>
+          )}
         </article>
       </div>
     </section>
