@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Bolivia",
+  "iso2": "BO",
+  "iso3": "BOL",
+  "region": "Americas",
+  "capital": "Sucre",
+  "centralBank": "Central Bank of Bolivia",
+  "currency": "BOB",
+  "configuredFxRate": "6.91",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "345500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "a8ad3a91747d43ea9ce6a44a70b13b39d4f8ec47050a75782e44c61025d0346a",
+      "sizeBytes": 3763
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "455c31ce26c0309a43f740dafad0b7411877c9a70b5b3883ffc384f08de1c38b",
+      "sizeBytes": 4114
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "fb1592fdebb5724fff811e39d6302824185424d045ef3fce4cb1be2527d2a579",
+      "sizeBytes": 3827
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "05a8df2e7481f316971fddcd363b1141c8fca592b576254385cac0ce0d8a902b",
+      "sizeBytes": 3917
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "f2f8ff22a35b7a60bc441c6c82acad45e75b4d20a2a9aa0d1e8f7753400bd952",
+      "sizeBytes": 3809
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "1de6a47b048066c320f4ab6b2cba9f126fe7f55c03e1a6902d75d6ad77ba8251",
+      "sizeBytes": 4955
+    }
+  ]
+}

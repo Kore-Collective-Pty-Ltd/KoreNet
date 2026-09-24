@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Gambia",
+  "iso2": "GM",
+  "iso3": "GMB",
+  "region": "Africa",
+  "capital": "Banjul",
+  "centralBank": "Central Bank of The Gambia",
+  "currency": "GMD",
+  "configuredFxRate": "67.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "3375000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "8f905857ba66ee00606a98c066d56785220b32affd48beafb10d66035cf2eff5",
+      "sizeBytes": 3762
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "23cd31a880d0c16cc8cae8df96775eedb21e3a4aa4900e15ae5cf9adef2bbc74",
+      "sizeBytes": 4116
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "621b986072542218b987c2287d9f508390403b48412afdc801fcbb4c948822ee",
+      "sizeBytes": 3824
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "095f01783d1d0e190df8c7d2e68e1bd5e2c59ac349ff37735bf4c33fc0f2e1d8",
+      "sizeBytes": 3923
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "5e8fa5ef063a3301701e1b8a1d6097c5772c1ada6ee129e8dab939e36193a3f7",
+      "sizeBytes": 3813
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "f06daa8a46214e8fde24c9dde8dc052874f9786a6988f528a7406246feee283e",
+      "sizeBytes": 4953
+    }
+  ]
+}

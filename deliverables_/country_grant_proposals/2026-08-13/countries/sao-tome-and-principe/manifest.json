@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Sao Tome and Principe",
+  "iso2": "ST",
+  "iso3": "STP",
+  "region": "Africa",
+  "capital": "Sao Tome",
+  "centralBank": "Central Bank of Sao Tome and Principe",
+  "currency": "STN",
+  "configuredFxRate": "22.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "1125000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "c02dc91c23d8a9c33f608dbf82bc2dee2d46e179e1156bd6e4c23a6ffe300528",
+      "sizeBytes": 3779
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "a9b4940f3dcf722524220fc1b897eb31a45c4acb07bf56493bc64fb1e977d486",
+      "sizeBytes": 4131
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "9bf4a84f326da094a73fb12630d5b2f6e9b9de0a066a1ead6c91fbe147bc2a69",
+      "sizeBytes": 3839
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "29a60711e6c8df23e29b842a3d49159e25187b2d933983819eed7dce4cac8d4d",
+      "sizeBytes": 3936
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "569a3d7a6bb3fc35dd5232fc62ad767457f4785b2a47d4cfb6dde0531ce7a8ff",
+      "sizeBytes": 3848
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "232197524a20ec00b4b1cccbb2c13489b6dae9f9ec23711e569c3a7cdad2ba52",
+      "sizeBytes": 4983
+    }
+  ]
+}

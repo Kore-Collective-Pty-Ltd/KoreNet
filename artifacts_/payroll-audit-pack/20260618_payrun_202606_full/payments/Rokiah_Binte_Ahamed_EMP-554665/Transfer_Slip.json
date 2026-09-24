@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-8BBB1C5F",
+  "bankSide": "sender",
+  "uetr": "e3298b21-0d85-4fd6-b3d9-53980f775364",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-554665",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "0010498070",
+  "beneficiaryAccountNumber": "0010498070",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "49800.00",
+  "currency": "USD",
+  "beneficiaryName": "Rokiah Binte Ahamed",
+  "transactionRef": "EFT-EMP-554665-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:07Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-8BBB1C5F",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c4b04b11dee80a84b57c247a3e36638aa143801ff5f59ebcefb5ce740c068253",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-014",
+  "fullName": "Kris William Barrett",
+  "folder": "Kris_William_Barrett_EMP-014",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": null,
+  "grossAmount": 75556.0,
+  "netPay": 58933.68,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-014-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "67773.73",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-014-D9DCB385",
+    "bankReference": "BK-REF-8C8BAD6963C1",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-014-USD",
+    "creditLineTokens": [
+      "CLT-DISB-MP-014-B322D9E9",
+      "CLT-STAT-MP-014-B4920FB7"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-MP-014-B322D9E9"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-MP-014-B4920FB7"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-014-CPR-202606",
+    "korechainAnchor": "dc2a416c4998f616fdd561d202c78dd37598af25e331e4ef2fad5ac448cd7188",
+    "uetr": "da39a52b-ba07-a295-e1a3-9740e8a8c668",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-014",
+    "amount": 58933.68,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-014",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 75556.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-53817F531606",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "da39a52b-ba07-a295-e1a3-9740e8a8c668"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-014",
+    "fullName": "Kris William Barrett",
+    "currency": "USD",
+    "grossAmount": 75556.0,
+    "netPay": 58933.68,
+    "settledAmount": 58933.68,
+    "availableM1": 58933.68,
+    "expectedM1": 58933.68,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 58933.68,
+      "beneficiaryBankCredit": 58933.68,
+      "outstandingBalance": 0.0,
+      "availableM1": 58933.68,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-014",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-014-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-MP-014-B322D9E9",
+      "CLT-STAT-MP-014-B4920FB7"
+    ],
+    "bankReference": "BK-REF-8C8BAD6963C1",
+    "bankConfirmationId": "CLCONF-MP-014-D9DCB385",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-53817F531606",
+    "uetr": "da39a52b-ba07-a295-e1a3-9740e8a8c668",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

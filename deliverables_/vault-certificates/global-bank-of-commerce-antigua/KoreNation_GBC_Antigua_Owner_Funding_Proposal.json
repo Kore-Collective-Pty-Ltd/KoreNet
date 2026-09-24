@@ -1,0 +1,205 @@
+{
+  "documentType": "KORENATION_GBC_ANTIGUA_OWNER_FUNDING_PROPOSAL",
+  "generatedAtUtc": "2026-08-21T01:15:21.091594+00:00",
+  "tenantId": "global-bank-of-commerce-antigua",
+  "bank": "Global Bank of Commerce, Ltd.",
+  "bic": "GBCLAGAG",
+  "status": "PENDING_OWNER_ACCEPTANCE_AND_SOURCE_VERIFICATION",
+  "proposedSourceVaultId": "KORENET-MASTER-VAULT-001",
+  "proposedSourceStatus": "UNVERIFIED_SOURCE_PENDING_BALANCE_EVIDENCE",
+  "currencyTotals": {
+    "USD": "3500000000",
+    "ZAR": "3500000000",
+    "EUR": "3500000000",
+    "GBP": "3500000000"
+  },
+  "crossCurrencyTotal": null,
+  "crossCurrencyTotalReason": "Currencies are not combined without an approved valuation source and timestamp.",
+  "vaultProposals": [
+    {
+      "vaultId": "GBC-AG-CARDS",
+      "purpose": "cards",
+      "currentBookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "proposedPullDown": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "certificate": "KoreNation_GBC-AG-CARDS_Vault_Certificate.pdf",
+      "certificateSha256": "c70a2b2e9190e682acad004607a4c40b56dd8e673850434e69d7c62c15515187"
+    },
+    {
+      "vaultId": "GBC-AG-PAYROLL",
+      "purpose": "payroll",
+      "currentBookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "proposedPullDown": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "certificate": "KoreNation_GBC-AG-PAYROLL_Vault_Certificate.pdf",
+      "certificateSha256": "439dcd222a78db061a031ab78418ba4d1f1c3daf5feb8564191f46570a43da4c"
+    },
+    {
+      "vaultId": "GBC-AG-INSTITUTIONAL",
+      "purpose": "institutional",
+      "currentBookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "proposedPullDown": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "certificate": "KoreNation_GBC-AG-INSTITUTIONAL_Vault_Certificate.pdf",
+      "certificateSha256": "c286244f0e905c13b0136472fc6681b52aaba76cb15169b556f970db4743fba7"
+    },
+    {
+      "vaultId": "GBC-AG-RESERVE",
+      "purpose": "reserve",
+      "currentBookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "proposedPullDown": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "certificate": "KoreNation_GBC-AG-RESERVE_Vault_Certificate.pdf",
+      "certificateSha256": "3e81889f2c9de7eb5bb8119ef63d88805b18c7a81edace280f81cadaf5777d74"
+    },
+    {
+      "vaultId": "GBC-AG-INSURANCE",
+      "purpose": "insurance",
+      "currentBookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "proposedPullDown": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "certificate": "KoreNation_GBC-AG-INSURANCE_Vault_Certificate.pdf",
+      "certificateSha256": "d1d0ab643c3b634a110eb0c7822900f8cd6a536fbbabc66c1833e10a74b7c229"
+    },
+    {
+      "vaultId": "GBC-AG-BONDS",
+      "purpose": "bonds",
+      "currentBookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "proposedPullDown": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "certificate": "KoreNation_GBC-AG-BONDS_Vault_Certificate.pdf",
+      "certificateSha256": "d11f5ee206b24b1eb278873980ff8204db5bc38a458a9f98a80343ff831e729c"
+    },
+    {
+      "vaultId": "GBC-AG-PERPETUAL-SOVEREIGN",
+      "purpose": "perpetual-sovereign",
+      "currentBookedBalances": {
+        "USD": 0,
+        "ZAR": 0,
+        "EUR": 0,
+        "GBP": 0
+      },
+      "proposedPullDown": {
+        "USD": 500000000,
+        "ZAR": 500000000,
+        "EUR": 500000000,
+        "GBP": 500000000
+      },
+      "projectedBalances": {
+        "USD": "500000000",
+        "ZAR": "500000000",
+        "EUR": "500000000",
+        "GBP": "500000000"
+      },
+      "certificate": "KoreNation_GBC-AG-PERPETUAL-SOVEREIGN_Vault_Certificate.pdf",
+      "certificateSha256": "d9b18d464df9d6bd76dbecf945b0636c67435f9f18fd7618150a4134f4b2239d"
+    }
+  ],
+  "ownerAcceptance": {
+    "ownerLegalName": null,
+    "ownerRoleOrAuthority": null,
+    "ownerIdentifier": null,
+    "acceptedAtUtc": null,
+    "signatureReference": null,
+    "sourceVaultVerificationAcknowledged": false,
+    "sourceOfFundsReference": null,
+    "makerIdentity": null,
+    "checkerIdentity": null,
+    "bankAcceptanceReference": null,
+    "treasuryCorrelationId": null
+  },
+  "acceptanceEffect": "TREASURY_REVIEW_AND_INSTRUCTION_PREPARATION_ONLY",
+  "executionEnabled": false,
+  "pullDownExecuted": false,
+  "financialMutationPerformed": false
+}

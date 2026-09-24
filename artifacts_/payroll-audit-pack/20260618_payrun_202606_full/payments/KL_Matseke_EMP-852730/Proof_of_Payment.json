@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-781DB2D2",
+  "bankSide": "sender",
+  "uetr": "2d214b6b-846d-4db5-af4b-272cbb50cca2",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-852730",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "9350814522",
+  "beneficiaryAccountNumber": "9350814522",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "810999.00",
+  "currency": "ZAR",
+  "beneficiaryName": "KL Matseke",
+  "transactionRef": "EFT-EMP-852730-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:22Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-781DB2D2",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b0032e0d0eaeb2f01bd9d9fe850ca9effcf9afefc2e1efb7d1911e67d324ac4b",
+    "lickVersion": "V6"
+  }
+}

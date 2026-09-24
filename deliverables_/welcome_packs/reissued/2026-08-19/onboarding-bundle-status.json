@@ -1,0 +1,246 @@
+{
+  "asOfDate": "2026-08-19",
+  "bundles": [
+    {
+      "bank": "Absa Bank Limited",
+      "bankSlug": "absa",
+      "bundleFile": "absa-welcome-pack-rails-credentials-sandbox-reissue-2026-08-19.zip",
+      "containsSecretMaterial": false,
+      "issueDate": "2026-08-19",
+      "nextAction": "Obtain bank acknowledgement, secure credential handoff, account decision, KoreOne card-program response and non-value certification.",
+      "overallStatus": "MISSING",
+      "pdfCount": 4,
+      "sha256": "dbb91878a8b0f52e23fcc8308d3a18b0312a108e16e93a4b53740292173ef5d0",
+      "sizeBytes": 26709,
+      "statuses": {
+        "accountOpening": "MISSING",
+        "bundleIntegrity": "PASS",
+        "credentialHandoff": "MISSING",
+        "documentSet": "PASS",
+        "koreOneCard": "MISSING",
+        "productionLaunch": "MISSING",
+        "sandboxCertification": "MISSING"
+      },
+      "version": "2026-08-19.1"
+    },
+    {
+      "bank": "Access Bank South Africa Limited",
+      "bankSlug": "access-bank-south-africa",
+      "bundleFile": "access-bank-south-africa-welcome-pack-rails-credentials-sandbox-reissue-2026-08-19.zip",
+      "containsSecretMaterial": false,
+      "issueDate": "2026-08-19",
+      "nextAction": "Obtain bank acknowledgement, secure credential handoff, account decision, KoreOne card-program response and non-value certification.",
+      "overallStatus": "MISSING",
+      "pdfCount": 4,
+      "sha256": "eb7468ab4921917b2a89c95e5db982f1adac735428ed154f59cef24a175cd5b2",
+      "sizeBytes": 32394,
+      "statuses": {
+        "accountOpening": "MISSING",
+        "bundleIntegrity": "PASS",
+        "credentialHandoff": "MISSING",
+        "documentSet": "PASS",
+        "koreOneCard": "MISSING",
+        "productionLaunch": "MISSING",
+        "sandboxCertification": "MISSING"
+      },
+      "version": "2026-08-19.1"
+    },
+    {
+      "bank": "Capitec Business Bank",
+      "bankSlug": "capitec-business",
+      "bundleFile": "capitec-business-welcome-pack-rails-credentials-sandbox-reissue-2026-08-19.zip",
+      "containsSecretMaterial": false,
+      "issueDate": "2026-08-19",
+      "nextAction": "Obtain bank acknowledgement, secure credential handoff, account decision, KoreOne card-program response and non-value certification.",
+      "overallStatus": "MISSING",
+      "pdfCount": 4,
+      "sha256": "f61512fe419a1f9ab940f5efc9fc78593da40c3459f455504f712d820b7529c0",
+      "sizeBytes": 28122,
+      "statuses": {
+        "accountOpening": "MISSING",
+        "bundleIntegrity": "PASS",
+        "credentialHandoff": "MISSING",
+        "documentSet": "PASS",
+        "koreOneCard": "MISSING",
+        "productionLaunch": "MISSING",
+        "sandboxCertification": "MISSING"
+      },
+      "version": "2026-08-19.1"
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "bankSlug": "capitec",
+      "bundleFile": "capitec-welcome-pack-rails-credentials-sandbox-reissue-2026-08-19.zip",
+      "containsSecretMaterial": false,
+      "issueDate": "2026-08-19",
+      "nextAction": "Obtain bank acknowledgement, secure credential handoff, account decision, KoreOne card-program response and non-value certification.",
+      "overallStatus": "MISSING",
+      "pdfCount": 4,
+      "sha256": "bb4d84dda9093dee4ab88e4f9a6f603e9f891c97632c9d0b05e9889bea0cdb54",
+      "sizeBytes": 26728,
+      "statuses": {
+        "accountOpening": "MISSING",
+        "bundleIntegrity": "PASS",
+        "credentialHandoff": "MISSING",
+        "documentSet": "PASS",
+        "koreOneCard": "MISSING",
+        "productionLaunch": "MISSING",
+        "sandboxCertification": "MISSING"
+      },
+      "version": "2026-08-19.1"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bankSlug": "fnb",
+      "bundleFile": "fnb-welcome-pack-rails-credentials-sandbox-reissue-2026-08-19.zip",
+      "containsSecretMaterial": false,
+      "issueDate": "2026-08-19",
+      "nextAction": "Obtain bank acknowledgement, secure credential handoff, account decision, KoreOne card-program response and non-value certification.",
+      "overallStatus": "MISSING",
+      "pdfCount": 4,
+      "sha256": "2218da17a4e008f265abff600d236df6fdece51a6daa1e9a6f7c58cde3a1412c",
+      "sizeBytes": 27113,
+      "statuses": {
+        "accountOpening": "MISSING",
+        "bundleIntegrity": "PASS",
+        "credentialHandoff": "MISSING",
+        "documentSet": "PASS",
+        "koreOneCard": "MISSING",
+        "productionLaunch": "MISSING",
+        "sandboxCertification": "MISSING"
+      },
+      "version": "2026-08-19.1"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "bankSlug": "investec",
+      "bundleFile": "investec-welcome-pack-rails-credentials-sandbox-reissue-2026-08-19.zip",
+      "containsSecretMaterial": false,
+      "issueDate": "2026-08-19",
+      "nextAction": "Obtain bank acknowledgement, secure credential handoff, account decision, KoreOne card-program response and non-value certification.",
+      "overallStatus": "MISSING",
+      "pdfCount": 4,
+      "sha256": "7c86ae2be01b50c57ae16981761d6b5db58c5ff5e03403cb18905c684f2b3072",
+      "sizeBytes": 26794,
+      "statuses": {
+        "accountOpening": "MISSING",
+        "bundleIntegrity": "PASS",
+        "credentialHandoff": "MISSING",
+        "documentSet": "PASS",
+        "koreOneCard": "MISSING",
+        "productionLaunch": "MISSING",
+        "sandboxCertification": "MISSING"
+      },
+      "version": "2026-08-19.1"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bankSlug": "nedbank",
+      "bundleFile": "nedbank-welcome-pack-rails-credentials-sandbox-reissue-2026-08-19.zip",
+      "containsSecretMaterial": false,
+      "issueDate": "2026-08-19",
+      "nextAction": "Obtain bank acknowledgement, secure credential handoff, account decision, KoreOne card-program response and non-value certification.",
+      "overallStatus": "MISSING",
+      "pdfCount": 4,
+      "sha256": "199f570336cabad5e291d4e056f6caa6264b79e9476654d06e3d4ee879423d16",
+      "sizeBytes": 26915,
+      "statuses": {
+        "accountOpening": "MISSING",
+        "bundleIntegrity": "PASS",
+        "credentialHandoff": "MISSING",
+        "documentSet": "PASS",
+        "koreOneCard": "MISSING",
+        "productionLaunch": "MISSING",
+        "sandboxCertification": "MISSING"
+      },
+      "version": "2026-08-19.1"
+    },
+    {
+      "bank": "Rand Merchant Bank",
+      "bankSlug": "rmb",
+      "bundleFile": "rmb-welcome-pack-rails-credentials-sandbox-reissue-2026-08-19.zip",
+      "containsSecretMaterial": false,
+      "issueDate": "2026-08-19",
+      "nextAction": "Obtain bank acknowledgement, secure credential handoff, account decision, KoreOne card-program response and non-value certification.",
+      "overallStatus": "MISSING",
+      "pdfCount": 4,
+      "sha256": "c27553fd48f2930d190d73bbc84681184db11b4385a9fe3e5c27cbe301d6c7ba",
+      "sizeBytes": 27935,
+      "statuses": {
+        "accountOpening": "MISSING",
+        "bundleIntegrity": "PASS",
+        "credentialHandoff": "MISSING",
+        "documentSet": "PASS",
+        "koreOneCard": "MISSING",
+        "productionLaunch": "MISSING",
+        "sandboxCertification": "MISSING"
+      },
+      "version": "2026-08-19.1"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bankSlug": "standard-bank",
+      "bundleFile": "standard-bank-welcome-pack-rails-credentials-sandbox-reissue-2026-08-19.zip",
+      "containsSecretMaterial": false,
+      "issueDate": "2026-08-19",
+      "nextAction": "Obtain bank acknowledgement, secure credential handoff, account decision, KoreOne card-program response and non-value certification.",
+      "overallStatus": "MISSING",
+      "pdfCount": 4,
+      "sha256": "080e36c5fcbf47becf3106be9f697e843e179e4abe3a7d324aaa92911665343d",
+      "sizeBytes": 27209,
+      "statuses": {
+        "accountOpening": "MISSING",
+        "bundleIntegrity": "PASS",
+        "credentialHandoff": "MISSING",
+        "documentSet": "PASS",
+        "koreOneCard": "MISSING",
+        "productionLaunch": "MISSING",
+        "sandboxCertification": "MISSING"
+      },
+      "version": "2026-08-19.1"
+    },
+    {
+      "bank": "TymeBank Limited",
+      "bankSlug": "tyme-bank",
+      "bundleFile": "tyme-bank-welcome-pack-rails-credentials-sandbox-reissue-2026-08-19.zip",
+      "containsSecretMaterial": false,
+      "issueDate": "2026-08-19",
+      "nextAction": "Obtain bank acknowledgement, secure credential handoff, account decision, KoreOne card-program response and non-value certification.",
+      "overallStatus": "MISSING",
+      "pdfCount": 4,
+      "sha256": "fc050ec5ce04627eaec3096dd89da67054ba147c4a5ad1ae9460cf67f0f35eb3",
+      "sizeBytes": 26722,
+      "statuses": {
+        "accountOpening": "MISSING",
+        "bundleIntegrity": "PASS",
+        "credentialHandoff": "MISSING",
+        "documentSet": "PASS",
+        "koreOneCard": "MISSING",
+        "productionLaunch": "MISSING",
+        "sandboxCertification": "MISSING"
+      },
+      "version": "2026-08-19.1"
+    }
+  ],
+  "limitation": "Dashboard statuses describe evidence contained in the generated bundles. They do not prove delivery to a bank or current external bank state.",
+  "schema": "korenet.onboarding-bundle-dashboard/v1",
+  "source": "deliverables/welcome_packs/reissued/2026-08-19",
+  "statusVocabulary": [
+    "PASS",
+    "FAIL",
+    "MISSING",
+    "UNKNOWN"
+  ],
+  "summary": {
+    "documentSetsPassed": 10,
+    "integrityPassed": 10,
+    "onboardingComplete": 0,
+    "statusCounts": {
+      "FAIL": 0,
+      "MISSING": 50,
+      "PASS": 20,
+      "UNKNOWN": 0
+    },
+    "totalBundles": 10
+  }
+}

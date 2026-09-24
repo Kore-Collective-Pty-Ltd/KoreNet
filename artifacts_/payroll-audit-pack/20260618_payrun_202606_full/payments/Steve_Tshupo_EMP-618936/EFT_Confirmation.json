@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-D75DF98C",
+  "bankSide": "sender",
+  "uetr": "93ecfa60-5c2c-4b67-b7ab-5ba1a7f09c9f",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-618936",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63176333135",
+  "beneficiaryAccountNumber": "63176333135",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Steve Tshupo",
+  "transactionRef": "EFT-EMP-618936-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:20Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-D75DF98C",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "89024810321840709d3600f29291098ec1217b5f4f23d62d8c97880a28b796e8",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

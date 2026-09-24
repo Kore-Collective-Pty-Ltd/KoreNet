@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KoreNet Omega 30 — Liquidity Risk Intelligence Event Grid schemas",
+  "description": "Event Grid CloudEvents 1.0 envelopes for optional fan-out of liquidity-intelligence events to Azure Event Grid subscribers (treasury dashboards, automation, Teams connectors). Domain data mirrors the EventBus payloads.",
+  "eventGridSchemaVersion": "CloudEvents 1.0",
+  "source": "/korenet/omega30/liquidity-intelligence",
+  "eventTypes": {
+    "korenet.omega30.liq.report": {
+      "description": "A LICK-signed liquidity-risk report was generated.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["positionCount", "worstSeverity"],
+        "properties": {
+          "positionCount": { "type": "integer" },
+          "worstSeverity": { "type": "string", "enum": ["OK", "WARNING", "CRITICAL"] },
+          "breachCount": { "type": "integer" },
+          "atRiskCount": { "type": "integer" }
+        }
+      }
+    },
+    "korenet.omega30.liq.breach": {
+      "description": "One or more positions breached an LCR/NSFR/intraday threshold.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["breachCount"],
+        "properties": {
+          "breachCount": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "example": {
+    "specversion": "1.0",
+    "type": "korenet.omega30.liq.report",
+    "source": "/korenet/omega30/liquidity-intelligence",
+    "id": "11111111-2222-3333-4444-555555555555",
+    "time": "2026-01-01T00:00:00Z",
+    "subject": "reports/11111111-2222-3333-4444-555555555555",
+    "datacontenttype": "application/json",
+    "data": {
+      "positionCount": 24,
+      "worstSeverity": "CRITICAL",
+      "breachCount": 2,
+      "atRiskCount": 3
+    }
+  }
+}

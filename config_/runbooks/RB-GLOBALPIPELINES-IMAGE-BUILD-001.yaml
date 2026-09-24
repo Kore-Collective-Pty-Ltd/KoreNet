@@ -1,0 +1,26 @@
+runbookId: RB-GLOBALPIPELINES-IMAGE-BUILD-001
+version: "1.0.0"
+status: ACTIVE
+title: GlobalPipelines and Runbook Executor Immutable Image Build
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPIPELINES-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  deploysResources: false
+  buildsImages: true
+  sourceMustEqualMainHead: true
+  immutableDigestOutputRequired: true
+  confirmationPhraseRequired: true
+
+inputs:
+  - sourceSha
+  - confirmationPhrase
+
+outputs:
+  - globalpipelinesImageDigest
+  - runbookExecutorImageDigest
+
+implementation:
+  executionPath: github-workflow-dispatch
+  workflowPath: .github/workflows/globalpipelines-image-build.yml

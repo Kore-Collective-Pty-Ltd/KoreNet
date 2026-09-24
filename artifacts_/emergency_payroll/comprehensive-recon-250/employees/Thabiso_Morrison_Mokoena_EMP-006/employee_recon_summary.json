@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-006",
+  "fullName": "Thabiso Morrison Mokoena",
+  "folder": "Thabiso_Morrison_Mokoena_EMP-006",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 3573200.0,
+  "netPay": 2679900.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-006-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "3081885.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-006-F7E3285A",
+    "bankReference": "BK-REF-5CF6E31162DC",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-006-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-MP-006-B4BB018F",
+      "CLT-STAT-MP-006-B4102228"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-MP-006-B4BB018F"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-MP-006-B4102228"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-006-CPR-202606",
+    "korechainAnchor": "20ee2db264fcef2988ad8c521304794c23dca94463c38dffb3e212a176ed0a7f",
+    "uetr": "13fed804-f61f-b254-ca11-1cc6975c5675",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-006",
+    "amount": 2679900.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-006",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 3573200.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-8C2FBD891F95",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "13fed804-f61f-b254-ca11-1cc6975c5675"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-006",
+    "fullName": "Thabiso Morrison Mokoena",
+    "currency": "ZAR",
+    "grossAmount": 3573200.0,
+    "netPay": 2679900.0,
+    "settledAmount": 2679900.0,
+    "availableM1": 2679900.0,
+    "expectedM1": 2679900.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 2679900.0,
+      "beneficiaryBankCredit": 2679900.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 2679900.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-006",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-006-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-MP-006-B4BB018F",
+      "CLT-STAT-MP-006-B4102228"
+    ],
+    "bankReference": "BK-REF-5CF6E31162DC",
+    "bankConfirmationId": "CLCONF-MP-006-F7E3285A",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-8C2FBD891F95",
+    "uetr": "13fed804-f61f-b254-ca11-1cc6975c5675",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

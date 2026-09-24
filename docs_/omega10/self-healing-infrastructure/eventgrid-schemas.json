@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 10 SHI — Event Grid event schemas",
+  "description": "CloudEvents 1.0 schemas for SHI events published to Azure Event Grid for downstream fleet consumers (Autonomous Operator, MASS, Sentinel, The Scribe).",
+  "eventGridTopic": "korenet-omega10-events",
+  "cloudEventsVersion": "1.0",
+  "events": [
+    {
+      "type": "korenet.shi.health.report.generated",
+      "description": "Emitted whenever SHI produces a platform health report.",
+      "schema": {
+        "type": "object",
+        "required": ["id", "source", "type", "time", "specversion", "data"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "const": "omega10-self-healing" },
+          "type": { "type": "string", "const": "korenet.shi.health.report.generated" },
+          "time": { "type": "string", "format": "date-time" },
+          "specversion": { "type": "string", "const": "1.0" },
+          "data": {
+            "type": "object",
+            "required": ["correlationId", "overallScore", "overallState"],
+            "properties": {
+              "correlationId": { "type": "string", "format": "uuid" },
+              "overallScore": { "type": "number" },
+              "overallState": { "type": "string", "enum": ["HEALTHY", "DEGRADED", "UNHEALTHY", "CRITICAL", "UNKNOWN"] },
+              "unhealthy": { "type": "integer" },
+              "rootCauses": { "type": "array", "items": { "type": "string" } },
+              "remediations": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "korenet.shi.remediation.proposed",
+      "description": "Emitted when SHI proposes gated remediation runbooks (never executed).",
+      "schema": {
+        "type": "object",
+        "required": ["id", "source", "type", "time", "specversion", "data"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "const": "omega10-self-healing" },
+          "type": { "type": "string", "const": "korenet.shi.remediation.proposed" },
+          "time": { "type": "string", "format": "date-time" },
+          "specversion": { "type": "string", "const": "1.0" },
+          "data": {
+            "type": "object",
+            "required": ["correlationId", "runbookId", "target", "riskTier", "confirmationPhrase"],
+            "properties": {
+              "correlationId": { "type": "string", "format": "uuid" },
+              "runbookId": { "type": "string" },
+              "target": { "type": "string" },
+              "riskTier": { "type": "string", "enum": ["TIER0", "TIER1", "TIER2"] },
+              "confirmationPhrase": { "type": "string" },
+              "addressesFinding": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

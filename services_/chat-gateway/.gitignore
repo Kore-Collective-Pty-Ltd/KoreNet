@@ -1,0 +1,10 @@
+# Desktop (Electron) build artifacts — never commit.
+desktop/release/
+desktop/web/
+desktop/node_modules/
+
+# Published Windows installer binary (~78MB) — placed in the web-publish dir so
+# the gateway serves it at /download, but the binary itself is NOT committed.
+# The landing page web/public/download/index.html IS tracked.
+web/public/download/*.exe
+web/public/download/*.blockmap

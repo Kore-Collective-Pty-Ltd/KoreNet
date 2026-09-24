@@ -1,0 +1,17 @@
+Generate a fresh RS256 approval envelope.
+
+Runbook:
+RB-TIER-ONE-TRADING-ROLLOUT-001
+
+Confirmation:
+CONFIRM RUNBOOK EXECUTION: RB-TIER-ONE-TRADING-ROLLOUT-001
+
+Canonical parameters:
+{"execute":true,"executionIntentObject":{"intent":"TIER_ONE_HOST_CUTOVER"},"image":"korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:2e02f3834abaa7cca91ac6b13e63517f6930533d972b911121d806b2cef82be2","koretradexIngressSha256":"c42a5989962482f60cd85509bd1cc522ced7160209856879b73d225fc46b5802","manifestSha256":"597d8c2be0d5dc72a0b18301d2f56cdc42680edc93c87d292ace494282774b09","workloadIdentityClientId":"5d840fb2-3819-45ca-b8ca-4448f49942b1"}
+
+parametersSha256:
+ecceab75c2231de322576e1bfe77517d44e4d5ea37ef497e2d891b24f3a5f705
+
+Sign using enabled authority `bryan-maiden` with a fresh UUID correlationId, unique nonce, current issuedAt, and five-minute expiresAt.
+
+Return only the confirmation phrase, correlationId, and signed approvalEnvelope.

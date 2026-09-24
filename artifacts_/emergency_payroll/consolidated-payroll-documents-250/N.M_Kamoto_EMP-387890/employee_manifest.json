@@ -1,0 +1,86 @@
+{
+  "employeeId": "EMP-387890",
+  "fullName": "N.M Kamoto",
+  "folder": "N.M_Kamoto_EMP-387890",
+  "populationStatus": "full",
+  "missingCategories": [],
+  "sourceFolders": [
+    "EPR-RB-20260619004730-3DB4C69A:N.M_Kamoto_EMP-387890",
+    "EPR-RB-20260619172300-681E3449:N.M_Kamoto_EMP-387890",
+    "EPR-RB-20260619183644-52168D14:N.M_Kamoto_EMP-387890",
+    "EPR-RB-20260619191750-7D9F2C71:N.M_Kamoto_EMP-387890",
+    "EPR-RB-20260619193255-12AA1F36:N.M_Kamoto_EMP-387890",
+    "EPR-RB-20260619194703-A9738C86:N.M_Kamoto_EMP-387890",
+    "EPR-RB-20260619210550-FE9A2917:N.M_Kamoto_EMP-387890",
+    "payroll-audit-pack-full:N.M_Kamoto_EMP-387890"
+  ],
+  "documents": {
+    "eft_confirmation": {
+      "canonicalName": "eft_confirmation.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/N.M_Kamoto_EMP-387890/EFT_Confirmation.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "full_pay_pack": {
+      "canonicalName": "full_pay_pack.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/N.M_Kamoto_EMP-387890/Full_Pay_Pack_7.7.7.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "manifest": {
+      "canonicalName": "manifest.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/N.M_Kamoto_EMP-387890/manifest.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "mt910": {
+      "canonicalName": "mt910.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/N.M_Kamoto_EMP-387890/MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "mt950": {
+      "canonicalName": "mt950.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/N.M_Kamoto_EMP-387890/MT950_Payroll_Statement_STAMPED_SEALED.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "payslip": {
+      "canonicalName": "payslip.pdf",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619210550-FE9A2917/payments/N.M_Kamoto_EMP-387890/N_M_Kamoto_EMP-387890_Payslip.pdf",
+      "sourceLabel": "EPR-RB-20260619210550-FE9A2917",
+      "linkMode": "symlink"
+    },
+    "employment_contract": {
+      "canonicalName": "employment_contract.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/N.M_Kamoto_EMP-387890/N_M_Kamoto_EMP-387890_Employment_Contract.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "proof_of_payment": {
+      "canonicalName": "proof_of_payment.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/N.M_Kamoto_EMP-387890/Proof_of_Payment.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "transfer_slip": {
+      "canonicalName": "transfer_slip.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/N.M_Kamoto_EMP-387890/Transfer_Slip.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "welcome_letter": {
+      "canonicalName": "welcome_letter.txt",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/N.M_Kamoto_EMP-387890/Welcome_Letter.txt",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "payment_record": {
+      "canonicalName": "payment_record.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619210550-FE9A2917/payments/N.M_Kamoto_EMP-387890/payment_record.json",
+      "sourceLabel": "EPR-RB-20260619210550-FE9A2917",
+      "linkMode": "symlink"
+    }
+  },
+  "generatedAtUtc": "2026-06-20T13:13:40Z"
+}

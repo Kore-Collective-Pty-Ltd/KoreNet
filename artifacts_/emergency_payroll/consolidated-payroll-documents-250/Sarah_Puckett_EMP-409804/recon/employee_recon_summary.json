@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-409804",
+  "fullName": "Sarah Puckett",
+  "folder": "Sarah_Puckett_EMP-409804",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-PACS008-7d59f846-7f66-4305-bd83-0a136f2045c8",
+  "grossAmount": 49899.0,
+  "netPay": 38921.22,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-409804-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44759.40",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-409804-338C3CAB",
+    "bankReference": "BK-REF-29F9496E0123",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-409804-USD",
+    "creditLineTokens": [
+      "CLT-DISB-409804-996A11CF",
+      "CLT-STAT-409804-E9E9FF15"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-409804-996A11CF"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-409804-E9E9FF15"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-409804-CPR-202606",
+    "korechainAnchor": "4912de03fc3cc004fb69ecf05f769031d4596d2d01d9aedf0d847584110a18d8",
+    "uetr": "a974c0bc-2e12-c976-edb2-b6a2c9ae03af",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-409804",
+    "amount": 38921.22,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-409804",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 49899.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-PACS008-7d59f846-7f66-4305-bd83-0a136f2045c8"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260619210550-FE9A2917"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-937C8645CE28",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "a974c0bc-2e12-c976-edb2-b6a2c9ae03af"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-409804",
+    "fullName": "Sarah Puckett",
+    "currency": "USD",
+    "grossAmount": 49899.0,
+    "netPay": 38921.22,
+    "settledAmount": 38921.22,
+    "availableM1": 38921.22,
+    "expectedM1": 38921.22,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 38921.22,
+      "beneficiaryBankCredit": 38921.22,
+      "outstandingBalance": 0.0,
+      "availableM1": 38921.22,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-409804",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-409804-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-409804-996A11CF",
+      "CLT-STAT-409804-E9E9FF15"
+    ],
+    "bankReference": "BK-REF-29F9496E0123",
+    "bankConfirmationId": "CLCONF-409804-338C3CAB",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-937C8645CE28",
+    "uetr": "a974c0bc-2e12-c976-edb2-b6a2c9ae03af",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

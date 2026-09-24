@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-759150",
+  "fullName": "Adv R Thulare",
+  "folder": "Adv_R_Thulare_EMP-759150",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-B0CE6FAA3943",
+  "grossAmount": 825725.0,
+  "netPay": 619293.75,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-759150-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712187.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-759150-F9985129",
+    "bankReference": "BK-REF-B4011F257744",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-759150-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-759150-320842E2",
+      "CLT-STAT-759150-6F8BAE3D"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-759150-320842E2"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-759150-6F8BAE3D"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-759150-CPR-202606",
+    "korechainAnchor": "4f68f492c2553b0cf949190f813b1d39d9eb6bac36823277eecb83b94ac57511",
+    "uetr": "de8c4f21-7e81-76f5-90bf-189e5df18b6e",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-759150",
+    "amount": 619293.75,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-759150",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 825725.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-B0CE6FAA3943"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-62AA9EDA3490",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "de8c4f21-7e81-76f5-90bf-189e5df18b6e"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-759150",
+    "fullName": "Adv R Thulare",
+    "currency": "ZAR",
+    "grossAmount": 825725.0,
+    "netPay": 619293.75,
+    "settledAmount": 619293.75,
+    "availableM1": 619293.75,
+    "expectedM1": 619293.75,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 619293.75,
+      "beneficiaryBankCredit": 619293.75,
+      "outstandingBalance": 0.0,
+      "availableM1": 619293.75,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-759150",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-759150-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-759150-320842E2",
+      "CLT-STAT-759150-6F8BAE3D"
+    ],
+    "bankReference": "BK-REF-B4011F257744",
+    "bankConfirmationId": "CLCONF-759150-F9985129",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-62AA9EDA3490",
+    "uetr": "de8c4f21-7e81-76f5-90bf-189e5df18b6e",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

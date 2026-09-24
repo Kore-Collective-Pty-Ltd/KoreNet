@@ -1,8 +1,0 @@
-# Overlay for korenet-akskoreneet: mount regional edge routes + Citibank NY pairing ConfigMaps.
-regionalEdgeRouting:
-  enabled: true
-  mountPath: /config/edge-routing
-
-emergencyPayrollPairing:
-  enabled: true
-  mountPath: /config/vaults

@@ -1,0 +1,178 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.PreGenesisReadiness.Application</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Services.ReadinessOrchestrator">
+            <summary>
+            Orchestrates the full pre-genesis readiness assessment across all 22 domains.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Services.ReadinessReportGenerator">
+            <summary>
+            Section 24 — Reporting.
+            Generates all 9 required readiness reports from a completed run.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Services.ReadinessScoringEngine">
+            <summary>
+            Section 22 — Readiness Scoring and Classification.
+            Calculates readiness score per domain and overall.
+            </summary>
+        </member>
+        <member name="F:KoreNet.PreGenesisReadiness.Application.Services.ReadinessScoringEngine.CriticalDomains">
+            <summary>
+            Genesis blocker domains — failure in any of these blocks Genesis.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Services.RemediationEngine">
+            <summary>
+            Section 23 — Remediation Engine.
+            Creates remediation records from failed or warning checks.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.AccountIssuanceValidator">
+            <summary>
+            Section 4 — Account Topology Readiness.
+            Validates required Stanlib account structures exist or are ready for issuance.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.AccountNumberRegistrationValidator">
+            <summary>
+            Section 5 — Account Number Registration Readiness.
+            Validates the ability to retrieve and register real account numbers.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.ApiReadinessValidator">
+            <summary>
+            Section 17 — API Readiness.
+            Validates all required APIs.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.AzureInfrastructureValidator">
+            <summary>
+            Section 16 — Azure Managed Services Readiness.
+            Validates Azure managed services.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.BackgroundWorkerReadinessValidator">
+            <summary>
+            Section 18 — Worker / Orchestration Readiness.
+            Validates background workers.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.CorrespondentLinkageValidator">
+            <summary>
+            Section 10 — Correspondent Readiness.
+            Validates all correspondent structures.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.CorridorReadinessValidator">
+            <summary>
+            Section 9 — Corridor Readiness.
+            Validates Stanlib correspondent corridors.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.GoLiveControlValidator">
+            <summary>
+            Section 21 — Global Topology Readiness / Go-Live Control.
+            Validates graph/topology registration and go-live control readiness.
+            Governance checks verify ACTUAL service state via IGovernanceStatusProvider.
+            Go-Live FAILS CLOSED if any governance system is not armed and autonomous.
+            Genesis must be SEALED before Go-Live is allowed.
+            </summary>
+        </member>
+        <member name="M:KoreNet.PreGenesisReadiness.Application.Validators.GoLiveControlValidator.VerifyGovernanceSystemsAsync(System.Threading.CancellationToken)">
+            <summary>
+            Verifies actual armed/autonomous state of all governance systems.
+            FAILS CLOSED: if the provider is not registered or any check throws,
+            the governance checks report Failed (genesis blocker).
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.InstitutionOnboardingValidator">
+            <summary>
+            Section 2 — STANLIB Institution Readiness.
+            Validates STANLIB as a fully onboardable institution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.KeyVaultSecretReadinessValidator">
+            <summary>
+            Section 19 (Key Vault subset) — Key Vault / Secret Readiness.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.LedgerIntegrityValidator">
+            <summary>
+            Section 13 — Ledger Integrity Readiness.
+            Validates all ledger domains before merge.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.LedgerMergePreconditionValidator">
+            <summary>
+            Section 14 — Ledger Merge Precondition Checks.
+            Validates preconditions for final global ledger merge and sync.
+            Does NOT merge — readiness only.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.PaymentRemediationValidator">
+            <summary>
+            Section 12 — Payment Remediation Readiness.
+            Validates ability to remediate outstanding and stuck payments.
+            Does NOT auto-remediate — validates the control plane only.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.PostgreSqlReadinessValidator">
+            <summary>
+            Section 15 — PostgreSQL Readiness.
+            Validates Azure Database for PostgreSQL readiness.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.ReconciliationReadinessValidator">
+            <summary>
+            Section 13 (Reconciliation subset) — Reconciliation Readiness.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.SecurityAccessControlValidator">
+            <summary>
+            Section 19 — Security / Access Readiness.
+            Validates security posture.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.SignatoryAuthorityValidator">
+            <summary>
+            Section 3 — Signatory Readiness.
+            Validates Bryan Wayne Maiden as sole signatory.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.TelemetryObservabilityValidator">
+            <summary>
+            Section 20 — Observability Readiness.
+            Validates telemetry and auditability.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.ToggleDependencyValidator">
+            <summary>
+            Section 11 — Toggle Readiness.
+            Validates toggle control plane.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.TreasuryTopologyValidator">
+            <summary>
+            Section 6 — Treasury Readiness.
+            Validates Stanlib treasury topology.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.VaultHydrationValidator">
+            <summary>
+            Section 8 — Vault Hydration Readiness.
+            Validates vaults are ready for hydration (does NOT hydrate).
+            </summary>
+        </member>
+        <member name="T:KoreNet.PreGenesisReadiness.Application.Validators.VaultTopologyValidator">
+            <summary>
+            Section 7 — Vault Readiness.
+            Validates Stanlib vault topology.
+            </summary>
+        </member>
+    </members>
+</doc>

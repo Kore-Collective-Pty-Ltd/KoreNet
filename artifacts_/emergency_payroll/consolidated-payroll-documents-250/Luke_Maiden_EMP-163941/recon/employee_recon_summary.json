@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-163941",
+  "fullName": "Luke Maiden",
+  "folder": "Luke_Maiden_EMP-163941",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "IBAN_AMD",
+  "bankAck": null,
+  "grossAmount": 25120.0,
+  "netPay": 19593.6,
+  "currency": "EUR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-163941-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "22532.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-163941-E37E097A",
+    "bankReference": "BK-REF-7CAD0CB2D2F6",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-163941-EUR",
+    "creditLineTokens": [
+      "CLT-DISB-163941-E8F8A173",
+      "CLT-STAT-163941-8D121A96"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-163941-E8F8A173"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-163941-8D121A96"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-163941-CPR-202606",
+    "korechainAnchor": "61a066fc176ca5435cafa5aa179d4bd9459eccd5aa78978018989dabe6d0cab0",
+    "uetr": "ecfbb0c3-0f72-157c-4f89-9e51215e7606",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-163941",
+    "amount": 19593.6,
+    "currency": "EUR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-163941",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 25120.0,
+    "currency": "EUR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-0B1C372A5999",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "ecfbb0c3-0f72-157c-4f89-9e51215e7606"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-163941",
+    "fullName": "Luke Maiden",
+    "currency": "EUR",
+    "grossAmount": 25120.0,
+    "netPay": 19593.6,
+    "settledAmount": 19593.6,
+    "availableM1": 19593.6,
+    "expectedM1": 19593.6,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "IBAN_AMD",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 19593.6,
+      "beneficiaryBankCredit": 19593.6,
+      "outstandingBalance": 0.0,
+      "availableM1": 19593.6,
+      "m1ReducedBy": 0.0,
+      "currency": "EUR",
+      "employeeId": "EMP-163941",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-163941-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-163941-E8F8A173",
+      "CLT-STAT-163941-8D121A96"
+    ],
+    "bankReference": "BK-REF-7CAD0CB2D2F6",
+    "bankConfirmationId": "CLCONF-163941-E37E097A",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-0B1C372A5999",
+    "uetr": "ecfbb0c3-0f72-157c-4f89-9e51215e7606",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

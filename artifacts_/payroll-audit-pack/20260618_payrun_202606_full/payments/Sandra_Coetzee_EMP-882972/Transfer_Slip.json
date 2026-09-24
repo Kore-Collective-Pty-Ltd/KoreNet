@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-73E15106",
+  "bankSide": "sender",
+  "uetr": "2cb0c02a-ad42-4852-81ab-e29b69011822",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-882972",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "GB10NAIA07097601200997",
+  "beneficiaryAccountNumber": "GB10NAIA07097601200997",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "47520.00",
+  "currency": "EUR",
+  "beneficiaryName": "Sandra Coetzee",
+  "transactionRef": "EFT-EMP-882972-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:33Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-73E15106",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "01717b05e70f39f3425af27e373a1b229a5a3f69055ed39057dbd47790ee3f90",
+    "lickVersion": "V6"
+  }
+}

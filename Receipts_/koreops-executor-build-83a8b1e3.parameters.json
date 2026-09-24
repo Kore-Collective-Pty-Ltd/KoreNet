@@ -1,0 +1,13 @@
+{
+  "sourceSha": "766456eae66ee9f94fcdaf60162291475a29d5f8",
+  "execute": true,
+  "timeoutSeconds": 3600,
+  "executionIntentObject": {
+    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+    "requestedAction": "BUILD_EXECUTOR_WITH_KOREOPS_CREDENTIAL_AND_ROLLOUT_HANDLERS",
+    "reason": "Build the merged KoreOps credential provisioning and internal PostgreSQL rollout handlers from PR 7273 using the existing build-only pipeline. The pipeline also produces its standard GlobalPipelines image; neither image is deployed by this request.",
+    "movesMoney": false,
+    "deploymentPerformed": false,
+    "credentialIssuancePerformed": false
+  }
+}

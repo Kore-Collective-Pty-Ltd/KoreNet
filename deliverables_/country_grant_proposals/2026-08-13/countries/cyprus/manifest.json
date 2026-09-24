@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Cyprus",
+  "iso2": "CY",
+  "iso3": "CYP",
+  "region": "Europe",
+  "capital": "Nicosia",
+  "centralBank": "Central Bank of Cyprus",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "ed66e99d9e82bc18f7b3950aa62f882dbbd94bd8d380550f360998e4dbd4cc21",
+      "sizeBytes": 3763
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "a31a44b87b147dd7c2c92ae1b97d5b8d5288c924d0a1c8301bfa5f9bd6cccc77",
+      "sizeBytes": 4113
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "37dd8732128bfd1681ecadf5889788193c69245cb2b9b2f5a2570911b9a4b0aa",
+      "sizeBytes": 3824
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "99634af3b39987ec9a1076cd2486c65906e86e587ff69721afec50fd1367c850",
+      "sizeBytes": 3917
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "49478e56841dd15874c0da0d24c052da99bc361c83f526874768164a3cfc33e9",
+      "sizeBytes": 3807
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "7038df1984436a527fb18e49039d6843ed8c2d8ce7fd17e301e0c7da6e19509d",
+      "sizeBytes": 4955
+    }
+  ]
+}

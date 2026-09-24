@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Samoa",
+  "iso2": "WS",
+  "iso3": "WSM",
+  "region": "Oceania",
+  "capital": "Apia",
+  "centralBank": "Central Bank of Samoa",
+  "currency": "WST",
+  "configuredFxRate": "2.75",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "137500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "c0a171b8f1e286017163ce2c5c122f4e86fa17e0c74716ab2153b656c739e4c8",
+      "sizeBytes": 3757
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "ec000ab262f04628e2923f9bd9130ccfeb90983087a498c84dfc2cece08c33b0",
+      "sizeBytes": 4103
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "4fc8948efc9139759c604f19f9c7e64e39ab335e7c856f17a320138010c3cfae",
+      "sizeBytes": 3816
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "eb143e0c7e07301bfa89f2357bd4386e8a6df694091dfe8b05b7e195531606a7",
+      "sizeBytes": 3907
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "3e5abefcb151c8e922499865824f342385999bd0a626be69d35ec55d1f3fb305",
+      "sizeBytes": 3806
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "1f07d4b717c3bed3d539a86c9b8bc4a70b3be27784682addaf070a9e8e8b6149",
+      "sizeBytes": 4941
+    }
+  ]
+}

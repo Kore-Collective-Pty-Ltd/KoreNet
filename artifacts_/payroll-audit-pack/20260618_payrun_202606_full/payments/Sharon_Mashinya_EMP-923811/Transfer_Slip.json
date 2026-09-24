@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-686A8D36",
+  "bankSide": "sender",
+  "uetr": "4f23667f-6550-4210-8bff-ad9182a4e1e0",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-923811",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63167503515",
+  "beneficiaryAccountNumber": "63167503515",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Sharon Mashinya",
+  "transactionRef": "EFT-EMP-923811-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:44Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-686A8D36",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b167d8f6fd88b9d9c9d920403133c458e468e4c54136247298c99ab9ce9c098c",
+    "lickVersion": "V6"
+  }
+}

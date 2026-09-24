@@ -1,0 +1,270 @@
+/**
+ * KoreNet Omega 30 — MCP KYC / CDD Lifecycle Intelligence Server
+ *
+ * Read-only intelligence over the KYC / CDD Lifecycle Intelligence (kyc) HTTP
+ * surface: re-KYC cadence, identity-document expiry, risk-rating drift, and
+ * enhanced-due-diligence (EDD) triggers, plus PROPOSE-ONLY schedule-review /
+ * request-document / initiate-EDD runbooks. Onboards nothing, offboards
+ * nothing, moves no money, and executes nothing. PII-minimised.
+ */
+
+import { DefaultAzureCredential } from '@azure/identity';
+import { createHmac } from 'node:crypto';
+import { ServiceBusClient } from '@azure/service-bus';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import express from 'express';
+import type { Request, Response } from 'express';
+import { v4 as uuidv4 } from 'uuid';
+import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
+
+type StatefulMcpSession = {
+  server: McpServer;
+  transport: StreamableHTTPServerTransport;
+};
+type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+const SERVICE_NAME = 'mcp-kyc-intelligence-server';
+const KYC_API_BASE_URL = process.env['KYC_API_BASE_URL'] ?? 'http://omega30-kyc-intelligence.default.svc.cluster.local';
+const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
+const ERROR_TOPIC = 'korenet-compliance-errors';
+const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
+
+const KYC_BEARER = process.env['KYC_API_BEARER'];
+const KYC_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
+const KYC_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
+const KYC_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
+const KYC_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-kyc-intelligence';
+
+const credential = new DefaultAzureCredential();
+const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+
+function base64Url(input: string | Buffer): string {
+  return Buffer.from(input).toString('base64url');
+}
+
+function mintKorenetJwt(secret: string): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64Url(
+    JSON.stringify({ sub: KYC_JWT_SUBJECT, iss: KYC_JWT_ISSUER, aud: KYC_JWT_AUDIENCE, role: 'observer', iat: now, nbf: now, exp: now + 300 }),
+  );
+  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${signature}`;
+}
+
+async function getBearerToken(): Promise<string | undefined> {
+  if (KYC_BEARER) return KYC_BEARER;
+  if (KYC_JWT_SECRET) return mintKorenetJwt(KYC_JWT_SECRET);
+  try {
+    const tokenResponse = await credential.getToken(`${KYC_API_BASE_URL}/.default`);
+    return tokenResponse?.token;
+  } catch {
+    return undefined;
+  }
+}
+
+function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
+  process.stdout.write(
+    JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n',
+  );
+}
+
+async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
+  log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
+  if (!serviceBusClient) return;
+  const sender = serviceBusClient.createSender(ERROR_TOPIC);
+  try {
+    await sender.sendMessages({
+      body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'compliance' }, context },
+      contentType: 'application/json',
+      correlationId,
+      applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode },
+    });
+  } catch (err: unknown) {
+    log(correlationId, 'HIGH', 'Error routing publish failed', { errorCode, message: err instanceof Error ? err.message : String(err) });
+  } finally {
+    await sender.close();
+  }
+}
+
+async function kycFetch(method: 'GET' | 'POST', path: string, correlationId: string, body?: unknown): Promise<unknown> {
+  const url = `${KYC_API_BASE_URL}${path}`;
+  const token = await getBearerToken();
+  const headers: Record<string, string> = { 'x-correlation-id': correlationId, Accept: 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (method === 'POST') headers['Content-Type'] = 'application/json';
+  const response = await fetch(url, { method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
+  if (!response.ok) throw new Error(`KYC Intelligence API error ${response.status} for ${path}: ${await response.text()}`);
+  return response.json();
+}
+
+async function readTool(tool: string, method: 'GET' | 'POST', path: string, correlationId: string, body?: unknown) {
+  try {
+    const data = await kycFetch(method, path, correlationId, body);
+    log(correlationId, 'LOW', tool, { path });
+    return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, { path });
+    return createToolFailureResult(tool, correlationId, { path }, err);
+  }
+}
+
+const documentSchema = z.object({
+  docType: z.string(),
+  expiresInDays: z.number().int().nullable().optional(),
+});
+const caseSchema = z.object({
+  customer: z.string(),
+  riskRating: z.enum(['LOW', 'MEDIUM', 'HIGH']).default('MEDIUM'),
+  priorRiskRating: z.enum(['LOW', 'MEDIUM', 'HIGH']).nullable().optional(),
+  lastReviewedDaysAgo: z.number().int().nonnegative().nullable().optional(),
+  documents: z.array(documentSchema).default([]),
+  eddTriggers: z.array(z.string()).default([]),
+  eddCompleted: z.boolean().default(false),
+});
+
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'kyc_getReport',
+    'Full KYC/CDD lifecycle report from the live upstream case snapshot: per-case re-KYC/document/EDD state and PROPOSE-ONLY runbooks, LICK-signed. READ-ONLY.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return readTool('kyc.getReport', 'GET', '/api/v1/kyc/report', corrId);
+    },
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'kyc_analyze',
+    'Analyze a supplied KYC/CDD case snapshot into a LICK-signed lifecycle report with PROPOSE-ONLY runbooks. READ-ONLY / PROPOSE-ONLY.',
+    { cases: z.array(caseSchema).default([]), correlationId: z.string().uuid().optional() },
+    async (args: { cases: unknown[]; correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      const result = await readTool('kyc.analyze', 'POST', '/api/v1/kyc/analyze', corrId, { cases: args.cases });
+      log(corrId, 'MEDIUM', 'kyc.analyze', { note: 'proposal-only; review/document/EDD require runbooks_execute + confirmation phrase + human approval' });
+      return result;
+    },
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'kyc_score',
+    'Score a supplied list of KYC/CDD cases into a summary report (counts + worst severity). READ-ONLY.',
+    { cases: z.array(caseSchema).default([]), correlationId: z.string().uuid().optional() },
+    async (args: { cases: unknown[]; correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      return readTool('kyc.score', 'POST', '/api/v1/kyc/cases', corrId, { cases: args.cases });
+    },
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'kyc_reviews',
+    'Re-KYC due/overdue cases (sorted by days-to-review) with PROPOSE-ONLY schedule-review proposals. READ-ONLY / PROPOSE-ONLY.',
+    { cases: z.array(caseSchema).default([]), correlationId: z.string().uuid().optional() },
+    async (args: { cases: unknown[]; correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      return readTool('kyc.reviews', 'POST', '/api/v1/kyc/reviews', corrId, { cases: args.cases });
+    },
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'kyc_edd',
+    'EDD-required cases with PROPOSE-ONLY initiate-EDD proposals. READ-ONLY / PROPOSE-ONLY.',
+    { cases: z.array(caseSchema).default([]), correlationId: z.string().uuid().optional() },
+    async (args: { cases: unknown[]; correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      const result = await readTool('kyc.edd', 'POST', '/api/v1/kyc/edd', corrId, { cases: args.cases });
+      log(corrId, 'MEDIUM', 'kyc.edd', { note: 'proposal-only; EDD initiation requires runbooks_execute + confirmation phrase + human approval' });
+      return result;
+    },
+  );
+
+  return mcpServer;
+}
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) return body.some(isInitializeRequestBody);
+  if (body === null || typeof body !== 'object') return false;
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, req: Request, res: Response): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
+    transport.onclose = () => {
+      if (transport.sessionId) sessions.delete(transport.sessionId);
+    };
+    session = { server, transport };
+    try {
+      await server.connect(transport);
+    } catch {
+      sessions.delete(transport.sessionId ?? '');
+      await transport.close().catch(() => undefined);
+      res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
+      return;
+    }
+  } else {
+    res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' }, id: null });
+    return;
+  }
+
+  await session.transport.handleRequest(req, res, req.body);
+}
+
+const app = express();
+app.use(express.json({ limit: '4mb' }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, timestamp: new Date().toISOString() }));
+app.get('/readyz', (_req, res) => {
+  if (!KYC_API_BASE_URL) return res.status(503).json({ status: 'not ready', reason: 'KYC_API_BASE_URL not set' });
+  return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
+});
+
+async function main(): Promise<void> {
+  const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
+  if (httpEnabled) {
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.post('/mcp', (req, res) => void handleMcpHttpRequest(sessions, req, res));
+    app.get('/mcp', (req, res) => void handleMcpHttpRequest(sessions, req, res));
+    app.delete('/mcp', (req, res) => void handleMcpHttpRequest(sessions, req, res));
+    app.listen(PORT, () => log(uuidv4(), 'LOW', `MCP HTTP server listening on :${PORT}`));
+  } else {
+    app.listen(PORT, () => log(uuidv4(), 'LOW', `Health server listening on :${PORT}`));
+    const transport = new StdioServerTransport();
+    const server = createMcpServer();
+    await server.connect(transport);
+    log(uuidv4(), 'LOW', 'MCP stdio server connected');
+  }
+}
+
+void main().catch((err) => {
+  log(uuidv4(), 'CRITICAL', 'Fatal server error', { message: err instanceof Error ? err.message : String(err) });
+  process.exit(1);
+});

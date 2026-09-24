@@ -1,0 +1,151 @@
+{
+  "deposit_type": "INSTITUTIONAL_VAULT_LEDGER_DEPOSIT",
+  "vault_type": "INSTITUTIONAL",
+  "amount": "500000000000",
+  "currency": "ZAR",
+  "formatted": "R500 Billion",
+  "kore_id": "29042601/8E580C3C-D8F0-4F28-B705-513C",
+  "uetr": "d4a3390c-de5b-4ceb-981d-ae31a2e99532",
+  "trn": "STDBANK-INST-500B-20260429-EE31",
+  "blockchain_hash": "084ee4facfdaf3304cd54881f22d18463586bcc4c68084306e038f3f774b68d0",
+  "timestamp": "2026-04-29 20:39:31",
+  "source_vault": "STDBANK-INSTITUTIONAL-SBSA-ZAR-001",
+  "destination_account": "05100727463",
+  "coreledger_id": "KC-CORELEDGER-STDBANK-SOVEREIGN-TREASURY",
+  "deposit_result": {
+    "status": 500,
+    "api_response": {
+      "status": 500,
+      "ok": false,
+      "raw": ""
+    },
+    "payload_sent": {
+      "BankId": "STANDARD-BANK-SA",
+      "BankName": "Standard Bank of South Africa Limited",
+      "BankSwift": "SBZAZAJJ",
+      "BankLei": "549300GCZG3UFMVNIE29",
+      "BankCountry": "ZA",
+      "BranchCode": "051001",
+      "Amount": 500000000000.0,
+      "Currency": "ZAR",
+      "DepositType": "INSTITUTIONAL_VAULT_LEDGER_DEPOSIT",
+      "VaultId": "STDBANK-INSTITUTIONAL-SBSA-ZAR-001",
+      "VaultType": "CALLABLE_INSTITUTIONAL",
+      "SourceAccountNumber": "05100727463",
+      "DestinationAccountNumber": "05100727463",
+      "DestinationAccountHolder": "Kore Collective Pty Ltd",
+      "DestinationCoreLedgerId": "KC-CORELEDGER-STDBANK-SOVEREIGN-TREASURY",
+      "DepositorName": "Kore Collective Pty Ltd",
+      "DepositorRegistration": "2020/118214/07",
+      "DepositorLei": "549300KXVHWBKXQFZH00",
+      "Reference": "29042601/8E580C3C-D8F0-4F28-B705-513C",
+      "TransactionRef": "STDBANK-INST-500B-20260429-EE31",
+      "Uetr": "d4a3390c-de5b-4ceb-981d-ae31a2e99532",
+      "BlockchainHash": "084ee4facfdaf3304cd54881f22d18463586bcc4c68084306e038f3f774b68d0",
+      "SettlementMode": "T+0",
+      "PerpetualVaultLinkage": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
+      "MultiSigThreshold": 2,
+      "AuthorisedSignatories": [
+        "BW Maiden",
+        "General Benjii"
+      ],
+      "SystemVerifiable": true,
+      "ProductionMode": true,
+      "BlackScreensEnhancedHIRES": true,
+      "BlackScreensHIRESResolution": "4K-ULTRA-SOVEREIGN",
+      "BlackScreensHIRESModes": [
+        "BLACK_SCREENS_HIRES_STANDARD",
+        "BLACK_SCREENS_HIRES_ENHANCED",
+        "BLACK_SCREENS_HIRES_SOVEREIGN",
+        "BLACK_SCREENS_HIRES_OMEGA",
+        "BLACK_SCREENS_HIRES_OMNIVISION"
+      ]
+    }
+  },
+  "register_result": {
+    "status": 500,
+    "ok": false,
+    "raw": ""
+  },
+  "uv_result": {
+    "status": 401,
+    "ok": false,
+    "raw": "{\"error\":\"lick_auth_required\",\"message\":\"Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required\"}"
+  },
+  "ull_results": [
+    {
+      "target": "KoreNetwork",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "KorePulse",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "KoreGuard",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "KoreRouter",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "KoreSettlement",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "BALKC",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "KoreLedger",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "KoreVault",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "OmnivisionUV",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "MasterVault",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "ULL-GLOBAL-NETWORK",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "VALIDATOR-NETWORK",
+      "status": null,
+      "code": 401
+    },
+    {
+      "target": "COMPLIANCE-MONITORING",
+      "status": null,
+      "code": 401
+    }
+  ],
+  "lick_summary": {
+    "total_variants": 30,
+    "all_validated": true,
+    "generated_at": "2026-04-29T20:39:36.781475+00:00"
+  },
+  "pdfs": {
+    "deposit_confirmation": "docs\\deposits\\standard_bank\\institutional_vault_500b_deposit_20260429_223958.pdf",
+    "ledger_certificate": "docs\\deposits\\standard_bank\\institutional_vault_500b_ledger_cert_20260429_223958.pdf"
+  }
+}

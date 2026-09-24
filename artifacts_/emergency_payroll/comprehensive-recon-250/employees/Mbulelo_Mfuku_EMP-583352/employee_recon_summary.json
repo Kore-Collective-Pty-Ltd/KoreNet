@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-583352",
+  "fullName": "Mbulelo Mfuku",
+  "folder": "Mbulelo_Mfuku_EMP-583352",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-12ECFE86EFE2",
+  "grossAmount": 802100.0,
+  "netPay": 601575.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-583352-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691811.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-583352-04D6F8C1",
+    "bankReference": "BK-REF-134DB1E69DC6",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-583352-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-583352-5E1D0DBC",
+      "CLT-STAT-583352-378A6080"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-583352-5E1D0DBC"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-583352-378A6080"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-583352-CPR-202606",
+    "korechainAnchor": "2ae2d901003d5191e406b628f5f39d13715bc240a80ce78363a780dcf371c395",
+    "uetr": "4b7a5281-5231-c086-75c5-83cb4230ea5e",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-583352",
+    "amount": 601575.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-583352",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 802100.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-12ECFE86EFE2"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-C9CD351DEA84",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "4b7a5281-5231-c086-75c5-83cb4230ea5e"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-583352",
+    "fullName": "Mbulelo Mfuku",
+    "currency": "ZAR",
+    "grossAmount": 802100.0,
+    "netPay": 601575.0,
+    "settledAmount": 601575.0,
+    "availableM1": 601575.0,
+    "expectedM1": 601575.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 601575.0,
+      "beneficiaryBankCredit": 601575.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 601575.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-583352",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-583352-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-583352-5E1D0DBC",
+      "CLT-STAT-583352-378A6080"
+    ],
+    "bankReference": "BK-REF-134DB1E69DC6",
+    "bankConfirmationId": "CLCONF-583352-04D6F8C1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-C9CD351DEA84",
+    "uetr": "4b7a5281-5231-c086-75c5-83cb4230ea5e",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

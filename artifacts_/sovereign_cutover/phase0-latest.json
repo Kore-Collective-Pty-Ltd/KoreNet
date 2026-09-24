@@ -1,0 +1,95 @@
+{
+  "runbookId": "sovereign-cutover-v1",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "executionStatus": "PHASE0_GREEN",
+  "phaseCompleted": [
+    "phase0"
+  ],
+  "lifeLadder": {
+    "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+    "timestampUtc": "2026-06-17T16:17:00Z",
+    "allGreen": true,
+    "armedForCutover": true,
+    "lifeLadder": {
+      "L": "GREEN",
+      "I": "GREEN",
+      "F": "GREEN",
+      "E": "GREEN"
+    },
+    "rungs": [
+      {
+        "rung": "L",
+        "name": "Liquidity",
+        "status": "GREEN",
+        "healthy": true,
+        "findings": [],
+        "metrics": {
+          "kip_session_id": "KIP-STD-20260617-69CECC5A",
+          "kip_success": true,
+          "account_attestation_present": true,
+          "ledger_drift_detected": false,
+          "halted_reason": null
+        }
+      },
+      {
+        "rung": "I",
+        "name": "Identity",
+        "status": "GREEN",
+        "healthy": true,
+        "findings": [],
+        "metrics": {
+          "zero_trust_korenet-api": "true",
+          "zero_trust_korenet-korenet-api": "true",
+          "bond_secret_present": true,
+          "fleet_workload_identity_sa_count": 4,
+          "fleet_workload_identity_sa_required": 4
+        }
+      },
+      {
+        "rung": "F",
+        "name": "Finality",
+        "status": "GREEN",
+        "healthy": true,
+        "findings": [],
+        "metrics": {
+          "governance_http_code": 200,
+          "governance_detail": "{\"success\":true,\"dryRun\":true,\"correlationId\":\"e19d8754-dba6-4388-b485-7bc52e6374e0\",\"health\":{\"overallStatus\":\"HEALTHY\",\"routableCount\":15,\"totalCount\":15},\"agentSummary\":[{\"agentId\":\"AGT-2E2E7E4E5129\",\"name\":\"Sovereign Vault Agent\",\"status\":\"ACTIVE\",\"routable\":true,\"manifestHealthy\":false,\"operationalFleet\":true},{\"agentId\":\"AGT-BEE9B3898BA8\",\"name\":\"NCD Registry Agent\",\"status\":\"ACTIVE\",\"routable\":true,\"manifestHealthy\":false,\"operationalFleet\":true},{\"agentId\":\"AGT-A9A03A5CAE01\",\"name\":\"UETR",
+          "governance_success": true,
+          "governance_fail_closed": false,
+          "governance_overall_status": "HEALTHY",
+          "fleet_agents_total": 15,
+          "fleet_agents_active": 15,
+          "last_runbook_id": "EPR-RB-20260607211128-BCB3D24B",
+          "recent_settled_count": 232,
+          "korechain_anchor_present": true
+        }
+      },
+      {
+        "rung": "E",
+        "name": "Evidence",
+        "status": "GREEN",
+        "healthy": true,
+        "findings": [],
+        "metrics": {
+          "lick_hmac_key": "present",
+          "copilot_manifest_dirs": 43,
+          "genesis_block_07_hash_configured": false
+        }
+      }
+    ],
+    "blockingFindings": [],
+    "evidencePath": "/workspace/evidence/sovereign-cutover-v1/life-ladder-probe-v1-9402f77ea847.json"
+  },
+  "blockedReason": null,
+  "evidencePackDir": "/workspace/evidence/sovereign-cutover-v1/SOV-CUTOVER-20260617-E7D64067",
+  "cutoverSealed": false,
+  "publicExecutionPathsDisabled": false,
+  "timestampUtc": "2026-06-17T16:17:00Z",
+  "eventType": "SOVEREIGN_CUTOVER_SEALED",
+  "genesisBlock07Hash": "",
+  "quorum": {
+    "ceo": true,
+    "cfo": true
+  },
+  "irreversibleNotice": "Phase 2 severance requires explicit execute_phase2"
+}
