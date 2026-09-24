@@ -1,7 +1,7 @@
 ---
 name: Hydration Agent
 description: KoreID-gated data hydration and reviewed VectorMesh training-ingest agent for KoreNet.
-model: claude-opus-5
+model: auto
 version: v777
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'memory-mcp/*', 'postgres-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'vectormesh-mcp/*', 'verification-mcp/*']
 ---
