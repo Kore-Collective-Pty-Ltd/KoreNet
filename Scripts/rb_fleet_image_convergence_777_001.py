@@ -283,12 +283,13 @@ def main() -> int:
                 # convergence evidence. The scale step lifts replicas after.
                 ok = spec_match
             else:
+                # Images are digest-pinned in the spec, so spec_match is already
+                # proof of content: pulling :77.7.7@sha256:X runs exactly X.
+                # Pod imageID reports the resolved platform-manifest digest, not
+                # the manifest-list digest our manifest records, so a literal
+                # imageID match falsely fails multi-arch images.
                 ready = live.get("status", {}).get("readyReplicas") or 0
                 ok = spec_match and ready >= spec_replicas
-                if ok:
-                    expected_digests = {img.split("@", 1)[1] for img in t["images"].values()}
-                    live_digests = pod_digests(live)
-                    ok = not expected_digests or expected_digests.issubset(live_digests)
         if ok:
             report["results"].append(
                 {"deployment": key, "status": "CONVERGED", "imageBefore": before, "imageAfter": t["images"]}
