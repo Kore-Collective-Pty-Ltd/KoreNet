@@ -161,6 +161,10 @@ def main() -> int:
     for deploy in all_deploys:
         ns = deploy["metadata"]["namespace"]
         name = deploy["metadata"]["name"]
+        # Never converge the runbook executor itself from inside its own run:
+        # its digest is updated out-of-band and self-mutation kills the run.
+        if ns == "korenet-copilot" and name == "mcp-runbook-executor":
+            continue
         desired = {}
         bad_repo = None
         for c in containers_of(deploy):
