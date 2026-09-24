@@ -51,13 +51,14 @@ KORENET_PROD_TOKEN = os.getenv(
     "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 )
 LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
-    "LICK_HMAC_SECRET"
-)
 if not LICK_HMAC_KEY:
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
     LICK_HMAC_KEY = _lick_shim()
     if not LICK_HMAC_KEY:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to proceed."
+        )
 # Output directory
 OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output")
 OUTPUT_DIR.mkdir(exist_ok=True)
