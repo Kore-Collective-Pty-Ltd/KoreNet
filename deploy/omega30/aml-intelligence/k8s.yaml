@@ -129,7 +129,7 @@ spec:
               app: omega30-aml-intelligence
       containers:
         - name: aml
-          image: korenetsacr.azurecr.io/omega30-aml-intelligence:77.7.7
+          image: korenetsacr.azurecr.io/omega30-aml-intelligence:77.7.7@sha256:cf6aa8bfd8757ce5e4baae69bc39b68c14b015ef1e241539415ff35cfa5de985
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -225,7 +225,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp
-          image: korenetsacr.azurecr.io/mcp-aml-intelligence-server:77.7.7
+          image: korenetsacr.azurecr.io/mcp-aml-intelligence-server:77.7.7@sha256:8219594ddb7283124906aa4a330a5f051f7a8d41a877fd634619d9c2cda4246e
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

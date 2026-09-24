@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/atomic-settlement-service
   pullPolicy: Always
-  tag: 77.7.7
+  tag: "77.7.7@sha256:b08b9830e2dc3096497ca07f2c620e563bf7ed885e790467f050a6db20ce48ca"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:

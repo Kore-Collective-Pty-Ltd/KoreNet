@@ -8,7 +8,7 @@ image:
 
   pullPolicy: IfNotPresent
 
-  tag: "77.7.7"
+  tag: "77.7.7@sha256:140ec70f637ef5f659e2469ade5affd6b7d119a60c07b61bc3f0264f42fa4992"
 
 
 
