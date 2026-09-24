@@ -470,7 +470,7 @@ def generate_release_codes(ids, amount):
         "verificationHash": hashlib.sha256(
             f"{ts}{amount}{ids['trn']}".encode()
         ).hexdigest(),
-        "blockchainAnchorHash": f"0x{hashlib.sha256(f'{ids['trn']}{ts}'.encode()).hexdigest()}",
+        "blockchainAnchorHash": f"""0x{hashlib.sha256(f"{ids['trn']}{ts}".encode()).hexdigest()}""",
         "ottCode": f"OTT-{ts}-{uuid.uuid4().hex[:8].upper()}",
     }
 

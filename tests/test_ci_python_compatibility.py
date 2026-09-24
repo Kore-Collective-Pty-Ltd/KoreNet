@@ -67,11 +67,104 @@ ROOT = Path(__file__).resolve().parents[1]
         "generate_emirates_nbd_450k_aed_deep_root_trace.py",
         "generate_ncba_190k_usd_deep_root_trace.py",
         "issue_koreone_global_black_visa_infinity_production.py",
+        "_push_template.py",
+        "docs/treasury/sovereign-liquidity/scripts/run_system_overview_execution.py",
+        "execute_1.5m_hamilton_reserve_mt103_api.py",
+        "execute_bofa_treasury_121_production_rerun.py",
+        "execute_global_flush_nostros_lick_uv.py",
+        "execute_global_nostro_flush_rollback.py",
+        "execute_live_btc_to_ovex.py",
+        "execute_ovex_test_production.py",
+        "execute_sharpe_phiri_invoice_t0_escrow_settlement.py",
+        "generate-30m-fnb-proof-of-payment.py",
+        "generate-stanbic-uganda-proof-of-payment.py",
+        "generate_80m_wells_fargo_comprehensive_documentation.py",
+        "generate_comprehensive_absa_archive_all_repo_payments.py",
+        "generate_comprehensive_pop_pack_tim180_v2.py",
+        "generate_comprehensive_swift_documentation.py",
+        "generate_emirates_5m_deep_root_trace.py",
+        "generate_ethereum_pacs008_alchemy.py",
+        "generate_kip_report_pack_othile_50m_usd.py",
+        "generate_mt910_after_beneficiary_ledger_update.py",
+        "generate_paypack_pdf_777_and_raw_txt.py",
+        "scripts/provision_mcp_bus_wireup.py",
+        "send_via_swift_network.py",
     ],
 )
 def test_drift_inputs_parse_on_ci_python(filename):
     source = (ROOT / filename).read_text(encoding="utf-8-sig")
     ast.parse(source, filename=filename)
+
+
+def test_swift_builder_preserves_literal_blocks_and_newlines():
+    filename = "send_via_swift_network.py"
+    tree = ast.parse((ROOT / filename).read_text(encoding="utf-8-sig"))
+    builder = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "generate_swift_mt103_message"
+    )
+    namespace = {}
+    exec(
+        compile(ast.Module(body=[builder], type_ignores=[]), filename, "exec"),
+        namespace,
+    )
+    message = namespace[builder.name](
+        {
+            "swiftDetails": {
+                "uetr": "unit-test-reference",
+                "field50K": "test-ordering\\nsecond-line",
+                "field59": "test-beneficiary\\nsecond-line",
+                "field70": "test-purpose\\nsecond-line",
+            }
+        }
+    )
+    assert "{3:{108:unit-test-reference}}" in message
+    assert ":50K:test-ordering\nsecond-line" in message
+    assert ":59:test-beneficiary\nsecond-line" in message
+    assert ":70:test-purpose\nsecond-line" in message
+    assert "{4:\n" in message and message.endswith("-}")
+
+
+def test_invoice_builder_escapes_swift_block_delimiters():
+    filename = "execute_sharpe_phiri_invoice_t0_escrow_settlement.py"
+    tree = ast.parse((ROOT / filename).read_text(encoding="utf-8-sig"))
+    builder = next(
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef) and node.name == "_generate_mt103"
+    )
+    namespace = {
+        "datetime": datetime.datetime,
+        "timezone": datetime.timezone,
+        "BENEFICIARY_DETAILS": {
+            "currency": "USD",
+            "amount": 1,
+            "swift_code": "TESTCODE",
+            "bank_name": "test-bank",
+            "country": "test-country",
+            "account_number": "test-account",
+            "account_holder": "test-holder",
+            "beneficiary_address": "test-address",
+        },
+        "INVOICE_DETAILS": {
+            "description": "test-purpose",
+            "invoice_number": "test-invoice",
+        },
+        "SOURCE_DETAILS": {"funds_source_label": "test-source"},
+    }
+    exec(
+        compile(ast.Module(body=[builder], type_ignores=[]), filename, "exec"),
+        namespace,
+    )
+    instance = SimpleNamespace(
+        uetr="unit-test-reference", transaction_reference="test-ref", kore_id="test-id"
+    )
+    message = namespace[builder.name](instance)
+    assert message.startswith("{1:F01IVESZAJJAXXX0000000000}\n{2:I103SBICZMLXXXXXN}\n")
+    assert "{3:{108:unit-test-reference}}\n{4:\n" in message
+    assert message.endswith("-}")
 
 
 @pytest.mark.parametrize(
