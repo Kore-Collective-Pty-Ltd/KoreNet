@@ -75,6 +75,7 @@ _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from forensic_pack import generate_forensic_pack  # noqa: E402
+from identifier_provenance_guard import classify_identifier  # noqa: E402
 from identifier_registry import (  # noqa: E402
     IdentifierRegistry,
     derive_isin_from_cusip,
@@ -88,7 +89,6 @@ from ncd_final_pack_pdf import build_final_ncd_pack_pdfs  # noqa: E402
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
     assess_evidence_mapping,
-    custody_confirmations_configured,
     identifiers_are_valid,
     invalidate_stale_evidence_mapping,
     save_failure_contract,
@@ -293,6 +293,7 @@ def _apply_locked_pack_policy(params: dict) -> dict:
     locked["include_pof"] = True
     locked["include_isin"] = True
     locked["include_clearstream"] = True
+    locked.setdefault("include_euroclear", False)
     locked["include_binance"] = True
     locked["include_bloomberg"] = True
     locked["register_okx"] = True
@@ -1373,6 +1374,28 @@ def generate_ncd_pack(params):
     output_dir = os.path.join(_PACKS_DIR, f"ncd_pack_{ts}_{uuid.uuid4().hex[:8]}")
     os.makedirs(output_dir, exist_ok=True)
 
+    # Fail-closed identifier-provenance gate (anti-fabrication policy #3),
+    # mirroring the custody-registration gate below. A correct check digit is
+    # arithmetic, not registration: only a numbering agency assigns an ISIN or
+    # CUSIP, and no code path here contacts one. Without supplied assignment
+    # evidence the identifiers are internal references, so the certificate that
+    # asserts 'REGISTERED -- GLOBALLY SEARCHABLE' is withheld rather than issued.
+    _identifier_provenance = {
+        kind: classify_identifier(kind, value).as_dict()
+        for kind, value in (("ISIN", isin), ("CUSIP", cusip))
+        if value
+    }
+    _identifiers_agency_assigned = bool(_identifier_provenance) and all(
+        entry["provenance"] == "AGENCY_ASSIGNED"
+        for entry in _identifier_provenance.values()
+    )
+    _identifier_certificates_omitted = (
+        ["ISIN & CUSIP Registration Certificate"]
+        if include_isin and not _identifiers_agency_assigned
+        else []
+    )
+    include_isin = include_isin and _identifiers_agency_assigned
+
     generated_files = []
     manifest = {
         "ncd_id": ncd_id,
@@ -1411,6 +1434,8 @@ def generate_ncd_pack(params):
         "callable": callable_by_holder,
         "puttable": puttable_by_holder,
         "globally_searchable": include_isin,
+        "identifier_provenance": _identifier_provenance,
+        "identifier_certificates_omitted": _identifier_certificates_omitted,
         "long_form": long_form,
         "include_pacs": include_pacs,
         "include_mt103": include_mt103,
@@ -1514,6 +1539,7 @@ def generate_ncd_pack(params):
         "tokenise_beneficiary": tokenise_beneficiary,
         "immediate_put": immediate_put,
         "callable": callable_by_holder,
+        "puttable": puttable_by_holder,
         "instrument_type": instrument_type,
         "gl_suffix": gl_suffix,
         "liability_label": liability_label,
@@ -1742,11 +1768,10 @@ def generate_ncd_pack(params):
     # Refuse to emit them unless a verifiable external confirmation is supplied
     # (KORE_CUSTODY_CONFIRMATIONS); internal state is never a confirmation.
     _custody_instrument_id = isin or ncd_id
-    _custody_source = custody_confirmations_configured()
-    _clearstream_verified = not _custody_source or is_custody_registration_verified(
+    _clearstream_verified = is_custody_registration_verified(
         "CLEARSTREAM", _custody_instrument_id
     )
-    _euroclear_verified = not _custody_source or is_custody_registration_verified(
+    _euroclear_verified = is_custody_registration_verified(
         "EUROCLEAR", _custody_instrument_id
     )
     manifest["custody_certificates_omitted"] = [
@@ -2586,6 +2611,7 @@ def _identifier_registry() -> IdentifierRegistry:
         global_registry_path=global_path,
         portal_base_url=_PORTAL_BASE_URL,
         repo_root=_REPO_DATA_ROOT,
+        registry_loader=_load_registry,
     )
 
 
@@ -3939,7 +3965,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         <label class="checkbox-item"><input type="checkbox" checked disabled> ISIN Registration (Globally Searchable) (locked)</label>
         <input type="hidden" name="include_isin" value="true">
         <label class="checkbox-item"><input type="checkbox" name="include_clearstream" checked> Clearstream Registration</label>
-        <label class="checkbox-item"><input type="checkbox" name="include_euroclear" checked> Euroclear Registration</label>
+        <label class="checkbox-item"><input type="checkbox" name="include_euroclear"> Euroclear Registration</label>
         <label class="checkbox-item"><input type="checkbox" name="include_binance" checked> Binance Registration</label>
         <label class="checkbox-item"><input type="checkbox" name="include_bloomberg" checked> Bloomberg Registration</label>
       </div>
@@ -4548,8 +4574,7 @@ function escHtml(str) {
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function _regOnclick(fn, eid) {
-  // encodeURIComponent leaves U+0027 intact, which would close the handler string.
-  return " onclick=\\"" + fn + "('" + String(eid).split(String.fromCharCode(39)).join('%27') + "')\\"";
+  return " onclick=\\"" + fn + "('" + eid + "')\\"";
 }
 function renderRegistry(instruments) {
   var wrap = document.getElementById('registry-content');
@@ -4625,7 +4650,9 @@ function renderRegistry(instruments) {
         + '<a class="act-btn" style="border-color:#7eb8f7;color:#7eb8f7" title="24-page Euroclear Registration &amp; Custody Report (PDF)" href="/api/euroclear-report/' + eid + '.pdf" target="_blank" rel="noopener">&#128196; Euroclear Report</a>'
         + '<button class="act-btn" style="border-color:#a78bfa;color:#a78bfa"' + _regOnclick('regeneratePack', eid) + '>&#8635; Regen</button>'
         + '<button class="act-btn"' + _regOnclick('openEditModal', eid) + '>&#9998; Edit</button>'
-        + '<button class="act-btn" title="Unlock identifier editing; certification and depository evidence remain protected"' + _regOnclick('unlockIdentifiers', eid) + '>&#128275; Unlock</button>'
+        + (!m.sovereign_certified && m.status !== 'CERTIFIED'
+          ? '<button class="act-btn" title="Unlock identifier editing; certification and depository evidence remain protected"' + _regOnclick('unlockIdentifiers', eid) + '>&#128275; Unlock</button>'
+          : '<button class="act-btn" disabled style="opacity:.4;cursor:not-allowed" title="Certified instruments cannot be unlocked \u2014 identifiers change through Repair. Funding, deposits and edits do not require unlocking.">&#128275; Unlock</button>')
         + '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff"' + _regOnclick('openReissueModal', eid) + '>&#8634; Exchanges</button>'
         + '<button class="act-btn" style="border-color:#3fb950;color:#3fb950"' + _regOnclick('openDepositModal', eid) + '>&#36; Deposit</button>'
         + '<button class="act-btn" style="border-color:#58a6ff;color:#58a6ff"' + _regOnclick('openTransmitModal', eid) + '>&#9992; Send</button>'
@@ -6624,6 +6651,18 @@ def api_generate():
             if failure["missing"]
             else "Instrument creation rejected by protected-asset validation"
         )
+        # These three checks run only when the instrument claims Euroclear registration.
+        if {
+            "Euroclear Verification",
+            "Euroclear Reference Match",
+            "Funding Evidence",
+        } & set(failure["missing"]):
+            failure["error"] = failure["message"] = (
+                failure["message"]
+                + ". Euroclear Registration is selected, which needs an external Euroclear"
+                " confirmation for this ISIN and linked funding evidence. Untick Euroclear"
+                " Registration to create the instrument without a Euroclear claim"
+            )
         _audit_log(
             "NCD_PROTECTED_ASSET_BOUNDARY_VIOLATION",
             _authenticated_actor(),
@@ -9157,35 +9196,45 @@ def _build_enterprise_passport(instrument: dict) -> dict:
     # Payment history from KoreNet API (best-effort)
     korenet_payments = _korenet_api_get(f"/api/v1/payments?reference={isin}&limit=10")
 
-    # Registries
+    # Registries. These assert the SAME external registration as the PDF
+    # certificates, so they reuse the same fail-closed confirmation gate and the
+    # same instrument key. A reference built from the ISIN (f"EC-{isin}") is a
+    # local string, never something a depository issued, so no reference is
+    # emitted unless a confirmation supplied one. An exchange account id is not
+    # a registration reference and is reported separately as account_ref.
+    _passport_instrument_id = isin or instrument.get("ncd_id", "")
+
+    def _registry_entry(registry, system=None, account_ref=""):
+        entry = {"registry": registry, "status": "UNVERIFIED", "ref": ""}
+        if system:
+            try:
+                confirmation = require_verified_custody_registration(
+                    system, _passport_instrument_id
+                )
+            except CustodyRegistrationUnverifiedError:
+                return entry
+            entry["status"] = "REGISTERED"
+            entry["ref"] = str(confirmation.get("reference", "")).strip()
+        elif account_ref:
+            entry["account_ref"] = account_ref
+        return entry
+
     registries = []
     if instrument.get("include_euroclear"):
-        registries.append(
-            {"registry": "Euroclear", "status": "REGISTERED", "ref": f"EC-{isin}"}
-        )
+        registries.append(_registry_entry("Euroclear", "EUROCLEAR"))
     if instrument.get("include_clearstream"):
-        registries.append(
-            {"registry": "Clearstream", "status": "REGISTERED", "ref": f"CS-{isin}"}
-        )
+        registries.append(_registry_entry("Clearstream", "CLEARSTREAM"))
     if instrument.get("include_bloomberg"):
-        registries.append(
-            {"registry": "Bloomberg", "status": "REGISTERED", "ref": f"BB-{isin}"}
-        )
+        registries.append(_registry_entry("Bloomberg"))
     if instrument.get("include_binance"):
         registries.append(
-            {
-                "registry": "Binance",
-                "status": "REGISTERED",
-                "ref": instrument.get("binance_account_id", ""),
-            }
+            _registry_entry(
+                "Binance", account_ref=instrument.get("binance_account_id", "")
+            )
         )
     if instrument.get("register_okx"):
         registries.append(
-            {
-                "registry": "OKX",
-                "status": "REGISTERED",
-                "ref": instrument.get("okx_account_id", ""),
-            }
+            _registry_entry("OKX", account_ref=instrument.get("okx_account_id", ""))
         )
 
     return {
@@ -9367,10 +9416,9 @@ def api_nexus_quantum_sovereign(ncd_id):
     """
     NEXUS Quantum Sovereign Audit for a specific NCD instrument.
 
-    Runs a fresh NEXUS Quantum Sovereign Audit (hash-chained, LICK-sealed)
-    across all NCD broadcast targets for the requested instrument.
-    Returns audit_complete=True only when every target verifies and the
-    top-level NEXUS seal holds; fail-closed on missing LICK key.
+    Seals an unchanged instrument snapshot and reports local integrity.
+    Local seals do not confirm broadcast delivery or external registration;
+    audit_complete remains false without verified external delivery evidence.
 
     GET  — read last stored nexus_quantum_sovereign block (no new audit).
     POST — run a fresh audit and persist the result.

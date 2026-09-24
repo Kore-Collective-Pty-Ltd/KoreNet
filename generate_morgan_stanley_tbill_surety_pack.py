@@ -75,7 +75,7 @@ from reportlab.platypus import (
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from Tools.isin_registry import ISINRegistry, generate_valid_isin, validate_isin
+from tools.isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # CONFIGURATION

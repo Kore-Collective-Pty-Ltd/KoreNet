@@ -41,9 +41,7 @@ _REPO_ROOT = Path(__file__).resolve().parent
 try:
     if len(Path(__file__).resolve().parents) > 2:
         _candidate = Path(__file__).resolve().parents[2]
-        if (
-            _candidate / "config" / "fleet" / "portal-ecosystem-registry.yaml"
-        ).is_file():
+        if (_candidate / "config" / "fleet" / "portal-ecosystem-registry.yaml").is_file():
             _REPO_ROOT = _candidate
 except IndexError:
     pass
@@ -64,8 +62,7 @@ def enhance(*, correlation_id: str | None = None) -> dict[str, Any]:
         "operation": "ENHANCE",
         "correlationId": cid,
         "registryVersion": reg.get("version"),
-        "sovereignTier": reg.get("sovereignTier")
-        or {
+        "sovereignTier": reg.get("sovereignTier") or {
             "label": CANONICAL_TIER_LABEL,
             "passportTier": CANONICAL_PASSPORT_TIER,
         },
@@ -78,9 +75,7 @@ def enhance(*, correlation_id: str | None = None) -> dict[str, Any]:
     }
 
 
-def validate(
-    *, correlation_id: str | None = None, fail_closed: bool = True
-) -> dict[str, Any]:
+def validate(*, correlation_id: str | None = None, fail_closed: bool = True) -> dict[str, Any]:
     cid = correlation_id or str(uuid.uuid4())
     reg = _load_registry()
     probes = probe_all_portals(integration=True)
@@ -160,22 +155,12 @@ def cross_integrate(
             entry.update(
                 {
                     "synced": probe.get("healthy", False),
-                    "healthStatus": (
-                        "OPERATIONAL" if probe.get("healthy") else "DEGRADED"
-                    ),
+                    "healthStatus": "OPERATIONAL" if probe.get("healthy") else "DEGRADED",
                     "dataSource": "live_http_probe",
                     "probe": probe,
                 }
             )
-        elif target in {
-            "OmegaUltra",
-            "InfinitePrime",
-            "QUEST",
-            "Passport",
-            "Symbolic",
-            "UniversalRegistry",
-            "LifeBridge",
-        }:
+        elif target in {"OmegaUltra", "InfinitePrime", "QUEST", "Passport", "Symbolic", "UniversalRegistry", "LifeBridge"}:
             if target == "LifeBridge":
                 try:
                     from korenet_infrastructure.bridges.life_bridge.sovereign_stack_integration import (
@@ -274,17 +259,13 @@ def orchestrate_cycle(
 ) -> dict[str, Any]:
     cid = correlation_id or str(uuid.uuid4())
     reg = _load_registry()
-    phase_list = (
-        phases
-        or reg.get("orchestrationPhases")
-        or [
-            "ENHANCE",
-            "VALIDATE",
-            "CROSS_INTEGRATE",
-            "MONITOR",
-            "DEPLOY",
-        ]
-    )
+    phase_list = phases or reg.get("orchestrationPhases") or [
+        "ENHANCE",
+        "VALIDATE",
+        "CROSS_INTEGRATE",
+        "MONITOR",
+        "DEPLOY",
+    ]
     phase_results: dict[str, Any] = {}
     for phase in phase_list:
         key = phase.upper()
@@ -331,11 +312,7 @@ def orchestrate_triple_validate_monitor_deploy(
         val = validate(correlation_id=cycle_cid, fail_closed=fail_closed)
         mon = monitor(correlation_id=cycle_cid)
         dep = deploy(correlation_id=cycle_cid)
-        cycle_ok = (
-            val.get("valid", False)
-            and mon.get("success", False)
-            and dep.get("success", False)
-        )
+        cycle_ok = val.get("valid", False) and mon.get("success", False) and dep.get("success", False)
         all_valid = all_valid and cycle_ok
         cycle_results.append(
             {

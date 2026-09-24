@@ -70,7 +70,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Add project root to path for template import
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'Scripts'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'scripts'))
 
 from pay_pack_v7_7_7_locked_template import FinalPackPDFGenerator, generate_final_pack_for_transaction
 

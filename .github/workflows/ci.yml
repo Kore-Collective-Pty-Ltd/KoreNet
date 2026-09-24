@@ -30,7 +30,7 @@ concurrency:
 jobs:
   format-hooks:
     name: Pre-commit Checks
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
 
   register-audit:
     name: Register Audit
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
@@ -76,7 +76,7 @@ jobs:
 
   fleet-option3-verify:
     name: Fleet Option3 Verify
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
@@ -110,7 +110,7 @@ jobs:
 
   korebank-ledger-tests:
     name: KoreBank Ledger Tests
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -136,7 +136,7 @@ jobs:
 
   test:
     name: Test (Python ${{ matrix.python-version }})
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: [ '3.10', '3.11', '3.12' ]
@@ -211,7 +211,7 @@ jobs:
 
       - name: Run tests
         run: |
-          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
+          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl || true
           pip install -r infra/sql/requirements.txt
           # A module that cannot be imported is always a defect, so collection is
           # enforced outright.
@@ -230,10 +230,10 @@ jobs:
           # 45m: the suite takes 16-32m depending on how many of the three
           # matrix jobs share a runner.
           set +e
-          timeout 45m pytest -rf > pytest-report.txt 2>&1
+          timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
           pytest_status=$?
           set -e
-          echo "PYTEST_EXIT=${pytest_status}" >> pytest-report.txt
+          printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
           tail -n 40 pytest-report.txt
           python Scripts/check_test_ratchet.py tests/known-failures.txt --report pytest-report.txt
 
@@ -249,7 +249,7 @@ jobs:
   # ─── Security scan (Trivy) ────────────────────────────────────────────────
   security-scan:
     name: Security Scan (Trivy)
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
       security-events: write
@@ -277,7 +277,7 @@ jobs:
   # ─── Build & push Docker images to ACR ───────────────────────────────────
   build-push-images:
     name: Build & Push Images (${{ matrix.service }})
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     needs: [register-audit, test]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
@@ -1371,7 +1371,7 @@ jobs:
   # ─── Deploy to AKS ────────────────────────────────────────────────────────
   deploy:
     name: Deploy to AKS
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     needs: [build-push-images]
     # `workflow_dispatch` accepted so manual runs from the Actions tab still execute this job
     # while the org-level Actions billing block keeps `push` triggers disabled (see `on:` above).

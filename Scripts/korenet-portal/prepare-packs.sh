@@ -3,7 +3,7 @@
 # prepare-packs.sh — hydrate redacted packs_meta placeholders from Azure Key Vault
 # ahead of `az acr build` for the korenet-portal container image.
 #
-# Usage: ./Scripts/korenet-portal/prepare-packs.sh <tenant>
+# Usage: ./scripts/korenet-portal/prepare-packs.sh <tenant>
 #
 # Keys expected in Azure Key Vault `koreconfigsa`:
 #   portal-<tenant>-client-secret
@@ -79,4 +79,4 @@ PY
 done
 
 echo "==> hydrated packs_meta/${TENANT} at ${STAGE_DIR}"
-echo "    (use with: CONTEXT=${STAGE_DIR} ./Scripts/korenet-portal/build.sh <version>)"
+echo "    (use with: CONTEXT=${STAGE_DIR} ./scripts/korenet-portal/build.sh <version>)"

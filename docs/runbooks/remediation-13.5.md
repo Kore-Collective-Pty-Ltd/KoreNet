@@ -24,9 +24,9 @@ Enable local hooks
 
 Detect or clean conflict markers
 
-- Report only: bash Scripts/cleanup-conflict-markers.sh report
+- Report only: bash scripts/cleanup-conflict-markers.sh report
 
-- Strip markers: bash Scripts/cleanup-conflict-markers.sh strip
+- Strip markers: bash scripts/cleanup-conflict-markers.sh strip
 
   Note: stripping removes marker lines; manual merge review is still required.
 
@@ -34,7 +34,7 @@ Detect or clean conflict markers
 
 Resolve Helm conflicts
 
-- bash Scripts/resolve-helm-conflicts.sh
+- bash scripts/resolve-helm-conflicts.sh
 
   Regenerates Chart.lock and prefers 'theirs' for .tgz conflicts if present.
 

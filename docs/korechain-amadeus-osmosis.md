@@ -271,7 +271,32 @@ Osmosis, or checkpoint deployment entry. Searches of `config/**` and
 account reference; unrelated Amadeus corporate names are not blockchain identities.
 This scoped search does not establish absence from the wider estate.
 
-Still required: an approved Amadeus signing-service reference or operator signing workflow,
+The owner selected operator wallet signing, not agent custody of a seed or private
+key. Wallet connection and transaction review/signing remain owner actions. The
+wallet integration has not yet been implemented or verified.
+
+On 2026-09-18, read-only `POST /api/contract/get` requests used the raw key
+`account:` + decoded 48-byte public account + `:attribute:bytecode` against both
+documented endpoints. Both initial requests and separate repeat requests returned
+HTTP 200 with the literal JSON body `null`:
+
+| Endpoint | Repeat observation (UTC) | Result |
+| --- | --- | --- |
+| `https://testnet-rpc.ama.one` | `2026-09-18T15:15:54.979Z` | Endpoint reports no bytecode |
+| `https://nodes.amadeus.bot` | `2026-09-18T15:15:55.308Z` | Endpoint reports no bytecode |
+
+Initial correlation IDs were `3861a109-b782-4980-8594-0dcba2bf065c` (testnet) and
+`ae8dea61-6d62-4ae0-ab68-fc87df054b2e` (mainnet). The response-body SHA-256 was
+`74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b` for both.
+The [documented read endpoint](https://docs.ama.one/http-api/contract.md) and
+[v1.6.0 handler](https://github.com/amadeusprotocol/node/blob/v1.6.0/ex/lib/http/multiserver.ex)
+were checked: the handler reads the supplied storage key and JSON-encodes its value.
+Repeated readings verify response consistency, not independent provider consensus.
+No state proof, deployed server version, account ownership, balance or funding
+was verified. Repeat these checks immediately before any proposed deployment;
+do not treat historical null responses as permission to overwrite code.
+
+Still required: a verified operator wallet-signing integration,
 authoritative KoreChain RPC/genesis selection and authenticated evidence access,
 and an Osmosis asset/provider selection. The unauthenticated read-only request to
 `https://rpc.korenet.cloud` returned HTTP 401 (correlation ID

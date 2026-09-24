@@ -22,7 +22,6 @@ from datetime import datetime, timezone
 import psycopg2
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 from korenet_infrastructure.gates.autonomy_latch import (  # noqa: E402
     AutonomyHaltedError,
     require_autonomy,
@@ -67,8 +66,12 @@ def _already_applied(cur) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Restore Vaults array NOT NULL + DEFAULT")
-    parser.add_argument("--execute", action="store_true", help="Apply changes (default: dry run)")
+    parser = argparse.ArgumentParser(
+        description="Restore Vaults array NOT NULL + DEFAULT"
+    )
+    parser.add_argument(
+        "--execute", action="store_true", help="Apply changes (default: dry run)"
+    )
     parser.add_argument("--correlation-id", default="")
     parser.add_argument("--output-json", default="")
     args = parser.parse_args()
@@ -117,7 +120,9 @@ def main() -> int:
                         f'ALTER TABLE "Vaults" ALTER COLUMN "{col}" SET DEFAULT ARRAY[]::text[]'
                     )
                 for col in COLUMNS:
-                    cur.execute(f'ALTER TABLE "Vaults" ALTER COLUMN "{col}" SET NOT NULL')
+                    cur.execute(
+                        f'ALTER TABLE "Vaults" ALTER COLUMN "{col}" SET NOT NULL'
+                    )
 
                 if not report["alreadyApplied"]:
                     cur.execute(

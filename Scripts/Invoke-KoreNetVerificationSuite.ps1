@@ -34,10 +34,13 @@
 .PARAMETER Query
     Optional query string to route through the Search flow (search-result-validator).
 
+.PARAMETER CorrelationId
+    Optional caller correlation UUID, preserved in results and the receipt.
+
 .EXAMPLE
-    pwsh -File Scripts/Invoke-KoreNetVerificationSuite.ps1
+    pwsh -File scripts/Invoke-KoreNetVerificationSuite.ps1
 .EXAMPLE
-    pwsh -File Scripts/Invoke-KoreNetVerificationSuite.ps1 -Only kcm1-health,payroll-readiness -Query "leave balance"
+    pwsh -File scripts/Invoke-KoreNetVerificationSuite.ps1 -Only kcm1-health,payroll-readiness -Query "leave balance"
 #>
 [CmdletBinding()]
 param(
@@ -46,6 +49,8 @@ param(
     [string[]] $Only,
     [switch]   $SkipCluster,
     [string]   $Query,
+    [ValidatePattern('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')]
+    [string]   $CorrelationId = ([guid]::NewGuid().ToString()),
     [int]      $TimeoutSec = 8,
     [string]   $ReceiptDir = (Join-Path $PSScriptRoot '..' 'receipts')
 )
@@ -59,7 +64,8 @@ if ($Only) { $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object
 # ----------------------------------------------------------------------------------------------------
 # Correlation + result store  (Correlation ID Tracker)
 # ----------------------------------------------------------------------------------------------------
-$script:CorrelationId = [guid]::NewGuid().ToString()
+$script:CorrelationId = $CorrelationId
+$script:CorrelationIdMinted = -not $PSBoundParameters.ContainsKey('CorrelationId')
 $script:Results       = [System.Collections.Generic.List[object]]::new()
 $script:MissingTools  = [System.Collections.Generic.List[object]]::new()
 $script:StartUtc      = [datetime]::UtcNow
@@ -428,9 +434,12 @@ $ClusterImpl = @{
       @{ status=($(if($deployments.Count -eq 0){'UNKNOWN'}elseif($blocked.Count -eq 0){'PASS'}else{'FAIL'})); deployments=$deployments.Count; rollbackOrProgressBlocked=$blocked; note='No rollback is executed; this is read-only deployment progress evidence.' }
   }
   'publication-verification' = {
-      $ingresses = @((kubectl get ingress -A -o json 2>$null | ConvertFrom-Json).items)
-      $published = @($ingresses | Where-Object { @($_.spec.rules).Count -gt 0 })
-      $withoutAddress = @($published | Where-Object { @($_.status.loadBalancer.ingress).Count -eq 0 } | ForEach-Object { "$($_.metadata.namespace)/$($_.metadata.name)" })
+      $ingresses = @((kubectl get ingress -A -o json 2>$null | ConvertFrom-Json -AsHashtable).items)
+      $published = @($ingresses | Where-Object { @($_['spec']['rules'] | Where-Object { $null -ne $_ }).Count -gt 0 })
+      $withoutAddress = @($published | Where-Object {
+          $loadBalancer = (($_['status'] ?? @{})['loadBalancer'] ?? @{})
+          @($loadBalancer['ingress'] | Where-Object { $null -ne $_ }).Count -eq 0
+      } | ForEach-Object { "$($_.metadata.namespace)/$($_.metadata.name)" })
       @{ status=($(if($published.Count -eq 0){'UNKNOWN'}elseif($withoutAddress.Count -eq 0){'PASS'}else{'FAIL'})); ingresses=$ingresses.Count; published=$published.Count; withoutAddress=$withoutAddress }
   }
   'domain-publication-status' = {
@@ -572,7 +581,7 @@ foreach ($t in $run) {
         'cluster' { if ($ClusterImpl.ContainsKey($t.Key)) { $t2=$t.Clone(); $t2.Cluster=$ClusterImpl[$t.Key]; Test-ClusterCapability $t2 } else { Add-Result -Key $t.Key -Tool $t.Tool -Domain $t.Domain -Priority $t.Priority -Status 'UNKNOWN' -Evidence @{ note='no cluster impl' } } }
         'artifact' { Test-ArtifactCapability $t }
         'search'  { Invoke-SearchFlow $t }
-        'corr'    { Add-Result -Key $t.Key -Tool $t.Tool -Domain $t.Domain -Priority $t.Priority -Status 'PASS' -Evidence @{ correlationId=$script:CorrelationId; minted=$true; propagatedToResults=$true } }
+        'corr'    { Add-Result -Key $t.Key -Tool $t.Tool -Domain $t.Domain -Priority $t.Priority -Status 'PASS' -Evidence @{ correlationId=$script:CorrelationId; minted=$script:CorrelationIdMinted; propagatedToResults=$true } }
         'replacement' { Add-Result -Key $t.Key -Tool $t.Tool -Domain $t.Domain -Priority $t.Priority -Status 'UNKNOWN' -Evidence @{ note=$t.Note; requiredTool='verify.platformReplacementValidationReport'; evidenceRequired=@('sourceUrl','targetUrl','expectedPaths') } }
         'report'  {
             $agentRows = $script:Results | Where-Object { $_.domain -eq 'Agents' -and $_.key -ne 'agent-verification-reporter' }

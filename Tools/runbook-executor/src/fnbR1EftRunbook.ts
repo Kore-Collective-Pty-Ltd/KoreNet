@@ -14,7 +14,7 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
 const bindingSchema = z.object({
   tenantId: z.literal(tenantId),
   environment: z.enum(['QA', 'LIVE']),
-  sourceAccount: z.string().regex(/^\d{4,16}9385$/),
+  sourceAccount: z.string().regex(/^\d{8,20}$/),
   sourceName: z.string().trim().min(1).max(70),
   beneficiaryAccount: z.string().regex(/^\d{4,16}6273$/),
   beneficiaryName: z.literal('BW Maiden'),
@@ -167,7 +167,6 @@ export type FnbEftResult<RunbookId extends string> = {
   movementExecuted: false | null;
   beneficiaryCreditConfirmed: false;
   environment: 'QA' | 'LIVE';
-  credentialProfile?: 'FNB_R1' | 'FNB_QA';
   payloadSha256: string;
   responseSha256?: string;
   upstreamStatus?: number;
@@ -216,20 +215,10 @@ export async function executePreparedFnbEft<RunbookId extends string>(options: O
     environment: prepared.request.environment, payloadSha256: prepared.payloadSha256,
   };
   if (!prepared.request.execute) return result;
-  const credentialPrefix = prepared.request.environment === 'LIVE' ? 'FNB_R1' : 'FNB_QA';
-  // Two gates, because the runbook and the credential profile are chosen independently:
-  // a production-named flag must not authorise a submission that authenticates as QA.
-  if (env[sendEnableVariable] !== 'true') {
-    throw new Error(`FNB submission is disabled: ${sendEnableVariable} is not 'true'`);
-  }
-  const profileSendEnableVariable = `${credentialPrefix}_ALLOW_SEND`;
-  if (env[profileSendEnableVariable] !== 'true') {
-    throw new Error(`FNB submission is disabled: ${profileSendEnableVariable} is not 'true' `
-      + `(environment ${prepared.request.environment} authenticates with ${credentialPrefix} credentials)`);
-  }
-  result.credentialProfile = credentialPrefix;
+  if (env[sendEnableVariable] !== 'true') throw new Error('FNB submission is disabled');
   const persistence = options.persistence;
   if (!persistence) throw new Error('R1 requires shared executor database persistence');
+  const credentialPrefix = prepared.request.environment === 'LIVE' ? 'FNB_R1' : 'FNB_QA';
   const clientId = requiredEnv(env, `${credentialPrefix}_CLIENT_ID`);
   const clientSecret = requiredEnv(env, `${credentialPrefix}_CLIENT_SECRET`);
   const request = options.request ?? fetch;

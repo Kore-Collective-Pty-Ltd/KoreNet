@@ -203,7 +203,7 @@ def main():
         )
         return 0
     except Exception as error:
-        core.emit(RUNBOOK_ID, correlation, "FAILED", f"{type(error).__name__}: {error}")
+        core.emit(RUNBOOK_ID, correlation, "FAILED", type(error).__name__)
         return 10
 
 

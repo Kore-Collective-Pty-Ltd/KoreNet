@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 RUNBOOK_ID = "RB-GLOBALPIPELINES-ROLLOUT-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 NAMESPACE = "korenet-copilot"
@@ -203,6 +205,49 @@ def verify_ready() -> dict[str, Any]:
             proc.kill()
 
 
+def render_manifest(text: str, image: str) -> tuple[str, list[str]]:
+    tokens = (
+        "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:REPLACE_WITH_APPROVED_DIGEST",
+        "GLOBALPIPELINES_IMAGE_PLACEHOLDER",
+    )
+    markers = ("REPLACE_WITH_APPROVED_DIGEST", "PLACEHOLDER", "${")
+    try:
+        documents = list(yaml.safe_load_all(text))
+        targets = []
+        deployment_count = 0
+        for document in documents:
+            if not isinstance(document, dict) or document.get("kind") != "Deployment":
+                continue
+            metadata = document.get("metadata", {})
+            if (
+                metadata.get("name") != DEPLOYMENT
+                or metadata.get("namespace") != NAMESPACE
+            ):
+                continue
+            deployment_count += 1
+            containers = document["spec"]["template"]["spec"]["containers"]
+            if not isinstance(containers, list):
+                return text, ["INVALID_CONTAINERS"]
+            targets.extend(
+                container
+                for container in containers
+                if isinstance(container, dict) and container.get("name") == DEPLOYMENT
+            )
+    except (yaml.YAMLError, KeyError, TypeError, AttributeError):
+        return text, ["INVALID_MANIFEST"]
+    if deployment_count != 1 or len(targets) != 1:
+        return text, ["GLOBALPIPELINES_CONTAINER_COUNT"]
+    current_image = targets[0].get("image")
+    if not isinstance(current_image, str) or not current_image:
+        return text, ["INVALID_IMAGE"]
+    residual = [marker for marker in markers if marker in current_image]
+    if residual and current_image not in tokens:
+        return text, residual
+    targets[0]["image"] = image
+    rendered = yaml.safe_dump_all(documents, sort_keys=False)
+    return rendered, [marker for marker in markers if marker in rendered]
+
+
 def main() -> int:
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     if os.environ.get("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
@@ -242,35 +287,15 @@ def main() -> int:
         )
         return 7
 
-    # Two placeholder spellings exist across manifest generations. Substituting
-    # only one silently leaves the other in place, and the residual check below
-    # did not cover it, so an unresolved token could reach the cluster as an
-    # unpullable image reference.
-    rendered = manifest_path.read_text(encoding="utf-8")
-    for token in (
-        "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:REPLACE_WITH_APPROVED_DIGEST",
-        "GLOBALPIPELINES_IMAGE_PLACEHOLDER",
-    ):
-        rendered = rendered.replace(token, image)
-    residual = [
-        marker
-        for marker in ("REPLACE_WITH_APPROVED_DIGEST", "PLACEHOLDER", "${")
-        if marker in rendered
-    ]
+    rendered, residual = render_manifest(
+        manifest_path.read_text(encoding="utf-8"), image
+    )
     if residual:
         emit(
             "REJECTED",
             correlation_id,
-            "Unresolved deployment placeholders remain",
-            residualMarkers=residual,
-        )
-        return 8
-
-    if image not in rendered:
-        emit(
-            "REJECTED",
-            correlation_id,
-            "Approved image is absent from the rendered manifest",
+            "Deployment image rendering failed",
+            errors=residual,
         )
         return 8
 

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import sys
 from pathlib import Path
 
 import pytest
-from portal_import import load_portal_app
 
 ROOT = Path(__file__).resolve().parent.parent
 PORTAL_DIR = ROOT / "services" / "ncd-portal"
@@ -20,14 +20,22 @@ ROUTE = f"/api/instruments/{NCD_ID}/repair-locked-identifiers"
 
 
 @pytest.fixture(scope="module")
-def portal_module():
+def portal_module(tmp_path_factory):
     os.environ["AUTH_SESSION_SECRET"] = "test-session-secret-32-characters-minimum"
     os.environ["AUTH_BYPASS_PATHS"] = "/,/auth,/static,/health,/ready"
     os.environ["KORENET_SERVICE_SECRET"] = SERVICE_KEY
     os.environ["KORENET_NCD_PG_REGISTRY"] = "0"
     if str(PORTAL_DIR) not in sys.path:
         sys.path.insert(0, str(PORTAL_DIR))
-    return load_portal_app(PORTAL_DIR, "ncd_repair_app")
+    spec = importlib.util.spec_from_file_location(
+        "ncd_repair_app", PORTAL_DIR / "app.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("DATA_DIR", str(tmp_path_factory.mktemp("ncd-repair")))
+        spec.loader.exec_module(module)
+        yield module
 
 
 def _instrument(**overrides):

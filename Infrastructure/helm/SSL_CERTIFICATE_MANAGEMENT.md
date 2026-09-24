@@ -23,7 +23,7 @@ az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
 bash Infrastructure/scripts/fix-insecure-crm-ncd-tls.sh
 ```
 
-**Lock-in:** Kyverno policy `Infrastructure/k8s/policies/ingress-godaddy-tls-enforce.yaml`, CI `Scripts/lint-ingress-tls-godaddy.sh`.
+**Lock-in:** Kyverno policy `Infrastructure/k8s/policies/ingress-godaddy-tls-enforce.yaml`, CI `scripts/lint-ingress-tls-godaddy.sh`.
 
 ### Sync full chain to all namespaces
 ```bash

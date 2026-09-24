@@ -343,7 +343,7 @@ def step_fleet_manifest_sync() -> dict[str, Any]:
 
 
 def step_master_vault_topology(correlation_id: str, *, skip_deploy: bool = True) -> dict[str, Any]:
-    script = REPO / "Scripts/master_vault_hydrate_topology.py"
+    script = REPO / "scripts/master_vault_hydrate_topology.py"
     extra: list[str] = ["--correlation-id", correlation_id]
     if skip_deploy:
         extra.append("--skip-deploy")
@@ -381,7 +381,7 @@ def step_batch_b_ull_and_force_lift(*, execute: bool) -> dict[str, Any]:
 
 def step_godmode_autonomous() -> dict[str, Any]:
     return run_python_script(
-        REPO / "Scripts/execute_godmode_autonomous_orchestrator.py",
+        REPO / "scripts/execute_godmode_autonomous_orchestrator.py",
         runbook_id="godmode-autonomous-orchestrator",
         correlation_id=str(uuid.uuid4()),
         env_extra=_apex_env_extra(),

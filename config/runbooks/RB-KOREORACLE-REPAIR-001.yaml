@@ -23,6 +23,6 @@ spec:
     - exact Entra tenant, application, MCP identity, Tier One identity, and app-role identifiers
     - read-only KoreOracle.Read application role assigned only to approved managed identities
     - Kubernetes and Entra snapshots before mutation
-    - backend and MCP rollout health gates
+    - rollout health gates on both KoreOracle backend deployments and the MCP server
     - MCP price-feed protocol verification
     - automatic rollback on any failed gate

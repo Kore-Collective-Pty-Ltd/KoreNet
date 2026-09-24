@@ -1,8 +1,0 @@
-{
-  "schema": "korenet.sbom-evidence-index/v1",
-  "releaseId": "UNASSIGNED",
-  "isReleaseSbom": false,
-  "certificationStatus": "NOT_RUN",
-  "evidence": [],
-  "comment": "Evidence index only, never an SPDX/CycloneDX SBOM. Validate the referenced release SBOM independently, even when the declared gate is PASS."
-}

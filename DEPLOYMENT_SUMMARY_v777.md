@@ -19,7 +19,7 @@
 - **`escrow_orchestrator.py`** - Complete ESC management system with 6-layer contracts
 - **`korenet_db.py`** - Database schema with escrow tracking tables
 - **`version_config.py`** - Central version management for v7.7.7
-- **`Scripts/generate_kip_reports.py`** - KIP workflow generator with ESC integration
+- **`scripts/generate_kip_reports.py`** - KIP workflow generator with ESC integration
 
 #### Smart Contract Suite (6 Layer-Specific Contracts)
 1. **`AccountValidationEscrow.sol`** - Layer 0: Account validation protection

@@ -16,7 +16,7 @@ Health probe path `/health/ready` in `appsettings` and `UniversalLedger:HealthPa
 ## Fix applied
 
 ```powershell
-./Scripts/ops/ensure-ull-deployment.ps1
+./scripts/ops/ensure-ull-deployment.ps1
 ```
 
 - Scale `ull` to 1

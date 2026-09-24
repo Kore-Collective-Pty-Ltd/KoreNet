@@ -13,14 +13,14 @@ Full Kubernetes manifests live at `Infrastructure/k8s/korenet-portal/`; build + 
 
 The source tree ships **redacted** pack metadata — `client_secret`, JWT bearer tokens, JWT signing secrets and PFX passphrases are replaced with `REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT` placeholders. **Real credentials must never be committed.**
 
-Before running `Scripts/korenet-portal/build.sh`, prepare the build context by hydrating placeholders from Azure Key Vault (`koreconfigsa`):
+Before running `scripts/korenet-portal/build.sh`, prepare the build context by hydrating placeholders from Azure Key Vault (`koreconfigsa`):
 
 ```bash
-# Scripts/korenet-portal/prepare-packs.sh <tenant>
-./Scripts/korenet-portal/prepare-packs.sh sarb
-./Scripts/korenet-portal/prepare-packs.sh absa
-./Scripts/korenet-portal/prepare-packs.sh investec
-./Scripts/korenet-portal/prepare-packs.sh vector-zulu
+# scripts/korenet-portal/prepare-packs.sh <tenant>
+./scripts/korenet-portal/prepare-packs.sh sarb
+./scripts/korenet-portal/prepare-packs.sh absa
+./scripts/korenet-portal/prepare-packs.sh investec
+./scripts/korenet-portal/prepare-packs.sh vector-zulu
 ```
 
 This copies `korenet_portal/packs_meta/<tenant>/` into a staging dir, pulls each credential from `koreconfigsa` under the key naming convention `portal-<tenant>-<field>` (e.g. `portal-sarb-client-secret`, `portal-sarb-jwt-signing-secret`, `portal-sarb-pfx-passphrase`), substitutes the placeholders, and then invokes `az acr build` against the staging directory.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "proposalType": "LEDGER_FREEZE_EVIDENCE_ISSUER_ENROLLMENT",
-  "status": "KEY_PROVISIONING_IMAGES_PUBLISHED_VERIFIED_PENDING_GOVERNED_DEPLOYMENT",
+  "status": "KEY_PROVISIONING_ROLLOUT_BLOCKED_MISSING_DEPLOYED_REDIS_REPAIR",
   "correlationId": "65caa227-13be-4b12-bfb1-4b9568460551",
   "purpose": "Resolve the evidence-issuer binding required before ledger-freeze migration prerequisites can be verified.",
   "migrationRunbookId": "RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001",
@@ -157,7 +157,7 @@
       "keyCreated": false
     },
     "rolloutPreparation": {
-      "status": "DRAFT_NOT_EXECUTION_READY",
+      "status": "INCOMPATIBLE_CANDIDATE_DO_NOT_SUBMIT",
       "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
       "correlationId": "f7d70cee-3b40-4a52-afd9-f8451d04095d",
       "parametersPath": "Receipts/ledger-freeze-issuer-key-executor-rollout.parameters.json",
@@ -177,6 +177,45 @@
         "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:38cd1e3ae16000b2cc2390e2992733c5879736b6dd31f59559cfa29b0b410c35"
       },
       "baselineRecheckRequiredBeforeSubmission": true,
+      "compatibilityReview": {
+        "verdict": "BLOCKED_MISSING_DEPLOYED_REDIS_REPAIR",
+        "observedAtUtc": "2026-09-18T21:57:40.187Z",
+        "candidateImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:27f8450f2cabd69c8d75279431c4fd17c64ee9820e267395730997ca295d64a6",
+        "currentImageTag": "redis-client-fix-38cd-6d1c0f3a30d7",
+        "repairRolloutParameters": "Receipts/redis-client-fix-executor-rollout.parameters.json",
+        "repairSourcePath": "Tools/runbook-executor/src/apiRedisAliasRunbook.ts",
+        "repairSourceSha256": "298b378a6280d0ffda799bb4228eefc1919e7bb7b2c506bd6afd54daccd2e379",
+        "workingSourceMatchesRepairReceipt": true,
+        "candidateSourceSha256": "09e2d7efcb1b27456f3a6d61efaeea15033e278564e59845222534ec7258c362",
+        "candidateOfflineInspection": {
+          "issuerKeyHandlerPresent": true,
+          "redisKubeConfigurationPresent": false,
+          "repairedRedisTemporaryKubeconfigPresent": false,
+          "network": "none",
+          "productionModified": false
+        },
+        "requiredAction": "Build and validate a combined candidate retaining the deployed Redis Kubernetes-client repair and the issuer-key handler; do not submit the existing rollout parameters.",
+        "currentImageSecurityRecord": "Receipts/redis-client-fix-security-scan.json",
+        "securityRecordReleaseCleared": false,
+        "securityReportIndependentlyRevalidatedHere": false,
+        "securityRecordAppliesToIssuerCandidate": false
+      },
+      "baselineDrift": {
+        "observedAtUtc": "2026-09-18T21:54:42.7554447Z",
+        "deploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+        "resourceVersion": "1246567571",
+        "generation": 754,
+        "observedGeneration": 754,
+        "desiredReplicas": 2,
+        "readyReplicas": 2,
+        "updatedReplicas": 2,
+        "availableReplicas": 2,
+        "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:4cfec809a5ed75e474957be1038d5e226cece9725fa5690d044fb600a29e9549",
+        "oldParametersMayBeSubmitted": false,
+        "issuerKeyRunbookPresentInLiveCatalog": false,
+        "catalogObservedAtUtc": "2026-09-18T21:55:08.152Z",
+        "requiredAction": "Reconcile current image source and compatibility before preparing a replacement rollout; do not replace the current image with the earlier candidate blindly."
+      },
       "observedPreviousImageIsServerEnforcedPrecondition": false,
       "freshParameterBoundApprovalRequired": true,
       "exactConfirmationReceived": false,

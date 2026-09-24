@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/koredex
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 7.7.7
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

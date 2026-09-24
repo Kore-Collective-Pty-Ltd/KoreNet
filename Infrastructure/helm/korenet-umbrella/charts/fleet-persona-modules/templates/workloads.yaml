@@ -45,17 +45,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ConnectionStrings__ServiceBus
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: MessageBus__ServiceBusConnectionString
               valueFrom:
                 secretKeyRef:
@@ -65,7 +65,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:

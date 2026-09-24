@@ -6,8 +6,7 @@
 #
 # The QA date plan is NOT baked in. It arrives as a ConfigMap at
 # FNB_QA_CALENDAR_PATH so a new plan from FNB is a config roll, not a rebuild.
-# Without it the harness stays READY and still authenticates; only routes that
-# default a QA date refuse, and /readyz names the gap under "advisories".
+# Without it /readyz is 503 and names the gap.
 FROM python:3.11-slim
 WORKDIR /app
 # Plain-ASCII pip output; unicode spinners crash the Windows az acr build client.

@@ -3,16 +3,9 @@ version: "1.0.0"
 pairingId: TRIPLE-SEVEN-BOFA-TREASURY-001
 entity:
   legal_name: Triple Seven Capital LLC
-  entity_type: Limited Liability Company
   registration: "2026/002000235"
-  wy_sos_original_id: "2026-002000235"
-  formation_state: Wyoming
-  formation_date: "2026-06-08"
   ein: "42-3047815"
-  ein_name_control: TRIP
-  jurisdiction: US-WY
-  principal_office: 18306 Driftwood Dr East, Lake Tapps, WA 98391-9462
-  registered_agent: Wyoming Registered Agent Services LLC, 30 N Gould St Ste 100, Sheridan, WY 82801
+  jurisdiction: US
 
 signatureAccount:
   accountId: KORE-OPS-1-BOFA-TRIPLE7

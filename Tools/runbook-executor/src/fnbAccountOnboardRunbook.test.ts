@@ -1,4 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
+import { spawnSync } from 'node:child_process';
+
+jest.mock('node:child_process', () => ({ spawnSync: jest.fn() }));
 import {
   dispatchFnbAccountOnboardRunbook,
   FNB_ACCOUNT_ONBOARD_RUNBOOK_ID,
@@ -34,6 +37,25 @@ function dispatch(parameters: Record<string, unknown>, runbookId = RUNBOOK_ID) {
 }
 
 describe('dispatchFnbAccountOnboardRunbook', () => {
+  it.each([null, undefined])('forwards explicit owner issuance with koreId %s', (koreId) => {
+    const spawn = jest.mocked(spawnSync);
+    spawn.mockReturnValue({ status: 0, stdout: '{"status":"DRY_RUN"}', stderr: '', pid: 1, output: [], signal: null });
+    const parameters = { ...validParameters(), koreId, issueOwnerIdentity: true, execute: false };
+    expect(dispatch(parameters).status).toBe('DRY_RUN');
+    const options = spawn.mock.calls.at(-1)?.[2];
+    expect(JSON.parse(options?.env?.['KORENET_RUNBOOK_PARAMETERS'] ?? '{}')).toMatchObject({ issueOwnerIdentity: true, execute: false });
+  });
+
+  it('rejects non-boolean owner issuance', () => {
+    expect(dispatch({ ...validParameters(), issueOwnerIdentity: 'true' }).stderrTail)
+      .toBe('issueOwnerIdentity must be a boolean');
+  });
+
+  it('rejects a preselected KoreID with owner issuance', () => {
+    expect(dispatch({ ...validParameters(), issueOwnerIdentity: true }).stderrTail)
+      .toBe('koreId must not be supplied when issuing an owner identity');
+  });
+
   it('rejects a mismatched runbookId', () => {
     const result = dispatch(validParameters(), 'RB-SOMETHING-ELSE-001');
     expect(result.status).toBe('FAILED');

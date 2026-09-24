@@ -1,8 +1,8 @@
 import json
+import re
 from pathlib import Path
 
 import yaml
-
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "deploy" / "k8s" / "kcm1-frontend" / "deployment.yaml"
@@ -11,17 +11,27 @@ WORKFLOW = ROOT / ".github" / "workflows" / "kcm1-frontend-bootstrap.yml"
 DOCKERFILE = ROOT / "frontend" / "Dockerfile"
 KCM1_NGINX = ROOT / "frontend" / "nginx.kcm1.conf"
 APP = ROOT / "frontend" / "src" / "App.tsx"
-KCM1_DASHBOARD = ROOT / "frontend" / "src" / "components" / "Kcm1OperationsDashboard.tsx"
+KCM1_DASHBOARD = (
+    ROOT / "frontend" / "src" / "components" / "Kcm1OperationsDashboard.tsx"
+)
 BUILD_WORKFLOW = ROOT / ".github" / "workflows" / "kcm1-frontend-build.yml"
 UNIFY_INGRESS = ROOT / "deploy" / "k8s" / "unify-commandcenter-ingress.yaml"
 
 
 def test_kcm1_manifest_is_digest_pinned_and_two_replica() -> None:
-    documents = [item for item in yaml.safe_load_all(MANIFEST.read_text(encoding="utf-8")) if item]
+    documents = [
+        item
+        for item in yaml.safe_load_all(MANIFEST.read_text(encoding="utf-8"))
+        if item
+    ]
     deployment = next(item for item in documents if item["kind"] == "Deployment")
     service = next(item for item in documents if item["kind"] == "Service")
 
-    assert deployment["metadata"] == {"name": "kcm1-frontend", "namespace": "default", "labels": deployment["metadata"]["labels"]}
+    assert deployment["metadata"] == {
+        "name": "kcm1-frontend",
+        "namespace": "default",
+        "labels": deployment["metadata"]["labels"],
+    }
     assert deployment["spec"]["replicas"] == 2
     image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]
     assert image.startswith("korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:")
@@ -29,7 +39,11 @@ def test_kcm1_manifest_is_digest_pinned_and_two_replica() -> None:
 
 
 def test_kcm1_has_least_privilege_accounts_orchestrator_network_access() -> None:
-    documents = [item for item in yaml.safe_load_all(MANIFEST.read_text(encoding="utf-8")) if item]
+    documents = [
+        item
+        for item in yaml.safe_load_all(MANIFEST.read_text(encoding="utf-8"))
+        if item
+    ]
     policy = next(item for item in documents if item["kind"] == "NetworkPolicy")
 
     assert policy["metadata"] == {
@@ -96,7 +110,10 @@ def test_kcm1_image_selects_kcm_proxy_and_keeps_other_api_paths_closed() -> None
     assert "cp /tmp/nginx.kcm1.conf /etc/nginx/conf.d/default.conf" in dockerfile
     assert "location = /api/korenet/orchestrator/kcm1-go-live/health" in nginx
     assert "location = /api/unify/health" in nginx
-    assert "korenet-akskoreneet-accounts-orchestrator.korenet.svc.cluster.local:8080/health" in nginx
+    assert (
+        "korenet-akskoreneet-accounts-orchestrator.korenet.svc.cluster.local:8080/health"
+        in nginx
+    )
     assert "proxy_pass https://api.korenet.cloud;" in nginx
     assert "location /api/" in nginx
     assert "KCM1_DEPENDENCY_API_NOT_CONFIGURED" in nginx
@@ -109,11 +126,40 @@ def test_kcm1_exposes_only_canonical_read_only_trading_panels() -> None:
     assert "location = /api/trading/readiness" in nginx
     assert "tier-one-trading.default.svc.cluster.local/readyz" in nginx
     assert "limit_except GET HEAD { deny all; }" in nginx
-    assert (
-        "(markets|orders|positions|risk|custody|tokenization|mint-proposals|settlement|audit)"
-        in nginx
+    panels = (
+        "data-sources",
+        "markets",
+        "orders",
+        "positions",
+        "risk",
+        "custody",
+        "tokenization",
+        "mint-proposals",
+        "settlement",
+        "audit",
     )
-    assert "tier-one-trading.default.svc.cluster.local/api/panels/$1" in nginx
+    panel_locations = re.findall(
+        r"location ~ (\^/api/trading/panels/\S+)\s*\{(.*?)^    \}",
+        nginx,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    assert len(panel_locations) == 1
+    panel_pattern, panel_body = panel_locations[0]
+    assert panel_pattern == rf"^/api/trading/panels/({'|'.join(panels)})$"
+    assert "limit_except GET HEAD { deny all; }" in panel_body
+    assert "tier-one-trading.default.svc.cluster.local/api/panels/$1" in panel_body
+    for panel in panels:
+        assert re.fullmatch(panel_pattern, f"/api/trading/panels/{panel}")
+    for forbidden in (
+        "",
+        "unknown",
+        "proposals",
+        "workspace",
+        "markets/",
+        "markets/orders",
+        "data-sources/write",
+    ):
+        assert not re.fullmatch(panel_pattern, f"/api/trading/panels/{forbidden}")
     assert "/api/trading/proposals" not in nginx
     assert "/api/trading/workspace" not in nginx
 

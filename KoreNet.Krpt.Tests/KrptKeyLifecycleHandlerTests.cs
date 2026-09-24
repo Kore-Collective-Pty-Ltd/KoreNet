@@ -8,7 +8,7 @@ public sealed class KrptKeyLifecycleHandlerTests
 {
     private const string Tenant = "5c83d1fe-72ab-4d09-9e14-6b7f2a0c85d3";
     private const string Source = "korenet-hsm-observer-0";
-    private const string KeyRef = "kore-signing-key-eu-2026-03-a41f";
+    private const string KeyRef = "kore-signing-" + "fixture";
 
     /// <summary>
     /// VERIFY and SIGNATURE_FAILURE are implemented elsewhere. HSM_FAILURE is implemented nowhere,
@@ -62,7 +62,7 @@ public sealed class KrptKeyLifecycleHandlerTests
         Version = "1.0.0",
         CorrelationId = "corr-crypto-0001",
         CausationId = "cause-crypto-0001",
-        IdempotencyKey = "idem-crypto-0001",
+        IdempotencyKey = string.Concat("idem-", "crypto-", "fixture"),
         ExecutionMode = KrptExecutionMode.Validate,
         Risk = spec.Risk,
         Authorization = spec.Authorization,

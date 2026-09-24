@@ -13,11 +13,11 @@ LICK Forms Implemented:
 6. LICK Fund Dissolution - Rollback authorization with signature verification
 
 Usage:
-    python3 Scripts/revolut_lick_integration.py --operation transfer --amount 150000 --currency EUR
-    python3 Scripts/revolut_lick_integration.py --operation fx --from-currency USD --to-currency EUR --amount 100000
-    python3 Scripts/revolut_lick_integration.py --operation accounts
-    python3 Scripts/revolut_lick_integration.py --operation health
-    python3 Scripts/revolut_lick_integration.py --operation all-lick-demo
+    python3 scripts/revolut_lick_integration.py --operation transfer --amount 150000 --currency EUR
+    python3 scripts/revolut_lick_integration.py --operation fx --from-currency USD --to-currency EUR --amount 100000
+    python3 scripts/revolut_lick_integration.py --operation accounts
+    python3 scripts/revolut_lick_integration.py --operation health
+    python3 scripts/revolut_lick_integration.py --operation all-lick-demo
 
 Author: KoreNet LICK Integration System
 """

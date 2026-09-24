@@ -1,6 +1,8 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { access, readFile } from 'node:fs/promises';
+import { access, readFile, stat } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { createPrivateKey, X509Certificate } from 'node:crypto';
 import { Agent, fetch as secureFetch } from 'undici';
 import { z } from 'zod';
 import { argoRequestSchema, argoRunbookId, prepareArgoChange } from './argoOperations';
@@ -18,6 +20,24 @@ export const executionSchema = z.object({
 }).strict();
 type Execution = z.infer<typeof executionSchema>;
 const maxReleaseWaitMilliseconds = (2 * 1800 + 120) * 1000;
+const cleanupPhaseTimeoutMilliseconds = 30000;
+const cleanupTotalTimeoutMilliseconds = 3 * cleanupPhaseTimeoutMilliseconds;
+async function boundedCleanup(cleanup: () => Promise<void>, timeout = cleanupPhaseTimeoutMilliseconds): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      Promise.resolve().then(cleanup),
+      new Promise<never>((_resolve, reject) => { timer = setTimeout(() => reject(new Error('Executor cleanup timed out')), timeout); }),
+    ]);
+  } finally { clearTimeout(timer); }
+}
+async function cleanupExecutor(client: Client, transport: StreamableHTTPClientTransport, agent: Agent): Promise<void> {
+  try { await boundedCleanup(() => transport.terminateSession()); }
+  finally {
+    try { await boundedCleanup(() => client.close()); }
+    finally { await boundedCleanup(() => agent.destroy()); }
+  }
+}
 export function executorRequestTimeout(name: string, args: Record<string, unknown>): number {
   if (name !== 'runbooks_execute') return 30000;
   if (args.runbookId !== promotionRunbookId) return 840000;
@@ -30,30 +50,53 @@ export type ExecutorConnection = {
   close: () => Promise<void>;
 };
 
+async function readRequired(setting: typeof credentialSettings[number]): Promise<Buffer> {
+  const filename = process.env[setting];
+  if (!filename?.trim()) throw new Error(`Required executor credential file setting missing: ${setting}`);
+  try {
+    await access(filename, constants.R_OK);
+    const info = await stat(filename);
+    if (!info.isFile() || info.size === 0) throw new Error('Unusable credential file');
+    const content = await readFile(filename);
+    const text = content.toString('utf8').trim();
+    if (!text || (setting === 'BOB_EXECUTOR_TOKEN_FILE' && !/^[A-Za-z0-9._~+/-]+=*$/.test(text))) {
+      throw new Error('Invalid credential file content');
+    }
+    return content;
+  } catch { throw new Error(`Unusable executor credential file setting: ${setting}`); }
+}
+
+function validateClientKeyPair(cert: Buffer, key: Buffer): void {
+  try {
+    if (!new X509Certificate(cert).checkPrivateKey(createPrivateKey(key))) throw new Error('Key mismatch');
+  } catch { throw new Error('Executor client certificate/key parsing or matching failed'); }
+}
+
 async function connectExecutor(): Promise<ExecutorConnection> {
-  const readRequired = async (key: string) => {
-    const filename = process.env[key];
-    if (!filename) throw new Error(`Required executor credential file setting missing: ${key}`);
-    return readFile(filename);
-  };
   const [cert, key, ca, token] = await Promise.all([
     readRequired('BOB_EXECUTOR_CLIENT_CERT_FILE'), readRequired('BOB_EXECUTOR_CLIENT_KEY_FILE'),
     readRequired('BOB_EXECUTOR_CA_FILE'), readRequired('BOB_EXECUTOR_TOKEN_FILE'),
   ]);
-  if (!token.toString('utf8').trim()) throw new Error('Executor token file is empty');
+  validateClientKeyPair(cert, key);
   const agent = new Agent({ connect: { cert, key, ca, minVersion: 'TLSv1.3', rejectUnauthorized: true }, headersTimeout: maxReleaseWaitMilliseconds, bodyTimeout: maxReleaseWaitMilliseconds });
   const fetcher: typeof fetch = (input, init) => secureFetch(input as Parameters<typeof secureFetch>[0], {
     ...init as Parameters<typeof secureFetch>[1], dispatcher: agent, redirect: 'error',
+    signal: init?.method === 'DELETE' ? AbortSignal.timeout(cleanupPhaseTimeoutMilliseconds) : init?.signal,
   }) as unknown as Promise<Response>;
   const client = new Client({ name: 'mcp-bob-executor-client', version: '1.0.0' });
   const transport = new StreamableHTTPClientTransport(new URL('https://mcp-runbook-executor.korenet.cloud/mcp'), {
     fetch: fetcher, requestInit: { headers: { Authorization: `Bearer ${token.toString('utf8').trim()}` } },
   });
   try { await client.connect(transport, { timeout: 30000 }); }
-  catch { await agent.destroy(); throw new Error('Authenticated executor connection failed'); }
+  catch {
+    const failure = new Error('Authenticated executor connection failed');
+    try { await boundedCleanup(() => cleanupExecutor(client, transport, agent), cleanupTotalTimeoutMilliseconds); }
+    catch { throw failure; }
+    throw failure;
+  }
   return {
     call: (name, args) => client.callTool({ name, arguments: args }, undefined, { timeout: executorRequestTimeout(name, args) }),
-    close: async () => { try { await client.close(); } finally { await agent.destroy(); } },
+    close: () => cleanupExecutor(client, transport, agent),
   };
 }
 
@@ -76,19 +119,22 @@ export function validateExecution(input: unknown): Execution {
   return request;
 }
 
+function parseRegistry(response: unknown) {
+  const registry = z.object({ content: z.array(z.object({ type: z.string(), text: z.string().optional() })), isError: z.boolean().optional() }).parse(response);
+  if (registry.isError) throw new Error('Executor registry unavailable');
+  return registry.content.filter(item => item.type === 'text' && item.text).flatMap(item => {
+    const data = z.object({ runbooks: z.array(z.object({ runbookId: z.string().optional(), executable: z.boolean().optional(), disabledForExecution: z.boolean().optional() }).passthrough()) }).parse(JSON.parse(item.text!));
+    return data.runbooks;
+  });
+}
+
 export async function executeOperations(input: unknown, connect: () => Promise<ExecutorConnection> = connectExecutor) {
   const request = validateExecution(input);
   const connection = await connect();
   let submitted = false;
   let outcome: unknown;
   try {
-    const registry = z.object({ content: z.array(z.object({ type: z.string(), text: z.string().optional() })), isError: z.boolean().optional() })
-      .parse(await connection.call('runbooks_listRegistered', {}));
-    if (registry.isError) throw new Error('Executor registry unavailable');
-    const entries = registry.content.filter(item => item.type === 'text' && item.text).flatMap(item => {
-      const data = z.object({ runbooks: z.array(z.object({ runbookId: z.string().optional(), executable: z.boolean().optional(), disabledForExecution: z.boolean().optional() }).passthrough()) }).parse(JSON.parse(item.text!));
-      return data.runbooks;
-    });
+    const entries = parseRegistry(await connection.call('runbooks_listRegistered', {}));
     const matches = entries.filter(item => item.runbookId === request.runbookId);
     if (!matches.length || matches.some(item => item.executable !== true || item.disabledForExecution === true)) throw new Error('Requested runbook is not enabled and executable in the live registry');
     submitted = true;
@@ -97,36 +143,58 @@ export async function executeOperations(input: unknown, connect: () => Promise<E
     outcome = { status: submitted ? 'UNKNOWN' : 'BLOCKED', correlationId: request.correlationId, runbookId: request.runbookId,
       automaticRetry: false, message: submitted ? 'Executor response unavailable. Inspect authority provenance and live state before any further execution.' : 'Execution was not sent. Check authenticated executor connectivity and registration.' };
   } finally {
-    try { await connection.close(); }
-    catch { outcome = { result: outcome, transportCleanupFailed: true, correlationId: request.correlationId, automaticRetry: false }; }
+    try { await boundedCleanup(() => connection.close(), cleanupTotalTimeoutMilliseconds); }
+    catch { outcome = { ...(typeof outcome === 'object' && outcome !== null ? outcome : {}),
+      result: outcome, transportCleanupFailed: true, correlationId: request.correlationId, automaticRetry: false }; }
   }
   return outcome;
 }
 
 export async function operationsReadiness(connect: () => Promise<ExecutorConnection> = connectExecutor) {
   const missing: string[] = [];
+  const unsetCredentialFileSettings: string[] = [];
+  const unusableCredentialFileSettings: string[] = [];
+  const credentials = new Map<typeof credentialSettings[number], Buffer>();
   for (const setting of credentialSettings) {
     const filename = process.env[setting];
-    if (!filename) { missing.push(setting); continue; }
-    try { await access(filename); } catch { missing.push(setting); }
+    if (!filename?.trim()) { missing.push(setting); unsetCredentialFileSettings.push(setting); continue; }
+    try {
+      credentials.set(setting, await readRequired(setting));
+    } catch { missing.push(setting); unusableCredentialFileSettings.push(setting); }
   }
-  if (missing.length) return { ready: false, missingCredentialFileSettings: missing, executionAttempted: false };
+  if (missing.length) return { ready: false, missingCredentialFileSettings: missing,
+    unsetCredentialFileSettings, unusableCredentialFileSettings, executionAttempted: false };
+  try {
+    validateClientKeyPair(credentials.get('BOB_EXECUTOR_CLIENT_CERT_FILE')!, credentials.get('BOB_EXECUTOR_CLIENT_KEY_FILE')!);
+  } catch {
+    return { ready: false, reason: 'Executor client certificate/key parsing or matching failed', executionAttempted: false };
+  }
   let connection: ExecutorConnection | undefined;
+  let result: {
+    ready: boolean; executionAttempted: false; reason?: string;
+    runbooks?: { runbookId: string; executable: boolean }[];
+    pnrPreflightVerified?: false; signedApprovalStillRequired?: true; transportCleanupFailed?: boolean;
+    result?: unknown;
+  } = { ready: false, executionAttempted: false };
   try {
     connection = await connect();
-    const response = z.object({ isError: z.boolean().optional(), content: z.array(z.object({ type: z.string(), text: z.string().optional() })) }).parse(await connection.call('runbooks_listRegistered', {}));
-    if (response.isError) throw new Error('Registry query failed');
-    const text = response.content.find(item => item.type === 'text')?.text;
-    if (!text) throw new Error('Registry missing');
-    const registry = z.object({ runbooks: z.array(z.object({ runbookId: z.string().optional(), executable: z.boolean().optional(), disabledForExecution: z.boolean().optional() }).passthrough()) }).parse(JSON.parse(text));
+    const entries = parseRegistry(await connection.call('runbooks_listRegistered', {}));
     const runbooks = [argoRunbookId, promotionRunbookId].map(runbookId => {
-      const matches = registry.runbooks.filter(item => item.runbookId === runbookId);
+      const matches = entries.filter(item => item.runbookId === runbookId);
       return { runbookId, executable: matches.length > 0 && matches.every(item => item.executable === true && item.disabledForExecution !== true) };
     });
-    return { ready: runbooks.every(item => item.executable), runbooks, executionAttempted: false, pnrPreflightVerified: false, signedApprovalStillRequired: true };
+    result = { ready: runbooks.every(item => item.executable), runbooks, executionAttempted: false, pnrPreflightVerified: false, signedApprovalStillRequired: true };
   } catch {
-    return { ready: false, reason: 'Authenticated executor registry query failed', executionAttempted: false };
+    result = { ready: false, reason: 'Authenticated executor registry query failed', executionAttempted: false };
   } finally {
-    if (connection) await connection.close();
+    if (connection) {
+      const connected = connection;
+      try { await boundedCleanup(() => connected.close(), cleanupTotalTimeoutMilliseconds); }
+      catch {
+        result = { ...result, result, ready: false, transportCleanupFailed: true,
+          reason: 'Executor connection cleanup failed', executionAttempted: false };
+      }
+    }
   }
+  return result;
 }

@@ -2,6 +2,117 @@
 
 Status: prepared operator handoff, NOT executed. No production recovery is claimed.
 
+## Bounded maintenance operation
+
+Owner approved preparation on 2026-09-10. This operation has NOT been executed
+and is NOT a newly registered runbook. Use an authorized human operator or a
+separately reviewed executor implementation; do not invoke the credential-repair
+handler as if it could change Argo policy.
+
+### Scope and observed owner
+
+- Cluster context: `akskoreneet`.
+- Owner: `argocd/korenet-umbrella-multicluster` ApplicationSet, observed UID
+  `de1c63ff-2561-44e6-a4b6-7afce9e899a1`.
+- Child: `argocd/korenet-akskoreneet` Application only.
+- Observed template automatic policy: `prune: false`, `selfHeal: true`.
+- Observed `ignoreApplicationDifferences` and ApplicationSet `syncPolicy`: absent.
+- Recorded target revision: `d36902f1e390def973bbde9dcd995c333d05f77c`.
+- Proposed maximum maintenance duration: 20 minutes from the first policy write.
+  An operator must supervise the whole window. At the deadline stop new repair
+  actions and execute the reviewed restoration or escalate any restoration conflict.
+  This document supplies no automatic timer or recovery service.
+
+These observations are not write preconditions by themselves. Retrieve fresh
+resource versions, UIDs, owner references, and field-presence information immediately
+before execution. Preserve the original ApplicationSet exception list and child
+automatic policy, including whether each field was absent. If ownership has changed,
+stop and revise the plan rather than disabling a controller or widening scope.
+
+### Entry sequence
+
+1. Record a correlation ID, start/deadline UTC, original objects' identities and
+  the intended exception/policy changes. Record audit acceptance before writing.
+  Snapshot only required Argo fields and workload metadata; never Secret values.
+2. Validate against the installed ApplicationSet CRD that a named exception is
+  supported. Append the following entry to the existing exception list, preserving
+  all existing entries; if an entry for this child already exists, stop for review
+  rather than silently combining ownership. Use UID/resource-version and exact
+  prior-field tests in a JSON Patch and server-side dry-run before applying it:
+
+  ```yaml
+  name: korenet-akskoreneet
+  jsonPointers:
+    - /spec/syncPolicy/automated
+  ```
+
+  This is `ApplicationSet.spec.ignoreApplicationDifferences`, NOT the child
+  application's workload diff policy. Do not change the ApplicationSet template,
+  its global applicationsSync policy, controller replicas, prune setting, or any
+  other child. Verify the exception was stored exactly as proposed.
+3. On the named child, remove only `spec.syncPolicy.automated`, preserving other
+  sync-policy fields. Use fresh UID/resource-version/exact-policy preconditions,
+  server dry-run, apply, and read-back. An absent automatic policy disables
+  automatic sync without relying on version-specific `automated.enabled` support.
+  Confirm the ApplicationSet does not immediately restore it.
+4. Disabling automatic sync does NOT stop an existing operation. Prefer allowing
+  it to finish. If termination is necessary, use the operator's explicit authorized
+  Argo terminate-operation action for this application only, preserving its audit
+  record. Wait until the operation is terminal and the pending operation is absent.
+  Never delete `.operation` or fabricate a successful `.status.operationState`.
+  Termination does not roll back changes already applied.
+5. Read the actual target/observed revisions and target workloads again. Do not
+  repin a revision or accept additional failed workloads as part of maintenance.
+  Mint a fresh signed `execute:false` request bound to the actual approved revision
+  and Service Bus namespace. The existing repair handler must pass all its checks.
+
+### Repair and exit
+
+After a successful dry-run, present its result for the operator's separately signed
+`execute:true` request. Do not change PNR, kill-switch, confirmation, approval, replay,
+credential validation, or concurrent-write guards. Do not reuse either previous
+failed dry-run envelope or another runbook's approval.
+
+Before mutation, agree how the desired Graph references will survive maintenance
+exit. The old rollback revision restores the incorrect references. A reviewed GitOps
+revision or another explicitly approved preservation strategy is required; pausing
+Argo alone is not a durable repair. Changing the pinned revision requires its own
+approved release parameters. This maintenance scope does not authorize that change.
+
+After repair, verify exact Graph references, shared Secret alias equality through
+the executor's redacted verification, and updated/ready/available replicas for each
+target. Record partial failures accurately. Keep bank connectivity and settlement
+verification separate from workload readiness.
+
+Restore the child's original automatic policy first, while the named exception
+still prevents the ApplicationSet from racing the write. Test that the child UID
+and maintenance-owned policy state are unchanged. Then restore the original
+ApplicationSet exception field exactly, removing only the entry owned by this
+operation and preserving its original absent/empty distinction. Test the owner UID,
+resource version, and expected exception list before each restoration write.
+
+If entry fails before workload mutation, restore whatever maintenance-owned fields
+were already changed. If the deadline is reached or repair fails, do not leave
+reconciliation silently paused: restore the reviewed baseline or escalate promptly
+with the exact conflicting fields. Do not overwrite concurrent operator changes,
+claim restoration succeeded without read-back, or extend the window automatically.
+
+Verify both restored policies, final Argo phase, revision, and target workload
+availability. Emit completion or incident events and Teams notification under the
+same correlation ID. A failed notification must be reported, not suppressed.
+
+### Operator intent prompt
+
+Prepare execution of a supervised, maximum-20-minute reconciliation maintenance
+window for `argocd/korenet-akskoreneet` only, under the named ApplicationSet.
+Use the named automatic-policy exception, preserve all other applications and
+policies, and restore both fields with conflict checks. Finish or explicitly
+terminate only that child's active operation; never alter operation status by hand.
+Perform the separately signed credential dry-run, then request separate signed
+execution only after its evidence and durable GitOps restoration strategy are
+accepted. No payment, settlement, image, scale, pruning, or gate changes are included.
+Return actual execution evidence, not a claim that this prepared document ran.
+
 ## Approved repair implementation
 
 Owner approved implementation of the narrow repair runbook on 2026-09-09.

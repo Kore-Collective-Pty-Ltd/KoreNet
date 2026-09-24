@@ -8,27 +8,17 @@ REGISTRY="korenetsacr.azurecr.io"
 
 echo "Authenticating to Azure and ACR..."
 
-# Get ACR credentials from Azure Key Vault
-ACR_USERNAME="korenetsacr"
-ACR_PASSWORD=$(az keyvault secret show --vault-name koreconfigsa --name korenetsacr-password --query value -o tsv 2>/dev/null || echo "")
+# The ACR admin user is disabled; authenticate with the Entra service principal.
+echo "Service principal authentication..."
+SP_ID=$(az keyvault secret show --vault-name devinnscrets --name AZURE_CLIENT_ID --query value -o tsv 2>/dev/null || echo "")
+SP_SECRET=$(az keyvault secret show --vault-name devinnscrets --name AZURE_CLIENT_SECRET --query value -o tsv 2>/dev/null || echo "")
 
-if [ -z "$ACR_PASSWORD" ]; then
-  echo "Attempting service principal authentication..."
-  # Try with service principal from devinnscrets
-  SP_ID=$(az keyvault secret show --vault-name devinnscrets --name AZURE_CLIENT_ID --query value -o tsv 2>/dev/null || echo "")
-  SP_SECRET=$(az keyvault secret show --vault-name devinnscrets --name AZURE_CLIENT_SECRET --query value -o tsv 2>/dev/null || echo "")
-  
-  if [ -n "$SP_ID" ] && [ -n "$SP_SECRET" ]; then
-    az login --service-principal -u $SP_ID -p $SP_SECRET -t $(az keyvault secret show --vault-name devinnscrets --name AZURE_TENANT_ID --query value -o tsv)
-  fi
+if [ -n "$SP_ID" ] && [ -n "$SP_SECRET" ]; then
+  az login --service-principal -u $SP_ID -p $SP_SECRET -t $(az keyvault secret show --vault-name devinnscrets --name AZURE_TENANT_ID --query value -o tsv)
 fi
 
 # Login to ACR
-if [ -n "$ACR_PASSWORD" ]; then
-  echo $ACR_PASSWORD | docker login $REGISTRY -u $ACR_USERNAME --password-stdin
-else
-  az acr login --name korenetsacr
-fi
+az acr login --name korenetsacr
 
 echo "ACR authentication successful"
 echo ""

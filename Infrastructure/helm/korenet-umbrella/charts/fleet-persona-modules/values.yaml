@@ -55,6 +55,7 @@ modules:
     port: 8080
     ingressHost: emperor-satoshi.korenet.cloud
     replicas: 2
+    probeTimeoutSeconds: 5
   fastpass:
     enabled: true
     name: fastpass

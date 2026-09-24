@@ -98,7 +98,7 @@ def main():
     rc, out, err = run(
         [
             sys.executable,
-            str(repo_root / "Scripts" / "prod" / "postpaymentreport.py"),
+            str(repo_root / "scripts" / "prod" / "postpaymentreport.py"),
             "--uetr",
             uetr,
             "--pid",
@@ -149,7 +149,7 @@ def main():
                 sys.executable,
                 str(
                     repo_root
-                    / "Scripts"
+                    / "scripts"
                     / "fabric_ops"
                     / "run_release_and_kip_via_fabric.py"
                 ),

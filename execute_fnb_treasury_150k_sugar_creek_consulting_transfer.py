@@ -65,7 +65,7 @@ except ImportError:
     REPORTLAB_AVAILABLE = False
 
 SCRIPT_DIR = Path(__file__).parent
-sys.path.insert(0, str(SCRIPT_DIR / "Scripts"))
+sys.path.insert(0, str(SCRIPT_DIR / "scripts"))
 
 try:
     from pay_pack_v7_7_7_locked_template import (

@@ -1,4 +1,4 @@
-name: Approval Restore API Image - Build Only
+name: KoreNation Sovereign Grade - Approval Recovery Build Only
 run-name: Approval restore build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
 
 on:
@@ -37,7 +37,7 @@ env:
 
 jobs:
   build-only:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 115
     steps:
       - uses: actions/checkout@v4

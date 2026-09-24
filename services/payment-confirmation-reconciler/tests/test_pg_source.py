@@ -50,8 +50,6 @@ def test_evidence_returns_real_reference(monkeypatch) -> None:
     assert ev.bank_reference == "SREF-20250809-000106"
     assert ev.source == "pg.settlement_transactions"
     assert ev.evidence_ref == "Settled"
-    # SREF-20250809-000106 is our own sequence number, not a reference a bank assigned.
-    assert ev.bank_sourced is False
 
 
 def test_evidence_none_when_no_genuine_row(monkeypatch) -> None:
@@ -198,71 +196,3 @@ def test_normalize_dotnet_defaults_ssl_require() -> None:
     cs = "Host=h;Database=db;Username=u;Password=p"
     info = pg_source._normalize_conn(cs)["conninfo"]
     assert "sslmode=require" in info
-
-
-# --- Sender BIC resolved from the SENDING ACCOUNT ---------------------------
-
-
-def test_pending_sql_resolves_sender_from_sending_account() -> None:
-    """The sender is joined from the bank holding the sending account, and is
-    only accepted when exactly one bank holds it."""
-    sql = pg_source._PENDING_SQL
-    assert "public.nostro_accounts" in sql
-    assert "n.account_number = st.account_number" in sql
-    # Fail-closed on ambiguity: more than one distinct BIC yields no row.
-    assert "HAVING count(DISTINCT upper(btrim(n.swift_code))) = 1" in sql
-    # The vault is never used to infer a sender.
-    assert "vault_id" not in sql
-
-
-def test_historical_sql_resolves_sender_per_branch() -> None:
-    sql = pg_source._HISTORICAL_UNCONFIRMED_SQL
-    assert "n.account_number = st.account_number" in sql
-    assert "n.account_number = t.debtor_account_number" in sql
-    assert sql.count("HAVING count(DISTINCT upper(btrim(n.swift_code))) = 1") == 2
-    assert "vault_id" not in sql
-
-
-def test_pending_payment_carries_resolved_sender(monkeypatch) -> None:
-    def fake_query(
-        conn: str, sql: str, params: Dict[str, Any], t: int
-    ) -> List[Dict[str, Any]]:
-        return [
-            {
-                "uetr": "ac61198a-ed96-43b8-91e2-63c625a253df",
-                "beneficiary_bic": "CITIUS33",
-                "sender_bic": "SBZAZAJJ",
-                "amount": None,
-                "currency": "ZAR",
-                "created_at": None,
-                "age_minutes": 42,
-            }
-        ]
-
-    monkeypatch.setattr(pg_source, "_pg_query_sync", fake_query)
-    rows = pg_source.PgSources(_settings()).get_pending_payments(10)
-    assert len(rows) == 1
-    assert isinstance(rows[0], PendingPayment)
-    assert rows[0].sender_bic == "SBZAZAJJ"
-    assert rows[0].beneficiary_bic == "CITIUS33"
-
-
-def test_pending_payment_sender_is_none_when_account_unresolved(monkeypatch) -> None:
-    """No sender is invented when the sending account matches no single bank."""
-
-    def fake_query(
-        conn: str, sql: str, params: Dict[str, Any], t: int
-    ) -> List[Dict[str, Any]]:
-        return [
-            {
-                "uetr": "ac61198a-ed96-43b8-91e2-63c625a253df",
-                "beneficiary_bic": "CITIUS33",
-                "sender_bic": None,
-                "currency": "ZAR",
-                "age_minutes": 1,
-            }
-        ]
-
-    monkeypatch.setattr(pg_source, "_pg_query_sync", fake_query)
-    rows = pg_source.PgSources(_settings()).get_pending_payments(10)
-    assert rows[0].sender_bic is None

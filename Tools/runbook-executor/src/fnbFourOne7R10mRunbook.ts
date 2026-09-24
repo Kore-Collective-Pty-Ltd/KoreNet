@@ -256,7 +256,6 @@ export async function executeFnbFourOne7R10m(options: ExecuteOptions): Promise<F
   const dispatchPayload = JSON.stringify({
     runbookId: FNB_FOURONE7_R10M_RUNBOOK_ID,
     orderingAccountId: FNB_FOURONE7_NOSTRO_ACCOUNT_ID,
-    sourceVaultId,
     beneficiaryBic: 'FIRNZAJJ',
     amount,
     currency,

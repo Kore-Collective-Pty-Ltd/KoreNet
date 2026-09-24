@@ -182,7 +182,7 @@ bitcoin-node:
   image:
     repository: korenetsacr.azurecr.io/korebtc-node
     tag: ""
-    digest: "sha256:4e3c84b800bc97472eb013c2300dbf50dc1b808077f1e8fae6a78614f8da17a3"
+    digest: "sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9"
   persistence:
     enabled: true
     size: "16Ti"
@@ -402,3 +402,10 @@ koretradex:
     clientId: "806affba-91cf-427b-b5bd-2442e24b4961"
   serviceBus:
     namespaceFqdn: "korenet-servicebus.servicebus.windows.net"
+
+# serviceaccount.yaml uses `required` on this, so an empty default fails the
+# umbrella render outright. Value is the client id already annotated on the
+# live microsoftfabric-integration-sa, so this records what is deployed.
+microsoftfabric-integration:
+  serviceAccount:
+    workloadIdentityClientId: 153559a8-cfd1-4b80-b370-44b03a2ba721

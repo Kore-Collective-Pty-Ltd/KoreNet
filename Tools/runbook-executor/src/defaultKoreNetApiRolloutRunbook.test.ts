@@ -15,6 +15,12 @@ const validIntent = {
 jest.mock('./asyncProcess', () => ({ runAsyncProcess: jest.fn() }));
 
 describe('default KoreNet API rollout adapter', () => {
+  beforeEach(() => {
+    // These cases assert single-probe verdicts; retry behaviour has its own test below.
+    process.env['KORENET_ROLLOUT_HEALTH_PROBE_ATTEMPTS'] = '1';
+    process.env['KORENET_ROLLOUT_HEALTH_PROBE_DELAY_MS'] = '0';
+  });
+
   afterEach(() => {
     delete process.env['KORENET_ROLLOUT_HEALTH_PROBE_ATTEMPTS'];
     delete process.env['KORENET_ROLLOUT_HEALTH_PROBE_DELAY_MS'];
@@ -22,24 +28,19 @@ describe('default KoreNet API rollout adapter', () => {
     jest.resetAllMocks();
   });
 
-  test.each([
-    ['settles after a blip', [503, 200, 200], 'COMPLETED', 6],
-    ['stays down for every attempt', [503, 503, 503, 200], 'FAILED', 8],
-  ])('service health %s', async (_label, statuses, expected, processCalls) => {
-    process.env['KORENET_ROLLOUT_HEALTH_PROBE_ATTEMPTS'] = '3';
-    process.env['KORENET_ROLLOUT_HEALTH_PROBE_DELAY_MS'] = '0';
+  test.each(['service', 'public', 'bindings', 'dns', 'refused', 'aggregate', 'unsafe'])('reports nonzero failure after successful rollout when %s verification fails', async (failure) => {
     const image = `korenetsacr.azurecr.io/korenet-api@sha256:${'a'.repeat(64)}`;
     const rollbackImage = `korenetsacr.azurecr.io/korenet-api@sha256:${'b'.repeat(64)}`;
     const env = ['FNB__TreasuryAccountId', 'FNB__CorporateAccountId'].map((name) => ({
       name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: name } },
     }));
-    const deployment = (currentImage: string) => ({
-      spec: { template: { spec: { containers: [{ name: 'korenet-korenet-api', image: currentImage, env }] } } },
+    const deployment = (currentImage: string, bindings = env) => ({
+      spec: { template: { spec: { containers: [{ name: 'korenet-korenet-api', image: currentImage, env: bindings }] } } },
     });
     const completed = (body: unknown = {}) => ({ status: 'COMPLETED' as const, exitCode: 0, stdoutTail: JSON.stringify(body), stderrTail: '' });
-    const proc = jest.mocked(runAsyncProcess);
-    proc.mockResolvedValue(completed());
-    proc.mockResolvedValueOnce(completed({ items: [{ status: {
+    const process = jest.mocked(runAsyncProcess);
+    process.mockResolvedValue(completed());
+    process.mockResolvedValueOnce(completed({ items: [{ status: {
       conditions: [{ type: 'Ready', status: 'True' }],
       containerStatuses: [{ name: 'korenet-korenet-api', ready: true, imageID: rollbackImage }],
     } }] }))
@@ -47,21 +48,78 @@ describe('default KoreNet API rollout adapter', () => {
       .mockResolvedValueOnce(completed())
       .mockResolvedValueOnce(completed())
       .mockResolvedValueOnce(completed())
-      .mockResolvedValueOnce(completed(deployment(image)));
+      .mockResolvedValueOnce(completed(deployment(image, failure === 'bindings' ? [] : env)));
+    const networkCodes: Record<string, string> = { dns: 'ENOTFOUND', refused: 'ECONNREFUSED', aggregate: 'ENETUNREACH', unsafe: 'FETCH_FAILED' };
+    const networkFailure = Object.hasOwn(networkCodes, failure);
     const fetchMock = jest.spyOn(globalThis, 'fetch');
-    for (const status of statuses as number[]) {
-      fetchMock.mockResolvedValueOnce(new Response('{}', { status }));
+    if (networkFailure) {
+      const cause = failure === 'aggregate'
+        ? new AggregateError([Object.assign(new Error('private upstream data'), { code: 'ENETUNREACH' })])
+        : Object.assign(new Error('private upstream data'), { code: failure === 'unsafe' ? 'credential-bearing-value' : networkCodes[failure] });
+      fetchMock.mockRejectedValueOnce(new TypeError('private URL or token', { cause }));
+    } else {
+      fetchMock.mockResolvedValueOnce(new Response('{}', { status: failure === 'service' ? 503 : 200 }));
     }
+    fetchMock.mockResolvedValueOnce(new Response('{}', { status: failure === 'public' ? 503 : 200 }));
 
     const result = await dispatchDefaultKoreNetApiRolloutRunbook('corr',
       `CONFIRM RUNBOOK EXECUTION: ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID}`,
       DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
       { image, rollbackImage, executionIntentObject: validIntent, execute: true });
 
-    expect(result.status).toBe(expected);
-    // A rollback costs two extra kubectl calls, so the count proves whether one happened.
-    expect(proc).toHaveBeenCalledTimes(processCalls as number);
-    expect(fetchMock).toHaveBeenCalledTimes((statuses as number[]).length);
+    expect(result.status).toBe('FAILED');
+    expect(result.exitCode).toBe(1);
+    expect(result.stdoutTail).toContain('rollbackRollout=COMPLETED');
+    const verificationLine = result.stdoutTail.split('\n').find((line) => line.startsWith('verification='));
+    expect(JSON.parse(verificationLine!.slice('verification='.length))).toEqual({
+      rollout: 'COMPLETED', deploymentRead: 'COMPLETED', imageMatches: true,
+      bindingsVerified: failure !== 'bindings',
+      serviceHealth: failure === 'service' || networkFailure ? 'FAILED' : 'COMPLETED',
+      publicHealth: failure === 'public' ? 'FAILED' : 'COMPLETED',
+      rollbackSet: 'COMPLETED', rollbackRollout: 'COMPLETED',
+    });
+    expect(process).toHaveBeenCalledTimes(8);
+    if (networkFailure) {
+      expect(result.stderrTail).toContain(`HTTP_PROBE_FAILED code=${networkCodes[failure]}`);
+      expect(JSON.stringify(result)).not.toMatch(/private upstream data|private URL or token|credential-bearing-value/);
+    }
+    const rollbackArgs = process.mock.calls[6][1];
+    expect(JSON.parse(rollbackArgs[rollbackArgs.indexOf('--patch') + 1]).spec.template.spec.containers[0].image).toBe(rollbackImage);
+  });
+
+  test('completes without rollback when a health endpoint blips then settles', async () => {
+    process.env['KORENET_ROLLOUT_HEALTH_PROBE_ATTEMPTS'] = '3';
+    const image = `korenetsacr.azurecr.io/korenet-api@sha256:${'a'.repeat(64)}`;
+    const rollbackImage = `korenetsacr.azurecr.io/korenet-api@sha256:${'b'.repeat(64)}`;
+    const env = ['FNB__TreasuryAccountId', 'FNB__CorporateAccountId'].map((name) => ({
+      name, valueFrom: { secretKeyRef: { name: 'korenet-secrets', key: name } },
+    }));
+    const completed = (body: unknown = {}) => ({ status: 'COMPLETED' as const, exitCode: 0, stdoutTail: JSON.stringify(body), stderrTail: '' });
+    const proc = jest.mocked(runAsyncProcess);
+    proc.mockResolvedValue(completed());
+    proc.mockResolvedValueOnce(completed({ items: [{ status: {
+      conditions: [{ type: 'Ready', status: 'True' }],
+      containerStatuses: [{ name: 'korenet-korenet-api', ready: true, imageID: rollbackImage }],
+    } }] }))
+      .mockResolvedValueOnce(completed({ spec: { template: { spec: { containers: [{ name: 'korenet-korenet-api', image: rollbackImage, env }] } } } }))
+      .mockResolvedValueOnce(completed())
+      .mockResolvedValueOnce(completed())
+      .mockResolvedValueOnce(completed())
+      .mockResolvedValueOnce(completed({ spec: { template: { spec: { containers: [{ name: 'korenet-korenet-api', image, env }] } } } }));
+    jest.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('{}', { status: 503 }))
+      .mockResolvedValueOnce(new Response('{}', { status: 200 }))
+      .mockResolvedValueOnce(new Response('{}', { status: 200 }));
+
+    const result = await dispatchDefaultKoreNetApiRolloutRunbook('corr',
+      `CONFIRM RUNBOOK EXECUTION: ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID}`,
+      DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
+      { image, rollbackImage, executionIntentObject: validIntent, execute: true });
+
+    expect(result.status).toBe('COMPLETED');
+    expect(result.stdoutTail).not.toContain('rollbackSet');
+    // 6 setup/apply calls only -- no rollback patch or rollback rollout status.
+    expect(proc).toHaveBeenCalledTimes(6);
   });
 
   test('rejects floating images before accessing Kubernetes', async () => {

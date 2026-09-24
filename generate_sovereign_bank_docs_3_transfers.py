@@ -60,7 +60,7 @@ from requests.exceptions import RequestException
 # Add repo root to path
 REPO_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO_ROOT))
-sys.path.insert(0, str(REPO_ROOT / "Scripts"))
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from korenet_protocol import GFO_777_OPERATIONS, execute_gfo_777_protocol
 

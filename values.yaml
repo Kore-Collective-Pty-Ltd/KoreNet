@@ -105,7 +105,7 @@ database:
   type: "postgresql"
   image:
     repository: postgres
-    tag: "18-alpine"
+    tag: "15-alpine"
     
   primary:
     persistence:

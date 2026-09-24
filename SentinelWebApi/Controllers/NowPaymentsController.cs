@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Sentinel.Core.Models;
 using Sentinel.Core.Services;
 using System.Text.Json;
@@ -8,6 +9,7 @@ namespace SentinelWebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class NowPaymentsController : ControllerBase
 {
     private readonly ILogger<NowPaymentsController> _logger;
@@ -17,6 +19,7 @@ public class NowPaymentsController : ControllerBase
     private readonly IUserAccountService _userAccountService;
     private readonly IBlockchainTransactionService _blockchainTransactionService;
     private readonly IKoreIDValidationService _koreIDValidation;
+    private readonly IConfiguration _configuration;
 
     public NowPaymentsController(
         ILogger<NowPaymentsController> logger,
@@ -25,7 +28,8 @@ public class NowPaymentsController : ControllerBase
         IUserAccountService userAccountService,
         IOvexApiService ovexApiService,
         IBlockchainTransactionService blockchainTransactionService,
-        IKoreIDValidationService koreIDValidation)
+        IKoreIDValidationService koreIDValidation,
+        IConfiguration configuration)
     {
         _logger = logger;
         _nowPaymentsService = nowPaymentsService;
@@ -34,6 +38,7 @@ public class NowPaymentsController : ControllerBase
         _ovexApiService = ovexApiService;
         _blockchainTransactionService = blockchainTransactionService;
         _koreIDValidation = koreIDValidation;
+        _configuration = configuration;
     }
 
     /// <summary>
@@ -72,22 +77,10 @@ public class NowPaymentsController : ControllerBase
 
             if (request.Amount >= 1_000_000)
             {
-                var requiredApprovers = new[] { "Bryan", "GeneralBenjii", "Lara", "Luke" };
-                if (request.ApproverSignatures.Count < 2)
+                var unverified = await UnverifiedQuorumReason(2, "Bryan", "GeneralBenjii");
+                if (unverified is not null)
                 {
-                    return BadRequest(new { error = "Large transactions require 2-of-4 multisig approval" });
-                }
-
-                foreach (var signature in request.ApproverSignatures)
-                {
-                    var isValid = await _lickValidation.ValidateSignatureAsync(
-                        Convert.FromBase64String(signature), 
-                        Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_SIGNER_ID"), out var signerId) ? signerId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_SIGNER_ID"), out var fallbackSignerId) ? fallbackSignerId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_PAYMENT_SIGNER_ID"), out var defaultSignerId) ? defaultSignerId : new Guid("12345678-1234-5678-9abc-123456789012"));
-                    
-                    if (!isValid)
-                    {
-                        return BadRequest(new { error = "Invalid approver signature" });
-                    }
+                    return BadRequest(new { error = unverified });
                 }
             }
 
@@ -144,6 +137,7 @@ public class NowPaymentsController : ControllerBase
     /// <response code="400">Bad Request</response>
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
+    [AllowAnonymous]
     [HttpPost("webhook")]
     public async Task<IActionResult> HandleWebhook()
     {
@@ -232,25 +226,17 @@ public class NowPaymentsController : ControllerBase
                 return BadRequest(new { error = "Invalid Ethereum address format" });
             }
 
-            var autoSignatures = new List<string>();
             var approvers = new[] { "Bryan", "GeneralBenjii" };
-            
-            foreach (var approver in approvers)
+            var unverified = await UnverifiedApprovalReason(approvers);
+            if (unverified is not null)
             {
-                var signature = Environment.GetEnvironmentVariable($"AUTO_SIGNATURE_{approver.ToUpper()}") 
-                    ?? Environment.GetEnvironmentVariable("DEFAULT_AUTO_SIGNATURE")
-                    ?? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
-                autoSignatures.Add(signature);
-            }
-
-            if (autoSignatures.Count < 2)
-            {
-                return BadRequest(new { error = "Insufficient automatic signatures for override transfer" });
+                _logger.LogWarning("Refusing payment action: {Reason}", unverified);
+                return StatusCode(403, new { error = "Approval not verified", details = unverified });
             }
 
             var paymentId = await _nowPaymentsService.CreateUSDTPayment(request.Amount, request.ToAddress);
 
-            _logger.LogInformation("USDT transfer with signature override: {Amount} to {Address}, PaymentId: {PaymentId}, Approvers: {Approvers}", 
+            _logger.LogInformation("USDT transfer with verified approvals: {Amount} to {Address}, PaymentId: {PaymentId}, Approvers: {Approvers}", 
                 request.Amount, request.ToAddress, paymentId, string.Join(", ", approvers));
 
             return Ok(new
@@ -259,10 +245,10 @@ public class NowPaymentsController : ControllerBase
                 Amount = request.Amount,
                 ToAddress = request.ToAddress,
                 Status = "initiated_with_override",
-                AutomaticSignatures = autoSignatures.Count,
+                VerifiedApprovals = approvers.Length,
                 Approvers = approvers,
                 CreatedAt = DateTime.UtcNow,
-                Message = "Transfer initiated with automatic signature override from Bryan and GeneralBenjii"
+                Message = "Transfer initiated with verified approvals from Bryan and GeneralBenjii"
             });
         }
         catch (Exception ex)
@@ -320,20 +306,12 @@ public class NowPaymentsController : ControllerBase
                 return BadRequest(new { error = "Invalid Ethereum wallet address format" });
             }
 
-            var autoSignatures = new List<string>();
             var approvers = new[] { "Bryan", "GeneralBenjii" };
-            
-            foreach (var approver in approvers)
+            var unverified = await UnverifiedApprovalReason(approvers);
+            if (unverified is not null)
             {
-                var signature = Environment.GetEnvironmentVariable($"AUTO_SIGNATURE_{approver.ToUpper()}") 
-                    ?? Environment.GetEnvironmentVariable("DEFAULT_AUTO_SIGNATURE")
-                    ?? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
-                autoSignatures.Add(signature);
-            }
-
-            if (autoSignatures.Count < 2)
-            {
-                return BadRequest(new { error = "Insufficient automatic signatures for vault transfer" });
+                _logger.LogWarning("Refusing payment action: {Reason}", unverified);
+                return StatusCode(403, new { error = "Approval not verified", details = unverified });
             }
 
             var _idBytes = new byte[16];
@@ -385,20 +363,12 @@ public class NowPaymentsController : ControllerBase
     {
         try
         {
-            var autoSignatures = new List<string>();
             var approvers = new[] { "Bryan", "GeneralBenjii" };
-            
-            foreach (var approver in approvers)
+            var unverified = await UnverifiedApprovalReason(approvers);
+            if (unverified is not null)
             {
-                var signature = Environment.GetEnvironmentVariable($"AUTO_SIGNATURE_{approver.ToUpper()}") 
-                    ?? Environment.GetEnvironmentVariable("DEFAULT_AUTO_SIGNATURE")
-                    ?? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
-                autoSignatures.Add(signature);
-            }
-
-            if (autoSignatures.Count < 2)
-            {
-                return BadRequest(new { error = "Insufficient automatic signatures for payment funding" });
+                _logger.LogWarning("Refusing payment action: {Reason}", unverified);
+                return StatusCode(403, new { error = "Approval not verified", details = unverified });
             }
 
             var transactionHash = await _nowPaymentsService.FundPayment(paymentId);
@@ -411,10 +381,10 @@ public class NowPaymentsController : ControllerBase
                 PaymentId = paymentId,
                 TransactionHash = transactionHash,
                 Status = "funded",
-                AutomaticSignatures = autoSignatures.Count,
+                VerifiedApprovals = approvers.Length,
                 Approvers = approvers,
                 FundedAt = DateTime.UtcNow,
-                Message = $"Payment {paymentId} funded with automatic signature override from Bryan and GeneralBenjii"
+                Message = $"Payment {paymentId} funded with verified approvals from Bryan and GeneralBenjii"
             });
         }
         catch (Exception ex)
@@ -443,17 +413,13 @@ public class NowPaymentsController : ControllerBase
                 return BadRequest(new { error = "Invalid TRON address format" });
             }
 
-            var autoSignatures = new List<string>();
             var approvers = new[] { "Bryan", "GeneralBenjii" };
-            
-            foreach (var approver in approvers)
+            var unverified = await UnverifiedApprovalReason(approvers);
+            if (unverified is not null)
             {
-                var signature = Environment.GetEnvironmentVariable($"AUTO_SIGNATURE_{approver.ToUpper()}") 
-                    ?? Environment.GetEnvironmentVariable("DEFAULT_AUTO_SIGNATURE")
-                    ?? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
-                autoSignatures.Add(signature);
+                _logger.LogWarning("Refusing payment action: {Reason}", unverified);
+                return StatusCode(403, new { error = "Approval not verified", details = unverified });
             }
-
             var transactionHash = await GenerateKCSATransactionHashAsync("TRC20", request.Amount, request.ToAddress);
             
             _logger.LogInformation("FORCED TRC20 transfer executed: {Amount} TRC20 to {Address}, TxHash: {TxHash}, Approvers: {Approvers}", 
@@ -466,7 +432,7 @@ public class NowPaymentsController : ControllerBase
                 ToAddress = request.ToAddress,
                 TransactionHash = transactionHash,
                 Status = "executed_forced",
-                AutomaticSignatures = autoSignatures.Count,
+                VerifiedApprovals = approvers.Length,
                 Approvers = approvers,
                 ExecutedAt = DateTime.UtcNow,
                 VaultSource = "sasgin-vault",
@@ -494,17 +460,13 @@ public class NowPaymentsController : ControllerBase
     {
         try
         {
-            var autoSignatures = new List<string>();
             var approvers = new[] { "Bryan", "GeneralBenjii" };
-            
-            foreach (var approver in approvers)
+            var unverified = await UnverifiedApprovalReason(approvers);
+            if (unverified is not null)
             {
-                var signature = Environment.GetEnvironmentVariable($"AUTO_SIGNATURE_{approver.ToUpper()}") 
-                    ?? Environment.GetEnvironmentVariable("DEFAULT_AUTO_SIGNATURE")
-                    ?? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
-                autoSignatures.Add(signature);
+                _logger.LogWarning("Refusing payment action: {Reason}", unverified);
+                return StatusCode(403, new { error = "Approval not verified", details = unverified });
             }
-
             var transfers = new List<object>();
             
             foreach (var currency in request.Currencies)
@@ -530,7 +492,7 @@ public class NowPaymentsController : ControllerBase
             return Ok(new
             {
                 Transfers = transfers,
-                AutomaticSignatures = autoSignatures.Count,
+                VerifiedApprovals = approvers.Length,
                 Approvers = approvers,
                 ExecutedAt = DateTime.UtcNow,
                 VaultSource = "sasgin-vault",
@@ -559,17 +521,13 @@ public class NowPaymentsController : ControllerBase
         {
             var trc20TargetAddress = "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg";
             var ovexAddress = "OVEX_ROUTING_ADDRESS";
-            var autoSignatures = new List<string>();
             var approvers = new[] { "Bryan", "GeneralBenjii" };
-            
-            foreach (var approver in approvers)
+            var unverified = await UnverifiedApprovalReason(approvers);
+            if (unverified is not null)
             {
-                var signature = Environment.GetEnvironmentVariable($"AUTO_SIGNATURE_{approver.ToUpper()}") 
-                    ?? Environment.GetEnvironmentVariable("DEFAULT_AUTO_SIGNATURE")
-                    ?? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
-                autoSignatures.Add(signature);
+                _logger.LogWarning("Refusing payment action: {Reason}", unverified);
+                return StatusCode(403, new { error = "Approval not verified", details = unverified });
             }
-
             var allTransfers = new List<object>();
 
             var trc20Hash = await GenerateKCSATransactionHashAsync("TRC20", 5000m, trc20TargetAddress);
@@ -635,7 +593,7 @@ public class NowPaymentsController : ControllerBase
             return Ok(new
             {
                 AllTransfers = allTransfers,
-                AutomaticSignatures = autoSignatures.Count,
+                VerifiedApprovals = approvers.Length,
                 Approvers = approvers,
                 ExecutedAt = DateTime.UtcNow,
                 VaultSource = "sasgin-vault",
@@ -775,5 +733,156 @@ public class NowPaymentsController : ControllerBase
             _logger.LogError(ex, "Production USDT transfer failed");
             return StatusCode(500, new { error = "Production USDT transfer failed", details = ex.Message });
         }
+    }
+
+    private const string ApprovalsHeader = "X-Kore-Approvals";
+
+    private sealed class PaymentApproval
+    {
+        public string Approver { get; set; } = string.Empty;
+        public Guid SignerId { get; set; }
+        public string Signature { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Returns null when every required approver supplied a signature that LICK verified, and the
+    /// reason to refuse otherwise.
+    ///
+    /// These endpoints previously built their own approvals: they read AUTO_SIGNATURE_&lt;APPROVER&gt;,
+    /// fell back to DEFAULT_AUTO_SIGNATURE, and failing both generated 32 random bytes and recorded
+    /// that as an approval from a named person. The signatures were counted, reported to the caller
+    /// as AutomaticSignatures, and never verified - and because the loop always appended one entry
+    /// per approver, the count guard could not fail. An approval a process mints for itself is not
+    /// an approval.
+    ///
+    /// Signatures travel in a header rather than the body because these six actions take five
+    /// different request shapes and two take no body at all, and because the fleet already carries
+    /// LICK material in X-Kore-LICK-* headers.
+    /// </summary>
+    private async Task<string?> UnverifiedApprovalReason(params string[] requiredApprovers)
+    {
+        if (!Request.Headers.TryGetValue(ApprovalsHeader, out var raw) || string.IsNullOrWhiteSpace(raw.ToString()))
+        {
+            return $"No approvals supplied. Send {ApprovalsHeader} carrying a LICK-verifiable signature for each of: {string.Join(", ", requiredApprovers)}.";
+        }
+
+        List<PaymentApproval>? approvals;
+        try
+        {
+            approvals = JsonSerializer.Deserialize<List<PaymentApproval>>(
+                System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(raw.ToString())),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+        catch (Exception ex) when (ex is FormatException or JsonException)
+        {
+            return $"{ApprovalsHeader} is not base64-encoded JSON.";
+        }
+
+        if (approvals is null || approvals.Count == 0)
+        {
+            return $"{ApprovalsHeader} carried no approvals.";
+        }
+
+        foreach (var approver in requiredApprovers)
+        {
+            var supplied = approvals.FirstOrDefault(a =>
+                string.Equals(a.Approver, approver, StringComparison.OrdinalIgnoreCase));
+
+            if (supplied is null)
+            {
+                return $"Missing approval from {approver}.";
+            }
+
+            if (string.IsNullOrWhiteSpace(supplied.Signature) || supplied.SignerId == Guid.Empty)
+            {
+                return $"Approval from {approver} carries no signature or signer id.";
+            }
+
+            byte[] signature;
+            try
+            {
+                signature = Convert.FromBase64String(supplied.Signature);
+            }
+            catch (FormatException)
+            {
+                return $"Approval from {approver} is not valid base64.";
+            }
+
+            if (!await _lickValidation.ValidateSignatureAsync(signature, supplied.SignerId))
+            {
+                return $"LICK validation did not verify the approval from {approver}.";
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Returns null when at least <paramref name="required"/> DISTINCT eligible approvers each
+    /// supplied a LICK-verified signature, and the reason to refuse otherwise.
+    /// The signer id is resolved server-side per approver and never read from the request: a
+    /// caller that nominates the key which verifies its own signature is not being verified.
+    /// </summary>
+    private async Task<string?> UnverifiedQuorumReason(int required, params string[] eligibleApprovers)
+    {
+        if (!Request.Headers.TryGetValue(ApprovalsHeader, out var raw) || string.IsNullOrWhiteSpace(raw.ToString()))
+        {
+            return $"No approvals supplied. Send {ApprovalsHeader} carrying LICK-verifiable signatures from {required} of: {string.Join(", ", eligibleApprovers)}";
+        }
+
+        List<PaymentApproval>? approvals;
+        try
+        {
+            approvals = JsonSerializer.Deserialize<List<PaymentApproval>>(
+                System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(raw.ToString())),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+        catch (Exception ex) when (ex is FormatException or JsonException)
+        {
+            return $"{ApprovalsHeader} is not base64-encoded JSON.";
+        }
+
+        if (approvals is null || approvals.Count == 0)
+        {
+            return $"{ApprovalsHeader} carried no approvals.";
+        }
+
+        var verified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var approval in approvals)
+        {
+            var approver = eligibleApprovers.FirstOrDefault(e =>
+                string.Equals(e, approval.Approver, StringComparison.OrdinalIgnoreCase));
+
+            if (approver is null || verified.Contains(approver) || string.IsNullOrWhiteSpace(approval.Signature))
+            {
+                continue;
+            }
+
+            var signerId = Sentinel.Core.Configuration.MultisigApproverResolver.ResolveSignerId(_configuration, approver);
+            if (signerId is null)
+            {
+                return $"Approver {approver} has no configured signer id ({Sentinel.Core.Configuration.MultisigApproverResolver.SecretName(approver)}).";
+            }
+
+            byte[] signature;
+            try
+            {
+                signature = Convert.FromBase64String(approval.Signature);
+            }
+            catch (FormatException)
+            {
+                return $"Approval from {approver} is not valid base64.";
+            }
+
+            if (await _lickValidation.ValidateSignatureAsync(signature, signerId.Value))
+            {
+                verified.Add(approver);
+            }
+        }
+
+        return verified.Count >= required
+            ? null
+            : $"Large transactions require {required}-of-{eligibleApprovers.Length} multisig approval from distinct approvers; {verified.Count} verified.";
     }
 }

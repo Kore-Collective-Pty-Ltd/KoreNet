@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 jobs:
   scan:
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       security-events: write

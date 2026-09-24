@@ -8,9 +8,10 @@ name: Runbook Executor CI
 on:
   pull_request:
     paths:
-      - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
       - 'config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml'
+      - 'config/runbooks/RB-BENJII-SIGNING-CERTIFICATE-001.yaml'
       - 'Tools/runbook-executor/**'
+      - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
       - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
       - 'Scripts/rb_korebridge_image_readiness_001.py'
@@ -49,9 +50,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
       - 'config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml'
+      - 'config/runbooks/RB-BENJII-SIGNING-CERTIFICATE-001.yaml'
       - 'Tools/runbook-executor/**'
+      - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
       - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
       - 'Scripts/rb_korebridge_image_readiness_001.py'
@@ -98,7 +100,7 @@ concurrency:
 jobs:
   redis-verifier-tests:
     name: Redis Verifier Tests
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -109,7 +111,7 @@ jobs:
         run: dotnet test Tools/runbook-executor/runtime/RedisVerifier.Tests/RedisVerifier.Tests.csproj --configuration Release --nologo
 
   verify:
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Tools/runbook-executor
@@ -135,7 +137,23 @@ jobs:
 
       - name: Install Python test dependencies
         working-directory: ${{ github.workspace }}
-        run: python -m pip install pytest==8.3.5 PyYAML==6.0.2
+        shell: python
+        run: |
+          import os
+          import subprocess
+          import tempfile
+          import venv
+          from pathlib import Path
+
+          environment = Path(tempfile.mkdtemp(prefix="executor-python-", dir=os.environ["RUNNER_TEMP"]))
+          venv.EnvBuilder(with_pip=True, system_site_packages=False).create(environment)
+          executable_dir = environment / ("Scripts" if os.name == "nt" else "bin")
+          python = executable_dir / ("python.exe" if os.name == "nt" else "python")
+          # Jest spawns Scripts/*.py through this venv, so their runtime imports must resolve here too.
+          subprocess.run([str(python), "-m", "pip", "install", "pytest==8.3.5", "PyYAML==6.0.2", "cryptography==50.0.1",
+                          "requests==2.32.5", "azure-identity==1.19.0"], check=True)
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as path_file:
+              path_file.write(str(executable_dir) + "\n")
 
       - name: Install dependencies
         run: npm ci --ignore-scripts

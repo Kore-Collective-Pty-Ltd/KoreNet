@@ -258,7 +258,7 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
     teams_image = umbrella["teams-approval-integration"]["image"]
     assert teams_image["repository"] == "korenetsacr.azurecr.io/korenet/approvals-host"
     assert teams_image["digest"] == (
-        "sha256:b091a5957ccf23d7ed17218ab1fd7f2a6bd030244ab4407aad05713ad238c166"
+        "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
     )
     assert teams_image["tag"] == "deploy-20260613-prime-infinity"
 
@@ -320,7 +320,7 @@ def test_payment_reconciliation_and_teams_render_validated_digests() -> None:
         ),
         "teams-approval-integration": (
             "korenetsacr.azurecr.io/korenet/approvals-host",
-            "sha256:b091a5957ccf23d7ed17218ab1fd7f2a6bd030244ab4407aad05713ad238c166",
+            "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10",
         ),
     }
 
@@ -523,7 +523,7 @@ def test_omegafinal_recovery_images_are_digest_pinned() -> None:
     expected = {
         "kcm1-launch": "sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292",
         "sentinel-omniview": "sha256:ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a",
-        "banking": "sha256:3b40a5ef02e0e8c521c0e03384e0de7597e23692e34ac9cb9e1e96c385584769",
+        "banking": "sha256:b7083ee2d19f9b6705f3a43f24d291a3e994dcec3bd3a96e73cfc32b0aec8412",
     }
     for chart, digest in expected.items():
         values = yaml.safe_load((charts / chart / "values.yaml").read_text(encoding="utf-8"))

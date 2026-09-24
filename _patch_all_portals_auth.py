@@ -16,15 +16,21 @@ M365_DOMAIN = "korenet.cloud"
 SUPERADMIN_EMAILS = ",".join(
     [
         "bryan@korenet.cloud",
-        "millicent@korenet.cloud",
-        "buddy@korenet.cloud",
+        "buddyf@korenet.cloud",
+        "lara@korenet.cloud",
+        "luke@korenet.cloud",
         "guy@korenet.cloud",
+        "millicent@korenet.cloud",
         "zaheer@korenet.cloud",
-        "sarah@korenet.cloud",
         "brett@korenet.cloud",
-        "thabiso@korenet.cloud",
+        "francis@korenet.cloud",
+        "sarah@korenet.cloud",
+        "kris@korenet.cloud",
+        "michael@korenet.cloud",
         "corne@korenet.cloud",
         "shaun@korenet.cloud",
+        "thabiso.mokoena@korenet.cloud",
+        "morrisonbank@korenet.cloud",
     ]
 )
 

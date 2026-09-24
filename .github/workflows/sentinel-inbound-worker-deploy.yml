@@ -23,7 +23,7 @@ env:
 
 jobs:
   build-and-test:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     
     steps:
     - name: Checkout code
@@ -45,7 +45,7 @@ jobs:
       continue-on-error: true
 
   build-and-push-container:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: build-and-test
     if: github.ref == 'refs/heads/main'
     
@@ -76,7 +76,7 @@ jobs:
         cache-to: type=gha,mode=max
 
   deploy-to-aks:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: build-and-push-container
     if: github.ref == 'refs/heads/main'
     environment: production

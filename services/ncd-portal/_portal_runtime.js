@@ -488,8 +488,7 @@ function escHtml(str) {
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function _regOnclick(fn, eid) {
-  // encodeURIComponent leaves U+0027 intact, which would close the handler string.
-  return " onclick=\"" + fn + "('" + String(eid).split(String.fromCharCode(39)).join('%27') + "')\"";
+  return " onclick=\"" + fn + "('" + eid + "')\"";
 }
 function renderRegistry(instruments) {
   var wrap = document.getElementById('registry-content');

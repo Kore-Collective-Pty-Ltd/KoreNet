@@ -122,7 +122,7 @@ def main():
         result = subprocess.run(
             [
                 "python3",
-                "Scripts/resync_all_payments_with_kip.py",
+                "scripts/resync_all_payments_with_kip.py",
                 "--out-dir",
                 "kip_reports",
                 "--layout",

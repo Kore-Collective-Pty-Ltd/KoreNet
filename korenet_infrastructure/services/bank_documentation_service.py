@@ -16,7 +16,6 @@ from korenet_infrastructure.services.bank_documentation_generator import (
     generate_document,
     generate_eternal_package,
     generate_full_package_zip,
-    verify_settlement,
 )
 from korenet_infrastructure.services.omega777_sovereign_seal import (
     GFO_CODE,
@@ -38,6 +37,42 @@ from korenet_infrastructure.services.sovereign_stack_orchestrator import (
 )
 from korenet_infrastructure.services.sharepoint_document_service import upload_to_sharepoint
 from korenet_infrastructure.services.bank_document_management_service import upload_bank_document
+from korenet_infrastructure.swift.swift_gpi_live import poll_gpi_payment
+
+# gpi statuses that evidence the beneficiary side completed.
+_GPI_SETTLED = {"ACCC", "ACSC"}
+# Statuses the tracker returns when it could not answer, not payment outcomes.
+_GPI_UNRESOLVED = {"NOT_CONFIGURED", "GPI_QUERY_FAILED", "GPI_QUERY_ERROR", "UNKNOWN"}
+
+
+def resolve_gpi_evidence(uetr: str) -> Dict[str, Any]:
+    """Query the live gpi tracker for a UETR.
+
+    Returns empty evidence unless the tracker answered with a real payment
+    status, so an unreachable or unconfigured tracker can never present as an
+    acknowledgement.
+    """
+    empty = {
+        "bank_ack": "",
+        "uetr_search_ok": False,
+        "transfer_track_ok": False,
+        "settlement_confirmed": False,
+    }
+    if not uetr:
+        return empty
+
+    result = poll_gpi_payment(uetr)
+    status = str(result.get("status") or "").upper()
+    if not result.get("trackerAvailable") or status in _GPI_UNRESOLVED:
+        return empty
+
+    return {
+        # Carries the tracker's own status and the instant it reported it.
+        "bank_ack": f"GPI-{status}-{result.get('lastUpdated', '')}",
+        "uetr_search_ok": True,
+        "transfer_track_ok": True,
+        "settlement_confirmed": status in _GPI_SETTLED,
+    }
 
 
 class BankDocumentationService:
@@ -48,7 +83,15 @@ class BankDocumentationService:
         self._output_dir = output_dir or Path(default)
 
     def _ctx_from_params(self, params: Dict[str, Any]) -> BankDocumentContext:
-        ctx = BankDocumentContext(
+        uetr = str(params.get("uetr") or "")
+        caller_ack = str(params.get("bankAck") or params.get("bank_ack") or "")
+        # The caller may already hold a captured response; otherwise ask the tracker.
+        gpi = (
+            {}
+            if caller_ack
+            else resolve_gpi_evidence(uetr)
+        )
+        return BankDocumentContext(
             transaction_id=str(
                 params.get("transactionId")
                 or params.get("transaction_id")
@@ -85,19 +128,34 @@ class BankDocumentationService:
             value_date=str(params.get("valueDate") or params.get("value_date") or ""),
             execution_date=str(params.get("executionDate") or params.get("execution_date") or ""),
             charges_code=str(params.get("chargesCode") or params.get("charges_code") or ""),
+            settlement_confirmed=bool(
+                params.get("settlementConfirmed")
+                or params.get("settlement_confirmed")
+                or gpi.get("settlement_confirmed")
+                or False
+            ),
+            settlement_reference=str(
+                params.get("settlementReference")
+                or params.get("settlement_reference")
+                or ""
+            ),
+            blockchain_anchor=str(
+                params.get("blockchainAnchor") or params.get("blockchain_anchor") or ""
+            ),
+            bank_ack=caller_ack or str(gpi.get("bank_ack") or ""),
+            uetr_search_ok=bool(
+                params.get("uetrSearchOk")
+                or params.get("uetr_search_ok")
+                or gpi.get("uetr_search_ok")
+                or False
+            ),
+            transfer_track_ok=bool(
+                params.get("transferTrackOk")
+                or params.get("transfer_track_ok")
+                or gpi.get("transfer_track_ok")
+                or False
+            ),
         )
-
-        # A document may only claim settlement if the settlement service confirms it.
-        # verify_settlement fails closed, so an unreachable or unconfigured service
-        # leaves the document marked unverified rather than falsely settled.
-        # A missing UETR is left to the generator, which already raises on it; there
-        # is nothing to verify against, so the context simply stays unconfirmed.
-        if ctx.uetr:
-            status = verify_settlement(ctx.ensure_kore_id(), ctx.ensure_uetr())
-            ctx.settlement_confirmed = bool(status.get("confirmed"))
-            ctx.settlement_reference = str(status.get("reference") or "")
-            ctx.blockchain_anchor = str(status.get("anchor") or "")
-        return ctx
 
     def execute(self, operation: str, parameters: Dict[str, Any]) -> Dict[str, Any]:
         ctx = self._ctx_from_params(parameters)

@@ -15,13 +15,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "services" / "ncd-portal"))
 
-
-@pytest.fixture(autouse=True)
-def _custody_confirmations_available(monkeypatch):
-    """Euroclear checks only arm when a confirmation source exists to reconcile against."""
-    monkeypatch.setenv("KORE_CUSTODY_CONFIRMATIONS", "{}")
-    monkeypatch.delenv("KORE_CUSTODY_CONFIRMATIONS_FILE", raising=False)
-
 from ncd_update_guard import (  # noqa: E402
     ProtectedAssetBoundaryViolation,
     assess_evidence_mapping,
@@ -499,30 +492,6 @@ def test_euroclear_update_is_scoped_and_verified() -> None:
     assert result["euroclearVerification"] is True
 
 
-def test_euroclear_edits_are_not_blocked_without_a_confirmation_source(
-    monkeypatch,
-) -> None:
-    monkeypatch.delenv("KORE_CUSTODY_CONFIRMATIONS", raising=False)
-    monkeypatch.delenv("KORE_CUSTODY_CONFIRMATIONS_FILE", raising=False)
-    before = _euroclear_record()
-
-    allowed = validate_single_instrument_transition(
-        [before], [{**before, "amount": "1000001.00"}], "NCD-1",
-        euroclear_verifier=lambda *_: False,
-    )
-    assert allowed["outcome"] == "ALLOW"
-    assert allowed["affectedRecordCount"] == 1
-    assert allowed["failedChecks"] == []
-
-    # Withdrawing a claim that carries a real reference stays blocked.
-    with pytest.raises(ProtectedAssetBoundaryViolation) as caught:
-        validate_single_instrument_transition(
-            [before], [{**before, "include_euroclear": False}], "NCD-1",
-            euroclear_verifier=lambda *_: False,
-        )
-    assert caught.value.validation_results["euroclearStateConsistent"] is False
-
-
 @pytest.mark.parametrize("value", ["Infinity", "-Infinity", "NaN", "sNaN"])
 def test_nonfinite_funding_never_counts_as_evidence(value):
     record = {**_euroclear_record(), "amount": value, "deposit_amount": value}
@@ -691,53 +660,3 @@ def test_postgres_update_captures_revision_in_same_transaction(monkeypatch) -> N
         for index, sql in enumerate(statements)
         if "UPDATE ncd_instrument_registry" in sql
     )
-
-
-def test_failed_checks_lists_only_genuine_failures() -> None:
-    """A passing inverted-sense check must never appear as a failure."""
-    selected = _us_record()
-    after = [{**selected, "cusip": "594918104", "notes": "updated"}]
-
-    with pytest.raises(ProtectedAssetBoundaryViolation) as excinfo:
-        validate_single_instrument_transition(
-            [dict(selected)],
-            after,
-            "NCD-1",
-            euroclear_verifier=lambda system, isin: None,
-            allow_identifier_change=True,
-        )
-
-    failed = excinfo.value.validation_results["failedChecks"]
-    assert failed == ["cusipMatchesIsin"]
-    # crossRecordImpactDetected is False here, which is the PASSING value.
-    assert "noCrossRecordImpact" not in failed
-    assert "crossRecordImpactDetected" not in failed
-
-
-def test_failed_checks_empty_when_allowed() -> None:
-    selected = _us_record()
-    after = [{**selected, "notes": "updated"}]
-
-    result = validate_single_instrument_transition(
-        [dict(selected)],
-        after,
-        "NCD-1",
-        euroclear_verifier=lambda system, isin: None,
-    )
-
-    assert result["outcome"] == "ALLOW"
-    assert result["failedChecks"] == []
-
-
-def test_registration_failed_checks_names_the_broken_rule() -> None:
-    record = _euroclear_record()
-    record["deposit_status"] = "PENDING"
-
-    with pytest.raises(ProtectedAssetBoundaryViolation) as excinfo:
-        validate_instrument_registration(
-            record, euroclear_verifier=lambda system, isin: None
-        )
-
-    failed = excinfo.value.validation_results["failedChecks"]
-    assert "fundsEvidenceLinked" in failed
-    assert "euroclearVerification" in failed

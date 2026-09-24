@@ -16,6 +16,25 @@ spec:
   renewBefore: 360h
 {{- end }}
 ---
+{{- if and ((.Values.global).tls).enabled (((.Values.global).tls).certificates).twoLevel.certManagerEnabled }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: twolevel-wildcard-korenet-cloud-tls
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+spec:
+  secretName: {{ .Values.global.tls.certificates.twoLevel.secretName }}
+  issuerRef:
+    name: azure-sp-issuer
+    kind: ClusterIssuer
+  dnsNames:
+{{- range .Values.global.tls.certificates.twoLevel.dnsNames }}
+    - {{ . | quote }}
+{{- end }}
+  duration: 2160h
+  renewBefore: 360h
+{{- end }}
+---
 {{- if and ((.Values.global).tls).enabled (((.Values.global).tls).certificates).vip.certManagerEnabled }}
 apiVersion: cert-manager.io/v1
 kind: Certificate

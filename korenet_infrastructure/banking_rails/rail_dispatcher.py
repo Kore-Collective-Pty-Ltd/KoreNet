@@ -53,6 +53,7 @@ from .capitec_connector import CapitecConnector
 from .cibc_connector import CIBCConnector
 from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
+from .csob_sk_connector import CsobSkConnector
 from .desjardins_connector import DesjardinsConnector
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
@@ -623,7 +624,11 @@ class RailDispatcher:
 
     def ensure_statement_connectors(self) -> List[str]:
         """Register available statement readers without connecting payment rails."""
-        for connector_type, bic in ((FNBConnector, "FIRNZAJJXXX"), (CapitecConnector, "CABLZAJJ")):
+        for connector_type, bic in (
+            (FNBConnector, "FIRNZAJJXXX"),
+            (CapitecConnector, "CABLZAJJ"),
+            (CsobSkConnector, "CEKOSKBX"),
+        ):
             if self.get_connector(bic) is None:
                 self._connectors[bic] = connector_type()
         return list(self._connectors)

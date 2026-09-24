@@ -1,6 +1,6 @@
 runbookId: RB-PAYLOCKX-SITE-DEPLOY-001
 version: "1.0.0"
-status: DRAFT
+status: ACTIVE
 title: PayLockX Site Deploy - give paylockx.korenet.cloud a real backend
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYLOCKX-SITE-DEPLOY-001"
@@ -59,15 +59,29 @@ deployment:
 # Navigation, EmbeddedAIAssistant). It has never been built or deployed.
 prerequisiteArtifacts:
   - path: PayLockX/Dockerfile
-    state: MISSING
+    state: PRESENT
     requirement: >-
       Must be authored and merged before execution. Multi-stage: node build
       (npm ci && npm run build) then nginx:alpine serving /usr/share/nginx/html
       on 8080, non-root, read-only root filesystem, with a /health endpoint so
       the readiness probe tests the SPA rather than the ingress.
+    satisfiedBy: >-
+      Multi-stage Dockerfile + nginx.conf authored 2026-09-21. Serves 8080 as
+      uid 101 with every writable path under /tmp, exposes /health, and maps
+      vaults.* to /vault-management and vault*.* to /tactical-vault. First real
+      image built: korenet/paylockx-frontend:vaultsplit-202609212007.
   - path: Scripts/rb_paylockx_site_deploy_001.py
-    state: MISSING
+    state: PRESENT
     requirement: Implementation script following the house executor contract.
+    satisfiedBy: >-
+      Authored 2026-09-22. Dry-run by default; validates an immutable
+      korenet/paylockx-frontend digest and the execution intent, verifies the
+      digest exists in korenetsacr, applies Deployment then Service, gates on
+      rollout and non-empty Service endpoints, creates the ingress last, then
+      verifies the public host no longer returns the KoreNet.API default
+      backend and that the protected paylocksx and monitor ingresses are
+      unchanged. Deletes ingress, Service, then Deployment on any failure.
+      Dispatched by Tools/runbook-executor/src/paylockxSiteDeployRunbook.ts.
 
 implementation:
   executionPath: python-script

@@ -1,7 +1,7 @@
 ---
 name: Orchestrator
 description: Cross-agent coordination worker delegated to Benjii Prime with no independent execution authority.
-model: claude-opus-5
+model: auto
 version: v777
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'control-plane-mcp/*', 'coordinator-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreorchestrator-mcp/*', 'memory-mcp/*', 'postgres-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
 ---

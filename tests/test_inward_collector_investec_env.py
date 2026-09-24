@@ -1,7 +1,7 @@
+import ast
 from pathlib import Path
 
 import yaml
-
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "deploy" / "inward-collector" / "k8s.yaml"
@@ -19,11 +19,34 @@ def test_investec_environment_uses_governed_secret_keys_without_envfrom() -> Non
     container = _deployment_container()
     environment = {item["name"]: item for item in container["env"]}
     expected = {
-        "INVESTEC_CLIENT_ID": "investec-client-id",
-        "INVESTEC_CLIENT_SECRET": "investec-client-secret",
-        "INVESTEC_API_KEY": "investec-api-key",
+        "INVESTEC_CLIENT_ID": "clientId",
+        "INVESTEC_CLIENT_SECRET": "clientSecret",
+        "INVESTEC_API_KEY": "apiKey",
         "ICI_WEBHOOK_SECRET": "ICI_WEBHOOK_SECRET",
     }
+
+    provisioner = ast.parse(
+        (ROOT / "Scripts/rb_investec_pb_secret_provision_001.py").read_text(
+            encoding="utf-8-sig"
+        )
+    )
+    provisioned_keys = next(
+        ast.literal_eval(statement.value)
+        for statement in provisioner.body
+        if isinstance(statement, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "SECRET_KEYS"
+            for target in statement.targets
+        )
+    )
+    assert (
+        tuple(
+            key
+            for variable, key in expected.items()
+            if variable.startswith("INVESTEC_")
+        )
+        == provisioned_keys
+    )
 
     for variable, key in expected.items():
         secret_name = (

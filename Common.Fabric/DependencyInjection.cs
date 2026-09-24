@@ -60,6 +60,7 @@ using Common.Fabric.LedgerLayers.Orchestrator;
 
 using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Services;
+using Common.Fabric.ALIE.Venues;
 
 namespace Common.Fabric
 {
@@ -297,7 +298,7 @@ namespace Common.Fabric
                                                 // KoreChain Client - HTTP transport for blockchain anchoring
                                                 services.AddSingleton(new KoreChainOptions
                                                 {
-                                                    Endpoint = config["KoreChain:Endpoint"] ?? "https://korechain-api.korenet.cloud/api",
+                                                    Endpoint = config["KoreChain:Endpoint"] ?? "https://korechain.korenet.cloud",
                                                     ApiKey = config["KoreChain:ApiKey"] ?? "",
                                                     Network = config["KoreChain:Network"] ?? "ethereum-mainnet",
                                                     TimeoutSeconds = int.TryParse(config["KoreChain:TimeoutSeconds"], out var t) ? t : 30
@@ -1222,6 +1223,21 @@ namespace Common.Fabric
             services.AddScoped<IAliePolicyEnforcementService, AliePolicyEnforcementService>();
             services.AddScoped<IAlieEngineService, AlieEngineService>();
 
+            // ALIE v1 (alie.v1.proto). Singletons because each holds state that must outlive a
+            // request: PEP attestations (60s TTL), in-flight executions, event subscribers and
+            // telemetry windows. Scoping them would hand every caller a fresh, empty instance and
+            // an attestation minted by one request would be unknown to the next.
+            services.AddSingleton<IAlieVenueRegistry, AlieVenueRegistry>();
+            services.AddSingleton<IAlieTelemetryService, AlieTelemetryService>();
+            services.AddSingleton<IAlieEventService, AlieEventService>();
+            services.AddSingleton<IAlieAuditService, AlieAuditService>();
+            services.AddSingleton<IAlieObjectiveService, AlieObjectiveService>();
+            services.AddSingleton<IAliePolicyService, AliePolicyService>();
+            services.AddSingleton<IAlieDecisionService, AlieDecisionService>();
+            services.AddSingleton<IAlieApprovalService, AlieApprovalService>();
+            services.AddSingleton<IAliePepService, AliePepAuthorizationService>();
+            services.AddSingleton<IAlieExecutionService, AlieExecutionService>();
+
             // GAPA SLA Monitoring BackgroundService
             // Version 7.7.7 - Runs LocalPostingExecutionTracker.RunSlaMonitoringCycleAsync and
             // PostCertificateExecutionService.CheckAndEscalateOverdueExecutionsAsync on configurable interval
@@ -1386,6 +1402,10 @@ namespace Common.Fabric
             services.AddScoped<IKoreNationMasterPromptService, KoreNationMasterPromptService>();
             services.AddScoped<UniversalAIOrchestrationService>();
             services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
+            services.AddSingleton<Common.Fabric.Security.IEscrowApprovalNonceStore, Common.Fabric.Security.InMemoryEscrowApprovalNonceStore>();
+            services.AddSingleton<Common.Fabric.Security.IEscrowApprovalVerifier>(sp =>
+                Common.Fabric.Security.EscrowApprovalVerifier.FromEnvironment(
+                    sp.GetRequiredService<Common.Fabric.Security.IEscrowApprovalNonceStore>(), TimeProvider.System));
             services.AddScoped<IOmegaEscrowOrchestrator, OmegaEscrowOrchestrator>();
             services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
             services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();

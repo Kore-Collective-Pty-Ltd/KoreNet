@@ -19,11 +19,7 @@ def test_ledger_chart_supports_immutable_digest_and_minimal_secrets():
         / "Infrastructure/helm/korenet-umbrella/charts/ledger-dashboard/templates/deployment.yaml"
     ).read_text()
     assert "digest" in values["image"]
-    # The template renders `repository@digest` when a digest is set and falls
-    # back to `repository:tag` otherwise, so a non-empty digest is what makes
-    # the deployed image immutable. `tag` is inert while a digest is present
-    # and is kept only as human-readable provenance.
-    assert values["image"]["digest"], "image must be pinned by digest, not tag"
+    assert values["image"]["tag"] == ""
     assert values["image"]["digest"] == (
         "sha256:5d4452d2b77dedbacb0bc51ec255bea064922d2b5751a99f7c837f2b9d6838da"
     )
@@ -38,6 +34,29 @@ def test_ledger_chart_supports_immutable_digest_and_minimal_secrets():
         assert forbidden not in deployment
     assert "AUTH_SESSION_SECRET" in deployment
     assert "KORENET_JWT_SECRET" in deployment
+
+    helm = shutil.which("helm")
+    assert helm is not None, "helm is required for chart policy tests"
+    chart = ROOT / "Infrastructure/helm/korenet-umbrella/charts/ledger-dashboard"
+    rendered = subprocess.run(
+        [helm, "template", "ledger-ci", str(chart)],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    workload = next(
+        document
+        for document in yaml.safe_load_all(rendered)
+        if document and document.get("kind") == "Deployment"
+    )
+    container = next(
+        item
+        for item in workload["spec"]["template"]["spec"]["containers"]
+        if item["name"] == "ledger-dashboard"
+    )
+    assert container["image"] == (
+        f"{values['image']['repository']}@{values['image']['digest']}"
+    )
 
 
 def test_retired_umbrella_workloads_do_not_render_by_default():

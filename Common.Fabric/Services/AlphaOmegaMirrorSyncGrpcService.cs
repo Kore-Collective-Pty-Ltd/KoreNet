@@ -1,8 +1,19 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using Common.Fabric.Protos;
 using static Common.Fabric.Protos.AlphaOmegaMirrorSyncService;
 
-namespace Common.Fabric.Services;
+// See SovereignAssetRegistryGrpcService for why this adapter does not live in
+// Common.Fabric.Services: that namespace's domain POCOs shadow the generated proto
+// messages of the same name.
+using IAlphaOmegaMirrorSyncService = Common.Fabric.Services.IAlphaOmegaMirrorSyncService;
+using DomainSyncRequest = Common.Fabric.Services.AlphaOmegaSyncRequest;
+using DomainGenesisBlockLinkRequest = Common.Fabric.Services.GenesisBlockLinkRequest;
+using DomainSovereignFundMirrorRequest = Common.Fabric.Services.SovereignFundMirrorRequest;
+using DomainVaultTimelineRequest = Common.Fabric.Services.VaultTimelineRequest;
+using DomainAssetTimelineMappingRequest = Common.Fabric.Services.AssetTimelineMappingRequest;
+
+namespace Common.Fabric.Grpc;
 
 /// <summary>
 /// gRPC adapter for AlphaOmegaMirrorSyncService.
@@ -31,8 +42,13 @@ public sealed class AlphaOmegaMirrorSyncGrpcService : AlphaOmegaMirrorSyncServic
 
         try
         {
-            var result = await _service.InitializeAlphaOmegaSyncAsync(
-                request.AssetKoreId, request.VaultKoreId, request.SovereignFundKoreId, request.SyncType);
+            var result = await _service.InitializeAlphaOmegaSyncAsync(new DomainSyncRequest
+            {
+                AssetKoreId = request.AssetKoreId,
+                VaultKoreId = request.VaultKoreId,
+                SovereignFundKoreId = request.SovereignFundKoreId,
+                SyncType = request.SyncType
+            });
             return new AlphaOmegaSyncResponse
             {
                 SyncKoreId = result.SyncKoreId,
@@ -61,8 +77,20 @@ public sealed class AlphaOmegaMirrorSyncGrpcService : AlphaOmegaMirrorSyncServic
 
         try
         {
-            var result = await _service.LinkToGenesisBlockAsync(request.AssetKoreId, request.BlockchainNetwork);
-            return new GenesisBlockLinkResponse { LinkKoreId = result.LinkKoreId, GenesisBlockHash = result.GenesisBlockHash, LinkProof = result.LinkProof };
+            var result = await _service.LinkToGenesisBlockAsync(new DomainGenesisBlockLinkRequest
+            {
+                AssetKoreId = request.AssetKoreId,
+                BlockchainNetwork = request.BlockchainNetwork
+            });
+            return new GenesisBlockLinkResponse
+            {
+                LinkKoreId = result.LinkKoreId,
+                GenesisBlockHash = result.GenesisBlockHash ?? string.Empty,
+                LinkProof = result.LinkProof ?? string.Empty,
+                BlockchainAnchor = result.BlockchainAnchor ?? string.Empty,
+                Success = result.Success,
+                StatusMessage = result.StatusMessage ?? string.Empty
+            };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
@@ -81,8 +109,21 @@ public sealed class AlphaOmegaMirrorSyncGrpcService : AlphaOmegaMirrorSyncServic
 
         try
         {
-            var result = await _service.MirrorSovereignFundAsync(request.SovereignFundKoreId, request.MirrorType);
-            return new SovereignFundMirrorResponse { MirrorId = result.MirrorId, Success = result.Success, MirrorHash = result.MirrorHash, StatusMessage = result.StatusMessage };
+            var result = await _service.MirrorSovereignFundAsync(new DomainSovereignFundMirrorRequest
+            {
+                SovereignFundKoreId = request.SovereignFundKoreId,
+                FundValue = request.FundValue,
+                Jurisdiction = request.Jurisdiction
+            });
+            return new SovereignFundMirrorResponse
+            {
+                MirrorKoreId = result.MirrorKoreId,
+                MirrorHash = result.MirrorHash ?? string.Empty,
+                ReserveMapping = result.ReserveMapping ?? string.Empty,
+                ComplianceProof = result.ComplianceProof ?? string.Empty,
+                Success = result.Success,
+                StatusMessage = result.StatusMessage ?? string.Empty
+            };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
@@ -101,8 +142,19 @@ public sealed class AlphaOmegaMirrorSyncGrpcService : AlphaOmegaMirrorSyncServic
 
         try
         {
-            var result = await _service.CreateVaultTimelineAsync(request.VaultKoreId, request.TimelineType);
-            return new VaultTimelineResponse { TimelineId = result.TimelineId, Success = result.Success, TimelineIndex = result.TimelineIndex, StatusMessage = result.StatusMessage };
+            var result = await _service.CreateVaultTimelineAsync(new DomainVaultTimelineRequest
+            {
+                VaultKoreId = request.VaultKoreId,
+                TimelineType = request.TimelineType
+            });
+            return new VaultTimelineResponse
+            {
+                TimelineKoreId = result.TimelineKoreId,
+                TimelineIndex = result.TimelineIndex,
+                TimelineHash = result.TimelineHash ?? string.Empty,
+                Success = result.Success,
+                StatusMessage = result.StatusMessage ?? string.Empty
+            };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
@@ -121,8 +173,19 @@ public sealed class AlphaOmegaMirrorSyncGrpcService : AlphaOmegaMirrorSyncServic
 
         try
         {
-            var result = await _service.MapAssetTimelineAsync(request.AssetKoreId, request.TimelineId, request.MappingType);
-            return new AssetTimelineMappingResponse { MappingId = result.MappingId, Success = result.Success, MappingHash = result.MappingHash, StatusMessage = result.StatusMessage };
+            var result = await _service.MapAssetTimelineAsync(new DomainAssetTimelineMappingRequest
+            {
+                AssetKoreId = request.AssetKoreId,
+                VaultTimelineIndex = request.VaultTimelineIndex
+            });
+            return new AssetTimelineMappingResponse
+            {
+                MappingKoreId = result.MappingKoreId,
+                MappingHash = result.MappingHash ?? string.Empty,
+                BlockchainAnchor = result.BlockchainAnchor ?? string.Empty,
+                Success = result.Success,
+                StatusMessage = result.StatusMessage ?? string.Empty
+            };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)

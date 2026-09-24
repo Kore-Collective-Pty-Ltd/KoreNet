@@ -3,10 +3,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+
 CRM_PORTAL = Path(__file__).resolve().parents[1] / "services" / "crm-portal"
 sys.path.insert(0, str(CRM_PORTAL))
 
 import pytest
+
 from payroll_card_vault_policy import (
     normalize_employee_kore_id,
     resolve_payroll_source_account,
@@ -66,12 +68,16 @@ def test_employee_kore_id_rejects_legacy_alias_and_non_identity_type() -> None:
         normalize_employee_kore_id("KID-EMP-001")
 
     with pytest.raises(ValueError, match="identity CT"):
-        normalize_employee_kore_id("19122522/01140013-2c6b-0a1b-0402-789aa5d38183")
+        normalize_employee_kore_id(
+            "19122522/01140013-2c6b-0a1b-0402-789aa5d38183"
+        )
 
 
 def test_employee_kore_id_rejects_invalid_checksum() -> None:
     with pytest.raises(ValueError, match="checksum is invalid"):
-        normalize_employee_kore_id("30072608/01140001-3487-abcd-1234-0123456789ab")
+        normalize_employee_kore_id(
+            "30072608/01140001-3487-abcd-1234-0123456789ab"
+        )
 
 
 def _employee_kore_id_with_date(date: str) -> str:

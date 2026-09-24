@@ -34,7 +34,7 @@ env:
 
 jobs:
   test-python:
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: services/omega30/liquidity-intelligence
@@ -60,7 +60,7 @@ jobs:
         run: pytest tests/ -q
 
   build-mcp:
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Tools/mcp-liquidity-intelligence-server
@@ -76,7 +76,7 @@ jobs:
   build-and-push:
     needs: [test-python, build-mcp]
     if: github.event_name != 'pull_request'
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     environment: production
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
@@ -110,7 +110,7 @@ jobs:
   deploy:
     needs: build-and-push
     if: github.ref == 'refs/heads/main'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4
@@ -132,7 +132,6 @@ jobs:
             < deploy/omega30/liquidity-intelligence/k8s.yaml | kubectl apply -f -
           kubectl apply -f deploy/omega30/liquidity-intelligence/ingress.yaml
       - name: Roll out new images
-        id: apply
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
           kubectl set image deployment/omega30-liquidity-intelligence \
@@ -144,7 +143,7 @@ jobs:
           kubectl rollout status deployment/omega30-liquidity-intelligence -n default --timeout=180s
           kubectl rollout status deployment/mcp-liquidity-intelligence -n default --timeout=180s
       - name: Rollback on failure
-        if: failure() && steps.apply.outcome == 'success'
+        if: failure()
         run: |
           kubectl rollout undo deployment/omega30-liquidity-intelligence -n default || true
           kubectl rollout undo deployment/mcp-liquidity-intelligence -n default || true

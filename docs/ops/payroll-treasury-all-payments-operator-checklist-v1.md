@@ -16,7 +16,7 @@ EMP201 PRN (TAC): `PRN-202606-D68A003E3BAC`
 | **Standard Bank** (ZAR payroll corridor) | Configured `STANDBANK_ZAR_CORRIDOR` | Operator must confirm corridor ACK secrets | **Pending bank ACK** |
 | **Citibank** (USD hub) | Partial KV (`CITI-FEDWIRE-API-KEY`) | OAuth client id/secret **MISSING** | **NO** |
 
-**Interpretation:** Accounts are **activated on the KoreNet sovereign ledger** (vault pairing, credit lines, portals). They are **not activated for live outbound bank API payment** until each bank issues OAuth/API credentials and `python Tools/load_bank_credentials.py --bank <bank> --self-test` returns `CONNECTED`.
+**Interpretation:** Accounts are **activated on the KoreNet sovereign ledger** (vault pairing, credit lines, portals). They are **not activated for live outbound bank API payment** until each bank issues OAuth/API credentials and `python tools/load_bank_credentials.py --bank <bank> --self-test` returns `CONNECTED`.
 
 > Morgan Stanley is **not CashPro**. CashPro is Bank of America. MS uses **Treasury & Trade Solutions (TTS)** + **MS Banking API** (OAuth2 + optional mTLS, `pacs.008` only).
 
@@ -74,7 +74,7 @@ EMP201 PRN (TAC): `PRN-202606-D68A003E3BAC`
 **Validate:**
 
 ```powershell
-python Tools/load_bank_credentials.py --bank morgan_stanley --self-test
+python tools/load_bank_credentials.py --bank morgan_stanley --self-test
 ```
 
 **Internal KoreNet request (already run):** `SOV-MS-CRED-REQUEST-20260618` - evidence in `deployments/sovereign_evidence/morgan_stanley_welcome_request_20260618/`. Credential issue API endpoints returned not-ok; **bank-side issuance still required**.
@@ -111,7 +111,7 @@ python Tools/load_bank_credentials.py --bank morgan_stanley --self-test
 ### 1D Citibank (USD hub / correspondent)
 
 - [ ] Complete Citi OAuth: `CITIBANK-CLIENT-ID`, `CITIBANK-CLIENT-SECRET` in KV
-- [ ] `python Tools/load_bank_credentials.py --bank citibank --self-test`
+- [ ] `python tools/load_bank_credentials.py --bank citibank --self-test`
 
 ---
 
@@ -218,5 +218,5 @@ Source: `tac-statutory-summary-2026-06.json`
 | Payroll handoff | `docs/runbooks/emergency-payroll-sovereign-execution-handoff.md` |
 | MS connector | `korenet_infrastructure/banking_rails/morgan_stanley_connector.py` |
 | Barclays profile | `config/banks/barclays.yaml` |
-| Credential loader | `Tools/load_bank_credentials.py` |
+| Credential loader | `tools/load_bank_credentials.py` |
 | MS cred request evidence | `deployments/sovereign_evidence/morgan_stanley_welcome_request_20260618/` |

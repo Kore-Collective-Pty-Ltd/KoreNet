@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -49,37 +48,10 @@ namespace Common.Fabric.KoreChain
             var root = doc.RootElement;
             var anchorHash = root.GetProperty("anchorHash").GetString() ?? "";
             var txId = root.GetProperty("txId").GetString() ?? "";
-            var ts = ReadAnchorTimestamp(root);
+            var ts = root.TryGetProperty("timestamp", out var tsEl) ? tsEl.GetDateTimeOffset() : DateTimeOffset.UtcNow;
             var network = root.TryGetProperty("network", out var nEl) ? (nEl.GetString() ?? _opts.Network) : _opts.Network;
             var certJson = root.TryGetProperty("certificateJson", out var cEl) ? cEl.GetRawText() : null;
             return new AnchorResult(anchorHash, txId, ts, network, certJson);
-        }
-
-        // KoreChain has emitted "<offset>Z" (two designators), which is not valid ISO 8601.
-        // The anchor itself is still valid, so fall back rather than discard it.
-        private static DateTimeOffset ReadAnchorTimestamp(JsonElement root)
-        {
-            if (!root.TryGetProperty("timestamp", out var el) || el.ValueKind != JsonValueKind.String)
-            {
-                return DateTimeOffset.UtcNow;
-            }
-
-            if (el.TryGetDateTimeOffset(out var parsed))
-            {
-                return parsed;
-            }
-
-            var raw = el.GetString();
-            if (!string.IsNullOrWhiteSpace(raw))
-            {
-                var trimmed = raw.TrimEnd('Z', 'z');
-                if (DateTimeOffset.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out parsed))
-                {
-                    return parsed;
-                }
-            }
-
-            return DateTimeOffset.UtcNow;
         }
 
         public async Task BroadcastAsync(string koreId, string uetr, string pid, string txHash, CancellationToken ct = default)

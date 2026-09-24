@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { mkdir, open, readFile, unlink, rmdir } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { z } from 'zod';
@@ -59,19 +58,8 @@ export type ArgoDependencies = {
   lock: () => Promise<() => Promise<void>>;
 };
 
-export function argoConnectionArgs(
-  environment: NodeJS.ProcessEnv = process.env,
-  readNamespace: () => string = () => readFileSync('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8'),
-): string[] {
-  if (!environment['KUBERNETES_SERVICE_HOST'] && !environment['KUBERNETES_SERVICE_PORT']) return ['--context', 'akskoreneet'];
-  if (!environment['KUBERNETES_SERVICE_HOST'] || !environment['KUBERNETES_SERVICE_PORT'] || readNamespace().trim() !== 'korenet-copilot') {
-    throw new Error('Invalid Argo executor pod environment');
-  }
-  return ['--kubeconfig=/dev/null'];
-}
-
 export const runArgoKubectl: ArgoDependencies['run'] = (args, input) => new Promise((resolve, reject) => {
-  const child = execFile('kubectl', [...argoConnectionArgs(), '--request-timeout=30s', ...args], {
+  const child = execFile('kubectl', ['--context', 'akskoreneet', '--request-timeout=30s', ...args], {
     encoding: 'utf8', timeout: 150_000, maxBuffer: 4 * 1024 * 1024, killSignal: 'SIGKILL',
   }, (error, stdout) => {
     if (error) reject(new Error('Argo Kubernetes command failed or timed out'));

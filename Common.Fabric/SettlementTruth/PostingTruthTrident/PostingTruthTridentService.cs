@@ -149,11 +149,11 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         private static readonly Dictionary<string, BankCoreSystemMapping> BankCoreSystems = new(StringComparer.OrdinalIgnoreCase)
         {
             // South Africa
-            ["ABSAZAJJ"] = new BankCoreSystemMapping { BankSwift = "ABSAZAJJ", BankName = "ABSA Bank", CoreSystem = CoreBankingSystem.SAP, Country = "ZA", Jurisdiction = "ZA" },
+            ["ABORZA"] = new BankCoreSystemMapping { BankSwift = "ABORZA", BankName = "ABSA Bank", CoreSystem = CoreBankingSystem.SAP, Country = "ZA", Jurisdiction = "ZA" },
             ["FIRNZAJJ"] = new BankCoreSystemMapping { BankSwift = "FIRNZAJJ", BankName = "First National Bank", CoreSystem = CoreBankingSystem.Hogan, Country = "ZA", Jurisdiction = "ZA" },
             ["SBZAZAJJ"] = new BankCoreSystemMapping { BankSwift = "SBZAZAJJ", BankName = "Standard Bank", CoreSystem = CoreBankingSystem.Finacle, Country = "ZA", Jurisdiction = "ZA" },
             ["NEDSZAJJ"] = new BankCoreSystemMapping { BankSwift = "NEDSZAJJ", BankName = "Nedbank", CoreSystem = CoreBankingSystem.T24, Country = "ZA", Jurisdiction = "ZA" },
-            ["CABLZAJJ"] = new BankCoreSystemMapping { BankSwift = "CABLZAJJ", BankName = "Capitec Bank", CoreSystem = CoreBankingSystem.Finacle, Country = "ZA", Jurisdiction = "ZA" },
+            ["CABORZA"] = new BankCoreSystemMapping { BankSwift = "CABORZA", BankName = "Capitec Bank", CoreSystem = CoreBankingSystem.Finacle, Country = "ZA", Jurisdiction = "ZA" },
             ["IVESZAJJ"] = new BankCoreSystemMapping { BankSwift = "IVESZAJJ", BankName = "Investec Bank", CoreSystem = CoreBankingSystem.T24, Country = "ZA", Jurisdiction = "ZA" },
             
             // Germany / EU
@@ -165,9 +165,9 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
             ["INGBNL2A"] = new BankCoreSystemMapping { BankSwift = "INGBNL2A", BankName = "ING Bank", CoreSystem = CoreBankingSystem.T24, Country = "NL", Jurisdiction = "EU" },
             
             // UK
-            // Barclays Africa is now Absa Group and is already mapped above as ABSAZAJJ.
-            ["BARCGB2L"] = new BankCoreSystemMapping { BankSwift = "BARCGB2L", BankName = "Barclays UK", CoreSystem = CoreBankingSystem.Finacle, Country = "GB", Jurisdiction = "UK" },
-            ["HSBCGB2L"] = new BankCoreSystemMapping { BankSwift = "HSBCGB2L", BankName = "HSBC UK", CoreSystem = CoreBankingSystem.T24, Country = "GB", Jurisdiction = "UK" },
+            ["BABORZA"] = new BankCoreSystemMapping { BankSwift = "BABORZA", BankName = "Barclays Africa", CoreSystem = CoreBankingSystem.Finacle, Country = "ZA", Jurisdiction = "ZA" },
+            ["BABORZA"] = new BankCoreSystemMapping { BankSwift = "BARCGB2L", BankName = "Barclays UK", CoreSystem = CoreBankingSystem.Finacle, Country = "GB", Jurisdiction = "UK" },
+            ["HABORZA"] = new BankCoreSystemMapping { BankSwift = "HSBCGB2L", BankName = "HSBC UK", CoreSystem = CoreBankingSystem.T24, Country = "GB", Jurisdiction = "UK" },
             ["LOYDGB2L"] = new BankCoreSystemMapping { BankSwift = "LOYDGB2L", BankName = "Lloyds Bank", CoreSystem = CoreBankingSystem.SAP, Country = "GB", Jurisdiction = "UK" },
             ["NWBKGB2L"] = new BankCoreSystemMapping { BankSwift = "NWBKGB2L", BankName = "NatWest", CoreSystem = CoreBankingSystem.Hogan, Country = "GB", Jurisdiction = "UK" },
             
@@ -179,18 +179,18 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
             
             // Hong Kong / Asia
             ["HSBCHKHH"] = new BankCoreSystemMapping { BankSwift = "HSBCHKHH", BankName = "HSBC Hong Kong", CoreSystem = CoreBankingSystem.T24, Country = "HK", Jurisdiction = "HK" },
-            ["SCBLHKHH"] = new BankCoreSystemMapping { BankSwift = "SCBLHKHH", BankName = "Standard Chartered HK", CoreSystem = CoreBankingSystem.Finacle, Country = "HK", Jurisdiction = "HK" },
+            ["BABORZA"] = new BankCoreSystemMapping { BankSwift = "SCBLHKHH", BankName = "Standard Chartered HK", CoreSystem = CoreBankingSystem.Finacle, Country = "HK", Jurisdiction = "HK" },
             
             // China
             ["BKCHCNBJ"] = new BankCoreSystemMapping { BankSwift = "BKCHCNBJ", BankName = "Bank of China", CoreSystem = CoreBankingSystem.Finacle, Country = "CN", Jurisdiction = "CN" },
             ["ICBKCNBJ"] = new BankCoreSystemMapping { BankSwift = "ICBKCNBJ", BankName = "ICBC", CoreSystem = CoreBankingSystem.Finacle, Country = "CN", Jurisdiction = "CN" },
             
             // Italy / EU
-            ["BPERBM1"] = new BankCoreSystemMapping { BankSwift = "BPERBM1", BankName = "BPER Banca", CoreSystem = CoreBankingSystem.T24, Country = "IT", Jurisdiction = "EU" },
+            ["BABORZA"] = new BankCoreSystemMapping { BankSwift = "BPERBM1", BankName = "BPER Banca", CoreSystem = CoreBankingSystem.T24, Country = "IT", Jurisdiction = "EU" },
             ["UNCRITM1"] = new BankCoreSystemMapping { BankSwift = "UNCRITM1", BankName = "UniCredit", CoreSystem = CoreBankingSystem.T24, Country = "IT", Jurisdiction = "EU" },
             
             // UAE
-            ["EBILAEAD"] = new BankCoreSystemMapping { BankSwift = "EBILAEAD", BankName = "Emirates NBD", CoreSystem = CoreBankingSystem.Flexcube, Country = "AE", Jurisdiction = "UAE" },
+            ["ABORZA"] = new BankCoreSystemMapping { BankSwift = "ABORZA", BankName = "Emirates NBD", CoreSystem = CoreBankingSystem.Flexcube, Country = "AE", Jurisdiction = "UAE" },
         };
 
         // Regulator Routing Matrix

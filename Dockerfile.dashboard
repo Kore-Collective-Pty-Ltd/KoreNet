@@ -1,5 +1,5 @@
 # Production Docker image for KoreNet Production Dashboard
-FROM node:26-alpine
+FROM node:18-alpine
 
 WORKDIR /app
 

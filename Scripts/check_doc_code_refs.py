@@ -30,8 +30,8 @@ Usage
 -----
 ::
 
-    python Scripts/check_doc_code_refs.py          # scan the whole repo
-    python Scripts/check_doc_code_refs.py --strict # also fail on warnings
+    python scripts/check_doc_code_refs.py          # scan the whole repo
+    python scripts/check_doc_code_refs.py --strict # also fail on warnings
 
 Wired into ``.github/workflows/docs-check-code-refs.yml`` so every PR
 that touches ``docs/**/*.md`` runs this check.

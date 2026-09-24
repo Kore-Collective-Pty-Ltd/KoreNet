@@ -1576,7 +1576,7 @@ def generate_pay_pack_pdf(
         f"  STEP 12: PAY PACK PDF v7.7.7 — " f"{leg['source']['bank_name']} BRANDED"
     )
     sys.path.insert(0, os.path.join(BASE_DIR, "templates"))
-    sys.path.insert(0, os.path.join(BASE_DIR, "Scripts"))
+    sys.path.insert(0, os.path.join(BASE_DIR, "scripts"))
 
     try:
         from final_pack_pdf_template import FinalPackPdfTemplate
@@ -1626,7 +1626,7 @@ def generate_pay_pack_pdf(
     except ImportError as e:
         logger.warning(f"  FinalPackPdfTemplate not available: {e}")
         try:
-            from Scripts.pay_pack_v7_7_7_locked_template import (
+            from scripts.pay_pack_v7_7_7_locked_template import (
                 generate_final_pack_for_transaction,
             )
 

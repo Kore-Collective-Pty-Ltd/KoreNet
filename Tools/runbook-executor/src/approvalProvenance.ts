@@ -39,6 +39,13 @@ export type VerifiedApprovalProvenanceRecord = ApprovalProvenanceRecord & {
   integrityValid: boolean;
 };
 
+/** Records are keyed by nonce hash, so a partial scan is unordered in time and cannot prove absence. */
+export type ApprovalProvenanceQueryResult = {
+  records: VerifiedApprovalProvenanceRecord[];
+  scanned: number;
+  scanComplete: boolean;
+};
+
 function canonicalizeRecord(record: Record<string, unknown>): string {
   return JSON.stringify(
     Object.fromEntries(Object.entries(record).sort(([left], [right]) => left.localeCompare(right))),

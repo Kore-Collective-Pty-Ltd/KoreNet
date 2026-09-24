@@ -143,12 +143,22 @@ test('source package includes the container recipe and isolated verifier', async
   assert.equal(ignore.split(/\r?\n/)[0], '**');
   assert.ok(!ignore.includes('!.env'));
   const dockerfile = files.get('Dockerfile').toString();
-  assert.match(dockerfile, /USER node/);
+  assert.match(dockerfile, /USER 65532:65532/);
   assert.match(dockerfile, /npm ci --omit=dev/);
   assert.ok(!dockerfile.includes('COPY . .'));
-  const bases = [...dockerfile.matchAll(/^FROM (\S+) AS (\w+)$/gm)];
-  assert.equal(bases.length, 3);
-  assert.equal(new Set(bases.map(match => match[1])).size, 1);
-  for (const match of bases) assert.match(match[1], /^node:[\w.-]+@sha256:[a-f0-9]{64}$/);
+  const bases = [...dockerfile.matchAll(/^FROM (\S+) AS ([\w-]+)$/gm)];
+  assert.equal(bases.length, 5);
+  assert.equal(bases[0][1], bases[1][1]);
+  for (const match of bases.slice(0, 2)) assert.match(match[1], /^node:[\w.-]+@sha256:[a-f0-9]{64}$/);
+  assert.match(bases[2][1], /^gcr\.io\/distroless\/cc-debian13:nonroot@sha256:[a-f0-9]{64}$/);
+  assert.equal(bases[3][1], bases[0][1]);
+  assert.equal(bases[4][1], 'scratch');
+  assert.ok(!dockerfile.split('FROM scratch AS runtime')[1].includes('\nRUN '));
+  assert.match(dockerfile.split('FROM scratch AS runtime')[1], /^COPY --from=native-build \/native\/node-v22\.23\.2\/LICENSE \/usr\/share\/korekyc\/node-LICENSE$/m);
+  assert.equal([...dockerfile.matchAll(/^ADD --checksum=sha256:[a-f0-9]{64} https:\/\//gm)].length, 3);
+  for (const file of ['scripts/build-zlib-runtime.sh', 'scripts/zlib-regression.c']) {
+    assert.ok(files.has(file));
+    assert.ok(ignore.includes(`!${file}`));
+  }
   assert.ok(!dockerfile.includes('ARG NODE_IMAGE'));
 });

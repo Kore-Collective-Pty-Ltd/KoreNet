@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from Scripts.emergency_payroll_dry_run import (
+from scripts.emergency_payroll_dry_run import (
     CONFIRMATION_PHRASE,
     EXECUTION_MODE,
     RAIL_FEDWIRE,
