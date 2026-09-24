@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korebtc-mine-final
+  namespace: korebtc
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: miner
+          image: korenetsacr.azurecr.io/korebtc-miner:27.0-1.0.2
+          env:
+            - name: RPC_HOST
+              value: korebtc-node-korebtc-node.korebtc.svc.cluster.local
+            - name: RPC_PORT
+              value: "38332"
+            # Takes the chain past height 101, where the first coinbase matures.
+            - name: BLOCKS
+              value: "30"
+            - name: RPC_USER
+              valueFrom:
+                secretKeyRef:
+                  name: korebtc-rpc-auth
+                  key: user
+            - name: RPC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: korebtc-rpc-auth
+                  key: password
+            - name: MINE_DESCRIPTOR
+              valueFrom:
+                secretKeyRef:
+                  name: korebtc-miner-descriptor
+                  key: MINE_DESCRIPTOR
