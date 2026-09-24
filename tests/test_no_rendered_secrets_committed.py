@@ -114,7 +114,9 @@ def _is_scanned(path: str) -> bool:
     return Path(path).suffix.lower() in SCANNED_SUFFIXES
 
 
-def test_deployment_backup_receipts_are_ignored_without_hiding_release_evidence(tmp_path):
+def test_deployment_backup_receipts_are_ignored_without_hiding_release_evidence(
+    tmp_path,
+):
     subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
     (tmp_path / ".gitignore").write_bytes((REPO_ROOT / ".gitignore").read_bytes())
     cases = {
@@ -127,7 +129,9 @@ def test_deployment_backup_receipts_are_ignored_without_hiding_release_evidence(
     for path, ignored in cases.items():
         result = subprocess.run(
             ["git", "check-ignore", "--no-index", "--", path],
-            cwd=tmp_path, capture_output=True, text=True,
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
         )
         assert result.returncode in (0, 1), result.stderr
         assert (result.returncode == 0) == ignored, path
@@ -540,7 +544,9 @@ def _wif_private_keys_in_tree() -> list[str]:
         except OSError:
             continue
         for line_number, line in enumerate(content.splitlines(), start=1):
-            if any(_is_wif_private_key(m.group(1)) for m in WIF_CANDIDATE.finditer(line)):
+            if any(
+                _is_wif_private_key(m.group(1)) for m in WIF_CANDIDATE.finditer(line)
+            ):
                 # Location only, never the value.
                 findings.append(f"{rel}:{line_number}")
     return sorted(set(findings))
