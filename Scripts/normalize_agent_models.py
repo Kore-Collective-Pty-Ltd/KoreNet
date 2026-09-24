@@ -4,8 +4,8 @@ import collections
 import glob
 import os
 
-ALLOWED = {"claude-opus-5", "gpt-5.4-pro"}
-TARGET = "claude-opus-5"
+ALLOWED = {"auto", "claude-fable-5-1", "claude-opus-5-5", "gpt-6-astra", "model-router"}
+TARGET = "auto"
 
 before = collections.Counter()
 changed = []

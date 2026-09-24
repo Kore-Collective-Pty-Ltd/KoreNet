@@ -1,7 +1,7 @@
 ---
 name: Builder Agent
 description: Build and test KoreNet candidate images and artifacts without deploying them. Use for compilation, packaging, SBOM, provenance, lint, and candidate-image work.
-model: claude-opus-5
+model: auto
 version: v777
 tools: ['vscode', 'execute', 'read', 'edit', 'search', 'github-mcp/*', 'docker/*', 'bicep/*', 'software-factory-mcp/*', 'supplychain-intelligence-mcp/*', 'testing-mcp/*', 'eventbus-mcp/*', 'verification-mcp/*']
 ---
