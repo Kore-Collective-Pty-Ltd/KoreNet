@@ -29,6 +29,8 @@ SUPERADMIN_EMAILS = ",".join(
         "michael@korenet.cloud",
         "corne@korenet.cloud",
         "shaun@korenet.cloud",
+        "thabiso.mokoena@korenet.cloud",
+        "morrisonbank@korenet.cloud",
     ]
 )
 

@@ -31,6 +31,8 @@ FLEET_EXEC_SUPERADMIN_EMAILS: frozenset[str] = frozenset(
         "michael@korenet.cloud",
         "corne@korenet.cloud",
         "shaun@korenet.cloud",
+        "thabiso.mokoena@korenet.cloud",
+        "morrisonbank@korenet.cloud",
     }
 )
 

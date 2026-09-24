@@ -378,6 +378,8 @@ def test_patch_all_portals_auth_uses_full_admin_list_and_secret_ref():
         "michael@korenet.cloud",
         "corne@korenet.cloud",
         "shaun@korenet.cloud",
+        "thabiso.mokoena@korenet.cloud",
+        "morrisonbank@korenet.cloud",
     }
     configured_admins = set(module.SUPERADMIN_EMAILS.split(","))
     session_secret_env = next(

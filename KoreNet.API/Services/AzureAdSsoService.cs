@@ -190,6 +190,7 @@ namespace KoreNet.API.Services
             "brett@korenet.cloud",
             "francis@korenet.cloud",
             "shaun@korenet.cloud",
+            "thabiso.mokoena@korenet.cloud",
         };
 
         private Task<List<string>> GetUserRolesAsync(string email) => Task.FromResult(ResolveRoles(email));

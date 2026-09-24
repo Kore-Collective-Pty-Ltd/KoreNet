@@ -10,6 +10,7 @@ public sealed class AzureAdSsoApprovalRolesTests
         "bryan@korenet.cloud", "zaheer@korenet.cloud", "buddyf@korenet.cloud", "guy@korenet.cloud",
         "lara@korenet.cloud", "luke@korenet.cloud", "sarah@korenet.cloud", "corne@korenet.cloud",
         "brett@korenet.cloud", "francis@korenet.cloud", "shaun@korenet.cloud",
+        "thabiso.mokoena@korenet.cloud",
     };
 
     public static readonly TheoryData<string> Approvers = new(ApproverEmails);
@@ -18,6 +19,7 @@ public sealed class AzureAdSsoApprovalRolesTests
     {
         "millicent@korenet.cloud", "kris@korenet.cloud", "michael@korenet.cloud",
         "buddy@korenet.cloud", "cornevt@korenet.cloud", "lara.lavi@korenet.cloud",
+        "morrisonbank@korenet.cloud", "thabiso@korenet.cloud",
         "bryan@korenet.cloud.evil.test", "someone@korenet.cloud", "",
     };
 
