@@ -178,7 +178,7 @@ spec:
             topologyKey: kubernetes.io/hostname
       containers:
       - name: korenow
-        image: korenetsacr.azurecr.io/korenow:77.7.7@sha256:c1eff5dd22309b12270e1216b985c5efa7d0eb7474f6824d23a4700d5e07a976
+        image: korenetsacr.azurecr.io/korenow:77.7.7@sha256:929bbcc98c9a3545e8db026aceab4524d59303eb2a732fc66cf6dd38b66f396b
         imagePullPolicy: Always
         ports:
         - name: http

@@ -1,0 +1,20 @@
+{{- if .Values.bankServer.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ printf "bank-%s-southafricanorth" .Values.bank.slug | trunc 63 | trimSuffix "-" }}
+  labels:
+    app.kubernetes.io/name: korenet-bank-server
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    korenet.io/component: bank-server
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: korenet-bank-server
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}

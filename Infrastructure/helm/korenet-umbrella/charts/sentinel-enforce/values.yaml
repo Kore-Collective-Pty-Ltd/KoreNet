@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/sentinel-enforce
-  tag: "77.7.7@sha256:a65a77cefc15110b5c0249dd499307b199f44fd1c16adc655e8bbd3f1946c7ea"
+  tag: "77.7.7@sha256:028ae76f34611c22cf739c4b323767539c0fcfc1d8d91d72fcf40dbc6059abde"
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret

@@ -15,4 +15,4 @@
 # from the korenet-secrets secret.
 image:
   repository: korenetsacr.azurecr.io/escrow
-  tag: "77.7.7@sha256:1c642495e16383d9040ccdb354cb29aedde7fca31e215b72ff8c778d394fb809"
+  tag: "77.7.7@sha256:fa1b451d09fc832539421b589a37b1939e7012abbf7e4c610e868ecdad0d52c9"

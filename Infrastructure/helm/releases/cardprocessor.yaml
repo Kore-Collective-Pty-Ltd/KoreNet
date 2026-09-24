@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/cardprocessor
-  tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
+  tag: "77.7.7@sha256:a987867ac01f5a98439397b1a5f033ddd539922babe8fc9a9630b2cdec10d6ca"
   pullPolicy: Always
 env:
 - name: ASPNETCORE_ENVIRONMENT
