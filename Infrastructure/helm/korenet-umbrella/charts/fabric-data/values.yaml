@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/fabric-data
   pullPolicy: Always
-  tag: livefix-20260506-1045
+  tag: 77.7.7
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
