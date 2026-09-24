@@ -203,12 +203,11 @@ def test_reconciliation_manifest_limits_forced_field_ownership():
     ]
 
     assert [document["kind"] for document in documents] == [
-        "ConfigMap",
         "SecretProviderClass",
         "ServiceAccount",
         "Deployment",
     ]
-    deployment = documents[3]
+    deployment = documents[2]
     container = deployment["spec"]["template"]["spec"]["containers"][0]
     assert set(container) == {"name", "image", "envFrom", "env"}
     assert container["image"] == IMAGE
@@ -217,7 +216,7 @@ def test_reconciliation_manifest_limits_forced_field_ownership():
         "M365_CLIENT_SECRET",
         "M365_TENANT_ID",
     ]
-    assert documents[1]["spec"] == {
+    assert documents[0]["spec"] == {
         "parameters": {"clientID": "11111111-1111-4111-8111-111111111111"}
     }
 
@@ -287,8 +286,8 @@ def test_manifest_requires_runtime_image_substitution_and_optional_configmap():
     container = deployment["spec"]["template"]["spec"]["containers"][0]
     assert container["envFrom"] == [
         {
-            "configMapRef": {
-                "name": "tier-one-trading-upstreams",
+            "secretRef": {
+                "name": "tier-one-trading-panel-urls",
                 "optional": False,
             }
         }

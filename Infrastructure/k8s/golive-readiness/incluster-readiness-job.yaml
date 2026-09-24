@@ -18,7 +18,7 @@
 #
 # NOTE on image: busybox is used for a minimal wget. If dockerhub egress is
 # restricted, swap to an ACR-mirrored busybox (e.g.
-# korenetsacr.azurecr.io/library/busybox:1.36) — the script is unchanged.
+# korenetsacr.azurecr.io/library/busybox:77.7.7) — the script is unchanged.
 # =============================================================================
 apiVersion: batch/v1
 kind: Job

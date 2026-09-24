@@ -18,4 +18,4 @@ resources:
 images:
   # Point staging at a dedicated tag; bump newTag to promote a build to staging.
   - name: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi
-    newTag: staging
+    newTag: 77.7.7

@@ -133,6 +133,20 @@ treasuryRegistration:
   vaultId: VAULT-PIPELINE-TREASURY-20260805-001
   registrationState: ADOPTED_CONTROL_REFERENCE
 
+# Chain is distinct from every payroll domain. KCM1 holds no Kore ID, so no
+# identifier is shared and none is reused as evidence for another domain.
+tradingRegistration:
+  configRef: config/trading/pipeline-project-trading.proposal.yaml
+  project: Pipeline Project
+  domain: Trading
+  koreId: KORE-PIPELINE-TRADING-20260923-001
+  vaultId: VAULT-PIPELINE-TRADING-20260923-001
+  registrationState: DECLARED_NOT_INDEPENDENTLY_VERIFIED
+  separateFrom:
+    - KCM1
+    - KCM2
+    - NCD
+
 packages:
   payroll_website_korebank_cloud:
     owningDomains:

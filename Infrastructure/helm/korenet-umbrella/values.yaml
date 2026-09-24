@@ -79,7 +79,7 @@ deployment-orchestrator:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/deploymentorchestrator
-    tag: registry-20260427-live-3
+    tag: 77.7.7
   ingress:
     enabled: true
     hosts:
@@ -515,7 +515,7 @@ lickcli:
   # (SOV-FIX-IMGTAG-20260624)
   image:
     repository: korenetsacr.azurecr.io/lickcli
-    tag: "77.7.11"
+    tag: 77.7.7
 onofframp:
   enabled: true
 ucc:
@@ -530,7 +530,7 @@ ull:
   fullnameOverride: ull
   image:
     repository: korenetsacr.azurecr.io/ull-module
-    tag: 7.7.7
+    tag: 77.7.7
     pullPolicy: Always
   autoscaling:
     enabled: true
@@ -548,14 +548,14 @@ korenation:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenation-module
-    tag: 7.7.7
+    tag: 77.7.7
 banking:
   enabled: true
 koreiso20022-module:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/koreiso20022-module
-    tag: 7.7.7
+    tag: 77.7.7
 fleet-persona-modules:
   enabled: true
 watchdog:
@@ -800,7 +800,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: "c8a8f9a55e379bc5b5ecbcd671d43e3346cad704"
+    tag: 77.7.7
   autoscaling:
     enabled: false
   service:
@@ -920,7 +920,7 @@ koreorchestrator:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: 20260429-live1
+    tag: 77.7.7
 extensions:
   enabled: true
   replicaCount: 1
@@ -1044,7 +1044,7 @@ omniview:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/omniview
-    tag: 20260427-omniview-livefix1
+    tag: 77.7.7
   service:
     type: ClusterIP
     httpPort: 80
@@ -1100,7 +1100,7 @@ sentinel-omniview:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
-    tag: 7.7.7
+    tag: 77.7.7
     digest: "sha256:ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a"
   service:
     type: ClusterIP
@@ -1558,7 +1558,7 @@ sentinel-worker:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel-worker
-    tag: 4e785e7e2fcb5ef93c8ea37efbed9765c458f58b
+    tag: 77.7.7
   service:
     type: ClusterIP
     httpPort: 8080
@@ -2315,7 +2315,7 @@ omnifinal-mx:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 20260429-live1
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -2362,7 +2362,7 @@ global-restriction-revocation:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 20260429-live1
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -2807,7 +2807,7 @@ prometheus:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/prometheus
-    tag: "7.7.7"
+    tag: 77.7.7
 
 autoheal-monitoring:
   enabled: true
@@ -2918,7 +2918,7 @@ africa-dashboard:
   image:
     repository: korenetsacr.azurecr.io/africa-dashboard
     # Real dashboard (HTML + read-only /api/africa-dashboard/*); 77.7.7 was a placeholder.
-    tag: "svc-48e766f422"
+    tag: 77.7.7
 
 spot-commodity-exchange:
   enabled: true
@@ -3321,7 +3321,7 @@ kore-praetor:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "77.7.39"
+    tag: 77.7.7
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3361,7 +3361,7 @@ kore-aegis:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "77.7.39"
+    tag: 77.7.7
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3401,7 +3401,7 @@ kore-diplomat:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "77.7.39"
+    tag: 77.7.7
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3441,7 +3441,7 @@ kore-veritas:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: "77.7.39"
+    tag: 77.7.7
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3483,7 +3483,7 @@ teams-approval-integration:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
     # Receipt-verified source b18b74948a69a57220f60f7492168e4f2df4c31a, run 32948891677.
     digest: "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
-    tag: deploy-20260613-prime-infinity
+    tag: 77.7.7
     pullPolicy: Always
   serviceAccount:
     create: false
