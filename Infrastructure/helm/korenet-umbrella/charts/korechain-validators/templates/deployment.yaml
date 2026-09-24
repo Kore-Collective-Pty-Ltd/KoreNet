@@ -20,12 +20,10 @@ spec:
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
-        - containerPort: 80
+        - containerPort: 8080
           name: http
         - containerPort: 50051
           name: grpc
-        - containerPort: 8080
-          name: signalr
         env:
           # Operator-supplied extras from .Values.env (rendered FIRST so that
           # Kubernetes last-one-wins semantics keep the critical secret-backed
