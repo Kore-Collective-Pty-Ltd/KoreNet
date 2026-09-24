@@ -21,6 +21,7 @@ import { DefaultAzureCredential } from '@azure/identity';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel';
 import { spawnSync } from 'node:child_process';
 import { APPROVAL_GRAPH_FEDERATION_RUNBOOK_ID, dispatchApprovalGraphFederationRunbook } from './approvalGraphFederationRunbook';
 import path from 'node:path';
@@ -8550,6 +8551,8 @@ function createMcpServer(): McpServer {
     let executionClaimed = false;
     let executionRecorded = false;
 
+    livenessSentinel?.markBusy(runbookId, MAX_RUNBOOK_EXECUTION_MS);
+
     try {
 
     if (runbookId === INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID) {
@@ -12362,6 +12365,8 @@ function createMcpServer(): McpServer {
       });
 
       return createRunbookFailureResult(runbookId, corrId, severity, err);
+    } finally {
+      livenessSentinel?.markIdle();
     }
   }
 );
@@ -12463,6 +12468,13 @@ function ensureStreamableMcpAcceptHeader(req: Request): void {
 
 const app = express();
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
+const LIVENESS_PORT = parseInt(process.env['LIVENESS_PORT'] ?? '8081', 10);
+
+// The longest timeout any adapter grants its child process. Runbooks dispatch
+// with spawnSync, so the main thread is blocked for that whole window.
+const MAX_RUNBOOK_EXECUTION_MS = 1_800_000;
+
+let livenessSentinel: LivenessSentinel | undefined;
 
 app.use('/thorium', express.static(path.join(REPO_ROOT, 'public', 'thorium'), {
   setHeaders: res => {
@@ -12555,6 +12567,9 @@ async function main(): Promise<void> {
       `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ` (MCP HTTP at /mcp, ${MCP_HTTP_STATELESS ? 'stateless' : 'stateful'})` : ''}`,
     );
   });
+
+  livenessSentinel = startLivenessSentinel(LIVENESS_PORT);
+  log('startup', 'LOW', `Liveness sentinel listening on :${LIVENESS_PORT} (off the main event loop)`);
 
   // Guard the health/HTTP listener against a fatal, un-catchable process crash.
   // `app.listen` reports bind failures (e.g. EADDRINUSE when a second instance
