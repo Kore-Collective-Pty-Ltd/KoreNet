@@ -293,7 +293,7 @@ def _apply_locked_pack_policy(params: dict) -> dict:
     locked["include_pof"] = True
     locked["include_isin"] = True
     locked["include_clearstream"] = True
-    locked["include_euroclear"] = True
+    locked.setdefault("include_euroclear", False)
     locked["include_binance"] = True
     locked["include_bloomberg"] = True
     locked["register_okx"] = True
