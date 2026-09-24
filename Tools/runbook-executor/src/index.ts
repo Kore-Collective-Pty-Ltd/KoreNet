@@ -125,6 +125,7 @@ import { dispatchExecutorPnrDnsRepair, executorDnsKube, executorDnsPreflight, ve
 import { EXECUTOR_PNR_DNS_REPAIR_ID } from './executorPnrDnsRepairPlan';
 import { dispatchTeamsR1ReviewRelease, TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID } from './teamsR1ReviewReleaseRunbook';
 import { executeThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID, type FnbThoriumEftResult } from './fnbThoriumEftRunbook';
+import { provisionBenjiiSigningCertificate, BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID, type BenjiiCertificateResult } from './benjiiSigningCertificateRunbook';
 import { createExecutorPersistence, type ExecutorPersistence } from './executorPersistence';
 import {
   executeFnbKoreCollectiveR25m,
@@ -2252,6 +2253,7 @@ type RunbookExecutionResult =
   | FnbFourOne7R10mResult
   | FnbR1EftResult
   | FnbThoriumEftResult
+  | BenjiiCertificateResult
   | FnbKoreCollectiveR25mResult
   | MlgIoltaWfAchResult
   | {
@@ -2825,6 +2827,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Disabled by default and excluded from change-freeze exemption. Rolls the reviewed Teams review service and delegated bot to immutable digests with an additive korenet_fabric migration, requiring matching cluster/deployment UID, resourceVersion and template checksums, protected database URLs and checksum-bound restore evidence no older than 24 hours. Does not activate R1, create identities, routes or secrets, sign approvals or move money; rollback images must stay immutable.',
+  },
+  {
+    runbookId: BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID,
+    title: 'Benjii Separate Evidence Signing Certificate',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BENJII_SIGNING_CERTIFICATE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-benjii-signing-certificate',
+    requiredParams: ['tenantId', 'causationId', 'idempotencyId', 'expectedAttestationKeyId',
+      'expectedAttestationPublicKeySha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-BENJII-SIGNING-CERTIFICATE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Plan-only by default. Creates a separate non-exportable EC P-256, internally self-signed evidence certificate in koreconfigsa. Preserves the signed original-key binding. No private-key retrieval, original-key adoption, RBAC, mTLS, signing-authority or trust activation. Durable claim and shared approval/PNR gates required; ambiguous issuance is UNKNOWN and is never automatically retried. New fingerprint requires owner review before use.',
   },
   {
     runbookId: FNB_THORIUM_EFT_RUNBOOK_ID,
@@ -6536,6 +6560,10 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
   }
 
   if (isFnbThoriumEftResult(result)) {
+    return { ...result };
+  }
+
+  if ('certificateProvisioning' in result) {
     return { ...result };
   }
 
@@ -11766,6 +11794,24 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID) {
+      try {
+        result = await provisionBenjiiSigningCertificate({ parameters, correlationId: corrId, persistence: executionStore });
+        if (result.status === 'FAILED') {
+          throw new Error('Certificate outcome UNKNOWN; inspect durable evidence without retrying issuance.');
+        }
+      } catch {
+        log(corrId, 'CRITICAL', 'BENJII_CERTIFICATE_PROVISIONING_FAILED', {
+          runbookId, tenantId: parameters['tenantId'], causationId: parameters['causationId'],
+          message: 'Inspect durable certificate evidence and vault metadata before any retry.',
+        });
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-vault-errors', {
+          event: 'BENJII_CERTIFICATE_PROVISIONING_FAILED', runbookId,
+          tenantId: parameters['tenantId'], causationId: parameters['causationId'],
+          message: 'Issuance failed or is unverified. No trust activated. Do not automatically retry.',
+        });
+        throw new Error('Benjii certificate provisioning failed or is UNKNOWN; inspect durable evidence before retry.');
+      }
     } else if (runbookId === FNB_THORIUM_EFT_RUNBOOK_ID) {
       try {
         result = await executeThoriumEft({ parameters, correlationId: corrId, persistence: executionStore });
