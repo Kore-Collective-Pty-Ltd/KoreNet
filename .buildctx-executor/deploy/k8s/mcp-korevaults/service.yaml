@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-korevaults
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-korevaults
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  type: ClusterIP
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800
+  selector:
+    app: mcp-korevaults
+  ports:
+    - name: health
+      port: 8080
+      targetPort: health
+      protocol: TCP

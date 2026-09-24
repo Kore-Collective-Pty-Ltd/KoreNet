@@ -36,7 +36,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/koreswiftnet:77.7.7@sha256:233fc1fde2ebfc270bb592c8913c6e93141ed9719b2d745108d0f0e65a4d1daa"
+          image: "korenetsacr.azurecr.io/koreswiftnet:77.7.7@sha256:4e838e969f381f0bf17ac06648be18c0ccad699314ad0c4453d337b7546c3cd3"
           imagePullPolicy: Always
           ports:
             - name: http
