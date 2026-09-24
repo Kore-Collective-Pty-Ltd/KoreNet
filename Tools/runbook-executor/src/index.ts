@@ -10433,6 +10433,7 @@ function createMcpServer(): McpServer {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_fleet_image_convergence_777_001.py'), corrId,
         confirmationPhrase, runbookId, parameters,
+        28_800_000,
       );
       result = {
         status: dispatched.status,
