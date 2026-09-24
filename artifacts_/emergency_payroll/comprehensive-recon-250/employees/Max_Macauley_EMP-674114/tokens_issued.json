@@ -1,0 +1,13 @@
+{
+  "m1Token": "M1-EMP-674114-GBP",
+  "creditLineTokens": [
+    "CLT-DISB-674114-B443ED48",
+    "CLT-STAT-674114-4749E22F"
+  ],
+  "disbursementTokens": [
+    "CLT-DISB-674114-B443ED48"
+  ],
+  "statutoryTokens": [
+    "CLT-STAT-674114-4749E22F"
+  ]
+}

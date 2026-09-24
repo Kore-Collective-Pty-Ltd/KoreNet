@@ -1,0 +1,311 @@
+﻿{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "version": "80.0.3",
+  "id": "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "LiVinci Codex",
+    "full": "LiVinci Codex - AI/ML Orchestrator & Model Registry Custodian"
+  },
+  "description": {
+    "short": "AI/ML orchestration, model registry custodian, and training pipeline sovereign",
+    "full": "Leonardo-grade AI/ML orchestrator for KoreNet. Runs the sovereign model registry, MLflow tracking, Kafka model-event pipelines, and multi-tenant inference fleets. Owns the livinci-orchestrator deployment, model-cache PVC, and the bridge between persona training outputs and the sovereign model store. Governs all persona training pipelines with LICK-signed evaluation gates."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#2D1B69",
+  "bots": [
+    {
+      "botId": "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "registry",
+              "description": "Query the sovereign model registry â€” versions, promotions, and LICK gates"
+            },
+            {
+              "title": "fleet",
+              "description": "Inspect the multi-tenant inference fleet and GPU scheduling state"
+            },
+            {
+              "title": "train",
+              "description": "Trigger a persona training pipeline run and capture artefacts"
+            },
+            {
+              "title": "models",
+              "description": "List all registered models with current version and promotion status"
+            },
+            {
+              "title": "status",
+              "description": "Get LiVinci Codex operational status and MLflow health"
+            },
+            {
+              "title": "help",
+              "description": "Show available ML orchestration commands"
+            },
+            {
+              "title": "eventbus",
+              "description": "Query EventBus status and infrastructure error routing"
+            },
+            {
+              "title": "errors",
+              "description": "Show recent errors from EventBus infrastructure queues"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "model-registry-dashboard",
+      "name": "Model Registry",
+      "contentUrl": "https://api.korenet.cloud/model-registry-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/model-registry-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "inference-fleet-dashboard",
+      "name": "Inference Fleet",
+      "contentUrl": "https://api.korenet.cloud/inference-fleet-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/inference-fleet-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "eventbus-dashboard",
+      "name": "EventBus",
+      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "admin-portal",
+      "name": "Admin Portal",
+      "contentUrl": "https://admin.korenet.cloud",
+      "websiteUrl": "https://admin.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "superadmin-portal",
+      "name": "SuperAdmin",
+      "contentUrl": "https://admin.korenet.cloud/superadmin",
+      "websiteUrl": "https://admin.korenet.cloud/superadmin",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "customer-portal",
+      "name": "Portal",
+      "contentUrl": "https://portal.korenet.cloud",
+      "websiteUrl": "https://portal.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "ncd-portal",
+      "name": "NCD Portal",
+      "contentUrl": "https://ncd.korenet.cloud",
+      "websiteUrl": "https://ncd.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "crm-portal",
+      "name": "CRM",
+      "contentUrl": "https://crm.korenet.cloud",
+      "websiteUrl": "https://crm.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "cards-dashboard",
+      "name": "Cards",
+      "contentUrl": "https://api.korenet.cloud/cards-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/cards-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "overdrafts-dashboard",
+      "name": "Overdrafts",
+      "contentUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "banking-dashboard",
+      "name": "Banking",
+      "contentUrl": "https://banking.korenet.cloud",
+      "websiteUrl": "https://banking.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
+    "resource": "api://teams-bot.korenet.cloud/6d201236-5ab5-4ac1-b36c-8f902fbdfe3d"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "korenet.cloud",
+    "*.korenet.cloud",
+    "login.microsoftonline.com",
+    "graph.microsoft.com",
+    "management.azure.com",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
+    "eventhubs.azure.net"
+  ],
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "Chat.ReadWrite.Group",
+          "type": "Application"
+        },
+        {
+          "name": "Files.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "Channel.Create.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "ChatMessage.Send.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadWrite.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "Sites.ReadWrite.All.Group",
+          "type": "Application"
+        }
+      ]
+    }
+  },
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab"
+      ]
+    }
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-6d201236-5ab5-4ac1-b36c-8f902fbdfe3d",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
+}

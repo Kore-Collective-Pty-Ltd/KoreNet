@@ -1,0 +1,108 @@
+{
+  "schema": "korenation.sa-bank-master-sovereign-pack/v1",
+  "issueDate": "2026-08-27",
+  "publisher": "Kore Collective (Pty) Ltd",
+  "accountSource": "deliverables/nostro-vostro/2026-08-26/korenet-nostro-vostro-accounts-20260826.csv",
+  "accountSourceSha256": "546E64E2EBB3E0D8141E67EF11B753D7EDE532EE8802548F5BD27CEA11BBCC33",
+  "documents": [
+    {
+      "bank": "Investec Private Bank",
+      "legalName": "Investec Bank Limited",
+      "bic": "IVESZAJJ",
+      "filename": "01_INVESTEC-PRIVATE-BANK_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "3301128ABA7E12AF4F86616DAA34B364E4C66AC32E6EA588C6DB31A21D3CB20B",
+      "sizeBytes": 517713,
+      "masterSovereign": true
+    },
+    {
+      "bank": "Absa",
+      "legalName": "Absa Bank Limited",
+      "bic": "ABSAZAJJ",
+      "filename": "02_ABSA_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "CED5BEAC9E5E4FEFCEA15479A139DA50F2FD5711180A7217CB9827518DB3772B",
+      "sizeBytes": 517447,
+      "masterSovereign": false
+    },
+    {
+      "bank": "Standard Bank",
+      "legalName": "The Standard Bank of South Africa Limited",
+      "bic": "SBZAZAJJ",
+      "filename": "03_STANDARD-BANK_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "73F2CAB6E3078190649F51D737DDDC3C468743761CC4E7FD3E76D919CE5FC1CB",
+      "sizeBytes": 517653,
+      "masterSovereign": false
+    },
+    {
+      "bank": "First National Bank",
+      "legalName": "First National Bank Limited",
+      "bic": "FIRNZAJJ",
+      "filename": "04_FNB_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "5258ACAA73EAF7DCF4AB24EC79602BF49363EFE6CAB48E3ACDA38D6AD08B8FC0",
+      "sizeBytes": 517554,
+      "masterSovereign": false
+    },
+    {
+      "bank": "Rand Merchant Bank",
+      "legalName": "FirstRand Bank Limited",
+      "bic": "FIRNZAJJ",
+      "filename": "05_RMB_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "06EF4F8158A519CE50E0721587581AEBFECC3CE0FC6A8DB5A08A8DDABCBB75AC",
+      "sizeBytes": 516572,
+      "masterSovereign": false
+    },
+    {
+      "bank": "Nedbank",
+      "legalName": "Nedbank Limited",
+      "bic": "NEDSZAJJ",
+      "filename": "06_NEDBANK_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "C16D4EEA3800A3EEE301DDB5EA8918C44FB21532E053392CD797EC8A74CEB1D8",
+      "sizeBytes": 517118,
+      "masterSovereign": false
+    },
+    {
+      "bank": "Capitec Bank",
+      "legalName": "Capitec Bank Limited",
+      "bic": "CABLZAJJ",
+      "filename": "07_CAPITEC_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "1E1C588851BC0716A48FB2B343F28184978FB9997A2F85CFFA78E262F918B374",
+      "sizeBytes": 517022,
+      "masterSovereign": false
+    },
+    {
+      "bank": "Capitec Business Bank",
+      "legalName": "Capitec Bank Limited",
+      "bic": "CABLZAJJ",
+      "filename": "08_CAPITEC-BUSINESS_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "A5A931260BEA6AED0A8FDEC00BC26126707E89C313A056DBB0314054F01B477D",
+      "sizeBytes": 517154,
+      "masterSovereign": false
+    },
+    {
+      "bank": "Bidvest Bank",
+      "legalName": "Bidvest Bank Limited",
+      "bic": "BIDBZAJJ",
+      "filename": "09_BIDVEST_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "A44ECFB4FCD30FA4D560CE337AB9B9F4ADCD31C1C1220389AC1BC8C0C3E763A5",
+      "sizeBytes": 516930,
+      "masterSovereign": false
+    },
+    {
+      "bank": "Access Bank South Africa",
+      "legalName": "Access Bank South Africa Limited",
+      "bic": "BATHZAJJ",
+      "filename": "10_ACCESS-BANK-SA_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "3BFED35E2E12727D558199CC7B020CD8FE996BEDD019874F9D85894FF9FDA83E",
+      "sizeBytes": 516633,
+      "masterSovereign": false
+    },
+    {
+      "bank": "TymeBank",
+      "legalName": "TymeBank Limited",
+      "bic": "CBZAZAJJ",
+      "filename": "11_TYMEBANK_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf",
+      "sha256": "AD546C350206E910244B4C7EA46FCA1FB6103FA0726300B4F01CC323EA1F9E58",
+      "sizeBytes": 516439,
+      "masterSovereign": false
+    }
+  ]
+}

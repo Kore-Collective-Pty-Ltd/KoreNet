@@ -1,0 +1,18 @@
+# Default-namespace production override (durable persistence deploy).
+#
+# The shared chart default (values.yaml) points image.repository at the
+# korenet-api monolith because the same subchart is aggregated by the ArgoCD
+# umbrella for the korenet namespace. The standalone default-namespace release
+# must instead run the dedicated Escrow microservice image that carries the
+# durable PostgreSQL persistence layer. Apply with:
+#
+#   helm upgrade escrow Infrastructure/helm/korenet-umbrella/charts/escrow \
+#     -n default --reuse-values \
+#     -f Infrastructure/helm/korenet-umbrella/charts/escrow/values-default-prod.yaml
+#
+# DB (POSTGRES_CONNECTION_STRING), mesh (ConnectionStrings__ServiceBus) and
+# Fabric signing (KORE_LICK_HMAC_KEY) env are supplied by the chart template
+# from the korenet-secrets secret.
+image:
+  repository: korenetsacr.azurecr.io/escrow
+  tag: pg-persist-20260621

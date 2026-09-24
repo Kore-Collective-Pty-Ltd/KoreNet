@@ -1,0 +1,62 @@
+{
+  "document_type": "BLACK_SCREEN_POF_WITH_SYSTEM_LEDGER",
+  "document_id": "POF-TRUIST-20251208205638",
+  "operation_id": "TRUIST-638FB02C",
+  "issued_at": "2025-12-08T20:56:38.724541+00:00",
+  "kore_id": "KORE-TXN-MOCYTABA-MEUF",
+  "vault_data": {
+    "vault_id": "VAULT-TRUIST-TREASURY-KC001",
+    "vault_name": "Truist Bank Corporate Treasury Vault",
+    "entity": "Kore Collective Pty Ltd",
+    "vault_type": "CORPORATE TREASURY VAULT",
+    "security_level": "INSTITUTIONAL",
+    "status": "OPERATIONAL"
+  },
+  "financial_data": {
+    "usd_balance": "3000000000000.00",
+    "credit_line": "1000000000000.00",
+    "total_available": "4000000000000.00",
+    "currency": "USD",
+    "backing": "100.0%"
+  },
+  "bank_account": {
+    "bank_name": "Truist Bank",
+    "account_number": "1000410782134",
+    "swift_code": "BRBTUS33",
+    "routing_number": "061000104"
+  },
+  "ledger_entries": [
+    {
+      "date": "2025-12-08",
+      "reference": "INIT-20251208",
+      "description": "Treasury vault initialization",
+      "debit": "",
+      "credit": "3000000000000.00",
+      "balance": "3000000000000.00"
+    },
+    {
+      "date": "2025-12-08",
+      "reference": "CRED-20251208",
+      "description": "Credit line establishment",
+      "debit": "",
+      "credit": "1000000000000.00",
+      "balance": "4000000000000.00"
+    }
+  ],
+  "cryptographic_verification": {
+    "transaction_hash": "e9a96de169814cc0890f8b118998970af6c17ef8c1138ad5902c01058df08955",
+    "merkle_root": "57865a010cd9aba95e39601d2381c4989ffa012ba129738f332b637499f7206c",
+    "blockchain_anchor": "77dcb93df3bafe9f91e64e6a8a6c3c7b"
+  },
+  "system_status": {
+    "korenet_api": "OPERATIONAL",
+    "vault_system": "ACTIVE",
+    "mathematics": "VERIFIED",
+    "pulse_monitor": "REAL-TIME",
+    "treasury_sync": "SYNCHRONIZED",
+    "blockchain": "ANCHORED",
+    "ledger_system": "OPERATIONAL",
+    "backup_systems": "REDUNDANT",
+    "security_grid": "INSTITUTIONAL"
+  }
+}

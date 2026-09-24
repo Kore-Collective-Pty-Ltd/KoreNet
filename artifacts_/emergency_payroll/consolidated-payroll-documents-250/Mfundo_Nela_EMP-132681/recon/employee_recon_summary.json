@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-132681",
+  "fullName": "Mfundo Nela",
+  "folder": "Mfundo_Nela_EMP-132681",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 843200.0,
+  "netPay": 632400.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-132681-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "727260.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-132681-31A06DC9",
+    "bankReference": "BK-REF-BAABAD593553",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-132681-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-132681-26624067",
+      "CLT-STAT-132681-A62F5505"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-132681-26624067"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-132681-A62F5505"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-132681-CPR-202606",
+    "korechainAnchor": "ecff99edba49d45e7b29a6d4e2ddfb37ced5736f9674f9e16cfff7473b1884d8",
+    "uetr": "4b213bc2-3abe-95d1-262b-ffe70f718924",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-132681",
+    "amount": 632400.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-132681",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 843200.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-991643B45BC9",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "4b213bc2-3abe-95d1-262b-ffe70f718924"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-132681",
+    "fullName": "Mfundo Nela",
+    "currency": "ZAR",
+    "grossAmount": 843200.0,
+    "netPay": 632400.0,
+    "settledAmount": 632400.0,
+    "availableM1": 632400.0,
+    "expectedM1": 632400.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 632400.0,
+      "beneficiaryBankCredit": 632400.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 632400.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-132681",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-132681-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-132681-26624067",
+      "CLT-STAT-132681-A62F5505"
+    ],
+    "bankReference": "BK-REF-BAABAD593553",
+    "bankConfirmationId": "CLCONF-132681-31A06DC9",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-991643B45BC9",
+    "uetr": "4b213bc2-3abe-95d1-262b-ffe70f718924",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

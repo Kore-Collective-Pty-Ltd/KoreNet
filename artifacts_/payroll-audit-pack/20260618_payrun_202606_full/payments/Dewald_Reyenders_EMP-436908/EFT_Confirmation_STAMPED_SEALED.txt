@@ -1,0 +1,20 @@
+==============================================================================
+RTGS OVER SAMOS CONFIRMATION - BANK BRIDGE (BRANDED STAMPED SEALED)
+==============================================================================
+Document ID   : EFT-552BE9E8
+Message Type  : RTGS_SAMOS
+Bank Side     : sender
+KoreID        : EPR-EPR-RB-20260607211128-BCB3D24B-EMP-436908
+UETR          : f402a4c9-5095-4dca-aff6-d07dc009651c
+From Account  : 62792142095
+To Account    : 1712001653
+Issued By     : Kore Collective (Pty) Ltd
+Bank Stamp    : Kore Collective - AUTHORIZED PAYROLL
+Connector     : FNB-SA-ZA
+Status        : PAYMENT CONFIRMED AND APPLIED
+Issued At     : 2026-06-18T17:17:41Z
+------------------------------------------------------------------------------
+SOVEREIGN STACK - STAMPED AND SEALED
+Local Seal ID : SOV-4ONE7-607DD9409FCD
+API Seal      : SEAL-EFT-552BE9E8
+==============================================================================

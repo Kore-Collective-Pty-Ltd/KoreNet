@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "International Monetary Fund",
+  "abbreviation": "IMF",
+  "registryType": "Multilateral",
+  "registryHeadquarters": "Washington, D.C.",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "500000000000.00",
+  "calculatedCurrencyEquivalent": "500000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "d5331d4e70e47941ce7b5f5462877b2a7140755f75d702a44e7486636c46d411",
+      "sizeBytes": 3719
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "745656d06c2b0c14062d2543ca9ad5993114c6c08d685789a56624e03a3fe0c5",
+      "sizeBytes": 4111
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "55bc8e9901fe88097e761de52c0a4476a1a5dda800c139d54a7e2c423a4cbbd7",
+      "sizeBytes": 3709
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "cdbe298eec40b1bc2a7946090ad740f2327b1ac17cc2b7ad0cbef9d000826c63",
+      "sizeBytes": 3903
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "82bb786b47e51744f1e8264d6aa59f5ee7e5eee17181a32b451735718363c022",
+      "sizeBytes": 3754
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "b9c56d86abe6a0a3362770b19363d66e632ae4059c41e68b0e5be4bdd929c698",
+      "sizeBytes": 4955
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+﻿{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "version": "80.0.3",
+  "id": "b2c3d4e5-f6a7-4890-b123-456789abcd01",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Invisible Hand",
+    "full": "Invisible Hand - KoreNet Sovereign Fleet"
+  },
+  "description": {
+    "short": "KoreNet sovereign fleet agent  -  Invisible Hand",
+    "full": "KoreNet sovereign fleet agent Invisible Hand. Integrated with EventBus, Microsoft Graph, Fabric gateway, and the full KoreNet agent fleet."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#2E86AB",
+  "bots": [
+    {
+      "botId": "b2c3d4e5-f6a7-4890-b123-456789abcd01",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "liquidity",
+              "description": "Liquidity snapshot and corridor utilization"
+            },
+            {
+              "title": "stabilize",
+              "description": "Market stability and price stabilization posture"
+            },
+            {
+              "title": "arbitrage",
+              "description": "Arbitrage and efficiency signals"
+            },
+            {
+              "title": "route",
+              "description": "Route task to specialist fleet agent"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "b2c3d4e5-f6a7-4890-b123-456789abcd01",
+    "resource": "api://teams-bot.korenet.cloud/b2c3d4e5-f6a7-4890-b123-456789abcd01"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "korenet.cloud",
+    "*.korenet.cloud",
+    "login.microsoftonline.com",
+    "graph.microsoft.com",
+    "management.azure.com",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
+    "eventhubs.azure.net"
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-b2c3d4e5-f6a7-4890-b123-456789abcd01",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "ChatMessage.Send.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadWrite.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "Sites.ReadWrite.All.Group",
+          "type": "Application"
+        },
+        {
+          "name": "Files.Read.Group",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
+}

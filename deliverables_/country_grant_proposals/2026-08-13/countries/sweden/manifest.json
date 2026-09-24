@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Sweden",
+  "iso2": "SE",
+  "iso3": "SWE",
+  "region": "Europe",
+  "capital": "Stockholm",
+  "centralBank": "Sveriges Riksbank",
+  "currency": "SEK",
+  "configuredFxRate": "10.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "525000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "083a491875684bb18df2c1cf9654afa7c8965879e8ac9d8ce6d637bc17cb189b",
+      "sizeBytes": 3768
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "0126e9ecd2fdd9780fe688323ffa3f85b95f1dad9d6a89a9a242ee3df0f99f10",
+      "sizeBytes": 4114
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "30549084c6d0fb7753e764755a7dac1e647335ae1194582ad19011eb6e685798",
+      "sizeBytes": 3827
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "a7b81011a283656bc9d022ab7f886c770216abaa7641e3af42e4e3ba8106ebb1",
+      "sizeBytes": 3917
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "50f208df467bd8d1ae30cf36458f813ede251ea2965df0474185026d1461a2df",
+      "sizeBytes": 3810
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "6f561ce8effd336e538a51fd57ab6053d19a74825056e5d48b091d19c65ed1d3",
+      "sizeBytes": 4956
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "title": "Regulated payments \u2014 UP FRONT, statutory-first (PENDING_OPERATOR, not executed)",
+  "period": "2026-06",
+  "beneficiary": "EMP-518155 (Rian Van Der Walt)",
+  "currency": "ZAR",
+  "prn": "PRN-202606-20260619",
+  "engineBreakdown_modelA_grossInput": {
+    "assumes": "CRM salary 801,500 = GROSS",
+    "PAYE": 360675.0,
+    "UIF_EE": 0.0,
+    "UIF_ER": 0.0,
+    "SDL": 0.0,
+    "regulatedTotalToSARS": 360675.0,
+    "netToEmployee": 440825.0,
+    "totalFunding": 801500.0,
+    "caveat": "UIF/SDL default to 0 in registry; set KORENET_PAYROLL_ZA_UIF_EE_RATE/_UIF_ER_RATE/_SDL_RATE for true SA UIF(1%+1%, capped) + SDL(1%). PAYE default 45%."
+  },
+  "emergencyModelB_nettInput": {
+    "assumes": "CRM salary 801,500 = NETT; statutory line = 50% on top",
+    "regulatedToSARS_Labour": 400750.0,
+    "netToEmployee": 801500.0,
+    "totalFunding": 1202250.0
+  },
+  "ACTION_REQUIRED": "Operator must confirm whether 801,500 is GROSS (Model A) or NETT (Model B) before remittance \u2014 they differ materially (regulated 360,675 vs 400,750; funding 801,500 vs 1,202,250).",
+  "upFrontRegulatedSequence": [
+    {
+      "order": 1,
+      "payee": "SARS",
+      "ref": "EMP201 PRN-202606-20260619",
+      "lineItems_modelA": {
+        "PAYE": 360675.0,
+        "UIF": 0.0,
+        "SDL": 0.0
+      },
+      "status": "PENDING_OPERATOR"
+    },
+    {
+      "order": 2,
+      "payee": "Department of Employment & Labour",
+      "type": "UIF declaration (uFiling UI-19)",
+      "status": "PENDING_OPERATOR"
+    },
+    {
+      "order": 3,
+      "payee": "EMP-518155",
+      "type": "Net payout AFTER regulated settle",
+      "amount_modelA": 440825.0,
+      "amount_modelB": 801500.0,
+      "status": "PENDING_OPERATOR"
+    }
+  ],
+  "execution": {
+    "executedByAgent": false,
+    "reason": "AGENTS.md forbids the agent executing/approving payments or settlements.",
+    "authorizedPath": "runbook-mcp/runbooks.execute by an authorized operator, PNR Armed, phrase 'CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYROLL-NEW-RUN-T0'"
+  }
+}

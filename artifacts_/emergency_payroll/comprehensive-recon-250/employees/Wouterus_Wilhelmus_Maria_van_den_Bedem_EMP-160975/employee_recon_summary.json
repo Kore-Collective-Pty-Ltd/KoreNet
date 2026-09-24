@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-160975",
+  "fullName": "Wouterus Wilhelmus Maria van den Bedem",
+  "folder": "Wouterus_Wilhelmus_Maria_van_den_Bedem_EMP-160975",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "IBAN_AMD",
+  "bankAck": null,
+  "grossAmount": 51430.0,
+  "netPay": 40115.4,
+  "currency": "EUR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-160975-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "46132.71",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-160975-8ED50F43",
+    "bankReference": "BK-REF-490C93724175",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-160975-EUR",
+    "creditLineTokens": [
+      "CLT-DISB-160975-0947DD15",
+      "CLT-STAT-160975-66911284"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-160975-0947DD15"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-160975-66911284"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-160975-CPR-202606",
+    "korechainAnchor": "2f1dc2de0baf51f1738ae26adeee72ca4a02fe9990bb1fa554a3a11f7ef6277b",
+    "uetr": "9b5e50d2-1ab3-5915-d45f-91af4c7026cc",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-160975",
+    "amount": 40115.4,
+    "currency": "EUR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-160975",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 51430.0,
+    "currency": "EUR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-9E9EA000C94E",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "9b5e50d2-1ab3-5915-d45f-91af4c7026cc"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-160975",
+    "fullName": "Wouterus Wilhelmus Maria van den Bedem",
+    "currency": "EUR",
+    "grossAmount": 51430.0,
+    "netPay": 40115.4,
+    "settledAmount": 40115.4,
+    "availableM1": 40115.4,
+    "expectedM1": 40115.4,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "IBAN_AMD",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 40115.4,
+      "beneficiaryBankCredit": 40115.4,
+      "outstandingBalance": 0.0,
+      "availableM1": 40115.4,
+      "m1ReducedBy": 0.0,
+      "currency": "EUR",
+      "employeeId": "EMP-160975",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-160975-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-160975-0947DD15",
+      "CLT-STAT-160975-66911284"
+    ],
+    "bankReference": "BK-REF-490C93724175",
+    "bankConfirmationId": "CLCONF-160975-8ED50F43",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-9E9EA000C94E",
+    "uetr": "9b5e50d2-1ab3-5915-d45f-91af4c7026cc",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

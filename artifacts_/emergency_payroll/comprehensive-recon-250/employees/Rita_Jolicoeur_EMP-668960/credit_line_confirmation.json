@@ -1,0 +1,11 @@
+{
+  "creditLineId": "CL-EMP-668960-R-202606",
+  "bankName": "Correspondent Banking Partner",
+  "bankSwift": "CHASUS33",
+  "creditLimit": "65550.00",
+  "coverageRatio": "115.0%",
+  "issuedAt": "2026-06-20T13:17:15Z",
+  "bankConfirmationId": "CLCONF-668960-E660CADD",
+  "bankReference": "BK-REF-E6DE6CE081FA",
+  "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+}

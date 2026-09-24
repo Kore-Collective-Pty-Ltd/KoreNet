@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-243160",
+  "fullName": "Tiffani Terhune",
+  "folder": "Tiffani_Terhune_EMP-243160",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": null,
+  "grossAmount": 48997.0,
+  "netPay": 38217.66,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-243160-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "43950.31",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-243160-0A4F41EB",
+    "bankReference": "BK-REF-7D94CFEC0426",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-243160-USD",
+    "creditLineTokens": [
+      "CLT-DISB-243160-93BF22AD",
+      "CLT-STAT-243160-F4CA8755"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-243160-93BF22AD"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-243160-F4CA8755"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-243160-CPR-202606",
+    "korechainAnchor": "b59801b660ca1788f34ae0a2d228d48e69f58d5cd1394e95c96c4c8434ab365a",
+    "uetr": "e9e5a97f-afe8-f60d-db98-c601695d8bf2",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-243160",
+    "amount": 38217.66,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-243160",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 48997.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-0427F9A9A9AF",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "e9e5a97f-afe8-f60d-db98-c601695d8bf2"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-243160",
+    "fullName": "Tiffani Terhune",
+    "currency": "USD",
+    "grossAmount": 48997.0,
+    "netPay": 38217.66,
+    "settledAmount": 38217.66,
+    "availableM1": 38217.66,
+    "expectedM1": 38217.66,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 38217.66,
+      "beneficiaryBankCredit": 38217.66,
+      "outstandingBalance": 0.0,
+      "availableM1": 38217.66,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-243160",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-243160-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-243160-93BF22AD",
+      "CLT-STAT-243160-F4CA8755"
+    ],
+    "bankReference": "BK-REF-7D94CFEC0426",
+    "bankConfirmationId": "CLCONF-243160-0A4F41EB",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-0427F9A9A9AF",
+    "uetr": "e9e5a97f-afe8-f60d-db98-c601695d8bf2",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

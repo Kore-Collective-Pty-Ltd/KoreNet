@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-772411",
+  "fullName": "Erwin Mulder",
+  "folder": "Erwin_Mulder_EMP-772411",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-AC99584EB2DD",
+  "grossAmount": 108560.0,
+  "netPay": 84676.8,
+  "currency": "EUR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-772411-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "97378.32",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-772411-323AA7CD",
+    "bankReference": "BK-REF-003A8C268F84",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-772411-EUR",
+    "creditLineTokens": [
+      "CLT-DISB-772411-28EE3C33",
+      "CLT-STAT-772411-6E69A4AF"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-772411-28EE3C33"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-772411-6E69A4AF"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-772411-CPR-202606",
+    "korechainAnchor": "8e11016214d39534873fc18551d72484f533cb947de8eeb5be9589a64f4fec94",
+    "uetr": "512db6b6-cf62-5e3c-6b0d-4c94ba8cb522",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-772411",
+    "amount": 84676.8,
+    "currency": "EUR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-772411",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 108560.0,
+    "currency": "EUR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-AC99584EB2DD"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-430606A61167",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "512db6b6-cf62-5e3c-6b0d-4c94ba8cb522"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-772411",
+    "fullName": "Erwin Mulder",
+    "currency": "EUR",
+    "grossAmount": 108560.0,
+    "netPay": 84676.8,
+    "settledAmount": 84676.8,
+    "availableM1": 84676.8,
+    "expectedM1": 84676.8,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 84676.8,
+      "beneficiaryBankCredit": 84676.8,
+      "outstandingBalance": 0.0,
+      "availableM1": 84676.8,
+      "m1ReducedBy": 0.0,
+      "currency": "EUR",
+      "employeeId": "EMP-772411",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-772411-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-772411-28EE3C33",
+      "CLT-STAT-772411-6E69A4AF"
+    ],
+    "bankReference": "BK-REF-003A8C268F84",
+    "bankConfirmationId": "CLCONF-772411-323AA7CD",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-430606A61167",
+    "uetr": "512db6b6-cf62-5e3c-6b0d-4c94ba8cb522",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

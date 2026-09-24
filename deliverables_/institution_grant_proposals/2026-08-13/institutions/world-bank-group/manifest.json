@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "World Bank Group",
+  "abbreviation": "WBG",
+  "registryType": "Multilateral",
+  "registryHeadquarters": "Washington, D.C.",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "500000000000.00",
+  "calculatedCurrencyEquivalent": "500000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "74d860d5c2aa15a4c61e4a76e719b2a2e2ee0891dbd08053e1f9475254ad4681",
+      "sizeBytes": 3708
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "a77fb272cfebd9fecffb0454d22b47c6d96412f7ab97bb10e2a24d3f56ae0112",
+      "sizeBytes": 4087
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "635dfcfd54f6e215fc7391c3afe0366384fcd74ae5e825ec33be4e79657ce695",
+      "sizeBytes": 3688
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "7e82d5e024045efe2af5adf6732fc2662a37664453b89933a71a1a96e91dc343",
+      "sizeBytes": 3891
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "d7224e9f9d3a143f16a201e127e93667ef3786239d3a93a299f6c5675aad7399",
+      "sizeBytes": 3743
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "fa95869014e5b4f07e8a4e2d03662204efa9caba3776467b445fa0c4321d139f",
+      "sizeBytes": 4926
+    }
+  ]
+}

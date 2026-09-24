@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Sri Lanka",
+  "iso2": "LK",
+  "iso3": "LKA",
+  "region": "Asia",
+  "capital": "Colombo",
+  "centralBank": "Central Bank of Sri Lanka",
+  "currency": "LKR",
+  "configuredFxRate": "310.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "15500000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "f3a511f8ec77e867fc89f7dbb56df60dca9e3634c47f74bce5daa50e33783b11",
+      "sizeBytes": 3767
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "ceb1fb752d4a9e5a1b4cc70377267fe0a2b21713969a640dc789b7322d1ab711",
+      "sizeBytes": 4117
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "518f888439babf6199ce95ffe61701588bb4b3c04ee055c268e2e8cb0036131a",
+      "sizeBytes": 3829
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "3b656bb13b789a863711ca1d97a4b4a318ed6dbe998c9c0d9f53ae368eae66af",
+      "sizeBytes": 3920
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "4520e070632d63dd17e7764ec48957310fd0f1b9b2f8d0a4e46099589253115f",
+      "sizeBytes": 3817
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "e837c9e51b965e49106898b4c6f8bcb9fa35f246b60bbab19628bf46e51f7fd7",
+      "sizeBytes": 4958
+    }
+  ]
+}

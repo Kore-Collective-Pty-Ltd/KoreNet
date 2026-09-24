@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-8885A436",
+  "bankSide": "sender",
+  "uetr": "01916fc2-28ff-4bd2-8892-b52674c07be4",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-735074",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62835842528",
+  "beneficiaryAccountNumber": "62835842528",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "803276.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Timothy Siganga",
+  "transactionRef": "EFT-EMP-735074-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:59Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-8885A436",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "a72a485ccade0b9bcc7d07a5834f3b71f39df130b17d80b15c348fb268a6ddcf",
+    "lickVersion": "V6"
+  }
+}

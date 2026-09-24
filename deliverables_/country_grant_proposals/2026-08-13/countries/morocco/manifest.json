@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Morocco",
+  "iso2": "MA",
+  "iso3": "MAR",
+  "region": "Africa",
+  "capital": "Rabat",
+  "centralBank": "Bank Al-Maghrib",
+  "currency": "MAD",
+  "configuredFxRate": "10.1",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "505000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "b0bd2d8cb666b8b701a7c079c128d7ff3ed7bbd5629cf6fb54225d533eff41e0",
+      "sizeBytes": 3763
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "e7d06632bbcd3261df781f3b6452d085379d9ec544bff9150e048ae71d22e59b",
+      "sizeBytes": 4107
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "d135ea17f981c7fa4930443cac9f6fa6f1fc17ab1177d84383739848c56124a9",
+      "sizeBytes": 3820
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "15d84845d117d0a89a8e7469275c69d9d7906d90657ae3d7372768266388e3ae",
+      "sizeBytes": 3922
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "2dd248b2285517533f6fff2af5300c508815459ddc48ff631642588c2790048b",
+      "sizeBytes": 3813
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "70a9c0ed2ba24f26edcd41c42f04023ea0e6e328e42e3bf0d64e9da01714a8c4",
+      "sizeBytes": 4953
+    }
+  ]
+}

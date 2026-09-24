@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-7E4861B9",
+  "bankSide": "sender",
+  "uetr": "d6d5c0ed-879c-4a43-a5db-7ed55a2c88d0",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-972306",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "10241163690",
+  "beneficiaryAccountNumber": "10241163690",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "799989.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Itumeleng Mokoena",
+  "transactionRef": "EFT-EMP-972306-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:56Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-7E4861B9",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "86a807b0951459c5e2b4f6fda11e035ef3bfb462a5d90b4160e9dab99539913e",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,62 @@
+---
+# Source: korenet-umbrella/charts/paylockx-monitor/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-paylockx-monitor
+  labels:
+    helm.sh/chart: paylockx-monitor-1.0.0
+    app.kubernetes.io/name: paylockx-monitor
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: paylockx-monitor
+      app.kubernetes.io/instance: korenet
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: paylockx-monitor
+        app.kubernetes.io/instance: korenet
+    spec:
+      containers:
+        - name: paylockx-monitor
+          image: "korenetsacr.azurecr.io/paylockx:7.7.7-frontend:7.7.7"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: ENVIRONMENT
+              value: production
+            - name: PORT
+              value: "8080"
+            - name: KORENET_BASE_URL
+              value: https://api.korenet.cloud
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi

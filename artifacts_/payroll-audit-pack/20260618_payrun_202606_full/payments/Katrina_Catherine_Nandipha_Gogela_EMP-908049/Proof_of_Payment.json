@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-4DF4431A",
+  "bankSide": "sender",
+  "uetr": "60645af9-153d-499a-a79c-657e14b21774",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-908049",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63158164897",
+  "beneficiaryAccountNumber": "63158164897",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798600.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Katrina Catherine Nandipha Gogela",
+  "transactionRef": "EFT-EMP-908049-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:38Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-4DF4431A",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "dae0675be66f1a68a915fa57c1bc5ba0884101fc46a7da8481e4e6d0f7e7ebda",
+    "lickVersion": "V6"
+  }
+}

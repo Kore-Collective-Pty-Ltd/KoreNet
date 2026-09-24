@@ -1,0 +1,76 @@
+{
+  "success": true,
+  "epoch_id": "GENESIS-EPOCH-20260113205024",
+  "seal_hash": "df904e2c9e2354a90eb9de4f82bb9d951f251fe9d07ced917a01fd8971ab3f6a",
+  "states": {
+    "sentinel": {
+      "status": "ARMED",
+      "tier_access_control": true,
+      "tier_c_b_auto": true,
+      "tier_a_human_ack": true
+    },
+    "krpt": {
+      "status": "LISTENING",
+      "firing_independently": false,
+      "passive_monitoring": true
+    },
+    "lick": {
+      "status": "VALIDATION_ONLY",
+      "dissolve_paths_enabled": false,
+      "wipe_paths_enabled": false,
+      "authentication_verification": true
+    }
+  },
+  "signals": {
+    "all_signals_green": true,
+    "signals": {
+      "ledger_progression": {
+        "status": "PROGRESSING",
+        "core_ledger": "POSTED",
+        "kore_ledger": "ANCHORED"
+      },
+      "no_duplication": {
+        "status": "VERIFIED",
+        "duplicate_kore_ids": 0,
+        "duplicate_uetrs": 0
+      },
+      "bank_acks": {
+        "status": "MONITORING",
+        "ops_ack_count": 1,
+        "swift_ack_count": 1
+      },
+      "error_buckets": {
+        "status": "CLEAR",
+        "compliance_blocked": 0,
+        "schema_reject": 0,
+        "beneficiary_unmapped": 0
+      },
+      "human_gates": {
+        "status": "ARMED",
+        "tier_a_pending": 0,
+        "tier_a_acknowledged": 0
+      },
+      "audit_artifacts": {
+        "status": "EMITTING",
+        "proof_packs_generated": 1,
+        "hashes_persisted": 1
+      }
+    }
+  },
+  "seal": {
+    "epoch_id": "GENESIS-EPOCH-20260113205024",
+    "seal_hash": "df904e2c9e2354a90eb9de4f82bb9d951f251fe9d07ced917a01fd8971ab3f6a",
+    "sealed_at": "2026-01-13T20:50:24.368622+00:00",
+    "status": "SEALED",
+    "genesis_mode": "EXECUTE_WITH_HUMAN_GATE",
+    "version": "7.7.7",
+    "audit_trail": {
+      "hash_algorithm": "SHA256",
+      "immutable_log": true,
+      "storage": [
+        "koreledger",
+        "blob_storage"
+      ]
+    }
+  }
+}

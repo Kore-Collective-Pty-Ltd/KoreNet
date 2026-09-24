@@ -1,0 +1,216 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Data Residency & Sovereignty Intelligence (RES)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only data-residency + sovereignty intelligence. Ingests a
+    residency snapshot (data assets: classification, region-of-record, actual
+    regions, allowed regions, cross-border flows, residency policy) and returns
+    LICK-signed intelligence: per-asset sovereignty scoring across the residency,
+    boundary, cross-border, and policy dimensions, plus PROPOSE-ONLY
+    migrate/block-cross-border/attach-policy/pin-region runbooks. Sovereignty
+    scores are exact Decimal. Migrates no data, blocks no flow, attaches no
+    policy, pins no region.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://residency.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthStatus' }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      security: []
+      responses:
+        '200':
+          description: Service ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadyStatus' }
+  /api/v1/residency/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied residency snapshot
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed residency report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResidencyReport' }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/residency/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live catalog snapshot and produce a residency report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200':
+          description: LICK-signed residency report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResidencyReport' }
+        '401': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/residency/score:
+    post:
+      operationId: scoreAsset
+      summary: Score a single data asset
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DataAsset' }
+      responses:
+        '200':
+          description: LICK-signed residency report for the single asset
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResidencyReport' }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status: { type: string, example: ok }
+        service: { type: string, example: omega20-residency-intelligence }
+        version: { type: string, example: 1.0.0 }
+    ReadyStatus:
+      type: object
+      properties:
+        status: { type: string, example: ready }
+        lickEnabled: { type: boolean }
+        authEnforced: { type: boolean }
+        upstreamConfigured: { type: boolean }
+        persistence: { type: boolean }
+    DataAsset:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        namespace: { type: string, default: default }
+        classification: { type: string, default: PUBLIC, description: "e.g. PUBLIC, PII, PCI, PHI, SECRET" }
+        regionOfRecord: { type: string }
+        actualRegions: { type: array, items: { type: string } }
+        allowedRegions: { type: array, items: { type: string } }
+        crossBorderFlows: { type: array, items: { type: string } }
+        residencyPolicy: { type: [string, 'null'] }
+    ResidencySnapshot:
+      type: object
+      properties:
+        assets: { type: array, items: { $ref: '#/components/schemas/DataAsset' } }
+        capturedAt: { type: string, format: date-time }
+    SnapshotBody:
+      type: object
+      properties:
+        assets: { type: array, items: { $ref: '#/components/schemas/DataAsset' } }
+    DimensionResult:
+      type: object
+      properties:
+        dimension: { type: string, description: "residency | boundary | crossBorder | policy" }
+        score: { type: string, description: "Exact Decimal in [0,1]" }
+        status: { type: string, enum: [PASS, WARN, FAIL] }
+        rationale: { type: string }
+    AssetResidency:
+      type: object
+      properties:
+        name: { type: string }
+        namespace: { type: string }
+        classification: { type: string }
+        sovereigntyScore: { type: string, description: "Exact Decimal mean of the four dimension scores" }
+        status: { type: string, enum: [COMPLIANT, WARN, VIOLATION] }
+        regionOfRecord: { type: string }
+        outOfBoundaryRegions: { type: array, items: { type: string } }
+        crossBorderRegions: { type: array, items: { type: string } }
+        regionOfRecordViolation: { type: boolean }
+        requiresResidency: { type: boolean }
+        policyPresent: { type: boolean }
+        policyGap: { type: boolean }
+        regionUnpinned: { type: boolean }
+        residency: { $ref: '#/components/schemas/DimensionResult' }
+        boundary: { $ref: '#/components/schemas/DimensionResult' }
+        crossBorder: { $ref: '#/components/schemas/DimensionResult' }
+        policy: { $ref: '#/components/schemas/DimensionResult' }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId:
+          type: string
+          enum:
+            - RB-RES-MIGRATE-ASSET-001
+            - RB-RES-BLOCK-CROSSBORDER-001
+            - RB-RES-ATTACH-POLICY-001
+            - RB-RES-PIN-REGION-001
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string, example: "CONFIRM RUNBOOK EXECUTION: RB-RES-MIGRATE-ASSET-001" }
+        executionTool: { type: string, default: runbooks_execute }
+        correlationId: { type: string, format: uuid }
+    ResidencyReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        assetCount: { type: integer }
+        allAssetsCompliant: { type: boolean }
+        violationCount: { type: integer }
+        assets: { type: array, items: { $ref: '#/components/schemas/AssetResidency' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, example: HMAC-SHA256 }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }

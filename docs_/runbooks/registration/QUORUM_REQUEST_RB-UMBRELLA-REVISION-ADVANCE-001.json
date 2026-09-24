@@ -1,0 +1,73 @@
+{
+  "requestId": "QUORUM-RB-UMBRELLA-REVISION-ADVANCE-001",
+  "runbookId": "RB-UMBRELLA-REVISION-ADVANCE-001",
+  "status": "HELD",
+  "hold": {
+    "held": true,
+    "heldUtc": "2026-07-25",
+    "requestedBy": "platform-owner",
+    "reason": "Owner directive to hold quorum. Signers MUST NOT sign while held.",
+    "resumeStatus": "UNSIGNED"
+  },
+  "createdUtc": "{{UTC_ISO8601}}",
+  "changeClass": "infrastructure-rollout",
+  "moneyMovement": false,
+  "blastRadius": "fleet-wide",
+  "quorumPolicy": {
+    "quorumSize": 1,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "Ed25519-over-canonical-request",
+    "agentMayNotSign": true,
+    "note": "Fleet-wide ArgoCD umbrella pinned-revision advance (no money movement). Advancing the pin converges the entire umbrella tree (~106 files across API auth, secret-providers, Teams fleet, koretradex, stripe cronjob) — not just the ingress fixes. Requires one authorized sovereign approver PLUS the runbook confirmation phrase, a reviewed `argocd app diff`, and a passing PNR preflight. The governance board may raise quorumSize given the blast radius."
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "bryan-maiden",
+      "role": "sovereign-signer",
+      "publicKey": "wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI="
+    },
+    {
+      "signerId": "guy",
+      "role": "sovereign-signer",
+      "publicKey": "I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI="
+    },
+    {
+      "signerId": "zaheer",
+      "role": "sovereign-signer",
+      "publicKey": "KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk="
+    },
+    {
+      "signerId": "buddy",
+      "role": "sovereign-signer",
+      "publicKey": "rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA="
+    },
+    {
+      "signerId": "millicent",
+      "role": "sovereign-signer",
+      "publicKey": "3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE="
+    }
+  ],
+  "canonicalPayloadFields": [
+    "requestId",
+    "runbookId",
+    "quorumPolicy",
+    "authorizedSigners"
+  ],
+  "signatures": [],
+  "instructions": [
+    "Each sovereign signer signs the canonical JSON of canonicalPayloadFields with their Ed25519 PRIVATE key (held only by them, in Key Vault).",
+    "The signer's Ed25519 PUBLIC key is published in their authorizedSigners entry; the verifier needs no private material.",
+    "Append an entry to signatures: { signerId, signatureB64, signedUtc }.",
+    "The executing agent MUST NOT generate, fabricate, or self-supply any signature, and holds no private keys.",
+    "Quorum is satisfied only when distinct, Ed25519-verified signatures >= quorumSize.",
+    "Before signing, the operator MUST attach the reviewed `argocd app diff korenet-akskoreneet --revision <targetRevision>` output — the advance is fleet-wide, not ingress-only.",
+    "Rollout also requires the human confirmation phrase 'CONFIRM RUNBOOK EXECUTION: RB-UMBRELLA-REVISION-ADVANCE-001' and a passing PNR preflight (state == Armed, killSwitchArmed == false)."
+  ],
+  "currentState": {
+    "signaturesPresent": 0,
+    "signaturesRequired": 1,
+    "quorumObtained": false
+  },
+  "registeredUpdatedUtc": "{{UTC_ISO8601}}"
+}

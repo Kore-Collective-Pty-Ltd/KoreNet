@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.GenesisFinalization.Infrastructure</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.GenesisFinalization.Infrastructure.Migrations.InitialGenesisFinalization">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Infrastructure.Migrations.InitialGenesisFinalization.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Infrastructure.Migrations.InitialGenesisFinalization.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Infrastructure.Migrations.InitialGenesisFinalization.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

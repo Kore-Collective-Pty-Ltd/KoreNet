@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Comoros",
+  "iso2": "KM",
+  "iso3": "COM",
+  "region": "Africa",
+  "capital": "Moroni",
+  "centralBank": "Central Bank of the Comoros",
+  "currency": "KMF",
+  "configuredFxRate": "452.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "22600000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "48c51c1e164b07e044e0becc545b6ff4db8d1f88f7a46d4ac4f3799369fa7498",
+      "sizeBytes": 3763
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "521fdc53516f70da66cbd08a916f678b0542e1b03754bfcf359f548552e65882",
+      "sizeBytes": 4116
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "cd1c866315cabc050c60200c8bd78f2b6d7aefb0073832ba7afb075baf9a67d7",
+      "sizeBytes": 3829
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "8f5cc0ad50a2d43c4f7738e2920f93f3052512b7dd1bd271e44ceb87e3d52649",
+      "sizeBytes": 3919
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "48120e781f6baebdd9582dc119e5997b6e1b73ac38e4ec26d82ed028e73a511a",
+      "sizeBytes": 3814
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "921241bd0d2aa41ae354e670bc317d9c67646729cd109985901a5d2560428b4e",
+      "sizeBytes": 4956
+    }
+  ]
+}

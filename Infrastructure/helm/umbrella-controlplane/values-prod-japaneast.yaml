@@ -1,6 +1,0 @@
-# values-prod-japaneast.yaml — Japan East cluster overrides for Umbrella Control Plane
-# Cluster: akskoreneet-japaneast
-# Use with: helm upgrade --install umbrella-controlplane . -n korenet-umbrella -f values-prod-endpoints.yaml -f values-prod-japaneast.yaml
-
-workloadIdentity:
-  userAssignedIdentityID: "ea89e282-fd6c-4975-92e7-e5c82b842a48"

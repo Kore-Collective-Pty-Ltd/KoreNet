@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-852730",
+  "fullName": "KL Matseke",
+  "folder": "KL_Matseke_EMP-852730",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-0E0249AF6039",
+  "grossAmount": 810999.0,
+  "netPay": 608249.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-852730-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-852730-387BE59B",
+    "bankReference": "BK-REF-6BF7AE3C4A94",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-852730-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-852730-1C3E6489",
+      "CLT-STAT-852730-63D4C864"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-852730-1C3E6489"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-852730-63D4C864"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-852730-CPR-202606",
+    "korechainAnchor": "84e09bce8f468cf5634a0e34cf7aa3b8cdf6c523abb6504aea3360cd55d95395",
+    "uetr": "e29e1fd7-12ac-de45-a4fc-0e3d22c43ac1",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-852730",
+    "amount": 608249.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-852730",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 810999.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-0E0249AF6039"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-DF581B2A4FC1",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "e29e1fd7-12ac-de45-a4fc-0e3d22c43ac1"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-852730",
+    "fullName": "KL Matseke",
+    "currency": "ZAR",
+    "grossAmount": 810999.0,
+    "netPay": 608249.25,
+    "settledAmount": 608249.25,
+    "availableM1": 608249.25,
+    "expectedM1": 608249.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 608249.25,
+      "beneficiaryBankCredit": 608249.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 608249.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-852730",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-852730-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-852730-1C3E6489",
+      "CLT-STAT-852730-63D4C864"
+    ],
+    "bankReference": "BK-REF-6BF7AE3C4A94",
+    "bankConfirmationId": "CLCONF-852730-387BE59B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-DF581B2A4FC1",
+    "uetr": "e29e1fd7-12ac-de45-a4fc-0e3d22c43ac1",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

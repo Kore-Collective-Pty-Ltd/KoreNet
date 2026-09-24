@@ -1,0 +1,56 @@
+# KoreNet Omega 10 — Treasury Operating System GraphQL schema (SDL)
+# Read-only. No mutations — TOS performs no financial execution.
+# Money fields are exact-decimal strings.
+
+schema {
+  query: Query
+}
+
+type Query {
+  """Most recent persisted treasury report."""
+  latestReport: TreasuryReport
+}
+
+type CurrencyPosition {
+  currency: String!
+  grossBalance: String!
+  available: String!
+  netPosition: String!
+  netPositionBase: String!
+  availableBase: String!
+}
+
+type LiquidityCoverage {
+  baseCurrency: String!
+  availableHqlaBase: String!
+  stressedOutflowBase: String!
+  lcr: Float!
+  floor: Float!
+  compliant: Boolean!
+}
+
+type FundingGap {
+  currency: String!
+  horizonHours: Int!
+  gap: String!
+  gapBase: String!
+  shortfall: Boolean!
+}
+
+type FundingProposal {
+  runbookId: String!
+  currency: String!
+  amount: String!
+  rationale: String!
+  confirmationPhrase: String!
+}
+
+type TreasuryReport {
+  correlationId: String!
+  baseCurrency: String!
+  totalAvailableBase: String!
+  positions: [CurrencyPosition!]!
+  liquidityCoverage: LiquidityCoverage
+  fundingGaps: [FundingGap!]!
+  proposals: [FundingProposal!]!
+}

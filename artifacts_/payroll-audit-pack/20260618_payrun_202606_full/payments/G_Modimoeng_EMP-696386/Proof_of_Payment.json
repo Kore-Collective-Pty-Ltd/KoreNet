@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-F55A9308",
+  "bankSide": "sender",
+  "uetr": "cf95e02b-026c-48c4-aef1-632c9960a53c",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-696386",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "1886609541",
+  "beneficiaryAccountNumber": "1886609541",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "799790.00",
+  "currency": "ZAR",
+  "beneficiaryName": "G Modimoeng",
+  "transactionRef": "EFT-EMP-696386-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:47Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-F55A9308",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4c878c886fe1e3887c9f8f7e1f191e4ba3c885ac72bffd2f526ffc3b568b3e83",
+    "lickVersion": "V6"
+  }
+}
