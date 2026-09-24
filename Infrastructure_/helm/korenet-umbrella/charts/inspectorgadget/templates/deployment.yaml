@@ -36,16 +36,26 @@ spec:
           protocol: TCP
         env:
         {{- toYaml .Values.env | nindent 8 }}
+        - name: VECTOR_ZULU_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-api-vector-zulu-credentials
+              key: VECTOR_ZULU_JWT_SECRET
+        - name: VECTOR_ZULU_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-api-vector-zulu-credentials
+              key: VECTOR_ZULU_LICK_KEY
         - name: SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: azure-servicebus-connection-string
+              key: SERVICEBUS_CONNECTION_STRING
         - name: AZURE_SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: azure-servicebus-connection-string
+              key: SERVICEBUS_CONNECTION_STRING
         - name: AZURE_TENANT_ID
           valueFrom:
             secretKeyRef:
@@ -65,7 +75,7 @@ spec:
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: ConnectionStrings__ServiceBus
+              key: SERVICEBUS_CONNECTION_STRING
         - name: JWT__SecretKey
           valueFrom:
             secretKeyRef:
@@ -105,7 +115,7 @@ spec:
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: azure-servicebus-connection-string
+              key: SERVICEBUS_CONNECTION_STRING
         - name: MicrosoftGraph__TenantId
           valueFrom:
             secretKeyRef:

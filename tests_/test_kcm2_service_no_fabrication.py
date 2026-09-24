@@ -1,13 +1,14 @@
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 SERVICES = ROOT / "CardManagementPortal.Module" / "Services"
 PROGRAM = ROOT / "CardManagementPortal.Module" / "Program.cs"
 
 
 def test_card_service_requires_source_backed_financial_and_card_data() -> None:
-    source = (SERVICES / "CardManagementPortalService.cs").read_text(encoding="utf-8-sig")
+    source = (SERVICES / "CardManagementPortalService.cs").read_text(
+        encoding="utf-8-sig"
+    )
 
     assert "GetRequiredAsync<DashboardData>" in source
     assert "GetRequiredAsync<CardDetails>" in source
@@ -43,8 +44,34 @@ def test_omniversal_service_verifies_real_capabilities_and_fails_closed() -> Non
     assert "response.EnsureSuccessStatusCode()" in source
     assert "ReadCapabilities" in source
     assert "BuildPhaseResult" in source
-    assert "_lickSigner.Verify" in source
+    assert (
+        'return await VerifyCapabilitiesAsync("LickVariantsValidation", "LICKAPI", '
+        '"/api/capabilities/variants", AllLickVariants, ct);' in source
+    )
+    assert "_httpClientFactory.CreateClient(clientName).GetAsync(path, ct)" in source
+    assert (
+        "var missing = expected.Where(item => !actual.Contains(item)).ToArray();"
+        in source
+    )
+    assert (
+        "BuildPhaseResult(phaseName, expected.Count, expected.Count - missing.Length, missing)"
+        in source
+    )
+    assert (
+        "BuildPhaseResult(phaseName, expected.Count, 0, expected, ex.Message)" in source
+    )
+    assert (
+        'throw new InvalidDataException("Capability response does not contain an array.")'
+        in source
+    )
+    assert (
+        "result.LickSignature = _lickSigner.Sign(signaturePayload, timestamp);"
+        in source
+    )
+    assert "result.LickSignaturePayload = signaturePayload;" in source
+    assert "result.LickSignatureTimestamp = timestamp;" in source
     assert "Success = successful == total" in source
     assert "FailedItems" in source
     assert 'AddHttpClient("KMAAPI"' in program
+    assert 'AddHttpClient("LICKAPI"' in program
     assert 'AddHttpClient("UVAPI"' in program

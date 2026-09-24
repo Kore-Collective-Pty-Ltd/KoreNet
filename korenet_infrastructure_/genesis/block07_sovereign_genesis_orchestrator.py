@@ -76,7 +76,9 @@ except Exception as _e:
 logger = logging.getLogger("KoreNet.Block07SovereignGenesis")
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
 except ImportError as _eb_import_err:
     logger.critical(
         "FAIL-GATE [block07_sovereign_genesis_orchestrator]: event_bus_singleton import failed -- "
@@ -89,6 +91,7 @@ except ImportError as _eb_import_err:
             "FAIL-GATE [block07_sovereign_genesis_orchestrator]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
             topic,
         )
+
 
 IS_REAL_IMPLEMENTATION: bool = True
 VERSION: str = "7.7.7"
@@ -164,7 +167,9 @@ class Block07SovereignGenesisOrchestrator:
                 "KORECHAIN_DEPLOYER_KEY is required for Block07 genesis (fail-closed)."
             )
         self._deployer: LocalAccount = Account.from_key(deployer_key)
-        self._m1_address: Optional[str] = self._env.get("KORECHAIN_M1_ADDRESS", "").strip() or None
+        self._m1_address: Optional[str] = (
+            self._env.get("KORECHAIN_M1_ADDRESS", "").strip() or None
+        )
         self._m1_burn_tokens, self._m1_burn_base_units = self._resolve_burn_config()
         self._sovereign_profile = (
             self._env.get("SOVEREIGN_PROFILE", "").strip() or DEFAULT_SOVEREIGN_PROFILE
@@ -236,7 +241,9 @@ class Block07SovereignGenesisOrchestrator:
 
     def _resolve_burn_base_units(self, decimals: int) -> int:
         if type(decimals) is not int or not 0 <= decimals <= 36:
-            raise Block07GenesisError("Token decimals must be an integer between 0 and 36")
+            raise Block07GenesisError(
+                "Token decimals must be an integer between 0 and 36"
+            )
         if self._m1_burn_base_units is not None:
             base_units = self._m1_burn_base_units
         else:
@@ -251,7 +258,9 @@ class Block07SovereignGenesisOrchestrator:
                     f"at {decimals} decimals without rounding (fail-closed)"
                 )
         if type(base_units) is not int or not 0 < base_units < 2**256:
-            raise Block07GenesisError("Burn base units must be a positive uint256 integer")
+            raise Block07GenesisError(
+                "Burn base units must be a positive uint256 integer"
+            )
         return base_units
 
     # ── JSON-RPC helpers ─────────────────────────────────────────────────────
@@ -282,7 +291,9 @@ class Block07SovereignGenesisOrchestrator:
 
     def _build_attestation_calldata(self, attestation: Dict[str, Any]) -> str:
         """Encode attestation dict as UTF-8 JSON calldata (0x-prefixed hex)."""
-        blob = json.dumps(attestation, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        blob = json.dumps(attestation, sort_keys=True, separators=(",", ":")).encode(
+            "utf-8"
+        )
         return "0x" + blob.hex()
 
     def _build_erc20_transfer_data(self, recipient: str, amount: int) -> str:
@@ -326,6 +337,19 @@ class Block07SovereignGenesisOrchestrator:
         if not block:
             raise Block07GenesisError(f"Block {block_number} not found on chain")
         return block["hash"]
+
+    def _get_block_parent_hash(self, block_number: int) -> str:
+        """The anchor block's parent is Block 07's §3 chain predecessor."""
+        block = self._rpc("eth_getBlockByNumber", [hex(block_number), False])
+        if not block:
+            raise Block07GenesisError(f"Block {block_number} not found on chain")
+        parent = block.get("parentHash")
+        if not isinstance(parent, str) or not parent.startswith("0x"):
+            raise Block07GenesisError(
+                f"Block {block_number} reports no usable parentHash; refusing to "
+                "seal a pack whose chain linkage cannot be established"
+            )
+        return parent
 
     def _get_token_decimals(self, contract: str) -> int:
         """Read ERC-20 ``decimals()`` from the contract itself."""
@@ -556,6 +580,7 @@ class Block07SovereignGenesisOrchestrator:
             "anchor_block": sarb["block_number"],
             "anchor_block_observed_at_start": current_block,
             "anchor_window": [SOVEREIGN_ANCHOR_BLOCK, SOVEREIGN_ANCHOR_WINDOW_END],
+            "previous_block_hash": self._get_block_parent_hash(sarb["block_number"]),
             "started_at": started,
             "finished_at": utcnow(),
             "sovereignProfile": self._sovereign_profile,
@@ -595,7 +620,10 @@ def execute(mode: str = "FULL") -> Dict[str, Any]:
     to be present in the process environment.
     """
     try:
-        from QuantumSovereignLauncher.launcher.root_trust_init import ensure_key_material
+        from QuantumSovereignLauncher.launcher.root_trust_init import (
+            ensure_key_material,
+        )
+
         ensure_key_material()
     except Exception as _rt_err:
         # Re-raise as Block07GenesisError so the master orchestrator sees the

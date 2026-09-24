@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 20260922-848301ef19c0
   digest: sha256:07695fc024c3c3ce0a7038767eeb19c28b0b79af6ff44b61e92875be123b8871
 imagePullSecrets:
 - name: acr-secret
@@ -77,16 +77,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: KORE-LICK-HMAC-KEY
-  - name: VECTOR_ZULU_JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-api-vector-zulu-credentials
-        key: VECTOR_ZULU_JWT_SECRET
-  - name: VECTOR_ZULU_LICK_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-api-vector-zulu-credentials
-        key: VECTOR_ZULU_LICK_KEY
   - name: AZURE_SERVICEBUS_NAMESPACE
     value: korenet-servicebus
   - name: REDIS_HOST

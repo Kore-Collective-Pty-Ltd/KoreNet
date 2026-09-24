@@ -6,7 +6,7 @@
 # correlation), governed data paths (read via postgres-mcp, write via
 # fabric-proxy-mcp), fleet discovery/routing, the authority layer, eventing,
 # Microsoft Graph / Teams surface, the VectorMesh unified-memory layer, and the
-# self-hosted-only GitHub Actions posture.
+# GitHub Actions runner posture (github-hosted-default since 2026-09-22).
 #
 # This is a DECLARATION consumed by the fleet provisioning + orchestration +
 # CI/CD generators. It does NOT itself mutate live bot services, Teams/Copilot
@@ -344,7 +344,11 @@ github:
     - mutation_only_via_approved_workflow
   actions:
     runners:
-      mode: self-hosted-only
+      # Owner decision 2026-09-22: changed from self-hosted-only to
+      # github-hosted-default after sustained capacity starvation on the
+      # externally-registered runner fleet. The gate is NOT removed - see
+      # Scripts/validate_self_hosted_runners.py.
+      mode: github-hosted-default
       levels:
         - repository
         - organization
@@ -354,17 +358,13 @@ github:
         - compliance
         - memory
       labels:
-        - self-hosted
-        - korenet
-        - benjii-prime
-        - production
-        - fabric-approved
+        - ubuntu-latest
       rules:
-        - no_github_hosted_runners
-        - all_workflows_must_target_self_hosted
-        - runners_must_be_online_idle_and_label_matched
+        - github_hosted_runners_permitted
+        - all_workflows_must_declare_an_explicit_runner
+        - unresolvable_runner_expressions_are_violations
+        - self_hosted_retention_must_be_declared_in_exemptions
         - runner_updates_must_follow_supported_version_policy
-        - autoscaling_allowed_only_on_self_hosted_runner_fleet
     workflowPolicies:
       - all_deployments_require_pull_request
       - all_merges_require_audit_log
@@ -488,7 +488,8 @@ operatingMode:
     - no_unsigned_actions
     - no_authority_bypass
     - no_direct_database_mutation
-    - no_github_hosted_runner_usage
+    # `no_github_hosted_runner_usage` removed 2026-09-22 by owner decision.
+    # It sat here as a sovereign operating constraint, not a CI preference.
     - no_cross_agent_memory_write_without_gate
     - full_audit_trace_required
 

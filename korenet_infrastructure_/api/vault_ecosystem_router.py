@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Body, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Security
+from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
 
 from korenet_infrastructure.services.vault_ecosystem_orchestrator import (
@@ -22,6 +23,23 @@ vault_ecosystem_router = APIRouter(
     prefix="/api/v1/vault-ecosystem",
     tags=["Vault Ecosystem"],
 )
+
+_seal_bearer = HTTPBearer(auto_error=False)
+
+
+async def _require_seal_auth(
+    request: Request,
+    credentials=Security(_seal_bearer),
+):
+    """Authenticate the seal route against the app's configured middleware.
+
+    The prefix is public so the read/report routes stay reachable; sealing is
+    resolved here instead because it starts a treasury release workflow.
+    """
+    auth_mw = getattr(request.app.state, "auth_middleware", None)
+    if auth_mw is None:
+        raise HTTPException(status_code=503, detail="authentication unavailable")
+    return await auth_mw.require_auth(request, credentials)
 
 
 class OrchestrateRequest(BaseModel):
@@ -102,7 +120,9 @@ async def vault_ecosystem_deploy_manifest(
     return deploy_manifest(correlation_id=correlation_id)
 
 
-@vault_ecosystem_router.post("/seal")
+# Unlike the read/report routes above, sealing starts a treasury release
+# workflow, so it is authenticated even though the prefix is public.
+@vault_ecosystem_router.post("/seal", dependencies=[Depends(_require_seal_auth)])
 async def vault_ecosystem_seal(body: SealRequest) -> Dict[str, Any]:
     return seal_vault_operation(
         vault_id=body.vaultId,

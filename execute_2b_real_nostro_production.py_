@@ -62,7 +62,8 @@ def get_jwt_token() -> str:
 
 def get_lick_secret() -> str:
     """Get LICK HMAC secret from environment"""
-    secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not secret:
+    secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+    if not secret:
         print("❌ ERROR: No LICK HMAC secret found in environment")
         print("Please set KORE_LICK_HMAC_KEY")
         sys.exit(1)

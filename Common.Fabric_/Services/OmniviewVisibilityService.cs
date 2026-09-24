@@ -250,30 +250,38 @@ namespace Common.Fabric.Services
             };
         }
 
+        /// <summary>Reported when no APO balance or state source is wired.</summary>
+        internal const string ApoStateUndetermined = "UNDETERMINED";
+
+        /// <summary>Reported when no LICK key or signer telemetry source is wired.</summary>
+        internal const string LickStatusUnverified = "UNVERIFIED";
+
         public async Task<OmniviewApoVisibility> GetApoVisibilityAsync(
             string vaultId,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Getting APO visibility for vault: {VaultId}", vaultId);
 
-            // APO = Available, Pending, Outstanding visibility pipeline
-            // States: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+            // APO = Available, Pending, Outstanding visibility pipeline.
+            // No balance or state source is wired, so nothing is asserted. This
+            // previously returned AvailableBalance = 1000000m and a manufactured
+            // "Compliance validation passed" transition for ANY vault id.
+            _logger.LogWarning(
+                "No APO visibility source is wired; balances and state for vault {VaultId} are undetermined",
+                vaultId);
+
             return new OmniviewApoVisibility
             {
                 VaultId = vaultId,
                 QueriedAt = DateTime.UtcNow,
-                CurrentState = "AVAILABLE",
-                StateHistory = new List<OmniviewApoStateTransition>
-                {
-                    new() { FromState = "VISIBLE", ToState = "DEPENDABLE", TransitionedAt = DateTime.UtcNow.AddMinutes(-30), Reason = "Initial credit posted" },
-                    new() { FromState = "DEPENDABLE", ToState = "AVAILABLE", TransitionedAt = DateTime.UtcNow.AddMinutes(-15), Reason = "Compliance validation passed" }
-                },
+                CurrentState = ApoStateUndetermined,
+                StateHistory = new List<OmniviewApoStateTransition>(),
                 HoldStates = new List<OmniviewHoldState>(),
-                AvailableBalance = 1000000m,
-                PendingBalance = 50000m,
-                OutstandingBalance = 0m,
-                TotalBalance = 1050000m,
-                Currency = "USD"
+                AvailableBalance = null,
+                PendingBalance = null,
+                OutstandingBalance = null,
+                TotalBalance = null,
+                Currency = string.Empty
             };
         }
 
@@ -281,31 +289,21 @@ namespace Common.Fabric.Services
         {
             _logger.LogInformation("Getting LICK status for OmniView");
 
+            // Key-rotation and signer-authentication telemetry was synthesised from
+            // DateTime.UtcNow, so every domain read as recently rotated and every
+            // signer as recently authenticated regardless of fact. Report the absence.
+            _logger.LogWarning(
+                "No LICK key-domain or signer telemetry source is wired; status is unverified");
+
             return new OmniviewLickStatus
             {
-                OverallStatus = "OPERATIONAL",
+                OverallStatus = LickStatusUnverified,
                 QueriedAt = DateTime.UtcNow,
-                KeyDomains = new List<OmniviewLickKeyDomain>
-                {
-                    new() { Domain = "escrow", Status = "ACTIVE", LastRotated = DateTime.UtcNow.AddDays(-7), NextRotation = DateTime.UtcNow.AddDays(23) },
-                    new() { Domain = "settlement", Status = "ACTIVE", LastRotated = DateTime.UtcNow.AddDays(-14), NextRotation = DateTime.UtcNow.AddDays(16) },
-                    new() { Domain = "payment-gateway", Status = "ACTIVE", LastRotated = DateTime.UtcNow.AddDays(-3), NextRotation = DateTime.UtcNow.AddDays(27) },
-                    new() { Domain = "reconciler", Status = "ACTIVE", LastRotated = DateTime.UtcNow.AddDays(-10), NextRotation = DateTime.UtcNow.AddDays(20) },
-                    new() { Domain = "korerouter", Status = "ACTIVE", LastRotated = DateTime.UtcNow.AddDays(-5), NextRotation = DateTime.UtcNow.AddDays(25) },
-                    new() { Domain = "koreorchestrator", Status = "ACTIVE", LastRotated = DateTime.UtcNow.AddDays(-2), NextRotation = DateTime.UtcNow.AddDays(28) },
-                    new() { Domain = "korepayx", Status = "ACTIVE", LastRotated = DateTime.UtcNow.AddDays(-8), NextRotation = DateTime.UtcNow.AddDays(22) }
-                },
-                AuthorizedSigners = new List<OmniviewLickSigner>
-                {
-                    new() { SignerId = "bryan-maiden", Role = "SOVEREIGN_ADMIN", Status = "ACTIVE", LastAuthenticated = DateTime.UtcNow.AddHours(-1) },
-                    new() { SignerId = "general-benjii", Role = "SOVEREIGN_ADMIN", Status = "ACTIVE", LastAuthenticated = DateTime.UtcNow.AddHours(-2) },
-                    new() { SignerId = "lara-escrow-agent", Role = "ESCROW_AGENT", Status = "ACTIVE", LastAuthenticated = DateTime.UtcNow.AddHours(-4) },
-                    new() { SignerId = "luke-compliance-officer", Role = "COMPLIANCE_OFFICER", Status = "ACTIVE", LastAuthenticated = DateTime.UtcNow.AddHours(-3) },
-                    new() { SignerId = "marjorie-trustee", Role = "TRUSTEE", Status = "ACTIVE", LastAuthenticated = DateTime.UtcNow.AddDays(-1) }
-                },
-                MultiSigThreshold = 2,
-                ComplianceLevel = "PRODUCTION",
-                HmacAlgorithm = "HMAC-SHA256"
+                KeyDomains = new List<OmniviewLickKeyDomain>(),
+                AuthorizedSigners = new List<OmniviewLickSigner>(),
+                MultiSigThreshold = 0,
+                ComplianceLevel = string.Empty,
+                HmacAlgorithm = string.Empty
             };
         }
 
@@ -381,22 +379,26 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmniviewApoState>> GetTransactionApoStatesAsync(string transactionId, CancellationToken ct)
         {
-            return new List<OmniviewApoState>
-            {
-                new() { State = "VISIBLE", EnteredAt = DateTime.UtcNow.AddMinutes(-60), ExitedAt = DateTime.UtcNow.AddMinutes(-45) },
-                new() { State = "DEPENDABLE", EnteredAt = DateTime.UtcNow.AddMinutes(-45), ExitedAt = DateTime.UtcNow.AddMinutes(-30) },
-                new() { State = "AVAILABLE", EnteredAt = DateTime.UtcNow.AddMinutes(-30), ExitedAt = DateTime.UtcNow.AddMinutes(-15) },
-                new() { State = "SPENDABLE", EnteredAt = DateTime.UtcNow.AddMinutes(-15), ExitedAt = null }
-            };
+            // Previously manufactured a full VISIBLE -> SPENDABLE progression from
+            // DateTime.UtcNow for any transaction. No APO state source is wired.
+            _logger.LogWarning(
+                "No APO state source is wired; no state history is reported for transaction {TransactionId}",
+                transactionId);
+
+            return new List<OmniviewApoState>();
         }
 
         private async Task<List<OmniviewLickSignatureRecord>> GetTransactionLickSignaturesAsync(string transactionId, CancellationToken ct)
         {
-            return new List<OmniviewLickSignatureRecord>
-            {
-                new() { SignerId = "bryan-maiden", Operation = "INITIATE", SignedAt = DateTime.UtcNow.AddMinutes(-60), Valid = true },
-                new() { SignerId = "general-benjii", Operation = "APPROVE", SignedAt = DateTime.UtcNow.AddMinutes(-55), Valid = true }
-            };
+            // Previously returned two signature records naming real people with
+            // Valid = true for ANY transaction - fabricated evidence that those
+            // individuals initiated and approved it. Absence is reported instead;
+            // an unsigned transaction must not look signed.
+            _logger.LogWarning(
+                "No LICK signature source is wired; no signatures are reported for transaction {TransactionId}",
+                transactionId);
+
+            return new List<OmniviewLickSignatureRecord>();
         }
 
         private List<OmniviewVisibilityPipelineState> GetVisibilityPipelineStates()
@@ -558,10 +560,17 @@ namespace Common.Fabric.Services
         public string CurrentState { get; set; } = string.Empty;
         public List<OmniviewApoStateTransition> StateHistory { get; set; } = new();
         public List<OmniviewHoldState> HoldStates { get; set; } = new();
-        public decimal AvailableBalance { get; set; }
-        public decimal PendingBalance { get; set; }
-        public decimal OutstandingBalance { get; set; }
-        public decimal TotalBalance { get; set; }
+        /// <summary>Null when not determined. Zero is a balance; null is an absence of data.</summary>
+        public decimal? AvailableBalance { get; set; }
+
+        /// <summary>Null when not determined.</summary>
+        public decimal? PendingBalance { get; set; }
+
+        /// <summary>Null when not determined.</summary>
+        public decimal? OutstandingBalance { get; set; }
+
+        /// <summary>Null when not determined.</summary>
+        public decimal? TotalBalance { get; set; }
         public string Currency { get; set; } = string.Empty;
     }
 

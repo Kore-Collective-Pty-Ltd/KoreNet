@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 20260922-848301ef19c0
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -91,7 +91,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__ServiceBus
+        key: SERVICEBUS_CONNECTION_STRING
   - name: NO_MOCKS
     value: 'true'
   - name: NO_STUBS

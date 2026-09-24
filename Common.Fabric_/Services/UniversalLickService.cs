@@ -469,27 +469,21 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Validating escrow authentication for {EscrowId} with {Count} signers", 
                     escrowId, signerIds.Count);
 
-                var authorizedSigners = new HashSet<string>
-                {
-                    "bryan-maiden",
-                    "general-benjii",
-                    "lara-escrow-agent",
-                    "luke-compliance-officer",
-                    "marjorie-trustee"
-                };
-
-                var authorizedCount = signerIds.Count(id => authorizedSigners.Contains(id.ToLower()));
-                var isAuthorized = authorizedCount >= 2; // Minimum 2-of-N multi-sig for escrow
+                // Identifiers are caller-supplied, so they prove nothing; see IEscrowApprovalVerifier.
+                _logger.LogWarning(
+                    "Identifier-only escrow authentication rejected for {EscrowId}: signed approvals are required",
+                    escrowId);
 
                 await _auditTrail.LogAsync("UniversalEscrowAuthenticationValidated", new
                 {
                     escrowId,
                     signerIds,
-                    authorizedCount,
-                    isAuthorized
+                    authorizedCount = 0,
+                    isAuthorized = false,
+                    reason = "SIGNED_APPROVALS_REQUIRED"
                 });
 
-                return isAuthorized;
+                return false;
             }
             catch (Exception ex)
             {

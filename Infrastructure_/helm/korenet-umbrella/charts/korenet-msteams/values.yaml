@@ -99,16 +99,18 @@ env:
       secretKeyRef:
         name: azure-foundry-credentials
         key: api-key
-  # Primary conversational model: Claude Opus 5 (Anthropic Messages API, korenetfoundry-resource).
-  # Falls back to AzureOpenAI__ above (gpt-5.4-pro) per-message on any Opus failure.
+  # Primary conversational model: Claude Fable 5.1 via the KoreHubServices Anthropic
+  # Messages route (same account + key as AzureOpenAI__ above). korenetfoundry-resource's
+  # subscription is disabled - do not point here at it. Falls back to AzureOpenAI__
+  # (gpt-5.4-pro Responses API) per-message on any Anthropic failure.
   - name: AzureAnthropic__Endpoint
-    value: "https://korenetfoundry-resource.cognitiveservices.azure.com/"
+    value: "https://korehubservices.cognitiveservices.azure.com/"
   - name: AzureAnthropic__Model
-    value: "claude-opus-5"
+    value: "claude-fable-5-1"
   - name: AzureAnthropic__ApiKey
     valueFrom:
       secretKeyRef:
-        name: azure-anthropic-credentials
+        name: azure-foundry-credentials
         key: api-key
   - name: BOT_SECRET_GENERALBENJII
     valueFrom:

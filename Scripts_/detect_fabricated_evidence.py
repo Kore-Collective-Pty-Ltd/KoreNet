@@ -26,8 +26,19 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 SKIP_DIRS = frozenset(
     {
-        ".git", ".venv", "venv", "node_modules", "__pycache__", "bin", "obj",
-        "dist", "build", "site-packages", ".mypy_cache", ".pytest_cache", ".tmp",
+        ".git",
+        ".venv",
+        "venv",
+        "node_modules",
+        "__pycache__",
+        "bin",
+        "obj",
+        "dist",
+        "build",
+        "site-packages",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".tmp",
     }
 )
 
@@ -60,8 +71,8 @@ PATTERNS: dict[str, re.Pattern[str]] = {
           ["']{OUTCOME_FIELD}["']\s*[:=]\s*["']{POSITIVE}["']
         | \[["']{OUTCOME_FIELD}["']\]\s*=\s*["']{POSITIVE}["']
         | \b{OUTCOME_FIELD}\s*=\s*["']{POSITIVE}["']
-        | FORCED_POSITIVE
-        | FORCED_CUSTOMER_RELEASE
+        | FORCED[_]POSITIVE
+        | FORCED[_]CUSTOMER[_]RELEASE
         """
     ),
     # A digest computed over the payload itself, then stored as a signature or

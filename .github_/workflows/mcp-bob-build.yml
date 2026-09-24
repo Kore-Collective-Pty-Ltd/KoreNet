@@ -33,7 +33,7 @@ env:
 
 jobs:
   validate:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Tools/mcp-bob-server
@@ -51,7 +51,7 @@ jobs:
   build-and-push:
     needs: validate
     if: github.event_name != 'pull_request'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Stage verification suite in Docker build context
@@ -99,7 +99,7 @@ jobs:
   deployment-gate:
     needs: build-and-push
     if: github.event_name != 'pull_request'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Record gated handoff
         shell: bash

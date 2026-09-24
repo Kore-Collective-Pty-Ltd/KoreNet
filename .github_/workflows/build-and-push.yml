@@ -21,7 +21,7 @@ env:
 
 jobs:
   discover-and-set-matrix:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:
@@ -106,7 +106,7 @@ jobs:
   build-push-deploy:
     needs: discover-and-set-matrix
     if: needs['discover-and-set-matrix'].outputs.matrix_json != '' && needs['discover-and-set-matrix'].outputs.matrix_json != 'null'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     concurrency:
       group: helm-${{ github.ref_name }}-${{ matrix.service }}
       cancel-in-progress: false
@@ -500,7 +500,7 @@ jobs:
 
   deployment-summary:
     needs: [discover-and-set-matrix, build-push-deploy]
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4

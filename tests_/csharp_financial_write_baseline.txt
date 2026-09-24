@@ -58,7 +58,6 @@ KoreNet.API/Controllers/GfoForcedOperationsController.cs::ForcedSettle#0
 KoreNet.API/Controllers/GuardController.cs::BlockTransaction#0
 KoreNet.API/Controllers/GuardController.cs::UnblockTransaction#0
 KoreNet.API/Controllers/LedgerController.cs::PersistAnchorHash#0
-KoreNet.API/Controllers/LedgerController.cs::PostToLedger#0
 KoreNet.API/Controllers/LedgerController.cs::UpdateStatus#0
 KoreNet.API/Controllers/OpenBankingTransferController.cs::Payment#0
 KoreNet.API/Controllers/OpenBankingTransferController.cs::Transfer#0
@@ -78,7 +77,6 @@ KoreNet.API/Services/SwiftMessageService.cs::ProcessMT199Async#0
 KoreNet.API/Services/TreasuryReservationService.cs::SeedVaultBalanceIfAbsentAsync#0
 KoreNet.API/Services/TreasuryTransferService.cs::ClaimPendingTransfersAsync#0
 KoreNet.API/Services/TreasuryTransferService.cs::CreateTransferAsync#0
-KoreNet.API/Services/TreasuryTransferService.cs::MarkDispatchedAsync#0
 KoreNet.API/Services/TreasuryTransferService.cs::MarkPendingApprovalAsync#0
 KoreNet.API/Services/TreasuryTransferService.cs::MarkSettledAsync#0
 KoreNet.API/Services/TreasuryTransferService.cs::MarkSettlementFailedAsync#0

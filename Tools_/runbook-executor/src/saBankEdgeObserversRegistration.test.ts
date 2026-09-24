@@ -82,9 +82,9 @@ describe('seven-bank shadow observer rollout registration', () => {
   });
 
   it('packages pinned Helm, the script, chart, spec, and all seven bank profiles', () => {
-    expect(dockerfile).toContain('ARG HELM_VERSION=v4.2.3');
+    expect(dockerfile).toContain('ARG HELM_VERSION=v4.3.0');
     expect(dockerfile).toContain(
-      'ARG HELM_SHA256=e9b88b4ee95b18c706839c28d3a0220e5bc470e9cd9262410c90793c45ff8b7c'
+      'ARG HELM_SHA256=86584a54def73570558f66f5111cc53dfed56689637ae32c1201205d494f54fb'
     );
     expect(dockerfile).toContain(
       'COPY Scripts/rb_sa_bank_edge_observers_rollout_001.py'
@@ -156,9 +156,9 @@ describe('seven-bank shadow observer rollout registration', () => {
     expect(source.slice(dispatchStart, dispatchStart + 1600)).toContain(
       "path.join('Scripts', 'rb_sa_bank_edge_postgres_infra_001.py')"
     );
-    expect(dockerfile).toContain('ARG TERRAFORM_VERSION=1.13.3');
+    expect(dockerfile).toContain('ARG TERRAFORM_VERSION=1.16.3');
     expect(dockerfile).toContain(
-      'ARG TERRAFORM_SHA256=71fc43d92ea09907be5d416d2405a6a9c2d1ceaed633f5e175c0af26e8c4b365'
+      'ARG TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8'
     );
     expect(dockerfile).toContain('COPY Infrastructure/edge-nodes/terraform');
     expect(dockerfile).toContain(

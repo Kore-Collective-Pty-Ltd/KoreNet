@@ -1205,10 +1205,44 @@ do not establish that the complete execution path is production-safe.
 | # | Blocker | Effect |
 |---|---|---|
 | V1 | Authoritative sealed evidence not established | Production commitment is `UNRESOLVED` |
-| V2 | Runtime images, data and probe wiring not reverified | Deployment readiness cannot be asserted |
-| V3 | Authority relationship between implementations unresolved | Canonical owner cannot yet be selected |
+| V2 | ~~Runtime images, data and probe wiring not reverified~~ **CLOSED** | Both findings measured false; see V.2 below |
+| V3 | ~~Authority relationship between implementations unresolved~~ **RESOLVED** | Canonical owner selected; see V.3 below |
 | V4 | Signing key / certificate reference for the genesis signer not established | §5 signature and trust-chain checks cannot be implemented |
 | V5 | Intended previous-block reference undefined | §3 chain linkage cannot be validated |
+
+### V.2 Runtime reverification — closed
+
+The two observations in A.3 were re-measured and both are now false:
+
+- `korenet-ledgertruth` is no longer the stub. It runs `genesis-b423c4db87` and serves a
+  48-route OpenAPI document including `POST /api/genesis/execute`, which answers `405`
+  to a `GET` — so the execute path has somewhere to land.
+- `genesis_core.genesis_runs` is no longer empty. Run
+  `01a06d61-c81e-70da-8b3a-a6da02a56159` completed 18/18 sections on 2026-09-04, the day
+  after the original audit.
+
+That run is **not** Block 07 evidence: across 70 audit entries and a finalization report
+it carries no hash, commitment or signature field. It provisions accounts, vaults and
+corridors. Its existence therefore does not bear on V1.
+
+Unresolved and newly observed: `GET /api/genesis/reconcile/health` returns `500`.
+
+### V.3 Canonical owner — resolved
+
+`korenet_infrastructure/genesis/block07_canonical.py` owns the canonical commitment.
+`Block07.Module` keeps the extinguishment ledger, which is a separate concern.
+
+The conflict recorded in B.1 and B.2 has since been repaired in the .NET module and
+those findings are **superseded**:
+
+- `ComputeGenesisBlockHash` no longer takes wall-clock or random input, so a commitment
+  is recomputable from its recorded inputs.
+- `GetGenesisStateAsync` no longer returns `SHA256("genesis-" + epochId)`. It refuses,
+  audits the refusal, and throws.
+
+Both repairs are pinned by `tests/test_genesis_canonical_owner.py`, which also asserts a
+single definition of `COMMITMENT_DOMAIN`. The selection is only durable while the other
+implementations stay out of the role, so it is enforced rather than documented.
 
 ---
 

@@ -59,7 +59,9 @@ FINANCIAL_VOCABULARY = re.compile(
 _ALLOW_ANON = re.compile(r"\[\s*AllowAnonymous\s*(?:\]|\()")
 # Deliberately not the literal "[Authorize]" — see the module docstring.
 _AUTHORIZE = re.compile(r"\[\s*Authorize")
-_CLASS_DECL = re.compile(r"\b(?:public|internal|sealed|abstract|partial|static|\s)*class\s+(\w+)")
+_CLASS_DECL = re.compile(
+    r"\b(?:public|internal|sealed|abstract|partial|static|\s)*class\s+(\w+)"
+)
 _ATTRIBUTE_LINE = re.compile(r"^\s*\[")
 _ROUTE_ATTR = re.compile(r"\[\s*Route\s*\(\s*\"([^\"]*)\"")
 
@@ -81,9 +83,13 @@ def _anon_financial_controllers(root: Path, report: DriftReport) -> None:
             # narrower, separately reviewable decision.
             context: list[str] = [line]
             decl = None
-            for follow in lines[index + 1: index + 12]:
+            for follow in lines[index + 1 : index + 12]:
                 stripped = follow.strip()
-                if not stripped or stripped.startswith("//") or stripped.startswith("///"):
+                if (
+                    not stripped
+                    or stripped.startswith("//")
+                    or stripped.startswith("///")
+                ):
                     continue
                 context.append(follow)
                 m = _CLASS_DECL.search(follow)
@@ -100,9 +106,13 @@ def _anon_financial_controllers(root: Path, report: DriftReport) -> None:
                 continue
             authorized = any(_AUTHORIZE.search(c) for c in context)
             report.add(
-                "ANON_FINANCIAL_CONTROLLER", rel, decl,
-                detail=("class-level [AllowAnonymous] on a financial surface"
-                        + ("; also carries [Authorize" if authorized else "")),
+                "ANON_FINANCIAL_CONTROLLER",
+                rel,
+                decl,
+                detail=(
+                    "class-level [AllowAnonymous] on a financial surface"
+                    + ("; also carries [Authorize" if authorized else "")
+                ),
             )
 
 
@@ -113,13 +123,27 @@ def _anon_financial_controllers(root: Path, report: DriftReport) -> None:
 # Matched on the value, not the name. Each of these is issued by a system and
 # cannot plausibly be a placeholder someone typed.
 CREDENTIAL_SHAPES: list[tuple[str, re.Pattern[str]]] = [
-    ("pem-private-key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----")),
+    (
+        "pem-private-key",
+        re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----"),
+    ),
     ("azure-storage-key", re.compile(r"AccountKey=[A-Za-z0-9+/]{40,}={0,2}")),
     ("servicebus-sas-key", re.compile(r"SharedAccessKey=[A-Za-z0-9+/]{20,}={0,2}")),
-    ("postgres-url-password", re.compile(r"postgres(?:ql)?://[^\s:@/\"']+:[^\s:@/\"']{8,}@")),
-    ("mongodb-url-password", re.compile(r"mongodb(?:\+srv)?://[^\s:@/\"']+:[^\s:@/\"']{8,}@")),
+    (
+        "postgres-url-password",
+        re.compile(r"postgres(?:ql)?://[^\s:@/\"']+:[^\s:@/\"']{8,}@"),
+    ),
+    (
+        "mongodb-url-password",
+        re.compile(r"mongodb(?:\+srv)?://[^\s:@/\"']+:[^\s:@/\"']{8,}@"),
+    ),
     ("amqp-url-password", re.compile(r"amqps?://[^\s:@/\"']+:[^\s:@/\"']{8,}@")),
-    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+    (
+        "jwt",
+        re.compile(
+            r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"
+        ),
+    ),
     ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}")),
     ("slack-token", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}")),
     ("openai-key", re.compile(r"\bsk-[A-Za-z0-9]{32,}")),
@@ -136,8 +160,24 @@ _INERT_LINE = re.compile(
     re.IGNORECASE,
 )
 
-SOURCE_SUFFIXES = (".py", ".cs", ".ts", ".tsx", ".js", ".jsx", ".ps1", ".sh",
-                   ".go", ".java", ".rb", ".json", ".env", ".ini", ".conf", ".toml")
+SOURCE_SUFFIXES = (
+    ".py",
+    ".cs",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".jsx",
+    ".ps1",
+    ".sh",
+    ".go",
+    ".java",
+    ".rb",
+    ".json",
+    ".env",
+    ".ini",
+    ".conf",
+    ".toml",
+)
 MANIFEST_SUFFIXES = (".yaml", ".yml")
 
 
@@ -146,11 +186,10 @@ def _shape_hits(text: str) -> list[tuple[str, int]]:
     hits: list[tuple[str, int]] = []
     lines = text.splitlines()
     for number, line in enumerate(lines, start=1):
-        if _INERT_LINE.search(line):
-            continue
         for shape, pattern in CREDENTIAL_SHAPES:
             if pattern.search(line):
-                hits.append((shape, number))
+                if not _INERT_LINE.search(line):
+                    hits.append((shape, number))
                 break
     return hits
 
@@ -168,7 +207,10 @@ def _hardcoded_literals(root: Path, report: DriftReport) -> None:
             ordinal = seen.get(shape, 0)
             seen[shape] = ordinal + 1
             report.add(
-                "HARDCODED_CREDENTIAL_LITERAL", rel, shape, ordinal,
+                "HARDCODED_CREDENTIAL_LITERAL",
+                rel,
+                shape,
+                ordinal,
                 detail="credential-shaped literal in source; move to Key Vault",
             )
 
@@ -205,7 +247,9 @@ def _manifest_secrets(root: Path, report: DriftReport) -> None:
         def emit(symbol: str, detail: str) -> None:
             ordinal = seen.get(symbol, 0)
             seen[symbol] = ordinal + 1
-            report.add("PLAINTEXT_SECRET_IN_MANIFEST", rel, symbol, ordinal, detail=detail)
+            report.add(
+                "PLAINTEXT_SECRET_IN_MANIFEST", rel, symbol, ordinal, detail=detail
+            )
 
         for shape, _line in _shape_hits(text):
             emit(shape, "credential-shaped literal committed in a manifest")
