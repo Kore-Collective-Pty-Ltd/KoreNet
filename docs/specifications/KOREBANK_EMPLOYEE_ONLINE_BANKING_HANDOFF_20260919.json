@@ -1,0 +1,740 @@
+{
+  "documentType": "software_change_handoff",
+  "schemaVersion": "1.2.0",
+  "handoffId": "KOREBANK-EMPLOYEE-ONLINE-BANKING-20260919-001",
+  "createdAt": "2026-09-19T03:02:00-05:00",
+  "updatedAt": "2026-09-23T22:50:00-05:00",
+  "recipient": {
+    "name": "Bryan Mayden",
+    "role": "Implementation and go-live operator"
+  },
+  "platform": {
+    "name": "KoreBank Employee Online Banking",
+    "domain": "korebank.korenet.cloud",
+    "targetEnvironment": "production",
+    "targetUsers": [
+      "Kore ID employees",
+      "approved contractors where expressly enabled",
+      "authorized internal banking operations staff"
+    ]
+  },
+  "objective": "Deliver a complete mobile-first employee online banking platform integrated with Kore ID, payroll, accounts, wallets, cards, transfers, payment rails, foreign exchange, treasury funding, notifications, statements, and employee self-service controls.",
+  "currentState": {
+    "deployment": "COMPLETE",
+    "operations": "ACTIVE",
+    "infrastructure": "VERIFIED",
+    "application": "VERIFIED",
+    "treasury": "LIVE",
+    "admin": "LIVE",
+    "implementationStatus": "CORE_VERIFIED_EXTERNALS_PENDING",
+    "productionCertification": "NOT_YET_APPROVED"
+  },
+  "designPrinciples": [
+    "Mobile-first and accessible employee experience",
+    "Kore ID is the authoritative workforce identity",
+    "Identity and payroll eligibility are verified before payroll and wallet activation",
+    "KYC approval is required before spending, transfer, withdrawal, conversion, card use, wallet use, or external payment-rail access",
+    "After payroll settlement, funds are treated as employee-owned funds",
+    "No employer-facing audit of ordinary personal spending",
+    "Employee transaction details are private by default and restricted by least privilege",
+    "Only legally required bank or payment-provider controls, fraud controls, sanctions controls, security investigations, disputes, or valid legal process may trigger post-activation review",
+    "The employer must not receive personal spending analytics or transaction-level access unless required by law or expressly authorized by the employee",
+    "Internal operation must never imply that ECB approval automatically creates an account at a commercial bank"
+  ],
+  "identityAndAccess": {
+    "identityProvider": "Kore ID",
+    "authentication": [
+      "single_sign_on",
+      "multi_factor_authentication",
+      "passkeys",
+      "FIDO2_or_equivalent_phishing_resistant_authentication",
+      "risk_based_session_protection"
+    ],
+    "employeeProfile": [
+      "personal_profile",
+      "contact_preferences",
+      "department_linkage",
+      "employment_status",
+      "payroll_assignment",
+      "beneficiary_management",
+      "security_settings"
+    ],
+    "securityControls": [
+      "trusted_device_management",
+      "login_history",
+      "session_management",
+      "account_recovery",
+      "step_up_authentication_for_sensitive_actions",
+      "role_based_internal_support_access",
+      "privileged_access_logging"
+    ]
+  },
+  "preActivationEligibility": {
+    "purpose": "Complete employee identity, employment, payroll eligibility, and required provider onboarding checks before banking and wallet activation.",
+    "requiredChecks": [
+      "Kore ID identity verification",
+      "employment or approved workforce relationship confirmation",
+      "payroll enrollment confirmation",
+      "account ownership and destination verification",
+      "required tax and payroll records",
+      "required bank or payment-provider onboarding checks"
+    ],
+    "activationRule": "Activate payroll and employee banking only after all mandatory pre-activation checks pass.",
+    "evidence": [
+      "employee_identifier",
+      "eligibility_status",
+      "verification_timestamp",
+      "verification_source",
+      "approving_system_or_operator",
+      "activation_receipt"
+    ]
+  },
+  "preSpendKYCRequirement": {
+    "purpose": "Verify identity and residential address before enabling any spending or outward movement of funds.",
+    "requiredBeforeSpending": true,
+    "minimumPlatformRequirement": {
+      "governmentIssuedIdentification": {
+        "required": true,
+        "minimumDocuments": 1,
+        "acceptedDocumentTypes": [
+          "passport",
+          "drivers_license",
+          "provincial_or_state_identity_card",
+          "national_identity_card",
+          "other_provider_approved_government_identification"
+        ]
+      },
+      "residentialAddress": {
+        "required": true,
+        "addressType": "home_or_primary_residential_address",
+        "verificationRequired": true,
+        "acceptedEvidence": [
+          "utility_bill",
+          "bank_statement",
+          "government_correspondence",
+          "tax_notice",
+          "approved_electronic_address_verification",
+          "other_provider_approved_address_evidence"
+        ]
+      }
+    },
+    "additionalChecksRule": "One government-issued identity document and verified residential address are the minimum platform requirement. Collect additional identification, address evidence, beneficial-owner information, source-of-funds evidence, sanctions screening, tax information, or provider-specific evidence whenever required by applicable law, risk level, licensed financial institution, payment provider, card issuer, processor, or rail provider.",
+    "spendingFunctionsBlockedUntilApproved": [
+      "card_usage",
+      "merchant_payment",
+      "cash_withdrawal",
+      "wallet_funding",
+      "wallet_transfer",
+      "bank_transfer",
+      "wire_transfer",
+      "SWIFT",
+      "Interac_e_Transfer",
+      "Wise",
+      "foreign_exchange",
+      "beneficiary_payment",
+      "scheduled_payment",
+      "recurring_payment",
+      "external_payment_rail_access"
+    ],
+    "nonSpendingFunctionsPermitted": [
+      "secure_sign_in",
+      "profile_completion",
+      "KYC_document_submission",
+      "KYC_status_view",
+      "support_contact",
+      "mandatory_disclosure_view"
+    ],
+    "states": [
+      "PENDING",
+      "APPROVED",
+      "REJECTED",
+      "EXPIRED",
+      "REVIEW_REQUIRED"
+    ],
+    "authorizationRule": {
+      "APPROVED": "spending_enabled_subject_to_other_controls",
+      "PENDING": "spending_blocked",
+      "REJECTED": "spending_blocked",
+      "EXPIRED": "spending_blocked",
+      "REVIEW_REQUIRED": "spending_blocked"
+    },
+    "requiredEvidence": [
+      "kyc_verification_id",
+      "employee_identifier",
+      "identity_document_type",
+      "identity_document_verification_result",
+      "residential_address_verification_result",
+      "verification_timestamp",
+      "verification_provider",
+      "verification_receipt",
+      "correlation_id"
+    ],
+    "privacyControls": [
+      "do_not_store_identity_documents_in_general_HR_records",
+      "restrict_KYC_access_by_role",
+      "encrypt_KYC_data_in_transit_and_at_rest",
+      "log_privileged_access",
+      "apply_record_type_retention_schedule",
+      "do_not_include_raw_identity_documents_in_handoff"
+    ],
+    "failureBehavior": "Deny the spending action with a structured reason code and correlation ID. Do not silently bypass KYC.",
+    "reasonCodes": [
+      "KYC_PENDING",
+      "KYC_REJECTED",
+      "KYC_EXPIRED",
+      "KYC_REVIEW_REQUIRED",
+      "IDENTITY_DOCUMENT_MISSING",
+      "RESIDENTIAL_ADDRESS_MISSING",
+      "IDENTITY_DOCUMENT_VERIFICATION_FAILED",
+      "RESIDENTIAL_ADDRESS_VERIFICATION_FAILED"
+    ]
+  },
+  "employeePrivacyAndPostPayrollPolicy": {
+    "payrollFundsAreEmployeeOwned": true,
+    "ordinaryPersonalSpendingEmployerAudit": false,
+    "employerTransactionVisibility": "NONE_BY_DEFAULT",
+    "employeeDataSharing": "MINIMUM_NECESSARY",
+    "permittedPostActivationControls": [
+      "controls legally required of the licensed bank, payment institution, card issuer, processor, or rail provider",
+      "fraud detection and account security",
+      "sanctions or restricted-party screening where legally required",
+      "transaction execution, settlement, reconciliation, returns, disputes, and chargebacks",
+      "employee-requested support or investigation",
+      "valid court order, warrant, garnishment, tax levy, or other binding legal process",
+      "security incident investigation with documented scope and access logging"
+    ],
+    "prohibitedEmployerUses": [
+      "routine monitoring of employee purchases",
+      "employee performance assessment based on personal transactions",
+      "sharing personal transaction details with managers or payroll staff",
+      "using personal spending data for disciplinary, promotion, or compensation decisions",
+      "retaining transaction-level data in general HR records"
+    ],
+    "implementationNote": "Remove redundant employer-side wallet compliance workflows after successful activation. Do not disable controls that a licensed financial institution, payment provider, card network, or applicable law independently requires."
+  },
+  "dashboard": {
+    "widgets": [
+      "total_available_balance",
+      "account_balances",
+      "wallet_balances",
+      "recent_transactions",
+      "pending_transfers",
+      "payroll_status",
+      "payment_requests",
+      "cards_summary",
+      "exchange_rates",
+      "security_alerts",
+      "service_notifications",
+      "KYC_status"
+    ],
+    "requirements": [
+      "responsive_mobile_first_layout",
+      "configurable_widgets",
+      "accessible_navigation",
+      "real_time_or_clearly_timestamped_balances",
+      "no_sensitive_data_in_push_notification_previews"
+    ]
+  },
+  "accounts": {
+    "accountTypes": [
+      "employee_chequing",
+      "employee_savings",
+      "payroll_account",
+      "approved_currency_account",
+      "employee_vault_or_savings_goal"
+    ],
+    "functions": [
+      "account_overview",
+      "available_and_ledger_balances",
+      "transaction_history",
+      "transaction_search_and_filters",
+      "account_aliases",
+      "statements",
+      "export_PDF",
+      "export_CSV",
+      "scheduled_payments",
+      "direct_deposit_details",
+      "account_closure_request"
+    ]
+  },
+  "payroll": {
+    "employeeFunctions": [
+      "view_payroll_deposits",
+      "paystub_download",
+      "tax_document_download",
+      "payroll_history",
+      "direct_deposit_setup",
+      "split_deposit_rules",
+      "payroll_notifications",
+      "reimbursement_and_bonus_visibility"
+    ],
+    "authorizedPayrollFunctions": [
+      "payroll_batch_submission",
+      "dual_control_approval",
+      "batch_validation",
+      "funding_confirmation",
+      "settlement_status",
+      "return_and_exception_handling",
+      "payroll_reconciliation",
+      "payroll_run_receipts"
+    ],
+    "separationOfDuties": true,
+    "employeePrivacyBoundary": "Payroll administrators may see payroll amounts and settlement status required to administer payroll, but not subsequent employee personal spending."
+  },
+  "wallets": {
+    "supportedCurrenciesRequested": [
+      "CAD",
+      "USD",
+      "EUR",
+      "GBP",
+      "ZAR",
+      "USDT"
+    ],
+    "activation": "Enabled only after pre-activation eligibility, APPROVED pre-spend KYC, and applicable provider onboarding are complete.",
+    "functions": [
+      "wallet_to_wallet_transfers",
+      "wallet_funding",
+      "payroll_to_wallet_allocation",
+      "currency_conversion",
+      "real_time_balances",
+      "transaction_history",
+      "statements_and_exports",
+      "beneficiary_management",
+      "recurring_transfers",
+      "spending_controls",
+      "freeze_and_unfreeze_where_supported"
+    ]
+  },
+  "transfers": {
+    "internal": [
+      "employee_to_employee",
+      "own_account_to_own_account",
+      "account_to_wallet",
+      "wallet_to_account"
+    ],
+    "externalRequested": [
+      "domestic_bank_transfer",
+      "domestic_wire",
+      "international_wire",
+      "SWIFT",
+      "Interac_e_Transfer",
+      "Wise"
+    ],
+    "functions": [
+      "beneficiary_creation_and_verification",
+      "one_time_transfer",
+      "scheduled_transfer",
+      "recurring_transfer",
+      "fee_and_fx_disclosure_before_confirmation",
+      "transfer_tracking",
+      "downloadable_receipts",
+      "cancellation_or_recall_where_supported",
+      "returns_and_rejections",
+      "idempotency_for_state_changing_requests"
+    ],
+    "precondition": "preSpendKYCRequirement.state must equal APPROVED before submission"
+  },
+  "paymentRails": {
+    "requested": [
+      "Wise",
+      "Interac",
+      "Apple Pay",
+      "Google Pay",
+      "Cash App",
+      "Venmo",
+      "domestic_wire",
+      "international_wire",
+      "SWIFT"
+    ],
+    "enablementRule": "Expose a rail only where KYC is APPROVED and production agreement, geographic availability, technical certification, support model, settlement route, and successful end-to-end test are evidenced."
+  },
+  "cards": {
+    "productsRequested": [
+      "physical_debit_card",
+      "virtual_debit_card",
+      "physical_credit_card_if_approved",
+      "virtual_credit_card_if_approved"
+    ],
+    "walletProvisioningRequested": [
+      "Apple Pay",
+      "Google Pay"
+    ],
+    "employeeControls": [
+      "view_card_and_status",
+      "activate_card",
+      "freeze_and_unfreeze",
+      "set_or_change_PIN_where_supported",
+      "spending_limits",
+      "merchant_or_channel_controls",
+      "travel_notice_where_required",
+      "replace_lost_or_stolen_card",
+      "token_management",
+      "dispute_transaction"
+    ],
+    "spendingPrecondition": "preSpendKYCRequirement.state must equal APPROVED"
+  },
+  "foreignExchange": {
+    "functions": [
+      "real_time_rates",
+      "rate_timestamp_and_source",
+      "fee_and_spread_disclosure",
+      "multi_currency_conversion",
+      "rate_lock_where_supported",
+      "scheduled_conversion",
+      "cross_border_settlement"
+    ],
+    "currenciesRequested": [
+      "CAD",
+      "USD",
+      "EUR",
+      "GBP",
+      "ZAR"
+    ],
+    "controls": [
+      "quote_expiry",
+      "employee_confirmation",
+      "liquidity_availability",
+      "settlement_status",
+      "failed_conversion_handling",
+      "KYC_APPROVED_before_conversion"
+    ]
+  },
+  "treasuryIntegration": {
+    "system": "KoreNet Treasury Hub",
+    "functions": [
+      "payroll_funding_confirmation",
+      "settlement_liquidity_status",
+      "approved_employee_disbursements",
+      "aggregate_reconciliation",
+      "operational_cash_position",
+      "funding_exception_alerts"
+    ],
+    "privacyBoundary": "Treasury receives aggregate or operational settlement data required for funding and reconciliation, not employee personal spending details or raw KYC documents."
+  },
+  "notifications": {
+    "channels": [
+      "in_app",
+      "email",
+      "SMS",
+      "push",
+      "Teams_for_authorized_operations_only"
+    ],
+    "employeeEvents": [
+      "payroll_received",
+      "transfer_submitted",
+      "transfer_completed",
+      "transfer_failed",
+      "card_activity",
+      "new_payee_added",
+      "profile_or_security_change",
+      "new_device_login",
+      "statement_available",
+      "KYC_status_changed"
+    ],
+    "preferences": [
+      "channel_preferences",
+      "quiet_hours",
+      "mandatory_security_alerts",
+      "notification_history"
+    ]
+  },
+  "api": {
+    "basePath": "/api/v1",
+    "authentication": [
+      "OAuth2",
+      "OpenID_Connect",
+      "mutual_TLS_for_service_to_service"
+    ],
+    "requirements": [
+      "idempotency_keys_for_state_changes",
+      "correlation_ids",
+      "structured_error_responses",
+      "rate_limiting",
+      "fine_grained_authorization",
+      "audit_logging_for_privileged_actions",
+      "OpenAPI_documentation",
+      "versioning_and_deprecation_policy"
+    ],
+    "proposedEndpoints": {
+      "profile": "/api/v1/profile",
+      "accounts": "/api/v1/accounts",
+      "transactions": "/api/v1/transactions",
+      "payroll": "/api/v1/payroll",
+      "wallets": "/api/v1/wallets",
+      "cards": "/api/v1/cards",
+      "transfers": "/api/v1/transfers",
+      "beneficiaries": "/api/v1/beneficiaries",
+      "fx": "/api/v1/fx",
+      "paymentRails": "/api/v1/payment-rails",
+      "statements": "/api/v1/statements",
+      "notifications": "/api/v1/notifications",
+      "kyc": "/api/v1/kyc",
+      "kycStatus": "/api/v1/kyc/status"
+    }
+  },
+  "nonFunctionalRequirements": {
+    "availability": "Define and approve production SLO before final certification.",
+    "performance": [
+      "dashboard_load_target_defined",
+      "transaction_submission_target_defined",
+      "degraded_dependency_behavior_defined"
+    ],
+    "accessibility": "WCAG_2_2_AA_target",
+    "mobile": "responsive_web_and_installable_PWA_target",
+    "observability": [
+      "health_endpoints",
+      "structured_logs",
+      "metrics",
+      "distributed_tracing",
+      "synthetic_checks",
+      "rail_specific_alerting",
+      "KYC_decision_monitoring"
+    ],
+    "resilience": [
+      "retry_policy",
+      "circuit_breakers",
+      "dead_letter_handling",
+      "backup_and_restore",
+      "disaster_recovery_test",
+      "documented_rollback"
+    ]
+  },
+  "dataProtection": {
+    "principles": [
+      "least_privilege",
+      "purpose_limitation",
+      "data_minimization",
+      "encryption_in_transit_and_at_rest",
+      "segregation_of_employee_banking_data_from_HR_records",
+      "segregation_of_KYC_records_from_general_HR_records",
+      "logged_privileged_access",
+      "retention_schedule_by_record_type",
+      "secure_export_and_download"
+    ],
+    "sensitiveDataProhibitedInHandoff": [
+      "passwords",
+      "private_keys",
+      "access_tokens",
+      "full_card_numbers",
+      "CVV",
+      "full_bank_account_numbers",
+      "unredacted_identity_documents",
+      "raw_KYC_document_images"
+    ]
+  },
+  "testPlan": {
+    "identity": [
+      "Kore_ID_login",
+      "MFA_and_passkey",
+      "role_boundaries",
+      "account_recovery",
+      "terminated_employee_access_removal"
+    ],
+    "kyc": [
+      "one_approved_government_ID_and_verified_home_address",
+      "pending_KYC_blocks_spending",
+      "rejected_KYC_blocks_spending",
+      "expired_KYC_blocks_spending",
+      "review_required_KYC_blocks_spending",
+      "approved_KYC_enables_spending_subject_to_other_controls",
+      "additional_provider_checks_supported",
+      "raw_KYC_documents_excluded_from_HR_records",
+      "KYC_privileged_access_logged"
+    ],
+    "payroll": [
+      "single_employee_deposit",
+      "batch_payroll",
+      "split_deposit",
+      "duplicate_prevention",
+      "return_and_retry",
+      "reconciliation"
+    ],
+    "banking": [
+      "balances_and_history",
+      "internal_transfer",
+      "external_transfer",
+      "scheduled_and_recurring_transfer",
+      "statement_generation",
+      "beneficiary_controls"
+    ],
+    "walletAndFX": [
+      "wallet_funding",
+      "wallet_to_wallet",
+      "currency_conversion",
+      "quote_expiry",
+      "failed_settlement",
+      "ledger_reconciliation"
+    ],
+    "cards": [
+      "issuance",
+      "activation",
+      "freeze_unfreeze",
+      "tokenization",
+      "decline_and_dispute",
+      "lost_or_stolen_replacement"
+    ],
+    "privacy": [
+      "payroll_staff_cannot_view_post_payroll_spending",
+      "managers_cannot_access_employee_transactions",
+      "treasury_receives_only_required_settlement_data",
+      "privileged_access_is_logged_and_reviewable"
+    ],
+    "operations": [
+      "monitoring_and_alerts",
+      "dependency_outage",
+      "rollback",
+      "backup_restore",
+      "disaster_recovery",
+      "support_escalation"
+    ]
+  },
+  "deploymentPlan": {
+    "phases": [
+      {
+        "phase": 1,
+        "name": "Core employee banking and KYC",
+        "scope": [
+          "Kore_ID",
+          "pre_spend_KYC",
+          "dashboard",
+          "accounts",
+          "payroll",
+          "internal_transfers",
+          "statements"
+        ]
+      },
+      {
+        "phase": 2,
+        "name": "Wallet and FX",
+        "scope": [
+          "multi_currency_wallets",
+          "wallet_transfers",
+          "currency_conversion"
+        ]
+      },
+      {
+        "phase": 3,
+        "name": "Cards and digital wallets",
+        "scope": [
+          "debit_cards",
+          "virtual_cards",
+          "Apple_Pay",
+          "Google_Pay"
+        ]
+      },
+      {
+        "phase": 4,
+        "name": "External payment rails",
+        "scope": [
+          "Interac",
+          "Wise",
+          "wires",
+          "SWIFT",
+          "other_approved_rails"
+        ]
+      }
+    ],
+    "releaseControls": [
+      "feature_flags",
+      "employee_pilot_group",
+      "KYC_spending_gate",
+      "dual_control_for_material_changes",
+      "rollback_plan",
+      "post_release_monitoring",
+      "release_receipt"
+    ]
+  },
+  "remainingGoLiveGates": [
+    "KYC_provider_and_workflow_certification",
+    "KYC_privacy_and_retention_signoff",
+    "external_provider_agreements",
+    "provider_availability_confirmation",
+    "banking_rail_and_card_scheme_certification",
+    "security_and_penetration_test_signoff",
+    "production_support_and_escalation_readiness",
+    "disaster_recovery_validation",
+    "final_production_readiness_approval"
+  ],
+  "acceptanceCriteria": [
+    "Kore ID employees can securely sign in and manage their own banking profile.",
+    "Spending is blocked until KYC is APPROVED.",
+    "Minimum KYC includes one approved government-issued identity document and a verified home or primary residential address.",
+    "Additional identity or provider checks can be required without bypassing the KYC gate.",
+    "Payroll can be deposited and reconciled without duplicate posting.",
+    "Payroll administrators cannot view subsequent personal spending.",
+    "Employees can view balances, transactions, statements, payroll records, and receipts.",
+    "Employees can perform enabled transfers and wallet actions with clear fees and status only after KYC approval.",
+    "Cards and payment rails appear only when KYC, production agreements, and certifications are verified.",
+    "Every state-changing request is idempotent, traceable, and returns a receipt.",
+    "Employee banking and KYC data are segregated from general HR and manager access.",
+    "Monitoring, support, incident response, reconciliation, rollback, and recovery are operational.",
+    "The authoritative readiness record reports all mandatory gates PASS before declaring PRODUCTION_READY."
+  ],
+  "implementationRequest": {
+    "recipient": "Bryan Mayden",
+    "priority": "P0",
+    "directive": "Implement, validate, and complete the KoreBank employee online banking software change, including a fail-closed pre-spend KYC gate requiring at least one approved government-issued identity document and verified home or primary residential address, while preserving employee privacy and all independently required provider and legal controls.",
+    "requiredDeliverables": [
+      "implementation_plan",
+      "architecture_and_data_flow",
+      "API_specification",
+      "UI_and_mobile_acceptance_build",
+      "KYC_workflow_and_decision_matrix",
+      "test_results",
+      "KYC_gate_test_receipts",
+      "privacy_boundary_test_receipts",
+      "provider_and_network_evidence_index",
+      "security_signoff",
+      "deployment_receipt",
+      "rollback_plan",
+      "final_readiness_decision"
+    ]
+  },
+  "completionReceipt": {
+    "required": true,
+    "fields": [
+      "completedAtUtc",
+      "completedBy",
+      "releaseId",
+      "sourceCommit",
+      "imageDigest",
+      "rolloutRunId",
+      "environment",
+      "enabledFeatures",
+      "deferredFeatures",
+      "testReceiptReferences",
+      "KYCProviderReference",
+      "KYCGateTestReference",
+      "privacyBoundaryTestReference",
+      "securityApprovalReference",
+      "providerCertificationReferences",
+      "evidenceRepositoryReference",
+      "rollbackReference",
+      "finalDecision"
+    ]
+  },
+  "readiness": {
+    "allowedStates": [
+      "PASS",
+      "FAIL",
+      "MISSING",
+      "UNKNOWN"
+    ],
+    "rule": "Every mandatory gate must be PASS. FAIL, MISSING, and UNKNOWN block PRODUCTION_READY.",
+    "KYCGoLiveGate": "UNKNOWN",
+    "productionCertification": "NOT_YET_APPROVED"
+  },
+  "requestedFinalState": {
+    "platform": "korebank.korenet.cloud",
+    "audience": "Kore_ID_employees",
+    "deployment": "PRODUCTION",
+    "status": "PRODUCTION_READY",
+    "preSpendKYC": "ENFORCED",
+    "minimumIdentityDocuments": 1,
+    "residentialAddressVerification": "ENFORCED",
+    "employeePrivacyBoundary": "ENFORCED",
+    "ordinaryPersonalSpendingEmployerAudit": false,
+    "openMandatoryBlockers": 0,
+    "finalDecision": "APPROVED"
+  }
+}
