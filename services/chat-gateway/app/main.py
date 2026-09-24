@@ -82,9 +82,8 @@ async def _presence_sync_once() -> dict:
     statusPath) actually answers, so the Presence Mesh reflects real probes of
     the control plane rather than declared config. Fail-open per server."""
     catalog = load_hub_catalog(settings)
-    beat = 0
-    down = 0
     cid = get_correlation_id()
+    targets: list[tuple[dict, str]] = []
     await brain.heartbeat(
         http(),
         agent_id="chat-gateway",
@@ -99,30 +98,39 @@ async def _presence_sync_once() -> dict:
         url = s.get("probeUrl")
         if not url or not s.get("deployed", True):
             continue
-        try:
-            resp = await http().get(url, timeout=5.0)
-            up = resp.status_code < 500
-            status_code: int | None = resp.status_code
-        except httpx.HTTPError:
-            up, status_code = False, None
-        res = await brain.heartbeat(
-            http(),
-            agent_id=f"mcp:{s['key']}",
-            state="online" if up else "offline",
-            activity="serving" if up else "unreachable",
-            consciousness="aware" if up else "dormant",
-            context={
-                "probeUrl": url,
-                "httpStatus": status_code,
-                "kind": s.get("kind"),
-                "tier": s.get("tier"),
-            },
-            correlation_id=cid,
-        )
-        if res.get("ok"):
-            beat += 1
-        if not up:
-            down += 1
+        targets.append((s, url))
+
+    # Bounded concurrency: 120+ servers x 5s timeouts sequentially would outlast
+    # the presence stale window (90s) and mark healthy rows stale between sweeps.
+    sem = asyncio.Semaphore(16)
+
+    async def one(s: dict, url: str) -> tuple[bool, bool]:
+        async with sem:
+            try:
+                resp = await http().get(url, timeout=5.0)
+                up = resp.status_code < 500
+                status_code: int | None = resp.status_code
+            except httpx.HTTPError:
+                up, status_code = False, None
+            res = await brain.heartbeat(
+                http(),
+                agent_id=f"mcp:{s['key']}",
+                state="online" if up else "offline",
+                activity="serving" if up else "unreachable",
+                consciousness="aware" if up else "dormant",
+                context={
+                    "probeUrl": url,
+                    "httpStatus": status_code,
+                    "kind": s.get("kind"),
+                    "tier": s.get("tier"),
+                },
+                correlation_id=cid,
+            )
+            return bool(res.get("ok")), up
+
+    results = await asyncio.gather(*(one(s, u) for s, u in targets))
+    beat = sum(1 for ok, _ in results if ok)
+    down = sum(1 for _, up in results if not up)
     return {
         "heartbeats": beat,
         "unreachable": down,
