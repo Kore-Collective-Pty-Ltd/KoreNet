@@ -89,6 +89,7 @@ def main() -> None:
         "batchOffset": int(os.environ.get("IN_OFFSET", "0")),
         "batchSize": int(os.environ.get("IN_SIZE", "50")),
         "maxFailures": int(os.environ.get("IN_MAXFAIL", "3")),
+        "excludeDeployments": [x.strip() for x in os.environ.get("IN_EXCLUDE", "").split(",") if x.strip()],
     }
     got_hash = hashlib.sha256(canonicalize(params).encode()).hexdigest()
     if env.get("parametersSha256") != got_hash:
