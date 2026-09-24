@@ -120,6 +120,8 @@ import { dispatchFnbR1ProvisionRunbook, FNB_R1_PROVISION_RUNBOOK_ID } from './fn
 import { dispatchThoriumActivation, FNB_THORIUM_ACTIVATION_RUNBOOK_ID } from './fnbThoriumActivation';
 import { executorDnsKube, executorDnsPreflight, verifyExecutorConfigurationHandoff } from './executorPnrDnsRepairRunbook';
 import { executeThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID, type FnbThoriumEftResult } from './fnbThoriumEftRunbook';
+import { executeGenesisBurn, GENESIS_BURN_RUNBOOK_ID, type GenesisBurnResult } from './genesisBurnRunbook';
+import { provisionBenjiiSigningCertificate, BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID, type BenjiiCertificateResult } from './benjiiSigningCertificateRunbook';
 import { createExecutorPersistence, type ExecutorPersistence } from './executorPersistence';
 import {
   executeFnbKoreCollectiveR25m,
@@ -255,6 +257,14 @@ import {
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
 } from './omegaFinalRolloutRunbook';
+import {
+  dispatchVerificationMcpRolloutRunbook,
+  MCP_VERIFICATION_ROLLOUT_RUNBOOK_ID,
+} from './verificationMcpRolloutRunbook';
+import {
+  dispatchGenesisMcpRolloutRunbook,
+  MCP_GENESIS_ROLLOUT_RUNBOOK_ID,
+} from './genesisMcpRolloutRunbook';
 import {
   dispatchSentinelRecoveryRunbook,
   SENTINEL_RECOVERY_RUNBOOK_ID,
@@ -405,6 +415,8 @@ const EMIRATES_TENANT_PORTAL_ROLLOUT_RUNBOOK_ID =
 const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
   'RB-CRM-BENJII-SEARCH-ROLLOUT-001';
 const HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
+const KORETRADEX_INGRESS_RECONCILE_RUNBOOK_ID = 'RB-KORETRADEX-INGRESS-RECONCILE-001';
+const KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID = 'RB-KORETRADEX-GITOPS-PREPARE-001';
 const ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID =
   'RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001';
 const TRUSTED_AUTHORITY_REGISTRY_ROTATE_RUNBOOK_ID =
@@ -2244,6 +2256,8 @@ type RunbookExecutionResult =
   | FnbFourOne7R10mResult
   | FnbR1EftResult
   | FnbThoriumEftResult
+  | GenesisBurnResult
+  | BenjiiCertificateResult
   | FnbKoreCollectiveR25mResult
   | MlgIoltaWfAchResult
   | {
@@ -2747,6 +2761,50 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Dry-run by default. Changes only Thorium enablement flags on the fixed executor, preserving its approved running image and canonical QA credential references. Requires signed verified-empty evidence matching current pods and recovery/quiescence attestations. Detached worker repeats approval expiry/signature, PNR and snapshot checks. No financial submission, RBAC, credentials, image or storage mutation; guarded flags-only rollback refuses concurrent drift. Each payment still requires its own approval.',
+  },
+  {
+    runbookId: BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID,
+    title: 'Benjii Separate Evidence Signing Certificate',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BENJII_SIGNING_CERTIFICATE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-benjii-signing-certificate',
+    requiredParams: ['tenantId', 'causationId', 'idempotencyId', 'expectedAttestationKeyId',
+      'expectedAttestationPublicKeySha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-BENJII-SIGNING-CERTIFICATE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Plan-only by default. Creates a separate non-exportable EC P-256, internally self-signed evidence certificate in koreconfigsa. Preserves the signed original-key binding. No private-key retrieval, original-key adoption, RBAC, mTLS, signing-authority or trust activation. Durable claim and shared approval/PNR gates required; ambiguous issuance is UNKNOWN and is never automatically retried. New fingerprint requires owner review before use.',
+  },
+  {
+    runbookId: GENESIS_BURN_RUNBOOK_ID,
+    title: 'Genesis 500T KORE Contract Burn',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GENESIS_BURN', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-genesis-signed-transaction',
+    requiredParams: ['tenantId', 'causationId', 'idempotencyId', 'bindingSha256',
+      'amount', 'token', 'signedTransaction', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-genesis-burn-500t-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Validation-only by default. Requires a reviewed contract/source/code-hash binding and an already signed burn(uint256) transaction. Live broadcast requires runtime enablement, shared approval/PNR gates and durable uniqueness. Broadcast occurs once; missing or ambiguous receipt is UNKNOWN, never local success. Does not finalize historical Genesis or mutate M0/M1 ledger records.',
   },
   {
     runbookId: FNB_THORIUM_EFT_RUNBOOK_ID,
@@ -4172,6 +4230,50 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Image-only upgrade of existing korenet-copilot/mcp-bob. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, Bob suite readiness, and automatic rollback. Never changes credentials, RBAC, replicas, or configuration. Suite readiness does not attest executor credentials.',
   },
   {
+    runbookId: MCP_VERIFICATION_ROLLOUT_RUNBOOK_ID,
+    title: 'Verification MCP Scoped Immutable Image Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_VERIFICATION_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: ['image', 'rollbackImage', 'sourceCommit', 'expectedUid', 'expectedSpecSha256', 'rollbackOnFailure', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Existing akskoreneet/korenet-copilot/mcp-verification only. Image-only CAS update; validates UID/spec baseline, Ready owned pod digests, server dry-run and public readiness. Restores only its own unchanged target spec on failure. Requires reviewed image/source provenance and existing signed approval/PNR gates; never changes credentials, replicas or RBAC.',
+  },
+  {
+    runbookId: MCP_GENESIS_ROLLOUT_RUNBOOK_ID,
+    title: 'Genesis MCP Scoped Immutable Image Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_GENESIS_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'expectedSnapshotSha256',
+      'buildEvidenceSha256', 'rollbackEvidenceSha256', 'correlationId',
+      'rollbackOnFailure', 'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Genesis-only image update; requires signed evidence, fresh owned-pod snapshot, verified source CI/runtime hash, TLS SDK probes without cookies, per-pod verification and compare-and-swap rollback. No Genesis activation or configuration changes.',
+  },
+  {
     runbookId: SENTINEL_RECOVERY_RUNBOOK_ID,
     title: 'Sentinel Exact-Target Recovery',
     registered: true,
@@ -5203,6 +5305,47 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Fixed-scope recovery for the stale korenet Bitcoin StatefulSet pod. Validates the pending controller revision and bound PVC identity, deletes only ordinal pod 0, and verifies the replacement revision, readiness, and unchanged PVC.',
   },
   {
+    runbookId: KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID,
+    title: 'KoreTradeX Scoped GitOps Preparation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORETRADEX_GITOPS_PREPARE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_koretradex_gitops_prepare_001.py',
+    requiredParams: ['action', 'operationId', 'snapshot', 'snapshotSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORETRADEX-GITOPS-PREPARE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Disabled by default. Separately approved PAUSE and OVERRIDE phases preserve revision and other Helm parameters. Requires durable recovery storage and verified render evidence before activation. No ingress deletion, full sync, prune, revision advance or automatic resume. WAITING_FOR_APPLICATIONSET is not completed preparation.',
+  },
+  {
+    runbookId: KORETRADEX_INGRESS_RECONCILE_RUNBOOK_ID,
+    title: 'KoreTradeX Ingress Collision Reconciliation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORETRADEX_INGRESS_RECONCILE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_koretradex_ingress_reconcile_001.py',
+    requiredParams: ['specSha256', 'declaredIngressSha256', 'retireIngresses', 'verificationOnly'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORETRADEX-INGRESS-RECONCILE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Disabled by default pending reviewed GitOps retirement. Retires only default/korenet-koretradex after the Helm-owned ingress has been removed through its owning ArgoCD application. Refuses additional claimants before deletion, controller-managed targets, duplicate targets and an implicit execution mode. Keeps the declared console and Trading site separate. Spec and declared ingress remain SHA-256 pinned.',
+  },
+  {
     runbookId: CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID,
     title: 'CRM Benjii Search Static Asset Rollout',
     registered: true,
@@ -6067,7 +6210,6 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
   ['RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001', 'EMP-001 January Payroll Standard Bank Treasury', 'CRITICAL', 'config/runbooks/rb-emp001-january-payroll-stdbank-treasury-001.yaml'],
   ['RB-ETH-KKUSD-TRANSFER-100K-001', 'ETH KKUSD Transfer 100K', 'CRITICAL', 'config/runbooks/rb-eth-kkusd-transfer-100k-001.yaml'],
   ['RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616', 'FNB to Capitec PayShap 500 ZAR T0', 'CRITICAL', 'config/runbooks/rb-fnb-capitec-payshap-500zar-t0-20260616.yaml'],
-  ['RB-GENESIS-BURN-500T-001', 'Genesis Burn 500T', 'CRITICAL', 'config/runbooks/rb-genesis-burn-500t-001.yaml'],
   ['RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1', 'Ibutho Defence Standard Bank Trusted Link', 'HIGH', 'config/runbooks/rb-ibutho-defence-stdbank-trusted-link-v1.yaml'],
   ['RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612', 'Metrobank CHF 500M Fideliter Global Resync', 'CRITICAL', 'config/runbooks/rb-metrobank-chf-500m-fideliter-global-resync-20260612.yaml'],
   ['RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001', 'MLG IOLTA Sovereign Payout', 'CRITICAL', 'config/runbooks/rb-mlg-iolta-sovereign-payout-001.yaml'],
@@ -6459,6 +6601,10 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
   }
 
   if (isFnbThoriumEftResult(result)) {
+    return { ...result };
+  }
+
+  if ('canonicalGenesisFinalized' in result || 'certificateProvisioning' in result) {
     return { ...result };
   }
 
@@ -7852,8 +7998,8 @@ function createMcpServer(): McpServer {
               risk: 'CRITICAL',
               specPath: 'config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml',
               registrationStatus: 'REGISTERED_BOOTSTRAP_REQUIRED',
-              implementationStatus: 'BLOCKED_CIRCULAR_AUTHORITY_RECOVERY',
-              note: 'REGISTRATION-ONLY. The trusted registry cannot authorize replacement of its own public key after signer drift. A separately attested Phase-0 operator must validate and stage the public-key-only Key Vault version change; private keys are never exported. No dispatcher is bound.',
+              implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+              note: 'REGISTRATION-ONLY. No dispatcher is bound and the public-key-only mutation is not implemented. The earlier signer-drift circularity was disproven on 2026-09-23 - the live registry accepts signatures from the scoped key - so the remaining block is unbuilt implementation, not authority recovery. A separately attested Phase-0 operator must still validate and stage the Key Vault version change; private keys are never exported.',
             },
             {
               runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
@@ -9952,6 +10098,51 @@ function createMcpServer(): McpServer {
         });
         throw new Error(`[RUNBOOK] ${HEALTH_RESTART_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review stale pod revision and PVC preservation evidence.`);
       }
+    } else if (runbookId === KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_koretradex_gitops_prepare_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters,
+      );
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID} failed. Inspect durable recovery evidence; do not resume automation or retry an ambiguous write blindly.`);
+      }
+      const preparation = z.object({
+        phase: z.enum(['DRY_RUN_VALIDATED', 'WAITING_FOR_APPLICATIONSET', 'AUTOMATION_PAUSED', 'PREPARED_AUTOMATION_PAUSED']),
+        action: z.enum(['PAUSE', 'OVERRIDE', 'VERIFY', 'ROLLBACK_OVERRIDE']),
+        automaticResume: z.literal(false),
+        ingressDeleted: z.literal(false),
+        fullSyncRequested: z.literal(false),
+      }).parse(JSON.parse(dispatched.stdoutTail.trim().split('\n').at(-1) ?? '{}'));
+      result = {
+        status: dispatched.status,
+        message: `GitOps preparation phase: ${preparation.phase}. No ingress deletion or production cutover was performed.`,
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+    } else if (runbookId === KORETRADEX_INGRESS_RECONCILE_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_koretradex_ingress_reconcile_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KORETRADEX_INGRESS_RECONCILE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${KORETRADEX_INGRESS_RECONCILE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review ingress claimant and rollback evidence for koretradex.korenet.cloud.`);
+      }
     } else if (runbookId === KOREBANK_SITE_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchKoreBankSiteRolloutRunbook(
         corrId,
@@ -10180,6 +10371,22 @@ function createMcpServer(): McpServer {
             `Verify kubeconfig path, PNR Armed, helm/kubectl reachability. Review stdout/stderr tails.`
         );
       }
+    } else if (runbookId === MCP_GENESIS_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchGenesisMcpRolloutRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, dispatched.rollback === 'FAILED' ? 'CRITICAL' : 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}; rollback=${dispatched.rollback}`);
+      }
     } else if (runbookId === SENTINEL_RECOVERY_RUNBOOK_ID) {
       const dispatched = await dispatchSentinelRecoveryRunbook(corrId, runbookId, parameters);
       result = {
@@ -10200,6 +10407,22 @@ function createMcpServer(): McpServer {
           script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+      }
+    } else if (runbookId === MCP_VERIFICATION_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchVerificationMcpRolloutRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}; rollback=${dispatched.rollback}`);
       }
     } else if (
       runbookId === FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID
@@ -11646,6 +11869,42 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID) {
+      try {
+        result = await provisionBenjiiSigningCertificate({ parameters, correlationId: corrId, persistence: executionStore });
+        if (result.status === 'FAILED') {
+          throw new Error('Certificate outcome UNKNOWN; inspect durable evidence without retrying issuance.');
+        }
+      } catch {
+        log(corrId, 'CRITICAL', 'BENJII_CERTIFICATE_PROVISIONING_FAILED', {
+          runbookId, tenantId: parameters['tenantId'], causationId: parameters['causationId'],
+          message: 'Inspect durable certificate evidence and vault metadata before any retry.',
+        });
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-vault-errors', {
+          event: 'BENJII_CERTIFICATE_PROVISIONING_FAILED', runbookId,
+          tenantId: parameters['tenantId'], causationId: parameters['causationId'],
+          message: 'Issuance failed or is unverified. No trust activated. Do not automatically retry.',
+        });
+        throw new Error('Benjii certificate provisioning failed or is UNKNOWN; inspect durable evidence before retry.');
+      }
+    } else if (runbookId === GENESIS_BURN_RUNBOOK_ID) {
+      try {
+        result = await executeGenesisBurn({ parameters, correlationId: corrId, persistence: executionStore });
+      } catch {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-settlement-errors', {
+          event: 'GENESIS_BURN_EXECUTION_FAILED', runbookId,
+          causationId: parameters['causationId'], tenantId: parameters['tenantId'],
+          message: 'Genesis burn failed. Inspect durable evidence; do not automatically retry.',
+        });
+        throw new Error('Genesis burn failed. Inspect durable evidence; do not automatically retry.');
+      }
+      if (result.status === 'FAILED') {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-settlement-errors', {
+          event: 'GENESIS_BURN_NOT_CONFIRMED', runbookId, result,
+          causationId: parameters['causationId'], tenantId: parameters['tenantId'],
+        });
+        throw new Error(`Genesis burn ${result.executionStatus}; no automatic retry. Evidence: ${result.evidenceId}`);
+      }
     } else if (runbookId === FNB_THORIUM_EFT_RUNBOOK_ID) {
       try {
         result = await executeThoriumEft({ parameters, correlationId: corrId, persistence: executionStore });

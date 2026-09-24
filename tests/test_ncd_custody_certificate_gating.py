@@ -10,6 +10,7 @@ the portal.
 from __future__ import annotations
 
 import ast
+import json
 import os
 import sys
 from datetime import datetime, timezone
@@ -110,6 +111,61 @@ def test_incomplete_confirmations_are_rejected(monkeypatch, entry):
 def test_malformed_config_fails_closed(monkeypatch):
     monkeypatch.setenv("KORE_CUSTODY_CONFIRMATIONS", "{not json")
     assert is_custody_registration_verified("CLEARSTREAM", INSTRUMENT) is False
+
+
+def test_portal_mounts_custody_confirmation_file_read_only():
+    import yaml
+
+    manifest = Path(__file__).resolve().parents[1] / "services/ncd-portal/k8s.yaml"
+    resources = list(yaml.safe_load_all(manifest.read_text(encoding="utf-8")))
+    workload = next(item for item in resources if item.get("kind") == "StatefulSet")
+    pod = workload["spec"]["template"]["spec"]
+    portal = next(item for item in pod["containers"] if item["name"] == "ncd-portal")
+    environment = {item["name"]: item for item in portal["env"]}
+    mount = next(item for item in portal["volumeMounts"] if item["name"] == "custody-confirmations")
+    volume = next(item for item in pod["volumes"] if item["name"] == mount["name"])
+    assert mount["readOnly"] is True
+    assert "subPath" not in mount
+    assert volume["secret"]["secretName"] == "ncd-custody-confirmations"
+    assert volume["secret"]["optional"] is True
+    assert volume["secret"]["defaultMode"] == 0o440
+    assert volume["secret"]["items"] == [{"key": "confirmations.json", "path": "confirmations.json"}]
+    assert environment["KORE_CUSTODY_CONFIRMATIONS_FILE"]["value"] == mount["mountPath"] + "/confirmations.json"
+    assert all(
+        mount["name"] not in {item["name"] for item in container.get("volumeMounts", [])}
+        for container in pod["containers"] if container["name"] != "ncd-portal"
+    )
+
+
+@pytest.mark.parametrize("feed_state", ["matching", "missing", "malformed", "wrong_isin", "wrong_reference"])
+def test_creation_uses_confirmation_file(monkeypatch, tmp_path, feed_state):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "services/ncd-portal"))
+    from ncd_update_guard import ProtectedAssetBoundaryViolation, validate_instrument_registration
+
+    record = {
+        "isin": "US5949181045", "cusip": "594918104", "cins": "",
+        "include_euroclear": True, "amount": "1.00", "currency": "USD",
+        "pof_euroclear_ref": "TEST-ONLY-REFERENCE", "pof_custody_ref": "TEST-CUSTODY",
+        "pof_account_ref": "TEST-ACCOUNT", "deposit_ref": "TEST-DEPOSIT",
+        "deposit_amount": "1.00", "deposit_currency": "USD", "deposit_status": "CONFIRMED",
+    }
+    path = tmp_path / "confirmations.json"
+    monkeypatch.setenv("KORE_CUSTODY_CONFIRMATIONS_FILE", str(path))
+    instrument = "OTHER-INSTRUMENT" if feed_state == "wrong_isin" else record["isin"]
+    reference = "TEST-WRONG-REFERENCE" if feed_state == "wrong_reference" else record["pof_euroclear_ref"]
+    contents = json.dumps({f"EUROCLEAR:{instrument}": {"reference": reference, "source": "offline-test"}})
+    if feed_state != "missing":
+        path.write_text("{not json" if feed_state == "malformed" else contents, encoding="utf-8")
+    if feed_state == "matching":
+        result = validate_instrument_registration(record, euroclear_verifier=require_verified_custody_registration)
+        assert result["outcome"] == "ALLOW"
+        path.write_text("{}", encoding="utf-8")
+        assert is_custody_registration_verified("EUROCLEAR", record["isin"]) is False
+    else:
+        with pytest.raises(ProtectedAssetBoundaryViolation) as caught:
+            validate_instrument_registration(record, euroclear_verifier=require_verified_custody_registration)
+        assert "euroclearReferenceMatches" in caught.value.validation_results["failedChecks"]
+        assert caught.value.validation_results["fundsEvidenceLinked"] is True
 
 
 @pytest.mark.parametrize(

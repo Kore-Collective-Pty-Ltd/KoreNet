@@ -16,6 +16,7 @@ on:
       - "korenet_infrastructure/genesis/__init__.py"
       - "korenet_infrastructure/sovereign/__init__.py"
       - "korenet_infrastructure/genesis/block07_canonical.py"
+      - "korenet_infrastructure/genesis/block07_signature.py"
       - "korenet_infrastructure/genesis/block07_sovereign_genesis_orchestrator.py"
       - "tests/test_block07_canonical.py"
       - "tests/test_block07_orchestrator_guards.py"
@@ -77,7 +78,7 @@ jobs:
       - name: Install test deps
         run: |
           python -m pip install --upgrade pip
-          pip install pytest eth-account
+          pip install pytest eth-account 'cryptography>=46.0.7'
 
       # --noconftest / addopts='' keep this offline: the repo-wide conftest and
       # addopts pull in dependencies these suites do not need.
