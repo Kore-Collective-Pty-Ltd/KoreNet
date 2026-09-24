@@ -50,7 +50,7 @@ observedState:
       createdUtc: "2026-06-21T19:52:37Z"
       path: /
       backend: korenet-akskoreneet-koretradex:80
-      backingImage: korenetsacr.azurecr.io/koretradex:77.7.7
+      backingImage: korenetsacr.azurecr.io/koretradex:77.7.7@sha256:6d821ffaaf76027626b87fa825decb08c75bec5fe86e329411f98cb601d51f87
       endpoints: 1
       currentlyServing: false
       note: ArgoCD-tracked; historical observation had selfHeal=true and prune unset. Not an imperative deletion target.
@@ -140,8 +140,8 @@ gitopsPrerequisite:
     imageReferenceMismatches: 82
     independentlyCheckedExample:
       deployment: korecard
-      liveImage: korenetsacr.azurecr.io/korenet-api:77.7.7
-      candidateImage: korenetsacr.azurecr.io/korenet-api:77.7.7
+      liveImage: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
+      candidateImage: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
     limitation: Image-reference comparison only; tag-to-digest equivalence and all other live resource fields were not evaluated.
     reason: A one-line difference from the pinned Git revision does not preserve workloads changed by a prior partial sync or later deployment.
     requiredBeforeRelease: Reconcile the candidate against actual live state and review every non-ingress change before requesting a release signature.
@@ -157,8 +157,8 @@ gitopsPrerequisite:
     renderedButAbsentLive: []
     independentlyCheckedExample:
       deployment: acquisition-bond
-      liveImage: korenetsacr.azurecr.io/korenet-api:77.7.7
-      renderedImage: korenetsacr.azurecr.io/korenet-api:77.7.7
+      liveImage: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
+      renderedImage: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
     comparison: Deployment container and init-container image references using observed Argo Helm inputs and stable before/after live snapshots.
     limitation: No tag-to-digest equivalence or full resource-spec comparison performed. Historical sync success does not establish equivalence to current live state.
     executionAuthorizedByThisAssessment: false

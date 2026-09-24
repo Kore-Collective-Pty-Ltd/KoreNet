@@ -39,7 +39,7 @@ items:
           app.kubernetes.io/name: kore-aegis
       spec:
         containers:
-        - image: korenetsacr.azurecr.io/kore-aegis:77.7.7
+        - image: korenetsacr.azurecr.io/kore-aegis:77.7.7@sha256:8ef21394e65329827403d80f7ae8495cee65ffb9af439d855ee7652f3e567ca5
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -151,7 +151,7 @@ items:
         - env:
           - name: SERVICE_BUS_NAMESPACE_FQDN
             value: korenet-bond-servicebus.servicebus.windows.net
-          image: korenetsacr.azurecr.io/kore-diplomat:77.7.7
+          image: korenetsacr.azurecr.io/kore-diplomat:77.7.7@sha256:128b41ab812b10e535e19d6b608c8f4c1d72514949ce72557e2460c45fdb497e
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -260,7 +260,7 @@ items:
           app.kubernetes.io/name: kore-praetor
       spec:
         containers:
-        - image: korenetsacr.azurecr.io/kore-praetor:77.7.7
+        - image: korenetsacr.azurecr.io/kore-praetor:77.7.7@sha256:ef223752b1be8bd4b6602a43cb0a14cfb7f16c39a2bd40740d2b9c605bc3767b
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -369,7 +369,7 @@ items:
           app.kubernetes.io/name: kore-veritas
       spec:
         containers:
-        - image: korenetsacr.azurecr.io/kore-veritas:77.7.7
+        - image: korenetsacr.azurecr.io/kore-veritas:77.7.7@sha256:24680f0ef5502a2d9d247f34d1c5291d3b74bc52f18c5fa6006a1cb0e8bde047
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3

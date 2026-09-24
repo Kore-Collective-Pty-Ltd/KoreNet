@@ -79,7 +79,7 @@ deployment-orchestrator:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/deploymentorchestrator
-    tag: 77.7.7
+    tag: "77.7.7@sha256:8d7b8c0c1356fbc1ba60b22cf58b93bf4b8739d0ac7e36611f43e2fe0968ba30"
   ingress:
     enabled: true
     hosts:
@@ -469,7 +469,7 @@ inspectorgadget:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/inspectorgadget
-    tag: 77.7.7
+    tag: "77.7.7@sha256:76fadf8af9ac51b6597f80eb9c6d689fbe14ee166cc26c29ebf7b664796d87b1"
 koretunnel:
   enabled: true
 korevault-master:
@@ -515,7 +515,7 @@ lickcli:
   # (SOV-FIX-IMGTAG-20260624)
   image:
     repository: korenetsacr.azurecr.io/lickcli
-    tag: 77.7.7
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 onofframp:
   enabled: true
 ucc:
@@ -530,7 +530,7 @@ ull:
   fullnameOverride: ull
   image:
     repository: korenetsacr.azurecr.io/ull-module
-    tag: 77.7.7
+    tag: "77.7.7@sha256:0804597c72178e61b77b74bc90019a5bb30c4f5916ccc7665ccc4dcfb8b05d99"
     pullPolicy: Always
   autoscaling:
     enabled: true
@@ -548,14 +548,14 @@ korenation:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenation-module
-    tag: 77.7.7
+    tag: "77.7.7@sha256:0c2eeaa03f9d5bdbe59f3b79dc2e495e056486af7e5d01d2c582e2424a548cfb"
 banking:
   enabled: true
 koreiso20022-module:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/koreiso20022-module
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 fleet-persona-modules:
   enabled: true
 watchdog:
@@ -625,7 +625,7 @@ sentinel:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel
-    tag: 77.7.7
+    tag: "77.7.7@sha256:176affe86065f5f04b551df1e896f1f0664a8a564de1acb30505810baf9c6232"
   service:
     type: ClusterIP
     http:
@@ -689,7 +689,7 @@ sentinel-krpt-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-krpt-api
-    tag: 77.7.7
+    tag: "77.7.7@sha256:9737cf8923fabb4fc9560b439147f02e42a1600f0a274199b68c245370f6e962"
   service:
     type: ClusterIP
     port: 80
@@ -740,7 +740,7 @@ elite-bank:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/elite-bank
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   service:
     type: ClusterIP
     port: 80
@@ -771,7 +771,7 @@ customer-portal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/customer-portal
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   service:
     type: ClusterIP
     port: 80
@@ -800,7 +800,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: 77.7.7
+    tag: "77.7.7@sha256:34c2947a157112c89d76d0709d2c41c6cd55ab7e48d34743b0fb809b1e20e812"
   autoscaling:
     enabled: false
   service:
@@ -860,7 +860,7 @@ benjii-frontend:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/benjii-frontend
-    tag: 77.7.7
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
   service:
     type: ClusterIP
     port: 80
@@ -895,7 +895,7 @@ monitoring:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/monitoring
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 benjii:
   enabled: true
 cardportal:
@@ -920,43 +920,43 @@ koreorchestrator:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: 77.7.7
+    tag: "77.7.7@sha256:5ceb34f47cd1a2760e93a52da45b834c135149e3b4369925402c2b74cdd1e96e"
 extensions:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/extensions
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f1027750cd90f18102e9a1a21889ef948b578c160f8a4b769f3d74b97509e713"
 integrations:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/integrations
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 validation:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/validation
-    tag: 77.7.7
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 smartcontracts:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/smartcontracts
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 azureaifoundry:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/azureaifoundry
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 enterprise-orchestration:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 korecardgateway:
   enabled: true
 korevirtualcardmanager:
@@ -979,7 +979,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/globalmesh-dashboard
-    tag: 77.7.7
+    tag: "77.7.7@sha256:cacf1c4ed2c28a600191a56d67e89d96719c60b60733b33a26b0d6e24ae03e23"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1006,7 +1006,7 @@ kores2siban:
   image:
     registry: korenetsacr.azurecr.io
     repository: kores2siban
-    tag: 77.7.7
+    tag: "77.7.7@sha256:cacf1c4ed2c28a600191a56d67e89d96719c60b60733b33a26b0d6e24ae03e23"
   ingress:
     enabled: true
     host: s2siban.korenet.cloud
@@ -1038,13 +1038,13 @@ admin-portal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/admin-portal
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 omniview:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/omniview
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   service:
     type: ClusterIP
     httpPort: 80
@@ -1100,7 +1100,7 @@ sentinel-omniview:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
     digest: "sha256:ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a"
   service:
     type: ClusterIP
@@ -1142,7 +1142,7 @@ korequantum:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korequantum
-    tag: 77.7.7
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
   service:
     type: ClusterIP
     http:
@@ -1200,7 +1200,7 @@ koreglobal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreglobal
-    tag: 77.7.7
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
   service:
     type: ClusterIP
     http:
@@ -1260,7 +1260,7 @@ koreaudit:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreaudit
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   service:
     type: ClusterIP
     http:
@@ -1324,7 +1324,7 @@ kore-orch:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/kore-orch
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   service:
     type: ClusterIP
     http:
@@ -1395,7 +1395,7 @@ ual:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/ual
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   service:
     type: ClusterIP
     http:
@@ -1485,7 +1485,7 @@ uma:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/uma
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   service:
     type: ClusterIP
     httpPort: 8080
@@ -1558,7 +1558,7 @@ sentinel-worker:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel-worker
-    tag: 77.7.7
+    tag: "77.7.7@sha256:80ebbc149878675dc52fd149289a8d285922b944149bbd66943ec9d0d4351e62"
   service:
     type: ClusterIP
     httpPort: 8080
@@ -1682,7 +1682,7 @@ kma:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/kma
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   service:
     type: ClusterIP
     port: 8080
@@ -1752,7 +1752,7 @@ ledger-truth:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/ledger-truth
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -1803,7 +1803,7 @@ international-receptors:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/international-receptors
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:d3e0adee6219491ed7e8d3369136598c0f908b46108b7835bce9144df21040e1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -1932,7 +1932,7 @@ sentinel-enforce:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-enforce
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:a65a77cefc15110b5c0249dd499307b199f44fd1c16adc655e8bbd3f1946c7ea"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2027,7 +2027,7 @@ treasury-assert:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/treasury-assert
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2116,7 +2116,7 @@ forensic-pack:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/forensic-pack
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2315,7 +2315,7 @@ omnifinal-mx:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7
+    tag: "77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb"
   service:
     type: ClusterIP
     http:
@@ -2362,7 +2362,7 @@ global-restriction-revocation:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7
+    tag: "77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb"
   service:
     type: ClusterIP
     http:
@@ -2596,7 +2596,7 @@ bank-onboarding:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bank-onboarding
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   service:
     type: ClusterIP
     port: 8080
@@ -2651,63 +2651,63 @@ security-enforcement:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/security-enforcement
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 credential-lifecycle:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/credential-lifecycle
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 risk-engine:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/risk-engine
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 threat-defense:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/threat-defense
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 compliance-policy:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/compliance-policy
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 central-orchestration:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/central-orchestration
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 governance-audit:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/governance-audit
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 reliability-service:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/reliability-service
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 optimization-engine:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/optimization-engine
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 validation-gate:
   enabled: true
@@ -2718,7 +2718,7 @@ bank-onboarding-enhanced:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bank-onboarding-enhanced
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 # ============================================================================
 # Playbook v77.7.7 - Enterprise Orchestration & AI Integration Modules
@@ -2800,21 +2800,21 @@ grafana-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/grafana-dashboard
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 prometheus:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/prometheus
-    tag: 77.7.7
+    tag: "77.7.7@sha256:53a3a49d27affbef68e991266533f13cd15f299e32c374f7c26613027f64a9ba"
 
 autoheal-monitoring:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/autoheal-monitoring
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 # BlockChain Bridges
 bridge-eth-btc:
@@ -2822,35 +2822,35 @@ bridge-eth-btc:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bridge-eth-btc
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 bridge-tron-eth:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bridge-tron-eth
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 bridge-bsc-polygon:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bridge-bsc-polygon
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 ethereum-node:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/ethereum-node
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 balkc-ledger:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/balkc-ledger
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 # Vaults
 treasury-dashboard-build:
@@ -2858,21 +2858,21 @@ treasury-dashboard-build:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/treasury-dashboard-build
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 physical-storage-network:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/physical-storage-network
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 shadow-balancing:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/shadow-balancing
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 # Services
 korenet-api-client:
@@ -2880,14 +2880,14 @@ korenet-api-client:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api-client
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e6755c0a335062edb00d3f569f9ce7c8ee2d3d5838b887b218c1d851faa72632"
 
 morrison:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/morrison
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 # Jobs
 migration-runner:
@@ -2895,21 +2895,21 @@ migration-runner:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/migration-runner
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 workflow-job:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/workflow-job
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 deploy-job:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/deploy-job
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 # Dashboards
 africa-dashboard:
@@ -2918,28 +2918,28 @@ africa-dashboard:
   image:
     repository: korenetsacr.azurecr.io/africa-dashboard
     # Real dashboard (HTML + read-only /api/africa-dashboard/*); 77.7.7 was a placeholder.
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 spot-commodity-exchange:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/spot-commodity-exchange
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 gold-tourism:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/gold-tourism
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 sustainable-gold:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sustainable-gold
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 # ClientFacing
 vale:
@@ -2947,42 +2947,42 @@ vale:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/vale
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 fux-token:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/fux-token
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 help-token:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/help-token
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 afri-token:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/afri-token
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 nomfc-community:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/nomfc-community
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 afri-commodity-nexus:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/afri-commodity-nexus
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 # Security
 satellite-verification:
@@ -2990,35 +2990,35 @@ satellite-verification:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/satellite-verification
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 diamond-certification:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/diamond-certification
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 form-43-101:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/form-43-101
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 skr-issuance:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/skr-issuance
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 iot-rfid-tracking:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/iot-rfid-tracking
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 # Environmental
 carbon-credits:
@@ -3026,35 +3026,35 @@ carbon-credits:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/carbon-credits
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 energy-credits:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/energy-credits
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
 
 green-bonds:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/green-bonds
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 bullion-backed-carbon:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bullion-backed-carbon
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 community-projects-tax:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/community-projects-tax
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 # GSSC - Global Systemic Stability Controller
 gssc:
@@ -3062,7 +3062,7 @@ gssc:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/gssc
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   ports:
     http: 8080
     grpc: 50051
@@ -3103,7 +3103,7 @@ network-token-service:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/network-token-service
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -3241,7 +3241,7 @@ gfv-tokens:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/gfv-tokens
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
 
 tlsSync:
   enabled: true
@@ -3321,7 +3321,7 @@ kore-praetor:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3361,7 +3361,7 @@ kore-aegis:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3401,7 +3401,7 @@ kore-diplomat:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3441,7 +3441,7 @@ kore-veritas:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: 77.7.7
+    tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3483,7 +3483,7 @@ teams-approval-integration:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
     # Receipt-verified source b18b74948a69a57220f60f7492168e4f2df4c31a, run 32948891677.
     digest: "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
-    tag: 77.7.7
+    tag: "77.7.7@sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
     pullPolicy: Always
   serviceAccount:
     create: false
