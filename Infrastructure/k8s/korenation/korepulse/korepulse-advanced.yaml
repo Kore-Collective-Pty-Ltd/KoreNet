@@ -290,7 +290,10 @@ spec:
         - name: ANALYTICS_MODE
           value: "REAL_TIME"
         - name: TIMESERIES_DB_ENDPOINT
-          value: "http://timescaledb.korepulse:5432"
+          valueFrom:
+            secretKeyRef:
+              name: korepulse-db-credentials
+              key: connection-string
         - name: AI_MODEL_ENDPOINT
           value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
         - name: ENABLE_PREDICTIVE_MODELS
@@ -393,84 +396,6 @@ metadata:
 type: Opaque
 stringData:
   connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korepulse;Username=korepulse;Password=PLACEHOLDER_PASSWORD"
----
-apiVersion: apps/v1
-kind: StatefulSet
-metadata:
-  name: timescaledb
-  namespace: korepulse
-  labels:
-    app: timescaledb
-spec:
-  serviceName: timescaledb
-  replicas: 3
-  selector:
-    matchLabels:
-      app: timescaledb
-  template:
-    metadata:
-      labels:
-        app: timescaledb
-    spec:
-      containers:
-      - name: timescaledb
-        image: timescale/timescaledb:7.7.7-pg15
-        ports:
-        - name: postgresql
-          containerPort: 5432
-        env:
-        - name: POSTGRES_DB
-          value: "korepulse_timeseries"
-        - name: POSTGRES_USER
-          value: "korepulse"
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: timescaledb-credentials
-              key: password
-        - name: TIMESCALEDB_TELEMETRY
-          value: "off"
-        volumeMounts:
-        - name: data
-          mountPath: /var/lib/postgresql/data
-        resources:
-          requests:
-            memory: "4Gi"
-            cpu: "2000m"
-          limits:
-            memory: "8Gi"
-            cpu: "4000m"
-  volumeClaimTemplates:
-  - metadata:
-      name: data
-    spec:
-      accessModes: ["ReadWriteOnce"]
-      storageClassName: managed-premium
-      resources:
-        requests:
-          storage: 500Gi
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: timescaledb
-  namespace: korepulse
-spec:
-  type: ClusterIP
-  ports:
-  - port: 5432
-    targetPort: 5432
-  selector:
-    app: timescaledb
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: timescaledb-credentials
-  namespace: korepulse
-type: Opaque
-stringData:
-  password: "PLACEHOLDER_TIMESCALEDB_PASSWORD"
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
