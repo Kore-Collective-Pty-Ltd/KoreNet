@@ -128,12 +128,12 @@ def generate_lick_signature(
     """Generate LICK HMAC-SHA256 signature for specified variant"""
     if secret is None:
         secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-if not secret:
-            secret = os.environ["JWT_SECRET"]
+    if not secret:
+        raise RuntimeError("LICK HMAC key unavailable. Refusing to sign.")
 
     message = f"{variant}:{body}\n{timestamp}"
     signature = hmac.new(
-        (secret or "fallback-key").encode() if isinstance(secret, str) else secret,
+        secret.encode() if isinstance(secret, str) else secret,
         message.encode(),
         hashlib.sha256,
     ).hexdigest()
@@ -223,9 +223,9 @@ class GFOReplayExecutor:
         self.jwt_token = os.getenv(
             "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
         ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-        self.lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-if not self.lick_key:
-            self = os.environ["JWT_SECRET"]
+        self.lick_key = __import__(
+            "kore_lick_key_shim"
+        ).fetch_lick_hmac_key_from_azure()
 
         if not self.jwt_token:
             # Generate fallback JWT
@@ -245,6 +245,7 @@ if not self.lick_key:
             jwt_secret = os.getenv("JWT_SECRET")
             if not jwt_secret:
                 from sovereign_key_provider import get_jwt_hmac_key
+
                 jwt_secret = get_jwt_hmac_key().decode("utf-8")
 
             payload = {
@@ -686,16 +687,17 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
     lick_key = _lick_shim()
     if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",

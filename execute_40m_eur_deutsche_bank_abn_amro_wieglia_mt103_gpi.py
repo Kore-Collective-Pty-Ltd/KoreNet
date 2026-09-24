@@ -109,18 +109,7 @@ def get_auth_token() -> str:
 
 
 def get_lick_hmac_key() -> bytes:
-    lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-if not lick_key:
-        lick_key = os.getenv("LICK_SECRET")
-    if not lick_key:
-        logger.warning("KORE_LICK_HMAC_KEY not set, using default")
-        lick_key = "default-lick-key"
-    try:
-        import base64
-
-        return base64.b64decode(lick_key)
-    except Exception:
-        return lick_key.encode("utf-8")
+    return __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
 
 def get_session() -> requests.Session:
@@ -1032,16 +1021,17 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
     lick_key = _lick_shim()
     if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
