@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Models;
 using Common.Fabric.Compliance;
+using Common.Fabric.Security;
 using Common.Fabric.ULL;
 using Rails.Module.Services;
 
@@ -24,6 +25,7 @@ namespace Common.Fabric.Services
         Task<OmegaEscrowResult> ExecuteOmegaEscrowAsync(OmegaEscrowRequest request, CancellationToken ct = default);
         Task<OmegaEscrowResult> GetEscrowStatusAsync(string escrowId, CancellationToken ct = default);
         Task<OmegaEscrowResult> ReleaseEscrowAsync(string escrowId, List<string> signerIds, CancellationToken ct = default);
+        Task<OmegaEscrowResult> ReleaseEscrowWithApprovalsAsync(string escrowId, IReadOnlyCollection<EscrowSignerApproval> approvals, CancellationToken ct = default);
         Task<OmegaEscrowResult> RollbackEscrowAsync(string escrowId, string reason, CancellationToken ct = default);
         Task<bool> MonitorBankConfirmationAsync(string escrowId, string uetr, int timeoutMinutes, CancellationToken ct = default);
     }
@@ -43,6 +45,9 @@ namespace Common.Fabric.Services
         private readonly IUniversalVisibilityService _visibilityService;
         private readonly ISentinelPersonaService _sentinelService;
         private readonly IUniversalLiquidityLedgerService _ullService;
+        private readonly IEscrowApprovalVerifier _approvalVerifier;
+
+        public const string ReleaseAction = "omega-escrow.release";
 
         private const string TREASURY_SIGNER = "Treasury_Signer";
         private const string LEGAL_SIGNER = "Legal_Signer";
@@ -61,8 +66,10 @@ namespace Common.Fabric.Services
             IUniversalVisibilityService visibilityService,
             ISentinelPersonaService sentinelService,
             IUniversalLiquidityLedgerService ullService,
-        IRailsService railsService)
+        IRailsService railsService,
+            IEscrowApprovalVerifier approvalVerifier)
         {
+            _approvalVerifier = approvalVerifier;
             _logger = logger;
         _railsService = railsService;
             _auditTrail = auditTrail;
@@ -796,6 +803,47 @@ namespace Common.Fabric.Services
                     Success = false,
                     EscrowId = escrowId,
                     ErrorMessage = "Escrow authentication failed"
+                };
+            }
+
+            var releaseResult = await _escrowContractService.ReleaseEscrowAsync(escrowId, ct);
+
+            return new OmegaEscrowResult
+            {
+                Success = releaseResult.Success,
+                EscrowId = escrowId,
+                SettlementId = releaseResult.SettlementId,
+                TransactionHash = releaseResult.TransactionHash,
+                ErrorMessage = releaseResult.ErrorMessage
+            };
+        }
+
+        public async Task<OmegaEscrowResult> ReleaseEscrowWithApprovalsAsync(
+            string escrowId,
+            IReadOnlyCollection<EscrowSignerApproval> approvals,
+            CancellationToken ct = default)
+        {
+            var decision = _approvalVerifier.Verify(escrowId, ReleaseAction, approvals);
+            await _auditTrail.LogAsync("OmegaEscrowSignedReleaseEvaluated", new
+            {
+                escrowId,
+                action = ReleaseAction,
+                authorized = decision.Authorized,
+                verifiedSigners = decision.VerifiedSigners,
+                rejections = decision.Rejections
+            });
+
+            if (!decision.Authorized)
+            {
+                _logger.LogWarning(
+                    "OMEGA ESCROW: signed release refused for {EscrowId}: {Rejections}",
+                    escrowId, string.Join("; ", decision.Rejections));
+                return new OmegaEscrowResult
+                {
+                    Success = false,
+                    EscrowId = escrowId,
+                    ErrorMessage = "Escrow release requires signed approvals from at least "
+                        + $"{EscrowApprovalVerifier.MinimumDistinctSigners} registered signers"
                 };
             }
 
