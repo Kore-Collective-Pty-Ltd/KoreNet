@@ -15,10 +15,10 @@ public sealed class VaultEcosystemController : ControllerBase
     [SkipProductionOperationalGuard]
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => LiveHealthResponses.HealthyStub("VaultEcosystem");
+    public IActionResult Health() => LiveHealthResponses.Health(this);
 
     [SkipProductionOperationalGuard]
     [HttpGet("readiness")]
     [AllowAnonymous]
-    public IActionResult Readiness() => LiveHealthResponses.HealthyStub("VaultEcosystem");
+    public IActionResult Readiness() => LiveHealthResponses.Readiness(this);
 }
