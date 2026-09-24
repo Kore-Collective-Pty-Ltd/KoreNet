@@ -119,6 +119,7 @@ COPY Scripts/rb_portal_pack_auth_rollout_001.py ./Scripts/rb_portal_pack_auth_ro
 COPY config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml ./config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml
 COPY Scripts/rb_fleet_image_convergence_777_001.py ./Scripts/rb_fleet_image_convergence_777_001.py
 COPY config/runbooks/RB-FLEET-IMAGE-CONVERGENCE-777-001.yaml ./config/runbooks/RB-FLEET-IMAGE-CONVERGENCE-777-001.yaml
+COPY config/runbooks/RB-FLEET-IMAGE-CONVERGENCE-ENABLE-001.yaml ./config/runbooks/RB-FLEET-IMAGE-CONVERGENCE-ENABLE-001.yaml
 COPY config/fleet/image-digests-77.7.7.json ./config/fleet/image-digests-77.7.7.json
 COPY Scripts/rb_emirates_tenant_portal_rollout_001.py ./Scripts/rb_emirates_tenant_portal_rollout_001.py
 COPY config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml
