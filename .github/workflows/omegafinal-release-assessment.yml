@@ -30,6 +30,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install pinned PowerShell locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          install_dir="$RUNNER_TEMP/omegafinal-pwsh-7.4.20"
+          archive="$RUNNER_TEMP/omegafinal-powershell-7.4.20.tar.gz"
+          mkdir -p "$install_dir"
+          curl --fail --location --retry 3 --proto '=https' --tlsv1.2 \
+            https://github.com/PowerShell/PowerShell/releases/download/v7.4.20/powershell-7.4.20-linux-x64.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' ed8008345c7f5337f5e293145f5e243ce132e5ee4dfc24ac551c45a4b3092181 "$archive" | sha256sum --check -
+          tar -xzf "$archive" -C "$install_dir"
+          chmod +x "$install_dir/pwsh"
+          echo "$install_dir" >> "$GITHUB_PATH"
       - name: Verify PowerShell and build receipt producer
         shell: bash
         run: |
