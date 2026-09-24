@@ -150,12 +150,12 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Escrow ID is required" });
                 }
 
-                if (request.SignerIds == null || request.SignerIds.Count < 2)
+                if (request.Approvals == null || request.Approvals.Count < 2)
                 {
-                    return BadRequest(new { error = "At least 2 authorized signers are required for release" });
+                    return BadRequest(new { error = "At least 2 signed approvals from registered signers are required for release" });
                 }
 
-                var result = await _omegaEscrowOrchestrator.ReleaseEscrowAsync(escrowId, request.SignerIds, ct);
+                var result = await _omegaEscrowOrchestrator.ReleaseEscrowWithApprovalsAsync(escrowId, request.Approvals, ct);
 
                 if (!result.Success)
                 {
@@ -551,6 +551,7 @@ namespace KoreNet.API.Controllers
     public class OmegaEscrowReleaseRequest
     {
         public List<string> SignerIds { get; set; } = new();
+        public List<global::Common.Fabric.Security.EscrowSignerApproval> Approvals { get; set; } = new();
     }
 
     public class EscrowRollbackApiRequest
