@@ -3350,8 +3350,8 @@
    "tag": "77.7.7"
   },
   "mcp/runbook-executor": {
-   "digest": "sha256:c3f88fedce4741b8ff29f0bd48eca020e79ccc8abbbe8340bf0e6f02aa6ac81e",
-   "resolvedFrom": "rebuilt-with-enablement-runbook",
+   "digest": "sha256:6725f6c120d3d591d44fca80fcba321f8900c3d10368973da27b05221b46e5a6",
+   "resolvedFrom": "rebuilt-with-selfskip-fix",
    "tag": "77.7.7"
   },
   "mcp/sentinel": {
