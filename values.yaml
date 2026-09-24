@@ -30,7 +30,7 @@ paymentProcessor:
   replicaCount: 1
   image:
     repository: korenet/payment-processor
-    tag: "7.7.7"
+    tag: 77.7.7
     pullPolicy: IfNotPresent
   
   config:
@@ -53,7 +53,7 @@ escrowContracts:
   replicaCount: 1
   image:
     repository: korenet/escrow-orchestrator
-    tag: "7.7.7"
+    tag: 77.7.7
     pullPolicy: IfNotPresent
     
   config:
@@ -75,7 +75,7 @@ apiGateway:
   replicaCount: 1
   image:
     repository: korenet/api-gateway
-    tag: "7.7.7"
+    tag: 77.7.7
     pullPolicy: IfNotPresent
     
   service:

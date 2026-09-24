@@ -1,6 +1,6 @@
 image:
   repository: korenetsacr.azurecr.io/banking-portal
-  tag: 20260524-bff-full
+  tag: 77.7.7
 ingress:
   tls:
   - secretName: wildcardcloudcert-fullchain

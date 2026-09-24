@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-msteams
   pullPolicy: Always
-  tag: opus5-primary-gpt54pro-fallback-20260727
+  tag: 77.7.7
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''

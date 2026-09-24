@@ -381,7 +381,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: acquisition-bond
           ports:
@@ -610,7 +610,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/admin-portal:7.7.7
+          image: korenetsacr.azurecr.io/admin-portal:77.7.7
           imagePullPolicy: Always
           name: admin-portal
           ports:
@@ -1035,7 +1035,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/afri-commodity-nexus:7.7.7
+          image: korenetsacr.azurecr.io/afri-commodity-nexus:77.7.7
           imagePullPolicy: Always
           name: afri-commodity-nexus
           ports:
@@ -1431,7 +1431,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/afri-token:7.7.7
+          image: korenetsacr.azurecr.io/afri-token:77.7.7
           imagePullPolicy: Always
           name: afri-token
           ports:
@@ -1834,7 +1834,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/africa-dashboard:7.7.7
+          image: korenetsacr.azurecr.io/africa-dashboard:77.7.7
           imagePullPolicy: Always
           name: africa-dashboard
           ports:
@@ -1899,7 +1899,7 @@ items:
     annotations:
       deployment.kubernetes.io/revision: "1"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"agent-heartbeat","korenet.io/component":"agent-runtime"},"name":"agent-heartbeat","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"agent-heartbeat"}},"template":{"metadata":{"labels":{"app":"agent-heartbeat","azure.workload.identity/use":"true"}},"spec":{"containers":[{"image":"korenetsacr.azurecr.io/korenet/agent-heartbeat:latest","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/heartbeat","port":8090},"initialDelaySeconds":10,"periodSeconds":10},"name":"agent-heartbeat","ports":[{"containerPort":8090,"name":"http"}],"resources":{"limits":{"cpu":"250m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"runAsGroup":1002,"runAsNonRoot":true,"runAsUser":1002,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"kore-orchestrator-sa","volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"agent-heartbeat","korenet.io/component":"agent-runtime"},"name":"agent-heartbeat","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"agent-heartbeat"}},"template":{"metadata":{"labels":{"app":"agent-heartbeat","azure.workload.identity/use":"true"}},"spec":{"containers":[{"image":"korenetsacr.azurecr.io/korenet/agent-heartbeat:77.7.7","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/heartbeat","port":8090},"initialDelaySeconds":10,"periodSeconds":10},"name":"agent-heartbeat","ports":[{"containerPort":8090,"name":"http"}],"resources":{"limits":{"cpu":"250m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"runAsGroup":1002,"runAsNonRoot":true,"runAsUser":1002,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"kore-orchestrator-sa","volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-06-18T19:36:08Z"
     generation: 2
     labels:
@@ -1929,7 +1929,7 @@ items:
           azure.workload.identity/use: "true"
       spec:
         containers:
-        - image: korenetsacr.azurecr.io/korenet/agent-heartbeat:latest
+        - image: korenetsacr.azurecr.io/korenet/agent-heartbeat:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -2351,7 +2351,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/alie:7.7.7
+          image: korenetsacr.azurecr.io/alie:77.7.7
           imagePullPolicy: Always
           name: alie
           ports:
@@ -2748,7 +2748,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/apikoremesh:7.7.7
+          image: korenetsacr.azurecr.io/apikoremesh:77.7.7
           imagePullPolicy: Always
           name: apikoremesh
           ports:
@@ -3153,7 +3153,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/autoheal-monitoring:7.7.7
+          image: korenetsacr.azurecr.io/autoheal-monitoring:77.7.7
           imagePullPolicy: Always
           name: autoheal-monitoring
           ports:
@@ -3343,7 +3343,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/azureaifoundry:7.7.7
+          image: korenetsacr.azurecr.io/azureaifoundry:77.7.7
           imagePullPolicy: Always
           name: azureaifoundry
           ports:
@@ -3743,7 +3743,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/balkc-ledger:7.7.7
+          image: korenetsacr.azurecr.io/balkc-ledger:77.7.7
           imagePullPolicy: Always
           name: balkc-ledger
           ports:
@@ -3986,7 +3986,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: bank-dashboard
           ports:
@@ -4997,7 +4997,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/banking-module:7.7.7
+          image: korenetsacr.azurecr.io/banking-module:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -5234,7 +5234,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: benjii-dashboard
           ports:
@@ -5628,7 +5628,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/bitcoinservice:7.7.7
+          image: korenetsacr.azurecr.io/bitcoinservice:77.7.7
           imagePullPolicy: Always
           name: bitcoinservice
           ports:
@@ -6083,7 +6083,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: blockchain-monitor
           ports:
@@ -6488,7 +6488,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/blockchainmonitor:7.7.7
+          image: korenetsacr.azurecr.io/blockchainmonitor:77.7.7
           imagePullPolicy: Always
           name: blockchainmonitor
           ports:
@@ -6884,7 +6884,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/bridge-bsc-polygon:7.7.7
+          image: korenetsacr.azurecr.io/bridge-bsc-polygon:77.7.7
           imagePullPolicy: Always
           name: bridge-bsc-polygon
           ports:
@@ -7280,7 +7280,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/bridge-eth-btc:7.7.7
+          image: korenetsacr.azurecr.io/bridge-eth-btc:77.7.7
           imagePullPolicy: Always
           name: bridge-eth-btc
           ports:
@@ -7676,7 +7676,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/bridge-tron-eth:7.7.7
+          image: korenetsacr.azurecr.io/bridge-tron-eth:77.7.7
           imagePullPolicy: Always
           name: bridge-tron-eth
           ports:
@@ -7863,7 +7863,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/bryan-module:7.7.7
+          image: korenetsacr.azurecr.io/bryan-module:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -8260,7 +8260,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/bullion-backed-carbon:7.7.7
+          image: korenetsacr.azurecr.io/bullion-backed-carbon:77.7.7
           imagePullPolicy: Always
           name: bullion-backed-carbon
           ports:
@@ -8656,7 +8656,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/carbon-credits:7.7.7
+          image: korenetsacr.azurecr.io/carbon-credits:77.7.7
           imagePullPolicy: Always
           name: carbon-credits
           ports:
@@ -8804,7 +8804,7 @@ items:
             value: "true"
           - name: FAIL_CLOSED_ON_KEYVAULT_ERROR
             value: "true"
-          image: korenetsacr.azurecr.io/korenet/card-pairing-portal:3.0.0
+          image: korenetsacr.azurecr.io/korenet/card-pairing-portal:77.7.7
           imagePullPolicy: Always
           name: card-pairing-portal
           ports:
@@ -9282,7 +9282,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: cardportal
           ports:
@@ -9440,7 +9440,7 @@ items:
             value: "true"
           - name: FAIL_CLOSED_ON_KEYVAULT_ERROR
             value: "true"
-          image: korenetsacr.azurecr.io/korenet/cards-portal:3.0.0
+          image: korenetsacr.azurecr.io/korenet/cards-portal:77.7.7
           imagePullPolicy: Always
           name: cards-portal
           ports:
@@ -9858,7 +9858,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: command-dashboard
           ports:
@@ -10251,7 +10251,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/community-projects-tax:7.7.7
+          image: korenetsacr.azurecr.io/community-projects-tax:77.7.7
           imagePullPolicy: Always
           name: community-projects-tax
           ports:
@@ -10487,7 +10487,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: compliance-dashboard
           ports:
@@ -10914,7 +10914,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: configmap-governance
           ports:
@@ -11310,7 +11310,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet/controlcenter-frontend:7.7.7
+          image: korenetsacr.azurecr.io/korenet/controlcenter-frontend:77.7.7
           imagePullPolicy: Always
           name: controlcenter-frontend
           ports:
@@ -11803,7 +11803,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: celestial-quantum-orchestrator
           ports:
@@ -12196,7 +12196,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/credential-lifecycle:7.7.7
+          image: korenetsacr.azurecr.io/credential-lifecycle:77.7.7
           imagePullPolicy: Always
           name: credential-lifecycle
           ports:
@@ -12593,7 +12593,7 @@ items:
               secretKeyRef:
                 key: JWT__SecretKey
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/korenet-api:20260510-live5
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -13052,7 +13052,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: credit-settlement
           ports:
@@ -13574,7 +13574,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/cryptohostservice:7.7.7
+          image: korenetsacr.azurecr.io/cryptohostservice:77.7.7
           imagePullPolicy: Always
           name: cryptohostservice
           ports:
@@ -13984,7 +13984,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: cryptohostservice-module
           ports:
@@ -14417,7 +14417,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/customer-portal:rebuild-202607030513
+          image: korenetsacr.azurecr.io/customer-portal:77.7.7
           imagePullPolicy: Always
           name: customer-portal
           ports:
@@ -14823,7 +14823,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/deploy-job:7.7.7
+          image: korenetsacr.azurecr.io/deploy-job:77.7.7
           imagePullPolicy: Always
           name: deploy-job
           ports:
@@ -15219,7 +15219,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/devinai-integration:7.7.7
+          image: korenetsacr.azurecr.io/devinai-integration:77.7.7
           imagePullPolicy: Always
           name: devinai-integration
           ports:
@@ -15455,7 +15455,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: dex-dashboard
           ports:
@@ -15849,7 +15849,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/diamond-certification:7.7.7
+          image: korenetsacr.azurecr.io/diamond-certification:77.7.7
           imagePullPolicy: Always
           name: diamond-certification
           ports:
@@ -17604,7 +17604,7 @@ items:
     annotations:
       deployment.kubernetes.io/revision: "3"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"regional-edge","region":"canada"},"name":"edge-canada-canadacentral","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"regional-edge","region":"canada"}},"template":{"metadata":{"labels":{"app":"regional-edge","edge-id":"edge-canada-canadacentral","region":"canada"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"KORENET_EDGE_NODE_ID","value":"edge-canada-canadacentral"},{"name":"KORENET_EDGE_REGION","value":"canada"},{"name":"KORENET_EDGE_UPSTREAM","value":"https://api-canadacentral.korenet.cloud"}],"image":"korenetsacr.azurecr.io/korenet-api:7.7.7","imagePullPolicy":"IfNotPresent","name":"edge-gateway","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":"http"},"initialDelaySeconds":15,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}}}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"regional-edge","region":"canada"},"name":"edge-canada-canadacentral","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"regional-edge","region":"canada"}},"template":{"metadata":{"labels":{"app":"regional-edge","edge-id":"edge-canada-canadacentral","region":"canada"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"KORENET_EDGE_NODE_ID","value":"edge-canada-canadacentral"},{"name":"KORENET_EDGE_REGION","value":"canada"},{"name":"KORENET_EDGE_UPSTREAM","value":"https://api-canadacentral.korenet.cloud"}],"image":"korenetsacr.azurecr.io/korenet-api:77.7.7","imagePullPolicy":"IfNotPresent","name":"edge-gateway","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":"http"},"initialDelaySeconds":15,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}}}]}}}}
     creationTimestamp: "2026-05-26T12:49:17Z"
     generation: 3
     labels:
@@ -22666,7 +22666,7 @@ items:
     annotations:
       deployment.kubernetes.io/revision: "3"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"regional-edge","region":"uae"},"name":"edge-uae-uaenorth","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"regional-edge","region":"uae"}},"template":{"metadata":{"labels":{"app":"regional-edge","edge-id":"edge-uae-uaenorth","region":"uae"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"KORENET_EDGE_NODE_ID","value":"edge-uae-uaenorth"},{"name":"KORENET_EDGE_REGION","value":"uae"},{"name":"KORENET_EDGE_UPSTREAM","value":"https://api-uaenorth.korenet.cloud"}],"image":"korenetsacr.azurecr.io/korenet-api:7.7.7","imagePullPolicy":"IfNotPresent","name":"edge-gateway","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":"http"},"initialDelaySeconds":15,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}}}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"regional-edge","region":"uae"},"name":"edge-uae-uaenorth","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"regional-edge","region":"uae"}},"template":{"metadata":{"labels":{"app":"regional-edge","edge-id":"edge-uae-uaenorth","region":"uae"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"KORENET_EDGE_NODE_ID","value":"edge-uae-uaenorth"},{"name":"KORENET_EDGE_REGION","value":"uae"},{"name":"KORENET_EDGE_UPSTREAM","value":"https://api-uaenorth.korenet.cloud"}],"image":"korenetsacr.azurecr.io/korenet-api:77.7.7","imagePullPolicy":"IfNotPresent","name":"edge-gateway","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":"http"},"initialDelaySeconds":15,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}}}]}}}}
     creationTimestamp: "2026-05-26T12:49:17Z"
     generation: 3
     labels:
@@ -23070,7 +23070,7 @@ items:
     annotations:
       deployment.kubernetes.io/revision: "3"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"regional-edge","region":"usa"},"name":"edge-usa-eastus","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"regional-edge","region":"usa"}},"template":{"metadata":{"labels":{"app":"regional-edge","edge-id":"edge-usa-eastus","region":"usa"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"KORENET_EDGE_NODE_ID","value":"edge-usa-eastus"},{"name":"KORENET_EDGE_REGION","value":"usa"},{"name":"KORENET_EDGE_UPSTREAM","value":"https://api.korenet.cloud"}],"image":"korenetsacr.azurecr.io/korenet-api:7.7.7","imagePullPolicy":"IfNotPresent","name":"edge-gateway","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":"http"},"initialDelaySeconds":15,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}}}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"regional-edge","region":"usa"},"name":"edge-usa-eastus","namespace":"korenet"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"regional-edge","region":"usa"}},"template":{"metadata":{"labels":{"app":"regional-edge","edge-id":"edge-usa-eastus","region":"usa"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"KORENET_EDGE_NODE_ID","value":"edge-usa-eastus"},{"name":"KORENET_EDGE_REGION","value":"usa"},{"name":"KORENET_EDGE_UPSTREAM","value":"https://api.korenet.cloud"}],"image":"korenetsacr.azurecr.io/korenet-api:77.7.7","imagePullPolicy":"IfNotPresent","name":"edge-gateway","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":"http"},"initialDelaySeconds":15,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}}}]}}}}
     creationTimestamp: "2026-05-26T12:49:17Z"
     generation: 3
     labels:
@@ -23945,7 +23945,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/energy-credits:7.7.7
+          image: korenetsacr.azurecr.io/energy-credits:77.7.7
           imagePullPolicy: Always
           name: energy-credits
           ports:
@@ -24371,7 +24371,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/enterprise-orchestration:7.7.7
+          image: korenetsacr.azurecr.io/enterprise-orchestration:77.7.7
           imagePullPolicy: Always
           name: enterprise-orchestration
           ports:
@@ -24772,7 +24772,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/escrow:7.7.7
+          image: korenetsacr.azurecr.io/escrow:77.7.7
           imagePullPolicy: Always
           name: escrow
           ports:
@@ -24959,7 +24959,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/eternal-dragon:7.7.7
+          image: korenetsacr.azurecr.io/eternal-dragon:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -25152,7 +25152,7 @@ items:
               secretKeyRef:
                 key: postgres-connection-string
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/eternal-gateway:7.7.7
+          image: korenetsacr.azurecr.io/eternal-gateway:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -25549,7 +25549,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/ethereum-node:7.7.7
+          image: korenetsacr.azurecr.io/ethereum-node:77.7.7
           imagePullPolicy: Always
           name: ethereum-node
           ports:
@@ -25739,7 +25739,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/extensions:7.7.7
+          image: korenetsacr.azurecr.io/extensions:77.7.7
           imagePullPolicy: Always
           name: extensions
           ports:
@@ -25928,7 +25928,7 @@ items:
               secretKeyRef:
                 key: postgres-connection-string
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/fastpass:7.7.7
+          image: korenetsacr.azurecr.io/fastpass:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -26325,7 +26325,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/form-43-101:7.7.7
+          image: korenetsacr.azurecr.io/form-43-101:77.7.7
           imagePullPolicy: Always
           name: form-43-101
           ports:
@@ -26543,7 +26543,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: frontend
           ports:
@@ -26939,7 +26939,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/fux-token:7.7.7
+          image: korenetsacr.azurecr.io/fux-token:77.7.7
           imagePullPolicy: Always
           name: fux-token
           ports:
@@ -27340,7 +27340,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/fx:7.7.7
+          image: korenetsacr.azurecr.io/fx:77.7.7
           imagePullPolicy: Always
           name: fx
           ports:
@@ -27791,7 +27791,7 @@ items:
           - secretRef:
               name: gbcc-secrets
               optional: true
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: gbcc
           ports:
@@ -28216,7 +28216,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: genesis-reconcile
           ports:
@@ -28614,7 +28614,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/gfv-tokens:7.7.7
+          image: korenetsacr.azurecr.io/gfv-tokens:77.7.7
           imagePullPolicy: Always
           name: gfv-tokens
           ports:
@@ -29011,7 +29011,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/globalmesh:7.7.7
+          image: korenetsacr.azurecr.io/globalmesh:77.7.7
           imagePullPolicy: Always
           name: globalmesh
           ports:
@@ -29528,7 +29528,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/gold-tourism:7.7.7
+          image: korenetsacr.azurecr.io/gold-tourism:77.7.7
           imagePullPolicy: Always
           name: gold-tourism
           ports:
@@ -29931,7 +29931,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/grafana-dashboard:7.7.7
+          image: korenetsacr.azurecr.io/grafana-dashboard:77.7.7
           imagePullPolicy: Always
           name: grafana-dashboard
           ports:
@@ -30417,7 +30417,7 @@ items:
           - secretRef:
               name: grandmaster-secrets
               optional: true
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: grandmaster
           ports:
@@ -30845,7 +30845,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/green-bonds:7.7.7
+          image: korenetsacr.azurecr.io/green-bonds:77.7.7
           imagePullPolicy: Always
           name: green-bonds
           ports:
@@ -31253,7 +31253,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/gssc:7.7.7
+          image: korenetsacr.azurecr.io/gssc:77.7.7
           imagePullPolicy: Always
           name: gssc
           ports:
@@ -31649,7 +31649,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/help-token:7.7.7
+          image: korenetsacr.azurecr.io/help-token:77.7.7
           imagePullPolicy: Always
           name: help-token
           ports:
@@ -32046,7 +32046,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/hummingbird:7.7.7
+          image: korenetsacr.azurecr.io/hummingbird:77.7.7
           imagePullPolicy: Always
           name: hummingbird
           ports:
@@ -32673,7 +32673,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/integrations:7.7.7
+          image: korenetsacr.azurecr.io/integrations:77.7.7
           imagePullPolicy: Always
           name: integrations
           ports:
@@ -33279,7 +33279,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/iot-rfid-tracking:7.7.7
+          image: korenetsacr.azurecr.io/iot-rfid-tracking:77.7.7
           imagePullPolicy: Always
           name: iot-rfid-tracking
           ports:
@@ -33496,7 +33496,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: itt-dashboard
           ports:
@@ -34473,7 +34473,7 @@ items:
           - secretRef:
               name: primeval-secrets
               optional: true
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: jpm-primeval-source
           ports:
@@ -34921,7 +34921,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/kcsa:7.7.7
+          image: korenetsacr.azurecr.io/kcsa:77.7.7
           imagePullPolicy: Always
           name: kcsa
           ports:
@@ -35821,7 +35821,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: kore-jpm-callback-unifier
           ports:
@@ -36287,7 +36287,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: kore-jpm-gateway-v2
           ports:
@@ -36737,7 +36737,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/kore-jpm-ledger-oracle:20260429-live1
+          image: korenetsacr.azurecr.io/kore-jpm-ledger-oracle:77.7.7
           imagePullPolicy: Always
           name: kore-jpm-ledger-oracle
           ports:
@@ -37185,7 +37185,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: kore-jpm-liquidity-turbine
           ports:
@@ -37625,7 +37625,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: kore-jpm-regulator-hologram
           ports:
@@ -38091,7 +38091,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: kore-jpm-simulator-multiverse
           ports:
@@ -38538,7 +38538,7 @@ items:
           - secretRef:
               name: korenet-servicebus-secret
               optional: true
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: kore-jpm-visibility-godmode
           ports:
@@ -38952,7 +38952,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koreai-integration:7.7.7
+          image: korenetsacr.azurecr.io/koreai-integration:77.7.7
           imagePullPolicy: Always
           name: koreai-integration
           ports:
@@ -39385,7 +39385,7 @@ items:
           - secretRef:
               name: korenet-secrets
               optional: true
-          image: korenetsacr.azurecr.io/koreaudit:7.7.7
+          image: korenetsacr.azurecr.io/koreaudit:77.7.7
           imagePullPolicy: Always
           name: koreaudit
           ports:
@@ -39843,7 +39843,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korebridge:7.7.7
+          image: korenetsacr.azurecr.io/korebridge:77.7.7
           imagePullPolicy: Always
           name: korebridge
           ports:
@@ -40292,7 +40292,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korecard
           ports:
@@ -40752,7 +40752,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korecardorchestrator:77.7.11
+          image: korenetsacr.azurecr.io/korecardorchestrator:77.7.7
           imagePullPolicy: Always
           name: korecardorchestrator
           ports:
@@ -41161,7 +41161,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korechain-api:rebuild-202607030513
+          image: korenetsacr.azurecr.io/korechain-api:77.7.7
           imagePullPolicy: Always
           name: korechain-api
           ports:
@@ -41590,7 +41590,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korechain-listener:7.7.7
+          image: korenetsacr.azurecr.io/korechain-listener:77.7.7
           imagePullPolicy: Always
           name: korechain-listener
           ports:
@@ -42039,7 +42039,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korechain-validators
           ports:
@@ -42446,7 +42446,7 @@ items:
           - secretRef:
               name: korenet-servicebus-secret
               optional: true
-          image: korenetsacr.azurecr.io/koredoctor:7.7.7
+          image: korenetsacr.azurecr.io/koredoctor:77.7.7
           imagePullPolicy: Always
           name: koredoctor
           ports:
@@ -42841,7 +42841,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koreexchange:7.7.7
+          image: korenetsacr.azurecr.io/koreexchange:77.7.7
           imagePullPolicy: Always
           name: koreexchange
           ports:
@@ -43236,7 +43236,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koreguard:7.7.7
+          image: korenetsacr.azurecr.io/koreguard:77.7.7
           imagePullPolicy: Always
           name: koreguard
           ports:
@@ -43664,7 +43664,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koreid:7.7.7
+          image: korenetsacr.azurecr.io/koreid:77.7.7
           imagePullPolicy: Always
           name: koreid
           ports:
@@ -44096,7 +44096,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koreiso20022-module:7.7.7
+          image: korenetsacr.azurecr.io/koreiso20022-module:77.7.7
           imagePullPolicy: Always
           name: koreiso20022
           ports:
@@ -44493,7 +44493,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koremesh:7.7.7
+          image: korenetsacr.azurecr.io/koremesh:77.7.7
           imagePullPolicy: Always
           name: koremesh
           ports:
@@ -44900,7 +44900,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenation:7.7.7
+          image: korenetsacr.azurecr.io/korenation:77.7.7
           imagePullPolicy: Always
           name: korenation
           ports:
@@ -45327,7 +45327,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korenet
           ports:
@@ -45823,7 +45823,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/accounts-orchestrator:20260429-live1
+          image: korenetsacr.azurecr.io/accounts-orchestrator:77.7.7
           imagePullPolicy: Always
           name: accounts-orchestrator
           ports:
@@ -47754,7 +47754,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: alie
           ports:
@@ -48177,7 +48177,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: apikoremesh
           ports:
@@ -48612,7 +48612,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:deploy-20260613-prime-infinity
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: approvals
           ports:
@@ -49167,7 +49167,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/atomic-settlement-service:20260429-live1
+          image: korenetsacr.azurecr.io/atomic-settlement-service:77.7.7
           imagePullPolicy: Always
           name: atomic-settlement-service
           ports:
@@ -49619,7 +49619,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet/controlcenter:20260427-cc-livefix2
+          image: korenetsacr.azurecr.io/korenet/controlcenter:77.7.7
           imagePullPolicy: Always
           name: auth
           ports:
@@ -50656,7 +50656,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: azureeventgrid-integration
           ports:
@@ -51514,7 +51514,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/banking-portal:20260524-bff-full
+          image: korenetsacr.azurecr.io/banking-portal:77.7.7
           imagePullPolicy: Always
           name: banking
           ports:
@@ -51769,7 +51769,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: banks
           ports:
@@ -52194,7 +52194,7 @@ items:
           - secretRef:
               name: korenet-akskoreneet-bankserv-sa-env
               optional: true
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: bankserv-sa
           ports:
@@ -52435,7 +52435,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: benjii-allocation
           ports:
@@ -52693,7 +52693,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: benjii-commandcenter
           ports:
@@ -53381,7 +53381,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: binance
           ports:
@@ -53810,7 +53810,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:sov-full-remediation-20260525c
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: bitcoinservice
           ports:
@@ -54233,7 +54233,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: bitcoinservice
           ports:
@@ -55061,7 +55061,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: blockchainswiftbridge
           ports:
@@ -55475,7 +55475,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: bonds
           ports:
@@ -56114,7 +56114,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: bridge-deployment
           ports:
@@ -58119,7 +58119,7 @@ items:
           - secretRef:
               name: korenet-servicebus-secret
               optional: true
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: cardcorrespondence
           ports:
@@ -58577,7 +58577,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/cardportal:7.7.7
+          image: korenetsacr.azurecr.io/cardportal:77.7.7
           imagePullPolicy: Always
           name: cardportal
           ports:
@@ -59006,7 +59006,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: cardprocessor
           ports:
@@ -59425,7 +59425,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: cardtokenvault
           ports:
@@ -59829,7 +59829,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korenet-akskoreneet-cases
           ports:
@@ -60641,7 +60641,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: certifications
           ports:
@@ -60872,7 +60872,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: chain-deployment
           ports:
@@ -61292,7 +61292,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korenet-akskoreneet-channel-sa
           ports:
@@ -61719,7 +61719,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korenet-akskoreneet-clearing-sa
           ports:
@@ -63350,7 +63350,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet/controlcenter-frontend:7.7.7
+          image: korenetsacr.azurecr.io/korenet/controlcenter-frontend:77.7.7
           imagePullPolicy: Always
           name: controlcenter-frontend
           ports:
@@ -63601,7 +63601,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: corridor-management
           ports:
@@ -64202,7 +64202,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/credential-lifecycle:7.7.7
+          image: korenetsacr.azurecr.io/credential-lifecycle:77.7.7
           imagePullPolicy: Always
           name: credential-lifecycle
           ports:
@@ -64612,7 +64612,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: crypto
           ports:
@@ -65085,7 +65085,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: cryptohost
           ports:
@@ -65611,7 +65611,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/cryptohost-service:7.7.7
+          image: korenetsacr.azurecr.io/cryptohost-service:77.7.7
           imagePullPolicy: Always
           name: cryptohostservice
           ports:
@@ -66153,7 +66153,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: cryptohostservice
           ports:
@@ -67054,7 +67054,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet/dead-man-switch:20260429-live1
+          image: korenetsacr.azurecr.io/korenet/dead-man-switch:77.7.7
           imagePullPolicy: Always
           name: dead-man-switch
           ports:
@@ -67640,7 +67640,7 @@ items:
                 key: ENCRYPTION_KEY
                 name: kore-security-secrets
                 optional: false
-          image: korenetsacr.azurecr.io/deploymentorchestrator:registry-20260427-live-3
+          image: korenetsacr.azurecr.io/deploymentorchestrator:77.7.7
           imagePullPolicy: Always
           name: deployment-orchestrator
           ports:
@@ -68051,7 +68051,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: devinai-integration
           ports:
@@ -68872,7 +68872,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: digitalbridge
           ports:
@@ -69733,7 +69733,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: emirates-islamic-bank-module
           ports:
@@ -71001,7 +71001,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: escrow
           ports:
@@ -72355,7 +72355,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet/fabric-data:livefix-20260506-1045
+          image: korenetsacr.azurecr.io/korenet/fabric-data:77.7.7
           imagePullPolicy: Always
           name: fabric-data
           ports:
@@ -72786,7 +72786,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: fiatbridge
           ports:
@@ -73163,7 +73163,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/financialdataproviders:20260429-live1
+          image: korenetsacr.azurecr.io/financialdataproviders:77.7.7
           imagePullPolicy: Always
           name: financialdataproviders
           ports:
@@ -73401,7 +73401,7 @@ items:
               secretKeyRef:
                 key: azure-servicebus-connection-string
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: flashloan-service
           ports:
@@ -73651,7 +73651,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: flashloan-service
           ports:
@@ -74047,7 +74047,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: flashmint
           ports:
@@ -75117,7 +75117,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: frontliners
           ports:
@@ -75950,7 +75950,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: fx
           ports:
@@ -76379,7 +76379,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/gbcc-transactionflow:20260429-live1
+          image: korenetsacr.azurecr.io/gbcc-transactionflow:77.7.7
           imagePullPolicy: Always
           name: gbcc-transactionflow
           ports:
@@ -77190,7 +77190,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korenet-akskoreneet-glcontrol-sa
           ports:
@@ -77620,7 +77620,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: globalmesh
           ports:
@@ -78025,7 +78025,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: globalmesh-dashboard
           ports:
@@ -78438,7 +78438,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: globalpassport
           ports:
@@ -79080,7 +79080,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: IfNotPresent
           name: governance
           ports:
@@ -79719,7 +79719,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: IfNotPresent
           name: governance-dashboard
           ports:
@@ -79784,7 +79784,7 @@ items:
     annotations:
       deployment.kubernetes.io/revision: "6"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"3","meta.helm.sh/release-name":"korenet-akskoreneet-governance","meta.helm.sh/release-namespace":"korenet"},"creationTimestamp":"2026-05-25T09:30:47Z","generation":3,"labels":{"app.kubernetes.io/instance":"korenet-akskoreneet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"governance","app.kubernetes.io/version":"7.7.7"},"name":"korenet-akskoreneet-governance-governance","namespace":"korenet","resourceVersion":"760877351","uid":"81656136-7087-447e-ba79-55c198fb196c"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app.kubernetes.io/instance":"korenet-akskoreneet","app.kubernetes.io/name":"governance"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet-akskoreneet","app.kubernetes.io/name":"governance"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"ASPNETCORE_URLS","value":"http://+:8080"},{"name":"AZURE_CLIENT_ID","valueFrom":{"secretKeyRef":{"key":"azure-client-id","name":"korenet-secrets"}}},{"name":"AZURE_CLIENT_SECRET","valueFrom":{"secretKeyRef":{"key":"azure-client-secret","name":"korenet-secrets"}}},{"name":"AZURE_SERVICEBUS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}},{"name":"AZURE_TENANT_ID","valueFrom":{"secretKeyRef":{"key":"azure-tenant-id","name":"korenet-secrets"}}},{"name":"AzureServiceBus__ConnectionString","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}},{"name":"Azure__Storage__ConnectionString","valueFrom":{"secretKeyRef":{"key":"Azure__Storage__ConnectionString","name":"korenet-secrets"}}},{"name":"BLOCKCHAIN_MODE","value":"PRODUCTION"},{"name":"ConnectionStrings__FabricDb","valueFrom":{"secretKeyRef":{"key":"ConnectionStrings__FabricDb","name":"korenet-secrets"}}},{"name":"ConnectionStrings__KoreNetDb","valueFrom":{"secretKeyRef":{"key":"ConnectionStrings__FabricDb","name":"korenet-secrets"}}},{"name":"ConnectionStrings__PostgresConnection","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"ConnectionStrings__Redis","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"koreconfigsa"}}},{"name":"ConnectionStrings__ServiceBus","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}},{"name":"DATABASE_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"database-connection-string","name":"korenet-secrets"}}},{"name":"ENCRYPTION_KEY","valueFrom":{"secretKeyRef":{"key":"encryption-key","name":"korenet-secrets"}}},{"name":"HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"JWT__SecretKey","valueFrom":{"secretKeyRef":{"key":"jwt-secret","name":"korenet-secrets"}}},{"name":"LICK__HmacKey","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"MicrosoftGraph__ClientId","valueFrom":{"secretKeyRef":{"key":"azure-client-id","name":"korenet-secrets"}}},{"name":"MicrosoftGraph__ClientSecret","valueFrom":{"secretKeyRef":{"key":"azure-client-secret","name":"korenet-secrets"}}},{"name":"MicrosoftGraph__TenantId","valueFrom":{"secretKeyRef":{"key":"azure-tenant-id","name":"korenet-secrets"}}},{"name":"NO_MOCKS","value":"true"},{"name":"NO_SIMULATION","value":"true"},{"name":"NO_STUBS","value":"true"},{"name":"POSTGRES_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"PRODUCTION_MODE","value":"true"},{"name":"REDIS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"koreconfigsa"}}},{"name":"Redis__ConnectionString","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"koreconfigsa"}}},{"name":"SERVICEBUS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}}],"envFrom":[{"configMapRef":{"name":"korenet-topology-hydration"}},{"configMapRef":{"name":"korenet-uv-hydration"}}],"image":"korenetsacr.azurecr.io/korenet-api:sov-full-remediation-20260525c","imagePullPolicy":"IfNotPresent","name":"governance","ports":[{"containerPort":8080,"name":"http","protocol":"TCP"},{"containerPort":8443,"name":"grpc","protocol":"TCP"}],"resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"200m","memory":"256Mi"}},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File","volumeMounts":[{"mountPath":"/config/krpt","name":"krpt-config","readOnly":true},{"mountPath":"/config/sentinel","name":"sentinel-config","readOnly":true}]}],"dnsPolicy":"ClusterFirst","imagePullSecrets":[{"name":"acr-secret"}],"restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"terminationGracePeriodSeconds":30,"volumes":[{"configMap":{"defaultMode":420,"name":"korenet-krpt-yaml"},"name":"krpt-config"},{"configMap":{"defaultMode":420,"name":"korenet-sentinel-yaml"},"name":"sentinel-config"}]}}},"status":{"conditions":[{"lastTransitionTime":"2026-05-25T09:30:48Z","lastUpdateTime":"2026-05-25T22:14:09Z","message":"ReplicaSet \"korenet-akskoreneet-governance-governance-6996dc77f9\" has successfully progressed.","reason":"NewReplicaSetAvailable","status":"True","type":"Progressing"},{"lastTransitionTime":"2026-05-25T22:45:17Z","lastUpdateTime":"2026-05-25T22:45:17Z","message":"Deployment does not have minimum availability.","reason":"MinimumReplicasUnavailable","status":"False","type":"Available"}],"observedGeneration":3,"replicas":1,"unavailableReplicas":1,"updatedReplicas":1}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{"deployment.kubernetes.io/revision":"3","meta.helm.sh/release-name":"korenet-akskoreneet-governance","meta.helm.sh/release-namespace":"korenet"},"creationTimestamp":"2026-05-25T09:30:47Z","generation":3,"labels":{"app.kubernetes.io/instance":"korenet-akskoreneet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"governance","app.kubernetes.io/version":"7.7.7"},"name":"korenet-akskoreneet-governance-governance","namespace":"korenet","resourceVersion":"760877351","uid":"81656136-7087-447e-ba79-55c198fb196c"},"spec":{"progressDeadlineSeconds":600,"replicas":1,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app.kubernetes.io/instance":"korenet-akskoreneet","app.kubernetes.io/name":"governance"}},"strategy":{"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"},"template":{"metadata":{"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet-akskoreneet","app.kubernetes.io/name":"governance"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"ASPNETCORE_URLS","value":"http://+:8080"},{"name":"AZURE_CLIENT_ID","valueFrom":{"secretKeyRef":{"key":"azure-client-id","name":"korenet-secrets"}}},{"name":"AZURE_CLIENT_SECRET","valueFrom":{"secretKeyRef":{"key":"azure-client-secret","name":"korenet-secrets"}}},{"name":"AZURE_SERVICEBUS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}},{"name":"AZURE_TENANT_ID","valueFrom":{"secretKeyRef":{"key":"azure-tenant-id","name":"korenet-secrets"}}},{"name":"AzureServiceBus__ConnectionString","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}},{"name":"Azure__Storage__ConnectionString","valueFrom":{"secretKeyRef":{"key":"Azure__Storage__ConnectionString","name":"korenet-secrets"}}},{"name":"BLOCKCHAIN_MODE","value":"PRODUCTION"},{"name":"ConnectionStrings__FabricDb","valueFrom":{"secretKeyRef":{"key":"ConnectionStrings__FabricDb","name":"korenet-secrets"}}},{"name":"ConnectionStrings__KoreNetDb","valueFrom":{"secretKeyRef":{"key":"ConnectionStrings__FabricDb","name":"korenet-secrets"}}},{"name":"ConnectionStrings__PostgresConnection","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"ConnectionStrings__Redis","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"koreconfigsa"}}},{"name":"ConnectionStrings__ServiceBus","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}},{"name":"DATABASE_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"database-connection-string","name":"korenet-secrets"}}},{"name":"ENCRYPTION_KEY","valueFrom":{"secretKeyRef":{"key":"encryption-key","name":"korenet-secrets"}}},{"name":"HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"JWT__SecretKey","valueFrom":{"secretKeyRef":{"key":"jwt-secret","name":"korenet-secrets"}}},{"name":"LICK__HmacKey","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"MicrosoftGraph__ClientId","valueFrom":{"secretKeyRef":{"key":"azure-client-id","name":"korenet-secrets"}}},{"name":"MicrosoftGraph__ClientSecret","valueFrom":{"secretKeyRef":{"key":"azure-client-secret","name":"korenet-secrets"}}},{"name":"MicrosoftGraph__TenantId","valueFrom":{"secretKeyRef":{"key":"azure-tenant-id","name":"korenet-secrets"}}},{"name":"NO_MOCKS","value":"true"},{"name":"NO_SIMULATION","value":"true"},{"name":"NO_STUBS","value":"true"},{"name":"POSTGRES_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"PRODUCTION_MODE","value":"true"},{"name":"REDIS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"koreconfigsa"}}},{"name":"Redis__ConnectionString","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"koreconfigsa"}}},{"name":"SERVICEBUS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}}],"envFrom":[{"configMapRef":{"name":"korenet-topology-hydration"}},{"configMapRef":{"name":"korenet-uv-hydration"}}],"image":"korenetsacr.azurecr.io/korenet-api:77.7.7","imagePullPolicy":"IfNotPresent","name":"governance","ports":[{"containerPort":8080,"name":"http","protocol":"TCP"},{"containerPort":8443,"name":"grpc","protocol":"TCP"}],"resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"200m","memory":"256Mi"}},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File","volumeMounts":[{"mountPath":"/config/krpt","name":"krpt-config","readOnly":true},{"mountPath":"/config/sentinel","name":"sentinel-config","readOnly":true}]}],"dnsPolicy":"ClusterFirst","imagePullSecrets":[{"name":"acr-secret"}],"restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"terminationGracePeriodSeconds":30,"volumes":[{"configMap":{"defaultMode":420,"name":"korenet-krpt-yaml"},"name":"krpt-config"},{"configMap":{"defaultMode":420,"name":"korenet-sentinel-yaml"},"name":"sentinel-config"}]}}},"status":{"conditions":[{"lastTransitionTime":"2026-05-25T09:30:48Z","lastUpdateTime":"2026-05-25T22:14:09Z","message":"ReplicaSet \"korenet-akskoreneet-governance-governance-6996dc77f9\" has successfully progressed.","reason":"NewReplicaSetAvailable","status":"True","type":"Progressing"},{"lastTransitionTime":"2026-05-25T22:45:17Z","lastUpdateTime":"2026-05-25T22:45:17Z","message":"Deployment does not have minimum availability.","reason":"MinimumReplicasUnavailable","status":"False","type":"Available"}],"observedGeneration":3,"replicas":1,"unavailableReplicas":1,"updatedReplicas":1}}
       meta.helm.sh/release-name: korenet-akskoreneet-governance
       meta.helm.sh/release-namespace: korenet
     creationTimestamp: "2026-05-25T09:30:47Z"
@@ -79956,7 +79956,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: IfNotPresent
           name: governance
           ports:
@@ -81840,7 +81840,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: hummingbird
           ports:
@@ -82227,7 +82227,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/ifich:20260429-live1
+          image: korenetsacr.azurecr.io/ifich:77.7.7
           imagePullPolicy: Always
           name: ifich
           ports:
@@ -83267,7 +83267,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: itt
           ports:
@@ -83699,7 +83699,7 @@ items:
               name: jpm-genesis-secrets
           - configMapRef:
               name: jpm-genesis-config
-          image: korenetsacr.azurecr.io/jpm-genesis:20260429-live1
+          image: korenetsacr.azurecr.io/jpm-genesis:77.7.7
           imagePullPolicy: Always
           name: jpm-genesis
           ports:
@@ -84138,7 +84138,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: jurist
           ports:
@@ -84579,7 +84579,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: kcsa
           ports:
@@ -84961,7 +84961,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/kesf:20260429-live1
+          image: korenetsacr.azurecr.io/kesf:77.7.7
           imagePullPolicy: Always
           name: kesf
           ports:
@@ -85390,7 +85390,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: keymanagement
           ports:
@@ -85803,7 +85803,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: kip
           ports:
@@ -86525,7 +86525,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: kore-reconcile
           ports:
@@ -86964,7 +86964,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koreai-integration
           ports:
@@ -87684,7 +87684,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korebridge:7.7.7
+          image: korenetsacr.azurecr.io/korebridge:77.7.7
           imagePullPolicy: Always
           name: korebridge
           ports:
@@ -87911,7 +87911,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korecard:7.7.7
+          image: korenetsacr.azurecr.io/korecard:77.7.7
           imagePullPolicy: Always
           name: korecard
           ports:
@@ -88289,7 +88289,7 @@ items:
           - secretRef:
               name: korenet-servicebus-secret
               optional: true
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korecardgateway
           ports:
@@ -90022,7 +90022,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korechain-listener:relayer-latest
+          image: korenetsacr.azurecr.io/korechain-listener:77.7.7
           imagePullPolicy: Always
           name: korechain-listener
           ports:
@@ -90290,7 +90290,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korechain-orchestration
           ports:
@@ -90585,7 +90585,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:77.7.31
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -91047,7 +91047,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koredex
           ports:
@@ -91491,7 +91491,7 @@ items:
           - secretRef:
               name: korenet-servicebus-secret
               optional: true
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koredoctor
           ports:
@@ -91912,7 +91912,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koreexchange
           ports:
@@ -92327,7 +92327,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korefleet
           ports:
@@ -92992,7 +92992,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koreguard
           ports:
@@ -93448,7 +93448,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koreid
           ports:
@@ -93870,7 +93870,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koremesh
           ports:
@@ -94293,7 +94293,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenation-module:7.7.7
+          image: korenetsacr.azurecr.io/korenation-module:77.7.7
           imagePullPolicy: Always
           name: korenation
           ports:
@@ -95272,7 +95272,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:deploy-20260613-prime-infinity
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korenet-api
           ports:
@@ -96300,7 +96300,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-msteams:7.7.9
+          image: korenetsacr.azurecr.io/korenet-msteams:77.7.7
           imagePullPolicy: Always
           name: korenet-msteams
           ports:
@@ -96704,7 +96704,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/korenext:20260429-live1
+          image: korenetsacr.azurecr.io/korenext:77.7.7
           imagePullPolicy: Always
           name: korenext
           ports:
@@ -96977,7 +96977,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koreone-card-issuance
           ports:
@@ -97413,7 +97413,7 @@ items:
                 key: ConnectionStrings__ServiceBus
                 name: korenet-secrets
                 optional: false
-          image: korenetsacr.azurecr.io/korenet-api:7.7.7
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koreops
           ports:
@@ -97874,7 +97874,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koreoracle:7.7.7
+          image: korenetsacr.azurecr.io/koreoracle:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -98307,7 +98307,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koreorchestrator:20260429-live1
+          image: korenetsacr.azurecr.io/koreorchestrator:77.7.7
           imagePullPolicy: Always
           name: koreorchestrator
           ports:
@@ -98731,7 +98731,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korepay
           ports:
@@ -99111,7 +99111,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/korepaymentmirror:20260429-live1
+          image: korenetsacr.azurecr.io/korepaymentmirror:77.7.7
           imagePullPolicy: Always
           name: korepaymentmirror
           ports:
@@ -99541,7 +99541,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korepayx
           ports:
@@ -99996,7 +99996,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korepulse
           ports:
@@ -100660,7 +100660,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korerouter
           ports:
@@ -101354,7 +101354,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koresettlement
           ports:
@@ -101776,7 +101776,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koresshdelivery
           ports:
@@ -102166,7 +102166,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/koretradex:20260429-live1
+          image: korenetsacr.azurecr.io/koretradex:77.7.7
           imagePullPolicy: Always
           name: koretradex
           ports:
@@ -102604,7 +102604,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koretunnel
           ports:
@@ -103028,7 +103028,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korevalues
           ports:
@@ -103575,7 +103575,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korevault-credit-reconciliation
           ports:
@@ -103988,7 +103988,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korevault-ledger
           ports:
@@ -104410,7 +104410,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -104854,7 +104854,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korevaultdao
           ports:
@@ -105215,7 +105215,7 @@ items:
           - secretRef:
               name: korenet-servicebus-secret
               optional: true
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korevirtualcardmanager
           ports:
@@ -105447,7 +105447,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: kraken
           ports:
@@ -105955,7 +105955,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: ledger-core
           ports:
@@ -106472,7 +106472,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: ledger-layers
           ports:
@@ -107579,7 +107579,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: liquiditycard
           ports:
@@ -107991,7 +107991,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:sov-full-remediation-20260525c
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koremesh
           ports:
@@ -108368,7 +108368,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/messagingrail-adapters:20260429-live1
+          image: korenetsacr.azurecr.io/messagingrail-adapters:77.7.7
           imagePullPolicy: Always
           name: messagingrail-adapters
           ports:
@@ -108806,7 +108806,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: microsoftfabric-integration
           ports:
@@ -109619,7 +109619,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/mlg-anomaly-hunt:20260429-live2
+          image: korenetsacr.azurecr.io/mlg-anomaly-hunt:77.7.7
           imagePullPolicy: Always
           name: mlg-anomaly-hunt
           ports:
@@ -111085,7 +111085,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: nft
           ports:
@@ -111331,7 +111331,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: node-management
           ports:
@@ -111979,7 +111979,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: nostro-management
           ports:
@@ -112411,7 +112411,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: nvidiaaifoundry-integration
           ports:
@@ -112643,7 +112643,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: okx
           ports:
@@ -113072,7 +113072,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: omnibridge
           ports:
@@ -113497,7 +113497,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: omnifinal-mx
           ports:
@@ -113926,7 +113926,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/one-korenet:77.7.38
+          image: korenetsacr.azurecr.io/one-korenet:77.7.7
           imagePullPolicy: Always
           name: one-korenet
           ports:
@@ -115147,7 +115147,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: payblockx
           ports:
@@ -115524,7 +115524,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/paylocksx:20260429-live1
+          image: korenetsacr.azurecr.io/paylocksx:77.7.7
           imagePullPolicy: Always
           name: paylocksx
           ports:
@@ -115919,7 +115919,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/paylockx-frontend:7.7.7
+          image: korenetsacr.azurecr.io/paylockx-frontend:77.7.7
           imagePullPolicy: Always
           name: paylocksx
           ports:
@@ -116349,7 +116349,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: payment-diagnostics
           ports:
@@ -116729,7 +116729,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/paymentdiagnostics:20260429-live1
+          image: korenetsacr.azurecr.io/paymentdiagnostics:77.7.7
           imagePullPolicy: Always
           name: paymentdiagnostics
           ports:
@@ -117167,7 +117167,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: paymentreconciliation
           ports:
@@ -117581,7 +117581,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: payments
           ports:
@@ -118004,7 +118004,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: payments-sa
           ports:
@@ -118426,7 +118426,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: paystack
           ports:
@@ -119242,7 +119242,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: playbook-service
           ports:
@@ -119663,7 +119663,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet/post-genesis-verification:20260429-live1
+          image: korenetsacr.azurecr.io/korenet/post-genesis-verification:77.7.7
           imagePullPolicy: Always
           name: post-genesis-verification
           ports:
@@ -120086,7 +120086,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet/pre-genesis-readiness:20260429-live1
+          image: korenetsacr.azurecr.io/korenet/pre-genesis-readiness:77.7.7
           imagePullPolicy: Always
           name: pre-genesis-readiness
           ports:
@@ -120501,7 +120501,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/prometheus:7.7.7
+          image: korenetsacr.azurecr.io/prometheus:77.7.7
           imagePullPolicy: Always
           name: prometheus
           ports:
@@ -120924,7 +120924,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: quantum-handshake
           ports:
@@ -121311,7 +121311,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: quantumhandshake
           ports:
@@ -121801,7 +121801,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: quest
           ports:
@@ -122046,7 +122046,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: rails
           ports:
@@ -122461,7 +122461,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: reconciliation-cron
           ports:
@@ -123268,7 +123268,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: rememberme
           ports:
@@ -123681,7 +123681,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: revolut
           ports:
@@ -124485,7 +124485,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: rrr
           ports:
@@ -124902,7 +124902,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sa-payment-visibility
           ports:
@@ -125320,7 +125320,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sahara
           ports:
@@ -125767,7 +125767,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: satellite-feed
           ports:
@@ -126564,7 +126564,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/satellitemesh:20260429-live1
+          image: korenetsacr.azurecr.io/satellitemesh:77.7.7
           imagePullPolicy: Always
           name: satellitemesh
           ports:
@@ -126971,7 +126971,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: security
           ports:
@@ -128169,7 +128169,7 @@ items:
           envFrom:
           - secretRef:
               name: korenet-akskoreneet-sentinel-forceclear-secrets
-          image: korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:20260429-live1
+          image: korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:77.7.7
           imagePullPolicy: IfNotPresent
           name: sentinel-engine
           resources:
@@ -128324,7 +128324,7 @@ items:
           envFrom:
           - secretRef:
               name: korenet-akskoreneet-sentinel-forceclear-secrets
-          image: korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:20260429-live1
+          image: korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:77.7.7
           imagePullPolicy: IfNotPresent
           name: sentinel-service
           ports:
@@ -129279,7 +129279,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sentinel-ledger-finality
           ports:
@@ -129527,7 +129527,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: IfNotPresent
           name: sentinel-persona
           ports:
@@ -129946,7 +129946,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet/sentinel-sa:20260429-live1
+          image: korenetsacr.azurecr.io/korenet/sentinel-sa:77.7.7
           imagePullPolicy: Always
           name: sentinel-sa
           ports:
@@ -130917,7 +130917,7 @@ items:
               name: korenet-db-credentials
           - secretRef:
               name: korenet-api-secrets
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: settlement-authority
           ports:
@@ -131163,7 +131163,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: settlement-clearing
           ports:
@@ -132002,7 +132002,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: signalr-integration
           ports:
@@ -132641,7 +132641,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: smart-contract-deployment
           ports:
@@ -133071,7 +133071,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: smartcity
           ports:
@@ -133463,7 +133463,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: smartcontract
           ports:
@@ -134101,7 +134101,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sniffsniff
           ports:
@@ -134663,7 +134663,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/sovereign-core:20260429-live1
+          image: korenetsacr.azurecr.io/sovereign-core:77.7.7
           imagePullPolicy: Always
           name: sovereign-core
           ports:
@@ -134922,7 +134922,7 @@ items:
             value: "true"
           - name: FAIL_CLOSED_ON_KEYVAULT_ERROR
             value: "true"
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sovereign-escrow
           ports:
@@ -135360,7 +135360,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sovereignbridge
           ports:
@@ -136197,7 +136197,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: stablecoin
           ports:
@@ -136657,7 +136657,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/superadmin-dashboard:77.7.41
+          image: korenetsacr.azurecr.io/superadmin-dashboard:77.7.7
           imagePullPolicy: Always
           name: superadmin-dashboard
           ports:
@@ -136953,7 +136953,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: supersonic
           ports:
@@ -138312,7 +138312,7 @@ items:
               name: korenet-uv-hydration
           - configMapRef:
               name: teams-eventbus-channels
-          image: korenetsacr.azurecr.io/korenet-api:7.7.7
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: teams-integration
           ports:
@@ -139308,7 +139308,7 @@ items:
               name: korenet-uv-hydration
           - configMapRef:
               name: teams-eventbus-channels
-          image: korenetsacr.azurecr.io/korenet-api:sov-full-remediation-20260525c
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: teams-integration
           ports:
@@ -139973,7 +139973,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: toggle-management
           ports:
@@ -140361,7 +140361,7 @@ items:
               secretKeyRef:
                 key: azure-client-secret
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/togglemanagement:20260429-live1
+          image: korenetsacr.azurecr.io/togglemanagement:77.7.7
           imagePullPolicy: Always
           name: togglemanagement
           ports:
@@ -140609,7 +140609,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: token-launch
           ports:
@@ -141053,7 +141053,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: tokenization
           ports:
@@ -141259,7 +141259,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: topology
           ports:
@@ -141465,7 +141465,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: IfNotPresent
           name: transaction-gate
           ports:
@@ -142507,7 +142507,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korenet-akskoreneet-treasury-sa
           ports:
@@ -143180,7 +143180,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: ucc
           ports:
@@ -143601,7 +143601,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: ufg
           ports:
@@ -143831,7 +143831,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: unified-account-view
           ports:
@@ -144259,7 +144259,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: unify
           ports:
@@ -144504,7 +144504,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: usa
           ports:
@@ -144933,7 +144933,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: uv
           ports:
@@ -146022,7 +146022,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: validation-gate
           ports:
@@ -146252,7 +146252,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: vip-portal
           ports:
@@ -146661,7 +146661,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korenet-akskoreneet-visibility-engine-sa
           ports:
@@ -147066,7 +147066,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: watchdog
           ports:
@@ -147508,7 +147508,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/wise-portal:77.7.41
+          image: korenetsacr.azurecr.io/wise-portal:77.7.7
           imagePullPolicy: Always
           name: wise
           ports:
@@ -148333,7 +148333,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api-client:7.7.7
+          image: korenetsacr.azurecr.io/korenet-api-client:77.7.7
           imagePullPolicy: Always
           name: korenet-api-client
           ports:
@@ -148742,7 +148742,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: korenet-data
           ports:
@@ -148810,7 +148810,7 @@ items:
     annotations:
       deployment.kubernetes.io/revision: "10"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-genesis","component":"genesis","tier":"sovereign","version":"7.7.7"},"name":"korenet-genesis","namespace":"korenet"},"spec":{"replicas":2,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app":"korenet-genesis"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"prometheus.io/path":"/metrics","prometheus.io/port":"8082","prometheus.io/scrape":"true"},"labels":{"app":"korenet-genesis","version":"7.7.7"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"DOTNET_RUNNING_IN_CONTAINER","value":"true"}],"image":"korenetsacr.azurecr.io/korenet/genesis:7.7.7","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/health/live","port":8082},"initialDelaySeconds":20,"periodSeconds":30},"name":"korenet-genesis","ports":[{"containerPort":8082,"name":"http","protocol":"TCP"},{"containerPort":50053,"name":"grpc","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/health/ready","port":8082},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"},{"mountPath":"/app/logs","name":"app-logs"}]}],"securityContext":{"fsGroup":3000,"runAsGroup":3000,"runAsNonRoot":true,"runAsUser":1001,"seccompProfile":{"type":"RuntimeDefault"}},"terminationGracePeriodSeconds":60,"volumes":[{"emptyDir":{},"name":"tmp"},{"emptyDir":{},"name":"app-logs"}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-genesis","component":"genesis","tier":"sovereign","version":"7.7.7"},"name":"korenet-genesis","namespace":"korenet"},"spec":{"replicas":2,"revisionHistoryLimit":10,"selector":{"matchLabels":{"app":"korenet-genesis"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"prometheus.io/path":"/metrics","prometheus.io/port":"8082","prometheus.io/scrape":"true"},"labels":{"app":"korenet-genesis","version":"7.7.7"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"DOTNET_RUNNING_IN_CONTAINER","value":"true"}],"image":"korenetsacr.azurecr.io/korenet/genesis:77.7.7","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/health/live","port":8082},"initialDelaySeconds":20,"periodSeconds":30},"name":"korenet-genesis","ports":[{"containerPort":8082,"name":"http","protocol":"TCP"},{"containerPort":50053,"name":"grpc","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/health/ready","port":8082},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"256Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"},{"mountPath":"/app/logs","name":"app-logs"}]}],"securityContext":{"fsGroup":3000,"runAsGroup":3000,"runAsNonRoot":true,"runAsUser":1001,"seccompProfile":{"type":"RuntimeDefault"}},"terminationGracePeriodSeconds":60,"volumes":[{"emptyDir":{},"name":"tmp"},{"emptyDir":{},"name":"app-logs"}]}}}}
     creationTimestamp: "2026-05-07T13:26:44Z"
     generation: 10
     labels:
@@ -148882,7 +148882,7 @@ items:
                 key: ENCRYPTION_KEY
                 name: kore-security-secrets
                 optional: false
-          image: korenetsacr.azurecr.io/korenet/genesis:7.7.8-fix
+          image: korenetsacr.azurecr.io/korenet/genesis:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -148973,7 +148973,7 @@ items:
     annotations:
       deployment.kubernetes.io/revision: "131"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-infrastructure-fastapi","app.kubernetes.io/component":"fastapi-gateway","app.kubernetes.io/part-of":"korenet-api"},"name":"korenet-infrastructure-fastapi","namespace":"korenet"},"spec":{"replicas":0,"selector":{"matchLabels":{"app":"korenet-infrastructure-fastapi"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"korenet-infrastructure-fastapi","app.kubernetes.io/component":"fastapi-gateway","app.kubernetes.io/part-of":"korenet-api"}},"spec":{"containers":[{"env":[{"name":"PYTHONUNBUFFERED","value":"1"},{"name":"UVICORN_WORKERS","value":"2"},{"name":"KORE_ENVIRONMENT","value":"production"},{"name":"KORENET_ADMIN_PASSWORD","valueFrom":{"secretKeyRef":{"key":"SUPERADMIN_PASSWORD","name":"superadmin-credentials"}}},{"name":"KORENET_SIGNING_KEY","valueFrom":{"secretKeyRef":{"key":"ENCRYPTION_KEY","name":"kore-security-secrets"}}},{"name":"JWT__SecretKey","valueFrom":{"secretKeyRef":{"key":"JWT__SecretKey","name":"korenet-secrets"}}},{"name":"KORENET_JWT_SECRET","valueFrom":{"secretKeyRef":{"key":"JWT__SecretKey","name":"korenet-secrets"}}},{"name":"JWT__Issuer","value":"korenet.cloud"},{"name":"JWT__Audience","value":"api.korenet.cloud"},{"name":"KORENET_PG_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"KORENET_PG_CONNECTION_STRING","name":"korenet-secrets"}}},{"name":"KORENET_REDIS_URL","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"korenet-secrets","optional":true}}},{"name":"REDIS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"korenet-secrets","optional":true}}},{"name":"KORENET_SKIP_PG_SCHEMA_ON_BOOT","value":"true"},{"name":"LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"UNIVERSAL_LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"CITIBANK_CLIENT_ID","valueFrom":{"secretKeyRef":{"key":"CITIBANK_CLIENT_ID","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_CLIENT_SECRET","valueFrom":{"secretKeyRef":{"key":"CITIBANK_CLIENT_SECRET","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_API_KEY","valueFrom":{"secretKeyRef":{"key":"CITIBANK_API_KEY","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_API_BASE_URL","valueFrom":{"secretKeyRef":{"key":"CITIBANK_API_BASE_URL","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_AUTH_URL","valueFrom":{"secretKeyRef":{"key":"CITIBANK_AUTH_URL","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_OPERATOR_APPROVAL_SECRET","valueFrom":{"secretKeyRef":{"key":"CITIBANK_OPERATOR_APPROVAL_SECRET","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_MTLS_REQUIRED","value":"1"},{"name":"KORENET_SOVEREIGN_EVIDENCE_DIR","value":"/tmp/sovereign-evidence"}],"image":"korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-wave1","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/api/v1/health","port":8000},"initialDelaySeconds":30,"periodSeconds":15,"timeoutSeconds":5},"name":"korenet-infrastructure-fastapi","ports":[{"containerPort":8000,"name":"http","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/api/v1/health","port":8000},"initialDelaySeconds":10,"periodSeconds":5,"timeoutSeconds":3},"resources":{"limits":{"cpu":"1000m","memory":"2Gi"},"requests":{"cpu":"250m","memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false,"runAsGroup":1001,"runAsNonRoot":true,"runAsUser":1001},"startupProbe":{"failureThreshold":36,"httpGet":{"path":"/api/v1/health","port":8000},"initialDelaySeconds":10,"periodSeconds":10,"timeoutSeconds":10}}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"korenet-infrastructure-fastapi","app.kubernetes.io/component":"fastapi-gateway","app.kubernetes.io/part-of":"korenet-api"},"name":"korenet-infrastructure-fastapi","namespace":"korenet"},"spec":{"replicas":0,"selector":{"matchLabels":{"app":"korenet-infrastructure-fastapi"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"korenet-infrastructure-fastapi","app.kubernetes.io/component":"fastapi-gateway","app.kubernetes.io/part-of":"korenet-api"}},"spec":{"containers":[{"env":[{"name":"PYTHONUNBUFFERED","value":"1"},{"name":"UVICORN_WORKERS","value":"2"},{"name":"KORE_ENVIRONMENT","value":"production"},{"name":"KORENET_ADMIN_PASSWORD","valueFrom":{"secretKeyRef":{"key":"SUPERADMIN_PASSWORD","name":"superadmin-credentials"}}},{"name":"KORENET_SIGNING_KEY","valueFrom":{"secretKeyRef":{"key":"ENCRYPTION_KEY","name":"kore-security-secrets"}}},{"name":"JWT__SecretKey","valueFrom":{"secretKeyRef":{"key":"JWT__SecretKey","name":"korenet-secrets"}}},{"name":"KORENET_JWT_SECRET","valueFrom":{"secretKeyRef":{"key":"JWT__SecretKey","name":"korenet-secrets"}}},{"name":"JWT__Issuer","value":"korenet.cloud"},{"name":"JWT__Audience","value":"api.korenet.cloud"},{"name":"KORENET_PG_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"KORENET_PG_CONNECTION_STRING","name":"korenet-secrets"}}},{"name":"KORENET_REDIS_URL","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"korenet-secrets","optional":true}}},{"name":"REDIS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"REDIS_CONNECTION_STRING","name":"korenet-secrets","optional":true}}},{"name":"KORENET_SKIP_PG_SCHEMA_ON_BOOT","value":"true"},{"name":"LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"UNIVERSAL_LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"CITIBANK_CLIENT_ID","valueFrom":{"secretKeyRef":{"key":"CITIBANK_CLIENT_ID","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_CLIENT_SECRET","valueFrom":{"secretKeyRef":{"key":"CITIBANK_CLIENT_SECRET","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_API_KEY","valueFrom":{"secretKeyRef":{"key":"CITIBANK_API_KEY","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_API_BASE_URL","valueFrom":{"secretKeyRef":{"key":"CITIBANK_API_BASE_URL","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_AUTH_URL","valueFrom":{"secretKeyRef":{"key":"CITIBANK_AUTH_URL","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_OPERATOR_APPROVAL_SECRET","valueFrom":{"secretKeyRef":{"key":"CITIBANK_OPERATOR_APPROVAL_SECRET","name":"korenet-secrets","optional":true}}},{"name":"CITIBANK_MTLS_REQUIRED","value":"1"},{"name":"KORENET_SOVEREIGN_EVIDENCE_DIR","value":"/tmp/sovereign-evidence"}],"image":"korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:77.7.7","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/api/v1/health","port":8000},"initialDelaySeconds":30,"periodSeconds":15,"timeoutSeconds":5},"name":"korenet-infrastructure-fastapi","ports":[{"containerPort":8000,"name":"http","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/api/v1/health","port":8000},"initialDelaySeconds":10,"periodSeconds":5,"timeoutSeconds":3},"resources":{"limits":{"cpu":"1000m","memory":"2Gi"},"requests":{"cpu":"250m","memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false,"runAsGroup":1001,"runAsNonRoot":true,"runAsUser":1001},"startupProbe":{"failureThreshold":36,"httpGet":{"path":"/api/v1/health","port":8000},"initialDelaySeconds":10,"periodSeconds":10,"timeoutSeconds":10}}]}}}}
     creationTimestamp: "2026-05-08T23:29:19Z"
     generation: 133
     labels:
@@ -149138,7 +149138,7 @@ items:
             value: "1"
           - name: KORENET_SOVEREIGN_EVIDENCE_DIR
             value: /tmp/sovereign-evidence
-          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:db462dcac7
+          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:77.7.7
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -149321,7 +149321,7 @@ items:
           envFrom:
           - secretRef:
               name: vector-zulu-bootstrap
-          image: korenetsacr.azurecr.io/korenet-portal:1466890966
+          image: korenetsacr.azurecr.io/korenet-portal:77.7.7
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -149397,7 +149397,7 @@ items:
     annotations:
       deployment.kubernetes.io/revision: "3"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"koreops-pnr","component":"pnr-service"},"name":"koreops-pnr","namespace":"korenet"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"koreops-pnr"}},"template":{"metadata":{"labels":{"app":"koreops-pnr","component":"pnr-service"}},"spec":{"containers":[{"env":[{"name":"PnrControlPlane__GoLiveArmed","value":"true"},{"name":"PnrControlPlane__KillSwitchArmed","value":"false"},{"name":"PnrControlPlane__SovereignSigner__Name","value":"Bryan Maiden"},{"name":"PnrControlPlane__SovereignSigner__Role","value":"Chief Executive Officer"},{"name":"PNR_DOMAIN_GATES_ENABLED","value":"true"},{"name":"PNR_GO_LIVE_ARMED","value":"true"},{"name":"PNR_KILL_SWITCH_ARMED","value":"false"},{"name":"SERVICEBUS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}},{"name":"AZURE_SERVICEBUS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}},{"name":"JWT__SecretKey","valueFrom":{"secretKeyRef":{"key":"jwt-secret","name":"korenet-secrets"}}},{"name":"ConnectionStrings__DefaultConnection","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"LICK__HmacKey","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"LICK_ENABLED","value":"true"},{"name":"LICK_SERVER_WIDE_ENABLED","value":"true"},{"name":"LICK_VARIANT_ANY_ENABLED","value":"true"},{"name":"SENTINEL_BEARER","valueFrom":{"secretKeyRef":{"key":"SENTINEL_BEARER","name":"pnr-ops-auth"}}},{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"}],"image":"korenetsacr.azurecr.io/koreops-pnr:20260612","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":30,"periodSeconds":30},"name":"koreops-pnr","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":10,"periodSeconds":15},"resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"readOnlyRootFilesystem":false}}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000},"serviceAccountName":"korenet-api"}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"koreops-pnr","component":"pnr-service"},"name":"koreops-pnr","namespace":"korenet"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"koreops-pnr"}},"template":{"metadata":{"labels":{"app":"koreops-pnr","component":"pnr-service"}},"spec":{"containers":[{"env":[{"name":"PnrControlPlane__GoLiveArmed","value":"true"},{"name":"PnrControlPlane__KillSwitchArmed","value":"false"},{"name":"PnrControlPlane__SovereignSigner__Name","value":"Bryan Maiden"},{"name":"PnrControlPlane__SovereignSigner__Role","value":"Chief Executive Officer"},{"name":"PNR_DOMAIN_GATES_ENABLED","value":"true"},{"name":"PNR_GO_LIVE_ARMED","value":"true"},{"name":"PNR_KILL_SWITCH_ARMED","value":"false"},{"name":"SERVICEBUS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}},{"name":"AZURE_SERVICEBUS_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"azure-servicebus-connection-string","name":"korenet-secrets"}}},{"name":"JWT__SecretKey","valueFrom":{"secretKeyRef":{"key":"jwt-secret","name":"korenet-secrets"}}},{"name":"ConnectionStrings__DefaultConnection","valueFrom":{"secretKeyRef":{"key":"postgres-connection-string","name":"korenet-secrets"}}},{"name":"LICK__HmacKey","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"LICK_ENABLED","value":"true"},{"name":"LICK_SERVER_WIDE_ENABLED","value":"true"},{"name":"LICK_VARIANT_ANY_ENABLED","value":"true"},{"name":"SENTINEL_BEARER","valueFrom":{"secretKeyRef":{"key":"SENTINEL_BEARER","name":"pnr-ops-auth"}}},{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"}],"image":"korenetsacr.azurecr.io/koreops-pnr:77.7.7","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":30,"periodSeconds":30},"name":"koreops-pnr","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":10,"periodSeconds":15},"resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"readOnlyRootFilesystem":false}}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000},"serviceAccountName":"korenet-api"}}}}
     creationTimestamp: "2026-06-12T17:41:14Z"
     generation: 4
     labels:
@@ -149484,7 +149484,7 @@ items:
             value: "true"
           - name: PnrControlPlane__ErrorConsumer__AutoArmKillSwitchOnFlood
             value: "true"
-          image: korenetsacr.azurecr.io/koreops-pnr:20260612
+          image: korenetsacr.azurecr.io/koreops-pnr:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -149928,7 +149928,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koreoracle:7.7.7
+          image: korenetsacr.azurecr.io/koreoracle:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -150361,7 +150361,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koreorchestrator:7.7.7
+          image: korenetsacr.azurecr.io/koreorchestrator:77.7.7
           imagePullPolicy: Always
           name: koreorchestrator
           ports:
@@ -150759,7 +150759,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korepay:7.7.7
+          image: korenetsacr.azurecr.io/korepay:77.7.7
           imagePullPolicy: Always
           name: korepay
           ports:
@@ -151187,7 +151187,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korepulse:7.7.7
+          image: korenetsacr.azurecr.io/korepulse:77.7.7
           imagePullPolicy: Always
           name: korepulse
           ports:
@@ -151618,7 +151618,7 @@ items:
           - secretRef:
               name: korenet-secrets
               optional: true
-          image: korenetsacr.azurecr.io/korequantum:7.7.7
+          image: korenetsacr.azurecr.io/korequantum:77.7.7
           imagePullPolicy: Always
           name: korequantum
           ports:
@@ -152057,7 +152057,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korerouter:7.7.7
+          image: korenetsacr.azurecr.io/korerouter:77.7.7
           imagePullPolicy: Always
           name: korerouter
           ports:
@@ -152453,7 +152453,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koresshdelivery:7.7.7
+          image: korenetsacr.azurecr.io/koresshdelivery:77.7.7
           imagePullPolicy: Always
           name: koresshdelivery
           ports:
@@ -152969,7 +152969,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: koreswiftnet
           ports:
@@ -153386,7 +153386,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/koretunnel:7.7.7
+          image: korenetsacr.azurecr.io/koretunnel:77.7.7
           imagePullPolicy: Always
           name: koretunnel
           ports:
@@ -153780,7 +153780,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korevalues:7.7.7
+          image: korenetsacr.azurecr.io/korevalues:77.7.7
           imagePullPolicy: Always
           name: korevalues
           ports:
@@ -154301,7 +154301,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korevault-credit-reconciliation:7.7.7
+          image: korenetsacr.azurecr.io/korevault-credit-reconciliation:77.7.7
           imagePullPolicy: Always
           name: korevault-credit-reconciliation
           ports:
@@ -154709,7 +154709,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korevaultdao:7.7.7
+          image: korenetsacr.azurecr.io/korevaultdao:77.7.7
           imagePullPolicy: Always
           name: korevaultdao
           ports:
@@ -155132,7 +155132,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/kors-golive:full-20260607
+          image: korenetsacr.azurecr.io/kors-golive:77.7.7
           imagePullPolicy: Always
           name: kors-golive
           ports:
@@ -155320,7 +155320,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/laura-module:7.7.7
+          image: korenetsacr.azurecr.io/laura-module:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -155554,7 +155554,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: ledger-dashboard
           ports:
@@ -155964,7 +155964,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/lick:7.7.7
+          image: korenetsacr.azurecr.io/lick:77.7.7
           imagePullPolicy: Always
           name: lick
           ports:
@@ -156373,7 +156373,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/lickcli:20260429-live1
+          image: korenetsacr.azurecr.io/lickcli:77.7.7
           imagePullPolicy: Always
           name: lickcli
           ports:
@@ -156836,7 +156836,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/licksovereign:20260429-live1
+          image: korenetsacr.azurecr.io/licksovereign:77.7.7
           imagePullPolicy: Always
           name: licksovereign
           ports:
@@ -157036,7 +157036,7 @@ items:
               secretKeyRef:
                 key: REDIS_CONNECTION_STRING
                 name: koreconfigsa
-          image: korenetsacr.azurecr.io/life-orchestrator:7.7.7
+          image: korenetsacr.azurecr.io/life-orchestrator:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -157441,7 +157441,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/liquiditycard:rebuild-202607030513
+          image: korenetsacr.azurecr.io/liquiditycard:77.7.7
           imagePullPolicy: Always
           name: liquiditycard
           ports:
@@ -157837,7 +157837,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/microsoftfabric-integration:7.7.7
+          image: korenetsacr.azurecr.io/microsoftfabric-integration:77.7.7
           imagePullPolicy: Always
           name: microsoftfabric-integration
           ports:
@@ -158234,7 +158234,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/migration-runner:7.7.7
+          image: korenetsacr.azurecr.io/migration-runner:77.7.7
           imagePullPolicy: Always
           name: migration-runner
           ports:
@@ -158650,7 +158650,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: module-registry
           ports:
@@ -158845,7 +158845,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/monitoring:7.7.7
+          image: korenetsacr.azurecr.io/monitoring:77.7.7
           imagePullPolicy: Always
           name: monitoring
           ports:
@@ -159238,7 +159238,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/morrison:7.7.7
+          image: korenetsacr.azurecr.io/morrison:77.7.7
           imagePullPolicy: Always
           name: morrison
           ports:
@@ -159732,7 +159732,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/nomfc-community:7.7.7
+          image: korenetsacr.azurecr.io/nomfc-community:77.7.7
           imagePullPolicy: Always
           name: nomfc-community
           ports:
@@ -160128,7 +160128,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/nvidiaaifoundry-integration:7.7.7
+          image: korenetsacr.azurecr.io/nvidiaaifoundry-integration:77.7.7
           imagePullPolicy: Always
           name: nvidiaaifoundry-integration
           ports:
@@ -160368,7 +160368,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: omegaomega-korenet-portal
           ports:
@@ -160611,7 +160611,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/omniview:20260427-omniview-livefix1
+          image: korenetsacr.azurecr.io/omniview:77.7.7
           imagePullPolicy: Always
           name: omniview
           ports:
@@ -161052,7 +161052,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: onboarding-portal
           ports:
@@ -161282,7 +161282,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: one-dashboard
           ports:
@@ -161681,7 +161681,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/one-korenet:7.7.7
+          image: korenetsacr.azurecr.io/one-korenet:77.7.7
           imagePullPolicy: Always
           name: one-korenet
           ports:
@@ -162086,7 +162086,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/onofframp:7.7.7
+          image: korenetsacr.azurecr.io/onofframp:77.7.7
           imagePullPolicy: Always
           name: onofframp
           ports:
@@ -162510,7 +162510,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: orchestration
           ports:
@@ -162948,7 +162948,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: payment-reconciliation
           ports:
@@ -163167,7 +163167,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/paylockx-frontend:7.7.7
+          image: korenetsacr.azurecr.io/paylockx-frontend:77.7.7
           imagePullPolicy: Always
           name: paylockx-monitor
           ports:
@@ -163560,7 +163560,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/paymentreconciliation:7.7.7
+          image: korenetsacr.azurecr.io/paymentreconciliation:77.7.7
           imagePullPolicy: Always
           name: paymentreconciliation
           ports:
@@ -163956,7 +163956,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/physical-storage-network:7.7.7
+          image: korenetsacr.azurecr.io/physical-storage-network:77.7.7
           imagePullPolicy: Always
           name: physical-storage-network
           ports:
@@ -164352,7 +164352,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/prometheus:7.7.7
+          image: korenetsacr.azurecr.io/prometheus:77.7.7
           imagePullPolicy: Always
           name: prometheus
           ports:
@@ -164749,7 +164749,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/quantum-handshake:7.7.7
+          image: korenetsacr.azurecr.io/quantum-handshake:77.7.7
           imagePullPolicy: Always
           name: quantum-handshake
           ports:
@@ -165174,7 +165174,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: rail-maturity-scoring
           ports:
@@ -165590,7 +165590,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: rails-provisioning
           ports:
@@ -165971,7 +165971,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/reconciliation-cron:7.7.7
+          image: korenetsacr.azurecr.io/reconciliation-cron:77.7.7
           imagePullPolicy: Always
           name: reconciliation-cron
           ports:
@@ -166385,7 +166385,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: regulatory-gateway
           ports:
@@ -166798,7 +166798,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: reporting-platform
           ports:
@@ -167201,7 +167201,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/satellite-verification:7.7.7
+          image: korenetsacr.azurecr.io/satellite-verification:77.7.7
           imagePullPolicy: Always
           name: satellite-verification
           ports:
@@ -167266,7 +167266,7 @@ items:
     annotations:
       deployment.kubernetes.io/revision: "3"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"sentinel","korenet.io/component":"sentinel","korenet.io/version":"7.7.7"},"name":"sentinel","namespace":"korenet"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"sentinel"}},"template":{"metadata":{"labels":{"app":"sentinel","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"SERVICE_BUS_NAMESPACE","value":"korenet-servicebus.servicebus.windows.net"}],"image":"korenetsacr.azurecr.io/korenet/sentinel:latest","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/health","port":5000},"initialDelaySeconds":30,"periodSeconds":15},"name":"sentinel","ports":[{"containerPort":5000,"name":"http"},{"containerPort":50051,"name":"grpc"}],"readinessProbe":{"httpGet":{"path":"/health/ready","port":5000},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"1000m","memory":"1Gi"},"requests":{"cpu":"250m","memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"},{"mountPath":"/app/logs","name":"logs"}]}],"securityContext":{"runAsGroup":1001,"runAsNonRoot":true,"runAsUser":1001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"sentinel-sa","volumes":[{"emptyDir":{},"name":"tmp"},{"emptyDir":{},"name":"logs"}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"sentinel","korenet.io/component":"sentinel","korenet.io/version":"7.7.7"},"name":"sentinel","namespace":"korenet"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"sentinel"}},"template":{"metadata":{"labels":{"app":"sentinel","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_ENVIRONMENT","value":"Production"},{"name":"SERVICE_BUS_NAMESPACE","value":"korenet-servicebus.servicebus.windows.net"}],"image":"korenetsacr.azurecr.io/korenet/sentinel:77.7.7","imagePullPolicy":"Always","livenessProbe":{"httpGet":{"path":"/health","port":5000},"initialDelaySeconds":30,"periodSeconds":15},"name":"sentinel","ports":[{"containerPort":5000,"name":"http"},{"containerPort":50051,"name":"grpc"}],"readinessProbe":{"httpGet":{"path":"/health/ready","port":5000},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"1000m","memory":"1Gi"},"requests":{"cpu":"250m","memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"},{"mountPath":"/app/logs","name":"logs"}]}],"securityContext":{"runAsGroup":1001,"runAsNonRoot":true,"runAsUser":1001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"sentinel-sa","volumes":[{"emptyDir":{},"name":"tmp"},{"emptyDir":{},"name":"logs"}]}}}}
     creationTimestamp: "2026-06-18T19:36:07Z"
     generation: 3
     labels:
@@ -167307,7 +167307,7 @@ items:
               secretKeyRef:
                 key: postgres-connection-string
                 name: korenet-secrets
-          image: korenetsacr.azurecr.io/korenet/sentinel:latest
+          image: korenetsacr.azurecr.io/korenet/sentinel:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -167758,7 +167758,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sentinel-chat
           ports:
@@ -167993,7 +167993,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sentinel-dashboard
           ports:
@@ -168448,7 +168448,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/sentinel-inbound-worker:7.7.7
+          image: korenetsacr.azurecr.io/sentinel-inbound-worker:77.7.7
           imagePullPolicy: Always
           name: sentinel-inbound-worker
           ports:
@@ -169161,7 +169161,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/sentinel-ledger-finality:7.7.7
+          image: korenetsacr.azurecr.io/sentinel-ledger-finality:77.7.7
           imagePullPolicy: Always
           name: sentinel-ledger-finality
           ports:
@@ -169655,7 +169655,7 @@ items:
           - secretRef:
               name: korenet-secrets
               optional: true
-          image: korenetsacr.azurecr.io/korenet-api:sentinel-remediation-merge-20260614
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sentinel-live-monitor
           ports:
@@ -170101,7 +170101,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/sentinel-persona:7.7.7
+          image: korenetsacr.azurecr.io/sentinel-persona:77.7.7
           imagePullPolicy: IfNotPresent
           name: sentinel-persona
           ports:
@@ -170518,7 +170518,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sentinelcli
           ports:
@@ -170754,7 +170754,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: settlements-dashboard
           ports:
@@ -171148,7 +171148,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/shadow-balancing:7.7.7
+          image: korenetsacr.azurecr.io/shadow-balancing:77.7.7
           imagePullPolicy: Always
           name: shadow-balancing
           ports:
@@ -171544,7 +171544,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/signalr-integration:7.7.7
+          image: korenetsacr.azurecr.io/signalr-integration:77.7.7
           imagePullPolicy: Always
           name: signalr-integration
           ports:
@@ -171940,7 +171940,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/skr-issuance:7.7.7
+          image: korenetsacr.azurecr.io/skr-issuance:77.7.7
           imagePullPolicy: Always
           name: skr-issuance
           ports:
@@ -172336,7 +172336,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/sniffsniff:7.7.7
+          image: korenetsacr.azurecr.io/sniffsniff:77.7.7
           imagePullPolicy: Always
           name: sniffsniff
           ports:
@@ -172739,7 +172739,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/spot-commodity-exchange:7.7.7
+          image: korenetsacr.azurecr.io/spot-commodity-exchange:77.7.7
           imagePullPolicy: Always
           name: spot-commodity-exchange
           ports:
@@ -173155,7 +173155,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: sre-monitoring
           ports:
@@ -173549,7 +173549,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/stablecoin:7.7.7
+          image: korenetsacr.azurecr.io/stablecoin:77.7.7
           imagePullPolicy: Always
           name: stablecoin
           ports:
@@ -173945,7 +173945,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/sustainable-gold:7.7.7
+          image: korenetsacr.azurecr.io/sustainable-gold:77.7.7
           imagePullPolicy: Always
           name: sustainable-gold
           ports:
@@ -174881,7 +174881,7 @@ items:
               name: korenet-uv-hydration
           - configMapRef:
               name: teams-eventbus-channels
-          image: korenetsacr.azurecr.io/korenet/teams-integration:7.7.7
+          image: korenetsacr.azurecr.io/korenet/teams-integration:77.7.7
           imagePullPolicy: Always
           name: teams-integration
           ports:
@@ -175359,7 +175359,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: tenant-identity
           ports:
@@ -175794,7 +175794,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: tenant-provisioning
           ports:
@@ -176196,7 +176196,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/tokenization:7.7.7
+          image: korenetsacr.azurecr.io/tokenization:77.7.7
           imagePullPolicy: Always
           name: tokenization
           ports:
@@ -176601,7 +176601,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/treasury-dashboard-build:7.7.7
+          image: korenetsacr.azurecr.io/treasury-dashboard-build:77.7.7
           imagePullPolicy: Always
           name: treasury-dashboard-build
           ports:
@@ -176992,7 +176992,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/ual:7.7.7
+          image: korenetsacr.azurecr.io/ual:77.7.7
           imagePullPolicy: Always
           name: ual
           ports:
@@ -177393,7 +177393,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/ucc:7.7.7
+          image: korenetsacr.azurecr.io/ucc:77.7.7
           imagePullPolicy: Always
           name: ucc
           ports:
@@ -177789,7 +177789,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/ufg:7.7.7
+          image: korenetsacr.azurecr.io/ufg:77.7.7
           imagePullPolicy: Always
           name: ufg
           ports:
@@ -178189,7 +178189,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/ull:7.7.7
+          image: korenetsacr.azurecr.io/ull:77.7.7
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
@@ -178440,7 +178440,7 @@ items:
           - secretRef:
               name: korenet-secrets
               optional: true
-          image: korenetsacr.azurecr.io/uma:7.7.7
+          image: korenetsacr.azurecr.io/uma:77.7.7
           imagePullPolicy: IfNotPresent
           name: uma
           ports:
@@ -178842,7 +178842,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet/unify:7.7.7
+          image: korenetsacr.azurecr.io/korenet/unify:77.7.7
           imagePullPolicy: Always
           name: unify
           ports:
@@ -179288,7 +179288,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/korenet-api:20260429-live1
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: Always
           name: universal-settlement
           ports:
@@ -179754,7 +179754,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/vale:7.7.7
+          image: korenetsacr.azurecr.io/vale:77.7.7
           imagePullPolicy: Always
           name: vale
           ports:
@@ -179944,7 +179944,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/validation:7.7.7
+          image: korenetsacr.azurecr.io/validation:77.7.7
           imagePullPolicy: Always
           name: validation
           ports:
@@ -180339,7 +180339,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/watchdog:7.7.7
+          image: korenetsacr.azurecr.io/watchdog:77.7.7
           imagePullPolicy: Always
           name: watchdog
           ports:
@@ -180752,7 +180752,7 @@ items:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-          image: korenetsacr.azurecr.io/workflow-job:7.7.7
+          image: korenetsacr.azurecr.io/workflow-job:77.7.7
           imagePullPolicy: Always
           name: workflow-job
           ports:
