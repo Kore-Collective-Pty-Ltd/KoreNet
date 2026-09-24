@@ -429,6 +429,7 @@ const EMIRATES_TENANT_PORTAL_ROLLOUT_RUNBOOK_ID =
 const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
   'RB-CRM-BENJII-SEARCH-ROLLOUT-001';
 const HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
+const KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID = 'RB-KORETRADEX-GITOPS-PREPARE-001';
 const ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID =
   'RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001';
 const TRUSTED_AUTHORITY_REGISTRY_ROTATE_RUNBOOK_ID =
@@ -5386,6 +5387,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Fixed to korenet/korenet-portal, an attested source/digest pair, the existing encryption-key Secret, and the named RWX PVC. Requires both Emirates hosts to resolve to the existing ingress, preserves the live pod template, verifies tenant routes, and restores the captured Deployment plus removes only a PVC created by this run on failure.',
   },
   {
+    runbookId: KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID,
+    title: 'KoreTradeX Scoped GitOps Preparation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORETRADEX_GITOPS_PREPARE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_koretradex_gitops_prepare_001.py',
+    requiredParams: ['action', 'operationId', 'snapshot', 'snapshotSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORETRADEX-GITOPS-PREPARE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Disabled by default. Separately approved PAUSE and OVERRIDE phases preserve revision and other Helm parameters. Requires durable recovery storage and verified render evidence before activation. No ingress deletion, full sync, prune, revision advance or automatic resume. WAITING_FOR_APPLICATIONSET is not completed preparation.',
+  },
+  {
     runbookId: HEALTH_RESTART_RUNBOOK_ID,
     title: 'Bitcoin StatefulSet Stale Pod Recovery',
     registered: true,
@@ -10164,6 +10186,32 @@ function createMcpServer(): McpServer {
         });
         throw new Error(`[RUNBOOK] ${KORENET_CLOUD_M365_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review M365, ingress ownership, and rollback diagnostics.`);
       }
+    } else if (runbookId === KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_koretradex_gitops_prepare_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters,
+      );
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID} failed. Inspect durable recovery evidence; do not resume automation or retry an ambiguous write blindly.`);
+      }
+      const preparation = z.object({
+        phase: z.enum(['DRY_RUN_VALIDATED', 'WAITING_FOR_APPLICATIONSET', 'AUTOMATION_PAUSED', 'PREPARED_AUTOMATION_PAUSED']),
+        action: z.enum(['PAUSE', 'OVERRIDE', 'VERIFY', 'ROLLBACK_OVERRIDE']),
+        automaticResume: z.literal(false),
+        ingressDeleted: z.literal(false),
+        fullSyncRequested: z.literal(false),
+      }).parse(JSON.parse(dispatched.stdoutTail.trim().split('\n').at(-1) ?? '{}'));
+      result = {
+        status: dispatched.status,
+        message: `GitOps preparation phase: ${preparation.phase}. No ingress deletion or production cutover was performed.`,
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
     } else if (runbookId === HEALTH_RESTART_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_health_restart_001.py'), corrId,
