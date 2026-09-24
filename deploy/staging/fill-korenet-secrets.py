@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the full korenet-secrets for STAGING and apply it.
 
-Real staging endpoints (SB / Postgres / Storage) are read from the existing
-staging secrets; everything else is a generated NON-PROD placeholder so the
-korenet-api monolith clears CreateContainerConfigError. Runtime fail-closed
-gates (Redis / RabbitMQ / Cosmos / HSM) still require real backing services.
+Real staging endpoints (SB / Postgres / Storage / Redis) are read from the
+existing staging secrets; everything else is a generated NON-PROD placeholder so
+the korenet-api monolith clears CreateContainerConfigError. Backing services are
+Azure-managed only; there is no in-cluster RabbitMQ, Postgres or Redis.
 """
 
 import base64
@@ -44,6 +44,15 @@ sb = get_secret_value("korenet-servicebus-secret", "SERVICEBUS_CONNECTION_STRING
 storage = (
     get_secret_value("korenet-storage-secret", "Azure__Storage__ConnectionString") or ""
 )
+redis_cs = get_secret_value("koreconfigsa", "REDIS_CONNECTION_STRING") or ""
+if ".redis.cache.windows.net" not in redis_cs:
+    sys.exit(
+        "koreconfigsa/REDIS_CONNECTION_STRING is not an Azure Cache for Redis "
+        "endpoint; run provision-backing-and-secrets.sh first"
+    )
+redis_pw = ""
+if "password=" in redis_cs:
+    redis_pw = redis_cs.split("password=", 1)[1].split(",", 1)[0]
 pg_pw = ""
 if "Password=" in pg:
     pg_pw = pg.split("Password=", 1)[1].split(";", 1)[0]
@@ -87,13 +96,16 @@ for k in [
 for k in ["storage-connection-string", "AZURE_BLOB_CONNECTION_STRING"]:
     values[k] = storage
 
-# In-cluster Redis / RabbitMQ (deployed separately) + Cosmos placeholder
-values["ConnectionStrings__Redis"] = "redis-staging.default.svc.cluster.local:6379"
-values["redis-connection-string"] = "redis-staging.default.svc.cluster.local:6379"
-values["redis-password"] = ""
-values["ConnectionStrings__RabbitMQ"] = (
-    "amqp://guest:guest@rabbitmq-staging.default.svc.cluster.local:5672/"
-)
+# Azure Cache for Redis; RabbitMQ is kept as an EMPTY key (not deleted) because
+# workloads secretKeyRef it, and KoreNet.API treats empty as unset.
+for k in [
+    "ConnectionStrings__Redis",
+    "redis-connection-string",
+    "REDIS_CONNECTION_STRING",
+]:
+    values[k] = redis_cs
+values["redis-password"] = redis_pw
+values["ConnectionStrings__RabbitMQ"] = ""
 values["Cosmos__ConnectionString"] = (
     "AccountEndpoint=https://staging-dev.documents.azure.com:443/;AccountKey="
     + base64.b64encode(rand(16).encode()).decode()

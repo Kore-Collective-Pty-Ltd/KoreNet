@@ -140,10 +140,8 @@ def deploy_infrastructure_first():
     """Deploy core infrastructure components first"""
     print("🏗️ Deploying core infrastructure components...")
 
+    # PostgreSQL, Redis and messaging are Azure-managed; never install them in-cluster.
     infrastructure_modules = [
-        "postgresql",
-        "redis",
-        "rabbitmq",
         "fabric-data",
         "korenet-api",
         "koreid",
@@ -153,32 +151,14 @@ def deploy_infrastructure_first():
 
     for module_name in infrastructure_modules:
         try:
-            if module_name in ["postgresql", "redis", "rabbitmq"]:
-                if module_name == "postgresql":
-                    cmd = "helm upgrade --install postgresql bitnami/postgresql --version 12.1.9 -n korenet --create-namespace"
-                elif module_name == "redis":
-                    cmd = "helm upgrade --install redis bitnami/redis --version 17.3.7 -n korenet"
-                elif module_name == "rabbitmq":
-                    cmd = "helm upgrade --install rabbitmq bitnami/rabbitmq --version 11.1.3 -n korenet"
-
+            chart_path = f"./Infrastructure/helm/korenet-umbrella/charts/{module_name}"
+            if os.path.exists(chart_path):
+                cmd = f"helm upgrade --install {module_name} {chart_path} -n korenet --set image.tag=7.7.7"
                 result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
                 if result.returncode == 0:
                     print(f"   ✅ {module_name}: Deployed")
                 else:
                     print(f"   ⚠️ {module_name}: Already exists or failed")
-            else:
-                chart_path = (
-                    f"./Infrastructure/helm/korenet-umbrella/charts/{module_name}"
-                )
-                if os.path.exists(chart_path):
-                    cmd = f"helm upgrade --install {module_name} {chart_path} -n korenet --set image.tag=7.7.7"
-                    result = subprocess.run(
-                        cmd, shell=True, capture_output=True, text=True
-                    )
-                    if result.returncode == 0:
-                        print(f"   ✅ {module_name}: Deployed")
-                    else:
-                        print(f"   ⚠️ {module_name}: Already exists or failed")
 
         except Exception as e:
             print(f"   ❌ {module_name}: {e}")
