@@ -84,6 +84,95 @@ class AgentTraceEvent:
             metadata=base_meta,
         )
 
+    @classmethod
+    def from_system_event(cls, raw: Mapping[str, Any], source_topic: str) -> "AgentTraceEvent":
+        """Build a trace from heterogeneous KoreNet system telemetry.
+
+        Used for full-system ML ingestion (error topics, graph / github /
+        sentinel events). Unlike :meth:`from_dict`, this NEVER raises for a
+        missing ``agent_id`` — the originating component, source, or topic is
+        synthesised as the agent identity so genuine operational events are
+        kept for training instead of being dead-lettered for shape. Only a
+        non-object payload raises (and is dead-lettered as a real corruption).
+
+        The event is framed as a learnable trace: the situation/context becomes
+        the ``prompt`` and the outcome/error becomes the ``response``, with
+        ``success`` inferred from severity. Everything is preserved in metadata.
+        """
+        if not isinstance(raw, Mapping):
+            raise ValueError("system event payload must be a JSON object")
+
+        correlation_id = (
+            raw.get("correlation_id")
+            or raw.get("correlationId")
+            or f"sys-{source_topic}-{_utcnow_iso()}"
+        )
+        agent_id = (
+            raw.get("agent_id")
+            or raw.get("agentId")
+            or raw.get("agent")
+            or raw.get("source")
+            or raw.get("component")
+            or f"system:{source_topic}"
+        )
+
+        error = raw.get("error")
+        error_message = ""
+        error_code = raw.get("error_code") or raw.get("errorCode")
+        if isinstance(error, Mapping):
+            error_message = str(error.get("message", "") or "")
+            error_code = error_code or error.get("code")
+        elif error is not None:
+            error_message = str(error)
+
+        severity = str(raw.get("severity", "") or "").upper()
+        event_type = str(raw.get("eventType") or raw.get("event") or source_topic)
+
+        # Situation/context -> prompt; outcome/error -> response.
+        context = raw.get("context")
+        prompt = str(raw.get("prompt") or "")
+        if not prompt:
+            situation = {"eventType": event_type, "source": agent_id}
+            if context is not None:
+                situation["context"] = context
+            prompt = json.dumps(situation, separators=(",", ":"), sort_keys=True, default=str)
+        response = str(raw.get("response") or error_message or raw.get("message") or "")
+
+        success_raw = raw.get("success")
+        if success_raw is None:
+            success = severity not in {"HIGH", "CRITICAL"} and error is None
+        else:
+            success = bool(success_raw)
+
+        known = {f for f in cls.__dataclass_fields__ if f != "metadata"}
+        camel = {"agentId", "correlationId", "errorCode", "userRating", "tenantId", "latencyMs"}
+        metadata = dict(raw.get("metadata") or {})
+        metadata.update({k: v for k, v in raw.items() if k not in known and k not in camel and k != "metadata"})
+        metadata.setdefault("sourceTopic", source_topic)
+        metadata.setdefault("eventType", event_type)
+        if severity:
+            metadata.setdefault("severity", severity)
+
+        return cls(
+            agent_id=str(agent_id),
+            correlation_id=str(correlation_id),
+            prompt=prompt,
+            response=response,
+            model=str(raw.get("model", "") or ""),
+            deployment=str(raw.get("deployment", "") or ""),
+            latency_ms=_opt_float(raw.get("latency_ms") if "latency_ms" in raw else raw.get("latencyMs")),
+            prompt_tokens=_opt_int(raw.get("prompt_tokens") if "prompt_tokens" in raw else raw.get("promptTokens")),
+            completion_tokens=_opt_int(
+                raw.get("completion_tokens") if "completion_tokens" in raw else raw.get("completionTokens")
+            ),
+            success=success,
+            error_code=_opt_str(error_code),
+            user_rating=_opt_int(raw.get("user_rating") if "user_rating" in raw else raw.get("userRating")),
+            tenant_id=_opt_str(raw.get("tenant_id") if "tenant_id" in raw else raw.get("tenantId")),
+            timestamp=str(raw.get("timestamp") or _utcnow_iso()),
+            metadata=metadata,
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class FeedbackRecord:
