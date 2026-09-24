@@ -40,7 +40,7 @@
 # actual correct source located or rebuilt.
 #
 # Image is pinned by immutable digest, not a mutable tag.
-#   korenetsacr.azurecr.io/korenet/controlcenter-frontend:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87
+#   korenetsacr.azurecr.io/korenet/controlcenter-frontend:77.7.7@sha256:cd1dc13deede15b119b17d692e4d89da214e8cc5563c3a01bbab514d5253c1c7
 #   -> sha256:cd1dc13deede15b119b17d692e4d89da214e8cc5563c3a01bbab514d5253c1c7
 #
 # NOTE: the `korenet-kcm1` ingress (ns default) ALREADY points directly at the

@@ -1,0 +1,49 @@
+# JPMorgan Chase Bank, N.A. (CHASUS33) treasury vault pairing - hub CITIUS33_USD_CORRIDOR sovereign origin
+version: "1.0.0"
+pairingId: PAIR-CHASUS33
+parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_JPMORGAN
+corridorId: CHASUS33_CORRIDOR
+swiftBic: CHASUS33
+
+vaults:
+  - vault_id: CITIUS33_USD_CORRIDOR
+    currency: USD
+    role: sovereign_hub
+    state: ACTIVE
+    swift_bic: CITIUS33
+    account_ref: "10958274"
+
+  - vault_id: CHASUS33_CORRIDOR
+    currency: USD
+    role: settlement_corridor
+    state: ACTIVE
+    swift_bic: CHASUS33
+    bank_name: JPMorgan Chase Bank, N.A.
+    account_ref: "595097828"
+    treasury_account_id: SOV-CHASUS33-595097828
+    liquidity_pool_id: POOL-CHASUS33
+    overdraft_limit_usd: 25000000000
+    edge_node_id: edge-jpmorgan-eastus
+    # Instruments backed by this J.P. Morgan vault (reciprocal of the
+    # backing link in each instrument certificate; see
+    # data/custody/instrument_backing_registry.json).
+    linked_instruments:
+      - instrument_id: TBILL-GS25B-20260424-C01CC6CC
+        isin: ZA38141GKN30
+        backing_amount_usd: 25000000000
+        coverage_status: FULLY_BACKED
+    rails:
+      - FEDWIRE
+      - SWIFT
+      - FedACH
+
+hubToCorridor:
+  pairing_id: PAIR-CHASUS33
+  from_vault_id: CITIUS33_USD_CORRIDOR
+  to_vault_id: CHASUS33_CORRIDOR
+  direction: HUB_TO_CORRIDOR
+  settlement_mode: T+0
+  sender_bic: CITIUS33
+  receiver_bic: CHASUS33

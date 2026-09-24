@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/superadmin-dashboard
   pullPolicy: Always
-  tag: "77.7.7@sha256:34c2947a157112c89d76d0709d2c41c6cd55ab7e48d34743b0fb809b1e20e812"
+  tag: "77.7.7@sha256:4266769a0dd26c95233239caee91ee4cbf9bf21e2e2e29c570b126c3367342a9"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

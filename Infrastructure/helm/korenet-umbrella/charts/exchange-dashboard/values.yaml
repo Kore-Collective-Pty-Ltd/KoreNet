@@ -7,7 +7,7 @@ deployment:
 
 image:
   repository: korenetsacr.azurecr.io/korenet/exchange-dashboard
-  tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
+  tag: "77.7.7@sha256:91c96816590aa4dd2b3235c389e98ef0d978ed241a1a5b1d11ffd5a6f98d58a5"
   pullPolicy: Always
 
 service:

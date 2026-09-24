@@ -136,7 +136,7 @@ spec:
       serviceAccountName: korepassport
       containers:
       - name: korepassport
-        image: korenetsacr.azurecr.io/korepassport:77.7.7@sha256:28a6d7edcf0d57e1a6fb8c976bb50ffa67b6fa837115de929b72529612c39ef4
+        image: korenetsacr.azurecr.io/korepassport:77.7.7@sha256:a38a418211a14e48d44c14d3e82391c9b1294ec3faca7c468fece1636551bb65
         imagePullPolicy: Always
         ports:
         - name: http

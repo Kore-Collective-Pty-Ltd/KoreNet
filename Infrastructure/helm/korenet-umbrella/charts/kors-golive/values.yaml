@@ -5,7 +5,7 @@ replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/kors-golive
-  tag: "77.7.7@sha256:0d1f62ecb1474eb8d2c6390873c6f540177a4bc89b6d8fbabfdfa7492e6f56c5"
+  tag: "77.7.7@sha256:77499004681d1a1ea893c56468911574268240b654b53d771356dc5a149ad594"
   pullPolicy: Always
 
 imagePullSecrets:
