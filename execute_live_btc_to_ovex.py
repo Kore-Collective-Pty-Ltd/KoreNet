@@ -46,7 +46,7 @@ live_tx = {
     "escrow": {
         "enabled": True,
         "type": "atomic_swap",
-        "contract_address": f"0x{hashlib.sha256(f'{bryan_wallet['private_key']}-ovex-live'.encode()).hexdigest()[:40]}",
+        "contract_address": f"""0x{hashlib.sha256(f"{bryan_wallet['private_key']}-ovex-live".encode()).hexdigest()[:40]}""",
         "release_on_confirmation": True,
         "confirmations_required": 1,
     },
