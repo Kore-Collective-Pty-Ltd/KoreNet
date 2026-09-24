@@ -1,5 +1,34 @@
 # KoreBank Card Management Destinations
 
+## KoreNation Shared UI Verification
+
+The shared KoreBank shell now presents KoreNation as the primary brand, with
+Sovereign / KoreBank product context. Accounts, cards, payroll, vault and related
+views using that shell retain the existing green/gold palette, role-scoped primary
+navigation and module sidebar. Login uses the same brand and no longer labels
+unprobed backend services as Live or Connected. This wording is not a security,
+banking-license, insurance or compliance certification.
+
+Local synthetic previews of cards, payroll, accounts and login were checked at
+1440px and 390px widths on 2026-09-12: no horizontal document overflow; login's
+token-form toggle worked; the employee card directory retained 26 links.
+Preview data is synthetic and is not financial or production-health evidence.
+
+Ten fresh-process passes each completed 99 portal view/contract tests and 74
+payroll card-vault policy, application-wiring and rollout/convergence tests.
+The 20 JUnit reports under `.tmp/korenation-validation-isolated-10x` record
+1,730 test executions with no failures, errors or skips. Earlier combined-process
+attempts failed the candidate-health metadata test; separating service suites
+resolved the run interaction without changing production health behavior. Retain
+those earlier reports; this is not a claim that mixed-service collection is fixed.
+
+This verification covers the named offline suites, not every possible path.
+External card applications have not all been rebranded, and their authentication,
+Passport/Symbolic integration, event delivery, hardware and financial backing are
+not established by these checks. The internal version remains
+`2.0.0+omegafinal`; the name does not declare full release completion. No deployment,
+financial action, live fan-out or repeated production mutation was performed.
+
 The authenticated `/cards/management` directory is part of the Cards module.
 It provides navigation only: target systems enforce their own authentication,
 authorization and card-operation approvals. No credentials, card numbers or
@@ -80,6 +109,52 @@ verified event delivery to intended consumers and dashboard freshness. Wildcard
 fallbacks and alias hosts must be tested, not mistaken for additional healthy
 copies. Deployment is NOT_READY until those checks and the required approval,
 PNR, immutable images and recoverable rollback evidence pass.
+
+## Proposed GBP Human Approval Policy
+
+Owner clarification on 2026-09-13 defines a GBP-equivalent threshold per
+transaction, not 200 million units of each currency or asset:
+
+- Positive GBP equivalent up to and including GBP 200,000,000: maker-only,
+  with no additional checker under the proposed threshold rule.
+- Above GBP 200,000,000: one distinct authenticated human checker, selected
+  from Guy, Millicent, Bryan, Buddy or Zaheer. The maker cannot check their
+  own transaction. Display names alone are not identity or role grants.
+- Intended scope: payroll disbursement, card funding, treasury transfers,
+  settlement submission and ledger adjustments, across USD, ZAR, EUR, CAD,
+  AUD, GBP, African currencies, cryptocurrencies and digital assets supported
+  by a verified asset/rail registry. This intent does not establish provider support.
+
+[AssessGbpProposal](../../KoreNet.API/Services/DelegatedAuthorityApprovalPolicy.cs)
+implements the exact-decimal threshold assessment. It rejects nonpositive
+values, preserves supplied precision and reports `PROPOSED_NOT_ACTIVE`,
+`ValuationVerified=false`, `CheckerIdentityVerified=false` and
+`FinancialExecution=false`. A zero additional-checker count is not permission to
+move funds, change a ledger, bypass compliance or ignore account ownership.
+The existing `Resolve(amountZar)` production policy remains unchanged.
+
+`AssessQuotedGbpProposal` additionally calculates GBP equivalent from a supplied
+quantity and explicit GBP-per-unit quote. It checks exact tenant/asset binding,
+quote currency, positive inputs, quote ID/source, observation/expiry times and
+caller-supplied maximum age. GBP itself requires a unit rate of one. Exact integer
+coefficient arithmetic rejects decimal overflow and precision loss rather than
+rounding across the approval threshold. Quote provenance and freshness settings
+are still supplied inputs, not authenticated provider evidence or active policy.
+The result retains the quote and reports `SUPPLIED_QUOTE_NOT_AUTHENTICATED`;
+financial execution and verified valuation remain false. The focused policy suite
+passes 46 tests, including invalid quotes, exact boundaries and rounding refusal.
+
+Activation still needs authoritative currency/asset identifiers, verified GBP
+valuation with rate direction, timestamp and acceptable freshness, tenant-bound
+maker/checker identities and roles, and integration with each reviewed transaction
+workflow. Missing, stale or ambiguous valuation must not be treated as below the
+threshold. No conversion rates, checker account IDs or production grants were
+invented. No handler consumes this proposal as active authorization yet.
+
+The proposal is independent of AI/runbook signature, PNR and kill-switch controls.
+It does not change the payroll image-build runbook or authorize live financial
+execution. Boundary and existing-policy tests are in
+[DelegatedAuthorityApprovalPolicyTests](../../KoreNet.API/Tests/DelegatedAuthorityApprovalPolicyTests.cs).
 
 ## Escrow, Insurance and Master Vault Backing
 
@@ -259,6 +334,18 @@ or workflow title alone is not an immutable deployment receipt.
   `aks-newnodepool1-33887011-vmss00000t` both report `linux/amd64`.
   OS/architecture differences do not explain this mismatch; registry provenance
   and an approved recovery baseline remain required. No digest was selected.
+  ACR manifest reads on the same date resolve the first digest to an OCI index
+  whose `linux/amd64` child is
+  `06c4eeea036edb313106c1d01b5bc2cddb691130da08849e199acb0ebc6c9dc2`,
+  not the second pod's digest. That child's config digest is
+  `037fac2bcb38695057d3d29bc994a4dd72ff482dce6938fadd8990f6859fed49`;
+  the second pod's manifest config is
+  `6a65d67197d0331d98c2f6019cc7b33ef34dcc50389f238eb764f1f296f44a71`.
+  Ordered layer descriptors also differ. This establishes different image
+  artifacts, not which application version is correct or safe for recovery.
+  Sources: `az acr manifest show -r korenetsacr -n uma@sha256:<digest>`
+  for the index and both platform manifests; the second config was independently
+  re-read. No image was run and no registry or workload state was changed.
   The payroll rollout now requires every selected pod to match the expected replica
   count and digest, with unique UIDs and a controller ownership chain back to the
   Deployment. Deployment generation and replica counts must have converged.

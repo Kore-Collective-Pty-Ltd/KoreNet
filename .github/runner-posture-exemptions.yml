@@ -1,10 +1,15 @@
-# KoreNet self-hosted runner posture — declared exemptions
+# KoreNet runner posture — declared exemptions
 #
 # The control-plane contract
 # (config/fleet/benjii-prime-control-plane-integration.option3.yaml)
-# declares github.actions.runners.mode: self-hosted-only. This file records the
-# ONLY sanctioned exceptions, each with an explicit, auditable reason. Anything
-# not listed here MUST run on a self-hosted runner.
+# declares github.actions.runners.mode: github-hosted-default. This file records
+# the ONLY sanctioned deviations from that default, each with an explicit,
+# auditable reason.
+#
+# MEANING INVERTED 2026-09-22 by owner decision. It previously listed jobs
+# permitted to use GitHub-hosted runners; it now lists the opposite - jobs
+# permitted to deviate from the GitHub-hosted default, by retaining a
+# self-hosted runner or using an unresolvable runner expression.
 #
 # Consumed by Scripts/validate_self_hosted_runners.py. Adding an exemption is a
 # governance decision — it should be reviewed like any other production change.
@@ -69,3 +74,68 @@ exemptions:
       principal, whose federated credential is bound to the `desktop-signing`
       environment, and no signing secret is ever placed on the runner. Revert
       to self-hosted if a Windows runner is ever added to the fleet.
+
+  - file: .github/workflows/edge-node-deploy.yml
+    job: build
+    reason: >-
+      Operator-instructed 2026-09-22. Reverts this workflow to the runner it used
+      until #7649; the last green run was 2026-09-01 on self-hosted and the first
+      failure came three seconds after that merge. On GitHub-hosted runners the
+      build job is killed outright roughly four minutes into the EdgeNode .NET
+      image build and uploads no job log at all, so the failure cannot be
+      diagnosed from CI. Disk exhaustion and an OOM kill are indistinguishable
+      without that evidence, so the known-good runner is restored rather than a
+      cause guessed at. Return to the GitHub-hosted default once the capacity
+      limit is identified and addressed.
+
+  - file: .github/workflows/edge-node-deploy.yml
+    job: validate-seven-bank-chart
+    reason: >-
+      Operator-instructed 2026-09-22. Reverts this workflow to the runner it used
+      until #7649; the last green run was 2026-09-01 on self-hosted and the first
+      failure came three seconds after that merge. On GitHub-hosted runners the
+      build job is killed outright roughly four minutes into the EdgeNode .NET
+      image build and uploads no job log at all, so the failure cannot be
+      diagnosed from CI. Disk exhaustion and an OOM kill are indistinguishable
+      without that evidence, so the known-good runner is restored rather than a
+      cause guessed at. Return to the GitHub-hosted default once the capacity
+      limit is identified and addressed.
+
+  - file: .github/workflows/edge-node-deploy.yml
+    job: deploy-edge-nodes-za
+    reason: >-
+      Operator-instructed 2026-09-22. Reverts this workflow to the runner it used
+      until #7649; the last green run was 2026-09-01 on self-hosted and the first
+      failure came three seconds after that merge. On GitHub-hosted runners the
+      build job is killed outright roughly four minutes into the EdgeNode .NET
+      image build and uploads no job log at all, so the failure cannot be
+      diagnosed from CI. Disk exhaustion and an OOM kill are indistinguishable
+      without that evidence, so the known-good runner is restored rather than a
+      cause guessed at. Return to the GitHub-hosted default once the capacity
+      limit is identified and addressed.
+
+  - file: .github/workflows/edge-node-deploy.yml
+    job: deploy-edge-nodes-ug
+    reason: >-
+      Operator-instructed 2026-09-22. Reverts this workflow to the runner it used
+      until #7649; the last green run was 2026-09-01 on self-hosted and the first
+      failure came three seconds after that merge. On GitHub-hosted runners the
+      build job is killed outright roughly four minutes into the EdgeNode .NET
+      image build and uploads no job log at all, so the failure cannot be
+      diagnosed from CI. Disk exhaustion and an OOM kill are indistinguishable
+      without that evidence, so the known-good runner is restored rather than a
+      cause guessed at. Return to the GitHub-hosted default once the capacity
+      limit is identified and addressed.
+
+  - file: .github/workflows/edge-node-deploy.yml
+    job: apply-ug-compliance-routes
+    reason: >-
+      Operator-instructed 2026-09-22. Reverts this workflow to the runner it used
+      until #7649; the last green run was 2026-09-01 on self-hosted and the first
+      failure came three seconds after that merge. On GitHub-hosted runners the
+      build job is killed outright roughly four minutes into the EdgeNode .NET
+      image build and uploads no job log at all, so the failure cannot be
+      diagnosed from CI. Disk exhaustion and an OOM kill are indistinguishable
+      without that evidence, so the known-good runner is restored rather than a
+      cause guessed at. Return to the GitHub-hosted default once the capacity
+      limit is identified and addressed.

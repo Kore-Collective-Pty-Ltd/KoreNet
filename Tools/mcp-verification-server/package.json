@@ -1,7 +1,7 @@
 {
   "name": "mcp-verification-server",
   "version": "1.0.0",
-  "description": "KoreNet MCP server — read-only platform verification suite (search / KCM1 / payroll / banking / treasury / NCD / fabric / compliance / agents). Reuses Scripts/Invoke-KoreNetVerificationSuite.ps1 as the single source of truth; emits RCPT receipts.",
+  "description": "KoreNet MCP server — read-only platform verification suite (search / KCM1 / payroll / banking / treasury / NCD / fabric / compliance / agents). Reuses scripts/Invoke-KoreNetVerificationSuite.ps1 as the single source of truth; emits RCPT receipts.",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

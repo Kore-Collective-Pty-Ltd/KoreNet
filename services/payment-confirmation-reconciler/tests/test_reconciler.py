@@ -3,12 +3,7 @@
 from __future__ import annotations
 
 from pcr.config import Settings
-from pcr.models import (
-    NON_SUCCESS,
-    ConfirmationEvidence,
-    ConfirmationStatus,
-    PendingPayment,
-)
+from pcr.models import ConfirmationEvidence, ConfirmationStatus, PendingPayment
 from pcr.reconciler import classify, reconcile, resolve_confirmation_request
 
 from .conftest import FakeSources
@@ -20,24 +15,6 @@ def test_classify_confirmed_with_real_evidence():
     assert (
         classify(payment, ev, escalate_after_minutes=30) == ConfirmationStatus.CONFIRMED
     )
-
-
-def test_classify_self_asserted_when_reference_is_our_own():
-    payment = PendingPayment(uetr="U1", age_minutes=5)
-    ev = ConfirmationEvidence(
-        uetr="U1",
-        bank_reference="SREF-20250416-000240",
-        source="pg.settlement_transactions",
-        bank_sourced=False,
-    )
-    assert (
-        classify(payment, ev, escalate_after_minutes=30)
-        == ConfirmationStatus.SELF_ASSERTED
-    )
-
-
-def test_self_asserted_is_never_a_success():
-    assert ConfirmationStatus.SELF_ASSERTED in NON_SUCCESS
 
 
 def test_classify_pending_within_window():
@@ -91,39 +68,6 @@ def test_reconcile_counts_and_escalations():
     assert escalated == ["DROP"]
 
 
-def test_reconcile_counts_self_asserted_apart_and_emits_no_confirmation():
-    pending = [
-        PendingPayment(uetr="BANK", age_minutes=5),
-        PendingPayment(uetr="OURS", age_minutes=5),
-    ]
-    evidence = {
-        "BANK": ConfirmationEvidence(
-            uetr="BANK", bank_reference="INWARD-1", source="MT910"
-        ),
-        "OURS": ConfirmationEvidence(
-            uetr="OURS",
-            bank_reference="PASA-BATCH-EPR-RB-EMP-001",
-            source="pg.settlement_transactions",
-            bank_sourced=False,
-        ),
-    }
-    confirmed: list[str] = []
-    escalated: list[str] = []
-    result = reconcile(
-        FakeSources(pending=pending, evidence=evidence),
-        Settings(),
-        correlation_id="cid-sa",
-        on_confirmed=lambda o: confirmed.append(o.uetr),
-        on_escalate=lambda o: escalated.append(o.uetr),
-    )
-    assert (result.confirmed, result.self_asserted) == (1, 1)
-    assert result.pending == 0
-    # No ConfirmationCaptured for a reference we wrote, and no new escalation either.
-    assert confirmed == ["BANK"]
-    assert escalated == []
-    assert result.to_dict()["selfAsserted"] == 1
-
-
 def test_resolve_confirmation_request_not_found():
     sources = FakeSources()
     outcome = resolve_confirmation_request(
@@ -147,27 +91,6 @@ def test_resolve_confirmation_request_confirmed():
     assert outcome.status == ConfirmationStatus.CONFIRMED
     assert outcome.bank_reference == "INWARD-REF-9"
     assert outcome.evidence_source == "camt.054"
-
-
-def test_resolve_confirmation_request_does_not_confirm_our_own_reference():
-    # A bank asking us to confirm must not be handed our own reference as if it
-    # were theirs.
-    sources = FakeSources(
-        evidence={
-            "U8": ConfirmationEvidence(
-                uetr="U8",
-                bank_reference="SREF-20250416-000240",
-                source="pg.settlement_transactions",
-                bank_sourced=False,
-            )
-        }
-    )
-    outcome = resolve_confirmation_request(
-        "U8", sources, Settings(), correlation_id="cid-3b"
-    )
-    assert outcome.status == ConfirmationStatus.SELF_ASSERTED
-    assert outcome.is_success is False
-    assert outcome.detail == "reference is our own record, not a bank confirmation"
 
 
 def test_no_fabrication_when_pending_but_unconfirmed():

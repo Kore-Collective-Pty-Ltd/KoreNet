@@ -33,6 +33,7 @@ param(
     [string] $AuthorityRole = 'sovereign-signer',
     [string] $SourceChannel = 'sovereign-quorum-approvals',
     [string] $ParametersJson = '{}',
+    [guid]   $CorrelationId = [guid]::NewGuid(),
     [int]    $LifetimeSeconds = 240
 )
 
@@ -75,7 +76,7 @@ $paramsHashHex   = (Get-Sha256Bytes ([Text.Encoding]::UTF8.GetBytes($paramsCanon
                     ForEach-Object { $_.ToString('x2') }) -join ''
 
 # --- 2. fresh binding fields ---
-$correlationId = [guid]::NewGuid().ToString()
+$envelopeCorrelationId = $CorrelationId.ToString()
 $nonceBytes = [byte[]]::new(24); [System.Security.Cryptography.RandomNumberGenerator]::Fill($nonceBytes)
 $nonce = [Convert]::ToBase64String($nonceBytes).TrimEnd('=').Replace('+','-').Replace('/','_')
 $now   = [DateTime]::UtcNow
@@ -87,7 +88,7 @@ $unsigned = [ordered]@{
     algorithm        = 'RS256'
     authorityId      = $AuthorityId
     authorityRole    = $AuthorityRole
-    correlationId    = $correlationId
+    correlationId    = $envelopeCorrelationId
     expiresAt        = $expiresAt
     issuedAt         = $issuedAt
     nonce            = $nonce
@@ -128,7 +129,7 @@ $envelope = [ordered]@{
     authorityRole    = $AuthorityRole
     sourceChannel    = $SourceChannel
     runbookId        = $RunbookId
-    correlationId    = $correlationId
+    correlationId    = $envelopeCorrelationId
     parametersSha256 = $paramsHashHex
     nonce            = $nonce
     issuedAt         = $issuedAt
@@ -140,4 +141,4 @@ Write-Host "`n===== approvalEnvelope (valid until $expiresAt UTC — paste to ag
 $envelope | ConvertTo-Json -Depth 5
 Write-Host "`n===== parameters (byte-exact object the signature is bound to) =====" -ForegroundColor Green
 Write-Output $paramsCanonical
-Write-Host "`ncorrelationId = $correlationId" -ForegroundColor Yellow
+Write-Host "`ncorrelationId = $envelopeCorrelationId" -ForegroundColor Yellow

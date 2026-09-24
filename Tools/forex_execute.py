@@ -40,7 +40,7 @@ def post_json(
 
 def main():
     if len(sys.argv) < 2:
-        print("usage: python Tools/forex_execute.py <payload.json>")
+        print("usage: python tools/forex_execute.py <payload.json>")
         sys.exit(2)
     p = sys.argv[1]
     with open(p, "r") as f:

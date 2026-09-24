@@ -9,6 +9,10 @@ namespace KoreOps.PNR.Module.Tests;
 
 public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
 {
+    // Mirrors PnrEmergencyPayrollOrchestrator.ProcessAckAuthorityRef. Held once so a
+    // rename cannot leave half the assertions behind, as it did before.
+    private const string ProcessAckAuthority = "The Operator Ops";
+
     [Fact]
     public async Task EmergencyPayrollRosterLoader_reads_decimal_amounts_encoded_as_strings()
     {
@@ -88,7 +92,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
     }
 
     [Fact]
-    public async Task RecordMt199AckAsync_requires_operator_ops_process_ack()
+    public async Task RecordMt199AckAsync_requires_canonical_process_ack()
     {
         var (orchestrator, _, _) = CreateOrchestrator();
         var release = await FullyApproveAndSendMt199Async(orchestrator);
@@ -100,17 +104,17 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
         }, CancellationToken.None);
 
         Assert.True(rejected.Halted);
-        Assert.Contains("The Operator Ops", rejected.Error);
+        Assert.Contains(ProcessAckAuthority, rejected.Error);
 
         var accepted = await orchestrator.RecordMt199AckAsync(release.TicketId, new EmergencyPayrollMt199AckRequest
         {
             AckReference = "ACK-001",
-            AcknowledgedBy = "The Operator Ops"
+            AcknowledgedBy = ProcessAckAuthority
         }, CancellationToken.None);
 
         Assert.False(accepted.Halted);
         Assert.Equal(EmergencyPayrollPhase.AckReceived, accepted.Phase);
-        Assert.Equal("The Operator Ops", accepted.Release!.ProcessAcknowledgedBy);
+        Assert.Equal(ProcessAckAuthority, accepted.Release!.ProcessAcknowledgedBy);
     }
 
     [Fact]
@@ -121,7 +125,7 @@ public sealed class PnrEmergencyPayrollOrchestratorApprovalTests
 
         var processAck = await orchestrator.RecordMt199AckAsync(release.TicketId, new EmergencyPayrollMt199AckRequest
         {
-            AcknowledgedBy = "The Operator Ops"
+            AcknowledgedBy = ProcessAckAuthority
         }, CancellationToken.None);
 
         Assert.False(processAck.Halted);

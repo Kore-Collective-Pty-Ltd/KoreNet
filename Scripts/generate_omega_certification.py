@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,68 @@ REQUIRED_CHECKS = (
     "SBOM", "CONTAINER_SCAN", "DEPLOYMENT", "POST_DEPLOYMENT", "AUDIT",
 )
 ALLOWED_STATUSES = {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}
+IMAGE_LABELS = {
+    "org.korenet.delivery.profile": "omegafinal",
+    "org.korenet.branding.profile": "omega_full",
+    "org.korenet.brand": "KoreNet",
+    "org.korenet.sovereignty": "sovereign",
+}
+BOUNDARY_CHECKS = (
+    "TLS", "AUTHENTICATION", "AUTHORIZATION", "TENANT_ISOLATION",
+    "CORRELATION", "AUDIT", "TIMEOUT", "FAILURE_HANDLING",
+)
+
+
+def assess_images(repo_root: Path, manifest: dict[str, Any]) -> dict[str, Any]:
+    errors = []
+    images = manifest.get("images")
+    expected = manifest.get("expectedImages")
+    if not isinstance(expected, list) or not expected or not all(isinstance(item, str) for item in expected) or len(set(expected)) != len(expected):
+        return {"verified": False, "errors": ["Non-empty unique expectedImages build inventory required"], "images": []}
+    if not isinstance(images, list) or not all(isinstance(item, dict) for item in images):
+        return {"verified": False, "errors": ["Image evidence records required"], "images": []}
+    names = [item.get("image") for item in images]
+    if len(names) != len(expected) or sorted(str(name) for name in names) != sorted(expected):
+        errors.append("Image evidence must cover the exact build inventory without duplicates")
+    records = []
+    for item in images:
+        image = item.get("image")
+        image_errors = []
+        if not isinstance(image, str) or not re.fullmatch(r"[^\s@]+@sha256:[0-9a-f]{64}", image):
+            image_errors.append("Immutable image digest required")
+        path = item.get("evidence")
+        evidence, path_errors = _collect_evidence(repo_root, [path] if isinstance(path, str) else [])
+        image_errors.extend(path_errors)
+        if not evidence:
+            image_errors.append("Image evidence document required")
+        else:
+            try:
+                document = _read_object(repo_root / evidence[0]["path"])
+                if document.get("schema") != "korenet.image-assurance-evidence/v1" or document.get("image") != image or document.get("releaseId") != manifest.get("releaseId"):
+                    image_errors.append("Image evidence schema, release or digest mismatch")
+                labels = document.get("labels")
+                if not isinstance(labels, dict) or any(labels.get(key) != value for key, value in IMAGE_LABELS.items()):
+                    image_errors.append("OmegaFinal, omega_full and sovereign branding labels required")
+                for group, required in (("build", ("BUILD", "SBOM", "CONTAINER_SCAN", "BRANDING")), ("ingress", BOUNDARY_CHECKS), ("egress", BOUNDARY_CHECKS)):
+                    checks = document.get(group)
+                    if not isinstance(checks, dict) or set(checks) != set(required):
+                        image_errors.append(f"{group}: exact check coverage required")
+                        continue
+                    for name in required:
+                        check = checks[name]
+                        paths = check.get("evidence") if isinstance(check, dict) else None
+                        if not isinstance(paths, list) or not paths or not all(isinstance(value, str) for value in paths):
+                            image_errors.append(f"{group}/{name}: evidence required")
+                            continue
+                        proofs, proof_errors = _collect_evidence(repo_root, paths)
+                        evidence.extend(proofs)
+                        image_errors.extend(proof_errors)
+                        if check.get("status") != "PASS" or check.get("image") != image or check.get("releaseId") != manifest.get("releaseId"):
+                            image_errors.append(f"{group}/{name}: passing digest-bound release evidence required")
+            except (ValueError, OSError):
+                image_errors.append("Invalid image evidence document")
+        records.append({"image": image, "verified": not image_errors, "errors": image_errors, "evidence": evidence})
+    return {"verified": not errors and bool(records) and all(item["verified"] for item in records), "errors": errors, "images": records}
 
 
 def _assigned_release(value: Any) -> bool:
@@ -91,7 +154,8 @@ def build_certification(repo_root: Path, manifest: dict[str, Any]) -> dict[str, 
             "validationErrors": errors,
         })
 
-    production_ready = _assigned_release(manifest.get("releaseId")) and all(check["status"] == "PASS" for check in checks)
+    image_assurance = assess_images(repo_root, manifest)
+    production_ready = _assigned_release(manifest.get("releaseId")) and all(check["status"] == "PASS" for check in checks) and image_assurance["verified"]
     return {
         "schema": "korenet.omega-certification/v1",
         "releaseId": str(manifest.get("releaseId") or "UNASSIGNED"),
@@ -100,6 +164,8 @@ def build_certification(repo_root: Path, manifest: dict[str, Any]) -> dict[str, 
         "verdict": "CERTIFIED" if production_ready else "NOT_CERTIFIED",
         "assessmentType": "INTERNAL_EVIDENCE_REVIEW",
         "externalAccreditationEstablished": False,
+        "imageAssurance": image_assurance,
+        "imageScope": {"expectedImages": manifest.get("expectedImages"), "images": manifest.get("images")},
         "checks": checks,
     }
 
@@ -127,7 +193,13 @@ def validate_certification(repo_root: Path, report: dict[str, Any]) -> None:
             collected, path_errors = _collect_evidence(repo_root, [evidence["path"]])
             if path_errors or collected != [evidence]:
                 raise ValueError(f"certification evidence changed: {evidence['path']}")
-    expected = _assigned_release(report.get("releaseId")) and all(item["status"] == "PASS" for item in checks)
+    image_scope = report.get("imageScope")
+    if not isinstance(image_scope, dict):
+        raise ValueError("Image scope required")
+    assessed = assess_images(repo_root, {**image_scope, "releaseId": report.get("releaseId")})
+    if report.get("imageAssurance") != assessed:
+        raise ValueError("Image assurance evidence changed or report is inconsistent")
+    expected = _assigned_release(report.get("releaseId")) and all(item["status"] == "PASS" for item in checks) and assessed["verified"]
     if report.get("productionReady") is not expected:
         raise ValueError("productionReady does not match required check results")
     if report.get("verdict") != ("CERTIFIED" if expected else "NOT_CERTIFIED"):

@@ -1,0 +1,131 @@
+runbookId: RB-CSOB-SK-MULTICASH-SUBMIT-001
+version: "1.0.0"
+# Registered but NOT executable. The submission route is intermediated and its
+# authority is not yet evidenced, and no bank statement evidences funds to debit.
+status: PENDING_IMPLEMENTATION
+risk: CRITICAL
+title: CSOB Slovakia MultiCash pain.001 Submission
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CSOB-SK-MULTICASH-SUBMIT-001"
+
+contract:
+  movesMoney: true
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  killSwitchClearRequired: true
+  dryRunDefault: true
+
+channel:
+  bic: CEKOSKBX
+  bankName: Ceskoslovenska obchodna banka, a.s.
+  transport: MULTICASH_SFTP
+  # Files are dropped to an intermediary who onward-submits to the bank; the
+  # endpoint is not expected to be bank-operated.
+  submissionRoute: INTERMEDIATED
+  messageFormat: pain.001.001.09
+  statusFormat: pain.002
+  hostKeyPinRequired: true
+  anonymousAuthPermitted: false
+  overwritePermitted: false
+
+# Every one of these must hold at execution time. Each is checked by the
+# handler and each failure is terminal - none can be waived by a parameter.
+preconditions:
+  - id: SUBMISSION_ROUTE_AUTHORISED
+    description: >-
+      The operator of CSOB_SK_SFTP_HOST must be identified, and its authority to
+      submit to the bank on our behalf evidenced by a mandate or agency
+      appointment plus the operator's own channel reference with the bank. An
+      intermediated route is legitimate; an unevidenced one is a handoff to an
+      unknown party, and must not be recorded as a bank instruction.
+  - id: TRANSMISSION_ENABLED
+    description: CSOB_SK_H2H_ENABLED must be explicitly set.
+  - id: CONFIRMATION_PATH_DEFINED
+    description: >-
+      A path by which receipt, acceptance and execution are confirmed back to us
+      must be agreed and recorded - bank-issued pain.002 or camt.053 passed
+      through, or a written confirmation from the route operator whose warranted
+      meaning is on file. This does not require an inbound file to exist yet; it
+      requires that we know how we would learn the outcome. Submitting with no
+      defined confirmation path means an instruction can fail silently.
+  - id: FUNDS_EVIDENCED_BY_STATEMENT
+    description: >-
+      A collected statement in settlement.inward_statements must show a closing
+      balance on the debtor account at least equal to the instructed amount.
+      A vault balance is NOT acceptable evidence - vault rows are internal
+      attribution and are not funds.
+  - id: DEBTOR_MANDATE_ON_FILE
+    description: >-
+      The debtor account holder must have authorised the debit. The account in
+      CSOB-SK-ACCOUNT-NUMBER is held by a named legal entity; holding the SFTP
+      credential is not authority to debit it.
+  - id: BENEFICIARY_INDEPENDENTLY_VERIFIED
+    description: >-
+      The creditor account must be confirmed by a source other than the channel
+      that supplied the instruction - a bank-issued account confirmation, an
+      IBAN/name verification result, or a completed nominal test transfer
+      acknowledged by the beneficiary. A Client Information Sheet arriving
+      through the same channel as the instruction does not corroborate itself.
+  - id: UETR_NOT_PREVIOUSLY_SUBMITTED
+    description: >-
+      The UETR must not already appear in the submission register. A repeated
+      UETR is refused rather than re-sent.
+
+parameters:
+  required:
+    - uetr
+    - koreId
+    - amount
+    - currency
+    - creditorIban
+    - creditorName
+    - debtorIban
+    - instructionFingerprint
+    - statementEvidenceSha256
+    - beneficiaryVerificationRef
+  optional:
+    - remittanceInformation
+    - execute
+
+guards:
+  currency: EUR
+  maxAmountMinorUnits: null       # set only when the bank confirms a channel limit
+  requiresExactAmountMatch: true
+  zeroAutomaticRetries: true
+  unknownOutcomeIsTerminal: true
+
+# On an unknown transmission outcome the runbook stops and reports UNKNOWN.
+# It never re-sends: a duplicate payment is worse than a delayed one.
+failureHandling:
+  onTimeoutAfterUpload: REPORT_UNKNOWN_DO_NOT_RESEND
+  onMissingAcknowledgement: REPORT_PENDING
+  onHostKeyMismatch: ABORT_AND_ALERT_SUSPECTED_INTERCEPTION
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_csob_sk_multicash_submit_001.py
+  writeGate: runbook-executor
+  executable: false
+  directExecutionSupported: false
+  disabledForExecution: true
+
+errorRouting:
+  transmission: korenet-payment-errors
+  settlement: korenet-settlement-errors
+  transport: korenet-vault-errors
+
+evidence:
+  emits:
+    - preparedFileSha256
+    - uetr
+    - instructionFingerprint
+    - remotePath
+    - transportReceiptId
+    - bankStatusReportReference
+  note: >-
+    A transport receipt proves a file was delivered. It is not bank acceptance.
+    Acceptance exists only when a pain.002 says so.

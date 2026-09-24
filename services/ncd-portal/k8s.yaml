@@ -118,10 +118,6 @@ spec:
               value: "/data"
             - name: NCD_GLOBAL_REGISTRY_PATH
               value: "/data/global_isin_registry.json"
-            # Custody confirmations are supplied out-of-band by a custodian and
-            # mounted read-only. The secret is optional, so an absent file leaves
-            # require_verified_custody_registration fail-closed rather than
-            # letting an unevidenced registration assert itself.
             - name: KORE_CUSTODY_CONFIRMATIONS_FILE
               value: "/etc/korenet/custody/confirmations.json"
             # --- Shared dashboard Postgres (single DB for NCD + CRM pods) ---
@@ -166,7 +162,7 @@ spec:
             - name: AUTH_BYPASS_PATHS
               value: "/api/internal/migration"
             - name: AUTH_ALLOWED_M365_DOMAINS
-              value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
+              value: "korenet.cloud,korenet.vip,korechain.cloud"
             - name: AUTH_ALLOW_ALL_M365_USERS
               value: "true"
             - name: KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH
@@ -200,12 +196,12 @@ spec:
               mountPath: /data
             - name: tmp-dir
               mountPath: /tmp
+            - name: custody-confirmations
+              mountPath: /etc/korenet/custody
+              readOnly: true
             - name: omegafinal-product-fabric
               mountPath: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
               subPath: omegafinal_product_fabric.v1.json
-              readOnly: true
-            - name: custody-confirmations
-              mountPath: /etc/korenet/custody
               readOnly: true
       volumes:
         - name: tmp-dir
@@ -214,6 +210,10 @@ spec:
           secret:
             secretName: ncd-custody-confirmations
             optional: true
+            defaultMode: 0440
+            items:
+              - key: confirmations.json
+                path: confirmations.json
         - name: omegafinal-product-fabric
           configMap:
             name: omegafinal-product-fabric-v1

@@ -94,8 +94,8 @@ namespace KoreNet.API.Controllers
                 {
                     Id = Guid.NewGuid(),
                     PaymentId = koreId,
-                    Status = "POSTED",
-                    GlPosted = true,
+                    Status = "PENDING",
+                    GlPosted = false,
                     Amount = amount,
                     Currency = currency ?? "ZAR",
                     CustomerName = beneficiaryName,
@@ -121,6 +121,11 @@ namespace KoreNet.API.Controllers
                     })
                 };
 
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                if (!confirmedByBank)
+                    return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", success = false, glPosted = false });
+                txn.GlPosted = confirmedByBank;
+                txn.Status = "POSTED";
                 _dbContext.SettlementTransactions.Add(txn);
                 await _dbContext.SaveChangesAsync(ct);
 
@@ -141,7 +146,7 @@ namespace KoreNet.API.Controllers
                     bankSwift,
                     settlementRail,
                     status = "POSTED",
-                    glPosted = true,
+                    glPosted = txn.GlPosted,
                     apoState = "SPENDABLE",
                     settledAt = txn.SettledAt?.ToString("O"),
                     postedAt = txn.PostedAt?.ToString("O"),
@@ -246,14 +251,14 @@ namespace KoreNet.API.Controllers
 
                 if (txn.GlPosted)
                 {
-                    return BadRequest(new { error = "Settlement already posted to GL", settlementId = txn.Id, glPosted = true });
+                    return BadRequest(new { error = "Settlement already posted to GL", settlementId = txn.Id, glPosted = txn.GlPosted });
                 }
 
-                var refusal = await RefuseWithoutBankConfirmationAsync(txn, "gl-post", ct);
-                if (refusal != null)
-                    return refusal;
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                if (!confirmedByBank)
+                    return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
 
-                txn.GlPosted = true;
+                txn.GlPosted = confirmedByBank;
                 txn.PostedAt = DateTime.UtcNow;
                 if (forceStatusPosted)
                 {
@@ -275,7 +280,7 @@ namespace KoreNet.API.Controllers
                     uetr = txn.Uetr,
                     koreId = txn.PaymentId,
                     status = txn.Status,
-                    glPosted = true,
+                    glPosted = txn.GlPosted,
                     postedAt = txn.PostedAt?.ToString("O")
                 });
             }
@@ -317,13 +322,13 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
-                var refusal = await RefuseWithoutBankConfirmationAsync(txn, "credit", ct);
-                if (refusal != null)
-                    return refusal;
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                if (!confirmedByBank)
+                    return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
 
                 txn.Status = "SETTLED";
                 txn.SettledAt = DateTime.UtcNow;
-                txn.GlPosted = true;
+                txn.GlPosted = confirmedByBank;
                 if (!txn.PostedAt.HasValue) txn.PostedAt = DateTime.UtcNow;
                 await _dbContext.SaveChangesAsync(ct);
 

@@ -24,4 +24,10 @@
     <ProjectReference Include="..\src\KoreNet.Messaging\KoreNet.Messaging.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The integrity signature is a cross-language contract with the MCP client;
+         it is tested directly rather than through a host. -->
+    <InternalsVisibleTo Include="KoreOracle.Module.Tests" />
+  </ItemGroup>
+
 </Project>

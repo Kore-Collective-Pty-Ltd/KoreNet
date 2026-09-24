@@ -37,18 +37,18 @@ parameters:
     exact: ncd-portal
   image:
     required: true
-    pattern: "^korenetsacr\\.azurecr\\.io/korenet/ncd-portal(:[0-9a-f]{40}|@sha256:[0-9a-f]{64})$"
+    pattern: "^korenetsacr\\.azurecr\\.io/korenet/ncd-portal:[0-9a-f]{40}$"
   sourceCommit:
     required: true
-    rule: 40-character lowercase hex source commit; must equal the image tag when using a commit-tagged target
+    rule: exact 40-character lowercase hex image tag
   rollbackImage:
     required: true
     pattern: "^korenetsacr\\.azurecr\\.io/korenet/ncd-portal(:[0-9a-f]{40}|@sha256:[0-9a-f]{64})$"
-    rule: distinct from target; must match the current image unless rollbackSourceImage supplies a verified legacy-tag binding
+    rule: distinct from target; commit tag must match current image; digest requires verified source-image and owned pod evidence
   rollbackSourceImage:
     required: false
     pattern: "^korenetsacr\\.azurecr\\.io/korenet/ncd-portal:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"
-    rule: optional for digest rollback; required when the current image is a legacy tag rather than rollbackImage; must differ from target; forbidden for commit-tag rollback
+    rule: required only for digest rollback; binds the current source tag; must differ from target; forbidden for commit-tag rollback
     approvalBinding: included in approval parameter hash
   rollbackOnFailure:
     required: true
@@ -68,20 +68,20 @@ parameters:
     default: true
 
 execution:
-  dryRunBehavior: read current StatefulSet image; when rollbackSourceImage is supplied also verify stable ready replicas and owned pod imageIDs; no mutation or public HTTP calls
+  dryRunBehavior: read current StatefulSet image; digest rollback also verifies stable ready replicas and owned pod imageIDs; no mutation or public HTTP calls
   apply:
     - preserve all authentication and environment settings without mutation
     - set the exact ncd-portal container image
     - wait up to 600 seconds for StatefulSet rollout completion
     - re-read and verify the exact target image
   verification:
-    digestRollbackBaseline: when rollbackSourceImage is supplied, source tag or already-restored digest must match the live template; observed generation and revisions stable; all desired owned pods ready, not terminating, with matching revision, source image and exact rollback imageID digest
+    digestRollbackBaseline: source tag or already-restored digest must match the live template; observed generation and revisions stable; all desired owned pods ready, not terminating, with matching revision, source image and exact rollback imageID digest
     health: status=healthy and string serviceName/service contains ncd-portal
     readiness: status=ready, migration_ok=true, registry_instruments>0
   rollback:
     automatic: true
     trigger: any rollout, image, health, or readiness failure after target set-image succeeds
-    action: re-read the current image; refuse recovery if unreadable or no longer the target; otherwise restore the verified pre-deployment rollbackImage, wait for rollout, and verify restoration; when rollbackSourceImage is supplied additionally verify all restored pod imageIDs and never restore the mutable source tag
+    action: re-read the current image; refuse recovery if unreadable or no longer the target; otherwise restore the verified pre-deployment rollbackImage, wait for rollout, and verify restoration; digest rollback additionally verifies all restored pod imageIDs and never restores the mutable source tag
 
 audit:
   topic: korenet-infrastructure-errors

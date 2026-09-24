@@ -7,6 +7,7 @@ import {
 import {
   type ApprovalProvenanceClaim,
   type ApprovalProvenanceQuery,
+  type ApprovalProvenanceQueryResult,
   type VerifiedApprovalProvenanceRecord,
   createApprovalProvenanceClaim,
   hashApprovalEnvelope,
@@ -41,6 +42,9 @@ export type TrustedAuthority = {
   sourceChannels: string[];
   algorithms: Array<'RS256'>;
   publicKeyPem: string;
+  // Absent means automated: an authority must declare itself human to escape
+  // the bounds placed on automated holders of a treasury role.
+  automated?: boolean;
 };
 
 export function loadTrustedAuthoritiesFromEnv(
@@ -62,11 +66,15 @@ export function loadTrustedAuthoritiesFromEnv(
       !(candidate as TrustedAuthority).sourceChannels.every((channel) => typeof channel === 'string') ||
       !Array.isArray((candidate as TrustedAuthority).algorithms) ||
       !(candidate as TrustedAuthority).algorithms.every((algorithm) => algorithm === 'RS256') ||
-      typeof (candidate as TrustedAuthority).publicKeyPem !== 'string'
+      typeof (candidate as TrustedAuthority).publicKeyPem !== 'string' ||
+      !['boolean', 'undefined'].includes(typeof (candidate as TrustedAuthority).automated)
     ) {
       throw new Error(`Trusted authority registry entry ${index} is invalid`);
     }
-    return candidate as TrustedAuthority;
+    return {
+      ...(candidate as TrustedAuthority),
+      automated: (candidate as TrustedAuthority).automated !== false,
+    };
   });
 }
 
@@ -90,7 +98,7 @@ export type ApprovalVerificationResult =
 
 export interface ApprovalNonceStore {
   consume(claim: ApprovalProvenanceClaim): Promise<boolean>;
-  query(query: ApprovalProvenanceQuery): Promise<VerifiedApprovalProvenanceRecord[]>;
+  query(query: ApprovalProvenanceQuery): Promise<ApprovalProvenanceQueryResult>;
   assertReady(): Promise<void>;
 }
 
@@ -104,12 +112,12 @@ export class InMemoryApprovalNonceStore implements ApprovalNonceStore {
     return true;
   }
 
-  async query(query: ApprovalProvenanceQuery): Promise<VerifiedApprovalProvenanceRecord[]> {
+  async query(query: ApprovalProvenanceQuery): Promise<ApprovalProvenanceQueryResult> {
     validateApprovalProvenanceQuery(query);
-    return [...this.records.values()]
+    const matches = [...this.records.values()]
       .filter((record) => matchesApprovalProvenanceQuery(record, query))
-      .sort((left, right) => right.recordedAt.localeCompare(left.recordedAt))
-      .slice(0, query.limit);
+      .sort((left, right) => right.recordedAt.localeCompare(left.recordedAt));
+    return { records: matches.slice(0, query.limit), scanned: this.records.size, scanComplete: true };
   }
 
   async assertReady(): Promise<void> {}
@@ -144,6 +152,9 @@ export function approvalSigningPayload(envelope: Omit<ApprovalEnvelope, 'signatu
 }
 
 export type ApprovalVerificationOptions = {
+  // Dual approval must validate both envelopes before spending either nonce,
+  // or a malformed checker approval burns the maker's and blocks the correct
+  // pair from ever being presented.
   consumeNonce?: boolean;
 };
 
@@ -264,6 +275,8 @@ export async function verifyApprovalEnvelope(
   };
 }
 
+// Spends a nonce validated earlier with consumeNonce:false. Returns the same
+// refusal reasons as inline consumption so the caller cannot tell them apart.
 export async function consumeApprovalNonce(
   nonceStore: ApprovalNonceStore,
   claim: ApprovalProvenanceClaim,

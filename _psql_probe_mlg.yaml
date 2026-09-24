@@ -7,7 +7,7 @@ spec:
   restartPolicy: Never
   containers:
   - name: psql
-    image: postgres:18
+    image: postgres:15
     command: ["psql"]
     args:
     - "postgresql://bryanadmin:KoreNetProd2026Secure@korenetprog.postgres.database.azure.com:5432/mlg_anomaly_hunt?sslmode=require"

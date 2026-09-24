@@ -17,6 +17,10 @@ import {
   type ApprovalVerificationContext,
   type TrustedAuthority,
 } from './approvalEnvelope';
+import {
+  evaluateTreasuryApprovalPolicy,
+  resolveAutomatedCheckerCeiling,
+} from './treasuryAuthorityPolicy';
 
 export type DualApprovalResult =
   | {
@@ -83,6 +87,33 @@ export async function verifyDualApproval(
   );
   if (!checker.allowed) {
     return { allowed: false, reason: `CHECKER_${checker.reason}`, detail: checker.detail };
+  }
+
+  // Applied after signature verification so an unverified envelope can never
+  // reach the policy, and before any nonce is spent so a rejection is replayable.
+  const ceilingMinorUnits = resolveAutomatedCheckerCeiling();
+  // An unknown authority cannot have proven itself human, so it is treated as automated.
+  const isAutomated = (authorityId: string): boolean =>
+    authorities.find((candidate) => candidate.authorityId === authorityId)?.automated !== false;
+  const makerPolicy = evaluateTreasuryApprovalPolicy({
+    authorityRole: maker.authorityRole,
+    authorityIsAutomated: isAutomated(maker.authorityId),
+    position: 'maker',
+    parameters: context.parameters,
+    ceilingMinorUnits,
+  });
+  if (!makerPolicy.allowed) {
+    return { allowed: false, reason: `MAKER_${makerPolicy.reason}`, detail: makerPolicy.detail };
+  }
+  const checkerPolicy = evaluateTreasuryApprovalPolicy({
+    authorityRole: checker.authorityRole,
+    authorityIsAutomated: isAutomated(checker.authorityId),
+    position: 'checker',
+    parameters: context.parameters,
+    ceilingMinorUnits,
+  });
+  if (!checkerPolicy.allowed) {
+    return { allowed: false, reason: `CHECKER_${checkerPolicy.reason}`, detail: checkerPolicy.detail };
   }
 
   // Both envelopes are bound to the same runbook, correlation id and parameter

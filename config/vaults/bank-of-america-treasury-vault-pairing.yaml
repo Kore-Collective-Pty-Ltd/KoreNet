@@ -21,8 +21,8 @@ vaults:
     state: ACTIVE
     swift_bic: BOFAUS3N
     bank_name: Bank of America, N.A.
-    account_ref: "325219189099"
-    treasury_account_id: SOV-BOFAUS3N-325219189099
+    account_ref: "138135116634"
+    treasury_account_id: SOV-BOFAUS3N-138135116634
     liquidity_pool_id: POOL-BOFAUS3N
     overdraft_limit_usd: 100000000
     edge_node_id: edge-bank-of-america-eastus

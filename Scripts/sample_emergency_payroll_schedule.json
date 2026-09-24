@@ -1,5 +1,5 @@
 {
-  "_comment": "SYNTHETIC sample roster for the emergency payroll DRY-RUN simulator. All names, accounts, and BICs are fabricated test data — they are NOT real people or real bank accounts. Used only to exercise Scripts/emergency_payroll_dry_run.py, which submits nothing.",
+  "_comment": "SYNTHETIC sample roster for the emergency payroll DRY-RUN simulator. All names, accounts, and BICs are fabricated test data — they are NOT real people or real bank accounts. Used only to exercise scripts/emergency_payroll_dry_run.py, which submits nothing.",
   "schedule_id": "EPR-DRYRUN-SAMPLE-001",
   "period_label": "May 2026 (Emergency Run)",
   "funding": {

@@ -267,6 +267,48 @@ test('OMEGA_FULL operations are reviewer-only and readiness requires observed de
   } finally { store.close(); }
 });
 
+test('traffic readiness admits first login and idle users without weakening acceptance or API auth', async () => {
+  let now = Date.now();
+  const store = new Store(':memory:', randomBytes(32), 30);
+  const operations = new Operations({ store, publish: async () => {}, now: () => now });
+  const app = createApp({ config, store, verifyToken: verifier, operations, log: () => {} });
+  try {
+    await request(app).get('/health/traffic').expect(503);
+    await operations.runOnce();
+    const traffic = await request(app).get('/health/traffic').expect(200);
+    assert.equal(traffic.body.scope, 'traffic-storage-audit');
+    assert.equal(traffic.body.productionAcceptance, 'NOT_EVALUATED');
+    assert.equal(traffic.headers['cache-control'], 'no-store');
+    await request(app).get('/readyz').expect(503);
+    await request(app).get('/api/session').expect(401);
+    await request(app).get('/api/session').auth(await token(), { type: 'bearer' }).expect(200);
+    await request(app).get('/readyz').expect(200);
+    now += 120000;
+    await request(app).get('/health/traffic').expect(503);
+    await operations.runOnce();
+    await request(app).get('/health/traffic').expect(200);
+    await request(app).get('/readyz').expect(503);
+  } finally { store.close(); }
+});
+
+test('traffic readiness rejects missing configuration, verifier, storage and failed audit delivery', async () => {
+  const store = new Store(':memory:', randomBytes(32), 30);
+  let failDelivery = false;
+  const operations = new Operations({ store, publish: async () => { if (failDelivery) throw new Error('synthetic-delivery-failure'); } });
+  try {
+    await operations.runOnce();
+    for (const options of [{ config: { ...config, ready: false }, store, verifyToken: verifier },
+      { config, store, verifyToken: null }, { config, store: null, verifyToken: verifier }]) {
+      await request(createApp({ ...options, operations, log: () => {} })).get('/health/traffic').expect(503);
+    }
+    failDelivery = true;
+    await operations.runOnce();
+    const app = createApp({ config, store, verifyToken: verifier, operations, log: () => {} });
+    const failed = await request(app).get('/health/traffic').expect(503);
+    assert.equal(failed.body.checks.delivery, 'FAIL');
+  } finally { store.close(); }
+});
+
 test('runtime API recovers a missing case session ID from its encrypted checkpoint using poll only', async () => {
   const store = new Store(':memory:', randomBytes(32), 30);
   const actor = { subject: 'applicant', tenantId: 'test-tenant', roles: ['Kyc.Applicant'] };

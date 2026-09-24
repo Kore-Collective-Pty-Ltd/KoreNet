@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from Scripts.pay_pack_v7_7_7_locked_template import (
+from scripts.pay_pack_v7_7_7_locked_template import (
     FinalPackPDFGenerator,
     generate_final_pack_for_transaction,
 )

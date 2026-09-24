@@ -7,7 +7,7 @@ import os
 FLEET_ALLOWED_M365_DOMAINS: frozenset[str] = frozenset(
     {
         "korenet.cloud",
-        "korecollective.co.za",
+        "korenet.cloud",
         "korenet.vip",
         "korechain.cloud",
     }
@@ -17,20 +17,22 @@ FLEET_ALLOWED_M365_DOMAINS_ENV_VALUE = ",".join(sorted(FLEET_ALLOWED_M365_DOMAIN
 
 FLEET_EXEC_SUPERADMIN_EMAILS: frozenset[str] = frozenset(
     {
-        "millicent@korenet.cloud",
-        "millicent.bozeman@korenet.cloud",
-        "guy@korenet.cloud",
-        "guy.vandal@korenet.cloud",
-        "brett@korenet.cloud",
-        "brett.riley@korenet.cloud",
-        "buddy@korenet.cloud",
+        "bryan@korenet.cloud",
         "buddyf@korenet.cloud",
+        "lara@korenet.cloud",
+        "luke@korenet.cloud",
+        "guy@korenet.cloud",
+        "millicent@korenet.cloud",
+        "zaheer@korenet.cloud",
+        "brett@korenet.cloud",
+        "francis@korenet.cloud",
         "sarah@korenet.cloud",
-        "sarah.thompson@korenet.cloud",
-        "jonathan@korenet.cloud",
-        "jonathan.adams@korenet.cloud",
+        "kris@korenet.cloud",
+        "michael@korenet.cloud",
         "corne@korenet.cloud",
         "shaun@korenet.cloud",
+        "thabiso.mokoena@korenet.cloud",
+        "morrisonbank@korenet.cloud",
     }
 )
 

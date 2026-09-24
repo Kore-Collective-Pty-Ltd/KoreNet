@@ -1,5 +1,570 @@
 # OpenAPI Endpoint Repair
 
+## RESOLVED: the 2026-09-18 rollout was approved; the suspicion was a tool artefact
+
+Everything below about unresolved attribution and a possible ungoverned change is
+**superseded**. It is retained only to show how the wrong conclusion was reached.
+
+After the provenance ordering fix was released, the same question was re-asked
+through the corrected read path. The store reported `scanned: 863`,
+`scanComplete: true` — the entire table, not a sample. Both envelopes previously
+believed missing were found (`7e82c302...` at `2026-09-18T21:22:19.628Z` and
+`45871e33...` at `2026-09-19T02:28:41.525Z`). The records were never absent; the
+old query truncated before sorting and returned an arbitrary subset.
+
+In the image-change window the record is unambiguous:
+
+```text
+2026-09-18T18:51:35.156Z  RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03  bryan-maiden
+```
+
+The container image was written at `2026-09-18T18:52:08Z` — 33 seconds after an
+approved executor-rollout envelope was accepted. The `kubectl-set` field manager
+was that runbook's own script executing inside the pod, which is precisely why a
+field-manager name was never treated as attribution.
+
+**The rollout was approved and governed.** The earlier reasoning that no approval
+existed was produced by the defective read path, not by any real gap in control.
+Absence of a record was never evidence, and is now reported as such by the tool.
+
+## Corrected finding: a build-lineage regression, not a bypass
+
+A real defect remains, but it is narrower than suspected. The approved rollout
+promoted an image built on a baseline that predated the Redis enablement, so it
+shipped the Redis client fix while reverting the enablement default from `false`
+to `true`. The runbook was consequently registered but disabled, and a dry run
+was refused at the registry gate with no change made to the API deployment.
+
+This was corrected through the governed two-stage path. The build receipt records
+`deploymentPerformed: false` and an authenticated human dispatch actor; the
+rollout was digest-pinned, PNR and kill-switch gated, with automatic rollback
+armed. Live state afterwards: generation 764, two of two replicas ready, zero
+restarts, evidence volume still mounted, and
+`RB-API-REDIS-ALIAS-RECONCILE-001` reporting `disabledForExecution: false`,
+`registrationStatus: ACTIVE`, `implementationStatus: READY`, with arming,
+execution-intent and approval gates all retained. 48 runbooks remain
+deliberately disabled.
+
+## Correction: Client Fix Is Now Live With Findings Outstanding
+
+An earlier section below states no rollout of the client fix was performed and
+that the candidate was not cleared for deployment. That statement is no longer
+accurate for the current cluster state and is retained only as history.
+
+Live inspection on `2026-09-21T18:16:19Z` found the executor deployment at
+generation/observed 763 with two updated, ready replicas, and both the pod
+specification and the running container image identities resolving to digest
+`4cfec809...e9549`, the published client-fix image. Template rollout identifier
+`d5ec8540-3c81-4f10-bc32-7195eb680269`. Evidence claim
+`runbook-executor-evidence` remains mounted on both pods.
+
+This rollout was not performed by this session. It was not observed being
+approved here, so the approving correlation identifier and approver are unknown
+from this vantage point and should be reconciled against executor audit
+evidence rather than assumed.
+
+### Rollout attribution attempted and left unresolved
+
+The deployment's `managedFields` show the container image field was last
+written by field manager `kubectl-set` at `2026-09-18T18:52:08Z`, immediately
+followed by `kubectl-patch` at `18:52:09Z`, which is when ReplicaSet revision
+477 carrying the client-fix digest was created. No other field manager has ever
+written the image field, and the deployment is not tracked by ArgoCD. The
+`korenet.cloud/self-rollout-id` value `d5ec8540-...` was written by that
+`kubectl-patch` call. A field manager name does not distinguish a human running
+`kubectl set image` from a runbook script invoking the same command inside the
+pod, so this alone does not attribute the change.
+
+The executor's own accepted-approval provenance shows no approval between
+`2026-09-18T04:58:37Z` (13.89 hours before the change) and
+`2026-09-19T02:17:38Z` (7.42 hours after). **That absence must not be read as
+proof the rollout was ungoverned.** The provenance store is demonstrably
+incomplete for this period: the previous container's own logs record two
+envelopes accepted at `2026-09-18T21:22:21Z` (nonce `7e82c302...`, correlation
+`167b6981-...`) and `2026-09-19T02:28:42Z` (nonce `45871e33...`), and neither
+appears in the returned records, even though records from both before and after
+those times are present. Two later envelopes from the same pod
+(`05fbd237...`, `1fd89869...`) were found. All 100 returned records reported
+`integrityValid: true`.
+
+Attribution of the rollout therefore remains unresolved and cannot be settled
+from these sources. It should be reconciled against Service Bus audit events
+and the evidence volume, which were not read here.
+
+### Audit completeness gap
+
+Independently of the rollout question, accepted approval envelopes proven by
+container logs are missing from the tamper-evident accepted-approval store.
+Individual record integrity is not the issue; set completeness is. For the
+component that enforces the approval gate, an incomplete approval record
+undermines after-the-fact review, and any reasoning that treats "no record" as
+"no approval" — including automated reasoning — will reach false conclusions.
+
+### Root cause: the records were never missing, the query was ordered wrongly
+
+Source analysis of `AzureTableApprovalNonceStore.query` identified the defect.
+Approval records are written to Azure Table Storage with `rowKey` set to
+`nonceSha256`. Azure Tables returns entities ordered by partition and row key,
+so records are enumerated in **hash order, which is unrelated to time**.
+
+The query then stopped as soon as it had collected `limit` matches and sorted
+**after** truncating:
+
+```text
+scan (hash order) -> stop at 100 matches -> sort those 100 by recordedAt
+```
+
+The result was an arbitrary sample of the table, sorted so that it *looked*
+like the most recent records. That is exactly what was observed: records from
+2026-07-22 present while two known 2026-09-18 and 2026-09-19 approvals were
+absent, with records on either side of them. A fixed scan ceiling of 1000
+entities was also applied silently, so a caller could not tell a partial answer
+from a total one. The store was not losing data; the read path misrepresented it.
+
+The query now collects all matching records within the scan budget, sorts by
+`recordedAt` descending, and only then truncates to `limit`. It also reports
+`scanned` and `scanComplete`, and the tool response carries
+`absenceIsNotEvidence` when the scan was truncated, so a partial result can no
+longer be mistaken for an exhaustive one.
+
+The in-memory store used by tests already filtered, sorted and truncated in the
+correct order, which is why the production defect was never caught. A
+regression test now feeds entities in an order where the newest record arrives
+last and asserts the newest are returned; that test fails against the previous
+implementation. Full executor suite: 2062 passing, with 3 pre-existing failures
+in unrelated suites (`paylockxSiteDeploy`, `teamsR1ReviewRelease`,
+`executorPnrDnsRepair`) that reference identifiers absent from both `HEAD` and
+the working tree and so fail independently of this change.
+
+This fix is source-only and uncommitted. It is **not** deployed, and it does
+not retroactively answer the attribution question above — it means the question
+can be answered correctly once the fix is released and the table is re-queried.
+
+### Replica restart cause not established
+
+The restart reported above was investigated and remains unexplained. The
+terminated container's final log line is a `CRITICAL` failure of
+`RB-TIER-ONE-TRADING-ROLLOUT-001` (exit 11) at `2026-09-20T22:46:29.776Z`; the
+container was killed roughly 0.2 seconds later at `22:46:30Z`.
+
+Three hypotheses were tested and none is supported. Resource exhaustion is
+implausible: the limit is 2Gi while live usage is 61Mi and 139Mi, and the
+termination reason is `Error`, not `OOMKilled`. A liveness timeout is
+arithmetically available — the probe tolerates 60s of unresponsiveness
+(20s x 3) and the failing runbook ran 89.6s — but this is contradicted by
+`RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001` runs of 776s and 752s on the same
+container that caused no kill. A node-level event is excluded: this pod was the
+only container terminated cluster-wide within ten minutes, and the only
+termination on node `aks-bytescache2-34018960-vmss000000` since 2026-09-13.
+
+What is established is correlation with a failing rollout runbook, not a cause.
+No remediation was attempted.
+
+Two consequences follow. First, the 19 Critical and 209 High scanner findings
+recorded below are no longer a prospective deployment blocker; they are open
+findings against a running production image, and the recorded
+`humanSecurityReviewRequired` state is still unsatisfied and unwaived. Second,
+one replica shows two restarts, with the previous container terminated at
+`2026-09-20T22:46:30Z` with exit code 137 and reason `Error`. Kubernetes
+retained no events for that pod, so the cause is not established; exit code 137
+indicates the process was killed, which is consistent with several causes and
+is not by itself evidence of a fault in the client fix.
+
+No deployment, remediation or reconciliation action was taken in response to
+these observations.
+
+## Refreshed Redis Dry-Run Request Prepared
+
+Because the fixed executor is now the running version, the outstanding Redis
+dry run can be retried, but the previously prepared packet is stale. The
+historical packet recorded resourceVersion `1242679422`; the live API
+deployment `default/korenet-korenet-api` now reports `1243389583` at
+generation 505 with two ready replicas.
+
+A refreshed, snapshot-bound request was prepared at
+[the dated parameters receipt](../../Receipts/api-redis-alias-reconciliation.20260921.dry-run.parameters.json).
+It pins cluster `ceec36d9-8979-4aa5-8949-a3670c9004fd`, deployment
+`865d11e1-2c4b-49db-a4f9-68f4edd46236`, specification hash
+`7c76817b...86ea9` and the current API image digest `2e1bc155...310b0`. The
+specification hash is unchanged from the historical packet, so the workload
+specification itself did not drift; only the resource version advanced.
+
+The request carries `execute: false`, with `movesMoney` and `rotateSecrets`
+both false. Planning was executed offline against the same planner contained in
+the live image, in a network-isolated, read-only container, and reported the
+aliases are still not reconciled. Two independent live reads produced the
+identical canonical parameter hash
+`304fa88d19b79416020f9b883324614aa94ac7bc733e173969b0d3ea6f1cbcb5`.
+
+The historical packet was left unmodified. Nothing was submitted to the
+executor. Execution still requires a fresh confirmation phrase, a freshly
+minted approval envelope bound to this parameter hash, and the PNR preflight
+gate; the prior approvals for this runbook are consumed and must not be
+replayed.
+
+## Exact Client-Fix Scan Completed With Findings
+
+The [image-bound security receipt](../../Receipts/redis-client-fix-security-scan.json)
+records the completed scan of published client-fix digest `4cfec809...e9549`.
+The first scan timed out during analysis and produced no report. The bounded
+retry completed at `2026-09-18T18:13:05.419465901Z`, exit code 0, without OOM,
+using Trivy 0.69.3, networking disabled and a private cache. Its database was
+updated at `2026-09-17T19:08:59.467565357Z`; no live database update was used.
+
+Independent OCI index, platform and configuration hash checks matched the
+published image, and the report ImageID and DiffIDs matched the archive's
+configuration and layer identities. Report SHA-256:
+`725b936184d88f46017bfaa149c9109664b6a2c53b66cc10a54f6354171aa0c2`.
+
+Node and independent Python calculations agree: 19 Critical, 209 High,
+315 Medium, 188 Low and 5 Unknown package occurrences, representing 374 unique
+vulnerability identifiers. Each report Vulnerabilities entry is counted once;
+the same identifier can affect multiple packages. Of the High/Critical entries,
+101 have scanner-reported fixes and 127 do not. Affected High/Critical components
+include Debian packages, Node.js packages, Helm, kubelogin and Terraform.
+
+These are scanner findings, not proven runtime exploitability. No fixes were
+installed by the scan, no findings were suppressed, and no security waiver was
+granted. The functional fix remains verified by 93 tests and the synthetic HTTPS
+reproduction, but the candidate is not cleared for deployment. Remediation or
+human security applicability review is required in addition to the existing
+fresh confirmation, signed approval and PNR gates. No rollout or Redis
+reconciliation was performed. Earlier no-fresh-scan notes below are historical.
+
+## Explicit Client Fix Candidate Published
+
+Live baseline inspection found generation/observed 747, resourceVersion
+`1244989369`, unchanged executor UID and two desired/updated/ready/available
+replicas on image
+`38cd1e3ae16000b2cc2390e2992733c5879736b6dd31f59559cfa29b0b410c35`.
+Evidence PVC `runbook-executor-evidence` remains mounted. This baseline had
+the older generic Redis diagnostics; the candidate restores the previously
+tested diagnostics alongside the explicit Kubernetes configuration fix.
+
+The candidate changes only `dist/apiRedisAliasRunbook.js`. Full application
+inventory comparison passed with no added/removed files, preserved modes,
+ownership and symlinks, and identical container runtime configuration. An
+initial COPY mode mismatch was detected and corrected before publication;
+the published module retains the baseline's `0644`, UID/GID `0:0` metadata.
+Source SHA-256:
+`298b378a6280d0ffda799bb4228eefc1919e7bb7b2c506bd6afd54daccd2e379`.
+Compiled module SHA-256:
+`6d1c0f3a30d789c54934c55148605644c05db324cbb330dbfbdc3b2b402ab8c5`.
+
+All 93 tests in four suites passed against the exact packaged candidate.
+The real-client synthetic HTTPS test also passed on that image: the original
+arguments reproduced localhost fallback, while the explicit-config wrapper
+read version and deployment data, authenticated through the token file,
+rejected an untrusted certificate and missing token, and removed temporary
+configuration. No production credentials or production API calls were used.
+
+Published tag: `redis-client-fix-38cd-6d1c0f3a30d7` in
+`korenetsacr.azurecr.io/mcp/runbook-executor`. Push and independent registry
+readback agree on OCI digest
+`4cfec809a5ed75e474957be1038d5e226cece9725fa5690d044fb600a29e9549`,
+linux/amd64 child
+`8c01d9ae4f2b4d4f23efca0a694da80a81ca2a37389de996b625c5cf34a187a5`.
+
+The [unsigned client-fix rollout packet](../../Receipts/redis-client-fix-executor-rollout.parameters.json)
+passed identity, baseline, source-hash and scope checks. Canonical parameters
+SHA-256: `5a3cf2c8daf23a9379952b4a372a55d5a6cdb356cfd02043ac12776ff84d2f2c`.
+Its intent is image-only client repair, not Redis reconciliation, Secret
+rotation, storage mutation or RBAC changes. Observed baseline fields are
+intent metadata, not server-side CAS guarantees; refresh before submission.
+
+No rollout or signing occurred. The image inherits existing OS/CLI packages;
+no fresh vulnerability scan, security waiver or full operational server startup
+is claimed. Parallel hardening findings remain outside this one-module fix and
+are not waived by test success. Production verification still requires a
+governed rollout and a separately confirmed, signed Redis dry run. Prior
+approvals remain consumed. The earlier source-only status below is historical.
+
+## Localhost Fallback Reproduced And Fixed Locally
+
+The operator's sanitized request trace reports `kubectl` requesting
+`localhost:8080/version` and receiving `404 Not Found`, rather than contacting
+the configured Kubernetes API service `10.0.0.1:443`. Separately, operator
+Node HTTPS probes with the mounted CA and token returned HTTP 200 and
+`gitVersion: v1.32.6` through both that service and its observed backend.
+This identifies incorrect client endpoint selection, not a missing deployment
+or failed Redis authentication. The explicit-SNI and HTTP/1.1 kubectl probes
+did not correct the failure. Client/server version skew remains a separate
+verified compatibility issue; it is not established as the mechanism causing
+the endpoint fallback.
+
+An isolated reproduction used the packaged client from diagnostic image
+`232492c6860509b3e21465af31066ef4138cbb757155baf0440a20eac88e39ac`,
+a loopback synthetic HTTPS API, synthetic CA/token projection, UID 1000,
+read-only root filesystem and no external network. With Kubernetes service
+environment variables set and KUBECONFIG unset, the original command arguments
+failed and its diagnostic trace showed localhost fallback. In the same test,
+the compiled fixed wrapper successfully read version and deployment metadata.
+
+The local [Redis wrapper](../../Tools/runbook-executor/src/apiRedisAliasRunbook.ts)
+now creates a private temporary kubeconfig with an explicit HTTPS service
+endpoint, mounted CA reference, token-file reference and selected context.
+It never reads or copies token bytes into that file or command arguments.
+Incomplete service environment, invalid IP/port or unexpected executor namespace
+is rejected. Local non-cluster calls use the named `akskoreneet` context.
+Temporary configuration is removed in a finally block; existing runbook gates,
+target restrictions and Redis mutation behavior are unchanged.
+
+Verification: 50 focused tests passed; focused TypeScript compilation passed;
+93 compiled-module Redis/approval/PNR/Teams tests passed. The synthetic real-client
+test also verified token-file authentication, rejection of an untrusted
+certificate and missing token, and cleanup after success/failure. No production
+credentials or pod execution were used by these local tests. Test probe:
+[local HTTPS reproduction](../../.tmp/verify-redis-explicit-client.cjs).
+
+The fix is source-only and has not been published or deployed. Production
+resolution still requires a current-baseline-preserving image, governed rollout
+and separately approved dry-run verification. Prior accepted approvals remain
+consumed. Historical unresolved-cause notes below predate this evidence.
+
+## Diagnostic Dry Run: Deployment Read Failed
+
+The separately confirmed `execute: false` retry was submitted once under
+correlation `f632abe9-091e-42b1-9042-8d37987fc1f6`. Its fresh signature binds
+the unchanged request hash
+`3e8f4fc43e1d90b955a28cf51ceea2390419a879997e7f367bb4c18742d6fe9f`.
+The previous `f85ecdb7...` envelope expired with zero acceptance records returned
+by its provenance lookup; it was not reused.
+
+The deployed diagnostic handler returned `FAILED` with
+`stage: snapshot-deployment-read`, `reason: PROCESS_EXIT_FAILED`,
+`mutationAttempted: false` and `rollback: NOT_REQUIRED`. This identifies a
+nonzero kubectl exit before deployment JSON parsing, cluster-identity reading,
+canonical Secret access or Redis authentication. The submitted approval must
+not be replayed. No alias mutation or Secret rotation was attempted.
+
+Post-failure metadata retains API resourceVersion `1242679422` and two ready
+replicas. Namespace NetworkPolicy listing is empty. Current service-account
+discovery authorization checks permit `/api`, `/apis` and `/apis/apps/v1`;
+earlier exact deployment-read authorization also passed. Offline image metadata
+shows HOME `/home/node`, no KUBECONFIG override and no default kubeconfig file.
+These checks do not establish the in-pod command's actual exit cause at run time.
+Raw subprocess stderr remains suppressed. Root cause is unresolved; no further
+retry, permission expansion or live configuration change was performed.
+
+## Diagnostic Rollout Completed
+
+The confirmed [diagnostic image request](../../Receipts/redis-diagnostics-executor-rollout.parameters.json)
+completed under correlation `8083ab4c-1493-4e4b-aca4-bf2d8ed04de5`.
+The earlier `0c695725...` envelope expired unused; its approval-provenance
+lookup returned zero accepted records. A fresh signature bound to unchanged
+parameters hash `e58b5378e3ff90872462ea77f1d190cbfd8613a9885a55e4697663009c7d0e86`
+was accepted at `2026-09-18T04:58:37.885Z`, before expiry. The new approval
+is consumed and must not be replayed.
+
+Job `executor-rollout-8083ab4c-149`, UID
+`6456573f-2c34-40d3-9b48-f3e7a5dbf364`, completed at
+`2026-09-18T05:00:19Z`. Independent verification at
+`2026-09-18T05:00:43.9928133Z` confirmed unchanged deployment UID,
+generation/observed 742, resourceVersion `1243212467`, and two updated,
+ready and available replicas. Spec and both actual container image IDs match
+`korenetsacr.azurecr.io/mcp/runbook-executor@sha256:232492c6860509b3e21465af31066ef4138cbb757155baf0440a20eac88e39ac`.
+Both pods have zero restarts and retain PVC `runbook-executor-evidence`:
+
+- `mcp-runbook-executor-55d7764574-476rp`, UID
+	`0a0e61d3-415c-43ec-94a2-8c5e8c8b0b52`.
+- `mcp-runbook-executor-55d7764574-kwx29`, UID
+	`70b64a41-b15d-4669-a58f-46cf44903e96`.
+
+The API remains at resourceVersion `1242679422`, generation 503, with two
+ready replicas and the same immutable image. No Redis reconciliation was
+invoked during this rollout. The next `execute: false` invocation requires its
+own fresh confirmation and signed approval. The original snapshot failure is
+not yet resolved; the deployed diagnostics now distinguish the snapshot steps
+and fixed subprocess failure categories. Publication-only notes below are
+historical and do not represent an outstanding diagnostic deployment.
+
+## Diagnostic Candidate Published
+
+The diagnostic handler now distinguishes `snapshot-deployment-read`,
+`snapshot-cluster-read` and `snapshot-validation`, and exposes only fixed
+subprocess reason codes for launch, input, output-limit and exit failures.
+Raw stderr, exception messages and credentials remain excluded. Authentication,
+targets, patch logic and approval gates are unchanged. The offline client probe
+did not distinguish default kubeconfig behavior from `--kubeconfig=/dev/null`;
+no speculative client configuration change was made.
+
+Focused tests pass: 40 planner/handler cases, including mocked subprocess
+failures and redaction. Focused TypeScript compilation passed. Four suites
+against the actual compiled candidate passed all 83 tests in a network-disabled,
+read-only container. The initial namespace-import spy failure was fixed in the
+test by using the CommonJS module export.
+
+The candidate inherits the live `2a3a349c...` executor image. Full application
+inventory comparison verified only `dist/apiRedisAliasRunbook.js` changed,
+with no added/removed files, preserved ownership/modes and identical runtime
+configuration. Source SHA-256:
+`5102b5d666bb5931c3e4afba3f079bc4e329457eb370cbdd2aa954c113289a5a`;
+compiled handler SHA-256:
+`9aa650d7e27166806c016e194618e36a74bfac7f9bc521dd67e261a62780f145`.
+
+Published tag: `redis-diagnostics-9aa650d7e271` in
+`korenetsacr.azurecr.io/mcp/runbook-executor`. Push and independent registry
+readback agree on OCI digest
+`232492c6860509b3e21465af31066ef4138cbb757155baf0440a20eac88e39ac`,
+with linux/amd64 child
+`84b43cdbdc0084f63f42d6a5f8c4478cb01ae441e4bf3d6f2159153258a38b4b`.
+
+The [unsigned diagnostic rollout request](../../Receipts/redis-diagnostics-executor-rollout.parameters.json)
+matches this candidate and preserves storage and permissions. Last observed
+executor generation/observed was 740, resourceVersion `1242865671`, with two
+updated/ready replicas and the evidence PVC retained. Refresh before submission.
+No deployment, retry or new signing occurred. This is an observability repair,
+not a demonstrated resolution of the production snapshot failure. A new rollout
+confirmation and signed approval are required; the failed dry-run approval
+remains consumed. No full server startup or fresh vulnerability scan is claimed.
+
+## Dry-Run Stage Recovered; Local Diagnostics Repaired
+
+Timestamp-targeted, non-destructive seeking in the executor's configured
+`korenet-servicebus` / `korenet-infrastructure-errors` / `error-archiver`
+recovered correlation `9c0f10b8-d031-4f5d-8293-637736f5ec91`.
+The `REDIS_RECONCILIATION_FAILED` event at `2026-09-18T03:37:25.844Z`
+reports `stage: snapshot`, `mutationAttempted: false`,
+`rollback: NOT_REQUIRED`. The initial archive peek started at August 17;
+the earlier bounded scans did not reach the relevant time. No messages were
+locked, received or consumed by the successful search.
+
+The failure occurred before canonical Secret retrieval, Redis authentication
+and baseline health verification. Subsequent exact-resource authorization checks
+permit both snapshot reads for `mcp-runbook-executor-sa`. A fresh snapshot read
+under that service-account identity passed the deployed planner against the
+original signed parameters. The deployment response was below the subprocess
+output limit, and the executor has service-account token mounting enabled with
+no explicit Kubernetes client environment override. These later checks do not
+establish which snapshot operation failed inside the executor at execution time.
+The underlying process/read failure remains unresolved; no credential mismatch
+or Redis outage is established.
+
+The local [handler](../../Tools/runbook-executor/src/apiRedisAliasRunbook.ts)
+now preserves internally generated stage, mutation flag and rollback outcome
+in the error text retained by the outer executor. Raw exception text and Secret
+values remain excluded. All 34 focused planner/handler tests pass, including
+snapshot-stage dry-run failure, source-read exclusion, rollback and redaction.
+This diagnostic repair is not built, published or deployed. The consumed
+approval was not replayed; no new runbook was invoked. The following failed-run
+record is historical and its missing-stage limitation is resolved by this event.
+
+## Redis Dry Run Failed; Stage Unresolved
+
+The confirmed `execute: false` request was submitted once under correlation
+`9c0f10b8-d031-4f5d-8293-637736f5ec91`, bound to request hash
+`3e8f4fc43e1d90b955a28cf51ceea2390419a879997e7f367bb4c18742d6fe9f`.
+The prior `0725b29c...` envelope expired unused; its authority-provenance query
+returned zero accepted records. A fresh signature was issued at
+`2026-09-18T03:36:58.253Z`, expiring at `03:40:58.253Z`.
+
+Correlated executor logs show signature acceptance at `03:37:24.096Z`,
+authorization at `03:37:24.142Z`, and failure at `03:37:27.526Z` on
+2026-09-18. The response reports Redis reconciliation failure but omits the
+handler's structured stage and rollback fields. This approval is consumed;
+do not replay it or promote the request to `execute: true`.
+
+Independent API metadata readback still reports resourceVersion `1242679422`,
+generation 503 and two ready replicas. No alias mutation or Secret rotation
+was requested. These checks do not establish canonical-source equality,
+successful authentication or completed aggregate-health verification.
+
+The handler routes its detailed failure event to `korenet-infrastructure-errors`.
+A non-destructive MCP peek and a separate bounded SDK scan of 2000 messages in
+`korenet-servicebus` / `error-archiver` did not recover this correlation.
+No messages were consumed. This does not prove absence from the full archive
+or establish that this namespace contains the executor's event.
+The failing stage and root cause remain unresolved; obtain the correlated
+`REDIS_RECONCILIATION_FAILED` event from the executor's authoritative audit sink
+before choosing remediation. Do not infer credential mismatch from this failure.
+
+## First Redis Dry Run Prepared
+
+The [unsigned dry-run request](../../Receipts/api-redis-alias-reconciliation.dry-run.parameters.json)
+targets only `default/korenet-korenet-api` with `execute: false`. The deployed
+planner accepted two successive deployment reads at generation 503,
+resourceVersion `1242679422`, with two ready replicas and immutable image
+`2e1bc15535fa891419c386066ef7d98dcadd88efaf788444d67c665d08b310b0`.
+The snapshot spec hash is
+`7c76817bf0b6b32c99bc26ba1293c55ada5ba8684d0b2ee01dc97e297ce86ea9`;
+canonical request hash is
+`3e8f4fc43e1d90b955a28cf51ceea2390419a879997e7f367bb4c18742d6fe9f`.
+
+The planner reports `alreadyConfigured: false`. This does not establish a Redis
+outage or validate the source credentials. No Secret contents were retrieved by
+these preparation checks. The separately confirmed, signed dry run will compare
+the canonical vault source with its Kubernetes projection, perform TLS/PING and
+aggregate health checks, and validate the proposed patch server-side without
+persisting it. It will not reconcile aliases or rotate Secrets. Refresh snapshot
+guards if the deployment changes before signing. No dry run has been submitted.
+
+## Redis Enablement Rollout Completed
+
+The owner-confirmed [image-only request](../../Receipts/redis-crypto-compatible-enablement.parameters.json)
+completed under correlation `0f028146-70fe-4629-8d93-dd279e85000c`.
+The earlier `b185bf5a...` envelope expired unused; the approval audit query
+returned no accepted record for it. A fresh 240-second RS256 envelope bound to
+the unchanged parameters hash
+`23311652cd516b667ae5133c487cda87df1f17b00181d7068524eaf7e0bd5c17`
+was accepted at `2026-09-18T03:13:14.692Z`, before expiry. This approval is
+consumed and must not be replayed.
+
+Job `executor-rollout-0f028146-70f`, UID
+`eb1384b4-ed98-4076-82aa-a7398fe6e750`, reached `Complete=True` at
+`2026-09-18T03:16:43Z`. Independent verification at
+`2026-09-18T03:17:11.5511996Z` confirmed unchanged deployment UID,
+generation/observed 740, resourceVersion `1242865671`, and two updated,
+ready and available replicas. The spec and both actual pod image IDs match
+`korenetsacr.azurecr.io/mcp/runbook-executor@sha256:2a3a349cfa98364cfa2c540d7f96a8bb1b6efc446877219bdd43bcb0fa6a4547`.
+The rollout marker matches the accepted correlation. Pods have zero restarts:
+
+- `mcp-runbook-executor-7dfc695dff-25h94`, UID
+	`5d9dfec2-6814-49d7-95d0-ca3c36d080c1`.
+- `mcp-runbook-executor-7dfc695dff-759rr`, UID
+	`2ec702bc-4ddf-4087-9f06-158f2b94c85a`.
+
+Both pods retain evidence PVC `runbook-executor-evidence`. The live catalog
+reports `RB-API-REDIS-ALIAS-RECONCILE-001` ACTIVE/READY and enabled, with
+arming eligibility and execution-intent requirements retained. The Redis
+read-grant installer, Thorium activation, evidence migration and portal callback
+registrations remain present and enabled. Catalog readiness describes the
+registration, not successful Redis source/connection verification.
+
+No Redis reconciliation, Secret change or financial action was executed.
+The first reconciliation invocation remains a separately confirmed and signed
+`execute: false` request. The publication and preparation sections below are
+historical; they do not indicate an outstanding executor deployment.
+
+## Crypto-Compatible Redis Enablement Published
+
+The earlier `73f6eec2...` candidate is superseded and must not be deployed over
+the newer crypto-compatible executor. Live readback confirmed generation/observed
+738, resourceVersion `1242423817`, two updated/ready replicas, unchanged deployment
+UID and retained evidence PVC. Its installed image is
+`660f3aed570a6d2258e3f6ee58951e7b008039750128d0a7d43f7aa848bce63e`.
+
+The rebuilt Redis enablement candidate inherits that exact baseline. Preservation
+comparison records only `dist/index.js` modified, no added or removed application
+files, and unchanged runtime configuration. Entrypoint SHA-256:
+`4cbb59fe3fe0a6bf879b47925a2820de7a020b632aca1442c6a4e2a0891f43d7`.
+All 76 compiled-module Redis/approval/PNR/Teams tests passed in the candidate's
+network-disabled, read-only container (four suites, 30.89 seconds).
+
+Publication under `redis-enabled-crypto-10b0544-4cbb59fe3fe0` completed.
+Independent registry readback confirmed OCI index digest
+`2a3a349cfa98364cfa2c540d7f96a8bb1b6efc446877219bdd43bcb0fa6a4547`
+and linux/amd64 child
+`96038ccd34b76ac506eb9f4f99142dce3422323538989c4834a4a69a4538ed46`.
+
+The separate [unsigned rollout request](../../Receipts/redis-crypto-compatible-enablement.parameters.json)
+passed candidate/baseline/target/scope checks. It enables the Redis registration
+but does not invoke reconciliation, alter storage/RBAC or execute financial
+actions. Observed baseline fields are intent metadata, not a claim of server-side
+compare-and-swap enforcement; refresh the live baseline before submission.
+The previous confirmation preceded this replacement digest. A fresh confirmation
+and parameter-bound approval are required; no rollout was executed here.
+The historical handoffs below do not supersede this target.
+
 ## Post-Migration Redis Enablement Handoff
 
 The [storage cutover checkpoint](../../deploy/helm/crypto-browser-access/README.md)

@@ -41,29 +41,10 @@
         <PackageReference Include="YamlDotNet" Version="16.3.0" />
         </ItemGroup>
   <ItemGroup>
-    <!-- Compile all CS files, excluding those with broken standalone dependencies: -->
-    <!-- (1) Files using Fabric.Data types (FabricDbContext/entities) — circular dep since Fabric.Data references Common.Fabric -->
-    <!-- (2) Files with gRPC server base types that don't resolve when building standalone -->
-    <!-- Interfaces/enums from PasaRailExecutionService.cs are re-exposed in IPasaRailExecutionService.cs -->
+    <!-- Genesis adapter is implemented on a separate branch; excluded here until it lands. -->
     <Compile Include="**/*.cs"
              Exclude="bin/**;obj/**;
-                      SettlementTruth/TreasuryBypassService.cs;
-                      SettlementTruth/PasaRailsSyncService.cs;
-                      SettlementTruth/PasaRailExecutionService.cs;
-                      SettlementTruth/CreditLineGovernanceService.cs;
-                      SettlementTruth/PasaBridgeService.cs;
-                      SettlementTruth/AfricanPaymentRailsService.cs;
-                      SettlementTruth/KoreDoctorService.cs;
-                      Services/LedgerService.cs;
-                      Services/TreasuryTransfer/TreasuryTransferRepository.cs;
-                      Services/UnifiedAuditTrailService.cs;
-                      Genesis/GenesisGrpcServices.cs;
-                      Services/KoreDnaIdentityGrpcService.cs;
-                      Services/SovereignAssetRegistryGrpcService.cs;
-                      Services/AlphaOmegaMirrorSyncGrpcService.cs;
-                      ALIE/AlieV1GrpcServices.cs;
-                      SettlementTruth/AfricanBankRailsSyncOrchestrator.cs;
-                      SettlementTruth/SABankRailsSyncOrchestrator.cs" />
+                      Genesis/GenesisGrpcServices.cs" />
   </ItemGroup>
   <ItemGroup>
 <PackageReference Include="Grpc.Core" Version="2.*" />
@@ -76,6 +57,11 @@
   <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" ProtoRoot="../Fabric.Data/Protos" />
     <Protobuf Include="ALIE/alie-spec/proto/alie.v1.proto" GrpcServices="Both" />
+    <!-- The PEP reads this at runtime; without it in the output the policy denies everything. -->
+    <Content Include="ALIE/alie-spec/pep/opa/data.static.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>ALIE/alie-spec/pep/opa/data.static.json</Link>
+    </Content>
     <Protobuf Include="Genesis/Protos/genesis.proto" GrpcServices="Both" />
     <Protobuf Include="Protos/alphaomega.proto" GrpcServices="Both" />
     <Protobuf Include="Protos/koredna.proto" GrpcServices="Both" />
@@ -83,6 +69,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
+    <!-- Layering: KoreNet.Data -> Common.Fabric -> Fabric.Data. Consumers reference
+         Common.Fabric only; Fabric.Data must not reference back. -->
+    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
   </ItemGroup>
 
 </Project>

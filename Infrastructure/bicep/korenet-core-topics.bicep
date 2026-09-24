@@ -369,6 +369,20 @@ resource sentinelEvents_worker 'Microsoft.ServiceBus/namespaces/topics/subscript
   }
 }
 
+// Heartbeats share this topic but are not sentinel domain events; without this filter they
+// deserialize to an empty envelope and dead-letter. Matches every other non-heartbeat
+// subscriber. The auto-created $Default (1=1) rule must be deleted for this to take effect.
+resource sentinelEvents_worker_noHeartbeat 'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2022-10-01-preview' = {
+  parent: sentinelEvents_worker
+  name: 'no-agent-heartbeat'
+  properties: {
+    filterType: 'SqlFilter'
+    sqlFilter: {
+      sqlExpression: 'sys.Label IS NULL OR sys.Label <> \'agent.heartbeat\''
+    }
+  }
+}
+
 // --- Graph Events subscriptions ---
 resource graphEvents_sentinel 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
   parent: graphEventsTopic

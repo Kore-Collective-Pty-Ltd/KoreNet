@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -43,12 +43,12 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         private static readonly Dictionary<string, BankNoticeConfig> BankConfigs = new()
         {
-            ["FNB"] = new BankNoticeConfig { FullName = "First National Bank", Country = "ZA", Swift = "FIRNZAJJ", EscalationPath = "Treasury Ops → Compliance → Legal → SARB" },
-            ["CAPITEC"] = new BankNoticeConfig { FullName = "Capitec Bank", Country = "ZA", Swift = "CABLZAJJ", EscalationPath = "Operations → Compliance → Legal → SARB" },
+            ["FNB"] = new BankNoticeConfig { FullName = "First National Bank", Country = "ZA", Swift = "FIABORJX", EscalationPath = "Treasury Ops → Compliance → Legal → SARB" },
+            ["CAPITEC"] = new BankNoticeConfig { FullName = "Capitec Bank", Country = "ZA", Swift = "CABORJX", EscalationPath = "Operations → Compliance → Legal → SARB" },
             ["ABSA"] = new BankNoticeConfig { FullName = "ABSA Bank", Country = "ZA", Swift = "ABSAZAJJ", EscalationPath = "Treasury → Compliance → Legal → SARB" },
             ["NEDBANK"] = new BankNoticeConfig { FullName = "Nedbank", Country = "ZA", Swift = "NEDSZAJJ", EscalationPath = "Treasury → Compliance → Legal → SARB" },
             ["HSBC"] = new BankNoticeConfig { FullName = "HSBC", Country = "UK", Swift = "MIDLGB2L", EscalationPath = "Treasury → Compliance → Legal → FCA" },
-            ["BARCLAYS"] = new BankNoticeConfig { FullName = "Barclays Bank", Country = "UK", Swift = "BARCGB22", EscalationPath = "Treasury → Compliance → Legal → FCA" },
+            ["BARCLAYS"] = new BankNoticeConfig { FullName = "Barclays Bank", Country = "UK", Swift = "BABORJX", EscalationPath = "Treasury → Compliance → Legal → FCA" },
             ["LLOYDS"] = new BankNoticeConfig { FullName = "Lloyds Bank", Country = "UK", Swift = "LOYDGB2L", EscalationPath = "Treasury → Compliance → Legal → FCA" },
             ["QNB"] = new BankNoticeConfig { FullName = "Qatar National Bank", Country = "QA", Swift = "QNBAQAQA", EscalationPath = "Treasury → Compliance → Legal → QCB" },
             ["CITI"] = new BankNoticeConfig { FullName = "Citibank", Country = "US", Swift = "CITIUS33", EscalationPath = "Treasury → Compliance → Legal → FED" },

@@ -9,8 +9,7 @@ export type KoreBankSiteRolloutResult = {
   stderrTail: string;
 };
 
-// Must match Scripts/rb_korebank_site_rollout_001.py. `banking-portal` is the
-// deployment/container name; the image repository is `korebank-portal`.
+// Must stay in lockstep with IMAGE_PATTERN in Scripts/rb_korebank_site_rollout_001.py.
 const BANKING_IMAGE = /^korenetsacr\.azurecr\.io\/korebank-portal@sha256:[a-f0-9]{64}$/;
 const SHA256 = /^[a-f0-9]{64}$/;
 

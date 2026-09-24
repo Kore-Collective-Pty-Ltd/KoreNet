@@ -18,6 +18,8 @@ on:
       # break anywhere in it takes this workflow down without triggering it.
       - 'Common.Fabric/**'
       - 'Common.Fabric.Tests/**'
+      - 'Alie.Fix/**'
+      - 'Alie.Fix.Tests/**'
       - 'Fabric.LedgerApi/**'
       - 'Fabric.LedgerApi.Tests/**'
       - 'KoreLedger.Module/**'
@@ -25,9 +27,18 @@ on:
       - 'EternalGateway.Module.Tests/**'
       - 'PaymentReconciliation.Module/**'
       - 'PaymentReconciliation.Module.Tests/**'
+      - 'KoreOps.PNR.Module/**'
+      - 'KoreOps.PNR.Module.Tests/**'
       - 'KoreNet.Common/Krpt/**'
       - 'KoreNet.Krpt.Tests/**'
       - 'config/krpt/**'
+      - 'KoreReconcile.Core/Validation/**'
+      - 'KoreNet.API/Program.cs'
+      - 'KoreNet.API/Controllers/Krpt*.cs'
+      - 'KoreNet.API/Services/Events/Krpt*.cs'
+      - 'Scripts/krpt_discovery.py'
+      - 'infra/sql/**'
+      - 'tests/test_krpt_discovery.py'
       - '.github/workflows/fail-closed-tests.yml'
   workflow_dispatch:
 
@@ -35,17 +46,35 @@ permissions:
   contents: read
 
 jobs:
+  krpt-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install catalog validation dependencies
+        run: python -m pip install pytest==8.4.2 jsonschema==4.25.1
+      - name: Validate KRPT catalog and evidence classification
+        run: python -m pytest tests/test_krpt_discovery.py -q
+
   fail-closed:
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+
       - uses: actions/setup-python@v5
-        id: krpt-python
+        id: migration-python
         with:
           python-version: '3.13'
+
+      # KrptSchemaMigrationAdapterTests probes the runner's imports and fails closed
+      # when they are absent, so this job needs migrate.py's dependencies too.
+      - name: Install schema-migration runner dependencies
+        run: python -m pip install -r infra/sql/requirements.txt
 
       - name: Escrow smart-contract fail-closed (unreachable KoreChain node)
         run: >-
@@ -65,6 +94,22 @@ jobs:
           --configuration Release
           --filter "FullyQualifiedName~UllComplianceBroadcastFailClosedTests"
 
+      # Filtered for the same reason as the step above. Matches on ~Alie rather than naming
+      # the two classes, so a later ALIE test is picked up instead of silently never running.
+      - name: ALIE PEP refuses rather than assuming a counterparty
+        run: >-
+          dotnet test Common.Fabric.Tests/Common.Fabric.Tests.csproj
+          --configuration Release
+          --filter "FullyQualifiedName~Alie"
+
+      # Drives the FIX initiator against a real acceptor on loopback. Asserts the engine refuses
+      # rather than fabricates: unonboarded, not-logged-on, silent venue and unnamed platform
+      # counterparty must all fail closed rather than read as a fill.
+      - name: ALIE FIX transport conformance (real session, loopback acceptor)
+        run: >-
+          dotnet test Alie.Fix.Tests/Alie.Fix.Tests.csproj
+          --configuration Release
+
       - name: Fabric ledger routes fail-closed (auth required, no fabricated board)
         run: >-
           dotnet test Fabric.LedgerApi.Tests/Fabric.LedgerApi.Tests.csproj
@@ -80,20 +125,20 @@ jobs:
           dotnet test PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj
           --configuration Release
 
+      # The emergency-payroll release halts unless both written approvals and the
+      # canonical process acknowledgement are present. Nothing ran this project, so a
+      # reverted assertion here stayed invisible rather than failing.
+      - name: Emergency payroll halts without its approvals and process ACK
+        run: >-
+          dotnet test KoreOps.PNR.Module.Tests/KoreOps.PNR.Module.Tests.csproj
+          --configuration Release
+
       # Every trigger in the canonical catalog must resolve to an explicit outcome. An
       # unimplemented one has to refuse, not silently do nothing, or the catalog starts
       # asserting capability the system does not have.
-      # KrptSchemaMigrationAdapterTests drives the REAL infra/sql/migrate.py, which imports
-      # these at module scope. Without them the runner cannot start and the tests report
-      # INVALID_RUNNER_EVIDENCE - a runner-output failure, not the missing-environment one.
-      # Installed into this workflow's own interpreter, not the runner's
-      # /usr/bin/python3, which is externally managed and refuses the install.
-      - name: Provision the schema-migration runner's Python dependencies
-        run: python -m pip install --quiet psycopg2-binary pglast
-
       - name: KRPT triggers resolve or refuse - none silently succeed
         env:
-          KRPT_SCHEMA_MIGRATION_TEST_PYTHON: ${{ steps.krpt-python.outputs.python-path }}
+          KRPT_SCHEMA_MIGRATION_TEST_PYTHON: ${{ steps.migration-python.outputs.python-path }}
         run: >-
           dotnet test KoreNet.Krpt.Tests/KoreNet.Krpt.Tests.csproj
           --configuration Release

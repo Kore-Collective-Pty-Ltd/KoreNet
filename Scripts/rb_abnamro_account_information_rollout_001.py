@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+
 RUNBOOK_ID = "RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REQUESTED_ACTION = "ROLL_OUT_ABNAMRO_ACCOUNT_INFORMATION"
@@ -40,7 +41,9 @@ PUBLIC_BASE_URL = "https://abn-amro.korenet.cloud"
 LOCAL_PORT = 18098
 ROLLOUT_TIMEOUT = "300s"
 
-IMAGE_RE = re.compile(r"^korenetsacr\.azurecr\.io/korenet-api@sha256:[a-f0-9]{64}$")
+IMAGE_RE = re.compile(
+    r"^korenetsacr\.azurecr\.io/korenet-api@sha256:[a-f0-9]{64}$"
+)
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 COMMIT_RE = re.compile(r"^[a-f0-9]{40}$")
 
@@ -167,9 +170,7 @@ def status(url: str) -> tuple[int, str]:
     )
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
-            return int(response.status), response.read().decode(
-                "utf-8", errors="replace"
-            )
+            return int(response.status), response.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as error:
         return int(error.code), error.read().decode("utf-8", errors="replace")
 
@@ -200,10 +201,7 @@ def verify_direct_service() -> dict[str, object]:
                 credentials_status, credentials_body = status(
                     f"{base}/api/v1/abnamro/account-information/credentials/status"
                 )
-                if (
-                    account_status != 200
-                    or "abnamro-business-account-insight" not in account_body
-                ):
+                if account_status != 200 or "abnamro-business-account-insight" not in account_body:
                     raise RuntimeError(
                         f"direct Account Information health returned HTTP {account_status} or wrong marker"
                     )
@@ -225,9 +223,7 @@ def verify_direct_service() -> dict[str, object]:
                     '"transportCertificatePassword"',
                 )
                 if any(key in serialized for key in forbidden_keys):
-                    raise RuntimeError(
-                        "credential status exposed a credential value field"
-                    )
+                    raise RuntimeError("credential status exposed a credential value field")
                 return {
                     "accountInformationHealth": account_status,
                     "iso20022Health": payment_status,
@@ -252,22 +248,18 @@ def verify_public() -> dict[str, object]:
             health_status, health_body = status(
                 f"{PUBLIC_BASE_URL}/api/v1/abnamro/account-information/health"
             )
-            page_status, page_body = status(f"{PUBLIC_BASE_URL}/iso20022-credentials")
+            page_status, page_body = status(
+                f"{PUBLIC_BASE_URL}/iso20022-credentials"
+            )
             protected_status, _ = status(
                 f"{PUBLIC_BASE_URL}/api/v1/abnamro/account-information/accounts/"
                 "NL12ABNA9999876523/details?rail=sandbox"
             )
-            if (
-                health_status != 200
-                or "abnamro-business-account-insight" not in health_body
-            ):
+            if health_status != 200 or "abnamro-business-account-insight" not in health_body:
                 raise RuntimeError(
                     f"public Account Information health returned HTTP {health_status} or wrong marker"
                 )
-            if (
-                page_status != 200
-                or "Business Account Insight (read-only)" not in page_body
-            ):
+            if page_status != 200 or "Business Account Insight (read-only)" not in page_body:
                 raise RuntimeError(
                     f"credential page returned HTTP {page_status} or lacks product selector"
                 )
@@ -302,9 +294,7 @@ def verify_ingress_paths() -> list[str]:
         }
         missing = required.difference(paths)
         if missing:
-            raise RuntimeError(
-                f"ABN ingress host {host} is missing paths: {sorted(missing)}"
-            )
+            raise RuntimeError(f"ABN ingress host {host} is missing paths: {sorted(missing)}")
     return sorted(required)
 
 
@@ -352,30 +342,16 @@ def main() -> int:  # noqa: C901 - explicit linear gate and rollback path
     intent = parameters.get("executionIntentObject")
 
     if not isinstance(image, str) or not IMAGE_RE.fullmatch(image):
-        emit(
-            "REJECTED",
-            correlation_id,
-            "image must be an immutable korenet-api ACR digest",
-        )
+        emit("REJECTED", correlation_id, "image must be an immutable korenet-api ACR digest")
         return 5
     if not isinstance(source_commit, str) or not COMMIT_RE.fullmatch(source_commit):
         emit("REJECTED", correlation_id, "sourceCommit must be a 40-character Git SHA")
         return 6
     if not isinstance(manifest_sha256, str) or not SHA256_RE.fullmatch(manifest_sha256):
-        emit(
-            "REJECTED",
-            correlation_id,
-            "manifestSha256 must be 64 lowercase hex characters",
-        )
+        emit("REJECTED", correlation_id, "manifestSha256 must be 64 lowercase hex characters")
         return 7
-    if not isinstance(ingress_manifest_sha256, str) or not SHA256_RE.fullmatch(
-        ingress_manifest_sha256
-    ):
-        emit(
-            "REJECTED",
-            correlation_id,
-            "ingressManifestSha256 must be 64 lowercase hex characters",
-        )
+    if not isinstance(ingress_manifest_sha256, str) or not SHA256_RE.fullmatch(ingress_manifest_sha256):
+        emit("REJECTED", correlation_id, "ingressManifestSha256 must be 64 lowercase hex characters")
         return 7
     if not isinstance(intent, dict):
         emit("REJECTED", correlation_id, "executionIntentObject is required")
@@ -405,18 +381,12 @@ def main() -> int:  # noqa: C901 - explicit linear gate and rollback path
         return 12
 
     if not ingress_manifest.is_file():
-        emit(
-            "REJECTED",
-            correlation_id,
-            f"Ingress manifest is missing: {INGRESS_MANIFEST_PATH}",
-        )
+        emit("REJECTED", correlation_id, f"Ingress manifest is missing: {INGRESS_MANIFEST_PATH}")
         return 11
     actual_ingress_sha256 = sha256(ingress_manifest)
     if actual_ingress_sha256 != ingress_manifest_sha256:
         emit(
-            "REJECTED",
-            correlation_id,
-            "Ingress manifest hash mismatch",
+            "REJECTED", correlation_id, "Ingress manifest hash mismatch",
             expectedIngressManifestSha256=ingress_manifest_sha256,
             actualIngressManifestSha256=actual_ingress_sha256,
         )
@@ -436,15 +406,7 @@ def main() -> int:  # noqa: C901 - explicit linear gate and rollback path
         return 13
 
     manifest_dry_run = run(
-        [
-            "kubectl",
-            "apply",
-            "--dry-run=server",
-            "-f",
-            str(manifest),
-            "-f",
-            str(ingress_manifest),
-        ]
+        ["kubectl", "apply", "--dry-run=server", "-f", str(manifest), "-f", str(ingress_manifest)]
     )
     image_dry_run = run(
         [
@@ -498,9 +460,7 @@ def main() -> int:  # noqa: C901 - explicit linear gate and rollback path
     mutated = False
     try:
         mutated = True
-        applied = run(
-            ["kubectl", "apply", "-f", str(manifest), "-f", str(ingress_manifest)]
-        )
+        applied = run(["kubectl", "apply", "-f", str(manifest), "-f", str(ingress_manifest)])
         if applied.returncode != 0:
             raise RuntimeError(f"manifest apply failed: {detail(applied)}")
 
@@ -523,9 +483,7 @@ def main() -> int:  # noqa: C901 - explicit linear gate and rollback path
         if api_rollout.returncode != 0:
             raise RuntimeError(f"API rollout failed: {detail(api_rollout)}")
         if page_rollout.returncode != 0:
-            raise RuntimeError(
-                f"credential page rollout failed: {detail(page_rollout)}"
-            )
+            raise RuntimeError(f"credential page rollout failed: {detail(page_rollout)}")
 
         ingress_paths = verify_ingress_paths()
         direct_validation = verify_direct_service()

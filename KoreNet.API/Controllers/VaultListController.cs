@@ -46,6 +46,11 @@ namespace KoreNet.API.Controllers
                     query = query.Where(v => v.VaultName.ToLower().Contains(type.ToLower()));
 
                 var totalCount = await query.CountAsync();
+
+                // Captured local so the provider parameterises it; a NULL array column
+                // would otherwise fail materialisation and take the whole list down.
+                var noneIssued = Array.Empty<string>();
+
                 var vaults = await query
                     .OrderBy(v => v.Id)
                     .Skip((page - 1) * pageSize)
@@ -57,8 +62,8 @@ namespace KoreNet.API.Controllers
                         Balance = v.Balance,
                         Currency = v.Currency,
                         Owner = v.OwnerId,
-                        IssuedCards = v.IssuedCards,
-                        PairedWallets = v.PairedWallets,
+                        IssuedCards = v.IssuedCards ?? noneIssued,
+                        PairedWallets = v.PairedWallets ?? noneIssued,
                         CreatedAt = v.CreatedAt
                     })
                     .ToListAsync();

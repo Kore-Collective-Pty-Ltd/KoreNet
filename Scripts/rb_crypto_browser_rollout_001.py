@@ -386,9 +386,14 @@ def emit(status: str, correlation_id: str, **details: Any) -> None:
 
 
 def execute_plan(plan: list[tuple[dict[str, Any] | None, dict[str, Any]]], correlation_id: str, rollback_image: str) -> None:
-    directory = os.environ.get("RUNBOOK_EVIDENCE_DIR", "")
+    directory = os.environ.get(
+        "RUNBOOK_EVIDENCE_DIR", os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "")
+    )
     if not directory or not Path(directory).is_absolute() or not Path(directory).is_dir():
-        raise RolloutError("RUNBOOK_EVIDENCE_DIR must identify provisioned durable evidence storage")
+        raise RolloutError(
+            "RUNBOOK_EVIDENCE_DIR (or KORENET_SOVEREIGN_EVIDENCE_DIR when unset) "
+            "must identify provisioned durable evidence storage"
+        )
     journal = Path(directory) / f"{RUNBOOK_ID}-{correlation_id}.jsonl"
     completed = []
     uncertain_write = False

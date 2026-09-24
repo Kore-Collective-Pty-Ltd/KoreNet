@@ -83,7 +83,7 @@ _JWKS_CACHE_TTL = 3600  # seconds
 _PUBLIC_METHODS = {"OPTIONS"}
 FLEET_ALLOWED_M365_DOMAINS = frozenset({
     "korenet.cloud",
-    "korecollective.co.za",
+    "korenet.cloud",
     "korenet.vip",
     "korechain.cloud",
 })
@@ -102,6 +102,9 @@ FLEET_EXEC_SUPERADMIN_EMAILS = frozenset({
 })
 
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
+# Granted to any signed-in M365 / @korenet.cloud user: portal access only,
+# never admin or superadmin. Those require AUTH_SUPERADMIN_EMAILS.
+_PORTAL_ROLES = ["portal_admin"]
 _M365_USER_ROLES = ["m365_user"]
 
 
@@ -143,13 +146,14 @@ def _is_fleet_superadmin(email: str) -> bool:
     em = (email or "").lower().strip()
     if not em:
         return False
-    if em.endswith("@korenet.cloud"):
-        return True
     return em in _superadmin_emails_from_env()
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
-    if _is_fleet_superadmin(email):
+    em = (email or "").lower().strip()
+    if _is_fleet_superadmin(em):
         return sorted(set(roles) | set(_SUPERADMIN_ROLES))
+    if m365 or em.endswith("@korenet.cloud"):
+        return sorted(set(roles) | set(_PORTAL_ROLES))
     return roles
 
 

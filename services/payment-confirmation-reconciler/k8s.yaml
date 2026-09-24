@@ -8,16 +8,13 @@ metadata:
     app.kubernetes.io/part-of: korenet-settlement
 data:
   HEALTH_PORT: "8080"
-  # ACTIVE = classify + report + escalate, and route status-request nudges to
-  # koreswiftnet. PCR never picks a sender BIC: settlement_transactions only
-  # carries bank_swift (the beneficiary), so koreswiftnet — which holds the
-  # per-payment sender BIC — owns that. Transmission stays fail-closed twice
-  # over: PCR raises TransmitUnavailable with no SWIFT_GATEWAY_URL, and
-  # koreswiftnet answers NOT_SENT unless SWIFT_STATUS_REQUEST_OUTBOUND is armed.
+  # ACTIVE = classify + report + escalate AND (re)transmit MT199 confirmations —
+  # but transmission is itself fail-closed and only fires when a live SWIFT gateway
+  # is configured (SWIFT_GATEWAY_URL + KORE_SENDER_BIC). With no gateway wired the
+  # reconciler stays effectively read-only (transmit raises TransmitUnavailable),
+  # so activating the mode here is safe and simply arms the transmit path for when
+  # the gateway is provisioned. The continuous loop reconciles every interval.
   PCR_MODE: "active"
-  # Non-value-bearing status-request endpoint. The value-bearing pain.001 /
-  # pacs.008 paths are gated separately by SWIFT_LIVE_OUTBOUND on koreswiftnet.
-  SWIFT_GATEWAY_URL: "http://koreswiftnet.default.svc.cluster.local/api/swiftnet/status-request"
   PCR_LOOP_ENABLED: "true"
   PCR_LOOP_INTERVAL_S: "300"
   PCR_ESCALATE_AFTER_MINUTES: "30"
@@ -95,19 +92,11 @@ spec:
                   name: payment-confirmation-reconciler-secret
                   key: PCR_WEBHOOK_SECRET
                   optional: true
-            # koreswiftnet verifies with the same key, so this must come from the
-            # CSI-synced KORE-LICK-HMAC-KEY in -kv, not the older -secret.
             - name: PCR_LICK_KEY
               valueFrom:
                 secretKeyRef:
-                  name: payment-confirmation-reconciler-kv
+                  name: payment-confirmation-reconciler-secret
                   key: PCR_LICK_KEY
-                  optional: true
-            - name: TEAMS_WEBHOOK_URL
-              valueFrom:
-                secretKeyRef:
-                  name: payment-confirmation-reconciler-kv
-                  key: TEAMS_WEBHOOK_URL
                   optional: true
             # Read-only connection to the authoritative settlement tables. Sourced
             # from the existing platform Key Vault-backed secret. Optional so the

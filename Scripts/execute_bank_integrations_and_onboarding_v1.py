@@ -176,7 +176,7 @@ def step_sa_bank_activation(*, dry_run: bool) -> dict[str, Any]:
 
 
 def step_global_activations(correlation_id: str, *, dry_run: bool, bank_filter: str) -> dict[str, Any]:
-    script = REPO / "Scripts" / "run_sovereign_stack_global_activations.py"
+    script = REPO / "scripts" / "run_sovereign_stack_global_activations.py"
     extra = ["--mode", "all", "--skip-deploy"]
     if dry_run:
         extra.append("--dry-run")

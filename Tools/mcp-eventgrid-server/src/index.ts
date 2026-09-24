@@ -25,6 +25,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
@@ -55,19 +56,9 @@ function ok(data: unknown, correlationId: string) {
 function fail(tool: string, correlationId: string, ctx: unknown, err: unknown) {
   const reason = describeError(err);
   log({ correlationId, severity: 'HIGH', message: `${tool} failed: ${reason}`, data: ctx });
-  return {
-    isError: true as const,
-    content: [
-      {
-        type: 'text' as const,
-        text: JSON.stringify(
-          { ok: false, correlationId, tool, error: reason, errorTopic: 'korenet-infrastructure-errors', context: ctx },
-          null,
-          2,
-        ),
-      },
-    ],
-  };
+  return createToolFailureResult(tool, correlationId, {
+    ok: false, tool, reason, errorTopic: 'korenet-infrastructure-errors', context: ctx,
+  }, err);
 }
 
 // ---------------------------------------------------------------------------

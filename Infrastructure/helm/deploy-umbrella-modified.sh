@@ -138,6 +138,5 @@ echo "  vault.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
 echo "  payments.korenet.cloud A/CNAME  ${EXTERNAL_IP}"
 echo "  command.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
 echo "  monitor.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
-echo "  api.korecollective.co.za A/CNAME ${EXTERNAL_IP}"
 
 echo -e "${GREEN}✅ KoreNet Enterprise deployment completed successfully!${NC}"

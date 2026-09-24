@@ -1,16 +1,12 @@
 """Read-only PostgreSQL source for pending payments and bank-confirmation evidence.
 
 This is the production data path for the reconciler. It reads the authoritative
-KoreNet settlement tables directly (READ-ONLY).
-
-The reference it can offer is ``settlement_reference``, which we write ourselves, so
-evidence from here is returned with ``bank_sourced=False`` and classifies as
-SELF_ASSERTED, never CONFIRMED. Rejecting only the degenerate case where
-``settlement_reference`` echoes the UETR is not enough: any reference we minted looks
-just as well-formed, and measured against the estate this tier would otherwise report
-774 payments as bank-confirmed when banks have confirmed one. Real confirmations come
-from ``EVIDENCE_SOURCE_URL`` (the Inward Confirmation Ingestor). Nothing is ever
-written; nothing is fabricated.
+KoreNet settlement tables directly (READ-ONLY) and applies an *honest* definition
+of a bank confirmation: a payment is only CONFIRMED when it carries a genuine
+external ``settlement_reference`` (distinct from the UETR itself) together with a
+real ``bank_swift``. Synthetic rows whose ``settlement_reference`` merely echoes
+the UETR — and which have no bank SWIFT — are treated as UNCONFIRMED, never as a
+real confirmation. Nothing is ever written; nothing is fabricated.
 
 Auth: the connection string is sourced from Key Vault (``POSTGRES_CONNECTION_STRING``
 / ``KORENET_PG_CONNECTION_STRING``) — never hardcoded. Every statement runs inside a
@@ -54,27 +50,18 @@ LIMIT 1
 # and annotated with age (minutes) so the engine can distinguish PENDING (still
 # within the ACK window) from UNCONFIRMED (likely dropped).
 _PENDING_SQL = """
-SELECT st.uetr, st.status, st.settlement_status, st.settlement_reference,
-       st.bank_swift, st.amount, st.currency,
-       st.bank_swift AS beneficiary_bic, snd.sender_bic, st.created_at,
-       floor(EXTRACT(EPOCH FROM (now() - st.created_at)) / 60)::bigint AS age_minutes
-FROM settlement_transactions st
-LEFT JOIN LATERAL (
-    SELECT max(upper(btrim(n.swift_code))) AS sender_bic
-    FROM public.nostro_accounts n
-    WHERE n.account_number = st.account_number
-      AND n.swift_code IS NOT NULL
-      AND btrim(n.swift_code) <> ''
-    HAVING count(DISTINCT upper(btrim(n.swift_code))) = 1
-) snd ON true
-WHERE st.uetr IS NOT NULL
+SELECT uetr, status, settlement_status, settlement_reference, bank_swift,
+       amount, currency, bank_swift AS beneficiary_bic, created_at,
+       floor(EXTRACT(EPOCH FROM (now() - created_at)) / 60)::bigint AS age_minutes
+FROM settlement_transactions
+WHERE uetr IS NOT NULL
   AND NOT (
-        st.settlement_reference IS NOT NULL
-    AND st.settlement_reference <> st.uetr
-    AND st.bank_swift IS NOT NULL
+        settlement_reference IS NOT NULL
+    AND settlement_reference <> uetr
+    AND bank_swift IS NOT NULL
   )
-  AND st.created_at > now() - (%(window_minutes)s * interval '1 minute')
-ORDER BY st.created_at DESC
+  AND created_at > now() - (%(window_minutes)s * interval '1 minute')
+ORDER BY created_at DESC
 LIMIT %(limit)s
 """
 
@@ -84,40 +71,24 @@ LIMIT %(limit)s
 # deduplicated before the bounded result is returned.
 _HISTORICAL_UNCONFIRMED_SQL = """
 WITH candidates AS (
-        SELECT st.uetr, st.payment_id AS source_id, st.amount, st.currency,
-                     upper(st.bank_swift) AS beneficiary_bic, snd.sender_bic, st.created_at,
-                     st.settlement_reference, 'pg.settlement_transactions' AS source, 1 AS priority
-        FROM public.settlement_transactions st
-        LEFT JOIN LATERAL (
-            SELECT max(upper(btrim(n.swift_code))) AS sender_bic
-            FROM public.nostro_accounts n
-            WHERE n.account_number = st.account_number
-              AND n.swift_code IS NOT NULL
-              AND btrim(n.swift_code) <> ''
-            HAVING count(DISTINCT upper(btrim(n.swift_code))) = 1
-        ) snd ON true
-        WHERE st.uetr IS NOT NULL
-            AND upper(st.bank_swift) = ANY(%(bank_bics)s)
+        SELECT uetr, payment_id AS source_id, amount, currency,
+                     upper(bank_swift) AS beneficiary_bic, created_at,
+                     settlement_reference, 'pg.settlement_transactions' AS source, 1 AS priority
+        FROM public.settlement_transactions
+        WHERE uetr IS NOT NULL
+            AND upper(bank_swift) = ANY(%(bank_bics)s)
         UNION ALL
-        SELECT t.uetr, t.kore_id AS source_id, t.amount, t.currency,
-                     upper(t.creditor_swift_bic) AS beneficiary_bic, snd.sender_bic, t.created_at,
-                     t.settlement_reference, 'pg.payments_sa.transactions' AS source, 2 AS priority
-        FROM payments_sa.transactions t
-        LEFT JOIN LATERAL (
-            SELECT max(upper(btrim(n.swift_code))) AS sender_bic
-            FROM public.nostro_accounts n
-            WHERE n.account_number = t.debtor_account_number
-              AND n.swift_code IS NOT NULL
-              AND btrim(n.swift_code) <> ''
-            HAVING count(DISTINCT upper(btrim(n.swift_code))) = 1
-        ) snd ON true
-        WHERE t.uetr IS NOT NULL
-            AND upper(t.creditor_swift_bic) = ANY(%(bank_bics)s)
+        SELECT uetr, kore_id AS source_id, amount, currency,
+                     upper(creditor_swift_bic) AS beneficiary_bic, created_at,
+                     settlement_reference, 'pg.payments_sa.transactions' AS source, 2 AS priority
+        FROM payments_sa.transactions
+        WHERE uetr IS NOT NULL
+            AND upper(creditor_swift_bic) = ANY(%(bank_bics)s)
 ), ranked AS (
         SELECT *, row_number() OVER (PARTITION BY uetr ORDER BY priority, created_at) AS rn
         FROM candidates
 )
-SELECT uetr, source_id, amount, currency, beneficiary_bic, sender_bic, created_at, source,
+SELECT uetr, source_id, amount, currency, beneficiary_bic, created_at, source,
              floor(EXTRACT(EPOCH FROM (now() - created_at)) / 60)::bigint AS age_minutes
 FROM ranked
 WHERE rn = 1
@@ -275,7 +246,6 @@ class PgSources:
                     trn=None,
                     kore_id=None,
                     beneficiary_bic=r.get("beneficiary_bic"),
-                    sender_bic=r.get("sender_bic"),
                     amount=(str(r["amount"]) if r.get("amount") is not None else None),
                     currency=r.get("currency"),
                     dispatched_at=(
@@ -332,7 +302,6 @@ class PgSources:
                 uetr=str(row["uetr"]),
                 trn=str(row["source_id"]) if row.get("source_id") else None,
                 beneficiary_bic=row.get("beneficiary_bic"),
-                sender_bic=row.get("sender_bic"),
                 amount=str(row["amount"]) if row.get("amount") is not None else None,
                 currency=row.get("currency"),
                 dispatched_at=(
@@ -386,5 +355,4 @@ class PgSources:
             bank_reference=ref,
             source="pg.settlement_transactions",
             evidence_ref=(row.get("settlement_status") or row.get("status") or None),
-            bank_sourced=False,
         )

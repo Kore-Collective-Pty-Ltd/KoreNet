@@ -44,70 +44,23 @@ DEFAULT_OUT_DIR = REPO_ROOT / "artifacts" / "krpt"
 # Directories that never contain authored KRPT definitions. Pruned wholesale so a
 # ~100k-file repository stays scannable.
 PRUNE_DIRS = {
-    ".git",
-    ".vs",
-    ".vscode",
-    ".idea",
-    "node_modules",
-    "bin",
-    "obj",
-    "dist",
-    "build",
-    "out",
-    "packages",
-    "vendor",
-    "__pycache__",
-    ".pytest_cache",
-    ".mypy_cache",
-    ".venv",
-    "venv",
-    "env",
-    "TestResults",
-    "coverage",
-    "artifacts",
-    ".terraform",
-    ".gradle",
-    "Pods",
-    "site-packages",
+    ".git", ".vs", ".vscode", ".idea", "node_modules", "bin", "obj", "dist",
+    "build", "out", "packages", "vendor", "__pycache__", ".pytest_cache",
+    ".mypy_cache", ".venv", "venv", "env", "TestResults", "coverage",
+    "artifacts", ".terraform", ".gradle", "Pods", "site-packages",
     # Verbatim recovery copy of the tree; double-counts every real occurrence.
     ".tmp-graph-secret-recovery",
 }
 
 SCAN_SUFFIXES = {
-    ".cs",
-    ".ts",
-    ".tsx",
-    ".js",
-    ".jsx",
-    ".py",
-    ".go",
-    ".java",
-    ".kt",
-    ".kts",
-    ".sql",
-    ".yaml",
-    ".yml",
-    ".json",
-    ".proto",
-    ".razor",
-    ".xaml",
-    ".md",
-    ".ps1",
-    ".psm1",
-    ".sh",
-    ".bicep",
-    ".tf",
-    ".config",
-    ".props",
-    ".csproj",
+    ".cs", ".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".java", ".kt", ".kts",
+    ".sql", ".yaml", ".yml", ".json", ".proto", ".razor", ".xaml", ".md",
+    ".ps1", ".psm1", ".sh", ".bicep", ".tf", ".config", ".props", ".csproj",
 }
 
 # Files that are data dumps or lockfiles rather than authored source.
 SKIP_NAME_PATTERNS = (
-    "package-lock.json",
-    "yarn.lock",
-    "pnpm-lock.yaml",
-    ".lscache",
+    "package-lock.json", "yarn.lock", "pnpm-lock.yaml", ".lscache",
 )
 
 MAX_FILE_BYTES = 2 * 1024 * 1024
@@ -122,9 +75,7 @@ CONSUMER_RE = re.compile(
     r"\b(handle|handler|subscribe|subscriber|consume|consumer|on[A-Z]\w+|listener)\w*",
     re.IGNORECASE,
 )
-SCHEMA_HINT_RE = re.compile(
-    r"\b(schema|contract|envelope|dto|model|entity)\b", re.IGNORECASE
-)
+SCHEMA_HINT_RE = re.compile(r"\b(schema|contract|envelope|dto|model|entity)\b", re.IGNORECASE)
 
 TEST_PATH_HINTS = ("test", "tests", "spec", "__tests__")
 
@@ -146,54 +97,14 @@ CLASS_EXTERNAL = "EXTERNAL_DEPENDENCY"
 CLASS_HUMAN = "REQUIRES_HUMAN_APPROVAL"
 CLASS_REGULATORY = "REQUIRES_EXTERNAL_REGULATORY_CONFIRMATION"
 
-SOURCE_SUFFIXES = {
-    ".cs",
-    ".ts",
-    ".tsx",
-    ".js",
-    ".jsx",
-    ".py",
-    ".go",
-    ".java",
-    ".kt",
-    ".kts",
-    ".sql",
-    ".ps1",
-    ".psm1",
-    ".sh",
-}
+SOURCE_SUFFIXES = {".cs", ".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".java", ".kt", ".kts", ".sql", ".ps1", ".psm1", ".sh"}
 IMPLEMENTATION_FIELDS = (
-    "purpose",
-    "eventSource",
-    "eventSchema",
-    "inputContract",
-    "outputContract",
-    "handler",
-    "severity",
-    "policyClass",
-    "requiredPermissions",
-    "requiredEvidence",
-    "idempotencyRequirements",
-    "correlationRequirements",
-    "causationRequirements",
-    "auditRequirements",
-    "metrics",
-    "telemetry",
-    "retryBehavior",
-    "deadLetterBehavior",
-    "failureBehavior",
-    "securityRequirements",
-    "humanApprovalRequirements",
-    "productionStatus",
-    "testStatus",
-    "integrationStatus",
-    "owner",
-    "dependencies",
-    "relatedTriggers",
-    "enabled",
-    "featureFlag",
-    "externalDependency",
-    "externalVerificationRequirement",
+    "purpose", "eventSource", "eventSchema", "inputContract", "outputContract", "handler",
+    "severity", "policyClass", "requiredPermissions", "requiredEvidence", "idempotencyRequirements",
+    "correlationRequirements", "causationRequirements", "auditRequirements", "metrics", "telemetry",
+    "retryBehavior", "deadLetterBehavior", "failureBehavior", "securityRequirements", "humanApprovalRequirements",
+    "productionStatus", "testStatus", "integrationStatus", "owner", "dependencies", "relatedTriggers",
+    "enabled", "featureFlag", "externalDependency", "externalVerificationRequirement",
 )
 
 HUMAN_AUTHZ = {"HUMAN_APPROVAL", "QUORUM", "MAKER_CHECKER"}
@@ -257,12 +168,10 @@ def load_catalog(path: Path) -> tuple[list[TriggerSpec], dict[str, Any], list[st
                     ),
                     mode=trig.get("mode", defaults.get("mode", "OBSERVE")),
                     audit_classification=trig.get(
-                        "auditClassification",
-                        defaults.get("auditClassification", "OPERATIONAL"),
+                        "auditClassification", defaults.get("auditClassification", "OPERATIONAL")
                     ),
                     data_classification=trig.get(
-                        "dataClassification",
-                        defaults.get("dataClassification", "INTERNAL"),
+                        "dataClassification", defaults.get("dataClassification", "INTERNAL")
                     ),
                     boundary=trig.get("boundary", domain.get("boundary")),
                     notes=trig.get("notes"),
@@ -306,9 +215,7 @@ def iter_scan_files(root: Path) -> list[Path]:
     return files
 
 
-def scan(
-    root: Path, exclude: frozenset[Path] = frozenset()
-) -> tuple[dict[str, list[Occurrence]], int]:
+def scan(root: Path, exclude: frozenset[Path] = frozenset()) -> tuple[dict[str, list[Occurrence]], int]:
     """Single pass over the repository collecting every canonical KRPT id.
 
     ``exclude`` holds declaration-only files (the canonical catalog). A trigger
@@ -332,14 +239,10 @@ def scan(
             continue
 
         rel = path.relative_to(root).as_posix()
-        is_test = (
-            any(
-                part.lower() in TEST_PATH_HINTS or part.lower().endswith(".tests")
-                for part in path.relative_to(root).parts[:-1]
-            )
-            or path.name.lower().startswith("test_")
-            or bool(re.search(r"[.](test|spec)[.]", path.name.lower()))
-        )
+        is_test = any(
+            part.lower() in TEST_PATH_HINTS or part.lower().endswith(".tests")
+            for part in path.relative_to(root).parts[:-1]
+        ) or path.name.lower().startswith("test_") or bool(re.search(r"[.](test|spec)[.]", path.name.lower()))
         is_source = path.suffix.lower() in SOURCE_SUFFIXES
         lines = content.splitlines()
 
@@ -407,7 +310,10 @@ def quality(occs: list[Occurrence]) -> dict[str, Any]:
 
 
 def locations(occs: list[Occurrence], limit: int = 12) -> list[dict[str, Any]]:
-    return [{"path": o.path, "line": o.line, "snippet": o.text} for o in occs[:limit]]
+    return [
+        {"path": o.path, "line": o.line, "snippet": o.text}
+        for o in occs[:limit]
+    ]
 
 
 def write_json(path: Path, payload: Any) -> None:
@@ -499,9 +405,7 @@ def action_for(classification: str, gates: list[str]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="KRPT trigger discovery and gap analysis"
-    )
+    parser = argparse.ArgumentParser(description="KRPT trigger discovery and gap analysis")
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     parser.add_argument("--catalog", type=Path, default=CATALOG_PATH)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT_DIR)
@@ -526,11 +430,7 @@ def main(argv: list[str] | None = None) -> int:
     index, files_scanned = scan(args.root, excluded)
 
     by_id = {s.id: s for s in specs}
-    declarations = {
-        trigger["id"]: trigger
-        for domain in raw["domains"]
-        for trigger in domain["triggers"]
-    }
+    declarations = {trigger["id"]: trigger for domain in raw["domains"] for trigger in domain["triggers"]}
     existing: list[dict[str, Any]] = []
     missing: list[dict[str, Any]] = []
     broken: list[dict[str, Any]] = []
@@ -562,28 +462,15 @@ def main(argv: list[str] | None = None) -> int:
             "quality": q,
             "locations": locations(occs),
             "action": action_for(classification, gates),
-            "implementationContract": {
-                field: declarations[spec.id].get(field)
-                for field in IMPLEMENTATION_FIELDS
-            },
-            "unspecifiedContractFields": [
-                field
-                for field in IMPLEMENTATION_FIELDS
-                if field not in declarations[spec.id]
-            ],
+            "implementationContract": {field: declarations[spec.id].get(field) for field in IMPLEMENTATION_FIELDS},
+            "unspecifiedContractFields": [field for field in IMPLEMENTATION_FIELDS if field not in declarations[spec.id]],
         }
         rows.append(row)
         class_counts[classification] += 1
 
         agg = domain_counts.setdefault(
             spec.domain,
-            {
-                "specSection": spec.spec_section,
-                "total": 0,
-                "existing": 0,
-                "missing": 0,
-                "broken": 0,
-            },
+            {"specSection": spec.spec_section, "total": 0, "existing": 0, "missing": 0, "broken": 0},
         )
         agg["total"] += 1
         if classification == CLASS_MISSING:
@@ -636,12 +523,8 @@ def main(argv: list[str] | None = None) -> int:
     write_json(out / "krpt-missing.json", {"meta": meta, "triggers": missing})
     write_json(out / "krpt-duplicate.json", {"meta": meta, **duplicate_report})
     write_json(out / "krpt-broken.json", {"meta": meta, "triggers": broken})
-    write_json(
-        out / "krpt-external-dependencies.json", {"meta": meta, "triggers": external}
-    )
-    write_json(
-        out / "krpt-approval-required.json", {"meta": meta, "triggers": approval}
-    )
+    write_json(out / "krpt-external-dependencies.json", {"meta": meta, "triggers": external})
+    write_json(out / "krpt-approval-required.json", {"meta": meta, "triggers": approval})
     write_json(out / "krpt-trigger-map.json", {"meta": meta, "triggers": rows})
     (out / "KRPT_IMPLEMENTATION_MATRIX.md").write_text(
         build_matrix(rows, meta), encoding="utf-8"

@@ -44,7 +44,7 @@ spec:
         fsGroup: 10001
       containers:
         - name: collector
-          image: korenetsacr.azurecr.io/inward-collector:20260814-1
+          image: korenetsacr.azurecr.io/inward-collector:latest
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

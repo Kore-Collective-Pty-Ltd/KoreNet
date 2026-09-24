@@ -16,6 +16,18 @@ RUN dotnet restore -r linux-x64
 COPY Tools/runbook-executor/runtime/RedisVerifier/Program.cs ./
 RUN dotnet publish -c Release -r linux-x64 --self-contained true --no-restore -o /redis-publish
 
+# kubelogin ships no release newer than v0.2.19, whose published binary links a Go stdlib
+# carrying 9 HIGH findings. Rebuilding the same released commit on a current toolchain
+# clears them; the commit pin replaces the published-checksum check the download had.
+FROM golang:1.26 AS kubelogin-build
+ARG KUBELOGIN_VERSION=v0.2.19
+ARG KUBELOGIN_COMMIT=a9b10fbf8422f0c5b687eb58f26d7995f2fe206d
+ENV GOFLAGS=-buildvcs=false
+RUN git clone --depth 1 --branch "${KUBELOGIN_VERSION}" https://github.com/Azure/kubelogin /src \
+  && test "$(git -C /src rev-parse HEAD)" = "${KUBELOGIN_COMMIT}" \
+  && cd /src \
+  && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o /out/kubelogin .
+
 # Assemble late runtime assets across independent low-depth scratch stages
 # (each FROM scratch resets the graph-driver layer-depth counter; a single
 # stage hit "max depth exceeded" once this crossed ~130 individual COPY
@@ -25,27 +37,40 @@ WORKDIR /payload
 COPY Scripts/rb_pipeline_rollout_001.py Scripts/rb_bob_mcp_agent_catalog_deploy_001.py ./Scripts/
 COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
 COPY services/korepipeline/k8s.yaml services/korepipeline/ingress.yaml ./services/korepipeline/
-COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v114.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v114.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v114.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/
+COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v90014.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/
 COPY Tools/runbook-executor/runtime/executor-persistence.sql ./runtime/executor-persistence.sql
-COPY config/runbooks/RB-FNB-THORIUM-EFT-001.yaml ./config/runbooks/RB-FNB-THORIUM-EFT-001.yaml
-COPY config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml ./config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml
-COPY config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml ./config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml
-COPY config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml ./config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml
-COPY deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml ./deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml
 COPY Tools/runbook-executor/ledger-freeze.sql ./ledger-freeze.sql
 COPY config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml
 COPY config/runbooks/RB-FABRICDB-ORCHESTRATION-001.yaml ./config/runbooks/RB-FABRICDB-ORCHESTRATION-001.yaml
 COPY config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml
+COPY config/runbooks/RB-FNB-SYNC-PREREQUISITES-001.yaml ./config/runbooks/RB-FNB-SYNC-PREREQUISITES-001.yaml
+COPY config/runbooks/RB-FNB-LEDGER-SYNC-WORKER-ROLLOUT-001.yaml ./config/runbooks/RB-FNB-LEDGER-SYNC-WORKER-ROLLOUT-001.yaml
+COPY Tools/runbook-executor/public/thorium/ ./public/thorium/
+COPY config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml ./config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml
+COPY config/runbooks/RB-FNB-THORIUM-EFT-001.yaml ./config/runbooks/RB-FNB-THORIUM-EFT-001.yaml
+COPY config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml ./config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml
+COPY config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml ./config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml
+COPY config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml ./config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml
+COPY Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql ./Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql
+COPY deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml ./deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml
 COPY KoreOracle.Module/k8s.yaml ./KoreOracle.Module/k8s.yaml
 COPY deploy/k8s/mcp-koreoracle/configmap.yaml ./deploy/k8s/mcp-koreoracle/configmap.yaml
 COPY deploy/k8s/mcp-koreoracle/deployment.yaml ./deploy/k8s/mcp-koreoracle/deployment.yaml
 COPY deploy/k8s/mcp-koreoracle/service.yaml ./deploy/k8s/mcp-koreoracle/service.yaml
 COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
+COPY Scripts/rb_matilda_onboarding_001.py ./Scripts/rb_matilda_onboarding_001.py
+COPY config/runbooks/RB-MATILDA-TENANT-PROVISION-001.yaml config/runbooks/RB-MATILDA-WELCOME-PUBLISH-001.yaml ./config/runbooks/
+COPY deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip ./deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip
 COPY deploy/k8s/tygenpay-tenant.yaml ./deploy/k8s/tygenpay-tenant.yaml
 COPY config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml
-COPY config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml ./config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml
+COPY Scripts/rb_bank_vault_create_001.py ./Scripts/rb_bank_vault_create_001.py
+COPY config/runbooks/RB-BANK-VAULT-CREATE-001.yaml ./config/runbooks/RB-BANK-VAULT-CREATE-001.yaml
 COPY config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml ./config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml
+COPY config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml ./config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml
 COPY config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml ./config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml
+# Whole directory in one layer: RB-BANK-VAULT-CREATE-001 refuses to create a vault
+# that no declaration here names, so the declarations must ship with the executor.
+COPY config/vaults/ ./config/vaults/
 COPY config/releases/omega-control-plane-production.v1.yaml ./config/releases/omega-control-plane-production.v1.yaml
 COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
 COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py
@@ -78,9 +103,11 @@ COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml
 COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml
 COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml ./docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 COPY Scripts/rb_korebank_site_rollout_001.py ./Scripts/rb_korebank_site_rollout_001.py
+COPY Scripts/rb_paylockx_site_deploy_001.py ./Scripts/rb_paylockx_site_deploy_001.py
 COPY config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml
 COPY config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml ./config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml
 COPY config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml ./config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml
+COPY config/runbooks/RB-CARD-MANAGER-GRAPH-REPAIR-001.yaml ./config/runbooks/RB-CARD-MANAGER-GRAPH-REPAIR-001.yaml
 COPY config/runbooks/RB-SENTINEL-RECOVERY-001.yaml ./config/runbooks/RB-SENTINEL-RECOVERY-001.yaml
 COPY config/runbooks/RB-ARGO-RECONCILIATION-CONTROL-001.yaml ./config/runbooks/RB-ARGO-RECONCILIATION-CONTROL-001.yaml
 COPY config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml ./config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml
@@ -93,8 +120,8 @@ COPY config/runbooks/RB-EIB-TENANT-DNS-001.yaml ./config/runbooks/RB-EIB-TENANT-
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
 COPY config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml ./config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml
-COPY config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml ./config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml
 COPY config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml ./config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml
+COPY config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml ./config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml
 COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
 COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
 COPY config/runbooks/RB-HEALTH-RESTART-001.yaml ./config/runbooks/RB-HEALTH-RESTART-001.yaml
@@ -107,12 +134,12 @@ COPY config/releases/treasury-regional-pod-template.v1.json ./config/releases/tr
 
 FROM scratch AS runtime-payload-2
 WORKDIR /payload
-COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_vault_canonical_import_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py ./Scripts/
+COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_vault_canonical_import_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py Scripts/rb_pregenesis_readiness_rollout_001.py ./Scripts/
 COPY Scripts/rb_fnb_r1_binding_rbac_apply_001.py ./Scripts/rb_fnb_r1_binding_rbac_apply_001.py
 COPY Scripts/pnr_preflight_check.py ./Scripts/pnr_preflight_check.py
 COPY config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml ./config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml
 COPY deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml ./deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml
-COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml ./config/runbooks/
+COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml ./deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
 COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
 COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
@@ -148,8 +175,6 @@ COPY config/runbooks/RB-APPROVAL-RESTORE-IMAGE-BUILD-001.yaml ./config/runbooks/
 COPY config/runbooks/RB-APPROVAL-GRAPH-FEDERATION-REPAIR-001.yaml ./config/runbooks/RB-APPROVAL-GRAPH-FEDERATION-REPAIR-001.yaml
 COPY Scripts/rb_teams_approvals_messaging_repair_001.py ./Scripts/rb_teams_approvals_messaging_repair_001.py
 COPY config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml ./config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml
-COPY config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml ./config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml
-COPY Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql ./Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql
 COPY Scripts/rb_audit_topic_capacity_repair_001.py ./Scripts/rb_audit_topic_capacity_repair_001.py
 COPY config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml ./config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml
 COPY Scripts/rb_infrastructure_events_capacity_repair_001.py ./Scripts/rb_infrastructure_events_capacity_repair_001.py
@@ -201,10 +226,6 @@ COPY Scripts/rb_corridor_rescore_001.py ./Scripts/rb_corridor_rescore_001.py
 COPY Scripts/rb_golive_remediation_validate_001.py ./Scripts/rb_golive_remediation_validate_001.py
 COPY Scripts/rb_one_kore_blueprint_validate_001.py ./Scripts/rb_one_kore_blueprint_validate_001.py
 COPY Scripts/rb_koreid_registry_migrate_001.py ./Scripts/rb_koreid_registry_migrate_001.py
-COPY Scripts/migrations/koreid_foundation_migration.py ./Scripts/migrations/koreid_foundation_migration.py
-COPY Scripts/migrations/koreid_foundation_runtime.py ./Scripts/migrations/koreid_foundation_runtime.py
-COPY Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.sql ./Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.sql
-COPY Fabric.Data/Migrations/20260910000200_KoreIdEntanglementOutbox.sql ./Fabric.Data/Migrations/20260910000200_KoreIdEntanglementOutbox.sql
 COPY Scripts/rb_koreid_workforce_issue_001.py ./Scripts/rb_koreid_workforce_issue_001.py
 COPY Scripts/rb_onboarding_backfill_purge_001.py ./Scripts/rb_onboarding_backfill_purge_001.py
 COPY Scripts/rb_mcp_fleet_digest_rollout_001.py ./Scripts/rb_mcp_fleet_digest_rollout_001.py
@@ -257,6 +278,10 @@ COPY Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py ./Scripts/rb_fnb_bw_maiden
 COPY Scripts/rb_fnb_duplicate_pairing_retire_001.py ./Scripts/rb_fnb_duplicate_pairing_retire_001.py
 COPY Scripts/rb_fnb_account_onboard_001.py ./Scripts/rb_fnb_account_onboard_001.py
 COPY Scripts/rb_bank_pairing_nostro_classify_001.py ./Scripts/rb_bank_pairing_nostro_classify_001.py
+# RB-FABRICDB-AMOUNT-MIGRATE-001 pins this artifact by SHA-256, so the image copy
+# cannot silently diverge from Fabric.Data without the handler refusing to run it.
+COPY Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql ./fabric-amount-migration.sql
+COPY config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml ./config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
@@ -264,42 +289,30 @@ ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet Runbook Executor — Gated State-Change API"
 
-ARG HELM_VERSION=v4.2.3
-ARG HELM_SHA256=e9b88b4ee95b18c706839c28d3a0220e5bc470e9cd9262410c90793c45ff8b7c
+ARG HELM_VERSION=v4.3.0
+ARG HELM_SHA256=86584a54def73570558f66f5111cc53dfed56689637ae32c1201205d494f54fb
 ARG KUBELOGIN_VERSION=v0.2.19
-ARG KUBELOGIN_SHA256=ebaeff02aa899c5cae6a2b954b64fc02738185319df2570f7dc053451efa4b2f
-ARG TERRAFORM_VERSION=1.13.3
-ARG TERRAFORM_SHA256=71fc43d92ea09907be5d416d2405a6a9c2d1ceaed633f5e175c0af26e8c4b365
+ARG TERRAFORM_VERSION=1.16.3
+ARG TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8
 
 RUN apt-get -o Acquire::Retries=5 update \
+  && apt-get -o Acquire::Retries=5 upgrade -y \
   && apt-get -o Acquire::Retries=5 install -y --no-install-recommends ca-certificates curl git python3 python3-pip python3-requests tar unzip wget \
   && ln -s /usr/bin/python3 /usr/local/bin/python \
   && rm -rf /var/lib/apt/lists/*
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity cryptography pyyaml psycopg2-binary
-
-RUN mkdir -p /usr/share/postgresql-common/pgdg \
-  && curl --fail --silent --show-error --location https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
-  && echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main' > /etc/apt/sources.list.d/pgdg.list \
-  && apt-get -o Acquire::Retries=5 update \
-  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends postgresql-client-16 \
-  && pg_dump --version && pg_restore --version \
-  && rm -rf /var/lib/apt/lists/*
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml psycopg2-binary
 
 RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 
 RUN wget -qO /usr/local/bin/kubectl "https://dl.k8s.io/release/$(wget -qO- https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" \
   && chmod +x /usr/local/bin/kubectl
 
-RUN wget -qO /tmp/kubelogin.zip "https://github.com/Azure/kubelogin/releases/download/${KUBELOGIN_VERSION}/kubelogin-linux-amd64.zip" \
-  && echo "${KUBELOGIN_SHA256}  /tmp/kubelogin.zip" | sha256sum -c - \
-  && unzip -q /tmp/kubelogin.zip -d /tmp/kubelogin \
-  && mv /tmp/kubelogin/bin/linux_amd64/kubelogin /usr/local/bin/kubelogin \
-  && chmod +x /usr/local/bin/kubelogin \
-  && kubelogin --version \
-  && rm -rf /tmp/kubelogin.zip /tmp/kubelogin
+COPY --from=kubelogin-build /out/kubelogin /usr/local/bin/kubelogin
+RUN chmod +x /usr/local/bin/kubelogin \
+  && kubelogin --version
 
 RUN wget -qO /tmp/helm.tar.gz "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" \
   && echo "${HELM_SHA256}  /tmp/helm.tar.gz" | sha256sum -c - \
@@ -318,7 +331,10 @@ RUN wget -qO /tmp/terraform.zip "https://releases.hashicorp.com/terraform/${TERR
 
 WORKDIR /app
 COPY Tools/runbook-executor/package*.json ./
-RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
+# npm is only needed to install; the runtime entrypoint is node, and npm's bundled
+# dependencies are the largest remaining vulnerability source in this image.
+RUN npm install --omit=dev --ignore-scripts && npm cache clean --force \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY --from=builder /app/dist ./dist
 COPY --from=redis-verifier-build /redis-publish ./redis-verifier
@@ -342,7 +358,7 @@ COPY deploy/k8s/standardbank-edge.yaml ./deploy/k8s/standardbank-edge.yaml
 COPY config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml ./config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml
 COPY Infrastructure/apim/korenet-api-gateway/generated/main.json ./Infrastructure/apim/korenet-api-gateway/generated/main.json
 COPY Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json ./Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json
-COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip
+COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90014.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90014.0.0.zip
 COPY config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml ./config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml
 COPY docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json ./docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json
 COPY Infrastructure/edge-nodes/helm/korenet-edge ./Infrastructure/edge-nodes/helm/korenet-edge

@@ -56,7 +56,7 @@ fi
 
 ```bash
 # Create the Kubernetes secret
-./Scripts/create-client-ca-secret.sh ca.pem
+./scripts/create-client-ca-secret.sh ca.pem
 ```
 
 This creates `korenet/client-ca-secret` which the ingress uses to validate client certificates.

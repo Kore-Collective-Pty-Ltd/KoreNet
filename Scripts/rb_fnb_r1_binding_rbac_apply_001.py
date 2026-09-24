@@ -145,7 +145,7 @@ def verify_permissions(run) -> dict:
         }
         response = json.loads(
             run(
-                ["create", "--as", SUBJECT, "-f", "-", "-o", "json"], json.dumps(review)
+                ["create", "--validate=false", "--as", SUBJECT, "-f", "-", "-o", "json"], json.dumps(review)
             )
         )
         status = response.get("status", {})

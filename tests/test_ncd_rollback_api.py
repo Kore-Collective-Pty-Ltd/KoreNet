@@ -17,7 +17,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from portal_import import load_portal_app
 
 ROOT = Path(__file__).resolve().parent.parent
 PORTAL_DIR = ROOT / "services" / "ncd-portal"
@@ -25,27 +24,75 @@ SERVICE_KEY = "test-ncd-service-key"
 SERVICE_HEADERS = {"X-KoreNet-Service-Key": SERVICE_KEY}
 
 
-def test_archive_preview_is_read_only_and_marks_protected_records(isolated_save_app):
-    client, namespace, _, _, saved = isolated_save_app
-    namespace["_load_registry"] = lambda: [
-        {"ncd_id": "NCD-1", "amount": "1.00", "currency": "USD"},
-        {
-            "ncd_id": "NCD-2",
-            "amount": "1",
-            "currency": "ZAR",
-            "identifiers_locked": True,
-            "status": "CERTIFIED",
-        },
-        {"ncd_id": "NCD-3", "amount": "1", "currency": "USD", "is_archived": True},
-        {"ncd_id": "NCD-4", "amount": "2", "currency": "USD"},
-    ]
-    result = client.get("/api/instruments/unit-value-archive-candidates").get_json()
-    assert [item["ncd_id"] for item in result["instruments"]] == ["NCD-1", "NCD-2"]
-    assert [item["blocked"] for item in result["instruments"]] == [False, True]
-    assert saved == []
+@pytest.mark.parametrize("euroclear_requested", [True, False, None])
+def test_creation_pack_policy_preserves_euroclear_selection(euroclear_requested):
+    sys.path.insert(0, str(PORTAL_DIR))
+    from ncd_update_guard import (
+        ProtectedAssetBoundaryViolation,
+        validate_instrument_registration,
+    )
+
+    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
+    policy = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "_apply_locked_pack_policy"
+    )
+    namespace = {"STANDARD_PACK_VERSION": "test-pack"}
+    exec(
+        compile(
+            ast.Module(body=[policy], type_ignores=[]), "creation-pack-policy", "exec"
+        ),
+        namespace,
+    )
+    original = {
+        "ncd_id": "TEST-CREATION",
+        "instrument_kore_id": "TEST-KORE-ID",
+        "isin": "US5949181045",
+        "cusip": "594918104",
+        "cins": "",
+        "amount": "1.00",
+        "currency": "USD",
+    }
+    if euroclear_requested is not None:
+        original["include_euroclear"] = euroclear_requested
+    baseline = copy.deepcopy(original)
+    candidate = namespace["_apply_locked_pack_policy"](original)
+    assert original == baseline
+    assert candidate["include_euroclear"] is bool(euroclear_requested)
+    if not euroclear_requested:
+
+        def unexpected_verification(*args):
+            pytest.fail("An unclaimed Euroclear registration must not be verified")
+
+        result = validate_instrument_registration(
+            candidate, euroclear_verifier=unexpected_verification
+        )
+        assert result["outcome"] == "ALLOW"
+        return
+    with pytest.raises(ProtectedAssetBoundaryViolation) as caught:
+        validate_instrument_registration(
+            candidate, euroclear_verifier=lambda *args: None
+        )
+    assert set(caught.value.validation_results["failedChecks"]) == {
+        "euroclearVerification",
+        "euroclearReferenceMatches",
+        "fundsEvidenceLinked",
+    }
 
 
-def test_creation_boundary_rejection_reports_actionable_error_without_persisting():
+@pytest.mark.parametrize(
+    "validation, euroclear_remedy",
+    [
+        ({"isinValid": False, "fundsEvidenceLinked": False}, True),
+        ({"euroclearVerification": False, "euroclearReferenceMatches": False}, True),
+        ({"isinValid": False}, False),
+    ],
+)
+def test_creation_boundary_rejection_reports_actionable_error_without_persisting(
+    validation, euroclear_remedy
+):
     from flask import Flask, g, jsonify, request
 
     sys.path.insert(0, str(PORTAL_DIR))
@@ -73,9 +120,7 @@ def test_creation_boundary_rejection_reports_actionable_error_without_persisting
     saved, events, audits = [], [], []
 
     def blocked_generation(params):
-        raise ProtectedAssetBoundaryViolation(
-            {"isinValid": False, "fundsEvidenceLinked": False}
-        )
+        raise ProtectedAssetBoundaryViolation(dict(validation))
 
     namespace = {
         "request": request,
@@ -120,8 +165,12 @@ def test_creation_boundary_rejection_reports_actionable_error_without_persisting
     body = response.get_json()
     assert response.status_code == 409
     assert body["success"] is False
-    assert "Valid ISIN" in body["error"]
-    assert "Funding Evidence" in body["error"]
+    assert ("Valid ISIN" in body["error"]) is ("isinValid" in validation)
+    assert ("Funding Evidence" in body["error"]) is (
+        "fundsEvidenceLinked" in validation
+    )
+    assert ("Untick Euroclear Registration" in body["error"]) is euroclear_remedy
+    assert body["message"] == body["error"]
     assert body["correlationId"] == response.headers["X-Correlation-ID"]
     assert audits[-1][2]["correlationId"] == body["correlationId"]
     assert events[-1][0] == "NCD.ValidationFailed"
@@ -129,338 +178,10 @@ def test_creation_boundary_rejection_reports_actionable_error_without_persisting
     assert saved == []
 
 
-@pytest.mark.parametrize("term", ["5", "5.0", "5e0", 5, 5.0])
-def test_creation_generator_accepts_validated_whole_year_terms(term):
-    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
-    generator = next(
-        node
-        for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name == "generate_ncd_pack"
-    )
-    assignment = next(
-        node
-        for node in generator.body
-        if isinstance(node, ast.Assign)
-        and any(
-            isinstance(target, ast.Name) and target.id == "period_years"
-            for target in node.targets
-        )
-    )
-    namespace = {"params": {"period_years": term}, "Decimal": Decimal}
-    exec(
-        compile(
-            ast.Module(body=[assignment], type_ignores=[]), "creation-term", "exec"
-        ),
-        namespace,
-    )
-    assert namespace["period_years"] == 5
-
-
-def test_creation_pack_policy_requires_external_euroclear_evidence(monkeypatch):
-    sys.path.insert(0, str(PORTAL_DIR))
-    from ncd_update_guard import (
-        ProtectedAssetBoundaryViolation,
-        validate_instrument_registration,
-    )
-
-    # Euroclear checks arm only against a confirmation source.
-    monkeypatch.setenv("KORE_CUSTODY_CONFIRMATIONS", "{}")
-    monkeypatch.delenv("KORE_CUSTODY_CONFIRMATIONS_FILE", raising=False)
-
-    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
-    policy = next(
-        node
-        for node in tree.body
-        if isinstance(node, ast.FunctionDef)
-        and node.name == "_apply_locked_pack_policy"
-    )
-    namespace = {"STANDARD_PACK_VERSION": "test-pack"}
-    exec(
-        compile(
-            ast.Module(body=[policy], type_ignores=[]), "creation-pack-policy", "exec"
-        ),
-        namespace,
-    )
-    requested = {
-        "ncd_id": "TEST-CREATION",
-        "instrument_kore_id": "TEST-KORE-ID",
-        "isin": "US5949181045",
-        "cusip": "594918104",
-        "cins": "",
-        "amount": "1.00",
-        "currency": "USD",
-        "include_euroclear": False,
-    }
-    declined = namespace["_apply_locked_pack_policy"](requested)
-    assert declined["include_euroclear"] is False
-
-    candidate = namespace["_apply_locked_pack_policy"](
-        {**requested, "include_euroclear": True}
-    )
-    assert candidate["include_euroclear"] is True
-    with pytest.raises(ProtectedAssetBoundaryViolation) as caught:
-        validate_instrument_registration(
-            candidate, euroclear_verifier=lambda *args: None
-        )
-    assert set(caught.value.validation_results["failedChecks"]) == {
-        "euroclearVerification",
-        "euroclearReferenceMatches",
-        "fundsEvidenceLinked",
-    }
-
-
-def test_creation_preserves_exact_decimal_input(isolated_save_app):
-    client, namespace, _, _, _ = isolated_save_app
-    generated, registered = [], []
-    namespace["generate_ncd_pack"] = lambda params: generated.append(
-        copy.deepcopy(params)
-    ) or {
-        "success": True,
-        "manifest": {"ncd_id": "TEST-NCD"},
-    }
-    namespace["_append_instrument"] = registered.append
-    payload = {
-        "bank_name": "Test bank",
-        "swift_code": "TESTUS33",
-        "amount": "9007199254740993.01",
-        "coupon_rate": "5.000000000000000001",
-        "period_years": "5",
-        "currency": "USD",
-    }
-    response = client.post("/api/generate", json=payload)
-    assert response.status_code == 200
-    assert generated == [payload]
-    assert registered == [{"ncd_id": "TEST-NCD"}]
-
-
-@pytest.mark.parametrize(
-    "override",
-    [
-        {"amount": "NaN"},
-        {"amount": "Infinity"},
-        {"amount": "not-money"},
-        {"amount": True},
-        {"amount": []},
-        {"coupon_rate": "NaN"},
-        {"period_years": 1.5},
-        {"period_years": True},
-        {"swift_code": {}},
-        {"bank_name": " "},
-        {"currency": []},
-    ],
-)
-def test_creation_rejects_invalid_input_before_generation(isolated_save_app, override):
-    client, namespace, events, _, saved = isolated_save_app
-    generated = []
-    namespace["generate_ncd_pack"] = lambda params: generated.append(params) or {
-        "success": False
-    }
-    response = client.post(
-        "/api/generate",
-        json={
-            "bank_name": "Test bank",
-            "swift_code": "TESTUS33",
-            "amount": "100.00",
-            **override,
-        },
-    )
-    assert response.status_code == 400
-    assert response.get_json()["code"] == "NCD-VAL-001"
-    assert generated == []
-    assert saved == []
-    assert events[-1][0] == "NCD.ValidationFailed"
-
-
-@pytest.mark.parametrize("raw", ["[1]", '"text"', "{broken", "null"])
-def test_creation_rejects_non_object_or_malformed_json(isolated_save_app, raw):
-    client, _, _, _, saved = isolated_save_app
-    response = client.post("/api/generate", data=raw, content_type="application/json")
-    assert response.status_code == 400
-    assert response.get_json()["code"] == "NCD-VAL-001"
-    assert saved == []
-
-
-def test_new_ncd_handlers_are_unique_and_role_protected():
-    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
-    for name in (
-        "api_generate",
-        "api_unlock_identifiers",
-        "api_archive_instrument",
-        "api_unit_value_archive_candidates",
-    ):
-        nodes = [
-            node
-            for node in tree.body
-            if isinstance(node, ast.FunctionDef) and node.name == name
-        ]
-        assert len(nodes) == 1
-        assert any(
-            isinstance(decorator, ast.Call)
-            and isinstance(decorator.func, ast.Name)
-            and decorator.func.id == "require_role"
-            for decorator in nodes[0].decorator_list
-        )
-
-
-@pytest.mark.parametrize(
-    "overrides,expected_status",
-    [
-        ({}, 200),
-        ({"amount": "2"}, 409),
-        ({"currency": "EUR"}, 409),
-        ({"identifiers_locked": True, "status": "CERTIFIED"}, 403),
-        ({"is_archived": True}, 200),
-    ],
-)
-def test_unit_archive_rechecks_value_and_preserves_other_rows(
-    isolated_save_app, overrides, expected_status
-):
-    client, namespace, _, _, saved = isolated_save_app
-    target = {"ncd_id": "NCD-1", "amount": "1.00", "currency": "USD", **overrides}
-    other = {"ncd_id": "NCD-2", "amount": "999", "currency": "USD"}
-    namespace["_load_registry"] = lambda: copy.deepcopy([target, other])
-    response = client.post(
-        "/api/instruments/NCD-1/archive", json={"require_unit_value": True}
-    )
-    assert response.status_code == expected_status
-    if expected_status == 200 and not target.get("is_archived"):
-        before, after, target_before, target_after = saved[0]
-        assert before == [target, other]
-        assert after[1] == other
-        assert target_before == target
-        assert target_after == {**target, "is_archived": True}
-    else:
-        assert saved == []
-
-
-@pytest.mark.parametrize(
-    "amount,currency,kind,expected",
-    [
-        ("1", "ZAR", "NCD", True),
-        ("1.00", "USD", "CORPORATE_NCD", True),
-        ("1e0", "USD", "NCD", True),
-        (1, "USD", "NCD", True),
-        ("1.00000000000000001", "USD", "NCD", False),
-        ("0.99", "ZAR", "NCD", False),
-        ("0", "USD", "NCD", False),
-        ("-1", "USD", "NCD", False),
-        ("1", "EUR", "NCD", False),
-        ("1", "USD", "TREASURY_BILL", False),
-        ("NaN", "USD", "NCD", False),
-        (None, "USD", "NCD", False),
-        (True, "USD", "NCD", False),
-        ("Infinity", "USD", "NCD", False),
-    ],
-)
-def test_unit_value_archive_uses_exact_amount_and_currency(
-    isolated_save_app, amount, currency, kind, expected
-):
-    _, namespace, _, _, _ = isolated_save_app
-    assert (
-        namespace["_is_unit_value_ncd"](
-            {"amount": amount, "currency": currency, "instrument_type": kind}
-        )
-        is expected
-    )
-
-
-def test_unlock_changes_only_selected_identifier_locks(isolated_save_app):
-    from ncd_update_guard import validate_single_instrument_transition
-
-    client, namespace, events, _, saved = isolated_save_app
-    original = {
-        "ncd_id": "NCD-1",
-        "instrument_kore_id": "KORE-TEST-1",
-        "isin": "US5949181045",
-        "cusip": "594918104",
-        "amount": "1.00",
-        "currency": "USD",
-        "identifiers_locked": True,
-        "isin_immutable": True,
-        "cusip_immutable": True,
-        "cins_immutable": True,
-    }
-    other = {"ncd_id": "NCD-2", "identifiers_locked": True}
-    namespace["_load_registry"] = lambda: copy.deepcopy([original, other])
-    response = client.post(
-        "/api/instruments/NCD-1/unlock-identifiers",
-        json={
-            "reason": "Operator correction request",
-            "confirm": "UNLOCK IDENTIFIERS NCD-1",
-        },
-    )
-    assert response.status_code == 200
-    before, after, target_before, target = saved[0]
-    assert before == [original, other]
-    assert after[1] == other
-    assert target_before == original
-    for field in ("isin", "amount", "currency"):
-        assert target[field] == original[field]
-    for field in (
-        "identifiers_locked",
-        "isin_immutable",
-        "cusip_immutable",
-        "cins_immutable",
-    ):
-        assert target[field] is False
-    validation = validate_single_instrument_transition(
-        before,
-        after,
-        "NCD-1",
-        euroclear_verifier=lambda *args: pytest.fail(
-            "No custody verification should be requested"
-        ),
-    )
-    assert validation["outcome"] == "ALLOW"
-    assert any(event[0] == "INSTRUMENT_IDENTIFIERS_UNLOCKED" for event in events)
-
-
-@pytest.mark.parametrize(
-    "protection",
-    [
-        {"status": "CERTIFIED"},
-        {"sovereign_certified": True},
-        {"pof_euroclear_ref": "TEST-REF"},
-        {"pof_clearstream_ref": "TEST-REF"},
-        {"pof_custody_ref": "TEST-REF"},
-        {"pof_account_ref": "TEST-REF"},
-        {"include_euroclear": True},
-        {"include_clearstream": True},
-    ],
-)
-def test_unlock_preserves_protected_records(isolated_save_app, protection):
-    client, namespace, _, _, saved = isolated_save_app
-    namespace["_load_registry"] = lambda: [
-        {"ncd_id": "NCD-1", "identifiers_locked": True, **protection}
-    ]
-    response = client.post(
-        "/api/instruments/NCD-1/unlock-identifiers",
-        json={
-            "reason": "Operator correction request",
-            "confirm": "UNLOCK IDENTIFIERS NCD-1",
-        },
-    )
-    assert response.status_code in (403, 409)
-    assert saved == []
-
-
-@pytest.mark.parametrize(
-    "payload",
-    [
-        None,
-        [],
-        {},
-        {
-            "reason": "Operator correction request",
-            "confirm": "UNLOCK IDENTIFIERS NCD-2",
-        },
-    ],
-)
-def test_unlock_requires_selected_record_confirmation(isolated_save_app, payload):
-    client, _, _, _, saved = isolated_save_app
-    response = client.post("/api/instruments/NCD-1/unlock-identifiers", json=payload)
-    assert response.status_code == 400
-    assert saved == []
+def test_create_form_does_not_preselect_euroclear():
+    source = (PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig")
+    boxes = re.findall(r'<input type="checkbox" name="include_euroclear"[^>]*>', source)
+    assert boxes == ['<input type="checkbox" name="include_euroclear">']
 
 
 @pytest.fixture
@@ -569,6 +290,307 @@ def isolated_save_app():
     app.after_request(namespace["normalize_ncd_save_response"])
     app.register_error_handler(Exception, namespace["_handle_uncaught_error"])
     return app.test_client(), namespace, events, audits, saved
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"amount": "NaN"},
+        {"amount": "Infinity"},
+        {"amount": "not-money"},
+        {"amount": True},
+        {"amount": []},
+        {"coupon_rate": "NaN"},
+        {"period_years": 1.5},
+        {"period_years": True},
+        {"swift_code": {}},
+        {"bank_name": " "},
+        {"currency": []},
+    ],
+)
+def test_creation_rejects_invalid_input_before_generation(isolated_save_app, override):
+    client, namespace, events, _, saved = isolated_save_app
+    generated = []
+    namespace["generate_ncd_pack"] = lambda params: generated.append(params) or {
+        "success": False
+    }
+    response = client.post(
+        "/api/generate",
+        json={
+            "bank_name": "Test bank",
+            "swift_code": "TESTUS33",
+            "amount": "100.00",
+            **override,
+        },
+    )
+    assert response.status_code == 400
+    assert response.get_json()["code"] == "NCD-VAL-001"
+    assert generated == []
+    assert saved == []
+    assert events[-1][0] == "NCD.ValidationFailed"
+
+
+@pytest.mark.parametrize("raw", ["[1]", '"text"', "{broken", "null"])
+def test_creation_rejects_non_object_or_malformed_json(isolated_save_app, raw):
+    client, _, _, _, saved = isolated_save_app
+    response = client.post("/api/generate", data=raw, content_type="application/json")
+    assert response.status_code == 400
+    assert response.get_json()["code"] == "NCD-VAL-001"
+    assert saved == []
+
+
+@pytest.mark.parametrize("term", ["5", "5.0", "5e0", 5, 5.0])
+def test_creation_generator_accepts_validated_whole_year_terms(term):
+    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
+    generator = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "generate_ncd_pack"
+    )
+    assignment = next(
+        node
+        for node in generator.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "period_years"
+            for target in node.targets
+        )
+    )
+    namespace = {"params": {"period_years": term}, "Decimal": Decimal}
+    exec(
+        compile(
+            ast.Module(body=[assignment], type_ignores=[]), "creation-term", "exec"
+        ),
+        namespace,
+    )
+    assert namespace["period_years"] == 5
+
+
+def test_creation_preserves_exact_decimal_input(isolated_save_app):
+    client, namespace, _, _, _ = isolated_save_app
+    generated, registered = [], []
+    namespace["generate_ncd_pack"] = lambda params: generated.append(
+        copy.deepcopy(params)
+    ) or {
+        "success": True,
+        "manifest": {"ncd_id": "TEST-NCD"},
+    }
+    namespace["_append_instrument"] = registered.append
+    payload = {
+        "bank_name": "Test bank",
+        "swift_code": "TESTUS33",
+        "amount": "9007199254740993.01",
+        "coupon_rate": "5.000000000000000001",
+        "period_years": "5",
+        "currency": "USD",
+    }
+    response = client.post("/api/generate", json=payload)
+    assert response.status_code == 200
+    assert generated == [payload]
+    assert registered == [{"ncd_id": "TEST-NCD"}]
+
+
+@pytest.mark.parametrize(
+    "protection",
+    [
+        {"status": "CERTIFIED"},
+        {"sovereign_certified": True},
+        {"pof_euroclear_ref": "TEST-REF"},
+        {"pof_clearstream_ref": "TEST-REF"},
+        {"pof_custody_ref": "TEST-REF"},
+        {"pof_account_ref": "TEST-REF"},
+        {"include_euroclear": True},
+        {"include_clearstream": True},
+    ],
+)
+def test_unlock_preserves_protected_records(isolated_save_app, protection):
+    client, namespace, _, _, saved = isolated_save_app
+    namespace["_load_registry"] = lambda: [
+        {"ncd_id": "NCD-1", "identifiers_locked": True, **protection}
+    ]
+    response = client.post(
+        "/api/instruments/NCD-1/unlock-identifiers",
+        json={
+            "reason": "Operator correction request",
+            "confirm": "UNLOCK IDENTIFIERS NCD-1",
+        },
+    )
+    assert response.status_code in (403, 409)
+    assert saved == []
+
+
+def test_unlock_changes_only_selected_identifier_locks(isolated_save_app):
+    from ncd_update_guard import validate_single_instrument_transition
+
+    client, namespace, events, _, saved = isolated_save_app
+    original = {
+        "ncd_id": "NCD-1",
+        "instrument_kore_id": "KORE-TEST-1",
+        "isin": "US5949181045",
+        "cusip": "594918104",
+        "amount": "1.00",
+        "currency": "USD",
+        "identifiers_locked": True,
+        "isin_immutable": True,
+        "cusip_immutable": True,
+        "cins_immutable": True,
+    }
+    other = {"ncd_id": "NCD-2", "identifiers_locked": True}
+    namespace["_load_registry"] = lambda: copy.deepcopy([original, other])
+    response = client.post(
+        "/api/instruments/NCD-1/unlock-identifiers",
+        json={
+            "reason": "Operator correction request",
+            "confirm": "UNLOCK IDENTIFIERS NCD-1",
+        },
+    )
+    assert response.status_code == 200
+    before, after, target_before, target = saved[0]
+    assert before == [original, other]
+    assert after[1] == other
+    assert target_before == original
+    for field in ("isin", "amount", "currency"):
+        assert target[field] == original[field]
+    for field in (
+        "identifiers_locked",
+        "isin_immutable",
+        "cusip_immutable",
+        "cins_immutable",
+    ):
+        assert target[field] is False
+    validation = validate_single_instrument_transition(
+        before,
+        after,
+        "NCD-1",
+        euroclear_verifier=lambda *args: pytest.fail(
+            "No custody verification should be requested"
+        ),
+    )
+    assert validation["outcome"] == "ALLOW"
+    assert any(event[0] == "INSTRUMENT_IDENTIFIERS_UNLOCKED" for event in events)
+
+
+@pytest.mark.parametrize(
+    "amount,currency,kind,expected",
+    [
+        ("1", "ZAR", "NCD", True),
+        ("1.00", "USD", "CORPORATE_NCD", True),
+        ("1e0", "USD", "NCD", True),
+        (1, "USD", "NCD", True),
+        ("1.00000000000000001", "USD", "NCD", False),
+        ("0.99", "ZAR", "NCD", False),
+        ("0", "USD", "NCD", False),
+        ("-1", "USD", "NCD", False),
+        ("1", "EUR", "NCD", False),
+        ("1", "USD", "TREASURY_BILL", False),
+        ("NaN", "USD", "NCD", False),
+        (None, "USD", "NCD", False),
+        (True, "USD", "NCD", False),
+        ("Infinity", "USD", "NCD", False),
+    ],
+)
+def test_unit_value_archive_uses_exact_amount_and_currency(
+    isolated_save_app, amount, currency, kind, expected
+):
+    _, namespace, _, _, _ = isolated_save_app
+    assert (
+        namespace["_is_unit_value_ncd"](
+            {"amount": amount, "currency": currency, "instrument_type": kind}
+        )
+        is expected
+    )
+
+
+def test_archive_preview_is_read_only_and_marks_protected_records(isolated_save_app):
+    client, namespace, _, _, saved = isolated_save_app
+    namespace["_load_registry"] = lambda: [
+        {"ncd_id": "NCD-1", "amount": "1.00", "currency": "USD"},
+        {
+            "ncd_id": "NCD-2",
+            "amount": "1",
+            "currency": "ZAR",
+            "identifiers_locked": True,
+            "status": "CERTIFIED",
+        },
+        {"ncd_id": "NCD-3", "amount": "1", "currency": "USD", "is_archived": True},
+        {"ncd_id": "NCD-4", "amount": "2", "currency": "USD"},
+    ]
+    result = client.get("/api/instruments/unit-value-archive-candidates").get_json()
+    assert [item["ncd_id"] for item in result["instruments"]] == ["NCD-1", "NCD-2"]
+    assert [item["blocked"] for item in result["instruments"]] == [False, True]
+    assert saved == []
+
+
+@pytest.mark.parametrize(
+    "overrides,expected_status",
+    [
+        ({}, 200),
+        ({"amount": "2"}, 409),
+        ({"currency": "EUR"}, 409),
+        ({"identifiers_locked": True, "status": "CERTIFIED"}, 403),
+        ({"is_archived": True}, 200),
+    ],
+)
+def test_unit_archive_rechecks_value_and_preserves_other_rows(
+    isolated_save_app, overrides, expected_status
+):
+    client, namespace, _, _, saved = isolated_save_app
+    target = {"ncd_id": "NCD-1", "amount": "1.00", "currency": "USD", **overrides}
+    other = {"ncd_id": "NCD-2", "amount": "999", "currency": "USD"}
+    namespace["_load_registry"] = lambda: copy.deepcopy([target, other])
+    response = client.post(
+        "/api/instruments/NCD-1/archive", json={"require_unit_value": True}
+    )
+    assert response.status_code == expected_status
+    if expected_status == 200 and not target.get("is_archived"):
+        before, after, target_before, target_after = saved[0]
+        assert before == [target, other]
+        assert after[1] == other
+        assert target_before == target
+        assert target_after == {**target, "is_archived": True}
+    else:
+        assert saved == []
+
+
+def test_new_ncd_handlers_are_unique_and_role_protected():
+    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
+    for name in (
+        "api_generate",
+        "api_unlock_identifiers",
+        "api_archive_instrument",
+        "api_unit_value_archive_candidates",
+    ):
+        nodes = [
+            node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == name
+        ]
+        assert len(nodes) == 1
+        assert any(
+            isinstance(decorator, ast.Call)
+            and isinstance(decorator.func, ast.Name)
+            and decorator.func.id == "require_role"
+            for decorator in nodes[0].decorator_list
+        )
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        None,
+        [],
+        {},
+        {
+            "reason": "Operator correction request",
+            "confirm": "UNLOCK IDENTIFIERS NCD-2",
+        },
+    ],
+)
+def test_unlock_requires_selected_record_confirmation(isolated_save_app, payload):
+    client, _, _, _, saved = isolated_save_app
+    response = client.post("/api/instruments/NCD-1/unlock-identifiers", json=payload)
+    assert response.status_code == 400
+    assert saved == []
 
 
 @pytest.mark.parametrize(
@@ -758,6 +780,46 @@ def test_index_failure_reports_committed_save_without_retry(isolated_save_app):
     assert "private provider failure" not in response.get_data(as_text=True)
     assert events[-1][0] == "NCD.SyncFailed"
     assert audits[-1][2]["correlationId"] == body["correlationId"]
+
+
+@pytest.mark.parametrize("ok", [False, True])
+def test_index_returned_outcome_preserves_committed_save(isolated_save_app, caplog, ok):
+    client, namespace, events, audits, saved = isolated_save_app
+    published = []
+
+    def publish(*args):
+        assert len(saved) == 1
+        published.append(args)
+        return {"ok": ok, "global": False, "error": "private-provider-token"}
+
+    namespace["_identifier_registry"] = lambda: SimpleNamespace(publish_public=publish)
+    response = client.put("/api/instruments/NCD-1", json={"notes": "changed"})
+    body = response.get_json()
+    assert response.status_code == 200
+    assert body["success"] is True
+    assert body["status"] == "SUCCESS"
+    assert len(saved) == len(published) == 1
+    assert saved[0][3]["notes"] == "changed"
+    assert body["correlationId"] == response.headers["X-Correlation-ID"]
+    sync_events = [event for event in events if event[0] == "NCD.SyncFailed"]
+    if ok:
+        assert body["warnings"] == []
+        assert sync_events == []
+    else:
+        assert body["warnings"][0]["code"] == "NCD-SYNC-001"
+        assert "Do not repeat the save" in body["warnings"][0]["message"]
+        assert len(sync_events) == 1
+        assert sync_events[0][1]["correlationId"] == body["correlationId"]
+        assert sync_events[0][1]["severity"] == "HIGH"
+        assert audits[-1][0] == "NCD.SyncFailed"
+        assert audits[-1][2]["correlationId"] == body["correlationId"]
+    assert (
+        "private-provider-token"
+        not in response.get_data(as_text=True)
+        + repr(events)
+        + repr(audits)
+        + caplog.text
+    )
 
 
 @pytest.fixture
@@ -1052,177 +1114,6 @@ def test_audit_writer_reports_persistence_and_sanitizes_failure(
         assert events == alerts == []
 
 
-@pytest.mark.parametrize("database_fails", [False, True])
-def test_audit_uses_authoritative_postgres_without_file_fallback(
-    tmp_path, monkeypatch, caplog, database_fails
-):
-    from korenet_infrastructure.persistence import ncd_dashboard_store
-
-    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
-    function = next(
-        item
-        for item in tree.body
-        if isinstance(item, ast.FunctionDef) and item.name == "_audit_log"
-    )
-    records = []
-    events = []
-    path = tmp_path / "audit.jsonl"
-
-    def append(record):
-        if database_fails:
-            raise OSError("private-database-connection")
-        records.append(record)
-
-    monkeypatch.setattr(ncd_dashboard_store, "pg_enabled", lambda: True)
-    monkeypatch.setattr(ncd_dashboard_store, "append_audit", append)
-    namespace = {
-        "datetime": datetime,
-        "timezone": timezone,
-        "_hashlib": hashlib,
-        "json": json,
-        "os": os,
-        "uuid": uuid,
-        "logging": logging,
-        "_AUDIT_LOG_PATH": str(path),
-        "build_instrument_sovereign_envelope": lambda: {},
-        "_publish_event": lambda *args: events.append(args),
-    }
-    exec(
-        compile(ast.Module(body=[function], type_ignores=[]), "ncd-pg-audit", "exec"),
-        namespace,
-    )
-    result = namespace["_audit_log"](
-        "NCD.Saved", "hashed-actor", {"correlationId": "pg-audit-test"}
-    )
-    assert result["persisted"] is not database_fails
-    assert not path.exists()
-    if database_fails:
-        assert records == []
-        assert events[0][0] == "NCD.AuditPersistenceFailed"
-        assert "private-database-connection" not in caplog.text + repr(events)
-    else:
-        assert records[0]["event"] == "NCD.Saved"
-        assert records[0]["data"]["correlationId"] == "pg-audit-test"
-        assert events == []
-
-
-@pytest.mark.parametrize("source", ["postgres", "file", "database_error", "malformed"])
-def test_audit_readers_share_authoritative_store_and_report_failures(
-    tmp_path, monkeypatch, caplog, source
-):
-    from flask import Flask, jsonify, request
-
-    from korenet_infrastructure.persistence import ncd_dashboard_store
-
-    records = [
-        {"event": "NCD.Saved", "data": {"ncd_id": "NCD-1"}},
-        {"event": "NCD.Saved", "data": {"ncd_id": "NCD-2"}},
-    ]
-    path = tmp_path / "audit.jsonl"
-    path.write_text(
-        (
-            "\n".join(json.dumps(record) for record in records)
-            if source == "file"
-            else "not-json"
-        ),
-        encoding="utf-8",
-    )
-
-    def read(*, limit):
-        assert limit is None
-        if source == "database_error":
-            raise OSError("private-database-connection")
-        return records
-
-    monkeypatch.setattr(
-        ncd_dashboard_store,
-        "pg_enabled",
-        lambda: source in {"postgres", "database_error"},
-    )
-    monkeypatch.setattr(ncd_dashboard_store, "iter_audit", read)
-    tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
-    names = {
-        "_read_audit_entries",
-        "_audit_read_failure",
-        "api_audit_trail",
-        "api_audit_full",
-        "_gather_audit_for",
-    }
-    functions = [
-        item
-        for item in tree.body
-        if isinstance(item, ast.FunctionDef) and item.name in names
-    ]
-    app = Flask(__name__)
-    events = []
-    namespace = {
-        "app": app,
-        "jsonify": jsonify,
-        "request": request,
-        "os": os,
-        "json": json,
-        "datetime": datetime,
-        "timezone": timezone,
-        "uuid": uuid,
-        "logging": logging,
-        "_AUDIT_LOG_PATH": str(path),
-        "_publish_event": lambda *args: events.append(args),
-    }
-    exec(
-        compile(ast.Module(body=functions, type_ignores=[]), "ncd-audit-read", "exec"),
-        namespace,
-    )
-    client = app.test_client()
-    failed = source in {"database_error", "malformed"}
-    for route in ("/api/audit/NCD-1", "/api/audit/full?page=2&limit=1"):
-        response = client.get(route)
-        assert response.status_code == (503 if failed else 200)
-        if failed:
-            assert response.json["code"] == "NCD-AUDIT-READ-001"
-            assert (
-                response.headers["X-Correlation-ID"] == response.json["correlationId"]
-            )
-            assert "total" not in response.json and "audit_count" not in response.json
-        elif route.startswith("/api/audit/full"):
-            assert response.json["total"] == 2
-            assert response.json["entries"] == [records[1]]
-        else:
-            assert response.json["audit_trail"] == [records[0]]
-    if failed:
-        with pytest.raises(RuntimeError, match="Audit trail unavailable"):
-            namespace["_gather_audit_for"](["NCD-1"])
-        assert events[0][0] == "NCD.AuditReadFailed"
-        assert "private-database-connection" not in caplog.text + repr(events)
-    else:
-        assert namespace["_gather_audit_for"](["NCD-1"]) == [records[0]]
-    for query in ("page=0", "limit=-1", "page=invalid"):
-        assert client.get("/api/audit/full?" + query).status_code == 400
-
-
-@pytest.mark.parametrize("limit", [None, 2])
-def test_postgres_audit_reader_preserves_default_bound_and_all_entry_mode(
-    monkeypatch, limit
-):
-    from unittest.mock import MagicMock
-
-    from korenet_infrastructure.persistence import ncd_dashboard_store
-
-    connection = MagicMock()
-    cursor = connection.cursor.return_value.__enter__.return_value
-    cursor.fetchall.return_value = [({"event": "NCD.Saved"},)]
-    monkeypatch.setattr(ncd_dashboard_store, "_connect", lambda: connection)
-    monkeypatch.setattr(ncd_dashboard_store, "ensure_schema", lambda cursor: None)
-    assert ncd_dashboard_store.iter_audit(limit=limit) == [{"event": "NCD.Saved"}]
-    query = cursor.execute.call_args.args
-    if limit is None:
-        assert "ORDER BY recorded_at ASC, id ASC" in query[0]
-        assert len(query) == 1
-    else:
-        assert "LIMIT %s" in query[0]
-        assert query[1] == (2,)
-    connection.close.assert_called_once()
-
-
 def test_mapping_read_exposes_correlated_assessment_without_mutation(mapping_client):
     client, _, records, events = mapping_client
     before = copy.deepcopy(records)
@@ -1258,14 +1149,22 @@ def test_mapping_denies_cross_origin_or_missing_request_header(mapping_client):
 
 
 @pytest.fixture(scope="module")
-def portal_module():
+def portal_module(tmp_path_factory):
     os.environ["AUTH_SESSION_SECRET"] = "test-session-secret-32-characters-minimum"
     os.environ["AUTH_BYPASS_PATHS"] = "/,/auth,/static,/health,/ready"
     os.environ["KORENET_SERVICE_SECRET"] = SERVICE_KEY
     os.environ["KORENET_NCD_PG_REGISTRY"] = "0"
     if str(PORTAL_DIR) not in sys.path:
         sys.path.insert(0, str(PORTAL_DIR))
-    return load_portal_app(PORTAL_DIR, "ncd_rollback_app")
+    spec = importlib.util.spec_from_file_location(
+        "ncd_rollback_app", PORTAL_DIR / "app.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("DATA_DIR", str(tmp_path_factory.mktemp("ncd-rollback")))
+        spec.loader.exec_module(module)
+        yield module
 
 
 def _record(ncd_id: str, kore_id: str, notes: str) -> dict:

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deploy KoreID Transaction Portal (koreid-deals) to multiple AKS clusters.
-# Usage: ./Scripts/deploy_koreid_deals_multi_cluster.sh [SUPERADMIN_TOKEN]
+# Usage: ./scripts/deploy_koreid_deals_multi_cluster.sh [SUPERADMIN_TOKEN]
 #
 # Clusters:
 #   1. akskoreneet          (australiaeast)  — deals.korenet.cloud       [primary]

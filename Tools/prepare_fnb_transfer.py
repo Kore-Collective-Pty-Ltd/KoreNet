@@ -1,5 +1,4 @@
-import json
-import sys
+import sys, json
 
 
 def build_fnb_from_vault_transfer(vault_id: str, amount: float, reference: str):
@@ -21,7 +20,7 @@ def build_fnb_from_vault_transfer(vault_id: str, amount: float, reference: str):
 def main():
     if len(sys.argv) < 4:
         print(
-            "usage: python Tools/prepare_fnb_transfer.py <ZAR_vaultId> <amount_zar> <out.json>"
+            "usage: python tools/prepare_fnb_transfer.py <ZAR_vaultId> <amount_zar> <out.json>"
         )
         sys.exit(2)
     vault_id = sys.argv[1]

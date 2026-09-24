@@ -35,6 +35,7 @@ namespace KoreNet.API.Controllers
         /// Fail-gated: returns proper error if service unavailable.
         /// </summary>
         [HttpPost("{uetr}/mt103-confirmation")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetMt103Confirmation(string uetr, [FromBody] JsonElement request)
         {
             _logger.LogInformation("[SWIFT-DOC] MT103 confirmation request for UETR {Uetr}", uetr);
@@ -143,6 +144,7 @@ namespace KoreNet.API.Controllers
         /// Fail-gated: returns proper error if service unavailable.
         /// </summary>
         [HttpPost("{uetr}/mt910")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetMt910CreditNotification(string uetr, [FromBody] JsonElement request)
         {
             _logger.LogInformation("[SWIFT-DOC] MT910 credit notification request for UETR {Uetr}", uetr);

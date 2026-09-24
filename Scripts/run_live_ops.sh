@@ -29,10 +29,10 @@ EQ_SWIFT="${EQ_SWIFT:-EQBLUGKA}"
 EQ_BANK_NAME="${EQ_BANK_NAME:-Equity Bank Uganda}"
 EQ_REFERENCE="${EQ_REFERENCE:-Force credit – Equity drawdown}"
 
-bash Scripts/verify_api_tls.sh || true
-KORENET_API_BASE="${API_BASE}" KORENET_VERIFY_TLS="${VERIFY}" Scripts/check_api_access.sh || true
+bash scripts/verify_api_tls.sh || true
+KORENET_API_BASE="${API_BASE}" KORENET_VERIFY_TLS="${VERIFY}" scripts/check_api_access.sh || true
 
-python3 Tools/pair_wells_fargo_stp.py \
+python3 tools/pair_wells_fargo_stp.py \
   --vault-id "${WF_VAULT_ID}" \
   --bank-vault-id "${WF_BANK_VAULT_ID}" \
   --account-name "${WF_ACCOUNT_NAME}" \
@@ -42,7 +42,7 @@ python3 Tools/pair_wells_fargo_stp.py \
   --stp --escrow --force-credit --flash-settle --institutional \
   --out-json "${PAIR_OUT}"
 
-python3 Tools/mt199_nudge_generic.py \
+python3 tools/mt199_nudge_generic.py \
   --amount 80000000 \
   --currency USD \
   --swift "${WF_SWIFT}" \
@@ -63,7 +63,7 @@ python3 generate_full_comprehensive_pack.py \
   --release "${WELLS_RELEASE_JSON}" \
   --out "${WELLS_PDF}"
 
-python3 Tools/mt199_nudge_generic.py \
+python3 tools/mt199_nudge_generic.py \
   --amount 10000000 \
   --currency USD \
   --swift "${EQ_SWIFT}" \

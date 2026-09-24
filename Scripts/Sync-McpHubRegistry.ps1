@@ -26,9 +26,9 @@
     Write the additive merge. Without it, the script only reports drift (dry-run).
 
 .EXAMPLE
-    pwsh -File Scripts/Sync-McpHubRegistry.ps1
+    pwsh -File scripts/Sync-McpHubRegistry.ps1
 .EXAMPLE
-    pwsh -File Scripts/Sync-McpHubRegistry.ps1 -Apply
+    pwsh -File scripts/Sync-McpHubRegistry.ps1 -Apply
 #>
 [CmdletBinding()]
 param(

@@ -231,7 +231,7 @@ INVESTEC_UK = {
 }
 
 # EUR nostro constants (re-used across repo per
-# Scripts/dispatch_investec_eur_nostro_nodedesk_mt910_ops_dynamics.py)
+# scripts/dispatch_investec_eur_nostro_nodedesk_mt910_ops_dynamics.py)
 EUR_NOSTRO_ACCOUNT_NUMBER = "50023258486"
 EUR_NOSTRO_ACCOUNT_ID = "INVESTEC-NOSTRO-EUR-39.5T"
 EUR_NOSTRO_NAME = "KORE COLLECTIVE PTY LTD - EUR NOSTRO"

@@ -7,7 +7,7 @@ COPY korenet_infrastructure/services/sovereign_stack_orchestrator.py /app/korene
 COPY korenet_infrastructure/services/pay_pack_bridge.py /app/korenet_infrastructure/services/pay_pack_bridge.py
 COPY korenet_infrastructure/services/omega777_sovereign_seal.py /app/korenet_infrastructure/services/omega777_sovereign_seal.py
 COPY korenet_infrastructure/services/deep_root_trace_service.py /app/korenet_infrastructure/services/deep_root_trace_service.py
-COPY Scripts/pay_pack_v7_7_7_locked_template.py /app/scripts/pay_pack_v7_7_7_locked_template.py
+COPY scripts/pay_pack_v7_7_7_locked_template.py /app/Scripts/pay_pack_v7_7_7_locked_template.py
 
 RUN mkdir -p /app/Scripts /app/bank_docs_output
 

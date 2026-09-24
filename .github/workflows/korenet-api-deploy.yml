@@ -41,7 +41,7 @@ jobs:
   test:
     name: Test Suite
     needs: governance-gate
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,16 +61,49 @@ jobs:
           set -euo pipefail
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install pyOpenSSL
+          python -m pip install -r Scripts/requirements.txt
+          python -m pip install -r infra/sql/requirements.txt
+          # jsonschema, PyMuPDF, bcrypt and docxtpl are imported by the suite but
+          # declared in no requirements file. The self-hosted runners had them
+          # installed ambiently, so collection only broke once CI moved to clean
+          # ephemeral hosted runners.
+          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl
 
       - name: Run tests
-        run: python -m pytest -q
+        shell: bash
+        run: |
+          # Mirrors the canonical gate in ci.yml. Previously this step ran a bare
+          # `pytest -q`, which fails on every inherited failure the ratchet
+          # baseline already quarantines - so `build` was skipped on every push
+          # from 2026-09-16 onward and no image reached ACR through CI.
+          #
+          # A module that cannot be imported is always a defect, so collection is
+          # enforced outright.
+          pytest --collect-only -q
+          # The ratchet quarantines the inherited failures and makes any new one
+          # fatal. Exit status is appended because it distinguishes a run that
+          # finished with failures (1) from one killed by the timeout (124).
+          set +e
+          timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
+          pytest_status=$?
+          set -e
+          printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
+          tail -n 40 pytest-report.txt
+          python Scripts/check_test_ratchet.py tests/known-failures.txt --report pytest-report.txt
+
+      - name: Preserve pytest failure diagnostics
+        if: always() && hashFiles('pytest-report.txt') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-report-korenet-api-${{ github.run_attempt }}
+          path: pytest-report.txt
+          retention-days: 7
 
   # ── Build & Push Container ──────────────────────────────────────
   build:
     name: Build Container Image
     needs: test
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     outputs:
       image_tag: ${{ steps.tag.outputs.tag }}
@@ -115,7 +148,7 @@ jobs:
     # deploy on every push to main always failed. Gate it so push-to-main just
     # builds + pushes the image; use workflow_dispatch to exercise this path.
     if: github.event_name == 'workflow_dispatch'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment || 'staging' }}
 
     steps:

@@ -10,6 +10,7 @@ role makes it enforced by the database.
 The grant is deliberately narrow:
 
   SELECT           public."Vaults", "VaultBalances", "ShadowLedgerEntries"
+  SELECT           public."LedgerEntries", public.linked_bank_accounts
   SELECT, INSERT   railsync.bank_shadow_ledger, bank_ledger_sync,
                    bank_reconciliation, bank_node_readiness
   UPDATE (cols)    railsync.bank_shadow_ledger — ONLY the derived projection
@@ -66,6 +67,8 @@ GRANTS: List[str] = [
     f'GRANT SELECT ON public."Vaults" TO {ROLE}',
     f'GRANT SELECT ON public."VaultBalances" TO {ROLE}',
     f'GRANT SELECT ON public."ShadowLedgerEntries" TO {ROLE}',
+    f'GRANT SELECT ON public."LedgerEntries" TO {ROLE}',
+    f"GRANT SELECT ON public.linked_bank_accounts TO {ROLE}",
     f"GRANT SELECT, INSERT ON railsync.bank_shadow_ledger TO {ROLE}",
     f"GRANT UPDATE ({', '.join(MUTABLE_SHADOW_COLUMNS)}) "
     f"ON railsync.bank_shadow_ledger TO {ROLE}",

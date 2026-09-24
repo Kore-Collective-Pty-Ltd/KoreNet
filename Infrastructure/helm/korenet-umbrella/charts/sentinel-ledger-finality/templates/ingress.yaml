@@ -1,4 +1,5 @@
 {{- if .Values.ingress.enabled -}}
+{{- $grpc := eq (upper (default "HTTP" (index (.Values.ingress.annotations | default dict) "nginx.ingress.kubernetes.io/backend-protocol"))) "GRPC" -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -6,7 +7,7 @@ metadata:
   labels: {{ include "sentinel-ledger-finality.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
-    {{- toYaml . | nindent 4 }}
+    {{- toYaml (omit . "nginx.ingress.kubernetes.io/ssl-redirect" "nginx.ingress.kubernetes.io/force-ssl-redirect" "nginx.ingress.kubernetes.io/configuration-snippet") | nindent 4 }}
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/configuration-snippet: |
@@ -42,7 +43,50 @@ spec:
               service:
                 name: {{ include "sentinel-ledger-finality.fullname" $ }}
                 port:
+                  number: {{ ternary 50051 8080 $grpc }}
+          {{- end }}
+    {{- end }}
+{{- if $grpc }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "sentinel-ledger-finality.fullname" . }}-health
+  labels: {{ include "sentinel-ledger-finality.labels" . | nindent 4 }}
+  annotations:
+    {{- $annotations := deepCopy (.Values.ingress.annotations | default dict) }}
+    {{- $_ := set $annotations "nginx.ingress.kubernetes.io/backend-protocol" "HTTP" }}
+    {{- $_ := set $annotations "nginx.ingress.kubernetes.io/ssl-redirect" "true" }}
+    {{- $_ := set $annotations "nginx.ingress.kubernetes.io/force-ssl-redirect" "true" }}
+    {{- toYaml $annotations | nindent 4 }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- if .Values.ingress.tls }}
+  tls:
+    {{- range .Values.ingress.tls }}
+    - hosts:
+        {{- range .hosts }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: wildcardcloudcert-fullchain
+    {{- end }}
+  {{- end }}
+  rules:
+    {{- range .Values.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range list "/health" "/health/ready" "/health/live" }}
+          - path: {{ . }}
+            pathType: Exact
+            backend:
+              service:
+                name: {{ include "sentinel-ledger-finality.fullname" $ }}
+                port:
                   number: 8080
           {{- end }}
     {{- end }}
+{{- end }}
 {{- end }}

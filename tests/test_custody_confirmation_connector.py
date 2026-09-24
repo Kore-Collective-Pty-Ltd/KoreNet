@@ -15,6 +15,7 @@ import json
 
 import pytest
 
+from korenet_infrastructure.banking_rails import custody_confirmations_cli as cli
 from korenet_infrastructure.banking_rails.custody_confirmation_connector import (
     CustodyConfirmationConnector,
     CustodyConfirmationError,
@@ -169,11 +170,6 @@ def test_build_propagates_failclosed_errors():
 
 
 # ------------------------------------------------------------------------- CLI
-from korenet_infrastructure.banking_rails import (  # noqa: E402
-    custody_confirmations_cli as cli,
-)
-
-
 def test_cli_load_requests_object(tmp_path):
     p = tmp_path / "req.json"
     p.write_text('{"CLEARSTREAM:XS1": "XS1"}', encoding="utf-8")

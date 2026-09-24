@@ -20,7 +20,7 @@ namespace KoreNet.API.Messaging
             _logger = logger;
             _connectionString = config["Events:Redis:ConnectionString"] ?? string.Empty;
             _channel = config["Events:Redis:Channel"] ?? "korenet.events";
-
+            
             _redis = new Lazy<IConnectionMultiplexer>(() =>
             {
                 try
@@ -36,7 +36,7 @@ namespace KoreNet.API.Messaging
                     options.ConnectRetry = 5;
                     options.ConnectTimeout = 10000;
                     options.SyncTimeout = 10000;
-
+                    
                     var multiplexer = ConnectionMultiplexer.Connect(options);
                     _logger.LogInformation("Redis connection established successfully");
                     return multiplexer;

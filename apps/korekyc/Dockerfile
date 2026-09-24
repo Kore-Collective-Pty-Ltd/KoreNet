@@ -11,18 +11,33 @@ FROM node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3e
 WORKDIR /dependencies
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+RUN mkdir /runtime-data && chown 65532:65532 /runtime-data
 
-FROM node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS runtime
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:54df941ed0d06a1bd95ef5e0ce391fd8d9f94b64782dc9a60062727849ee3f97 AS runtime-base
+
+FROM node:22-bookworm-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS native-build
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential python3 ca-certificates xz-utils patch && rm -rf /var/lib/apt/lists/*
+WORKDIR /native
+ADD --checksum=sha256:bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16 https://zlib.net/fossils/zlib-1.3.2.tar.gz /native/zlib.tar.gz
+ADD --checksum=sha256:110ff14375733173d8aa54574473424fbd7dfe4b81f1ca34a759c6fe14b15b14 https://github.com/madler/zlib/commit/df84af25dc1942490e1d1c899a07619152a46148.patch /native/gzwrite-fix.patch
+ADD --checksum=sha256:bbe768df8d5815d7fa76124052985332452e0a4742d39f32027550d1aab8f6fb https://nodejs.org/dist/v22.23.2/node-v22.23.2.tar.xz /native/node.tar.xz
+COPY --from=runtime-base / /runtime-root/
+COPY scripts/build-zlib-runtime.sh scripts/zlib-regression.c /checks/
+ARG TARGETARCH
+RUN --mount=type=cache,id=korekyc-node-22.23.2-zlib-1.3.2-df84af25-${TARGETARCH},target=/native/node-v22.23.2/out,sharing=locked sh /checks/build-zlib-runtime.sh
+
+FROM scratch AS runtime
+COPY --from=native-build /runtime-root/ /
+COPY --from=native-build /native/node-v22.23.2/LICENSE /usr/share/korekyc/node-LICENSE
 ENV NODE_ENV=production KYC_HOST=0.0.0.0 KYC_PORT=5187 KYC_DATA_DIRECTORY=/data
 WORKDIR /app
+COPY --from=dependencies --chown=65532:65532 /runtime-data /data
 COPY --from=dependencies /dependencies/node_modules ./node_modules
 COPY package.json ./
 COPY --from=build /build/dist ./dist
 COPY server/app.mjs server/domain.mjs server/index.mjs server/store.mjs server/verification.mjs server/verification-cases.mjs server/operations.mjs ./server/
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
-	&& rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /usr/local/bin/pnpm /usr/local/bin/pnpx \
-	&& mkdir /data && chown node:node /data
-USER node
+USER 65532:65532
+ENTRYPOINT []
 EXPOSE 5187
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD ["node", "--input-type=module", "-e", "const response = await fetch('http://127.0.0.1:5187/health/live', {signal: AbortSignal.timeout(4000)}); process.exit(response.ok ? 0 : 1);"]
 CMD ["node", "server/index.mjs"]

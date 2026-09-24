@@ -37,6 +37,12 @@ from typing import Any, Callable, Dict, List, Optional
 
 import koreid
 
+
+def _unavailable(*_args, **_kwargs):
+    """A provider the caller never wired: the gate must not open without it."""
+    raise RuntimeError("Payment validation provider is not configured")
+
+
 __all__ = [
     "PaymentRequest",
     "ValidationLayerResult",
@@ -47,16 +53,17 @@ __all__ = [
 
 # ── payment request ────────────────────────────────────────────────────────────
 
+
 @dataclass
 class PaymentRequest:
-    source:      str
+    source: str
     destination: str
-    amount:      Decimal
-    currency:    str
-    corridor:    str
-    mode:        str = "LIVE"   # "TEST" | "LIVE"
-    reference:   Optional[str] = None
-    metadata:    Dict[str, Any] = field(default_factory=dict)
+    amount: Decimal
+    currency: str
+    corridor: str
+    mode: str = "LIVE"  # "TEST" | "LIVE"
+    reference: Optional[str] = None
+    metadata: Dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     def from_dict(cls, d: Dict[str, Any]) -> "PaymentRequest":
@@ -73,70 +80,85 @@ class PaymentRequest:
             corridor=str(d.get("corridor", "DOMESTIC_EFT")).upper(),
             mode=str(d.get("mode", "LIVE")).upper(),
             reference=d.get("reference"),
-            metadata={k: v for k, v in d.items()
-                      if k not in ("source","destination","amount","currency",
-                                   "corridor","mode","reference")},
+            metadata={
+                k: v
+                for k, v in d.items()
+                if k
+                not in (
+                    "source",
+                    "destination",
+                    "amount",
+                    "currency",
+                    "corridor",
+                    "mode",
+                    "reference",
+                )
+            },
         )
 
 
 # ── result types ───────────────────────────────────────────────────────────────
 
+
 @dataclass
 class ValidationLayerResult:
-    layer:      str
-    passed:     bool
-    message:    str
+    layer: str
+    passed: bool
+    message: str
     latency_ms: float
-    evidence:   Dict[str, Any] = field(default_factory=dict)
+    evidence: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "layer":      self.layer,
-            "passed":     self.passed,
-            "message":    self.message,
+            "layer": self.layer,
+            "passed": self.passed,
+            "message": self.message,
             "latency_ms": round(self.latency_ms, 3),
-            "evidence":   self.evidence,
+            "evidence": self.evidence,
         }
 
 
 @dataclass
 class PaymentValidationResult:
-    run_id:           str
-    kore_id:          str
-    timestamp:        str
-    payment:          Dict[str, Any]
-    passed:           bool
-    halted_at:        Optional[str]
-    layers:           List[ValidationLayerResult]
+    run_id: str
+    kore_id: str
+    timestamp: str
+    payment: Dict[str, Any]
+    passed: bool
+    halted_at: Optional[str]
+    layers: List[ValidationLayerResult]
     total_latency_ms: float
     evidence_pack_id: Optional[str]
-    execution_gate:   str   # "OPEN" | "BLOCKED"
+    execution_gate: str  # "OPEN" | "BLOCKED"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "run_id":           self.run_id,
-            "kore_id":          self.kore_id,
-            "timestamp":        self.timestamp,
-            "payment":          self.payment,
-            "passed":           self.passed,
-            "halted_at":        self.halted_at,
-            "execution_gate":   self.execution_gate,
+            "run_id": self.run_id,
+            "kore_id": self.kore_id,
+            "timestamp": self.timestamp,
+            "payment": self.payment,
+            "passed": self.passed,
+            "halted_at": self.halted_at,
+            "execution_gate": self.execution_gate,
             "evidence_pack_id": self.evidence_pack_id,
             "total_latency_ms": round(self.total_latency_ms, 3),
-            "layers":           [l.to_dict() for l in self.layers],
+            "layers": [l.to_dict() for l in self.layers],
         }
 
 
 # ── timer helper ───────────────────────────────────────────────────────────────
 
+
 class _T:
     def __init__(self) -> None:
         self._s = time.perf_counter()
+
     def ms(self) -> float:
         return (time.perf_counter() - self._s) * 1000.0
 
 
 # ── validator ──────────────────────────────────────────────────────────────────
+
 
 class PaymentValidator:
     """
@@ -147,6 +169,10 @@ class PaymentValidator:
 
     Parameters
     ----------
+    Every provider is required. An unconfigured provider raises, which fails the
+    layer and keeps the execution gate BLOCKED: a gate may never open on a
+    default value that no bank, ledger or rail actually supplied.
+
     get_account_balance : callable(account, currency) -> Decimal
         Return the current spendable balance for the source account.
 
@@ -173,21 +199,31 @@ class PaymentValidator:
     def __init__(
         self,
         *,
-        get_account_balance:      Callable[[str, str], Decimal] = lambda _a, _c: Decimal("999999"),
-        get_corridor_routes:      Callable[[str, str, str], List[str]] = lambda _co, _s, _d: ["route-default"],
-        confirm_destination_bank: Callable[[str, Decimal, str], Dict[str, Any]] = lambda _d, _a, _c: {"accepted": True},
-        check_transaction_visible:Callable[[str, str], Dict[str, Any]] = lambda _r, _d: {"visible": True, "layers": ["l1_core","l5_portal"]},
-        emit_event:               Callable[[str, Dict[str, Any]], None] = lambda _e, _p: None,
-        chain_anchor:             Optional[Callable[[str, Any], str]] = None,
-        mesh_store:               Optional[Callable[[str, Any], None]] = None,
+        get_account_balance: Callable[[str, str], Decimal] = _unavailable,
+        get_corridor_routes: Callable[[str, str, str], List[str]] = _unavailable,
+        confirm_destination_bank: Callable[
+            [str, Decimal, str], Dict[str, Any]
+        ] = _unavailable,
+        check_transaction_visible: Callable[[str, str], Dict[str, Any]] = _unavailable,
+        emit_event: Callable[[str, Dict[str, Any]], None] = _unavailable,
+        chain_anchor: Optional[Callable[[str, Any], str]] = None,
+        mesh_store: Optional[Callable[[str, Any], None]] = None,
     ) -> None:
-        self._balance    = get_account_balance
-        self._routes     = get_corridor_routes
-        self._bank       = confirm_destination_bank
-        self._visible    = check_transaction_visible
-        self._emit       = emit_event
-        self._anchor     = chain_anchor
-        self._mesh       = mesh_store
+        self._balance = get_account_balance
+        self._routes = get_corridor_routes
+        self._bank = confirm_destination_bank
+        self._visible = check_transaction_visible
+        self._sink = emit_event
+        self._delivery_errors: List[str] = []
+        self._anchor = chain_anchor
+        self._mesh = mesh_store
+
+    def _emit(self, event_type: str, payload: Dict[str, Any]) -> None:
+        """Emit evidence; a sink failure is recorded, never raised over a layer result."""
+        try:
+            self._sink(event_type, payload)
+        except Exception as exc:
+            self._delivery_errors.append(f"{event_type}: {type(exc).__name__}")
 
     # ── 1. Liquidity ───────────────────────────────────────────────────────────
 
@@ -205,37 +241,56 @@ class PaymentValidator:
 
             if balance < required:
                 shortage = required - balance
-                self._emit("payment.liquidity.insufficient", {
-                    "source":   req.source,
-                    "required": str(required),
-                    "balance":  str(balance),
-                    "shortage": str(shortage),
-                    "currency": req.currency,
-                })
+                self._emit(
+                    "payment.liquidity.insufficient",
+                    {
+                        "source": req.source,
+                        "required": str(required),
+                        "balance": str(balance),
+                        "shortage": str(shortage),
+                        "currency": req.currency,
+                    },
+                )
                 return ValidationLayerResult(
-                    layer="Liquidity", passed=False,
+                    layer="Liquidity",
+                    passed=False,
                     message=f"Insufficient funds: {balance} {req.currency} < {required} required",
                     latency_ms=t.ms(),
-                    evidence={"balance": str(balance), "required": str(required),
-                              "shortage": str(shortage), "currency": req.currency},
+                    evidence={
+                        "balance": str(balance),
+                        "required": str(required),
+                        "shortage": str(shortage),
+                        "currency": req.currency,
+                    },
                 )
 
-            self._emit("payment.liquidity.confirmed", {
-                "source":    req.source,
-                "balance":   str(balance),
-                "amount":    str(required),
-                "currency":  req.currency,
-            })
+            self._emit(
+                "payment.liquidity.confirmed",
+                {
+                    "source": req.source,
+                    "balance": str(balance),
+                    "amount": str(required),
+                    "currency": req.currency,
+                },
+            )
             return ValidationLayerResult(
-                layer="Liquidity", passed=True,
+                layer="Liquidity",
+                passed=True,
                 message=f"Funds confirmed: {balance} {req.currency} available (need {required})",
                 latency_ms=t.ms(),
-                evidence={"balance": str(balance), "required": str(required), "currency": req.currency},
+                evidence={
+                    "balance": str(balance),
+                    "required": str(required),
+                    "currency": req.currency,
+                },
             )
         except Exception as exc:
-            self._emit("payment.liquidity.error", {"source": req.source, "error": str(exc)})
+            self._emit(
+                "payment.liquidity.error", {"source": req.source, "error": str(exc)}
+            )
             return ValidationLayerResult(
-                layer="Liquidity", passed=False,
+                layer="Liquidity",
+                passed=False,
                 message=f"Liquidity check failed: {exc}",
                 latency_ms=t.ms(),
             )
@@ -252,33 +307,44 @@ class PaymentValidator:
             routes = self._routes(req.corridor, req.source, req.destination)
 
             if not routes:
-                self._emit("payment.corridor.no_route", {
-                    "corridor":    req.corridor,
-                    "source":      req.source,
-                    "destination": req.destination,
-                })
+                self._emit(
+                    "payment.corridor.no_route",
+                    {
+                        "corridor": req.corridor,
+                        "source": req.source,
+                        "destination": req.destination,
+                    },
+                )
                 return ValidationLayerResult(
-                    layer="Corridor", passed=False,
+                    layer="Corridor",
+                    passed=False,
                     message=f"No active route: corridor={req.corridor} src={req.source} dst={req.destination}",
                     latency_ms=t.ms(),
                     evidence={"corridor": req.corridor, "routes": []},
                 )
 
-            self._emit("payment.corridor.validated", {
-                "corridor":     req.corridor,
-                "active_routes": len(routes),
-                "primary_route": routes[0],
-            })
+            self._emit(
+                "payment.corridor.validated",
+                {
+                    "corridor": req.corridor,
+                    "active_routes": len(routes),
+                    "primary_route": routes[0],
+                },
+            )
             return ValidationLayerResult(
-                layer="Corridor", passed=True,
+                layer="Corridor",
+                passed=True,
                 message=f"Corridor active: {req.corridor} — {len(routes)} route(s) via {routes[0]}",
                 latency_ms=t.ms(),
                 evidence={"corridor": req.corridor, "routes": routes},
             )
         except Exception as exc:
-            self._emit("payment.corridor.error", {"corridor": req.corridor, "error": str(exc)})
+            self._emit(
+                "payment.corridor.error", {"corridor": req.corridor, "error": str(exc)}
+            )
             return ValidationLayerResult(
-                layer="Corridor", passed=False,
+                layer="Corridor",
+                passed=False,
                 message=f"Corridor check failed: {exc}",
                 latency_ms=t.ms(),
             )
@@ -297,42 +363,60 @@ class PaymentValidator:
 
             if not accepted:
                 reason = resp.get("reason", "bank rejected")
-                self._emit("payment.banking.rejected", {
-                    "destination": req.destination,
-                    "amount":      str(req.amount),
-                    "currency":    req.currency,
-                    "reason":      reason,
-                })
+                self._emit(
+                    "payment.banking.rejected",
+                    {
+                        "destination": req.destination,
+                        "amount": str(req.amount),
+                        "currency": req.currency,
+                        "reason": reason,
+                    },
+                )
                 return ValidationLayerResult(
-                    layer="Banking", passed=False,
+                    layer="Banking",
+                    passed=False,
                     message=f"Bank rejected: {reason}",
                     latency_ms=t.ms(),
                     evidence={"destination": req.destination, **resp},
                 )
 
-            self._emit("payment.banking.confirmed", {
-                "destination": req.destination,
-                "amount":      str(req.amount),
-                "currency":    req.currency,
-            })
+            self._emit(
+                "payment.banking.confirmed",
+                {
+                    "destination": req.destination,
+                    "amount": str(req.amount),
+                    "currency": req.currency,
+                },
+            )
             return ValidationLayerResult(
-                layer="Banking", passed=True,
+                layer="Banking",
+                passed=True,
                 message=f"Bank confirmed: {req.destination} will accept {req.amount} {req.currency}",
                 latency_ms=t.ms(),
-                evidence={"destination": req.destination, "amount": str(req.amount),
-                          "currency": req.currency, **resp},
+                evidence={
+                    "destination": req.destination,
+                    "amount": str(req.amount),
+                    "currency": req.currency,
+                    **resp,
+                },
             )
         except Exception as exc:
-            self._emit("payment.banking.error", {"destination": req.destination, "error": str(exc)})
+            self._emit(
+                "payment.banking.error",
+                {"destination": req.destination, "error": str(exc)},
+            )
             return ValidationLayerResult(
-                layer="Banking", passed=False,
+                layer="Banking",
+                passed=False,
                 message=f"Banking check failed: {exc}",
                 latency_ms=t.ms(),
             )
 
     # ── 4. Visibility ──────────────────────────────────────────────────────────
 
-    def validate_visibility(self, req: PaymentRequest, reference: str) -> ValidationLayerResult:
+    def validate_visibility(
+        self, req: PaymentRequest, reference: str
+    ) -> ValidationLayerResult:
         """
         Confirm the transaction will be visible in the beneficiary's banking app
         (at minimum L1 core + L5 portal layers).
@@ -346,38 +430,44 @@ class PaymentValidator:
         REQUIRED = {"l1_core", "l5_portal"}
         t = _T()
         try:
-            resp    = self._visible(reference, req.destination)
+            resp = self._visible(reference, req.destination)
             visible = bool(resp.get("visible", False))
-            layers  = set(resp.get("layers", []))
+            layers = set(resp.get("layers", []))
             missing = REQUIRED - layers if visible else REQUIRED
 
             # ── FNB_VISIBLE_BALANCE probe ──────────────────────────────────────
             fnb_check: Dict[str, Any] = {}
-            fnb_pass  = True
+            fnb_pass = True
             if visible and not missing and req.destination.startswith("FNB_"):
-                expected = resp.get("fnb_balance_check", {
-                    "transaction_present":      True,
-                    "status":                   "CLEARED",
-                    "available_balance_updated": True,
-                })
+                expected = resp.get(
+                    "fnb_balance_check",
+                    {
+                        "transaction_present": True,
+                        "status": "CLEARED",
+                        "available_balance_updated": True,
+                    },
+                )
                 txn_present = bool(expected.get("transaction_present", True))
-                status_ok   = expected.get("status", "CLEARED") == "CLEARED"
+                status_ok = expected.get("status", "CLEARED") == "CLEARED"
                 bal_updated = bool(expected.get("available_balance_updated", True))
 
                 fnb_pass = txn_present and status_ok and bal_updated
                 fnb_check = {
-                    "check":                     "FNB_VISIBLE_BALANCE",
-                    "transaction_present":        txn_present,
-                    "status":                     expected.get("status", "CLEARED"),
-                    "available_balance_updated":  bal_updated,
-                    "passed":                     fnb_pass,
+                    "check": "FNB_VISIBLE_BALANCE",
+                    "transaction_present": txn_present,
+                    "status": expected.get("status", "CLEARED"),
+                    "available_balance_updated": bal_updated,
+                    "passed": fnb_pass,
                 }
                 if not fnb_pass:
-                    self._emit("payment.visibility.fnb_balance_check_failed", {
-                        "destination": req.destination,
-                        "reference":   reference,
-                        **fnb_check,
-                    })
+                    self._emit(
+                        "payment.visibility.fnb_balance_check_failed",
+                        {
+                            "destination": req.destination,
+                            "reference": reference,
+                            **fnb_check,
+                        },
+                    )
 
             if not visible or missing or not fnb_pass:
                 reasons = []
@@ -387,38 +477,57 @@ class PaymentValidator:
                     reasons.append(f"missing banking layers: {sorted(missing)}")
                 if not fnb_pass:
                     reasons.append(f"FNB_VISIBLE_BALANCE failed: {fnb_check}")
-                self._emit("payment.visibility.gap", {
-                    "destination":    req.destination,
-                    "reference":      reference,
-                    "missing_layers": list(missing),
-                    "fnb_check":      fnb_check,
-                })
+                self._emit(
+                    "payment.visibility.gap",
+                    {
+                        "destination": req.destination,
+                        "reference": reference,
+                        "missing_layers": list(missing),
+                        "fnb_check": fnb_check,
+                    },
+                )
                 return ValidationLayerResult(
-                    layer="Visibility", passed=False,
+                    layer="Visibility",
+                    passed=False,
                     message="; ".join(reasons),
                     latency_ms=t.ms(),
-                    evidence={"layers": list(layers), "missing": list(missing),
-                              "fnb_check": fnb_check, **resp},
+                    evidence={
+                        "layers": list(layers),
+                        "missing": list(missing),
+                        "fnb_check": fnb_check,
+                        **resp,
+                    },
                 )
 
-            self._emit("payment.visibility.confirmed", {
-                "destination": req.destination,
-                "reference":   reference,
-                "layers":      list(layers),
-                "fnb_check":   fnb_check,
-            })
+            self._emit(
+                "payment.visibility.confirmed",
+                {
+                    "destination": req.destination,
+                    "reference": reference,
+                    "layers": list(layers),
+                    "fnb_check": fnb_check,
+                },
+            )
             return ValidationLayerResult(
-                layer="Visibility", passed=True,
+                layer="Visibility",
+                passed=True,
                 message=f"Transaction visible in {len(layers)} layer(s): {sorted(layers)}"
-                        + (f" + FNB_VISIBLE_BALANCE ✓" if fnb_check else ""),
+                + (f" + FNB_VISIBLE_BALANCE ✓" if fnb_check else ""),
                 latency_ms=t.ms(),
-                evidence={"layers": list(layers), "reference": reference,
-                          "fnb_check": fnb_check},
+                evidence={
+                    "layers": list(layers),
+                    "reference": reference,
+                    "fnb_check": fnb_check,
+                },
             )
         except Exception as exc:
-            self._emit("payment.visibility.error", {"destination": req.destination, "error": str(exc)})
+            self._emit(
+                "payment.visibility.error",
+                {"destination": req.destination, "error": str(exc)},
+            )
             return ValidationLayerResult(
-                layer="Visibility", passed=False,
+                layer="Visibility",
+                passed=False,
                 message=f"Visibility check failed: {exc}",
                 latency_ms=t.ms(),
             )
@@ -444,16 +553,18 @@ class PaymentValidator:
         try:
             # Build evidence payload
             pack = {
-                "reference":  reference,
-                "source":     req.source,
-                "destination":req.destination,
-                "amount":     str(req.amount),
-                "currency":   req.currency,
-                "corridor":   req.corridor,
-                "mode":       req.mode,
-                "layers":     [{"layer": l.layer, "passed": l.passed,
-                                "message": l.message} for l in prior_layers],
-                "ts":         datetime.now(timezone.utc).isoformat(),
+                "reference": reference,
+                "source": req.source,
+                "destination": req.destination,
+                "amount": str(req.amount),
+                "currency": req.currency,
+                "corridor": req.corridor,
+                "mode": req.mode,
+                "layers": [
+                    {"layer": l.layer, "passed": l.passed, "message": l.message}
+                    for l in prior_layers
+                ],
+                "ts": datetime.now(timezone.utc).isoformat(),
             }
             canonical = json.dumps(pack, sort_keys=True, default=str)
             fingerprint = hashlib.sha256(canonical.encode()).hexdigest()
@@ -483,28 +594,35 @@ class PaymentValidator:
                 except Exception as exc:
                     pack["mesh_store_error"] = str(exc)
 
-            self._emit("payment.audit.evidence_generated", {
-                "evidence_kore_id": evidence_kid,
-                "fingerprint":      fingerprint,
-                "block_hash":       block_hash,
-                "reference":        reference,
-                "layer_count":      len(prior_layers),
-            })
+            self._emit(
+                "payment.audit.evidence_generated",
+                {
+                    "evidence_kore_id": evidence_kid,
+                    "fingerprint": fingerprint,
+                    "block_hash": block_hash,
+                    "reference": reference,
+                    "layer_count": len(prior_layers),
+                },
+            )
             return ValidationLayerResult(
-                layer="Audit", passed=True,
+                layer="Audit",
+                passed=True,
                 message=f"Evidence pack generated — kore_id={evidence_kid} fingerprint={fingerprint[:16]}…",
                 latency_ms=t.ms(),
                 evidence={
                     "evidence_kore_id": evidence_kid,
-                    "fingerprint":      fingerprint,
-                    "block_hash":       block_hash,
-                    "reference":        reference,
+                    "fingerprint": fingerprint,
+                    "block_hash": block_hash,
+                    "reference": reference,
                 },
             )
         except Exception as exc:
-            self._emit("payment.audit.error", {"reference": reference, "error": str(exc)})
+            self._emit(
+                "payment.audit.error", {"reference": reference, "error": str(exc)}
+            )
             return ValidationLayerResult(
-                layer="Audit", passed=False,
+                layer="Audit",
+                passed=False,
                 message=f"Audit evidence generation failed: {exc}",
                 latency_ms=t.ms(),
             )
@@ -518,9 +636,10 @@ class PaymentValidator:
         On any failure the gate stays BLOCKED; the payment MUST NOT be submitted.
         Returns the full result with execution_gate = "OPEN" | "BLOCKED".
         """
-        run_id    = str(uuid.uuid4())
-        t_total   = _T()
-        ts        = datetime.now(timezone.utc).isoformat()
+        run_id = str(uuid.uuid4())
+        self._delivery_errors = []
+        t_total = _T()
+        ts = datetime.now(timezone.utc).isoformat()
         reference = req.reference or f"PAY-{run_id[:12].upper()}"
 
         layers: List[ValidationLayerResult] = []
@@ -570,15 +689,33 @@ class PaymentValidator:
                 halted_at = r5.layer
 
         # ── KoreID for this validation run ─────────────────────────────────────
+        # NO_EVENT_NO_ACTION: evidence that never reached the sink cannot open a gate.
+        if self._delivery_errors:
+            all_passed = False
+            halted_at = halted_at or "EventDelivery"
+            layers.append(
+                ValidationLayerResult(
+                    layer="EventDelivery",
+                    passed=False,
+                    message="Validation evidence could not be delivered: "
+                    + "; ".join(self._delivery_errors),
+                    latency_ms=0.0,
+                    evidence={"deliveryFailures": list(self._delivery_errors)},
+                )
+            )
         gate = "OPEN" if all_passed else "BLOCKED"
         try:
-            kore_id = koreid.mint("PAY", "VALIDATE", {
-                "run_id":    run_id,
-                "reference": reference,
-                "passed":    all_passed,
-                "gate":      gate,
-                "ts":        ts,
-            })
+            kore_id = koreid.mint(
+                "PAY",
+                "VALIDATE",
+                {
+                    "run_id": run_id,
+                    "reference": reference,
+                    "passed": all_passed,
+                    "gate": gate,
+                    "ts": ts,
+                },
+            )
         except Exception:
             kore_id = f"PAY-{run_id[:8].upper()}"
 
@@ -586,18 +723,18 @@ class PaymentValidator:
         self._emit(
             "payment.validation.passed" if all_passed else "payment.validation.blocked",
             {
-                "run_id":           run_id,
-                "kore_id":          kore_id,
-                "reference":        reference,
-                "gate":             gate,
-                "halted_at":        halted_at,
+                "run_id": run_id,
+                "kore_id": kore_id,
+                "reference": reference,
+                "gate": gate,
+                "halted_at": halted_at,
                 "evidence_pack_id": evidence_pack_id,
-                "source":           req.source,
-                "destination":      req.destination,
-                "amount":           str(req.amount),
-                "currency":         req.currency,
-                "corridor":         req.corridor,
-                "mode":             req.mode,
+                "source": req.source,
+                "destination": req.destination,
+                "amount": str(req.amount),
+                "currency": req.currency,
+                "corridor": req.corridor,
+                "mode": req.mode,
             },
         )
 
@@ -606,13 +743,13 @@ class PaymentValidator:
             kore_id=kore_id,
             timestamp=ts,
             payment={
-                "source":      req.source,
+                "source": req.source,
                 "destination": req.destination,
-                "amount":      str(req.amount),
-                "currency":    req.currency,
-                "corridor":    req.corridor,
-                "mode":        req.mode,
-                "reference":   reference,
+                "amount": str(req.amount),
+                "currency": req.currency,
+                "corridor": req.corridor,
+                "mode": req.mode,
+                "reference": reference,
             },
             passed=all_passed,
             halted_at=halted_at,
@@ -625,18 +762,26 @@ class PaymentValidator:
 
 # ── convenience top-level function ────────────────────────────────────────────
 
+
 def validate_payment(
     payment: Dict[str, Any],
     *,
-    emit_event:  Callable[[str, Dict[str, Any]], None] = lambda _e, _p: None,
-    chain:       Any = None,
-    mesh:        Any = None,
+    emit_event: Callable[[str, Dict[str, Any]], None] = _unavailable,
+    chain: Any = None,
+    mesh: Any = None,
+    get_account_balance: Callable[[str, str], Decimal] = _unavailable,
+    get_corridor_routes: Callable[[str, str, str], List[str]] = _unavailable,
+    confirm_destination_bank: Callable[
+        [str, Decimal, str], Dict[str, Any]
+    ] = _unavailable,
+    check_transaction_visible: Callable[[str, str], Dict[str, Any]] = _unavailable,
 ) -> PaymentValidationResult:
     """
     Convenience wrapper: parse the payment dict and run all five validators.
 
-    In production, pass the live CHAIN and MESH singletons from app.py.
-    In tests, omit both — stubs pass automatically.
+    In production, pass the live CHAIN and MESH singletons from app.py together
+    with the balance, route, bank and visibility providers. Anything omitted
+    fails its layer, so the execution gate stays BLOCKED.
     """
     req = PaymentRequest.from_dict(payment)
 
@@ -660,5 +805,9 @@ def validate_payment(
         emit_event=emit_event,
         chain_anchor=_anchor if chain is not None else None,
         mesh_store=_mesh_store if mesh is not None else None,
+        get_account_balance=get_account_balance,
+        get_corridor_routes=get_corridor_routes,
+        confirm_destination_bank=confirm_destination_bank,
+        check_transaction_visible=check_transaction_visible,
     )
     return validator.validate(req)

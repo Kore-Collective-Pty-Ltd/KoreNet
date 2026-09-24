@@ -83,6 +83,22 @@ def test_server_id_keeps_slashes_inside_the_id():
     assert grants.server_id("microsoft/playwright-mcp") == "microsoft/playwright-mcp"
 
 
+def test_explicit_tool_resolves_against_longest_known_server():
+    servers = {"microsoft", "microsoft/playwright-mcp", "graph-mcp"}
+    assert (
+        grants.server_id("graph-mcp/msgraph_listSubscriptions", servers) == "graph-mcp"
+    )
+    assert (
+        grants.server_id("microsoft/playwright-mcp", servers)
+        == "microsoft/playwright-mcp"
+    )
+    assert (
+        grants.server_id("microsoft/playwright-mcp/browser_snapshot", servers)
+        == "microsoft/playwright-mcp"
+    )
+    assert grants.server_id("graph-mcp/nested/*", servers) == "graph-mcp/nested"
+
+
 def test_authorised_list_names_must_resolve_to_a_manifest():
     failures: list[str] = []
     resolved = grants.authorised_agents(
@@ -119,7 +135,9 @@ def fleet(tmp_path):
     )
 
     hub = tmp_path / "mcp.json"
-    hub.write_text(json.dumps({"servers": {"graph-mcp": {"type": "http"}}}), encoding="utf-8")
+    hub.write_text(
+        json.dumps({"servers": {"graph-mcp": {"type": "http"}}}), encoding="utf-8"
+    )
     watchdog = tmp_path / "watchdog.json"
     watchdog.write_text(json.dumps({"servers": []}), encoding="utf-8")
 
@@ -161,6 +179,55 @@ def test_fixture_fleet_is_clean_when_grants_match_agents_md(run_against):
 def test_granting_a_gated_server_to_an_unauthorised_agent_fails(fleet, run_against):
     fleet["manifest"]("morrison", ["read", "graph-mcp/*"])
     assert run_against() == 1
+
+
+@pytest.mark.parametrize(
+    "tool", ["msgraph_listSubscriptions", "msgraph_postTeamsMessage"]
+)
+def test_explicit_non_gated_graph_tool_does_not_grant_subscription_writes(
+    fleet, run_against, tool
+):
+    fleet["manifest"]("morrison", ["read", f"graph-mcp/{tool}"])
+    assert run_against() == 0
+
+
+def test_explicit_subscription_write_still_requires_authorisation(fleet, run_against):
+    fleet["manifest"]("morrison", ["read", "graph-mcp/msgraph_subscribeToChannel"])
+    assert run_against() == 1
+
+
+def test_explicit_subscription_write_is_usable_by_authorised_agent(fleet, run_against):
+    fleet["manifest"]("sentinel", ["read", "graph-mcp/msgraph_subscribeToChannel"])
+    assert run_against() == 0
+
+
+def test_read_grant_does_not_satisfy_authorised_write_requirement(fleet, run_against):
+    fleet["manifest"]("sentinel", ["read", "graph-mcp/msgraph_listSubscriptions"])
+    assert run_against() == 1
+
+
+def test_read_grant_does_not_keep_a_stale_write_baseline(fleet, run_against):
+    fleet["manifest"]("morrison", ["read", "graph-mcp/msgraph_listSubscriptions"])
+    assert run_against(frozenset({"morrison"})) == 1
+
+
+@pytest.mark.parametrize("tool", ["unknown_write", "msgraph.subscribeToChannel"])
+def test_unknown_explicit_tool_fails_closed(fleet, run_against, capsys, tool):
+    fleet["manifest"]("morrison", ["read", f"graph-mcp/{tool}"])
+    assert run_against() == 1
+    assert "unknown explicit tool grant" in capsys.readouterr().out
+
+
+def test_eventbus_explicit_reads_do_not_grant_consumer_operations():
+    surface = next(
+        item for item in grants.GATED_SURFACES if item.key == "eventbus-consume"
+    )
+    assert not grants.grants_surface(
+        ["eventbus-mcp/eventbus_peek", "eventbus-mcp/eventbus_publish"], surface
+    )
+    for tool in surface.tools:
+        assert grants.grants_surface([f"eventbus-mcp/{tool}"], surface)
+    assert grants.grants_surface(["eventbus-mcp/*"], surface)
 
 
 def test_a_recorded_holder_is_tolerated_until_the_grant_is_revoked(fleet, run_against):
@@ -224,7 +291,15 @@ def test_invalid_manifest_cannot_hide_grants(manifest, fleet, run_against, capsy
 
 @pytest.mark.parametrize(
     "tool",
-    ["", " read ", "*", "graph-*/*", "graph-mcp/**", "graph-mcp/msgraph_*", "read/../graph-mcp/*"],
+    [
+        "",
+        " read ",
+        "*",
+        "graph-*/*",
+        "graph-mcp/**",
+        "graph-mcp/msgraph_*",
+        "read/../graph-mcp/*",
+    ],
 )
 def test_invalid_tool_names_and_wildcard_scopes_fail_closed(tool, fleet, run_against):
     fleet["manifest"]("morrison", ["read", tool])
@@ -238,7 +313,7 @@ def test_invalid_tool_names_and_wildcard_scopes_fail_closed(tool, fleet, run_aga
     [
         "tools: ['read', 'graph-mcp/*']",
         "tools:\n  - read\n  - graph-mcp/*",
-        "\"tools\": [read, \"graph-mcp\\u002f*\"]",
+        '"tools": [read, "graph-mcp\\u002f*"]',
     ],
 )
 def test_yaml_tool_lists_cannot_hide_widening(declaration, fleet, run_against, capsys):

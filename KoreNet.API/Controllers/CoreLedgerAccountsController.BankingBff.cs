@@ -275,7 +275,8 @@ namespace KoreNet.API.Controllers
                                     ELSE NULL END AS expiry,
                                'CardRecords' AS source
                         FROM "CardRecords" cr
-                        WHERE @email <> '' AND lower(COALESCE(cr."CardholderEmail", '')) = @email
+                        WHERE @email <> ''
+                                                    AND lower(COALESCE(cr."CardholderEmail", '')) = @email
                     ) cards
                     ORDER BY
                         CASE WHEN lower(network) LIKE '%koreone%' THEN 0

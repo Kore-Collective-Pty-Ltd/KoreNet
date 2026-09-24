@@ -27,4 +27,4 @@ ARGS=()
 [ -n "${SUMMARY_OUT}" ] && ARGS+=(--summary-out "${SUMMARY_OUT}")
 
 echo "Running persistence migration orchestration..."
-python3 "${REPO_ROOT}/Scripts/orchestrate_migrations.py" "${ARGS[@]}"
+python3 "${REPO_ROOT}/scripts/orchestrate_migrations.py" "${ARGS[@]}"

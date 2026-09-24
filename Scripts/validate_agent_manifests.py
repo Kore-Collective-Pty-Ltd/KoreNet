@@ -14,7 +14,17 @@ import sys
 
 AGENTS = pathlib.Path(".github/agents")
 GOVERNANCE_MARKER = "korenet:governance:v777"
-ALLOWED_MODELS = {"claude-opus-5", "gpt-5.4-pro"}
+# `auto` = gateway selects per request (Fable 5.1 -> Opus 5.5 -> model-router ->
+# gpt-6-astra). Concrete names are still allowed as an explicit per-agent pin.
+ALLOWED_MODELS = {
+    "auto",
+    "claude-fable-5-1",
+    "claude-opus-5-5",
+    "gpt-6-astra",
+    "model-router",
+    "claude-opus-5",
+    "gpt-5.4-pro",
+}
 REQUIRED_FRONTMATTER = {"name", "description", "model", "version", "tools"}
 
 # AGENTS.md -> "Authorized Go-Live Orchestration Agents". The whole golive

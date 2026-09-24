@@ -1278,7 +1278,7 @@ class NCDComprehensivePdfGenerator:
             return False
 
 
-_SCRIPTS_DIR = Path(__file__).resolve().parent / "Scripts"
+_SCRIPTS_DIR = Path(__file__).resolve().parent / "scripts"
 VENDOR_NOTIFIERS = [
     ("depositories", _SCRIPTS_DIR / "notify_depositories_kore_corporate_ncds.py"),
     ("bloomberg", _SCRIPTS_DIR / "notify_bloomberg_kore_corporate_ncds.py"),

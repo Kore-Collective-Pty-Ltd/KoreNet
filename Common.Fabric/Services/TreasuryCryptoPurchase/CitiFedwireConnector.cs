@@ -69,15 +69,14 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     timestamp = DateTime.UtcNow
                 });
 
-                // For internal auto-execute operations, use direct bank Fedwire access
-                // This bypasses API credential check and uses the bank's existing Fedwire access
+                // Fail closed: there is no credential-free Fedwire path. Previously this branch
+                // returned a synthetic IMAD without contacting the bank, fabricating a wire
+                // confirmation for a transfer that was never submitted.
                 if (request.UseDirectBankAccess)
                 {
-                    _logger.LogInformation(
-                        "CitiFedwire: Using direct bank Fedwire access for internal operation {CorrelationId}",
-                        request.CorrelationId);
-
-                    return await ExecuteDirectBankFedwireAsync(request, ct);
+                    throw new NotSupportedException(
+                        "Direct bank Fedwire access is not supported. Fedwire transfers must be " +
+                        "submitted through the credentialed Citi Fedwire API.");
                 }
 
                 var apiKey = await GetSecretAsync("CITI-FEDWIRE-API-KEY", ct);
@@ -219,47 +218,15 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             bool useDirectBankAccess = false,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("CitiFedwire: Waiting for acknowledgement for IMAD: {IMAD}, DirectBankAccess: {DirectBankAccess}", 
-                imad, useDirectBankAccess);
+            _logger.LogInformation("CitiFedwire: Waiting for acknowledgement for IMAD: {IMAD}", imad);
 
-            // For direct bank access, auto-acknowledge immediately since the bank handles the transfer internally
+            // Fail closed: acknowledgement must come from the bank. Previously this branch
+            // fabricated an OMAD and reported ACKNOWLEDGED without any bank confirmation.
             if (useDirectBankAccess)
             {
-                _logger.LogInformation(
-                    "CitiFedwire: Auto-acknowledging for direct bank access IMAD: {IMAD}",
-                    imad);
-
-                // Generate OMAD (Output Message Accountability Data) for tracking
-                var datePrefix = DateTime.UtcNow.ToString("yyyyMMdd");
-                var sequence = Guid.NewGuid().ToString("N").Substring(0, 6).ToUpperInvariant();
-                var omad = $"{datePrefix}021000021{sequence}"; // Receiver ABA + sequence
-
-                await _auditTrail.LogAsync("CitiFedwire.DirectBankAck", new
-                {
-                    imad,
-                    omad,
-                    method = "DIRECT_BANK_ACCESS",
-                    status = "ACKNOWLEDGED",
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new FedwireAckResponse
-                {
-                    Success = true,
-                    IMAD = imad,
-                    OMAD = omad,
-                    Status = "ACKNOWLEDGED",
-                    AckAt = DateTime.UtcNow,
-                    RawAckPayload = JsonSerializer.Serialize(new
-                    {
-                        method = "DIRECT_BANK_ACCESS",
-                        imad,
-                        omad,
-                        status = "ACKNOWLEDGED",
-                        ackAt = DateTime.UtcNow,
-                        note = "Auto-acknowledged via direct bank Fedwire access - Citi NY Treasury"
-                    })
-                };
+                throw new NotSupportedException(
+                    "Direct bank Fedwire acknowledgement is not supported. Acknowledgement must be " +
+                    "retrieved from the Citi Fedwire API.");
             }
 
             var startTime = DateTime.UtcNow;
@@ -324,48 +291,15 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             bool useDirectBankAccess = false,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("CitiFedwire: Waiting for settlement for IMAD: {IMAD}, DirectBankAccess: {DirectBankAccess}", 
-                imad, useDirectBankAccess);
+            _logger.LogInformation("CitiFedwire: Waiting for settlement for IMAD: {IMAD}", imad);
 
-            // For direct bank access, auto-settle immediately since the bank handles the transfer internally
+            // Fail closed: settlement must be confirmed by the bank. Previously this branch
+            // fabricated an OMAD and reported SETTLED without any bank confirmation.
             if (useDirectBankAccess)
             {
-                _logger.LogInformation(
-                    "CitiFedwire: Auto-settling for direct bank access IMAD: {IMAD}",
-                    imad);
-
-                // Generate OMAD if not already present
-                var datePrefix = DateTime.UtcNow.ToString("yyyyMMdd");
-                var sequence = Guid.NewGuid().ToString("N").Substring(0, 6).ToUpperInvariant();
-                var omad = $"{datePrefix}021000021{sequence}"; // Receiver ABA + sequence
-
-                await _auditTrail.LogAsync("CitiFedwire.DirectBankSettlement", new
-                {
-                    imad,
-                    omad,
-                    method = "DIRECT_BANK_ACCESS",
-                    status = "SETTLED",
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new FedwireAckResponse
-                {
-                    Success = true,
-                    IMAD = imad,
-                    OMAD = omad,
-                    Status = "SETTLED",
-                    AckAt = DateTime.UtcNow.AddSeconds(-5),
-                    SettledAt = DateTime.UtcNow,
-                    RawAckPayload = JsonSerializer.Serialize(new
-                    {
-                        method = "DIRECT_BANK_ACCESS",
-                        imad,
-                        omad,
-                        status = "SETTLED",
-                        settledAt = DateTime.UtcNow,
-                        note = "Auto-settled via direct bank Fedwire access - Citi NY Treasury"
-                    })
-                };
+                throw new NotSupportedException(
+                    "Direct bank Fedwire settlement is not supported. Settlement must be " +
+                    "confirmed through the Citi Fedwire API.");
             }
 
             var startTime = DateTime.UtcNow;
@@ -500,44 +434,6 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
         }
 
-        /// <summary>
-        /// Fail-closed stand-in for direct bank Fedwire access, which is not implemented.
-        /// </summary>
-        private async Task<FedwireInitiationResponse> ExecuteDirectBankFedwireAsync(
-            FedwireInitiationRequest request,
-            CancellationToken ct)
-        {
-            // This path contacted nothing. It minted the IMAD locally and returned SUBMITTED, so the
-            // caller persisted a FedwireDetails row and emitted FedwireSubmitted for a wire that was
-            // never sent — the same value InitiateFedwireAsync refuses to proceed without.
-            _logger.LogError(
-                "CitiFedwire: refusing direct-bank Fedwire for {CorrelationId} ({Amount} {Currency}). "
-                + "No direct Fedwire channel is implemented, and an IMAD is only valid when issued by "
-                + "Citi in response to a submitted message. Failing closed rather than reporting an "
-                + "unsent transfer as SUBMITTED.",
-                request.CorrelationId, request.Amount, request.Currency);
-
-            await _auditTrail.LogAsync("CitiFedwire.DirectBankInitiationRefused", new
-            {
-                request.CorrelationId,
-                request.Amount,
-                request.Currency,
-                request.SenderABA,
-                request.ReceiverABA,
-                reason = "no-direct-fedwire-channel-implemented",
-                timestamp = DateTime.UtcNow
-            });
-
-            return new FedwireInitiationResponse
-            {
-                Success = false,
-                ErrorCode = "FEDWIRE_NO_DIRECT_CHANNEL",
-                ErrorMessage =
-                    "Direct bank Fedwire access is not implemented. A Fedwire IMAD can only be issued by "
-                    + "Citi in response to a submitted message; this path generated one locally. Refusing "
-                    + "to record an unsent transfer as SUBMITTED."
-            };
-        }
 
         private async Task<string?> GetSecretAsync(string secretName, CancellationToken ct)
         {

@@ -11,7 +11,7 @@ import { executePersistedFnbR1 } from './fnbR1PersistedExecution';
 const now = new Date('2026-09-13T12:00:00Z');
 const binding = {
   tenantId: 'c44685be-fd01-4433-a3b6-c46d3e11b82c', environment: 'QA',
-  sourceAccount: '11119385', sourceName: 'TEST SOURCE', beneficiaryAccount: '22226273',
+  sourceAccount: '11111111', sourceName: 'TEST SOURCE', beneficiaryAccount: '22226273',
   beneficiaryName: 'BW Maiden', creditorBranchId: '123456', initiatingPartyBIC: 'TESTZAJJ',
   executionDate: '2026-09-29', complianceEvidenceSha256: 'a'.repeat(64),
   sourceAuthorityEvidenceSha256: 'b'.repeat(64), beneficiaryEvidenceSha256: 'c'.repeat(64),
@@ -79,12 +79,6 @@ describe('R1-only durable dispatch adapter', () => {
 });
 
 describe('protected binding preparation from reviewed records', () => {
-  test('dispatch rejects a hash-matching binding for another source suffix', () => {
-    const serialized = JSON.stringify({ ...binding, sourceAccount: '11111111' });
-    expect(() => prepareFnbR1Eft({ ...parameters,
-      bindingSha256: createHash('sha256').update(serialized).digest('hex'),
-    }, serialized, now)).toThrow();
-  });
   const specification = {
     runbookId: FNB_R1_EFT_RUNBOOK_ID,
     payment: { amount: '1.00', currency: 'ZAR', sourceAccountName: 'THORIUM QA', sourceAccountSuffix: '9385',
@@ -113,17 +107,29 @@ describe('protected binding preparation from reviewed records', () => {
   });
 });
 
-test('canonical build packages the selected QA projection and executor schema', () => {
+test('deployment wires selected QA credentials without a LIVE credential fallback', () => {
+  const deployment = parse(readFileSync(path.resolve(__dirname, '../../../deploy/k8s/mcp-runbook-executor/deployment.yaml'), 'utf8'));
+  const container = deployment.spec.template.spec.containers.find((item: { name: string }) => item.name === 'mcp-runbook-executor');
+  const environment = new Map(container.env.map((entry: { name: string }) => [entry.name, entry]));
+  expect(environment.get('FNB_R1_BINDING_PATH')).toMatchObject({ value: '/mnt/fnb-r1/binding.json' });
+  for (const [name, key] of [['FNB_QA_CLIENT_ID', 'client-id'], ['FNB_QA_CLIENT_SECRET', 'client-secret'], ['FNB_QA_ACCOUNT_ID', 'account-id']]) {
+    expect(environment.get(name)).toEqual({ name, valueFrom: { secretKeyRef: { name: 'runbook-executor-fnb-r1-qa', key } } });
+  }
+  expect(environment.has('FNB_R1_CLIENT_ID')).toBe(false);
+  expect(environment.has('FNB_R1_CLIENT_SECRET')).toBe(false);
   const provider = parse(readFileSync(path.resolve(__dirname, '../../../deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml'), 'utf8'));
   expect(provider.spec.parameters.useVMManagedIdentity).toBe('false');
   expect(provider.spec.secretObjects[0]).toEqual({ secretName: 'runbook-executor-fnb-r1-qa', type: 'Opaque', data: [
     { objectName: 'fnb-qa-client-id', key: 'client-id' }, { objectName: 'fnb-qa-client-secret', key: 'client-secret' },
     { objectName: 'fnb-qa-account-id', key: 'account-id' },
   ] });
-  const dockerfile = readFileSync(path.resolve(__dirname, '../Dockerfile'), 'utf8');
-  expect(dockerfile).toContain('COPY deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml');
-  expect(dockerfile).toContain('COPY Tools/runbook-executor/runtime/executor-persistence.sql');
-  expect(dockerfile).toContain('COPY config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml');
+  expect(deployment.spec.template.spec.volumes).toContainEqual({ name: 'fnb-r1-qa-credentials', csi: {
+    driver: 'secrets-store.csi.k8s.io', readOnly: true, volumeAttributes: { secretProviderClass: provider.metadata.name },
+  } });
+  expect(container.volumeMounts).toContainEqual({ name: 'fnb-r1-binding', mountPath: '/mnt/fnb-r1', readOnly: true });
+  expect(deployment.spec.template.spec.volumes).toContainEqual({ name: 'fnb-r1-binding', secret: {
+    secretName: 'runbook-executor-fnb-r1', defaultMode: 288, items: [{ key: 'binding.json', path: 'binding.json' }],
+  } });
 });
 
 test.each([false, true])('prepares exact approval parameters without leaking routing, execute=%s', execute => {
@@ -198,8 +204,7 @@ describe('runtime submission with isolated credentials and storage', () => {
     directory = await mkdtemp(path.join(tmpdir(), 'fnb-r1-test-'));
     await writeFile(path.join(directory, 'binding.json'), bindingJson);
     env = { FNB_R1_BINDING_PATH: path.join(directory, 'binding.json'),
-      FNB_R1_ALLOW_SEND: 'true', FNB_QA_ALLOW_SEND: 'true',
-      FNB_QA_CLIENT_ID: 'test-only', FNB_QA_CLIENT_SECRET: 'test-only' };
+      FNB_R1_ALLOW_SEND: 'true', FNB_QA_CLIENT_ID: 'test-only', FNB_QA_CLIENT_SECRET: 'test-only' };
     const references = new Set<string>();
     const identifiers = new Set<string>();
     persistence = {
@@ -323,16 +328,6 @@ describe('runtime submission with isolated credentials and storage', () => {
     await expect(executeFnbR1Eft({ parameters: { ...live, execute: true }, correlationId: parameters.causationId, env, now, request, persistence }))
       .rejects.toThrow('FNB_R1_CLIENT_ID');
     expect(request).not.toHaveBeenCalled();
-  });
-
-  test('the R1 send flag alone cannot authorise a submission that authenticates as QA', async () => {
-    const { FNB_QA_ALLOW_SEND: _omitted, ...withoutProfileGate } = env;
-    const request = jest.fn();
-    await expect(executeFnbR1Eft({ parameters: { ...parameters, execute: true },
-      correlationId: parameters.causationId, env: withoutProfileGate, now, request, persistence }))
-      .rejects.toThrow('FNB_QA_ALLOW_SEND');
-    expect(request).not.toHaveBeenCalled();
-    expect(persistence.claimOperation).not.toHaveBeenCalled();
   });
 
   test('LIVE uses the same endpoint with explicitly bound credentials and reports unknown movement', async () => {

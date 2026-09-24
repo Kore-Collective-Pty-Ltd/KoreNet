@@ -193,7 +193,7 @@ class GlobalComprehensiveReleaseWorkflow:
             result = subprocess.run(
                 [
                     sys.executable,
-                    "Scripts/resync_all_payments_with_kip.py",
+                    "scripts/resync_all_payments_with_kip.py",
                     "--out-dir",
                     self.output_dir,
                     "--transport",
