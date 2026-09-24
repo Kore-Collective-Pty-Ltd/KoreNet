@@ -461,7 +461,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
         {
             await _koreChain.BroadcastAsync(
                 anchor.KoreId!,
-                request.Uetr ?? $"UETR-{anchor.EntryId}",
+                request.Uetr ?? $"KORE-INT-UETR-{anchor.EntryId}",
                 request.CorrelationId ?? anchor.EntryId!,
                 anchor.TxId!,
                 ct);
@@ -699,7 +699,7 @@ public sealed class UniversalBlockchainLedgerBridgeService : IUniversalBlockchai
 
         if (shadow != null)
         {
-            var uetr = request.Uetr ?? $"UETR-{shadow.EntryId}";
+            var uetr = request.Uetr ?? $"KORE-INT-UETR-{shadow.EntryId}";
             var canonical = $"{shadow.EntryId}|{shadow.KoreId}|{shadow.VaultId}|{CanonicalAmount(shadow.Amount)}|{shadow.Currency}|{shadow.EntryHash}|{shadow.CreatedAt:O}";
             var (storedAnchor, storedLedger) = await GetStoredAnchorsFromSettlementAsync(request, shadow.KoreId, ct);
             return ResolvedLedgerSource.Ok(

@@ -57,7 +57,7 @@ namespace KoreNet.API.Services
 
         public async Task<ComprehensiveSettlementResultModel> ExecuteAsync(ComprehensiveSettlementRequestModel request, CancellationToken ct = default)
         {
-            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Executing comprehensive settlement: {SettlementId}", request.SettlementId);
 
             var result = new ComprehensiveSettlementResultModel

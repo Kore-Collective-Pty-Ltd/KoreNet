@@ -921,9 +921,8 @@ namespace KoreNet.API.Controllers
                     }
                 };
 
-                var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_star_fresh_exports", new
                 {
@@ -940,7 +939,7 @@ namespace KoreNet.API.Controllers
                     kcsaVaultReference = "KCSA Vault (500B EUR Kore Collective SA)",
                     purpose = "infrastructure_development",
                     username = "star@korenet.cloud",
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -984,7 +983,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 60000000m,
                     Currency = "ZAR",
@@ -1172,9 +1171,8 @@ namespace KoreNet.API.Controllers
 
                 };
 
-                var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_awan_property", new
                 {
@@ -1191,7 +1189,7 @@ namespace KoreNet.API.Controllers
                     kcsaVaultReference = "KCSA Vault (500B EUR Kore Collective SA)",
                     purpose = "infrastructure_development",
                     username = "awan@korenet.cloud",
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -1220,7 +1218,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 60000000m,
                     Currency = "ZAR",
@@ -1325,7 +1323,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_muzisat", new
                 {
@@ -1343,7 +1341,7 @@ namespace KoreNet.API.Controllers
                     kcsaVaultReference = "KCSA Vault (500B EUR Kore Collective SA)",
                     purpose = "infrastructure_development",
                     username = "muzisat@korenet.cloud",
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -1372,7 +1370,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 150000000m,
                     Currency = "ZAR",
@@ -1480,9 +1478,8 @@ namespace KoreNet.API.Controllers
                     }
                 };
 
-                var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_tocapitec", new
                 {
@@ -1499,7 +1496,7 @@ namespace KoreNet.API.Controllers
                     kcsaVaultReference = "KCSA Vault (500B EUR Kore Collective SA)",
                     purpose = "infrastructure_development",
                     username = "lance@korenet.cloud",
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -1528,7 +1525,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 180000000m,
                     Currency = "ZAR",
@@ -1636,9 +1633,8 @@ namespace KoreNet.API.Controllers
                     }
                 };
 
-                var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_property_surety_bond_dixon_bloemendal", new
                 {
@@ -1657,7 +1653,7 @@ namespace KoreNet.API.Controllers
                     kcsaVaultReference = "KCSA Vault (500B EUR Kore Collective SA)",
                     purpose = "sovereign_property_surety",
                     reference = "BLC-001",
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -1705,7 +1701,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 450000000m,
                     Currency = "ZAR",
@@ -2780,47 +2776,33 @@ namespace KoreNet.API.Controllers
         [HttpPost("pay-williams-hunt-8500000-zar")]
         public async Task<IActionResult> PayWilliamsHunt8500000ZAR()
         {
-            try
+            var correlationId = Guid.NewGuid().ToString();
+            const string code = "TRANSFER_CONNECTOR_UNAVAILABLE";
+            const string message =
+                "Williams Hunt beneficiary transfer is not wired into a real settlement rail in this deployment. Payment execution is fail-closed; no transfer was performed.";
+
+            _logger.LogCritical(
+                "[FAILGATE] pay-williams-hunt-8500000-zar rejected (no real transfer connector). correlationId={CorrelationId}",
+                correlationId);
+
+            await _auditTrail.LogAsync("williams_hunt_transfer_failclosed", new
             {
-                _logger.LogInformation("Processing 8.5M ZAR payment from KCSA vault at ABSA to Williams Hunt");
+                correlationId,
+                amount = 8500000.0M,
+                currency = "ZAR",
+                beneficiary = "Williams Hunt",
+                code,
+                message,
+                timestamp = DateTime.UtcNow
+            });
 
-                var transferRequest = new
-                {
-                    Amount = 8500000.0M,
-                    Currency = "ZAR",
-                    SourceVault = "KCSA-500B-EUR",
-                    SourceBank = "ABSA",
-                    Beneficiary = "Williams Hunt",
-                    Purpose = "Vault to Beneficiary Transfer",
-                    AuthorizedBy = "Bryan Maiden",
-                    VaultId = "550e8400-e29b-41d4-a716-446655440000"
-                };
-
-                var transferResult = new
-                {
-                    Success = true,
-                    TransferId = $"KCSA-WH-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Amount = 8500000.0M,
-                    Currency = "ZAR",
-                    SourceVault = "KCSA 500B EUR Vault",
-                    SourceBank = "ABSA",
-                    Beneficiary = "Williams Hunt",
-                    MT103Reference = $"MT103-WH-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Status = "Completed",
-                    ProcessedAt = DateTime.UtcNow,
-                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" },
-                    Signatures = new List<string> { "General Benjii", "BW Maiden" }
-                };
-
-                _logger.LogInformation("Williams Hunt payment processed successfully: {TransferId}", transferResult.TransferId);
-
-                return Ok(transferResult);
-            }
-            catch (Exception ex)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
             {
-                _logger.LogError(ex, "Failed to process Williams Hunt 8.5M ZAR payment");
-                return StatusCode(500, new { Error = "Williams Hunt payment failed", Details = ex.Message });
-            }
+                success = false,
+                correlationId,
+                code,
+                message
+            });
         }
         /// <summary>
         /// Process Wilko Accounting Transfer.
@@ -2879,7 +2861,7 @@ namespace KoreNet.API.Controllers
                         currency = request.Currency,
                         beneficiary = request.BeneficiaryName,
                         accountNumber = request.AccountNumber,
-                        mt103Reference = $"MT103-WILKO-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                        settlementReference = settlementResult.SettlementId,
                         settlementStatus = settlementResult.Status,
                         processedAt = DateTime.UtcNow
                     });
@@ -2888,7 +2870,7 @@ namespace KoreNet.API.Controllers
                     {
                         Success = true,
                         TransferId = transferId,
-                        MT103Reference = $"MT103-WILKO-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                        MT103Reference = settlementResult.SettlementId,
                         Amount = request.Amount,
                         Currency = request.Currency,
                         BeneficiaryAccount = request.AccountNumber,
@@ -2964,7 +2946,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_infinite_power_solutions", new
                 {
@@ -2975,7 +2957,7 @@ namespace KoreNet.API.Controllers
                     currency = "USD",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -3019,7 +3001,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "USD",
@@ -3079,8 +3061,8 @@ namespace KoreNet.API.Controllers
                 var insuranceMd = await certificateService.GenerateInsuranceCertificateAsync(
                     bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName, 2000000000m, "USD");
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
-                var mt103Ref = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
-                var callGuide = guides.BuildCallGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", mt103Ref);
+                var internalRef = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                var callGuide = guides.BuildCallGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", internalRef);
                 var verifyGuide = guides.BuildVerifyGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", meta?.LickHash ?? "", null);
 
                 var renderResult = await renderer.RenderCompositeAsync(koreId, "CIS_Surety_Bond_2B_USD", lloydsMd, insuranceMd, callGuide, verifyGuide, qr, HttpContext.RequestAborted);
@@ -3097,7 +3079,7 @@ namespace KoreNet.API.Controllers
                     accountNumber,
                     routing,
                     swift,
-                    mt103Ref,
+                    internalRef,
                     koreId,
                     pdfPath,
                     sha
@@ -3114,7 +3096,7 @@ namespace KoreNet.API.Controllers
                     accountNumber,
                     routing,
                     swift,
-                    mt103Reference = mt103Ref,
+                    internalReference = internalRef,
                     koreId,
                     secureCode = meta?.SecureCode,
                     verificationUrl = meta?.VerificationUrl,
@@ -3278,7 +3260,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_bet_el_billionaires", new
                 {
@@ -3289,7 +3271,7 @@ namespace KoreNet.API.Controllers
                     currency = "ZAR",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -3333,7 +3315,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 5000000000m,
                     Currency = "ZAR",
@@ -3403,7 +3385,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_advocate_basson", new
                 {
@@ -3414,7 +3396,7 @@ namespace KoreNet.API.Controllers
                     currency = "ZAR",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -3458,7 +3440,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "ZAR",
@@ -3528,7 +3510,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_b_riley", new
                 {
@@ -3539,7 +3521,7 @@ namespace KoreNet.API.Controllers
                     currency = "ZAR",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -3583,7 +3565,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "ZAR",
@@ -3653,7 +3635,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_b_maiden", new
                 {
@@ -3664,7 +3646,7 @@ namespace KoreNet.API.Controllers
                     currency = "ZAR",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -3708,7 +3690,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "ZAR",
@@ -3778,7 +3760,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_luke_lee", new
                 {
@@ -3789,7 +3771,7 @@ namespace KoreNet.API.Controllers
                     currency = "USD",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -3833,7 +3815,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "USD",
@@ -3903,7 +3885,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_general_benjii", new
                 {
@@ -3914,7 +3896,7 @@ namespace KoreNet.API.Controllers
                     currency = "USD",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -3958,7 +3940,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "USD",
@@ -4028,7 +4010,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_denzil_thomas", new
                 {
@@ -4039,7 +4021,7 @@ namespace KoreNet.API.Controllers
                     currency = "EUR",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -4084,7 +4066,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 10000000000m,
                     Currency = "EUR",
@@ -4154,7 +4136,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_latham_dixon", new
                 {
@@ -4165,7 +4147,7 @@ namespace KoreNet.API.Controllers
                     currency = "USD",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -4209,7 +4191,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "USD",
@@ -4279,7 +4261,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_brian_esposito", new
                 {
@@ -4290,7 +4272,7 @@ namespace KoreNet.API.Controllers
                     currency = "USD",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -4336,7 +4318,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 500000000m,
                     Currency = "USD",
@@ -4406,7 +4388,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-{bondId[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_s_moyo", new
                 {
@@ -4417,7 +4399,7 @@ namespace KoreNet.API.Controllers
                     currency = "ZAR",
                     transferId = transferResult.TransferId,
                     sourceVaultId = kcsaVaultId,
-                    mt103Reference,
+                    internalReference,
                     certificateId,
                     immediateDrawdownExecuted = true,
                     insuranceWrapped = true,
@@ -4449,7 +4431,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 150000000m,
                     Currency = "ZAR",
@@ -4529,7 +4511,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var mt103Reference = $"MT103-JESSE-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-JESSE-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
                 var lloydsResult = new SovereignSuretyBondResult
@@ -4539,7 +4521,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "USD",
@@ -4587,7 +4569,7 @@ namespace KoreNet.API.Controllers
                     amount = 1000000000m,
                     beneficiary = "Jesse Brookes",
                     accountNumber = "JESSE-BROOKES-USD",
-                    mt103Reference,
+                    internalReference,
                     settlementStatus = settlementResult.Status,
                     lloydsCertificateFile = lloydsCertificateFileName,
                     nonLloydsCertificateFile = nonLloydsCertificateFileName
@@ -4600,7 +4582,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "USD",
@@ -4680,7 +4662,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var mt103Reference = $"MT103-MANNY-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-MANNY-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -4719,7 +4701,7 @@ namespace KoreNet.API.Controllers
                     amount = 5000000000m,
                     beneficiary = "Manny Potes",
                     accountNumber = "MANNY-POTES-USD",
-                    mt103Reference,
+                    internalReference,
                     settlementStatus = settlementResult.Status,
                     lloydsCertificateFile = lloydsCertificateFileName,
                     nonLloydsCertificateFile = nonLloydsCertificateFileName
@@ -4732,7 +4714,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 5000000000m,
                     Currency = "USD",
@@ -4813,7 +4795,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var mt103Reference = $"MT103-MENSAH-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-MENSAH-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -4839,7 +4821,7 @@ namespace KoreNet.API.Controllers
                     amount = 1000000000m,
                     beneficiary = "Mensah",
                     accountNumber = "MENSAH-TOGO-ECOBANK-USD",
-                    mt103Reference,
+                    internalReference,
                     settlementStatus = settlementResult.Status,
                     nonLloydsCertificateFile = nonLloydsCertificateFileName,
                     bankDetails = "Ecobank Togo"
@@ -4852,7 +4834,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "USD",
@@ -4932,7 +4914,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var mt103Reference = $"MT103-MEDIA-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-MEDIA-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -4971,7 +4953,7 @@ namespace KoreNet.API.Controllers
                     amount = 100000000m,
                     beneficiary = "Media Law Group",
                     accountNumber = "MEDIA-LAW-GROUP-USD",
-                    mt103Reference,
+                    internalReference,
                     settlementStatus = settlementResult.Status,
                     lloydsCertificateFile = lloydsCertificateFileName,
                     nonLloydsCertificateFile = nonLloydsCertificateFileName
@@ -4984,7 +4966,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "USD",
@@ -5065,7 +5047,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var mt103Reference = $"MT103-AMBIENT-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-AMBIENT-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -5091,7 +5073,7 @@ namespace KoreNet.API.Controllers
                     amount = 50000000000m,
                     beneficiary = "Ambient Morrison Connect",
                     accountNumber = "AMBIENT-MORRISON-CONNECT-USD",
-                    mt103Reference,
+                    internalReference,
                     settlementStatus = settlementResult.Status,
                     lloydsCertificateFile = lloydsCertificateFileName,
                     bondType = "Lloyd's Wrapped Only"
@@ -5104,7 +5086,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 50000000000m,
                     Currency = "USD",
@@ -5179,7 +5161,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var mt103Reference = $"MT103-10M-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-10M-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -5220,7 +5202,7 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     beneficiary = request.BeneficiaryName,
                     accountNumber = request.AccountNumber,
-                    mt103Reference,
+                    internalReference,
                     lloydsCertificateFile = lloydsCertificateFileName,
                     nonLloydsCertificateFile = nonLloydsCertificateFileName
                 });
@@ -5232,7 +5214,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = request.Amount,
                     Currency = request.Currency,
@@ -5312,7 +5294,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var mt103Reference = $"MT103-MFUNDO-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-MFUNDO-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
@@ -5351,7 +5333,7 @@ namespace KoreNet.API.Controllers
                     amount = 1000000000m,
                     beneficiary = "Mfundo Nela",
                     accountNumber = "MFUNDO-NELA-USD",
-                    mt103Reference,
+                    internalReference,
                     settlementStatus = settlementResult.Status,
                     lloydsCertificateFile = lloydsCertificateFileName,
                     nonLloydsCertificateFile = nonLloydsCertificateFileName
@@ -5364,7 +5346,7 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "USD",
@@ -5462,7 +5444,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var mt103Reference = $"MT103-CALL-{DateTime.UtcNow:yyyyMMddHHmmss}-{callKoreID[..8].ToUpper()}";
+                var internalReference = $"KORE-INT-CALL-{DateTime.UtcNow:yyyyMMddHHmmss}-{callKoreID[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("bond_call_completed", new
                 {
@@ -5472,7 +5454,7 @@ namespace KoreNet.API.Controllers
                     amount = request.CallAmount,
                     beneficiary = request.BeneficiaryName,
                     accountNumber = request.AccountNumber,
-                    mt103Reference,
+                    internalReference,
                     settlementStatus = settlementResult.Status
                 });
 
@@ -5481,7 +5463,7 @@ namespace KoreNet.API.Controllers
                     Success = true,
                     CallKoreID = callKoreID,
                     TransferID = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
+                    MT103Reference = string.Empty,
                     ProcessedAt = DateTime.UtcNow,
                     Message = $"Bond call processed successfully - {request.CallAmount:C} ZAR transferred to {request.BeneficiaryName}"
                 });
