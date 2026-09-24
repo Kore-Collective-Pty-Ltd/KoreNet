@@ -260,6 +260,10 @@ import {
   MCP_CATALOG_SYNC_RUNBOOK_ID,
 } from './mcpCatalogSyncRunbook';
 import {
+  dispatchMcpCatalogPortRepairRunbook,
+  MCP_CATALOG_PORT_REPAIR_RUNBOOK_ID,
+} from './mcpCatalogPortRepairRunbook';
+import {
   dispatchOmegaFinalRolloutRunbook,
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
   MCP_BOB_ROLLOUT_RUNBOOK_ID,
@@ -4161,6 +4165,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Additively reconciles Verification, Skills, Testing, and Logic Apps in the exact chat-gateway MCP ConfigMap, preserves all unknown entries, uses resourceVersion conflict protection, verifies the internal catalogue endpoint, and restores the byte-exact original catalog on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
+  },
+  {
+    runbookId: MCP_CATALOG_PORT_REPAIR_RUNBOOK_ID,
+    title: 'MCP Chat Gateway Catalogue Port Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_CATALOG_PORT_REPAIR_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-configmap-sync',
+    requiredParams: [
+      'namespace', 'configMap', 'dataKey', 'minimumBaselineEntries', 'preserveUnknownEntries',
+      'rollbackOnFailure', 'expectedRepairs', 'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-CATALOG-PORT-REPAIR-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Rewrites ONLY the port of in-cluster defaultBaseUrl entries in the exact chat-gateway MCP ConfigMap whose port differs from the live Service in korenet-copilot and where that Service exposes exactly one port. The approved expectedRepairs key set must equal the live plan or execution refuses. Never adds, removes, or re-keys entries; entries in other namespaces or with missing/multi-port Services are reported only. resourceVersion conflict protection, post-patch re-plan verification, and byte-exact rollback. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
   },
   {
     runbookId: KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
@@ -10344,6 +10371,29 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
             `Review ConfigMap baseline, additive merge, chat-gateway verification, and rollback diagnostics.`
+        );
+      }
+    } else if (runbookId === MCP_CATALOG_PORT_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchMcpCatalogPortRepairRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
+            `Review the port-repair plan vs approved expectedRepairs, Service port reads, and rollback diagnostics.`
         );
       }
     } else if (runbookId === QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID) {

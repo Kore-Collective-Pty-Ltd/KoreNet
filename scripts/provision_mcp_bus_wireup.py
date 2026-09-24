@@ -19,6 +19,7 @@ Required env vars:
 """
 
 from __future__ import annotations
+
 import logging
 import os
 import sys
@@ -274,54 +275,125 @@ BOND_SB_SUBSCRIPTIONS: dict[str, list[str]] = {
         "teams-dispatcher",
     ],
     # Error topics — each MCP module subscribes to all error topics
-    "korenet-payment-errors": ["ops-integration", "control-plane", "mcp-korenet", "error-archiver", "alert-dispatcher"],
-    "korenet-settlement-errors": ["ops-integration", "control-plane", "mcp-korenet", "error-archiver", "alert-dispatcher"],
-    "korenet-infrastructure-errors": ["ops-integration", "control-plane", "mcp-korenet", "error-archiver", "alert-dispatcher"],
-    "korenet-vault-errors": ["ops-integration", "control-plane", "mcp-korenet", "error-archiver", "alert-dispatcher"],
-    "korenet-compliance-errors": ["ops-integration", "control-plane", "mcp-korenet", "error-archiver", "alert-dispatcher"],
-    "quest-campaign-events": ["control-plane", "mcp-korenet", "quest-consumer", "ops-integration"],
+    "korenet-payment-errors": [
+        "ops-integration",
+        "control-plane",
+        "mcp-korenet",
+        "error-archiver",
+        "alert-dispatcher",
+    ],
+    "korenet-settlement-errors": [
+        "ops-integration",
+        "control-plane",
+        "mcp-korenet",
+        "error-archiver",
+        "alert-dispatcher",
+    ],
+    "korenet-infrastructure-errors": [
+        "ops-integration",
+        "control-plane",
+        "mcp-korenet",
+        "error-archiver",
+        "alert-dispatcher",
+    ],
+    "korenet-vault-errors": [
+        "ops-integration",
+        "control-plane",
+        "mcp-korenet",
+        "error-archiver",
+        "alert-dispatcher",
+    ],
+    "korenet-compliance-errors": [
+        "ops-integration",
+        "control-plane",
+        "mcp-korenet",
+        "error-archiver",
+        "alert-dispatcher",
+    ],
+    "quest-campaign-events": [
+        "control-plane",
+        "mcp-korenet",
+        "quest-consumer",
+        "ops-integration",
+    ],
     "quest-decision-log": ["control-plane", "mcp-korenet", "quest-archiver"],
 }
 
 # ── EventHub consumer groups: {hub_name: [consumer_group, ...]} ──────────────
 EH_CONSUMER_GROUPS: dict[str, list[str]] = {
     "agent-fleet-events": [
-        "mcp-eventbus", "mcp-control-plane", "mcp-korenet",
-        "mcp-github", "mcp-graph", "fleet-monitor",
+        "mcp-eventbus",
+        "mcp-control-plane",
+        "mcp-korenet",
+        "mcp-github",
+        "mcp-graph",
+        "fleet-monitor",
     ],
     "agent-training-events": [
-        "mcp-korenet", "mcp-control-plane", "mcp-graph", "training-archiver",
+        "mcp-korenet",
+        "mcp-control-plane",
+        "mcp-graph",
+        "training-archiver",
     ],
     "compliance-events": [
-        "mcp-settlement", "mcp-payments", "mcp-korenet",
-        "mcp-atomic-settlement", "mcp-escrow-smart-contracts", "compliance-archiver",
+        "mcp-settlement",
+        "mcp-payments",
+        "mcp-korenet",
+        "mcp-atomic-settlement",
+        "mcp-escrow-smart-contracts",
+        "compliance-archiver",
     ],
     "control-plane-events": [
-        "mcp-control-plane", "mcp-korenet", "mcp-eventbus",
-        "mcp-runbook-executor", "mcp-graph", "ops-monitor",
+        "mcp-control-plane",
+        "mcp-korenet",
+        "mcp-eventbus",
+        "mcp-runbook-executor",
+        "mcp-graph",
+        "ops-monitor",
     ],
     "escalation-events": [
-        "mcp-control-plane", "mcp-runbook-executor",
-        "mcp-graph", "escalation-archiver", "ops-monitor",
+        "mcp-control-plane",
+        "mcp-runbook-executor",
+        "mcp-graph",
+        "escalation-archiver",
+        "ops-monitor",
     ],
     "gbcc-events": [
-        "mcp-koreoracle", "mcp-korenet", "mcp-graph", "gbcc-monitor",
+        "mcp-koreoracle",
+        "mcp-korenet",
+        "mcp-graph",
+        "gbcc-monitor",
     ],
     "korenet-canonical-events": [
-        "mcp-korenet", "mcp-settlement", "mcp-payments",
-        "mcp-atomic-settlement", "mcp-escrow-smart-contracts", "mcp-ull",
-        "mcp-koreoracle", "canonical-archiver",
+        "mcp-korenet",
+        "mcp-settlement",
+        "mcp-payments",
+        "mcp-atomic-settlement",
+        "mcp-escrow-smart-contracts",
+        "mcp-ull",
+        "mcp-koreoracle",
+        "canonical-archiver",
     ],
     "persona-events": [
-        "mcp-graph", "mcp-korenet", "persona-monitor",
+        "mcp-graph",
+        "mcp-korenet",
+        "persona-monitor",
     ],
     "sentinel-events": [
-        "mcp-control-plane", "mcp-korenet", "mcp-eventbus",
-        "mcp-graph", "sentinel-monitor",
+        "mcp-control-plane",
+        "mcp-korenet",
+        "mcp-eventbus",
+        "mcp-graph",
+        "sentinel-monitor",
     ],
     "settlement-events": [
-        "mcp-settlement", "mcp-atomic-settlement", "mcp-escrow-smart-contracts",
-        "mcp-ull", "mcp-korenet", "mcp-payments", "settlement-archiver",
+        "mcp-settlement",
+        "mcp-atomic-settlement",
+        "mcp-escrow-smart-contracts",
+        "mcp-ull",
+        "mcp-korenet",
+        "mcp-payments",
+        "settlement-archiver",
     ],
 }
 
@@ -336,6 +408,7 @@ def _ensure_topic(sb_admin, topic_name: str, created: list, skipped: list) -> No
         pass
     try:
         from azure.servicebus.management import TopicProperties
+
         sb_admin.create_topic(
             topic_name,
             enable_partitioning=True,
@@ -352,7 +425,9 @@ def _ensure_topic(sb_admin, topic_name: str, created: list, skipped: list) -> No
             log.error("FAILED to create topic %s: %s", topic_name, exc)
 
 
-def _ensure_subscription(sb_admin, topic: str, sub: str, created: list, skipped: list) -> None:
+def _ensure_subscription(
+    sb_admin, topic: str, sub: str, created: list, skipped: list
+) -> None:
     """Create subscription if it doesn't exist."""
     try:
         sb_admin.get_subscription(topic, sub)
@@ -371,8 +446,9 @@ def _ensure_subscription(sb_admin, topic: str, sub: str, created: list, skipped:
             log.error("FAILED sub %s/%s: %s", topic, sub, exc)
 
 
-def _ensure_consumer_group(eh_mgmt_client, eh_namespace: str, hub: str, cg: str,
-                           created: list, skipped: list) -> None:
+def _ensure_consumer_group(
+    eh_mgmt_client, eh_namespace: str, hub: str, cg: str, created: list, skipped: list
+) -> None:
     """Create EventHub consumer group if it doesn't exist."""
     # Default consumer group always exists
     if cg == "$Default":
@@ -389,13 +465,17 @@ def _ensure_consumer_group(eh_mgmt_client, eh_namespace: str, hub: str, cg: str,
         if "already" in str(exc).lower():
             skipped.append(f"{hub}/{cg}")
         else:
-            log.warning("consumer group %s/%s: %s (may need ARM permissions)", hub, cg, exc)
+            log.warning(
+                "consumer group %s/%s: %s (may need ARM permissions)", hub, cg, exc
+            )
 
 
 def run() -> int:
     bond_conn = os.environ.get("BOND_SERVICEBUS_CONNECTION_STRING", "")
     eh_conn = os.environ.get("EVENTHUB_CONNECTION_STRING", "")
-    eh_namespace = os.environ.get("EVENTHUB_NAMESPACE", "korenet-eventhub-ns.servicebus.windows.net")
+    eh_namespace = os.environ.get(
+        "EVENTHUB_NAMESPACE", "korenet-eventhub-ns.servicebus.windows.net"
+    )
 
     if not bond_conn:
         log.error("BOND_SERVICEBUS_CONNECTION_STRING not set")
@@ -405,6 +485,7 @@ def run() -> int:
     log.info("Step 1: Provisioning Service Bus topics and subscriptions...")
     try:
         from azure.servicebus.management import ServiceBusAdministrationClient
+
         sb_admin = ServiceBusAdministrationClient.from_connection_string(bond_conn)
     except ImportError:
         log.error("azure-servicebus not installed. pip install azure-servicebus")
@@ -424,8 +505,10 @@ def run() -> int:
 
     log.info(
         "SB Topics: created=%d skipped=%d | Subscriptions: created=%d skipped=%d",
-        len(topics_created), len(topics_skipped),
-        len(subs_created), len(subs_skipped),
+        len(topics_created),
+        len(topics_skipped),
+        len(subs_created),
+        len(subs_skipped),
     )
 
     # ── Step 2: EventHub consumer groups ─────────────────────────────────────
@@ -434,19 +517,32 @@ def run() -> int:
     cg_skipped: list = []
 
     if not eh_conn:
-        log.warning("EVENTHUB_CONNECTION_STRING not set — skipping EventHub consumer groups")
+        log.warning(
+            "EVENTHUB_CONNECTION_STRING not set — skipping EventHub consumer groups"
+        )
     else:
         try:
-            from azure.mgmt.eventhub import EventHubManagementClient
             from azure.identity import DefaultAzureCredential
-            sub_id = os.environ.get("AZURE_SUBSCRIPTION_ID", "5ebb02ce-71f3-409b-91d3-e33bd7352b03")
+            from azure.mgmt.eventhub import EventHubManagementClient
+
+            sub_id = os.environ.get(
+                "AZURE_SUBSCRIPTION_ID", "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+            )
             eh_client = EventHubManagementClient(DefaultAzureCredential(), sub_id)
             for hub, cgs in EH_CONSUMER_GROUPS.items():
                 for cg in cgs:
-                    _ensure_consumer_group(eh_client, eh_namespace, hub, cg, cg_created, cg_skipped)
-            log.info("EH Consumer groups: created=%d skipped=%d", len(cg_created), len(cg_skipped))
+                    _ensure_consumer_group(
+                        eh_client, eh_namespace, hub, cg, cg_created, cg_skipped
+                    )
+            log.info(
+                "EH Consumer groups: created=%d skipped=%d",
+                len(cg_created),
+                len(cg_skipped),
+            )
         except ImportError:
-            log.warning("azure-mgmt-eventhub not installed — consumer groups skipped (pip install azure-mgmt-eventhub azure-identity)")
+            log.warning(
+                "azure-mgmt-eventhub not installed — consumer groups skipped (pip install azure-mgmt-eventhub azure-identity)"
+            )
         except Exception as exc:
             log.warning("EventHub consumer group provisioning failed: %s", exc)
 
@@ -459,4 +555,5 @@ def run() -> int:
     return 0
 
 
-if __name__ == "__main__"
+if __name__ == "__main__":
+    raise SystemExit(run())

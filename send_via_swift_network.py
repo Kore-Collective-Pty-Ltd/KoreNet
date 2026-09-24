@@ -4,11 +4,11 @@ Send payments via SWIFT Network through Block3/UETR Patch Processor
 Processes MT103 messages and transmits to SWIFTNet FIN
 """
 
+import datetime
+import hashlib
 import json
 import uuid
-import datetime
 from datetime import timezone
-import hashlib
 
 EMIRATES_FILE = "emirates_50m_usd_EMIRATES-USD-20251020005801.json"
 BARCLAYS_FILE = "barclays_5b_gbp_BARCLAYS-GBP-20251020005801.json"
@@ -41,11 +41,11 @@ def generate_swift_mt103_message(transfer_data):
 {{4:
 :20:{swift_details.get('field20', '')}
 :32A:{swift_details.get('field32A', '')}
-:50K:{swift_details.get('field50K', '').replace('\\n', chr(10))}
+:50K:{swift_details.get('field50K', '').replace(chr(92) + 'n', chr(10))}
 :52A:{swift_details.get('field52A', '')}
 :57A:{swift_details.get('field57A', '')}
-:59:{swift_details.get('field59', '').replace('\\n', chr(10))}
-:70:{swift_details.get('field70', '').replace('\\n', chr(10))}
+:59:{swift_details.get('field59', '').replace(chr(92) + 'n', chr(10))}
+:70:{swift_details.get('field70', '').replace(chr(92) + 'n', chr(10))}
 :71A:{swift_details.get('field71A', '')}
 :72:{swift_details.get('field72', '')}
 -}}"""
