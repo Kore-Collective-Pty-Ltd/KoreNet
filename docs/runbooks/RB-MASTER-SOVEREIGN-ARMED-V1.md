@@ -36,6 +36,7 @@ phrase. No in-place promotion of the shadow runbook is permitted.
 - pnrPreflightRequired: true
 - quorumRequired: true
 - confirmationPhraseRequired: true
+- mlIngestionRequired: true (full-system ingestion to Foundry for agent training)
 
 Any missing prerequisite or policy mismatch is a hard stop with
 `RUNBOOK_EXECUTION_REJECTED` emitted to `korenet-infrastructure-errors`.
@@ -78,6 +79,52 @@ failing gate and reason; stop.
   choke point — there is no alternate armed path.
 - Dry-run harness: tests/run_rb_master_sovereign_armed_preflight.py (refuses by
   default; proves fail-closed).
+- ML ingestion: korenet_infrastructure/ml_feedback (`FeedbackLoop.run_cycle` ->
+  `FeedbackIngestor.ingest_all`); entrypoint `python -m korenet_infrastructure.ml_feedback`.
+
+## 5a) Full-System ML Ingestion to Foundry (Agent Training)
+
+After — and only after — the arming gate returns an allowed decision and the
+executor dispatches, the runbook drives a governed ML-ingestion cycle that feeds
+Microsoft Foundry for sovereign agent training. It ingests **all** KoreNet
+system data, not just agent traces.
+
+Pipeline (`ingest -> curate -> stage -> evaluate -> gate -> publish`):
+
+1. **Ingest** — `FeedbackIngestor.ingest_all` drains every configured source in
+   peek-lock mode, acking each message exactly once (`complete` / `abandon` /
+   `dead_letter`):
+   - `korenet-ai-feedback` (subscription `ml-feedback-loop`, **strict** mode —
+     agent-interaction traces).
+   - All system-data topics on dedicated `ml-ingest` subscriptions, **system**
+     (tolerant) mode: `korenet-payment-errors`, `korenet-settlement-errors`,
+     `korenet-compliance-errors`, `korenet-infrastructure-errors`,
+     `korenet-vault-errors`, `korenet-graph-events`, `korenet-github-events`,
+     `sentinel-events`.
+2. **Curate** — normalise, quality-gate, and de-duplicate into Foundry
+   evaluation rows.
+3. **Stage** — `OneLakeStager.upload` writes the dataset to OneLake/Fabric
+   (Fabric-first; no direct DB writes).
+4. **Evaluate** — `FoundryEvaluator.submit` runs the dataset against the Foundry
+   project (`FOUNDRY_PROJECT_ENDPOINT`).
+5. **Gate** — `PromotionGate` scores the evaluation metrics.
+6. **Publish** — the promotion verdict is published to
+   `korenet-ai-feedback-verdicts` with `correlationId`.
+
+Safety properties of the ingestion stage:
+
+- **Non-destructive**: every system topic is consumed on its own dedicated
+  `ml-ingest` subscription, so live operational consumers are unaffected.
+- **No wrongful dead-lettering**: heterogeneous system telemetry is mapped
+  tolerantly (`AgentTraceEvent.from_system_event`) — missing `agent_id` is
+  synthesised from the source/component/topic; only non-object payloads are
+  dead-lettered as genuine corruption.
+- **Fabric-first**: datasets land in OneLake via Fabric, never direct DB writes.
+- **Fail-closed**: the stage runs only on an allowed gate decision and aborts if
+  the kill-switch is armed; every cycle emits to EventBus with a `correlationId`.
+- **Configurable**: `FEEDBACK_INGEST_ALL_SYSTEM_DATA` (default `true`) and
+  `FEEDBACK_SOURCES` (explicit JSON or `topic:sub:mode` CSV) control the source
+  set without code changes.
 
 ## 6) Current Status
 
@@ -97,6 +144,9 @@ provided to the executor by a human operator.
 - No bypass of PNR preflight, kill-switch, or confirmation phrase.
 - No direct DB writes; all mutations via Fabric gateway with audit.
 - No hidden side-effects; every stage emits to EventBus with correlationId.
+- ML ingestion must not run before an allowed gate decision, must consume
+  system topics only on dedicated `ml-ingest` subscriptions (non-destructive),
+  and must stage datasets to OneLake/Fabric — never to a direct datastore.
 
 ## 8) Acceptance Criteria
 
@@ -105,3 +155,6 @@ provided to the executor by a human operator.
 - PNR preflight + quorum + kill-switch + confirmation phrase all enforced.
 - Quorum request artifact exists and is unsigned until real signers act.
 - Dry-run harness demonstrates REFUSED with a structured rejection event.
+- Full-system ML ingestion to Foundry is wired (`korenet_infrastructure.ml_feedback`),
+  covers all system-data topics, is non-destructive, Fabric-first, and runs only
+  on an allowed gate decision to feed sovereign agent training.
