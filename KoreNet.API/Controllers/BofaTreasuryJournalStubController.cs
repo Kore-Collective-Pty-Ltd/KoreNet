@@ -51,7 +51,7 @@ public class BofaTreasuryJournalStubController : ControllerBase
         var correlationId = Guid.NewGuid().ToString();
         var timestamp = DateTime.UtcNow.ToString("O");
 
-        // Echo only inbound reference fields for traceability ΓÇö never a success/EXECUTED claim.
+        // Echo only inbound reference fields for traceability — never a success/EXECUTED claim.
         var context = new Dictionary<string, object?>
         {
             ["operation"] = operation,
