@@ -1,0 +1,93 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.43.8.12551",
+      "templateHash": "13405016137556906579"
+    }
+  },
+  "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]",
+      "metadata": {
+        "description": "Azure region for the user-assigned managed identity."
+      }
+    },
+    "identityName": {
+      "type": "string",
+      "defaultValue": "uami-msfabric-integration-korenet-prod",
+      "metadata": {
+        "description": "Name of the dedicated Microsoft Fabric integration identity."
+      }
+    },
+    "oidcIssuer": {
+      "type": "string",
+      "metadata": {
+        "description": "AKS OIDC issuer URL."
+      }
+    },
+    "serviceAccountNamespace": {
+      "type": "string",
+      "defaultValue": "default",
+      "metadata": {
+        "description": "Kubernetes namespace containing the integration ServiceAccount."
+      }
+    },
+    "serviceAccountName": {
+      "type": "string",
+      "defaultValue": "microsoftfabric-integration-sa",
+      "metadata": {
+        "description": "Kubernetes ServiceAccount federated to this identity."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "name": "[parameters('identityName')]",
+      "location": "[parameters('location')]",
+      "tags": {
+        "workload": "microsoft-fabric-integration",
+        "environment": "production",
+        "owner": "korenet"
+      }
+    },
+    {
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials",
+      "apiVersion": "2023-01-31",
+      "name": "[format('{0}/{1}', parameters('identityName'), 'aks-msfabric-integration')]",
+      "properties": {
+        "audiences": [
+          "api://AzureADTokenExchange"
+        ],
+        "issuer": "[parameters('oidcIssuer')]",
+        "subject": "[format('system:serviceaccount:{0}:{1}', parameters('serviceAccountNamespace'), parameters('serviceAccountName'))]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName'))]"
+      ]
+    }
+  ],
+  "outputs": {
+    "identityResourceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName'))]"
+    },
+    "clientId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName')), '2023-01-31').clientId]"
+    },
+    "principalId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName')), '2023-01-31').principalId]"
+    },
+    "federatedCredentialName": {
+      "type": "string",
+      "value": "aks-msfabric-integration"
+    }
+  }
+}

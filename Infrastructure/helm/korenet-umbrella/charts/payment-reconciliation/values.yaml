@@ -5,7 +5,7 @@ image:
   # Populated only from a validated RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001 receipt.
   digest: "sha256:5445d54450af370659bf2f61d31a3eb4cb1516c854931f0a37345cc09bfd1d5e"
   pullPolicy: Always
-  tag: "77.7.7@sha256:75f751395ff5167e35df95c2c124f33cb7fa42049a49c846f7a753984661d930"
+  tag: "77.7.7@sha256:5445d54450af370659bf2f61d31a3eb4cb1516c854931f0a37345cc09bfd1d5e"
 imagePullSecrets: []
 serviceAccount:
   create: true
@@ -294,7 +294,7 @@ cronJobs:
     schedule: '*/15 * * * *'
     image:
       repository: curlimages/curl
-      tag: "77.7.7@sha256:75f751395ff5167e35df95c2c124f33cb7fa42049a49c846f7a753984661d930"
+      tag: "8.11.0"
     command:
     - /bin/sh
     - -c
