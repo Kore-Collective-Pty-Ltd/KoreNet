@@ -14,7 +14,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: migration
-          image: korenetsacr.azurecr.io/korenet-api:sov-full-remediation-20260525c
+          image: korenetsacr.azurecr.io/korenet-api:77.7.7
           imagePullPolicy: IfNotPresent
           command:
             - sh

@@ -17,4 +17,4 @@ spec:
     spec:
       containers:
         - name: korenet-infrastructure-fastapi
-          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:93b900d774-nc
+          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:77.7.7
