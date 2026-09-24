@@ -46,11 +46,21 @@ spec:
             # Critical secret-backed env vars -- always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
             # fail-closed C# services from starting with missing credentials.
+            - name: VECTOR_ZULU_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-vector-zulu-credentials
+                  key: VECTOR_ZULU_JWT_SECRET
+            - name: VECTOR_ZULU_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-vector-zulu-credentials
+                  key: VECTOR_ZULU_LICK_KEY
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-servicebus-connection-string
+                  key: SERVICEBUS_CONNECTION_STRING
             # KoreNet.API Program.cs reads the Service Bus connection via
             # Configuration.GetConnectionString("ServiceBus") with a fallback to
             # AZURE_SERVICEBUS_CONNECTION_STRING -- it does NOT read the legacy
@@ -62,7 +72,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ConnectionStrings__ServiceBus
+                  key: SERVICEBUS_CONNECTION_STRING
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:

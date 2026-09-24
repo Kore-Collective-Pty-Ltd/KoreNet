@@ -30,7 +30,9 @@ GPI_STATUSES = GPI_COMPLETE | {"ACSP", "RJCT", "PDNG", "CANC", "ACWC"}
 
 
 def _http_get(url: str, headers: dict) -> dict:
-    req = urllib.request.Request(url, headers={**headers, "Accept": "application/json"}, method="GET")
+    req = urllib.request.Request(
+        url, headers={**headers, "Accept": "application/json"}, method="GET"
+    )
     try:
         with urllib.request.urlopen(req, timeout=45) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
@@ -87,7 +89,11 @@ def _probe_gpi(uetr: str, headers: dict) -> dict:
         verdict = "GPI_UNRESOLVED"
 
     return {
-        "probes": {"transfer_track": track, "uetr_search": uetr_search, "swift_tracker": swift_tracker},
+        "probes": {
+            "transfer_track": track,
+            "uetr_search": uetr_search,
+            "swift_tracker": swift_tracker,
+        },
         "gpi_status": gpi or None,
         "status_source": status_source,
         "verdict": verdict,
@@ -109,9 +115,13 @@ def main() -> int:
     pack = json.loads(pack_path.read_text(encoding="utf-8"))
     uetr_map: dict[str, str] = {}
     if manifest_path.is_file():
-        uetr_map = json.loads(manifest_path.read_text(encoding="utf-8")).get("uetrs") or {}
+        uetr_map = (
+            json.loads(manifest_path.read_text(encoding="utf-8")).get("uetrs") or {}
+        )
 
-    swift_lines = [p for p in pack.get("employee_payments", []) if p.get("rail") == RAIL_SWIFT_MX]
+    swift_lines = [
+        p for p in pack.get("employee_payments", []) if p.get("rail") == RAIL_SWIFT_MX
+    ]
     pack_map = {str(p["beneficiary_id"]): p for p in pack.get("employee_payments", [])}
 
     token = os.environ.get("SENTINEL_BEARER", "").strip()
@@ -168,7 +178,8 @@ def main() -> int:
             "gpi_not_found": len(gpi_rows) - gpi_tracked,
             "verdicts": dict(verdicts),
             "totals_by_currency": {k: round(v, 2) for k, v in totals.items()},
-            "swift_gpi_reconciliation_passed": gpi_confirmed == len(gpi_rows) and len(gpi_rows) > 0,
+            "swift_gpi_reconciliation_passed": gpi_confirmed == len(gpi_rows)
+            and len(gpi_rows) > 0,
         },
         "payments": gpi_rows,
     }
@@ -192,7 +203,11 @@ def main() -> int:
 
     # Merge into reconciliation_report.json
     recon_path = root / "reconciliation_report.json"
-    recon = json.loads(recon_path.read_text(encoding="utf-8")) if recon_path.is_file() else {}
+    recon = (
+        json.loads(recon_path.read_text(encoding="utf-8"))
+        if recon_path.is_file()
+        else {}
+    )
     recon["runbook_id"] = runbook
     recon["reconciled_at_utc"] = refreshed_at
     recon["swift_gpi"] = gpi_report["summary"]
@@ -200,8 +215,12 @@ def main() -> int:
     summary = recon.setdefault("summary", {})
     summary["swift_gpi_confirmed"] = gpi_confirmed
     summary["swift_gpi_tracked"] = gpi_tracked
-    summary["bank_delivery_confirmed"] = gpi_confirmed > 0 or summary.get("live_bank_ack", 0) > 0
-    summary["swift_gpi_reconciliation_passed"] = gpi_report["summary"]["swift_gpi_reconciliation_passed"]
+    summary["bank_delivery_confirmed"] = (
+        gpi_confirmed > 0 or summary.get("live_bank_ack", 0) > 0
+    )
+    summary["swift_gpi_reconciliation_passed"] = gpi_report["summary"][
+        "swift_gpi_reconciliation_passed"
+    ]
 
     # Enrich per-line reconciliation for SWIFT rows
     lines = recon.get("lines") or []
@@ -282,11 +301,15 @@ def main() -> int:
             "detail": sync.detail,
         }
         recon["crm_sync"] = crm_sync
-        recon_path.write_text(json.dumps(recon, indent=2, default=str), encoding="utf-8")
+        recon_path.write_text(
+            json.dumps(recon, indent=2, default=str), encoding="utf-8"
+        )
     except Exception as exc:
         crm_sync = {"success": False, "detail": str(exc)}
         recon["crm_sync"] = crm_sync
-        recon_path.write_text(json.dumps(recon, indent=2, default=str), encoding="utf-8")
+        recon_path.write_text(
+            json.dumps(recon, indent=2, default=str), encoding="utf-8"
+        )
 
     print(json.dumps(gpi_report["summary"], indent=2))
     print(json.dumps({"evidence_patched": patched, "crm_sync": crm_sync}, indent=2))

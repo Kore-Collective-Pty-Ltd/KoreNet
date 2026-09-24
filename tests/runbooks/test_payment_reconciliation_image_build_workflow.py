@@ -16,7 +16,7 @@ def test_workflow_is_manual_oidc_build_only_and_exact_sha_bound() -> None:
     assert "workflow_dispatch" in workflow[True]
     assert "push" not in workflow[True]
     assert "pull_request" not in workflow[True]
-    assert workflow["jobs"]["build-only"]["runs-on"] == "self-hosted"
+    assert workflow["jobs"]["build-only"]["runs-on"] == "ubuntu-latest"
     assert workflow["permissions"] == {"contents": "read", "id-token": "write"}
     assert 'test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"' in text
     assert 'test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"' in text

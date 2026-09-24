@@ -19,6 +19,7 @@ Regenerate after binding a path::
 from __future__ import annotations
 
 import ast
+import hashlib
 import os
 import re
 import sys
@@ -88,12 +89,43 @@ def _python_files(root: Path):
 
     ``rglob`` would descend into .git, node_modules and every scratch copy first
     and only then let a filter reject them, which is most of the runtime.
+
+    ``Scripts/x.py`` and ``scripts/x.py`` are both tracked for 571 paths, and on a
+    case-sensitive filesystem both materialise, so each finding is reported once
+    per case. Twins are collapsed only when their content matches after newline
+    normalisation: a divergent twin is different code and must still be reported,
+    which is how the unhardened scripts/morgan_stanley/ms_vale_proxy_server.py
+    stayed visible while its hardened uppercase twin passed.
     """
+    groups: dict[str, list[Path]] = {}
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if not _is_excluded_dir(d)]
         for fn in filenames:
-            if fn.endswith(".py"):
-                yield Path(dirpath) / fn
+            if not fn.endswith(".py"):
+                continue
+            path = Path(dirpath) / fn
+            key = path.relative_to(root).as_posix().lower()
+            groups.setdefault(key, []).append(path)
+
+    for paths in groups.values():
+        if len(paths) == 1:
+            yield paths[0]
+            continue
+        # Only twinned paths pay for reading bytes.
+        seen: set[str] = set()
+        for path in sorted(paths, key=str):
+            try:
+                raw = path.read_bytes()
+            except OSError:
+                yield path
+                continue
+            digest = hashlib.sha256(
+                raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+            ).hexdigest()
+            if digest in seen:
+                continue
+            seen.add(digest)
+            yield path
 
 
 _FUNC = (ast.FunctionDef, ast.AsyncFunctionDef)

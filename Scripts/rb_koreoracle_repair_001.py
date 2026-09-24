@@ -35,7 +35,12 @@ ROLE_CONSUMERS = (
     ("tier-one-trading", TIER_ONE_CLIENT_ID, TIER_ONE_SP_OBJECT_ID),
 )
 BACKEND_NAMESPACE = "korenet"
+# Upstream of mcp-koreoracle (KORE_ORACLE_ENDPOINT), which the verification gate calls.
 BACKEND_DEPLOYMENT = "korenet-akskoreneet-koreoracle"
+# Behind svc/koreoracle, which is tier-one-trading's TIER_ONE_MARKET_DATA_URL upstream.
+# Both must carry the same image or the two services serve different KoreOracle builds.
+TIER_ONE_BACKEND_DEPLOYMENT = "koreoracle"
+BACKEND_DEPLOYMENTS = (BACKEND_DEPLOYMENT, TIER_ONE_BACKEND_DEPLOYMENT)
 BACKEND_CONTAINER = "koreoracle"
 MCP_NAMESPACE = "korenet-copilot"
 MCP_DEPLOYMENT = "mcp-koreoracle"
@@ -164,7 +169,9 @@ def graph_json(method: str, path: str, body: object | None = None) -> Any:
     except RunbookError:
         raise
     except Exception as error:
-        raise RunbookError("Microsoft Graph Workload Identity token acquisition failed") from error
+        raise RunbookError(
+            "Microsoft Graph Workload Identity token acquisition failed"
+        ) from error
 
     data = None if body is None else json.dumps(body).encode("utf-8")
     request = urllib.request.Request(
@@ -204,9 +211,7 @@ def graph_json(method: str, path: str, body: object | None = None) -> Any:
         raise RunbookError(f"Graph {method} {path} returned malformed JSON") from error
 
 
-def read_entra_state() -> tuple[
-    list[dict[str, Any]], dict[str, list[dict[str, Any]]]
-]:
+def read_entra_state() -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]]]:
     application = graph_json(
         "GET", f"applications/{API_APP_OBJECT_ID}?$select=appId,appRoles"
     )
@@ -518,6 +523,7 @@ def main() -> int:
             "roleId": ROLE_ID,
             "roleValue": ROLE_VALUE,
             "backendImage": parameters["backendImage"],
+            "backendDeployments": list(BACKEND_DEPLOYMENTS),
             "mcpImage": parameters["mcpImage"],
             "pnrPreflightDisabled": False,
         }
@@ -533,16 +539,19 @@ def main() -> int:
 
         with tempfile.TemporaryDirectory(prefix="koreoracle-repair-") as temp_dir:
             temp = Path(temp_dir)
-            snapshots = [
-                temp / "backend-deployment.yaml",
+            backend_snapshots = [
+                temp / f"backend-{backend}.yaml" for backend in BACKEND_DEPLOYMENTS
+            ]
+            snapshots = backend_snapshots + [
                 temp / "mcp-deployment.yaml",
                 temp / "mcp-configmap.yaml",
             ]
+            for backend, snapshot in zip(BACKEND_DEPLOYMENTS, backend_snapshots):
+                snapshot_resource("deployment", backend, BACKEND_NAMESPACE, snapshot)
             snapshot_resource(
-                "deployment", BACKEND_DEPLOYMENT, BACKEND_NAMESPACE, snapshots[0]
+                "deployment", MCP_DEPLOYMENT, MCP_NAMESPACE, snapshots[-2]
             )
-            snapshot_resource("deployment", MCP_DEPLOYMENT, MCP_NAMESPACE, snapshots[1])
-            snapshot_resource("configmap", MCP_CONFIGMAP, MCP_NAMESPACE, snapshots[2])
+            snapshot_resource("configmap", MCP_CONFIGMAP, MCP_NAMESPACE, snapshots[-1])
             role_added = False
             assignments_added: list[str] = []
             try:
@@ -553,39 +562,40 @@ def main() -> int:
                     run(["kubectl", "apply", "-f", str(repo_root / MCP_CONFIG_PATH)]),
                     "apply MCP KoreOracle ConfigMap",
                 )
-                require_success(
-                    run(
-                        [
-                            "kubectl",
-                            "set",
-                            "env",
-                            f"deployment/{BACKEND_DEPLOYMENT}",
-                            "-n",
-                            BACKEND_NAMESPACE,
-                            f"Entra__TenantId={TENANT_ID}",
-                            "Entra__Audience=api://korenet-production",
-                            "JwtValidation__SecretKey-",
-                            "JwtValidation__Issuer-",
-                            "JwtValidation__Audience-",
-                        ]
-                    ),
-                    "configure backend Entra validation",
-                )
-                require_success(
-                    run(
-                        [
-                            "kubectl",
-                            "set",
-                            "image",
-                            f"deployment/{BACKEND_DEPLOYMENT}",
-                            f"{BACKEND_CONTAINER}={parameters['backendImage']}",
-                            "-n",
-                            BACKEND_NAMESPACE,
-                        ]
-                    ),
-                    "set backend image",
-                )
-                rollout(BACKEND_DEPLOYMENT, BACKEND_NAMESPACE)
+                for backend in BACKEND_DEPLOYMENTS:
+                    require_success(
+                        run(
+                            [
+                                "kubectl",
+                                "set",
+                                "env",
+                                f"deployment/{backend}",
+                                "-n",
+                                BACKEND_NAMESPACE,
+                                f"Entra__TenantId={TENANT_ID}",
+                                "Entra__Audience=api://korenet-production",
+                                "JwtValidation__SecretKey-",
+                                "JwtValidation__Issuer-",
+                                "JwtValidation__Audience-",
+                            ]
+                        ),
+                        f"configure backend Entra validation ({backend})",
+                    )
+                    require_success(
+                        run(
+                            [
+                                "kubectl",
+                                "set",
+                                "image",
+                                f"deployment/{backend}",
+                                f"{BACKEND_CONTAINER}={parameters['backendImage']}",
+                                "-n",
+                                BACKEND_NAMESPACE,
+                            ]
+                        ),
+                        f"set backend image ({backend})",
+                    )
+                    rollout(backend, BACKEND_NAMESPACE)
                 require_success(
                     run(
                         [

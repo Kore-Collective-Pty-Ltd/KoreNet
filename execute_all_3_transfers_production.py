@@ -42,10 +42,9 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_BEARER = os.getenv("JWT_BEARER", "")
 KORE_LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not KORE_LICK_HMAC_KEY:
-    KORE_from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-LICK_HMAC_KEY = _lick_shim()
-if not LICK_HMAC_KEY:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+    raise RuntimeError(
+        "LICK HMAC key unavailable from sovereign shim. Refusing to proceed."
+    )
 WISE_API_TOKEN = os.getenv("WISE_API")
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 

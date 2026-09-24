@@ -20,7 +20,7 @@ ROUTE = f"/api/instruments/{NCD_ID}/repair-locked-identifiers"
 
 
 @pytest.fixture(scope="module")
-def portal_module():
+def portal_module(tmp_path_factory):
     os.environ["AUTH_SESSION_SECRET"] = "test-session-secret-32-characters-minimum"
     os.environ["AUTH_BYPASS_PATHS"] = "/,/auth,/static,/health,/ready"
     os.environ["KORENET_SERVICE_SECRET"] = SERVICE_KEY
@@ -32,8 +32,10 @@ def portal_module():
     )
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
-    spec.loader.exec_module(module)
-    return module
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("DATA_DIR", str(tmp_path_factory.mktemp("ncd-repair")))
+        spec.loader.exec_module(module)
+        yield module
 
 
 def _instrument(**overrides):

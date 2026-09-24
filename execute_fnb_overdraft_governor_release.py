@@ -62,7 +62,8 @@ def generate_lick_signature(
     timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
     nonce = uuid.uuid4().hex[:16]
 
-    lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_key:
+    lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+    if not lick_key:
         lick_key = hashlib.sha256(f"korenet-{key_type}-lick-key".encode()).hexdigest()
 
     signature_payload = f"{payload}|{timestamp}|{nonce}|{key_type}"
@@ -122,9 +123,12 @@ class OverdraftGovernorReleaseWorkflow:
                 "No fallback or silent skip allowed in production."
             )
         from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
     lick_key = _lick_shim()
     if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
         if not lick_key:
             raise RuntimeError(
                 "Production enforcement: lick_key is required. "
@@ -132,9 +136,7 @@ class OverdraftGovernorReleaseWorkflow:
             )
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
-        lick_sig = hmac.new(
-            lick_key, canonical.encode(), hashlib.sha256
-        ).hexdigest()
+        lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
         headers = {
             "Authorization": f"Bearer {jwt_token}",
             "Content-Type": "application/json",

@@ -108,14 +108,14 @@ public sealed class KrptKeyLifecycleHandlerTests
     }
 
     /// <summary>
-    /// Why HSM_FAILURE has no handler, pinned so the reason cannot drift back to the wrong one.
+    /// Why HSM_FAILURE is not in this family, pinned so the reason cannot drift back to the wrong one.
     ///
     /// Three comments here once said OBSERVE made it unreachable, so a handler "can never run".
-    /// That is false, and the counterexample is in this same domain: SIGNATURE_FAILURE declares
-    /// the identical kind and mode and is implemented. OBSERVE excludes a handler only for a
-    /// COMMAND, which the dispatcher refuses whatever mode the caller selects. For an ALERT it
-    /// does not, so HSM_FAILURE is reachable under VALIDATE and its absence is a producer and
-    /// evidence gap - a backlog item, not a design decision.
+    /// That was false, and it is now demonstrably so: HSM_FAILURE has a handler, and so does
+    /// SIGNATURE_FAILURE, which declares the identical kind and mode. OBSERVE excludes a handler
+    /// only for a COMMAND, which the dispatcher refuses whatever mode the caller selects. For an
+    /// ALERT it does not - both of these are reachable under VALIDATE. HSM_FAILURE simply belongs
+    /// to its own producer-fed path rather than to the key-lifecycle base.
     /// </summary>
     [Fact]
     public void Observe_alone_is_not_what_excludes_hsm_failure_because_signature_failure_matches_it()
@@ -134,8 +134,9 @@ public sealed class KrptKeyLifecycleHandlerTests
             .Select(type => (string?)type.GetField("Id")?.GetValue(null))
             .ToArray();
 
+        // Both declare ALERT + OBSERVE and both are implemented, which is the point.
         Assert.Contains(signatureFailure.Id, implementedElsewhere);
-        Assert.DoesNotContain(hsmFailure.Id, implementedElsewhere);
+        Assert.Contains(hsmFailure.Id, implementedElsewhere);
     }
 
     [Theory]

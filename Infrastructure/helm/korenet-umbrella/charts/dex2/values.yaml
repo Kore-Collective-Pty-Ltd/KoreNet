@@ -1,0 +1,68 @@
+replicaCount: 1
+
+# The M365 browser build, kept on its own host so dex.korenet.cloud stays on the
+# production-proven apex tag.
+image:
+  repository: korenetsacr.azurecr.io/dex-dashboard
+  tag: m365-browser-20260915-428eeecac2db
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: dex2.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    # Single-label host, so the *.korenet.cloud wildcard covers it.
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+        - dex2.korenet.cloud
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 4Gi
+  requests:
+    cpu: 100m
+    memory: 4Gi
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
+env:
+  - name: KORENET_API_URL
+    value: "https://api.korenet.cloud/api/v1"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
+
+livenessProbe: {}
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

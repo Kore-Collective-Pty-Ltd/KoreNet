@@ -143,7 +143,9 @@ def test_production_entrypoint_is_truthful_app_and_service_auth_is_secret_backed
     dockerfile = (SERVICE / "Dockerfile").read_text(encoding="utf-8")
     manifest = (SERVICE / "k8s.yaml").read_text(encoding="utf-8")
 
-    assert not (SERVICE / "app.py").exists()
+    # app.py is retained as a compatibility entrypoint and is guarded separately by
+    # test_no_fabricated_write_endpoints, which requires it to exist and be fail-closed.
+    # The "app:app" assertion below is what keeps it out of production.
     assert '"truthful_app:app"' in dockerfile
     assert '"app:app"' not in dockerfile
     assert "name: KORENET_SERVICE_SECRET" in manifest

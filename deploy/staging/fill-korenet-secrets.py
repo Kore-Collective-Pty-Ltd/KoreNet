@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Build the full korenet-secrets for STAGING and apply it.
 
-Real staging endpoints (SB / Postgres / Storage) are read from the existing
-staging secrets; everything else is a generated NON-PROD placeholder so the
-korenet-api monolith clears CreateContainerConfigError. Runtime fail-closed
-gates (Redis / RabbitMQ / Cosmos / HSM) still require real backing services.
+Real staging endpoints (SB / Postgres / Storage / Redis) are read from the
+existing staging secrets; everything else is a generated NON-PROD placeholder so
+the korenet-api monolith clears CreateContainerConfigError. Backing services are
+Azure-managed only; there is no in-cluster RabbitMQ, Postgres or Redis.
 """
+
 import base64
 import json
 import os
@@ -26,8 +27,7 @@ def kubectl(args, input_bytes=None):
 
 
 def get_secret_value(secret, key):
-    r = kubectl(["get", "secret", secret, "-n", NS, "-o",
-                 f"jsonpath={{.data.{key}}}"])
+    r = kubectl(["get", "secret", secret, "-n", NS, "-o", f"jsonpath={{.data.{key}}}"])
     b64 = r.stdout.decode().strip()
     if not b64:
         return None
@@ -41,7 +41,18 @@ def rand(n=32):
 # --- pull the real endpoints we already provisioned ---
 pg = get_secret_value("korenet-postgres-secret", "POSTGRES_CONNECTION_STRING") or ""
 sb = get_secret_value("korenet-servicebus-secret", "SERVICEBUS_CONNECTION_STRING") or ""
-storage = get_secret_value("korenet-storage-secret", "Azure__Storage__ConnectionString") or ""
+storage = (
+    get_secret_value("korenet-storage-secret", "Azure__Storage__ConnectionString") or ""
+)
+redis_cs = get_secret_value("koreconfigsa", "REDIS_CONNECTION_STRING") or ""
+if ".redis.cache.windows.net" not in redis_cs:
+    sys.exit(
+        "koreconfigsa/REDIS_CONNECTION_STRING is not an Azure Cache for Redis "
+        "endpoint; run provision-backing-and-secrets.sh first"
+    )
+redis_pw = ""
+if "password=" in redis_cs:
+    redis_pw = redis_cs.split("password=", 1)[1].split(",", 1)[0]
 pg_pw = ""
 if "Password=" in pg:
     pg_pw = pg.split("Password=", 1)[1].split(";", 1)[0]
@@ -54,44 +65,69 @@ values = {}
 
 # DB connection strings -> real staging Postgres
 db_keys = [
-    "ConnectionStrings__DefaultConnection", "ConnectionStrings__GenesisDb",
-    "ConnectionStrings__LedgerFinalityDb", "ConnectionStrings__ReadinessDb",
-    "ConnectionStrings__SentinelDb", "fabricdb-connection-string",
-    "bank-onboarding-db-connection-string", "DATABASE_CONNECTION_STRING",
-    "GENESIS_DB_CONNECTION_STRING", "LEDGER_DB_CONNECTION_STRING",
-    "ledger-finality-db-connection", "ledger-finality-db-connection-string",
-    "SOVEREIGN_DB_CONNECTION_STRING", "sql-connection-string",
+    "ConnectionStrings__DefaultConnection",
+    "ConnectionStrings__GenesisDb",
+    "ConnectionStrings__LedgerFinalityDb",
+    "ConnectionStrings__ReadinessDb",
+    "ConnectionStrings__SentinelDb",
+    "fabricdb-connection-string",
+    "bank-onboarding-db-connection-string",
+    "DATABASE_CONNECTION_STRING",
+    "GENESIS_DB_CONNECTION_STRING",
+    "LEDGER_DB_CONNECTION_STRING",
+    "ledger-finality-db-connection",
+    "ledger-finality-db-connection-string",
+    "SOVEREIGN_DB_CONNECTION_STRING",
+    "sql-connection-string",
     "KORENET_CRM_PG_CONNECTION_STRING",
 ]
 for k in db_keys:
     values[k] = pg
 
 # Service Bus -> real
-for k in ["azure-servicebus-connection-string",
-          "azure-servicebus-bond-connection-string",
-          "MessageBus__ServiceBusConnectionString"]:
+for k in [
+    "azure-servicebus-connection-string",
+    "azure-servicebus-bond-connection-string",
+    "MessageBus__ServiceBusConnectionString",
+]:
     values[k] = sb
 
 # Storage -> real
 for k in ["storage-connection-string", "AZURE_BLOB_CONNECTION_STRING"]:
     values[k] = storage
 
-# In-cluster Redis / RabbitMQ (deployed separately) + Cosmos placeholder
-values["ConnectionStrings__Redis"] = "redis-staging.default.svc.cluster.local:6379"
-values["redis-connection-string"] = "redis-staging.default.svc.cluster.local:6379"
-values["redis-password"] = ""
-values["ConnectionStrings__RabbitMQ"] = (
-    "amqp://guest:guest@rabbitmq-staging.default.svc.cluster.local:5672/")
+# Azure Cache for Redis; RabbitMQ is kept as an EMPTY key (not deleted) because
+# workloads secretKeyRef it, and KoreNet.API treats empty as unset.
+for k in [
+    "ConnectionStrings__Redis",
+    "redis-connection-string",
+    "REDIS_CONNECTION_STRING",
+]:
+    values[k] = redis_cs
+values["redis-password"] = redis_pw
+values["ConnectionStrings__RabbitMQ"] = ""
 values["Cosmos__ConnectionString"] = (
-    "AccountEndpoint=https://staging-dev.documents.azure.com:443/;AccountKey=" +
-    base64.b64encode(rand(16).encode()).decode() + ";")
+    "AccountEndpoint=https://staging-dev.documents.azure.com:443/;AccountKey="
+    + base64.b64encode(rand(16).encode()).decode()
+    + ";"
+)
 
 # JWT / LICK / crypto keys
-for k in ["JWT__SecretKey", "JWT-API-KEY", "jwt-bearer", "jwt-key",
-          "jwt-secret", "jwt-secret-key"]:
+for k in [
+    "JWT__SecretKey",
+    "JWT-API-KEY",
+    "jwt-bearer",
+    "jwt-key",
+    "jwt-secret",
+    "jwt-secret-key",
+]:
     values[k] = jwt
-for k in ["KORE-LICK-HMAC-KEY", "lick-secret-key", "korevault-hmac-key",
-          "UNIVERSAL_LICK_HMAC_KEY"]:
+for k in [
+    "KORE-LICK-HMAC-KEY",
+    "lick-secret-key",
+    "korevault-hmac-key",
+    "UNIVERSAL_LICK_HMAC_KEY",
+]:
     values[k] = lick
 values["korevault-jwt-secret"] = jwt
 values["encryption-key"] = rand(32)
@@ -99,8 +135,12 @@ values["KORENET_SERVICE_SECRET"] = rand(32)
 values["postgres-password"] = pg_pw
 
 # Azure identity / graph (dev placeholders)
-for k in ["AZURE_CLIENT_ID", "azure-client-id", "azure-managed-identity-client-id",
-          "MicrosoftGraph__ClientId"]:
+for k in [
+    "AZURE_CLIENT_ID",
+    "azure-client-id",
+    "azure-managed-identity-client-id",
+    "MicrosoftGraph__ClientId",
+]:
     values[k] = "staging-dev-client-id"
 for k in ["AZURE_TENANT_ID", "azure-tenant-id", "MicrosoftGraph__TenantId"]:
     values[k] = "staging-dev-tenant-id"
@@ -108,23 +148,54 @@ for k in ["azure-client-secret", "MicrosoftGraph__ClientSecret"]:
     values[k] = "staging-dev-client-secret"
 values["azure-managed-hsm-uri"] = "https://mhsm-staging.managedhsm.azure.net/"
 values["azure-vault-uri"] = "https://kv-staging.vault.azure.net/"
-values["appinsights-connection-string"] = "InstrumentationKey=00000000-0000-0000-0000-000000000000"
+values["appinsights-connection-string"] = (
+    "InstrumentationKey=00000000-0000-0000-0000-000000000000"
+)
 
 # 30+ bot secrets -> generated placeholders
-for bot in ["admiral-togo", "ananzi", "benjii", "bob-the-builder", "bryan-fury",
-            "captain-benton", "general-benjii", "hachiko", "inspector-gadget",
-            "king-kong", "koremesh", "lex", "lord-vader", "mass", "sentinel",
-            "the-dominatrix", "the-jurist", "the-oracle", "the-scribe", "the-tart"]:
+for bot in [
+    "admiral-togo",
+    "ananzi",
+    "benjii",
+    "bob-the-builder",
+    "bryan-fury",
+    "captain-benton",
+    "general-benjii",
+    "hachiko",
+    "inspector-gadget",
+    "king-kong",
+    "koremesh",
+    "lex",
+    "lord-vader",
+    "mass",
+    "sentinel",
+    "the-dominatrix",
+    "the-jurist",
+    "the-oracle",
+    "the-scribe",
+    "the-tart",
+]:
     values[f"bot-secret-{bot}"] = rand(24)
 
 # msteams bot + external APIs + bank details -> placeholders
 placeholders = [
-    "controlcenter-auth-token", "Cosmos__ConnectionString".lower(),
-    "CRM_API_KEY", "CRM_PAYROLL_SERVICE_KEY", "ETHEREUM_PRIVATE_KEY",
-    "hsm-signing-key-name", "INFURA_API_KEY", "JPM-ACCOUNT-NAME",
-    "JPM-ACCOUNT-NUMBER", "JPM-ROUTING-NUMBER", "JPM-SWIFT-CODE",
-    "KRAKEN_API_KEY", "KRAKEN_API_SECRET", "msteams-bot-app-id",
-    "msteams-bot-app-password", "OVEX_JWT_TOKEN", "paylockx-api-key",
+    "controlcenter-auth-token",
+    "Cosmos__ConnectionString".lower(),
+    "CRM_API_KEY",
+    "CRM_PAYROLL_SERVICE_KEY",
+    "ETHEREUM_PRIVATE_KEY",
+    "hsm-signing-key-name",
+    "INFURA_API_KEY",
+    "JPM-ACCOUNT-NAME",
+    "JPM-ACCOUNT-NUMBER",
+    "JPM-ROUTING-NUMBER",
+    "JPM-SWIFT-CODE",
+    "KRAKEN_API_KEY",
+    "KRAKEN_API_SECRET",
+    "msteams-bot-app-id",
+    "msteams-bot-app-password",
+    "OVEX_JWT_TOKEN",
+    "paylockx-api-key",
     "swift-gpi-api-key",
 ]
 for k in placeholders:
@@ -148,7 +219,8 @@ for k, v in values.items():
     existing[k] = base64.b64encode(v.encode()).decode()
 
 patch = json.dumps({"data": existing})
-r = kubectl(["patch", "secret", "korenet-secrets", "-n", NS,
-             "--type=merge", "-p", patch])
+r = kubectl(
+    ["patch", "secret", "korenet-secrets", "-n", NS, "--type=merge", "-p", patch]
+)
 print(r.stdout.decode().strip() or r.stderr.decode().strip())
 print(f"total keys now={len(existing)} newly_added={added}")

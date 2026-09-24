@@ -438,6 +438,10 @@ message HealthResponse {
   int32 active_policy_version = 4;
   MarketCondition market_condition = 5;
   google.protobuf.Timestamp timestamp = 6;
+  // Execution capability. A running engine with zero ready venues can decide but not trade.
+  int32 venues_total = 7;
+  int32 venues_configured = 8;
+  int32 venues_ready = 9;
 }
 
 enum HealthStatus {
@@ -465,4 +469,7 @@ message MetricsResponse {
   double pep_latency_p95_ms = 7;
   double error_rate_pct = 8;
   int64 uptime_seconds = 9;
+  int32 venues_total = 10;
+  int32 venues_configured = 11;
+  int32 venues_ready = 12;
 }

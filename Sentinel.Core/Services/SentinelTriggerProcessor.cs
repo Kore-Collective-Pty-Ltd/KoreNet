@@ -183,15 +183,75 @@ public class SentinelTriggerProcessor
         return ProcessResult.Success("Infrastructure deployment completed");
     }
     
+    /// <summary>
+    /// Gate in front of payment_instruction and infrastructure_deployment, so every path out of
+    /// here must deny.
+    ///
+    /// The verifier (KoreNet.API LickApiController, POST api/lick/verify) answers 200 for BOTH
+    /// outcomes and puts the verdict in the body, so the previous `IsSuccessStatusCode` test
+    /// accepted a signature the verifier had just declared INVALID. Only an explicit "VERIFIED"
+    /// passes now, and the signature is submitted against this trigger's id rather than alone,
+    /// so a captured signature no longer authorises every trigger.
+    ///
+    /// NOT yet achieved: binding to the payload. LickVerifyRequest carries no payload or digest,
+    /// so the verifier cannot tell which instruction a signature covers - a signature valid for
+    /// one payload under a given trigger id still verifies for another. Closing that needs the
+    /// verifier extended; until then this gate must not be described as binding signature to
+    /// instruction.
+    /// </summary>
     private async Task<bool> ValidateLICK(KrptTrigger trigger)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, _config.LICKVerifyUrl)
+        if (trigger.Signature is null || trigger.Signature.Length == 0)
         {
-            Content = new ByteArrayContent(trigger.Signature)
-        };
-        
-        var response = await _httpClient.SendAsync(request);
-        return response.IsSuccessStatusCode;
+            _logger.LogWarning("LICK denied: trigger {TriggerId} carries no signature", trigger.Id);
+            return false;
+        }
+
+        if (!Uri.TryCreate(_config.LICKVerifyUrl, UriKind.Absolute, out var verifyUri))
+        {
+            _logger.LogError(
+                "LICK denied: LICKVerifyUrl is not an absolute URI, so no verification can occur ({Configured})",
+                string.IsNullOrWhiteSpace(_config.LICKVerifyUrl) ? "<unset>" : _config.LICKVerifyUrl);
+            return false;
+        }
+
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync(verifyUri, new
+            {
+                transactionId = trigger.Id.ToString(),
+                signature = Convert.ToBase64String(trigger.Signature),
+                variant = "STANDARD"
+            });
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("LICK denied: verifier returned {StatusCode} for trigger {TriggerId}",
+                    response.StatusCode, trigger.Id);
+                return false;
+            }
+
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+            var verdict = body.ValueKind == JsonValueKind.Object
+                && body.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                    ? status.GetString()
+                    : null;
+
+            if (!string.Equals(verdict, "VERIFIED", StringComparison.Ordinal))
+            {
+                _logger.LogWarning("LICK denied: verdict {Verdict} for trigger {TriggerId}",
+                    verdict ?? "<absent>", trigger.Id);
+                return false;
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "LICK denied: verification failed for trigger {TriggerId}", trigger.Id);
+            return false;
+        }
     }
 
     private async Task<ProcessResult> ProcessPayment(JsonElement payload)

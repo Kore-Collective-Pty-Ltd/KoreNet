@@ -6,23 +6,53 @@ Exercises the wired vertical: identity -> ledger (kernel+policy gated) -> wallet
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import sys
 from decimal import Decimal
+from types import ModuleType
 
 import pytest
 from fastapi.testclient import TestClient
 
 _APP_DIR = os.path.join(os.path.dirname(__file__), "..", "services", "life-os")
 _SHARED = os.path.join(os.path.dirname(__file__), "..", "services", "shared")
-for p in (_APP_DIR, _SHARED):
-    if p not in sys.path:
-        sys.path.insert(0, p)
 
-import koreid  # noqa: E402
-from app import app  # noqa: E402
+
+def _load_life_os_module(module_name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(
+        module_name, os.path.join(_APP_DIR, "app.py")
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    with pytest.MonkeyPatch.context() as patch:
+        patch.syspath_prepend(_SHARED)
+        spec.loader.exec_module(module)
+    return module
+
+
+_service = _load_life_os_module("_korenet_life_os_service_tests")
+koreid = _service.koreid
+app = _service.app
 
 client = TestClient(app)
+
+
+@pytest.mark.parametrize("has_app", [False, True])
+def test_service_import_preserves_unrelated_app(monkeypatch, has_app):
+    unrelated = ModuleType("app")
+    if has_app:
+        unrelated.app = object()
+    monkeypatch.setitem(sys.modules, "app", unrelated)
+    previous_path = sys.path[:]
+
+    loaded = _load_life_os_module(f"_korenet_life_os_collision_{has_app}")
+
+    assert sys.modules["app"] is unrelated
+    assert sys.path == previous_path
+    assert loaded.app is not getattr(unrelated, "app", None)
+    assert "/healthz" in {route.path for route in loaded.app.routes}
 
 
 def _mint_kid(kind="ACC", domain="LEDGER", **payload):

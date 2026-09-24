@@ -47,7 +47,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 
-type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const SERVICE_NAME = 'mcp-memory-server';
@@ -352,11 +351,11 @@ function createMcpServer(): McpServer {
             const res = await client.query(
               `INSERT INTO ${QUALIFIED}
                  (agent_id, memory_type, content, embedding, confidence, tags, metadata, parent_id, source_correlation_id, causation_id)
-               VALUES ($1, $2, $3, ${vec === null ? 'NULL' : '$4::vector'}, $5, $6, $7::jsonb, $8, $9, $10)
+               VALUES ($1, $2, $3, $4::vector, $5, $6, $7::jsonb, $8, $9, $10)
                RETURNING ${MEMORY_PROJECTION}`,
-              vec === null
-                ? [args.agentId, args.memoryType, args.content, args.confidence, args.tags, JSON.stringify(args.metadata), args.parentId ?? null, args.sourceCorrelationId ?? corrId, args.causationId ?? corrId]
-                : [args.agentId, args.memoryType, args.content, vec, args.confidence, args.tags, JSON.stringify(args.metadata), args.parentId ?? null, args.sourceCorrelationId ?? corrId, args.causationId ?? corrId]
+              // $4 is always bound: dropping it left $5..$10 with a 9-element array (42P18),
+              // which rejected every non-embedded write.
+              [args.agentId, args.memoryType, args.content, vec, args.confidence, args.tags, JSON.stringify(args.metadata), args.parentId ?? null, args.sourceCorrelationId ?? corrId, args.causationId ?? corrId]
             );
             const stored = res.rows[0]!;
             return {
@@ -551,11 +550,9 @@ function createMcpServer(): McpServer {
             const insRes = await client.query(
               `INSERT INTO ${QUALIFIED}
                  (agent_id, memory_type, content, embedding, confidence, tags, metadata, parent_id, source_correlation_id, causation_id)
-               VALUES ($1, $2, $3, ${vec === null ? 'NULL' : '$4::vector'}, $5, $6, $7::jsonb, $8, $9, $10)
+               VALUES ($1, $2, $3, $4::vector, $5, $6, $7::jsonb, $8, $9, $10)
                RETURNING ${MEMORY_PROJECTION}`,
-              vec === null
-                ? [args.agentId, args.memoryType, args.content, args.confidence, args.tags, JSON.stringify(args.metadata), args.supersedesId, corrId, args.causationId ?? corrId]
-                : [args.agentId, args.memoryType, args.content, vec, args.confidence, args.tags, JSON.stringify(args.metadata), args.supersedesId, corrId, args.causationId ?? corrId]
+              [args.agentId, args.memoryType, args.content, vec, args.confidence, args.tags, JSON.stringify(args.metadata), args.supersedesId, corrId, args.causationId ?? corrId]
             );
             const created = insRes.rows[0]!;
             await client.query(
@@ -628,45 +625,28 @@ function createMcpServer(): McpServer {
 // Transport + health (shared fleet pattern)
 // ---------------------------------------------------------------------------
 
-function isInitializeRequestBody(body: unknown): boolean {
-  if (Array.isArray(body)) return body.some(isInitializeRequestBody);
-  if (body === null || typeof body !== 'object') return false;
-  return (body as { method?: unknown }).method === 'initialize';
-}
+async function handleMcpHttpRequest(req: Request, res: Response): Promise<void> {
+  // Stateless: no session is retained, so any replica can serve any request and
+  // the ingress needs no affinity.
+  const server = createMcpServer();
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+  });
 
-async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, req: Request, res: Response): Promise<void> {
-  const sessionId = req.header('mcp-session-id');
-  let session: StatefulMcpSession | undefined;
+  res.on('close', () => {
+    void transport.close().catch(() => undefined);
+    void server.close().catch(() => undefined);
+  });
 
-  if (sessionId) {
-    session = sessions.get(sessionId);
-    if (!session) {
-      res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
-      return;
-    }
-  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
-    const server = createMcpServer();
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: () => uuidv4(),
-      onsessioninitialized: (newSessionId) => { sessions.set(newSessionId, { server, transport }); },
-      onsessionclosed: (closedSessionId) => { sessions.delete(closedSessionId); },
-    });
-    transport.onclose = () => { if (transport.sessionId) sessions.delete(transport.sessionId); };
-    session = { server, transport };
-    try {
-      await server.connect(transport);
-    } catch {
-      sessions.delete(transport.sessionId ?? '');
-      await transport.close().catch(() => undefined);
-      res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
-      return;
-    }
-  } else {
-    res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' }, id: null });
+  try {
+    await server.connect(transport);
+  } catch {
+    await transport.close().catch(() => undefined);
+    res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
     return;
   }
 
-  await session.transport.handleRequest(req, res, req.body);
+  await transport.handleRequest(req, res, req.body);
 }
 
 const app = express();
@@ -696,10 +676,9 @@ async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json({ limit: process.env['MCP_JSON_LIMIT'] ?? '4mb' }));
-    const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', async (req, res, next) => {
       try {
-        await handleMcpHttpRequest(sessions, req, res);
+        await handleMcpHttpRequest(req, res);
       } catch (err: unknown) {
         next(err);
       }

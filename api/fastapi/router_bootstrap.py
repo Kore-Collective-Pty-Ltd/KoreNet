@@ -41,6 +41,14 @@ def register_routers(app) -> None:
         logger.warning("Could not load LIFE ladder endpoints: %s", exc)
 
     try:
+        citidirect_router = _import_router("citidirect_uetr_endpoints")
+        app.include_router(citidirect_router)
+        logger.info("Citidirect UETR endpoints loaded")
+    except Exception as exc:
+        logger.error("FAIL-GATE: Citidirect UETR endpoints unavailable: %s", exc)
+        raise
+
+    try:
         sovereign_live_router = _import_router("sovereign_stack_live_proxy")
         app.include_router(sovereign_live_router)
         logger.info("Sovereign stack live proxy (KoreNet.API upstream) loaded")

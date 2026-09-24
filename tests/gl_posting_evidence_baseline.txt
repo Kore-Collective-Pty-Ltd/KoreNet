@@ -4,17 +4,8 @@ Fabric.Data/Migrations/CreateReAnchorLedgerTransactionsProcedure.sql::64
 Fabric.Data/Repositories/SettlementTransactionRepository.cs::83
 Fabric.Data/Services/DatabaseGrpcService.cs::277
 KoreNet.API/Controllers/GfoForcedOperationsController.cs::311
-KoreNet.API/Controllers/LedgerController.cs::902
 KoreNet.API/Controllers/OpenBankingTransferController.cs::144
 KoreNet.API/Controllers/OpenBankingTransferController.cs::49
-KoreNet.API/Controllers/TransferExecutionController.cs::107
-KoreNet.API/Controllers/TransferExecutionController.cs::212
-KoreNet.API/Controllers/TransferExecutionController.cs::215
-KoreNet.API/Controllers/TransferExecutionController.cs::237
-KoreNet.API/Controllers/TransferExecutionController.cs::281
-KoreNet.API/Controllers/TransferExecutionController.cs::61
-KoreNet.API/Controllers/V1CompatibilityController.Treasury.cs::342
-KoreNet.API/Controllers/V1CompatibilityController.Treasury.cs::75
 PaymentFinality.Module/Services/PaymentFinalityService.cs::243
 RailSync.Module/Services/UetrSyncService.cs::112
 Scripts/TransactionRealignment/sql/apply_mapping.sql::49

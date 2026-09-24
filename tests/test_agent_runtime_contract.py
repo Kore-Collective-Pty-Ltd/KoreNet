@@ -17,6 +17,12 @@ def _generator():
     return module
 
 
+def test_generated_runtime_projection_matches_current_contract() -> None:
+    generator = _generator()
+    expected = generator.render_configmap(generator.build_runtime_registry())
+    assert generator.DEFAULT_OUTPUT.read_text(encoding="utf-8") == expected
+
+
 def test_runtime_contract_covers_every_manifest_without_fabricated_identity() -> None:
     runtime = _generator().build_runtime_registry()
     records = {agent["slug"]: agent for agent in runtime["agents"]}

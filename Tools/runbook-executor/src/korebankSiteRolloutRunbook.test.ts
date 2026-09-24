@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const validParameters = {
-  bankingImage: `korenetsacr.azurecr.io/banking-portal@sha256:${'a'.repeat(64)}`,
+  bankingImage: `korenetsacr.azurecr.io/korebank-portal@sha256:${'a'.repeat(64)}`,
   pipelineMapSha256: 'b'.repeat(64),
   fleetInventorySha256: 'c'.repeat(64),
   operatorIdentity: 'bryan@korenet.cloud',
@@ -24,10 +24,36 @@ describe('KoreBank site rollout adapter', () => {
       'corr',
       `CONFIRM RUNBOOK EXECUTION: ${KOREBANK_SITE_ROLLOUT_RUNBOOK_ID}`,
       KOREBANK_SITE_ROLLOUT_RUNBOOK_ID,
-      { ...validParameters, bankingImage: 'korenetsacr.azurecr.io/banking-portal:latest' },
+      { ...validParameters, bankingImage: 'korenetsacr.azurecr.io/korebank-portal:latest' },
     );
     expect(result.status).toBe('FAILED');
     expect(result.stderrTail).toContain('immutable');
+  });
+
+  test('rejects the retired banking-portal repository', () => {
+    const result = dispatchKoreBankSiteRolloutRunbook(
+      'corr',
+      `CONFIRM RUNBOOK EXECUTION: ${KOREBANK_SITE_ROLLOUT_RUNBOOK_ID}`,
+      KOREBANK_SITE_ROLLOUT_RUNBOOK_ID,
+      { ...validParameters, bankingImage: `korenetsacr.azurecr.io/banking-portal@sha256:${'a'.repeat(64)}` },
+    );
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('korebank-portal');
+  });
+
+  test('accepts the repository the runbook script and production both use', () => {
+    const adapter = fs.readFileSync(path.join(__dirname, 'korebankSiteRolloutRunbook.ts'), 'utf8');
+    const script = fs.readFileSync(
+      path.resolve(__dirname, '..', '..', '..', 'Scripts', 'rb_korebank_site_rollout_001.py'),
+      'utf8',
+    );
+
+    const adapterRepo = /korenetsacr\\?\.azurecr\\?\.io\\?\/([a-z0-9-]+)@sha256/.exec(adapter)?.[1];
+    const scriptRepo = /korenetsacr\\?\.azurecr\\?\.io\/([a-z0-9-]+)@sha256/.exec(script)?.[1];
+
+    expect(adapterRepo).toBe('korebank-portal');
+    expect(scriptRepo).toBe('korebank-portal');
+    expect(adapterRepo).toBe(scriptRepo);
   });
 
   test('rejects fleet mutation disguised as a different action', () => {
