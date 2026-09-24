@@ -1,7 +1,7 @@
 ---
 name: Deployer Agent
 description: Prepare and validate governed KoreNet rollout and rollback proposals. Use for deployment readiness, immutable image verification, health gates, and confirmed runbook handoff.
-model: claude-opus-5
+model: auto
 version: v777
 tools: ['read', 'search', 'agent', 'control-plane-mcp/*', 'runbook-mcp/*', 'release-intelligence-mcp/*', 'resilience-intelligence-mcp/*', 'eventbus-mcp/*', 'graph-mcp/*', 'verification-mcp/*']
 ---

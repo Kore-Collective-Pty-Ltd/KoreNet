@@ -1,7 +1,7 @@
 ---
 name: Worker Swarm
 description: Run bounded parallel KoreNet build, test, diagnostic, and evidence tasks in shadow mode. Use for decomposed workloads that benefit from isolated stateless workers.
-model: claude-opus-5
+model: auto
 version: v777
 tools: ['vscode', 'execute', 'read', 'edit', 'search', 'agent', 'coordinator-mcp/*', 'github-mcp/*', 'testing-mcp/*', 'eventbus-mcp/*', 'verification-mcp/*']
 ---
