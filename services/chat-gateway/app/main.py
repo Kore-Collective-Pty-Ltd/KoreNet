@@ -24,6 +24,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 
 from .agents import AgentRegistry
+from .brain import BrainFabric, twin_presence_id
 from .claim_provenance import enforce as enforce_claim_provenance
 from .cognitive import CognitiveClient, CognitiveError
 from .config import get_settings
@@ -62,11 +63,13 @@ registry = AgentRegistry(settings)
 llm = LlmClient(settings)
 cognitive = CognitiveClient(settings)
 memory = MemoryClient(settings)
+brain = BrainFabric(settings)
 eventbus = EventBusClient(settings)
 connectors = ConnectorStore(settings)
 files = FileStore(settings)
 sessions = SessionStore(settings)
 _http: httpx.AsyncClient | None = None
+_presence_task: asyncio.Task | None = None
 
 
 def http() -> httpx.AsyncClient:
@@ -74,21 +77,100 @@ def http() -> httpx.AsyncClient:
     return _http
 
 
+async def _presence_sync_once() -> dict:
+    """Heartbeat the gateway itself and every hub MCP server whose /readyz (or
+    statusPath) actually answers, so the Presence Mesh reflects real probes of
+    the control plane rather than declared config. Fail-open per server."""
+    catalog = load_hub_catalog(settings)
+    cid = get_correlation_id()
+    targets: list[tuple[dict, str]] = []
+    await brain.heartbeat(
+        http(),
+        agent_id="chat-gateway",
+        state="online",
+        activity="serving",
+        consciousness="aware",
+        context={"agents": len(registry.list()), "env": settings.environment},
+        mission="unified agent chat + brain fabric bridge",
+        correlation_id=cid,
+    )
+    for s in catalog.get("servers", []):
+        url = s.get("probeUrl")
+        if not url or not s.get("deployed", True):
+            continue
+        targets.append((s, url))
+
+    # Bounded concurrency: 120+ servers x 5s timeouts sequentially would outlast
+    # the presence stale window (90s) and mark healthy rows stale between sweeps.
+    sem = asyncio.Semaphore(16)
+
+    async def one(s: dict, url: str) -> tuple[bool, bool]:
+        async with sem:
+            try:
+                resp = await http().get(url, timeout=5.0)
+                up = resp.status_code < 500
+                status_code: int | None = resp.status_code
+            except httpx.HTTPError:
+                up, status_code = False, None
+            res = await brain.heartbeat(
+                http(),
+                agent_id=f"mcp:{s['key']}",
+                state="online" if up else "offline",
+                activity="serving" if up else "unreachable",
+                consciousness="aware" if up else "dormant",
+                context={
+                    "probeUrl": url,
+                    "httpStatus": status_code,
+                    "kind": s.get("kind"),
+                    "tier": s.get("tier"),
+                },
+                correlation_id=cid,
+            )
+            return bool(res.get("ok")), up
+
+    results = await asyncio.gather(*(one(s, u) for s, u in targets))
+    beat = sum(1 for ok, _ in results if ok)
+    down = sum(1 for _, up in results if not up)
+    return {
+        "heartbeats": beat,
+        "unreachable": down,
+        "servers": len(catalog.get("servers", [])),
+    }
+
+
+async def _presence_sync_loop() -> None:
+    interval = max(15, settings.brain_presence_sync_seconds)
+    while True:
+        try:
+            summary = await _presence_sync_once()
+            log(_LOG, logging.INFO, "presence sync", **summary)
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 - loop must survive; failure is logged, never silent
+            log(_LOG, logging.WARNING, "presence sync failed", error=str(exc))
+        await asyncio.sleep(interval)
+
+
 @app.on_event("startup")
 async def _startup() -> None:
-    global _http
+    global _http, _presence_task
     _http = httpx.AsyncClient(follow_redirects=True)
+    if brain.enabled and settings.brain_presence_sync_seconds > 0:
+        _presence_task = asyncio.create_task(_presence_sync_loop())
     log(
         _LOG,
         logging.INFO,
         "chat-gateway started",
         agentCount=len(registry.list()),
         env=settings.environment,
+        brain=brain.enabled,
     )
 
 
 @app.on_event("shutdown")
 async def _shutdown() -> None:
+    if _presence_task is not None:
+        _presence_task.cancel()
     if _http is not None:
         await _http.aclose()
 
@@ -185,6 +267,7 @@ async def status() -> dict:
         "agentCount": len(registry.list()),
         "llm": llm.status(),
         "memory": mem,
+        "brain": await brain.status(http()),
         "eventbus": {
             "configured": eventbus.configured(),
             "topics": list(settings.eventbus_topics),
@@ -251,7 +334,11 @@ def _parse_messages(raw: list[dict]) -> list[ChatMessage]:
 
 
 async def _build_system(
-    agent_id: str, use_memory: bool, latest_user: str, twin: str | None
+    agent_id: str,
+    use_memory: bool,
+    latest_user: str,
+    twin: str | None,
+    session_id: str | None = None,
 ) -> str:
     system = registry.persona_prompt(agent_id)
     if twin:
@@ -268,7 +355,102 @@ async def _build_system(
             system += "\n\n--- UNIFIED MEMORY (VectorMesh recall) ---\n" + "\n".join(
                 lines
             )
+    if use_memory:
+        awareness = await brain.awareness_block(
+            http(), agent_id=agent_id, session_id=session_id
+        )
+        if awareness:
+            system += "\n\n" + awareness
     return system
+
+
+async def _persist_turn(
+    *,
+    agent_id: str,
+    agent_name: str,
+    latest_user: str,
+    reply: str,
+    session_id: str | None,
+    twin: str | None,
+    client_kind: str,
+    model: str | None,
+    cid: str,
+) -> dict:
+    """Brain Fabric side of a turn: presence heartbeat, episodic memory, synapses.
+    Runs alongside the legacy VectorMesh write; returns an explicit status so
+    a persistence gap is always surfaced in the response."""
+    if not brain.enabled:
+        return {"enabled": False}
+    # Presence: the primary agent always beats; a twin beats as its own row,
+    # prefixed by its primary, so the fleet sees both and rollup is by prefix.
+    await brain.heartbeat(
+        http(),
+        agent_id=agent_id,
+        state="online",
+        activity="chat" if not twin else f"chat via twin {twin}",
+        consciousness="focused",
+        context={
+            "sessionId": session_id,
+            "client": client_kind,
+            "twin": twin,
+            "correlationId": cid,
+        },
+        correlation_id=cid,
+    )
+    if twin:
+        await brain.heartbeat(
+            http(),
+            agent_id=twin_presence_id(agent_id, twin),
+            state="online",
+            activity="chat",
+            consciousness="focused",
+            context={
+                "primary": agent_id,
+                "sessionId": session_id,
+                "client": client_kind,
+                "correlationId": cid,
+            },
+            mission=f"digital twin of {agent_id}",
+            correlation_id=cid,
+        )
+    # Memory: ALWAYS under the primary agentId so every twin reads and writes
+    # the same brain; the twin is a facet (tag + metadata), never a separate store.
+    stored = await brain.remember(
+        http(),
+        agent_id=agent_id,
+        content=f"User: {latest_user}\n{agent_name}: {reply}",
+        memory_type="episodic",
+        tags=[t for t in ["chat-exchange", agent_id, twin, client_kind] if t],
+        metadata={
+            "sessionId": session_id,
+            "twin": twin,
+            "client": client_kind,
+            "model": model,
+        },
+        correlation_id=cid,
+    )
+    synapse = await brain.synapse(
+        http(),
+        agent_id=agent_id,
+        session_id=session_id,
+        memory_id=stored.get("memoryId"),
+        client_kind=client_kind,
+        model=model,
+        twin=twin,
+        correlation_id=cid,
+    )
+    return {
+        "enabled": True,
+        "memoryStored": bool(stored.get("ok")),
+        "memoryId": stored.get("memoryId"),
+        "synapses": synapse.get("edges", 0),
+        "twin": twin,
+        **({"error": stored.get("error")} if not stored.get("ok") else {}),
+    }
+
+
+def _client_kind(payload: dict) -> str:
+    return str(payload.get("client") or payload.get("surface") or "web")[:64]
 
 
 @app.post("/api/chat")
@@ -311,7 +493,9 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
             )
 
     async def gen() -> AsyncIterator[bytes]:
-        system = await _build_system(agent_id, use_memory, latest_user, twin)
+        system = await _build_system(
+            agent_id, use_memory, latest_user, twin, session_id
+        )
         result: dict = {}
         collected: list[str] = []
         yield _sse(
@@ -351,6 +535,7 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
         full = "".join(collected)
         # Persist the exchange to unified memory (fail-open, reported).
         store_status = {"stored": False}
+        brain_status: dict = {"enabled": False}
         if use_memory and full:
             store_status = await memory.store(
                 http(),
@@ -362,6 +547,17 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
                     "kind": "chat-exchange",
                 },
             )
+            brain_status = await _persist_turn(
+                agent_id=agent_id,
+                agent_name=registry.get(agent_id).name,
+                latest_user=latest_user,
+                reply=full,
+                session_id=session_id,
+                twin=twin,
+                client_kind=_client_kind(payload),
+                model=result.get("model"),
+                cid=cid,
+            )
         # Persist the assistant turn to the durable session (fail-open).
         if session_id and full:
             turn_meta = {
@@ -369,6 +565,7 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
                 "provider": result.get("provider"),
                 "usage": result.get("usage", {}),
                 "memoryStored": store_status.get("stored", False),
+                "brain": brain_status,
             }
             try:
                 await asyncio.to_thread(
@@ -394,6 +591,7 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
                 "provider": result.get("provider"),
                 "usage": result.get("usage", {}),
                 "memoryStored": store_status.get("stored", False),
+                "brain": brain_status,
                 "sessionId": session_id,
                 "correlationId": cid,
             }
@@ -416,7 +614,8 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
     use_memory = bool(payload.get("useMemory", True))
     twin = payload.get("twinInstanceId")
     latest_user = next((m.content for m in reversed(messages) if m.role == "user"), "")
-    system = await _build_system(agent_id, use_memory, latest_user, twin)
+    session_id = str(payload.get("sessionId", "")).strip() or None
+    system = await _build_system(agent_id, use_memory, latest_user, twin, session_id)
     result = await llm.complete(
         http(),
         system,
@@ -426,6 +625,7 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
     # Governance claims carry no evidence unless an independent verifier supplied it.
     content, provenance = enforce_claim_provenance(result.content or "")
     store_status = {"stored": False}
+    brain_status: dict = {"enabled": False}
     if use_memory and content:
         store_status = await memory.store(
             http(),
@@ -437,7 +637,17 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
                 "kind": "chat-exchange",
             },
         )
-    session_id = str(payload.get("sessionId", "")).strip() or None
+        brain_status = await _persist_turn(
+            agent_id=agent_id,
+            agent_name=registry.get(agent_id).name,
+            latest_user=latest_user,
+            reply=content,
+            session_id=session_id,
+            twin=twin,
+            client_kind=_client_kind(payload),
+            model=result.model,
+            cid=get_correlation_id(),
+        )
     if session_id:
         try:
             if latest_user:
@@ -461,6 +671,7 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
                         "provider": result.provider,
                         "usage": result.usage,
                         "memoryStored": store_status.get("stored", False),
+                        "brain": brain_status,
                         "provenance": provenance.to_dict(),
                     },
                     agent_id,
@@ -479,9 +690,63 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
         "provider": result.provider,
         "usage": result.usage,
         "memoryStored": store_status.get("stored", False),
+        "brain": brain_status,
         "sessionId": session_id,
         "provenance": provenance.to_dict(),
     }
+
+
+# ===========================================================================
+# Brain Fabric (unified memory + presence + synapses, korenet_brain)
+# ===========================================================================
+@app.get("/api/brain/status")
+async def brain_status_endpoint() -> dict:
+    return await brain.status(http())
+
+
+@app.get("/api/brain/presence")
+async def brain_presence(onlyActive: bool = True) -> dict:
+    return await brain.snapshot(http(), only_active=onlyActive)
+
+
+@app.get("/api/brain/recall")
+async def brain_recall(agentId: str | None = None, limit: int = 20) -> dict:
+    items = await brain.recall(http(), agent_id=agentId, limit=max(1, min(limit, 200)))
+    return {"memories": items, "count": len(items), "agentId": agentId}
+
+
+@app.get("/api/brain/agent/{agent_id}")
+async def brain_agent_rollup(agent_id: str, limit: int = 20) -> dict:
+    """One view of an agent's primary brain: its presence, every twin's presence,
+    and the unified memory both write to (twins are facets of the same rows)."""
+    if not registry.get(agent_id):
+        raise HTTPException(status_code=404, detail=f"unknown agent '{agent_id}'")
+    snap = await brain.snapshot(http(), only_active=False)
+    prefix = f"{agent_id}::twin::"
+    agents = snap.get("agents") or []
+    primary = next((a for a in agents if a.get("agentId") == agent_id), None)
+    twins = [a for a in agents if str(a.get("agentId", "")).startswith(prefix)]
+    memories = await brain.recall(
+        http(), agent_id=agent_id, limit=max(1, min(limit, 200))
+    )
+    by_twin: dict[str, int] = {}
+    for m in memories:
+        t = (m.get("metadata") or {}).get("twin") or "primary"
+        by_twin[t] = by_twin.get(t, 0) + 1
+    return {
+        "agentId": agent_id,
+        "presence": primary,
+        "twins": [{**a, "twin": str(a["agentId"])[len(prefix) :]} for a in twins],
+        "memories": memories,
+        "memoryCountByActor": by_twin,
+        "unified": True,
+    }
+
+
+@app.post("/api/brain/presence/sync")
+async def brain_presence_sync() -> dict:
+    """Run one control-plane presence sweep now (same loop the gateway runs on a timer)."""
+    return await _presence_sync_once()
 
 
 # ===========================================================================
