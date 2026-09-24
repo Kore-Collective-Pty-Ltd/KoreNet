@@ -5,12 +5,12 @@
   "implementationStatus": "CORE_VERIFIED_EXTERNALS_PENDING",
   "verification": {
     "status": "PARTIALLY_VERIFIED",
-    "verifiedAtUtc": "2026-09-03T00:00:00Z",
+    "verifiedAtUtc": "2026-09-23T09:36:46Z",
     "release": {
-      "sourceCommit": "9313227928776c502225ead2c8ea10a558b3d5ea",
-      "imageDigest": "sha256:b7083ee2d19f9b6705f3a43f24d291a3e994dcec3bd3a96e73cfc32b0aec8412",
-      "acrBuildId": "df5qy",
-      "rolloutRunId": "33290305346"
+      "sourceCommit": "d282bc0897f87d062f8f0029c7915c92043675f9",
+      "imageDigest": "sha256:edee5cad6ae7459f47b42ddb85646855a0fe5b3beec1d0167874a6a3ee32ae2c",
+      "acrBuildId": "df6t3",
+      "rolloutRunId": "3b10939c-3705-4a67-aec2-d67488dd2aa4"
     },
     "evidenceSources": [
       "https://korebank.korenet.cloud/health",
