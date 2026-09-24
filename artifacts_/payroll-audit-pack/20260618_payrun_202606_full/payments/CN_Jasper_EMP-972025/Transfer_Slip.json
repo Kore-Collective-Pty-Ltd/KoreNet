@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-38FE45BF",
+  "bankSide": "sender",
+  "uetr": "7671e3b0-fb6d-4d19-a0f4-ed8e4d997ae6",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-972025",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "9125995270",
+  "beneficiaryAccountNumber": "9125995270",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "802230.00",
+  "currency": "ZAR",
+  "beneficiaryName": "CN Jasper",
+  "transactionRef": "EFT-EMP-972025-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:56Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-38FE45BF",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "4c6a44d813a9ea51cbcbde544adb5c9d780eeda5a26eb0698e7021c7d5615ae6",
+    "lickVersion": "V6"
+  }
+}

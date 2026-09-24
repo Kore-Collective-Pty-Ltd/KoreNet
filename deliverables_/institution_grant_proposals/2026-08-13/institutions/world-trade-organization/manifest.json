@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "World Trade Organization",
+  "abbreviation": "WTO",
+  "registryType": "Trade",
+  "registryHeadquarters": "Geneva",
+  "currency": "CHF",
+  "configuredFxRate": "0.91",
+  "proposedGrantUsd": "100000000000.00",
+  "calculatedCurrencyEquivalent": "91000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "b60f5759008d1e4f1c5a0c1ae5b91feb2c45c40ad423511deebe0e726296a408",
+      "sizeBytes": 3715
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "05d42e9b9cf4965e10d1a58021653423495d3571fb1da6a9e98520ca4724b3f1",
+      "sizeBytes": 4096
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "61a457c7f1c0c8af6b0087d26dd5d7915201123d7c2bc7cfd94ea19134848651",
+      "sizeBytes": 3694
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "4f28edb0c3258865dee0a6bba8be298b30eed7ea48f7b690018e02eac4035aee",
+      "sizeBytes": 3890
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "d04cc01fddffb492ace20e9a1ff818f5f8359d03c9d46889a5e31a62b9a6f744",
+      "sizeBytes": 3761
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "e86718cc409294c632a7e3606424b3c54382847982cfef2b817cd3fcef88f012",
+      "sizeBytes": 4932
+    }
+  ]
+}

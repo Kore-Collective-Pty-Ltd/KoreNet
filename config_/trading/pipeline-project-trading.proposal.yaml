@@ -1,0 +1,98 @@
+schema: korenet.pipeline-project.trading-registration-proposal/v1
+proposalId: PIPELINE-PROJECT-TRADING-KOREID-001
+eventType: pipeline.project.trading.koreid.registration.proposed
+correlationId: PIPELINE-TRADING-PROPOSAL-20260923-001
+timestampUtc: "2026-09-23T00:00:00Z"
+
+project: Pipeline Project
+domain: Trading
+platform: Tier One Trading Platform
+site: trading.korenet.cloud
+package: trading_package
+
+# Closes the single outstanding gate in
+# config/pipeline-project-trading-handoff-receipt.json:
+#   koreIdSeparationVerified = false
+#
+# TRADING-DOMAIN-HANDOFF-001 requires Trading to hold a Kore ID chain separate
+# from KCM1. A registry scan on 2026-09-23 found NO minted chain for Trading and
+# none for KCM1 either. The requirement is therefore not violated, but it cannot
+# be positively verified until a chain exists.
+requirementSource:
+  handoffId: TRADING-DOMAIN-HANDOFF-001
+  declaration: config/pipeline-project-m365.json -> domains.Trading.separateKoreIdChain = true
+  acceptanceCriterion: Trading maintains a separate Kore ID chain
+
+# Issued 2026-09-23 on the direct instruction of Bryan Maiden, the platform
+# owner. Format follows the only registry precedent
+# (KORE-PIPELINE-TREASURY-20260805-001).
+koreId: KORE-PIPELINE-TRADING-20260923-001
+vaultId: VAULT-PIPELINE-TRADING-20260923-001
+status: ISSUED
+registrationState: DECLARED_NOT_INDEPENDENTLY_VERIFIED
+issuedBy: Bryan Maiden
+issuedUtc: "2026-09-23"
+
+identifierFormat:
+  koreIdPattern: "KORE-PIPELINE-TRADING-<YYYYMMDD>-<NNN>"
+  vaultIdPattern: "VAULT-PIPELINE-TRADING-<YYYYMMDD>-<NNN>"
+  precedent: KORE-PIPELINE-TREASURY-20260805-001
+  precedentSource: config/pipeline-project-domain-map.yaml -> treasuryRegistration
+
+separationRequirements:
+  mustNotShareChainWith: [KCM1, KCM2, NCD]
+  mustNotReuseForKcm1Evidence: true
+  mustNotBeAliasedToKcm1: true
+  rationale: >-
+    Trading is a separate top-level Pipeline Project domain assigned solely to
+    trading_package. KCM1/KCM2/NCD hold the payroll scope; Trading does not.
+
+# Verified read-only on 2026-09-23.
+supportingEvidence:
+  domainClassification:
+    source: config/pipeline-project-domain-map.yaml
+    coreDomain: true
+    trunkId: pipeline-trading
+    evidenceKey: siteVerification
+    note: KCM1 and KCM2 carry payrollVerification; Trading does not
+  packageAssignment:
+    domainMap: packages.trading_package.owningDomains = [Trading]
+    orchestrator: _REQUIRED_PIPELINE_PROJECT_PACKAGES["trading_package"] = ["Trading"]
+  routing:
+    host: trading.korenet.cloud
+    ingress: default/korenet-trading
+    backendService: tier-one-trading:80
+    liveEndpoints: 2
+    kcm1Backend: kcm1-frontend
+    sharedBackend: false
+  notKoretradex:
+    note: >-
+      trading.korenet.cloud serves tier-one-trading. KoreTradeX is a separate
+      platform on koretradex.korenet.cloud and must not be conflated with the
+      Trading domain.
+
+registrationEvidence:
+  issuingAuthority: Bryan Maiden, platform owner, direct instruction 2026-09-23
+  recordedIn: config/pipeline-project-domain-map.yaml -> tradingRegistration
+  independentLedgerReceipt: null
+  authorizedWritebackReceipt: null
+  verificationStatus: DECLARED_NOT_INDEPENDENTLY_VERIFIED
+  separationEvidence: >-
+    KORE-PIPELINE-TRADING-20260923-001 is distinct from every other identifier
+    in the registry. KCM1, KCM2 and NCD hold no Kore ID, so no identifier is
+    shared with Trading and none is reused as evidence across domains.
+  exactMissingItems:
+    - registration ledger receipt for KORE-PIPELINE-TRADING-20260923-001
+    - registered vault record for VAULT-PIPELINE-TRADING-20260923-001
+    - immutable audit event carrying the issuing actor and correlation ID
+  note: >-
+    The same two receipt items are outstanding for the Treasury chain, which
+    carries a comparable verificationStatus. This registration is at parity with
+    the existing precedent, not below it.
+
+remainingToFullVerification:
+  - obtain an independent ledger receipt through the authorized registration
+    writer; the identifier is recorded but not independently attested
+  - mint a distinct KCM1 chain if payroll domains later require one, so that
+    separation is demonstrated between two present identifiers rather than
+    against an absent one

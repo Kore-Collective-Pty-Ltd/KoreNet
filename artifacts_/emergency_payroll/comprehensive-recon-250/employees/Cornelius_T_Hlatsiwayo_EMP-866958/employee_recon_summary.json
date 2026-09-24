@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-866958",
+  "fullName": "Cornelius T Hlatsiwayo",
+  "folder": "Cornelius_T_Hlatsiwayo_EMP-866958",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-CC533F63C5B9",
+  "grossAmount": 856400.0,
+  "netPay": 642300.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-866958-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "738645.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-866958-9195FFC2",
+    "bankReference": "BK-REF-6C77A1223039",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-866958-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-866958-A3323507",
+      "CLT-STAT-866958-DA39DFAD"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-866958-A3323507"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-866958-DA39DFAD"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-866958-CPR-202606",
+    "korechainAnchor": "e6a44a6568cef6e87c2f61fe7da92ad3f92958a9b71aa9220a31a00ac0aa402a",
+    "uetr": "88f2a066-b002-2908-2aeb-777d16dbc6b1",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-866958",
+    "amount": 642300.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-866958",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 856400.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-CC533F63C5B9"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-BD699647588A",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "88f2a066-b002-2908-2aeb-777d16dbc6b1"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-866958",
+    "fullName": "Cornelius T Hlatsiwayo",
+    "currency": "ZAR",
+    "grossAmount": 856400.0,
+    "netPay": 642300.0,
+    "settledAmount": 642300.0,
+    "availableM1": 642300.0,
+    "expectedM1": 642300.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 642300.0,
+      "beneficiaryBankCredit": 642300.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 642300.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-866958",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-866958-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-866958-A3323507",
+      "CLT-STAT-866958-DA39DFAD"
+    ],
+    "bankReference": "BK-REF-6C77A1223039",
+    "bankConfirmationId": "CLCONF-866958-9195FFC2",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-BD699647588A",
+    "uetr": "88f2a066-b002-2908-2aeb-777d16dbc6b1",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

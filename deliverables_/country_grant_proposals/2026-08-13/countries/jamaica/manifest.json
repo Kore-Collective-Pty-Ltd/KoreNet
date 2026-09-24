@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Jamaica",
+  "iso2": "JM",
+  "iso3": "JAM",
+  "region": "Americas",
+  "capital": "Kingston",
+  "centralBank": "Bank of Jamaica",
+  "currency": "JMD",
+  "configuredFxRate": "155.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "7750000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "8ff1c76b6cfac5668eb5bc11a81c29e2aa228198cfde853ee8ba2ad42f350ad9",
+      "sizeBytes": 3756
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "49837dc306ffa83e1c55b209bb5d83754eaa3d744ae6bfc84b07e7cdaa456852",
+      "sizeBytes": 4109
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "b2a6814eee37365370f70e4cbab63de32cf1d7d1854759e5299fedcbfc9802cb",
+      "sizeBytes": 3820
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "91934f624c6803495037728c5c6cce4243e6c5510b51b8867dc17e3a69404145",
+      "sizeBytes": 3918
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "22d05a9c358e862e5a7181bfc22834da5186beeadf96c20e8c7d63eb5959da2b",
+      "sizeBytes": 3803
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "b45fceefbf8406ca5d678fcdb5c37e7e898e35e09867f497e037c35b2200ffb4",
+      "sizeBytes": 4952
+    }
+  ]
+}

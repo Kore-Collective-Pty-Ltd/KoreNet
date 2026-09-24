@@ -1,0 +1,361 @@
+# v777 multi-version split-brain DECISION LIST (operator picks the winner)
+# ---------------------------------------------------------------------------
+# NON-gated repos running >1 genuine version. The agent will NOT pick a winner
+# (accuracy-first). For each repo set 'chosenTag' to the version that should win;
+# convergence (retag 777 + rollout) then follows as a separate reviewed step.
+generatedUtc: 2026-07-27T07:25:27Z
+count: 47
+repos:
+  - repo: bryan-module
+    deploys: ["korenet-life/bryan-module(2)", "korenet/bryan-module(2)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@2p:6e25d6b684d6"
+      - "7.7.7@2p:0283d8b834dc"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: controlcenter-frontend
+    deploys: ["default/controlcenter-frontend(1)", "default/frontend-server(1)", "default/korenet-controlcenter-frontend(1)", "korenetprod/frontend-server(0)"]
+    declaredTags: ["7.7.7", "deploy-20260602-retry2"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@2p:a4d3021a611f"
+      - "deploy-20260602-retry2@1p:0a4f05b29212"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: credential-lifecycle
+    deploys: ["korenet/credential-lifecycle-credential-lifecycle(1)", "korenet/korenet-akskoreneet-credential-lifecycle(1)", "korenet/korenet-akskoreneet-credential-lifecycle-credential-lifecycle(1)", "korenetprod/korenet-credential-lifecycle(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:345457777e99"
+      - "7.7.7@1p:9a2b67febcac"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: eternal-gateway
+    deploys: ["kore-gateway/eternal-gateway(2)", "korenet/eternal-gateway(2)"]
+    declaredTags: ["7.7.7", "7.7.8"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.8@2p:6d3098a709a2"
+      - "7.7.7@2p:eb5b4f5cb7f2"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: extensions
+    deploys: ["korenet/extensions(1)", "korenet/korenet-akskoreneet-extensions(1)", "korenetprod/korenet-extensions(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:cb6fb481818c"
+      - "77.7.7@1p:f1027750cd90"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: gssc
+    deploys: ["default/gssc(1)", "default/korenet-gssc(1)", "korenet/gssc(1)", "korenet/korenet-akskoreneet-gssc(1)", "korenetprod/korenet-gssc(0)"]
+    declaredTags: ["7.7.7", "77.7.38", "77.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "77.7.38@1p:8094b62e84e4"
+      - "7.7.7@1p:5ee581ca075a"
+      - "7.7.7@1p:ac657ab3b97e"
+      - "7.7.7@1p:3a2ca32dbc6b"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: inspectorgadget
+    deploys: ["default/inspectorgadget(10)", "korenet/inspectorgadget(2)", "korenetprod/inspectorgadget(0)"]
+    declaredTags: ["20260703-sovereign-tier", "7.7.7", "77.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "20260703-sovereign-tier@10p:0a616c4fc67a"
+      - "77.7.7@2p:76fadf8af9ac"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: integrations
+    deploys: ["default/integrations(1)", "korenet/integrations(1)", "korenet/korenet-akskoreneet-integrations(1)", "korenetprod/korenet-integrations(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:c236cab6899e"
+      - "77.7.7@1p:f2ff7e672547"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: jpm
+    deploys: ["default/jpm(3)", "korenet/jpm(3)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@3p:299f07e79d41"
+      - "77.7.7@3p:deb814204399"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: kcsa
+    deploys: ["default/kcsa(1)", "korenet/kcsa(1)", "korenetprod/korenet-kcsa(0)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:e1b297ed5f2d"
+      - "7.7.7@1p:066c03030d20"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: kore-aegis
+    deploys: ["default/kore-aegis(1)", "korenet-umbrella/korenet-akskoreneet-aegis(1)"]
+    declaredTags: ["77.7.38", "77.7.39"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "77.7.38@1p:6d9fd9667c00"
+      - "77.7.39@1p:8ef21394e653"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: kore-diplomat
+    deploys: ["default/kore-diplomat(1)", "korenet-umbrella/korenet-akskoreneet-diplomat(1)"]
+    declaredTags: ["77.7.38", "77.7.39"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "77.7.38@1p:0fe110da6b2a"
+      - "77.7.39@1p:128b41ab812b"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: kore-praetor
+    deploys: ["default/kore-praetor(1)", "korenet-umbrella/korenet-akskoreneet-praetor(1)"]
+    declaredTags: ["77.7.38", "77.7.39"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "77.7.38@1p:6077cafcc21c"
+      - "77.7.39@1p:ef223752b1be"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: kore-veritas
+    deploys: ["default/kore-veritas(1)", "korenet-umbrella/korenet-akskoreneet-veritas(1)"]
+    declaredTags: ["77.7.38", "77.7.39"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "77.7.38@1p:0120539d05a3"
+      - "77.7.39@1p:24680f0ef550"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: koreai-integration
+    deploys: ["default/koreai-integration(1)", "korenet/koreai-integration(1)", "korenetprod/korenet-koreai-integration(1)"]
+    declaredTags: ["7.7.7", "gpt55-20260709"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "gpt55-20260709@1p:c718508ecaae"
+      - "7.7.7@1p:29ddf4c0f242"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: koreaudit
+    deploys: ["default/koreaudit(0)", "korenet/koreaudit(2)", "korenet/korenet-akskoreneet-koreaudit(8)", "korenetprod/korenet-koreaudit(2)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@2p:6eb4e44e2f5e"
+      - "77.7.7@1p:f2ff7e672547"
+      - "7.7.7@1p:3a2ca32dbc6b"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: korenet-api
+    deploys: ["default/korenet-akskoreneet-koredoctor(1)", "default/korenet-api(2)", "default/korenet-api-client(1)", "default/korenet-korenet-api(2)", "default/korenet-spot-commodity-exchange(1)", "default/sentinel-live-monitor(10)", "default/sentinel-omniview(5)", "default/uv(1)", "koreid-deals/koreid-deals(10)", "korenet-bridges/koreid(2)", "korenet/acquisition-bond(1)", "korenet/bank-dashboard(1)", "korenet/benjii-dashboard(1)", "korenet/blockchain-monitor(1)", "korenet/cardportal(10)", "korenet/command-dashboard(10)", "korenet/compliance-dashboard(1)", "korenet/configmap-governance(2)", "korenet/cqo(2)", "korenet/credit-reconciler(1)", "korenet/credit-settlement(1)", "korenet/cryptohostservice-module(1)", "korenet/dex-dashboard(1)", "korenet/frontend-server(1)", "korenet/gbcc(5)", "korenet/genesis-reconcile(1)", "korenet/grandmaster(2)", "korenet/itt-dashboard(1)", "korenet/jpm-primeval-source(2)", "korenet/kore-jpm-callback-unifier(10)", "korenet/kore-jpm-gateway-v2(10)", "korenet/kore-jpm-liquidity-turbine(10)", "korenet/kore-jpm-regulator-hologram(10)", "korenet/kore-jpm-simulator-multiverse(2)", "korenet/kore-jpm-visibility-godmode(3)", "korenet/korecard(10)", "korenet/korechain-validators(1)", "korenet/korenet(1)", "korenet/korenet-akskoreneet-alie(1)", "korenet/korenet-akskoreneet-apikoremesh(1)", "korenet/korenet-akskoreneet-approvals(2)", "korenet/korenet-akskoreneet-azureeventgrid-integration(1)", "korenet/korenet-akskoreneet-banks(1)", "korenet/korenet-akskoreneet-bankserv-sa(2)", "korenet/korenet-akskoreneet-benjii-allocation(1)", "korenet/korenet-akskoreneet-benjii-commandcenter(1)", "korenet/korenet-akskoreneet-binance(1)", "korenet/korenet-akskoreneet-bitcoin-service(1)", "korenet/korenet-akskoreneet-bitcoinservice(1)", "korenet/korenet-akskoreneet-blockchainswiftbridge(1)", "korenet/korenet-akskoreneet-bonds(1)", "korenet/korenet-akskoreneet-bridge-deployment(1)", "korenet/korenet-akskoreneet-cardcorrespondence(1)", "korenet/korenet-akskoreneet-cardprocessor(10)", "korenet/korenet-akskoreneet-cardtokenvault(10)", "korenet/korenet-akskoreneet-cases(2)", "korenet/korenet-akskoreneet-certifications(1)", "korenet/korenet-akskoreneet-chain-deployment(1)", "korenet/korenet-akskoreneet-channel-sa(2)", "korenet/korenet-akskoreneet-clearing-sa(2)", "korenet/korenet-akskoreneet-corridor-management(1)", "korenet/korenet-akskoreneet-crypto(1)", "korenet/korenet-akskoreneet-cryptohost(3)", "korenet/korenet-akskoreneet-cryptohostservice(1)", "korenet/korenet-akskoreneet-devinai-integration(1)", "korenet/korenet-akskoreneet-digitalbridge(1)", "korenet/korenet-akskoreneet-emirates-islamic-bank-module(1)", "korenet/korenet-akskoreneet-escrow(10)", "korenet/korenet-akskoreneet-fiatbridge(1)", "korenet/korenet-akskoreneet-flashloan(1)", "korenet/korenet-akskoreneet-flashloan-service(1)", "korenet/korenet-akskoreneet-flashmint(1)", "korenet/korenet-akskoreneet-frontliners(1)", "korenet/korenet-akskoreneet-fx(10)", "korenet/korenet-akskoreneet-glcontrol-sa(2)", "korenet/korenet-akskoreneet-globalmesh(1)", "korenet/korenet-akskoreneet-globalmesh-dashboard(1)", "korenet/korenet-akskoreneet-globalpassport(1)", "korenet/korenet-akskoreneet-governance(1)", "korenet/korenet-akskoreneet-governance-dashboard(1)", "korenet/korenet-akskoreneet-governance-governance(1)", "korenet/korenet-akskoreneet-hummingbird(1)", "korenet/korenet-akskoreneet-itt(1)", "korenet/korenet-akskoreneet-jurist(1)", "korenet/korenet-akskoreneet-kcsa(10)", "korenet/korenet-akskoreneet-keymanagement(1)", "korenet/korenet-akskoreneet-kip(1)", "korenet/korenet-akskoreneet-kore-reconcile(1)", "korenet/korenet-akskoreneet-koreai-integration(1)", "korenet/korenet-akskoreneet-korecardgateway(1)", "korenet/korenet-akskoreneet-korechain-orchestration(1)", "korenet/korenet-akskoreneet-korecrm(1)", "korenet/korenet-akskoreneet-koredex(1)", "korenet/korenet-akskoreneet-koredoctor(1)", "korenet/korenet-akskoreneet-koreexchange(1)", "korenet/korenet-akskoreneet-korefleet(1)", "korenet/korenet-akskoreneet-koreguard(1)", "korenet/korenet-akskoreneet-koreid(1)", "korenet/korenet-akskoreneet-koremesh(1)", "korenet/korenet-akskoreneet-korenet-api(2)", "korenet/korenet-akskoreneet-koreone-card-issuance(1)", "korenet/korenet-akskoreneet-koreops(1)", "korenet/korenet-akskoreneet-korepay(1)", "korenet/korenet-akskoreneet-korepayx(1)", "korenet/korenet-akskoreneet-korepulse(1)", "korenet/korenet-akskoreneet-korerouter(1)", "korenet/korenet-akskoreneet-koresettlement(1)", "korenet/korenet-akskoreneet-koresshdelivery(1)", "korenet/korenet-akskoreneet-koretunnel(1)", "korenet/korenet-akskoreneet-korevalues(1)", "korenet/korenet-akskoreneet-korevault-credit-reconciliation(1)", "korenet/korenet-akskoreneet-korevault-ledger(1)", "korenet/korenet-akskoreneet-korevault-master(1)", "korenet/korenet-akskoreneet-korevaultdao(1)", "korenet/korenet-akskoreneet-korevirtualcardmanager(1)", "korenet/korenet-akskoreneet-kraken(1)", "korenet/korenet-akskoreneet-ledger-core(2)", "korenet/korenet-akskoreneet-ledger-layers(3)", "korenet/korenet-akskoreneet-liquiditycard(10)", "korenet/korenet-akskoreneet-mesh(1)", "korenet/korenet-akskoreneet-microsoftfabric-integration(1)", "korenet/korenet-akskoreneet-nft(1)", "korenet/korenet-akskoreneet-node-management(1)", "korenet/korenet-akskoreneet-nostro-management(1)", "korenet/korenet-akskoreneet-nvidiaaifoundry-integration(1)", "korenet/korenet-akskoreneet-okx(1)", "korenet/korenet-akskoreneet-omnibridge(1)", "korenet/korenet-akskoreneet-omnifinal-mx(1)", "korenet/korenet-akskoreneet-payblockx(1)", "korenet/korenet-akskoreneet-payment-diagnostics(1)", "korenet/korenet-akskoreneet-paymentreconciliation(1)", "korenet/korenet-akskoreneet-payments(1)", "korenet/korenet-akskoreneet-payments-sa(1)", "korenet/korenet-akskoreneet-paystack(1)", "korenet/korenet-akskoreneet-playbook-service(1)", "korenet/korenet-akskoreneet-quantum-handshake(1)", "korenet/korenet-akskoreneet-quantumhandshake(1)", "korenet/korenet-akskoreneet-quest(1)", "korenet/korenet-akskoreneet-rails(1)", "korenet/korenet-akskoreneet-reconciliation-cron(1)", "korenet/korenet-akskoreneet-rememberme(1)", "korenet/korenet-akskoreneet-revolut(1)", "korenet/korenet-akskoreneet-rrr(1)", "korenet/korenet-akskoreneet-sa-payment-visibility(5)", "korenet/korenet-akskoreneet-sahara(1)", "korenet/korenet-akskoreneet-satellite-feed(2)", "korenet/korenet-akskoreneet-security(1)", "korenet/korenet-akskoreneet-sentinel-ledger-finality(1)", "korenet/korenet-akskoreneet-sentinel-persona(1)", "korenet/korenet-akskoreneet-settlement-authority(1)", "korenet/korenet-akskoreneet-settlement-clearing(1)", "korenet/korenet-akskoreneet-signalr-integration(1)", "korenet/korenet-akskoreneet-smart-contract-deployment(1)", "korenet/korenet-akskoreneet-smartcity(1)", "korenet/korenet-akskoreneet-smartcontract(1)", "korenet/korenet-akskoreneet-sniffsniff(1)", "korenet/korenet-akskoreneet-sovereign-escrow(1)", "korenet/korenet-akskoreneet-sovereignbridge(1)", "korenet/korenet-akskoreneet-stablecoin(1)", "korenet/korenet-akskoreneet-supersonic(1)", "korenet/korenet-akskoreneet-teams-integration(2)", "korenet/korenet-akskoreneet-teams-teams-integration(2)", "korenet/korenet-akskoreneet-toggle-management(1)", "korenet/korenet-akskoreneet-token-launch(1)", "korenet/korenet-akskoreneet-tokenization(10)", "korenet/korenet-akskoreneet-topology(1)", "korenet/korenet-akskoreneet-transaction-gate(1)", "korenet/korenet-akskoreneet-treasury-sa(2)", "korenet/korenet-akskoreneet-ucc(10)", "korenet/korenet-akskoreneet-ufg(10)", "korenet/korenet-akskoreneet-unified-account-view(1)", "korenet/korenet-akskoreneet-unify(1)", "korenet/korenet-akskoreneet-usa(1)", "korenet/korenet-akskoreneet-uv(1)", "korenet/korenet-akskoreneet-validation-gate(1)", "korenet/korenet-akskoreneet-vip-portal(1)", "korenet/korenet-akskoreneet-visibility-engine-sa(2)", "korenet/korenet-akskoreneet-watchdog(1)", "korenet/korenet-data(1)", "korenet/koreswiftnet(5)", "korenet/ledger-dashboard(1)", "korenet/module-registry(2)", "korenet/omegaomega-korenet-portal(1)", "korenet/onboarding-portal(2)", "korenet/one-dashboard(1)", "korenet/orchestration(1)", "korenet/pay-recon(3)", "korenet/rail-maturity-scoring(2)", "korenet/rails-provisioning(2)", "korenet/regulatory-gateway(1)", "korenet/reporting-platform(2)", "korenet/sentinel-chat(2)", "korenet/sentinel-dashboard(1)", "korenet/sentinel-live-monitor(10)", "korenet/sentinelcli(1)", "korenet/settlements-dashboard(1)", "korenet/sre-monitoring(2)", "korenet/tenant-identity(2)", "korenet/tenant-provisioning(2)", "korenet/universal-settlement(2)", "korenetprod/korenet-apikoremesh(0)", "korenetprod/korenet-omnifinal-mx(1)", "korenetprod/korenet-reconciliation-cron(1)"]
+    declaredTags: ["20260429-live1", "20260510-live5", "20260726-30f0dcd95d31", "7.7.7", "77.7.31", "broker-20260709e", "deploy-20260613-prime-infinity", "deploy-f92a0bdd29", "livehealth-20260603c", "sentinel-remediation-merge-20260614", "sov-full-remediation-20260525c", "zt-m365-20260608", "zt-validate-20260703"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "20260429-live1@370p:5d4452d2b77d"
+      - "sov-full-remediation-20260525c@33p:29ce5c9ea4e4"
+      - "sentinel-remediation-merge-20260614@10p:96b443abec42"
+      - "zt-validate-20260703@2p:a16b85673591"
+      - "deploy-20260613-prime-infinity@2p:6eb34e5e4635"
+      - "broker-20260709e@2p:b375ae3d62c4"
+      - "7.7.7@2p:332442bdd7bb"
+      - "zt-m365-20260608@1p:3fefea632af5"
+      - "20260726-30f0dcd95d31@1p:dcf78ab00660"
+      - "20260726-30f0dcd95d31@1p:c819e9968118"
+      - "deploy-f92a0bdd29@1p:df67dcfcdbf0"
+      - "20260510-live5@1p:d136efdcfc7d"
+      - "77.7.31@1p:c257551ef496"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: korenet-msteams
+    deploys: ["default/korenet-korenet-msteams(2)", "korenet/korenet-akskoreneet-korenet-msteams(1)"]
+    declaredTags: ["7.7.9", "agents52-cards-e497640914"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "agents52-cards-e497640914@2p:158e191dd19f"
+      - "7.7.9@1p:f97a65e8a6b2"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: korenet/african-ai-engine
+    deploys: ["default/africa-dashboard(1)", "default/african-ai-engine(2)", "default/alie(1)", "default/auth(0)", "default/azureaifoundry(1)", "default/benjii(1)", "default/cardportal(1)", "default/compliance-dashboard(1)", "default/ecostress-lab(1)", "default/elite-bank(1)", "default/globalmesh-dashboard(1)", "default/globalmesh-dashboard(1)", "default/itt-dashboard(1)", "default/korenet-admin-portal(2)", "default/korenet-sentinel-persona(1)", "default/korenet-vip-portal(1)", "default/omegaomega-korenet-portal(1)", "default/omniview(2)", "default/sentinel-chat(2)", "default/sentinel-krpt-api(5)", "default/sentinel-persona(1)", "default/sentinel-web(1)", "default/umbrella-dashboard(1)", "default/verification-portal(1)"]
+    declaredTags: ["2.0.3", "2.0.4"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "2.0.3@27p:8b88fc8ea847"
+      - "2.0.4@2p:6dab73a11c81"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: korenet/api
+    deploys: ["default/bitcoin-node(1)", "default/onekore(1)", "default/settlement-module-settlement(1)", "default/verify-module-verify(0)", "korenet/korenet-api(2)"]
+    declaredTags: ["3de6339d1961873bef150872d037bbcc05415098", "7.7.7", "deploy-20260608c"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "3de6339d1961873bef150872d037bbcc05415098@2p:8dbba0354d43"
+      - "7.7.7@1p:7a74119a7ca2"
+      - "deploy-20260608c@1p:ab24cfbb7aec"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: korenet/controlcenter
+    deploys: ["default/controlcenter(0)", "default/explorer(1)", "korenet/korenet-akskoreneet-auth(1)"]
+    declaredTags: ["20260427-cc-livefix2", "20260508-livefix1", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "20260508-livefix1@1p:83b97daad1e6"
+      - "20260427-cc-livefix2@1p:91e580825a00"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: korenet/korepulse
+    deploys: ["bitcoin-core/korepulse(1)", "bitcoin-supersonic/korepulse(1)", "default/korepulse(0)", "korenet-bridges/korepulse(1)", "korenet-validators/korepulse(0)", "koresafe-wallets/korepulse(1)"]
+    declaredTags: ["10.7.7", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:2a639656eda9"
+      - "7.7.7@1p:c165689f2afe"
+      - "7.7.7@1p:eddea46a6101"
+      - "7.7.7@1p:e840f777a7d9"
+      - "7.7.7@1p:690e457cc660"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: korenet/korevalues
+    deploys: ["bitcoin-core/korevalues(1)", "bitcoin-supersonic/korevalues(1)", "default/korevalues(0)", "korenet-bridges/korevalues(1)", "korenet-validators/korevalues(0)", "koresafe-wallets/korevalues(1)"]
+    declaredTags: ["10.7.7", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:9e050ebfe579"
+      - "7.7.7@1p:c6b3ee957ed1"
+      - "7.7.7@1p:87adbf9f9fa4"
+      - "7.7.7@1p:e840f777a7d9"
+      - "7.7.7@1p:dbd17c64cfa3"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: korenet/teams-integration
+    deploys: ["default/teams-integration(1)", "korenet/teams-integration(2)", "korenetprod/korenet-teams-integration(0)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@2p:e00b937bd19f"
+      - "7.7.7@1p:a30cc068421d"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: korenext
+    deploys: ["default/korenext(1)", "korenet/korenet-akskoreneet-korenext(1)"]
+    declaredTags: ["20260429-live1", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:d674d3a9adf9"
+      - "20260429-live1@1p:b5f3fa63f9ca"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: koreoracle
+    deploys: ["korenet/korenet-akskoreneet-koreoracle(1)", "korenet/koreoracle(1)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:121567466b77"
+      - "7.7.7@1p:fbc9064aa4a9"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: koreorchestrator
+    deploys: ["korenet/korenet-akskoreneet-koreorchestrator(2)", "korenet/koreorchestrator(2)"]
+    declaredTags: ["20260429-live1", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "20260429-live1@2p:0516828b8cb2"
+      - "7.7.7@2p:34836f1e4279"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: koresshdelivery
+    deploys: ["korenet/koresshdelivery(1)", "korenetprod/korenet-koresshdelivery(1)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:41897c7ad6a3"
+      - "7.7.7@1p:95d1e4339d22"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: laura-module
+    deploys: ["korenet-life/laura-module(2)", "korenet/laura-module(2)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@2p:2cf566288a52"
+      - "7.7.7@2p:22d741e70f47"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: lick
+    deploys: ["korenet/korenet-akskoreneet-lick(1)", "korenet/lick(1)", "korenetprod/korenet-lick(0)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "77.7.7@1p:e8e24a6bf7e5"
+      - "7.7.7@1p:726df501f3c7"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: licksovereign
+    deploys: ["default/licksovereign(2)", "korenet/licksovereign(2)", "korenetprod/licksovereign(0)"]
+    declaredTags: ["20260429-live1", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "20260429-live1@2p:cd42e4b2ba23"
+      - "7.7.7@1p:6ac251b6720d"
+      - "7.7.7@1p:571d776742ef"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: life-orchestrator
+    deploys: ["korenet-life/life-orchestrator(2)", "korenet/life-orchestrator(2)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@2p:90c3baa05b12"
+      - "7.7.7@2p:854e6ea17fe9"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: messagingrail-adapters
+    deploys: ["default/messagingrail-adapters(1)", "korenet/korenet-akskoreneet-messagingrail-adapters(1)"]
+    declaredTags: ["20260429-live1", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:82885ea2d4ef"
+      - "20260429-live1@1p:5d8bb29ccc4e"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: omega777-api
+    deploys: ["default/omega777-api(2)", "default/omega777-arbitrage-bot(1)", "default/omega777-liquidity-bot(1)", "default/omega777-routing-bot(1)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@3p:34602d05563f"
+      - "7.7.7@2p:5b23132ee1e6"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: one-korenet
+    deploys: ["korenet/korenet-akskoreneet-one-korenet(1)", "korenet/one-korenet(1)", "korenetprod/korenet-one-korenet(1)"]
+    declaredTags: ["7.7.7", "77.7.38"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "77.7.38@2p:a5da7a19fb14"
+      - "7.7.7@1p:e6e4f0102322"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: satellitemesh
+    deploys: ["default/satellitemesh(1)", "korenet/korenet-akskoreneet-satellitemesh(1)"]
+    declaredTags: ["20260429-live1", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:c62d13c03fb4"
+      - "20260429-live1@1p:c12c7a46b475"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: sovereign-core
+    deploys: ["default/korenet-sovereign-core(2)", "korenet/korenet-akskoreneet-sovereign-core(2)", "korenetprod/korenet-sovereign-core(0)"]
+    declaredTags: ["20260429-live1", "20260509-live2", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "20260509-live2@2p:7cacc07f685b"
+      - "20260429-live1@2p:057e12aa70d9"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: stripehook
+    deploys: ["bitcoin-core/stripehook(1)", "bitcoin-supersonic/stripehook(1)", "korenet-bridges/stripehook(2)", "korenet-validators/stripehook(0)", "koresafe-wallets/stripehook(2)"]
+    declaredTags: ["10.7.7", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "10.7.7@4p:4cefc5d57095"
+      - "7.7.7@1p:2943037d2255"
+      - "7.7.7@1p:c3e0771d1f58"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: superadmin-dashboard
+    deploys: ["default/korenet-superadmin-dashboard(3)", "default/korenet-superadmin-dashboard(3)", "default/superadmin-dashboard(1)", "korenet/korenet-akskoreneet-superadmin-dashboard(1)", "korenet/superadmin-dashboard(0)", "korenetprod/korenet-superadmin-dashboard(0)"]
+    declaredTags: ["7.7.7", "77.7.41", "apex-20260717-1", "superadmin-live-20260725-2"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@3p:f49d798a14d3"
+      - "superadmin-live-20260725-2@1p:cd8a169b351a"
+      - "77.7.41@1p:9aa274fef852"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: togglemanagement
+    deploys: ["default/korenet-togglemanagement(1)", "default/togglemanagement(1)", "korenet/korenet-akskoreneet-togglemanagement(1)"]
+    declaredTags: ["20260429-live1", "7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "20260429-live1@2p:701c47cee0b1"
+      - "7.7.7@1p:e469804c2062"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: tokenization
+    deploys: ["default/tokenization(1)", "korenet/tokenization(1)", "korenetprod/korenet-tokenization(0)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:8ec1a66bbe4d"
+      - "7.7.7@1p:c306706240f5"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: ual
+    deploys: ["korenet/korenet-akskoreneet-ual(1)", "korenet/ual(1)", "korenetprod/korenet-ual(1)"]
+    declaredTags: ["7.7.7", "77.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:6c824d86d469"
+      - "7.7.7@1p:fd28709cc45b"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: ufg
+    deploys: ["default/ufg(1)", "korenet/ufg(1)", "korenetprod/korenet-ufg(1)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@2p:9ccfbfbed468"
+      - "7.7.7@1p:37865f1f234c"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: uma
+    deploys: ["default/uma(1)", "korenet/uma(2)", "korenetprod/uma(0)"]
+    declaredTags: ["7.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "7.7.7@1p:effcdec50ce0"
+      - "7.7.7@1p:3f9bf7819d93"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: validator
+    deploys: ["bitcoin-core/korechain-validator(1)", "bitcoin-supersonic/korechain-validator(1)", "korenet-bridges/korechain-validator(2)", "korenet-validators/algorand-validator(0)", "korenet-validators/arbitrum-validator(2)", "korenet-validators/arbitrumnova-validator(0)", "korenet-validators/arbitrumone-validator(2)", "korenet-validators/ark-validator(0)", "korenet-validators/aurora-validator(0)", "korenet-validators/avalanche-validator(2)", "korenet-validators/aztec-validator(0)", "korenet-validators/base-validator(0)", "korenet-validators/basebtc-validator(0)", "korenet-validators/baseevm-validator(0)", "korenet-validators/basenonevm-validator(0)", "korenet-validators/bitcoin-validator(2)", "korenet-validators/blast-validator(0)", "korenet-validators/boba-validator(0)", "korenet-validators/bridge-korechain-arbitrumnova(2)", "korenet-validators/bridge-korechain-arbitrumone(2)", "korenet-validators/bridge-korechain-polygonhermez(2)", "korenet-validators/bridge-korechain-polygonpos(2)", "korenet-validators/bridge-korechain-polygonzkevm(2)", "korenet-validators/bsc-validator(2)", "korenet-validators/btcatom-validator(0)", "korenet-validators/btcblue-validator(0)", "korenet-validators/btccash-validator(0)", "korenet-validators/btccore-validator(0)", "korenet-validators/btcdark-validator(0)", "korenet-validators/btcdiamond-validator(0)", "korenet-validators/btcfast-validator(0)", "korenet-validators/btcgold-validator(0)", "korenet-validators/btcgreen-validator(0)", "korenet-validators/btchd-validator(0)", "korenet-validators/btcinterest-validator(0)", "korenet-validators/btclightning-validator(0)", "korenet-validators/btcplus-validator(0)", "korenet-validators/btcprivate-validator(0)", "korenet-validators/btcred-validator(0)", "korenet-validators/btcrhodium-validator(0)", "korenet-validators/btcsegwit-validator(0)", "korenet-validators/btcsv-validator(0)", "korenet-validators/btcwhite-validator(0)", "korenet-validators/btcx-validator(0)", "korenet-validators/btcz-validator(0)", "korenet-validators/cartesi-validator(0)", "korenet-validators/celo-validator(0)", "korenet-validators/cronos-validator(0)", "korenet-validators/dash-validator(0)", "korenet-validators/dogecoin-validator(0)", "korenet-validators/dydx-validator(0)", "korenet-validators/elrond-validator(0)", "korenet-validators/ethereum-validator(2)", "korenet-validators/evmos-validator(0)", "korenet-validators/fantom-validator(0)", "korenet-validators/filecoin-validator(0)", "korenet-validators/flow-validator(0)", "korenet-validators/frax-validator(0)", "korenet-validators/fuel-validator(0)", "korenet-validators/fuse-validator(0)", "korenet-validators/gnosis-validator(0)", "korenet-validators/harmony-validator(0)", "korenet-validators/hedera-validator(0)", "korenet-validators/icon-validator(0)", "korenet-validators/immutablex-validator(0)", "korenet-validators/injective-validator(0)", "korenet-validators/internetcomputer-validator(0)", "korenet-validators/iota-validator(0)", "korenet-validators/kadena-validator(0)", "korenet-validators/kava-validator(0)", "korenet-validators/klaytn-validator(0)", "korenet-validators/korechain-validator(2)", "korenet-validators/kusama-validator(0)", "korenet-validators/linea-validator(0)", "korenet-validators/lisk-validator(0)", "korenet-validators/liskl2-validator(0)", "korenet-validators/litecoin-validator(0)", "korenet-validators/loopring-validator(0)", "korenet-validators/mantle-validator(0)", "korenet-validators/maticplasma-validator(0)", "korenet-validators/metis-validator(0)", "korenet-validators/mina-validator(0)", "korenet-validators/mode-validator(0)", "korenet-validators/monero-validator(0)", "korenet-validators/moonbeam-validator(0)", "korenet-validators/moonriver-validator(0)", "korenet-validators/nano-validator(0)", "korenet-validators/neo-validator(0)", "korenet-validators/oasis-validator(0)", "korenet-validators/omgnetwork-validator(0)", "korenet-validators/ontology-validator(0)", "korenet-validators/optimism-validator(0)", "korenet-validators/optimismmainnet-validator(0)", "korenet-validators/osmosis-validator(0)", "korenet-validators/polygon-validator(2)", "korenet-validators/polygonhermez-validator(0)", "korenet-validators/polygonpos-validator(2)", "korenet-validators/polygonzkevm-validator(0)", "korenet-validators/qtum-validator(0)", "korenet-validators/ripple-validator(0)", "korenet-validators/ronin-validator(0)", "korenet-validators/scroll-validator(0)", "korenet-validators/secret-validator(0)", "korenet-validators/skale-validator(0)", "korenet-validators/starknet-validator(0)", "korenet-validators/stellar-validator(0)", "korenet-validators/stratis-validator(0)", "korenet-validators/sui-validator(0)", "korenet-validators/taiko-validator(0)", "korenet-validators/terra-validator(0)", "korenet-validators/tezos-validator(0)", "korenet-validators/theta-validator(0)", "korenet-validators/thorchain-validator(0)", "korenet-validators/tron-validator(2)", "korenet-validators/vechain-validator(0)", "korenet-validators/waves-validator(0)", "korenet-validators/xdai-validator(0)", "korenet-validators/zcash-validator(0)", "korenet-validators/zilliqa-validator(0)", "korenet-validators/zksyncera-validator(0)", "koresafe-wallets/korechain-validator(2)"]
+    declaredTags: ["10.7.7", "77.7.7"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "10.7.7@4p:c385ffd0f432"
+      - "77.7.7@1p:e840f777a7d9"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: watchdog
+    deploys: ["korenet/korenet-watchdog(1)", "korenet/watchdog(1)", "korenetprod/korenet-watchdog(0)"]
+    declaredTags: ["7.7.7", "77.7.42"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "77.7.42@1p:e03baad91347"
+      - "7.7.7@1p:c699cf38fe1e"
+    chosenTag: PENDING_OPERATOR_INPUT
+  - repo: wise-portal
+    deploys: ["default/wise(1)", "korenet/korenet-akskoreneet-wise(1)"]
+    declaredTags: ["77.7.41", "apex-20260717-2"]
+    liveVersions:   # tag(s)@pods:shortDigest
+      - "apex-20260717-2@1p:9f4eea17aa5d"
+      - "77.7.41@1p:47332319fab1"
+    chosenTag: PENDING_OPERATOR_INPUT

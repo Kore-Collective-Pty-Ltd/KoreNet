@@ -1,0 +1,70 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='944' viewBox='0 0 1000 944' font-family="Helvetica, Arial, sans-serif">
+<defs><marker id='a003366' markerWidth='10' markerHeight='10' refX='9' refY='3' orient='auto'><path d='M0,0 L0,6 L9,3 z' fill='#003366'/></marker><marker id='a00A676' markerWidth='10' markerHeight='10' refX='9' refY='3' orient='auto'><path d='M0,0 L0,6 L9,3 z' fill='#00A676'/></marker><marker id='aA33333' markerWidth='10' markerHeight='10' refX='9' refY='3' orient='auto'><path d='M0,0 L0,6 L9,3 z' fill='#A33333'/></marker><marker id='aC9A227' markerWidth='10' markerHeight='10' refX='9' refY='3' orient='auto'><path d='M0,0 L0,6 L9,3 z' fill='#C9A227'/></marker></defs>
+<rect width='1000' height='944' fill='#ffffff'/>
+<rect x='0' y='0' width='1000' height='52' fill='#003366'/>
+<rect x='0' y='52' width='1000' height='3' fill='#C9A227'/>
+<text x='24' y='24' font-size='11' fill='#F0D67A' letter-spacing='2'>KORENATION</text>
+<text x='24' y='43' font-size='16' fill='#ffffff' font-weight='bold'>Oman / Sohar topology - INTERNAL</text>
+<text x='976' y='36' text-anchor='end' font-size='12' fill='#bcd6e2'>measured 2026-09-23 - not for issue</text>
+<text x='24.0' y='78.0' text-anchor='start' font-size='12' fill='#1b2b36'>Legend:</text>
+<rect x='95' y='68' width='14' height='12' rx='2' fill='#00A676'/>
+<text x='115.0' y='78.0' text-anchor='start' font-size='11' fill='#5b6b76'>bank-issued evidence</text>
+<rect x='300' y='68' width='14' height='12' rx='2' fill='#C9A227'/>
+<text x='320.0' y='78.0' text-anchor='start' font-size='11' fill='#5b6b76'>internal record only</text>
+<rect x='520' y='68' width='14' height='12' rx='2' fill='#A33333'/>
+<text x='540.0' y='78.0' text-anchor='start' font-size='11' fill='#5b6b76'>generated - no runtime existence</text>
+<text x='24.0' y='118.0' text-anchor='start' font-size='13' fill='#00A676'>TIER 1  -  BANK-ISSUED</text>
+<rect x='25.0' y='133.0' width='950' height='46' rx='6' fill='#fdf3f3' stroke='#A33333' stroke-width='2.0'/>
+<text x='500.0' y='160.0' text-anchor='middle' font-size='12' fill='#5a2020' font-weight='bold'>NOTHING. No statement, no MT940, no camt.053, no account confirmation from any Omani institution.</text>
+<text x='24.0' y='214.0' text-anchor='start' font-size='13' fill='#003366'>TIER 2  -  LIVE DATABASE (korenet_fabric)</text>
+<rect x='25.0' y='231.0' width='310' height='74' rx='6' fill='#fffaf0' stroke='#C9A227' stroke-width='2.0'/>
+<text x='180.0' y='256.0' text-anchor='middle' font-size='12' fill='#6b5210' font-weight='bold'>Vaults  -  822 rows</text>
+<text x='180.0' y='272.0' text-anchor='middle' font-size='12' fill='#6b5210' >4 are OMR</text>
+<text x='180.0' y='288.0' text-anchor='middle' font-size='12' fill='#6b5210' >Sohar rows: 0</text>
+<rect x='355.0' y='231.0' width='290' height='74' rx='6' fill='#fdf3f3' stroke='#A33333' stroke-width='2.0'/>
+<text x='500.0' y='256.0' text-anchor='middle' font-size='12' fill='#5a2020' font-weight='bold'>nostro_accounts  -  408 rows</text>
+<text x='500.0' y='272.0' text-anchor='middle' font-size='12' fill='#5a2020' >12 currencies</text>
+<text x='500.0' y='288.0' text-anchor='middle' font-size='12' fill='#5a2020' >OMR accounts: 0</text>
+<rect x='675.0' y='231.0' width='290' height='74' rx='6' fill='#fdf3f3' stroke='#A33333' stroke-width='2.0'/>
+<text x='820.0' y='256.0' text-anchor='middle' font-size='12' fill='#5a2020' font-weight='bold'>correspondent_relationships</text>
+<text x='820.0' y='272.0' text-anchor='middle' font-size='12' fill='#5a2020' >0 rows</text>
+<text x='820.0' y='288.0' text-anchor='middle' font-size='12' fill='#5a2020' >config never loaded</text>
+<rect x='25.0' y='340.0' width='950' height='64' rx='6' fill='#fffaf0' stroke='#C9A227' stroke-width='2.0'/>
+<text x='500.0' y='368.0' text-anchor='middle' font-size='12' fill='#6b5210' font-weight='bold'>The four OMR vaults: Bank Muscat x2, National Bank Oman, Ahli Bank Oman  -  each exactly OMR 1,000,000,000.00,</text>
+<text x='500.0' y='384.0' text-anchor='middle' font-size='12' fill='#6b5210' >written in two batches 2025-12-06/07, no owner, no account number, no IBAN.  None is Sohar.</text>
+<text x='24.0' y='442.0' text-anchor='start' font-size='13' fill='#A33333'>TIER 3  -  CONFIG ONLY (no database row, no bank knowledge)</text>
+<rect x='40.0' y='471.0' width='420' height='42' rx='6' fill='#f4f7f9' stroke='#8293a1' stroke-width='1.4'/>
+<text x='250.0' y='496.0' text-anchor='middle' font-size='12' fill='#5b6b76' font-weight='bold'>SOHAR INTERNATIONAL BANK S.A.O.G  -  BSHROMRU</text>
+<rect x='40.0' y='528.0' width='420' height='76' rx='6' fill='#fdf3f3' stroke='#A33333' stroke-width='2.0'/>
+<text x='250.0' y='554.7' text-anchor='middle' font-size='11' fill='#5a2020' font-weight='bold'>7 account labels, all generated:</text>
+<text x='250.0' y='569.7' text-anchor='middle' font-size='11' fill='#5a2020' >BSHROMRU-{TREASURY|SETTLEMENT|NOSTRO|VOSTRO</text>
+<text x='250.0' y='584.7' text-anchor='middle' font-size='11' fill='#5a2020' >|SUSPENSE|ESCROW|FEE}-OMR</text>
+<line x1='250.0' y1='514.0' x2='250.0' y2='526.0' stroke='#003366' stroke-width='2' marker-end='url(#a003366)'/>
+<rect x='40.0' y='626.0' width='420' height='76' rx='6' fill='#fffaf0' stroke='#C9A227' stroke-width='2.0'/>
+<text x='250.0' y='652.7' text-anchor='middle' font-size='11' fill='#6b5210' font-weight='bold'>Vault records - JSON file only, no DB row:</text>
+<text x='250.0' y='667.7' text-anchor='middle' font-size='11' fill='#6b5210' >oman_sohar_islamic_banking   OMR 12,000,000,000</text>
+<text x='250.0' y='682.7' text-anchor='middle' font-size='11' fill='#6b5210' >SOHAR-BANK-BTC-RESERVE   50 BTC / USD 2.25bn</text>
+<line x1='250.0' y1='605.0' x2='250.0' y2='624.0' stroke='#003366' stroke-width='2' marker-end='url(#a003366)'/>
+<rect x='540.0' y='471.0' width='420' height='42' rx='6' fill='#f4f7f9' stroke='#8293a1' stroke-width='1.4'/>
+<text x='750.0' y='496.0' text-anchor='middle' font-size='12' fill='#5b6b76' font-weight='bold'>CENTRAL BANK OF OMAN  -  CBOMOMRU</text>
+<rect x='540.0' y='528.0' width='420' height='76' rx='6' fill='#fdf3f3' stroke='#A33333' stroke-width='2.0'/>
+<text x='750.0' y='554.7' text-anchor='middle' font-size='11' fill='#5a2020' font-weight='bold'>7 account labels, all generated:</text>
+<text x='750.0' y='569.7' text-anchor='middle' font-size='11' fill='#5a2020' >CBOMOMRU-{...}-OMR</text>
+<text x='750.0' y='584.7' text-anchor='middle' font-size='11' fill='#5a2020' >No vault. No nostro. No relationship row.</text>
+<line x1='750.0' y1='514.0' x2='750.0' y2='526.0' stroke='#003366' stroke-width='2' marker-end='url(#a003366)'/>
+<rect x='540.0' y='626.0' width='420' height='76' rx='6' fill='#fffaf0' stroke='#C9A227' stroke-width='2.0'/>
+<text x='750.0' y='652.7' text-anchor='middle' font-size='11' fill='#6b5210' font-weight='bold'>compliance state, both institutions:</text>
+<text x='750.0' y='667.7' text-anchor='middle' font-size='11' fill='#6b5210' >kycStatus PENDING  /  amlStatus PENDING</text>
+<text x='750.0' y='682.7' text-anchor='middle' font-size='11' fill='#6b5210' >sanctionsScreening PENDING</text>
+<line x1='750.0' y1='605.0' x2='750.0' y2='624.0' stroke='#003366' stroke-width='2' marker-end='url(#a003366)'/>
+<rect x='25.0' y='740.0' width='950' height='92' rx='6' fill='#fdf3f3' stroke='#A33333' stroke-width='2.0'/>
+<text x='500.0' y='766.0' text-anchor='middle' font-size='12' fill='#5a2020' font-weight='bold'>PROVENANCE TEST  -  35,401 of 35,401 nostro identifiers are exactly &#x27;&lt;BIC&gt;-NOSTRO-&lt;CCY&gt;&#x27;.</text>
+<text x='500.0' y='782.0' text-anchor='middle' font-size='12' fill='#5a2020' >Source header: generatedFrom = &#x27;BIC Directory (ISO 9362)&#x27;, a public directory.</text>
+<text x='500.0' y='798.0' text-anchor='middle' font-size='12' fill='#5a2020' >These are a naming convention applied to every bank in the directory. They are not accounts,</text>
+<text x='500.0' y='814.0' text-anchor='middle' font-size='12' fill='#5a2020' >and the named institutions have no knowledge of them.</text>
+<text x='24.0' y='866.0' text-anchor='start' font-size='12' fill='#5b6b76' font-style='italic'>Consequence: Gate 0 (Annex 02 Form F-6) is the only way to learn whether an account exists. Nothing on our side can answer it.</text>
+<text x='24.0' y='886.0' text-anchor='start' font-size='12' fill='#A33333'>Do NOT cite any &#x27;-NOSTRO-OMR&#x27; identifier to Sohar or the Central Bank. It would not be recognised and would damage the application.</text>
+<rect x='0' y='920' width='1000' height='24' fill='#00A676'/>
+<text x='24' y='936' font-size='10' fill='#ffffff'>Kore Collective (Pty) Ltd &#183; reg 2020/118214/07 &#183; KRN-OM-MOF-20260923-001</text>
+<text x='976' y='936' text-anchor='end' font-size='10' fill='#ffffff'>INTERNAL WORKING PAPER · NOT PART OF THE MINISTRY PACK</text>
+</svg>

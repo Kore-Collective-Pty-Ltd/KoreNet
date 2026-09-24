@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Tajikistan",
+  "iso2": "TJ",
+  "iso3": "TJK",
+  "region": "Asia",
+  "capital": "Dushanbe",
+  "centralBank": "National Bank of Tajikistan",
+  "currency": "TJS",
+  "configuredFxRate": "10.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "546500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "4ba3e76cca5b850cd69e51f7844bc400d13ceee47eba10f49c0150cfc9b0dfec",
+      "sizeBytes": 3772
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "66b15925898baf61f3c9360dd957c834d7b4f2f07c4ab388cb63caaff167fda7",
+      "sizeBytes": 4129
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "b66eda218bc2e96b82e058726fdd9a9a3bae5114b7e98fcadf71c198eff25374",
+      "sizeBytes": 3835
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "13912cd95e8f85e1cf9cabdccbb3140452786f6a43d167f82e4b3cee2259602b",
+      "sizeBytes": 3929
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "a92d4a738d7d0f55ba9d62b8573ea2c6f34a608502be16d435f9cf31f405a538",
+      "sizeBytes": 3822
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "ec32e8fb865a9f538d361923d47a8ee15b0b5fadb31fbf9ec3a40f9e81ef26b6",
+      "sizeBytes": 4968
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-treasury-ops-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-treasury-ops
+    app.kubernetes.io/part-of: korenet-mcp
+data:
+  # HTTP transport (Streamable-HTTP /mcp) — fleet-standard for hub-registered servers.
+  MCP_HTTP_ENABLED: "true"
+
+  # Eternal Dragon Kingdom (Royal / Corporate Treasury) fixed identity.
+  TREASURY_AGENT_ID: "15d501a1-c147-40b5-b071-a9b8fb22d198"
+  LICK_SIGNATURE_ID: "LICK-ETERNAL_DRAGON_KINGDOM"
+  LICK_HMAC_KEYVAULT_REF: "agents/kore_agent_eternal_treasury_kingdom/lick-hmac-key"
+
+  # Reads route ONLY through postgres-mcp; writes route ONLY through fabric-proxy-mcp.
+  POSTGRES_MCP_URL: "http://mcp-postgres.korenet-copilot.svc.cluster.local:8080/mcp"
+  FABRIC_PROXY_MCP_URL: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
+
+  # Error routing default (vault-scoped for treasury operations).
+  DEFAULT_ERROR_TOPIC: "korenet-vault-errors"

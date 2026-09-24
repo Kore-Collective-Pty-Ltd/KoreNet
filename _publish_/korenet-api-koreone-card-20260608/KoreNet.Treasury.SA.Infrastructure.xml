@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Treasury.SA.Infrastructure</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Treasury.SA.Infrastructure.Migrations.ProductionSync_20260217034012">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Infrastructure.Migrations.ProductionSync_20260217034012.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Infrastructure.Migrations.ProductionSync_20260217034012.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Infrastructure.Migrations.ProductionSync_20260217034012.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.Treasury.SA.Infrastructure.Migrations.PendingModelSync_TreasuryDbContext">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Infrastructure.Migrations.PendingModelSync_TreasuryDbContext.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Infrastructure.Migrations.PendingModelSync_TreasuryDbContext.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Treasury.SA.Infrastructure.Migrations.PendingModelSync_TreasuryDbContext.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

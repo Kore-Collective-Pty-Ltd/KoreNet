@@ -1,0 +1,81 @@
+# KoreNet Bank Settlement Configuration
+# Bank: First Abu Dhabi Bank (FAB) - United Arab Emirates
+# Version: 1.0.0
+
+bankCode: FAB
+bankName: "First Abu Dhabi Bank PJSC"
+swiftCode: "NBADAEAA"
+
+description: |
+  First Abu Dhabi Bank settlement configuration for KoreNet integration.
+  FAB is the largest bank in the UAE by assets with full API integration
+  capabilities and real-time clearing support.
+
+postingMode: AUTOMATED
+settlementType: REAL_TIME
+
+capabilities:
+  apiIntegration: true
+  swiftGpi: true
+  realTimeClearing: true
+  batchProcessing: true
+  correspondentBanking: true
+
+postingRules:
+  domestic:
+    uaeSwitch:
+      mode: AUTOMATED
+      settlementType: REAL_TIME
+      cutoffTime: "23:59"
+    rtgs:
+      mode: AUTOMATED
+      settlementType: SAME_DAY
+      cutoffTime: "14:00"
+
+  international:
+    swift:
+      mode: AUTOMATED
+      settlementType: T_PLUS_1
+      cutoffTime: "14:00"
+    swiftGpi:
+      mode: AUTOMATED
+      settlementType: SAME_DAY
+      cutoffTime: "14:00"
+
+thresholds:
+  autoPostingLimit: 150000000
+  manualReviewThreshold: 400000000
+  requiresDualApproval: 1000000000
+
+pasaIntegration:
+  enabled: false
+  nodeDeskRequired: false
+  autoConfirmation: false
+
+hubNodeConfig:
+  enabled: true
+  uetrTracking: true
+  creditVisibility: true
+  debitVisibility: true
+
+ledgerSyncConfig:
+  ullSync: true
+  balkSync: true
+  masterVaultSync: true
+  ledgerInventoryRouting: true
+
+apoStateConfig:
+  visibleOnReceipt: true
+  dependableAfterConfirmation: true
+  availableAfterClearing: true
+  spendableAfterSettlement: true
+
+contacts:
+  technical:
+    name: "FAB Integration Team"
+    email: "integration@bankfab.com"
+    phone: "+971 2 XXX XXXX"
+  operations:
+    name: "FAB Operations"
+    email: "operations@bankfab.com"
+    phone: "+971 2 XXX XXXX"

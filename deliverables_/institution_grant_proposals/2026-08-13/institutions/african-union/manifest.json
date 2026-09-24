@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "African Union",
+  "abbreviation": "AU",
+  "registryType": "Intergovernmental",
+  "registryHeadquarters": "Addis Ababa",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "200000000000.00",
+  "calculatedCurrencyEquivalent": "200000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "692b4ce682877fafd8dc1a730834bf31261e5f23b81646dd75477c0890c4fce9",
+      "sizeBytes": 3698
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "7b660746675b621c7db1aa8bd36afa1294fa868f575f1e52383ddb87e434a81e",
+      "sizeBytes": 4085
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "11a816ac0353a9f9f9ef8a81cdb1f9fdc89cac0e2f0f38aeb1099582d7ea74b7",
+      "sizeBytes": 3679
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "b4eb766723333669fafadbced5a29e6e1d30d3dd68c8ab8e625788850948f3b6",
+      "sizeBytes": 3866
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "59bfbda341ef6ed5ca5588bd13bfaeba5aeb52e83f23691fc10f6c98ca3f7179",
+      "sizeBytes": 3735
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "e7aebca9d6710433a802500f1e09b655fc095c1082292ce2065318bbbea78892",
+      "sizeBytes": 4913
+    }
+  ]
+}

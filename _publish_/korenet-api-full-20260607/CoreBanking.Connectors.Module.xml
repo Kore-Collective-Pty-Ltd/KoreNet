@@ -1,0 +1,259 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>CoreBanking.Connectors.Module</name>
+    </assembly>
+    <members>
+        <member name="T:CoreBanking.Connectors.Module.Abstractions.CoreBankingConnectorBase">
+            <summary>
+            Base class for all core banking connectors.
+            Provides LICK signing, audit trail, and common validation.
+            Concrete connectors implement the system-specific communication.
+            </summary>
+        </member>
+        <member name="T:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector">
+            <summary>
+            Universal interface for all core banking system connectors.
+            Every connector must implement account discovery, ledger queries,
+            transaction retrieval, posting status, and artifact retrieval.
+            All operations are LICK-signed and audit-anchored.
+            </summary>
+        </member>
+        <member name="P:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.ConnectorId">
+            <summary>Unique identifier for this connector type</summary>
+        </member>
+        <member name="P:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.SystemName">
+            <summary>Display name of the core banking system</summary>
+        </member>
+        <member name="P:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.Version">
+            <summary>Connector version</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.CheckHealthAsync(System.Threading.CancellationToken)">
+            <summary>Check connectivity and health of the core banking system</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.DiscoverAccountsAsync(CoreBanking.Connectors.Module.Abstractions.AccountDiscoveryRequest,System.Threading.CancellationToken)">
+            <summary>Discover all accounts accessible through this connector</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.QueryLedgerStateAsync(CoreBanking.Connectors.Module.Abstractions.LedgerStateRequest,System.Threading.CancellationToken)">
+            <summary>Query the current ledger state for an account</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.RetrieveTransactionsAsync(CoreBanking.Connectors.Module.Abstractions.TransactionRetrievalRequest,System.Threading.CancellationToken)">
+            <summary>Retrieve transactions for an account within a time window</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.QueryPostingStatusAsync(CoreBanking.Connectors.Module.Abstractions.PostingStatusRequest,System.Threading.CancellationToken)">
+            <summary>Query the posting status for a specific transaction</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.RetrieveArtifactsAsync(CoreBanking.Connectors.Module.Abstractions.ArtifactRetrievalRequest,System.Threading.CancellationToken)">
+            <summary>Retrieve artifacts (statements, confirmations, slips) for a transaction</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.ExecutePostingAsync(CoreBanking.Connectors.Module.Abstractions.PostingExecutionRequest,System.Threading.CancellationToken)">
+            <summary>Execute a posting instruction against the core banking system</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Abstractions.ICoreBankingConnector.QueryNostroAsync(CoreBanking.Connectors.Module.Abstractions.NostroQueryRequest,System.Threading.CancellationToken)">
+            <summary>Query nostro account balance and movements</summary>
+        </member>
+        <member name="T:CoreBanking.Connectors.Module.Connectors.FinacleConnector">
+            <summary>
+            Infosys Finacle Core Banking connector.
+            Communicates via Infosys Finacle Core Banking Gateway APIs for account discovery,
+            ledger queries, transaction retrieval, posting, and artifact extraction.
+            </summary>
+        </member>
+        <member name="T:CoreBanking.Connectors.Module.Connectors.FISConnector">
+            <summary>
+            FIS Modern Banking Platform connector.
+            Communicates via FIS Modern Banking Platform Gateway APIs for account discovery,
+            ledger queries, transaction retrieval, posting, and artifact extraction.
+            </summary>
+        </member>
+        <member name="T:CoreBanking.Connectors.Module.Connectors.FiservConnector">
+            <summary>
+            Fiserv DNA/Precision Core Banking connector.
+            Communicates via Fiserv DNA/Precision Core Banking Gateway APIs for account discovery,
+            ledger queries, transaction retrieval, posting, and artifact extraction.
+            </summary>
+        </member>
+        <member name="T:CoreBanking.Connectors.Module.Connectors.FlexcubeConnector">
+            <summary>
+            Oracle FLEXCUBE Universal Banking / OBDX (Oracle Banking Digital Experience) connector.
+            Uses Oracle Banking REST API (OBAPI) for all banking operations.
+            Auth: OAuth2 client credentials → Bearer token injected per request.
+            Endpoints: /digx/v1/... (Oracle Banking REST Service layer)
+            </summary>
+        </member>
+        <member name="T:CoreBanking.Connectors.Module.Connectors.HoganConnector">
+            <summary>
+            Hogan Core Banking System (DXC/Fidelity) connector.
+            Communicates via Hogan Core Banking System (DXC/Fidelity) Gateway APIs for account discovery,
+            ledger queries, transaction retrieval, posting, and artifact extraction.
+            </summary>
+        </member>
+        <member name="T:CoreBanking.Connectors.Module.Connectors.MambuConnector">
+            <summary>
+            Mambu Cloud Banking Platform connector.
+            Communicates via Mambu Cloud Banking Platform Gateway APIs for account discovery,
+            ledger queries, transaction retrieval, posting, and artifact extraction.
+            </summary>
+        </member>
+        <member name="T:CoreBanking.Connectors.Module.Connectors.SAPBankingConnector">
+            <summary>
+            SAP Banking Services connector.
+            Communicates via SAP Banking Services Gateway APIs for account discovery,
+            ledger queries, transaction retrieval, posting, and artifact extraction.
+            </summary>
+        </member>
+        <member name="T:CoreBanking.Connectors.Module.Connectors.TemenosConnector">
+            <summary>
+            Temenos T24/Transact Core Banking connector.
+            Communicates via Temenos T24/Transact Core Banking Gateway APIs for account discovery,
+            ledger queries, transaction retrieval, posting, and artifact extraction.
+            </summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Controllers.ConnectorController.CheckAllHealth(System.Threading.CancellationToken)">
+            <summary>
+            Check All Health.
+            </summary>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Controllers.ConnectorController.ListConnectors">
+            <summary>
+            List Connectors.
+            </summary>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Controllers.ConnectorController.CheckHealth(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Check Health.
+            </summary>
+            <param name="connectorId">The unique identifier.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Controllers.ConnectorController.DiscoverAccounts(System.String,CoreBanking.Connectors.Module.Abstractions.AccountDiscoveryRequest,System.Threading.CancellationToken)">
+            <summary>
+            Discover Accounts.
+            </summary>
+            <param name="connectorId">The unique identifier.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Controllers.ConnectorController.QueryLedgerState(System.String,CoreBanking.Connectors.Module.Abstractions.LedgerStateRequest,System.Threading.CancellationToken)">
+            <summary>
+            Query Ledger State.
+            </summary>
+            <param name="connectorId">The unique identifier.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Controllers.ConnectorController.RetrieveTransactions(System.String,CoreBanking.Connectors.Module.Abstractions.TransactionRetrievalRequest,System.Threading.CancellationToken)">
+            <summary>
+            Retrieve Transactions.
+            </summary>
+            <param name="connectorId">The unique identifier.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Controllers.ConnectorController.QueryPostingStatus(System.String,CoreBanking.Connectors.Module.Abstractions.PostingStatusRequest,System.Threading.CancellationToken)">
+            <summary>
+            Query Posting Status.
+            </summary>
+            <param name="connectorId">The unique identifier.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Controllers.ConnectorController.RetrieveArtifacts(System.String,CoreBanking.Connectors.Module.Abstractions.ArtifactRetrievalRequest,System.Threading.CancellationToken)">
+            <summary>
+            Retrieve Artifacts.
+            </summary>
+            <param name="connectorId">The unique identifier.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Controllers.ConnectorController.ExecutePosting(System.String,CoreBanking.Connectors.Module.Abstractions.PostingExecutionRequest,System.Threading.CancellationToken)">
+            <summary>
+            Execute Posting.
+            </summary>
+            <param name="connectorId">The unique identifier.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Controllers.ConnectorController.QueryNostro(System.String,CoreBanking.Connectors.Module.Abstractions.NostroQueryRequest,System.Threading.CancellationToken)">
+            <summary>
+            Query Nostro.
+            </summary>
+            <param name="connectorId">The unique identifier.</param>
+            <param name="request">The request payload.</param>
+            <param name="ct">The ct parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="T:CoreBanking.Connectors.Module.Services.IConnectorRegistryService">
+            <summary>
+            Registry for all core banking connectors.
+            Manages connector lifecycle, health monitoring, and routing.
+            Registered with KoreOrchestrator for global access.
+            </summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Services.IConnectorRegistryService.GetConnector(System.String)">
+            <summary>Get a connector by its ID</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Services.IConnectorRegistryService.GetAllConnectors">
+            <summary>Get all registered connectors</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Services.IConnectorRegistryService.CheckAllHealthAsync(System.Threading.CancellationToken)">
+            <summary>Check health of all connectors</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Services.IConnectorRegistryService.DiscoverAccountsAcrossAllAsync(CoreBanking.Connectors.Module.Abstractions.AccountDiscoveryRequest,System.Threading.CancellationToken)">
+            <summary>Discover accounts across all connectors for an institution</summary>
+        </member>
+        <member name="M:CoreBanking.Connectors.Module.Services.IConnectorRegistryService.QueryPostingStatusAcrossAllAsync(CoreBanking.Connectors.Module.Abstractions.PostingStatusRequest,System.Threading.CancellationToken)">
+            <summary>Query posting status across all connectors</summary>
+        </member>
+    </members>
+</doc>

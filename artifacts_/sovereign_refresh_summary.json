@@ -1,0 +1,7 @@
+{
+  "total": 960,
+  "sovereign_certified": 960,
+  "errors": 0,
+  "ncd_registry": "C:\\Code\\KoreNetFinal\\KoreNet\\_full_ncd_registry.json",
+  "global_registry": "C:\\Code\\KoreNetFinal\\KoreNet\\registries\\isin_registry.json"
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Chile",
+  "iso2": "CL",
+  "iso3": "CHL",
+  "region": "Americas",
+  "capital": "Santiago",
+  "centralBank": "Central Bank of Chile",
+  "currency": "CLP",
+  "configuredFxRate": "890.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "44500000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "be2b5632c5facb3fdf891ee083bdd6cb7ea9ac9d186569805916759f2d00b6a2",
+      "sizeBytes": 3759
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "a34af581290399a82a82545cb1fd6e15707514ebf230ae7c84ad063561ae694d",
+      "sizeBytes": 4114
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "05007ac75569dcb11f73fba388f79ccef0d0f9cafcf0f0479ef2792fbbd45563",
+      "sizeBytes": 3821
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "3c78269b07512ae210cb4ea93043384a9154bdf009eb8f733c65f1c84d922d2b",
+      "sizeBytes": 3914
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "736d2a4f54d58974baccacc76418e5817ae7ddf67d8c58ef0c722e30aeef6296",
+      "sizeBytes": 3806
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "a525357597a1adae2ab0d248199d0c7833fd95ccdfb563dd64af304df560cb42",
+      "sizeBytes": 4952
+    }
+  ]
+}

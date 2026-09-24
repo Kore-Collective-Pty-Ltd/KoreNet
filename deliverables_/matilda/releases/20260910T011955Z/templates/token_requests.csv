@@ -1,0 +1,3 @@
+﻿label,requested_quantity,status,issuer,network,contract,decimals,destination,quantity_basis,evidence
+M1,10000,REQUESTED_ONLY,,,,,,DESTINATION_AND_ONCE_OR_PER_VAULT_UNRESOLVED,
+OTHER_TOKENS_UNSPECIFIED,5000,REQUESTED_ONLY,,,,,,EACH_OR_TOTAL_UNRESOLVED,

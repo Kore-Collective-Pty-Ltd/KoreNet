@@ -1,0 +1,129 @@
+{
+  "schema": "korenet.mfc-surety-claim-pack/v1",
+  "createdUtc": "2026-07-31T00:23:23.095006Z",
+  "correlationId": "b2e05477-636b-4ead-99fe-d6e3ae09817f",
+  "status": "DRAFT_NOT_SUBMITTED_NOT_SETTLED",
+  "issuer": "Kore Collective (Pty) Ltd",
+  "issuerRegistration": "2020/118214/07 [VERIFY AGAINST CURRENT CIPC DISCLOSURE]",
+  "beneficiary": "MFC / [TRANSCRIBE CORRECT LEGAL ENTITY FROM FINANCE AGREEMENT AND BOND]",
+  "principalDebtor": "MMU Property Investment (Pty) Ltd [VERIFY REGISTERED NAME AND NUMBER]",
+  "claimReference": "CLAIM-001",
+  "claimCap": "ZAR 500,000.00",
+  "claimBasis": "Vehicle-finance payment default",
+  "directionBasis": "Direct MFC demand against Kore Collective from MFC_Kore_Collective_500k_Bond_Drawdown_Pack.docx",
+  "sourceConflict": "Later litigation package reverses claimant/addressee; verify against original instrument before execution.",
+  "sources": {
+    "MFC claim package": {
+      "sha256": "EE9C1CF16080C41EF1578D2EE1BCC46933AEC4ED1DF3CC2391DB268977E75846",
+      "file": "Kore_Collective_500k_ZAR_MFC_Claim_Package.docx"
+    },
+    "MFC drawdown pack": {
+      "sha256": "6602ED555C05E7B4D67AA079A56F3358B2F55B1918B6920BA6882172AAA25C65",
+      "file": "MFC_Kore_Collective_500k_Bond_Drawdown_Pack.docx"
+    }
+  },
+  "requiredCompletion": [
+    "correct MFC legal entity and authority",
+    "original bond number/terms/notice channel",
+    "executed vehicle-finance agreement",
+    "vehicle identifiers",
+    "payment ledger and default chronology",
+    "quantum reconciliation",
+    "beneficiary account verification",
+    "signed issuer decision and bank receipts"
+  ],
+  "execution": {
+    "claimSubmitted": false,
+    "paymentTriggered": false,
+    "popIssued": false,
+    "settlementCertificateEffective": false
+  },
+  "files": [
+    {
+      "name": "00_READ_ME_FIRST.md",
+      "sizeBytes": 1360,
+      "sha256": "23603CAD9255C637FE50B040D51D4483B4925A6CAB5E0174DE696AFC63F3161E"
+    },
+    {
+      "name": "01_MFC_Formal_Surety_Claim_and_Demand.docx",
+      "sizeBytes": 38906,
+      "sha256": "9F45A1B4511F5BBCB5C26D761BEB38019DF86BB3916A0738DF7E1ED19F4EC268"
+    },
+    {
+      "name": "01_MFC_Formal_Surety_Claim_and_Demand.pdf",
+      "sizeBytes": 4137,
+      "sha256": "EA92C67521B78FC00C5FACEF6818ED340BB3D899BC9445EDE869AD46D48C7829"
+    },
+    {
+      "name": "02_MFC_Claim_Invoice_and_Quantum_Reconciliation.docx",
+      "sizeBytes": 38811,
+      "sha256": "BD8313418064BF65AD7BBCBE088931EE4AEF93AE5F06A9D13CE19CDA07156979"
+    },
+    {
+      "name": "02_MFC_Claim_Invoice_and_Quantum_Reconciliation.pdf",
+      "sizeBytes": 4057,
+      "sha256": "7C7A8E717298256C4070CCC3562C011E25FD9F97905357D7569D2E7FB613C953"
+    },
+    {
+      "name": "03_Certificate_of_Vehicle_Finance_Default_and_Amount_Due.docx",
+      "sizeBytes": 38748,
+      "sha256": "959013B16234D3445864CE712BBF39E026B7285F83EE492C1853F5E6E0E5D11B"
+    },
+    {
+      "name": "03_Certificate_of_Vehicle_Finance_Default_and_Amount_Due.pdf",
+      "sizeBytes": 3953,
+      "sha256": "3437E0BB0651FEC67B94E6DC7A63D984ABEA9F77E67DC77E8A8E7D06F37CA817"
+    },
+    {
+      "name": "04_Supporting_Evidence_and_Chain_of_Custody_Schedule.docx",
+      "sizeBytes": 38843,
+      "sha256": "758A2EA0C3DD3922C2C7540EA1C7700A6DA30C9EAF74414FFD758F127E9AB598"
+    },
+    {
+      "name": "04_Supporting_Evidence_and_Chain_of_Custody_Schedule.pdf",
+      "sizeBytes": 4835,
+      "sha256": "A0B08DFF77AF2287D52E7443B7C0C60CEE44AC6D45D614F73777032D9DF763E2"
+    },
+    {
+      "name": "05_Issuer_Assessment_and_Surety_Claim_Decision.docx",
+      "sizeBytes": 38792,
+      "sha256": "CE29B284EE6837A3AEF883DAC1A136BA10394B532571FAC6FA8DA84D047D8A94"
+    },
+    {
+      "name": "05_Issuer_Assessment_and_Surety_Claim_Decision.pdf",
+      "sizeBytes": 4867,
+      "sha256": "AF22325050636F7635E9DDD7EF743DE0AEDE14CBC5F2D17959E08BCCE5297A5B"
+    },
+    {
+      "name": "06_Conditional_Surety_Claim_Payment_Authorisation.docx",
+      "sizeBytes": 38764,
+      "sha256": "349D02D7F39D98D1F416D2FD0D37B340829DA937867FA609C935DED4CA6D3940"
+    },
+    {
+      "name": "06_Conditional_Surety_Claim_Payment_Authorisation.pdf",
+      "sizeBytes": 3993,
+      "sha256": "787E2C3FADC55E2F322489E7EF948990EFE4ECBEF42610B5EDA9E8C5BEC2BE27"
+    },
+    {
+      "name": "07_POP_and_Settlement_Evidence_Register_PLACEHOLDER.docx",
+      "sizeBytes": 38616,
+      "sha256": "3FE52520F38F44AEA617C5C3835DEA60C2AED7AE89FCB3BB24E51401749D9614"
+    },
+    {
+      "name": "07_POP_and_Settlement_Evidence_Register_PLACEHOLDER.pdf",
+      "sizeBytes": 3756,
+      "sha256": "EE9A0635E4ED52DF82E24F9716AC06DEE2FBE42EBC6C7601D038B36DC7825C4D"
+    },
+    {
+      "name": "08_Settlement_Discharge_and_Recovery_Certificate.docx",
+      "sizeBytes": 38764,
+      "sha256": "70342F00D89A7A5D5D97AA00CEEBEB73A7D6F0A2CE14E63A97A39BF497C8C8F0"
+    },
+    {
+      "name": "08_Settlement_Discharge_and_Recovery_Certificate.pdf",
+      "sizeBytes": 4018,
+      "sha256": "EEF05B61707B181D7202EB59A404F45D41931CDE2960B2FA349341D8AA7CFEBD"
+    }
+  ],
+  "authorityBoundary": "Draft preparation only. No claim submission, payment, POP or settlement is represented as completed."
+}

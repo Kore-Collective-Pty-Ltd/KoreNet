@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-480554",
+  "fullName": "Millicent Bozeman",
+  "folder": "Millicent_Bozeman_EMP-480554",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-32A95D9FCF2B",
+  "grossAmount": 158000.0,
+  "netPay": 123240.0,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-480554-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "141726.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-480554-F18465F0",
+    "bankReference": "BK-REF-D6BCE8797E43",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-480554-USD",
+    "creditLineTokens": [
+      "CLT-DISB-480554-F5CD70E5",
+      "CLT-STAT-480554-2E6B75DE"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-480554-F5CD70E5"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-480554-2E6B75DE"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-480554-CPR-202606",
+    "korechainAnchor": "76063d69a9012b286254f72af068629c09e94758047cd55f64fe2d51cc43b500",
+    "uetr": "54cc2260-e0f0-a3c9-6c15-795fe6ae2c8a",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-480554",
+    "amount": 123240.0,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-480554",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 158000.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-32A95D9FCF2B"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-4D642836FE3D",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "54cc2260-e0f0-a3c9-6c15-795fe6ae2c8a"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-480554",
+    "fullName": "Millicent Bozeman",
+    "currency": "USD",
+    "grossAmount": 158000.0,
+    "netPay": 123240.0,
+    "settledAmount": 123240.0,
+    "availableM1": 123240.0,
+    "expectedM1": 123240.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 123240.0,
+      "beneficiaryBankCredit": 123240.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 123240.0,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-480554",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-480554-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-480554-F5CD70E5",
+      "CLT-STAT-480554-2E6B75DE"
+    ],
+    "bankReference": "BK-REF-D6BCE8797E43",
+    "bankConfirmationId": "CLCONF-480554-F18465F0",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-4D642836FE3D",
+    "uetr": "54cc2260-e0f0-a3c9-6c15-795fe6ae2c8a",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

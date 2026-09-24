@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-7E6E06F2",
+  "bankSide": "sender",
+  "uetr": "502481bf-8681-4439-8a10-745605a288fe",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-762056",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63186378733",
+  "beneficiaryAccountNumber": "63186378733",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "810999.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Thembelani S Mbolekwana",
+  "transactionRef": "EFT-EMP-762056-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:01Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-7E6E06F2",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "10ebce2270c423ebf418278acce5d56dacb9fd27b97371126f16648f189c4b78",
+    "lickVersion": "V6"
+  }
+}

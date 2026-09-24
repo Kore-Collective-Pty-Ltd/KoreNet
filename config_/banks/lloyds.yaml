@@ -1,0 +1,190 @@
+# Lloyds Bank UK
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+
+bankCode: LLOYDS
+bankName: "Lloyds Bank PLC"
+swiftCode: "LOYDGB2L"
+
+jurisdiction:
+  country: "GB"
+  regulator: "FCA"
+  region: "EMEA"
+  timezone: "Europe/London"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "UK_GDPR"
+    - "FCA_RULES"
+    - "PSD2"
+    - "MLR2017"
+
+ledgerModel:
+  type: "NOSTRO_VOSTRO"
+  accountingStandard: "IFRS"
+  baseCurrency: "GBP"
+  supportedCurrencies:
+    - "GBP"
+    - "EUR"
+    - "USD"
+    - "CHF"
+    - "JPY"
+    - "AUD"
+    - "CAD"
+    - "NZD"
+  reconciliationMode: "REAL_TIME"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: false
+  minimumBalance: 25000
+  overdraftAllowed: true
+  overdraftLimit: 50000000
+
+creditGLGuidance:
+  defaultCreditGL: "GL-LLOY-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-LLOY-CR-SWIFT"
+    FASTER_PAYMENTS_INCOMING: "GL-LLOY-CR-FPS"
+    CHAPS_INCOMING: "GL-LLOY-CR-CHAPS"
+    BACS_INCOMING: "GL-LLOY-CR-BACS"
+    INTERNAL_TRANSFER: "GL-LLOY-CR-INT"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-LLOY-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 3000000
+    - transactionType: "FASTER_PAYMENTS_INCOMING"
+      glCode: "GL-LLOY-CR-FPS"
+      requiresApproval: false
+      approvalThreshold: 0
+    - transactionType: "CHAPS_INCOMING"
+      glCode: "GL-LLOY-CR-CHAPS"
+      requiresApproval: true
+      approvalThreshold: 7500000
+    - transactionType: "BACS_INCOMING"
+      glCode: "GL-LLOY-CR-BACS"
+      requiresApproval: false
+      approvalThreshold: 0
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+    - "VE"
+    - "BY"
+    - "RU"
+    - "MM"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+    - "UNREGULATED_EXCHANGE"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+    - "UK_SANCTIONS"
+    - "HMT_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "YE"
+    - "LY"
+    - "SO"
+    - "SS"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "PT2H"
+    expressSLA: "PT15M"
+    cutoffTime: "17:00"
+  internationalPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "14:30"
+  settlementWindows:
+    - name: "CHAPS"
+      startTime: "06:00"
+      endTime: "18:00"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "FASTER_PAYMENTS"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5, 6, 7]
+    - name: "BACS"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 500000000
+    dailyAggregate: 2000000000
+    weeklyAggregate: 10000000000
+    monthlyAggregate: 40000000000
+  alertThresholds:
+    tier1: 400000
+    tier2: 4000000
+    tier3: 20000000
+    tier4: 60000000
+  velocityLimits:
+    maxTransactionsPerHour: 90
+    maxTransactionsPerDay: 450
+    maxUniqueRecipients: 45
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "PEP_TRANSACTION"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/lloyds_letterhead.html"
+  legalDisclaimer: "Lloyds Bank plc is authorised by the Prudential Regulation Authority and regulated by the Financial Conduct Authority and the Prudential Regulation Authority under registration number 119278. This document is confidential and intended solely for the addressee."
+  paymentConfirmationTemplate: "/templates/confirmations/lloyds_payment_confirmation.html"
+  mt103Template: "/templates/swift/lloyds_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/lloyds_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#006A4D"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/lloyds_logo.svg"
+    fontFamily: "Lloyds Sans, Arial, sans-serif"
+
+paymentRails:
+  - type: "FASTER_PAYMENTS"
+    enabled: true
+    priority: 1
+    maxAmount: 1000000
+    fees:
+      fixed: 0
+      percentage: 0
+  - type: "SWIFT"
+    enabled: true
+    priority: 2
+    maxAmount: 999999999999
+    fees:
+      fixed: 22
+      percentage: 0.001
+  - type: "WIRE"
+    enabled: true
+    priority: 3
+    maxAmount: 999999999999
+    fees:
+      fixed: 28
+      percentage: 0.0012
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 2
+  lickVariant: "omegaCelestial"

@@ -1,0 +1,95 @@
+# United African Kingdom — Sovereign Charter
+# Founding document establishing the United African Kingdom under KoreNation governance
+
+charterId: UAK-CHARTER-001
+entityName: United African Kingdom
+entityType: SOVEREIGN_NATION
+legalStatus: Sovereign Nation-State (KoreNation Governance)
+lei: UAK000000000001LEI
+founded: 2026-06-11
+jurisdiction: Pan-African (Multi-state)
+governance: KoreNation Sovereign Platform
+
+purpose: >-
+  The United African Kingdom is a sovereign pan-African nation-state entity
+  operating under KoreNation governance, providing unified banking, clearing,
+  and resource management infrastructure across the African continent.
+
+parentEntity:
+  name: KoreNation
+  charterId: KORENATION-CHARTER-001
+  relationship: SOVEREIGN_GOVERNANCE
+
+subordinateInstitutions:
+  - name: African Central Bank (ACB)
+    type: CENTRAL_BANK
+    role: Monetary policy, currency issuance, banking regulation
+    moduleRef: ACB.Module
+  - name: African Clearing House (ACH)
+    type: CLEARING_HOUSE
+    role: Payment clearing, settlement finality, interbank reconciliation
+  - name: African Resource Authority (AFRA)
+    type: RESOURCE_AUTHORITY
+    role: Commodity valuation, sovereign resource registration, reserve backing
+    moduleRef: AFRA.Module
+
+capabilities:
+  - Sovereign monetary policy
+  - Pan-African banking regulation
+  - Cross-border settlement corridors
+  - Resource-backed reserve management
+  - Continental clearing infrastructure
+  - Unified identity and citizenship
+  - Trade facilitation and customs
+  - Sovereign debt issuance
+
+currencies:
+  sovereign: AFD  # African Dollar (sovereign currency)
+  operational:
+    - ZAR
+    - USD
+    - EUR
+    - GBP
+    - UGX
+    - KES
+    - NGN
+    - GHS
+
+treasury:
+  primaryBank: Standard Bank of South Africa
+  primarySwift: SBZAZAJJ
+  reserveBank: Commonwealth Sovereign Reserve Bank
+  clearingHouse: African Clearing House (ACH)
+  centralBank: African Central Bank (ACB)
+
+protocols:
+  - Omega777
+  - Godmode
+  - Eternal
+  - Genesis
+  - Life
+  - Satoshi
+
+signatories:
+  - name: Bryan Wayne Maiden
+    role: Sovereign Principal
+  - name: General Benjii
+    role: Military Authority
+  - name: Kore Society Sovereign DAO Cooperative
+    role: Constitutional Authority
+  - name: KoreNation
+    role: Platform Governance
+
+deployment:
+  status: FOUNDED
+  launchDate: 2026-06-11
+  namespace: korenet
+  integratedWith:
+    - ACB.Module
+    - AFRA.Module
+    - IFICH.Module
+    - KoreNation.Module
+
+certifiedAt: 2026-06-11T00:00:00Z
+certificationAuthority: KoreNet Sovereign Settlement Stack v7.7.7
+immutable: true

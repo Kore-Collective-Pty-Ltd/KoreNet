@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-6AA0F916",
+  "bankSide": "sender",
+  "uetr": "adc5aa53-72d9-45bf-93b8-ca92707eae1a",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-555654",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "10139516946",
+  "beneficiaryAccountNumber": "10139516946",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "801000.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jacobus Van Der Merwe",
+  "transactionRef": "EFT-EMP-555654-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:09Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-6AA0F916",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "e82e9e4df04f252e217788b9725c217d6cd3e429359b1396fadff9017b10ab38",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

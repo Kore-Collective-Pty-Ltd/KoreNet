@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Andorra",
+  "iso2": "AD",
+  "iso3": "AND",
+  "region": "Europe",
+  "capital": "Andorra la Vella",
+  "centralBank": "Andorran Financial Authority",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "7b224fbb91ba71e0e453cf126a57c1b182278de38005e6d6a983401ad46989b3",
+      "sizeBytes": 3775
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "f1bc0a87be1476789d07facbedc4fc0a7fe674a9d9c8b06f29dff40484002320",
+      "sizeBytes": 4122
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "abc3d4121d3d9b652a9e58d8b49a85caf0bef9969e4110cc8db65192e7b0ae69",
+      "sizeBytes": 3830
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "0f6c205efcb55c655f1ce6f1606ddd70baca5ba4843b8d9b9d4e8ca2b4f6b876",
+      "sizeBytes": 3924
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "6afbb47788624cbe19081d09fca5ee2e56e01f9cef16b016e8012674c39ddf47",
+      "sizeBytes": 3806
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "81e8ed5723b1c9b7e5618d43e7a125ee0ac1769ec7ba8d56430971eb219e2515",
+      "sizeBytes": 4963
+    }
+  ]
+}

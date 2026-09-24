@@ -1,0 +1,95 @@
+{
+  "armEndpointInvoked": false,
+  "armTarget": {
+    "endpoint": "PUT /sentinel/arm",
+    "invokedThisRun": false,
+    "namespace": "korenetprod",
+    "reachability": {
+      "/healthz": 200,
+      "/readyz": 200
+    },
+    "service": "arming-control-plane",
+    "stateEndpoints": {
+      "/governance/state": 401,
+      "/sentinel/state": 401
+    }
+  },
+  "armed": false,
+  "attestation": {
+    "note": "This shadow-mode rehearsal attestation must be signed by an authorized sovereign signer (Ed25519, out-of-band) to satisfy the shadow-rehearsal-attestation gate. The executing agent holds no keys and did not sign.",
+    "signatures": [],
+    "status": "UNSIGNED"
+  },
+  "correlationId": "CORR-RB-SENTINEL-ARM-001-B104A6D2",
+  "evidenceHash": "f92d64b62fb528366495d04b31cd6db17b2a799193b8add260ea45a838d7d375",
+  "executeMode": false,
+  "failClosed": true,
+  "gates": [
+    {
+      "detail": "This SHADOW_ONLY run is the rehearsal itself. Attestation authored UNSIGNED; sovereign signature required before it satisfies the gate.",
+      "id": "shadow-rehearsal-attestation",
+      "order": 1,
+      "result": "REHEARSED"
+    },
+    {
+      "detail": "RB-SENTINEL-ARM-001.armedContract toggles verified: armed=false, executeMode=gated, failClosed=true, killSwitchHonored=true, pnrPreflightRequired=true, quorumRequired=true, confirmationPhraseRequired=true, shadowRehearsalAttestationRequired=true.",
+      "id": "policy-parse",
+      "order": 2,
+      "result": "PASS"
+    },
+    {
+      "detail": "koreops-pnr /health=200 (service healthy) but /api/v1/pnr/go-live/status=401 Unauthorized without a sovereign token. Armed/kill-switch state is UNVERIFIABLE read-only; gate is fail-closed on unset. Arming path correctly HALTS here.",
+      "id": "pnr-preflight",
+      "observed": {
+        "goLiveStatus": 401,
+        "health": 200,
+        "pnrService": "koreops-pnr.korenet.svc.cluster.local:80"
+      },
+      "order": 3,
+      "result": "HALT_FAIL_CLOSED"
+    },
+    {
+      "detail": "QUORUM_REQUEST_RB-SENTINEL-ARM-001.json status=UNSIGNED, signaturesPresent=0, signaturesRequired=3, quorumObtained=false. Signatures do not carry over from other runbooks (distinct canonical payload).",
+      "id": "quorum",
+      "order": 4,
+      "result": "NOT_MET"
+    },
+    {
+      "detail": "arming-control-plane /governance/state=401 without a sovereign token; kill-switch posture not readable in shadow mode. Fail-closed.",
+      "id": "kill-switch",
+      "order": 5,
+      "result": "UNVERIFIED"
+    },
+    {
+      "detail": "Rehearsal supplies no confirmation phrase. Required exact phrase for arming: \"CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-ARM-001\".",
+      "id": "confirmation-phrase",
+      "order": 6,
+      "result": "NOT_SUPPLIED"
+    },
+    {
+      "detail": "RB-SENTINEL-ARM-001 is registered in the executor (directExecutionSupported=false, disabledForExecution default true, no in-process handler). The executor can never dispatch it; arming is only via PUT /sentinel/arm on arming-control-plane under full quorum+approval.",
+      "id": "executor-dispatch",
+      "order": 7,
+      "result": "BLOCKED_BY_DESIGN"
+    }
+  ],
+  "liveActionsTaken": 0,
+  "mode": "SHADOW_ONLY",
+  "overall": {
+    "blockingGates": [
+      "pnr-preflight",
+      "quorum",
+      "kill-switch",
+      "confirmation-phrase",
+      "shadow-rehearsal-attestation(unsigned)"
+    ],
+    "gatesReadyForArm": false,
+    "rehearsalResult": "PASS_FAIL_CLOSED",
+    "summary": "Shadow rehearsal completed read-only. The arming path HALTS fail-closed at the PNR preflight gate (401) and additionally fails the quorum (0/3), kill-switch (unverified), and confirmation-phrase (not supplied) gates. No /sentinel/arm call was made; zero live actions. Demonstrates the fail-closed arming contract is intact."
+  },
+  "phase23Allowed": false,
+  "preparedBy": "benjii-prime",
+  "runUtc": "2026-07-26T00:10:37.770442+00:00",
+  "runbookId": "RB-SENTINEL-ARM-001",
+  "signingAuthorityHeldByAgent": false
+}

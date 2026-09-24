@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "SWIFT",
+  "abbreviation": "SWIFT",
+  "registryType": "Financial Messaging",
+  "registryHeadquarters": "La Hulpe",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedCurrencyEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "aa0bb9b7c48963e87fd57090e604c8ecd825daf4cc61c92262246fdfd39d2575",
+      "sizeBytes": 3686
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "de008a7d75374506b46a87b0c6f59d0c4087556c6c77b8a54d5f43acaf7632ce",
+      "sizeBytes": 4071
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "2e2eaceb0c2f2edabb87489670ece2f36bdd8e2c747619f781e641563b1a1c25",
+      "sizeBytes": 3666
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "e037efb905f382739c817894d59d0941e10c79d7d8bd328c8d8bf6914f06c5e5",
+      "sizeBytes": 3850
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "015f1b1f5b1d467ba7378f1f9666127493f328ae16f6fbffebcb482af71d4c45",
+      "sizeBytes": 3726
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "c2e2918ed242013aa69b41a375ac2c9343560e9b4332dd27df184f24db4338a9",
+      "sizeBytes": 4890
+    }
+  ]
+}

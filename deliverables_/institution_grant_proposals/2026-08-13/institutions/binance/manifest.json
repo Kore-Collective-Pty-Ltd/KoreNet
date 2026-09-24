@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "Binance",
+  "abbreviation": "Binance",
+  "registryType": "Digital Asset Exchange",
+  "registryHeadquarters": "Multiple",
+  "currency": "USD",
+  "configuredFxRate": "1.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedCurrencyEquivalent": "50000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "b382cd37e493f8787066390644bb94b015b06b1d488b8980c70d7a76edf0d7c0",
+      "sizeBytes": 3682
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "75e0f4db91c10c56235eff108dee3ceaa04fdaff31757ca3928b66ad2f0206fb",
+      "sizeBytes": 4066
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "ccf2c485a189058e9e0a006981b48c7d6da6b47952fb1aa242a8a8de482a70cd",
+      "sizeBytes": 3664
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "9dc98c0e434c1274f91ff38e265866605b6a97aa931f5c5f11fdc37e350f9b4e",
+      "sizeBytes": 3850
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "1a5360f48c23a83db3f157f702f237e219dd86786c7ceaa89cfb593922fa95dd",
+      "sizeBytes": 3718
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "69f9d4357fac3b55b17ab8305f2f5dda95726d1bfb8c35d90f107ac250e9138b",
+      "sizeBytes": 4891
+    }
+  ]
+}

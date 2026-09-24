@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Norway",
+  "iso2": "NO",
+  "iso3": "NOR",
+  "region": "Europe",
+  "capital": "Oslo",
+  "centralBank": "Norges Bank",
+  "currency": "NOK",
+  "configuredFxRate": "10.8",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "540000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "e553c0a6607b47c7411101f6f783aaaf200567b039f7480872120ff7d7da770c",
+      "sizeBytes": 3755
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "81460e364dab3045dc5a5a908562c46b51d481b9c1c70e4b0fd4bb145a6c87cc",
+      "sizeBytes": 4101
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "73a870c0d6223f56a8896a8e301c549531488b22db5ea43407a2d990f0a4d64f",
+      "sizeBytes": 3814
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "9263283b51435148ca35fbb2bd9b6651905ac29531027d5ae382cfadca9db0d0",
+      "sizeBytes": 3910
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "054b12e84a9c689f49639ed89921629d7623e755cdb81c47f92d1d201ca30fb7",
+      "sizeBytes": 3802
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "82a3ce4b4d1541fded82e5a67f1b53d8863a25750c9648162c8a0be458175f79",
+      "sizeBytes": 4944
+    }
+  ]
+}

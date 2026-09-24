@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Belgium",
+  "iso2": "BE",
+  "iso3": "BEL",
+  "region": "Europe",
+  "capital": "Brussels",
+  "centralBank": "National Bank of Belgium",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "1959c755a3c183e8d266c4d5decfaa40714e7af53988e242ec39802cc98cfd20",
+      "sizeBytes": 3765
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "c3d2c56d5eabcf96a825b8a92f3bd61c3becd24dc1fd42fb09a04b9dc577e3be",
+      "sizeBytes": 4116
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "e27326fe9dc223d5e8202b1fe4e7ae3643eb8456040c07e52f9e27e3308999de",
+      "sizeBytes": 3828
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "80f4fd47d44840a11ea17e54dad3ecd1b8dae639cbe7cce57894f29385c7e69b",
+      "sizeBytes": 3924
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "0dc74b4e89558bd7558055e461e838adddf4eef7a72e8ced7d7db2456153e924",
+      "sizeBytes": 3811
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "21c396616fe4b585c13cf50b6ffee719f30bd218c57d0ddf810a21406fc91cdd",
+      "sizeBytes": 4961
+    }
+  ]
+}

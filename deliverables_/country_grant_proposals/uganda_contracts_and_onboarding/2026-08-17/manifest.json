@@ -1,0 +1,65 @@
+{
+  "schema": "korenet.uganda-grant-contracts-onboarding-branded/v1",
+  "generatedDate": "2026-08-17",
+  "brand": "KoreNation",
+  "sourceDirectory": "docs/grants/uganda",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "documents": [
+    {
+      "sourceMarkdown": "docs/grants/uganda/README.md",
+      "title": "KoreNation Sovereign Grant \u2014 Uganda: Contract & Onboarding Set",
+      "pdf": {
+        "filename": "KoreNation_Uganda_Grant_Contracts_and_Onboarding_Index.pdf",
+        "sha256": "4af5ad0a833a39d7e907a9070faeb020ba7ce650e066a2e1d31a4c2362ea9b18",
+        "sizeBytes": 518409
+      },
+      "docx": {
+        "filename": "KoreNation_Uganda_Grant_Contracts_and_Onboarding_Index.docx",
+        "sha256": "ebb10783ae41dc6016ba9de7092acfa8d87759eab79977ba6eb02f40a294fd11",
+        "sizeBytes": 397341
+      }
+    },
+    {
+      "sourceMarkdown": "docs/grants/uganda/00_Sovereign_Grant_Agreement_DRAFT.md",
+      "title": "Sovereign Grant Agreement \u2014 Republic of Uganda \u2014 Skeleton",
+      "pdf": {
+        "filename": "KoreNation_Uganda_Sovereign_Grant_Agreement_DRAFT.pdf",
+        "sha256": "1149c7ec360e9e6247c872549c986dd2499d2911918f0d4696f2582465b8da74",
+        "sizeBytes": 528334
+      },
+      "docx": {
+        "filename": "KoreNation_Uganda_Sovereign_Grant_Agreement_DRAFT.docx",
+        "sha256": "321addc121ec643877b31bae2dd2158891687f2090b0ee106ff438672d241680",
+        "sizeBytes": 400864
+      }
+    },
+    {
+      "sourceMarkdown": "docs/grants/uganda/01_Country_Onboarding_Application_Form.md",
+      "title": "KoreNation Country Onboarding Application Form \u2014 Republic of Uganda",
+      "pdf": {
+        "filename": "KoreNation_Uganda_Country_Onboarding_Application_Form.pdf",
+        "sha256": "1f491d9d2f8ac66062177be77fe299730e8fa7305c1dcd0582576764e85cf7eb",
+        "sizeBytes": 521657
+      },
+      "docx": {
+        "filename": "KoreNation_Uganda_Country_Onboarding_Application_Form.docx",
+        "sha256": "6034757d1d38eb03d99b187ef1a10d11edc5aa60974d54c1f097a0249ae1b87c",
+        "sizeBytes": 397604
+      }
+    },
+    {
+      "sourceMarkdown": "docs/grants/uganda/02_Authorized_Signatory_and_Banking_Details_Form.md",
+      "title": "Authorized Signatory and Banking Details Onboarding Form \u2014 Republic of Uganda",
+      "pdf": {
+        "filename": "KoreNation_Uganda_Authorized_Signatory_and_Banking_Details_Form.pdf",
+        "sha256": "89251ce031ff309e63fdf6907a31cce3ddc65d6ab39464bafc4e7ded29f31fd2",
+        "sizeBytes": 520399
+      },
+      "docx": {
+        "filename": "KoreNation_Uganda_Authorized_Signatory_and_Banking_Details_Form.docx",
+        "sha256": "70ffdac00916eb6941c645800441164b65d33b26ffad5ba677c23c3081474542",
+        "sizeBytes": 397458
+      }
+    }
+  ]
+}

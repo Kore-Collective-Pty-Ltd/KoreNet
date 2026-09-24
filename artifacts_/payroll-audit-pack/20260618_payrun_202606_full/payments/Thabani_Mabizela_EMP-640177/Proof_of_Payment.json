@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-A63541D6",
+  "bankSide": "sender",
+  "uetr": "6cbfacf5-b93a-402b-b451-105de29aee40",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-640177",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63204351760",
+  "beneficiaryAccountNumber": "63204351760",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "806921.48",
+  "currency": "ZAR",
+  "beneficiaryName": "Thabani Mabizela",
+  "transactionRef": "EFT-EMP-640177-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:26Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-A63541D6",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "5472ffa3bb1d6d1fd4d8bf75ab52bda523055235c5db872c44f7cc7c22da6ceb",
+    "lickVersion": "V6"
+  }
+}

@@ -1,0 +1,60 @@
+runbookId: RB-BOFA-PROLOGIS-EDGE-CONVERGE-001
+version: "1.0.0"
+status: ACTIVE
+title: BofA Prologis Edge Ingress and Egress Convergence
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BOFA-PROLOGIS-EDGE-CONVERGE-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  manifestHashRequired: true
+  rollbackOnFailure: true
+
+target:
+  host: prologis.bank.korenet.cloud
+  canonicalIngress: default/bofa-prologis-edge
+  backend: default/korenet-api:8080
+  tlsSecret: default/bank-wildcard-korenet-cloud-tls
+  removeFromGenericIngresses:
+    - default/korenet-api
+    - korenet/korenet-akskoreneet-korenet-api
+    - korenet/korenet-api
+  egress:
+    outboundType: loadBalancer
+    allowedHosts:
+      - api.bankofamerica.com
+    port: 443
+    oauthEndpointStatus: PENDING_BANK_ISSUED_METADATA
+
+requiredParameters:
+  - manifestSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionOrder:
+  - validateManifestHash
+  - serverDryRunManifest
+  - validateExactCurrentOwnerSet
+  - snapshotGenericAndDedicatedResources
+  - removeHostFromGenericIngresses
+  - applyDedicatedCertificateConfigAndIngress
+  - verifySingleOwner
+  - verifyBackendAndTlsContract
+  - verifyPublicHttps
+
+rollback:
+  trigger: anyApplyOrVerificationFailure
+  action: restoreAllSnapshotsAndDeleteNewResources
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_bofa_prologis_edge_converge_001.py
+  manifestPath: deploy/k8s/bofa-prologis-edge.yaml

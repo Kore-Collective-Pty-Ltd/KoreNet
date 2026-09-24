@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+option csharp_namespace = "Common.Fabric.Protos";
+
+package alphaomega;
+
+service AlphaOmegaMirrorSyncService {
+  rpc InitializeAlphaOmegaSync(AlphaOmegaSyncRequest) returns (AlphaOmegaSyncResponse);
+  rpc LinkToGenesisBlock(GenesisBlockLinkRequest) returns (GenesisBlockLinkResponse);
+  rpc MirrorSovereignFund(SovereignFundMirrorRequest) returns (SovereignFundMirrorResponse);
+  rpc CreateVaultTimeline(VaultTimelineRequest) returns (VaultTimelineResponse);
+  rpc MapAssetTimeline(AssetTimelineMappingRequest) returns (AssetTimelineMappingResponse);
+}
+
+message AlphaOmegaSyncRequest {
+  string asset_kore_id = 1; // Asset KoreID
+  string vault_kore_id = 2; // Vault KoreID
+  string sovereign_fund_kore_id = 3; // Sovereign Fund KoreID
+  string sync_type = 4; // "FULL_SYNC", "PARTIAL_SYNC", "MIRROR_ONLY"
+}
+
+message AlphaOmegaSyncResponse {
+  string sync_kore_id = 1; // Sync KoreID
+  bool success = 2;
+  string genesis_block_hash = 3;
+  string sovereign_fund_mirror_hash = 4;
+  int64 vault_timeline_index = 5;
+  string asset_timeline_mapping = 6;
+  string status_message = 7;
+}
+
+message GenesisBlockLinkRequest {
+  string asset_kore_id = 1; // Asset KoreID
+  string blockchain_network = 2; // "BITCOIN", "ETHEREUM", "KORECHAIN"
+}
+
+message GenesisBlockLinkResponse {
+  string link_kore_id = 1; // Link KoreID
+  string genesis_block_hash = 2;
+  string link_proof = 3;
+  string blockchain_anchor = 4;
+  bool success = 5;
+  string status_message = 6;
+}
+
+message SovereignFundMirrorRequest {
+  string sovereign_fund_kore_id = 1; // Sovereign Fund KoreID
+  double fund_value = 2;
+  string jurisdiction = 3;
+}
+
+message SovereignFundMirrorResponse {
+  string mirror_kore_id = 1; // Mirror KoreID
+  string mirror_hash = 2;
+  string reserve_mapping = 3;
+  string compliance_proof = 4;
+  bool success = 5;
+  string status_message = 6;
+}
+
+message VaultTimelineRequest {
+  string vault_kore_id = 1; // Vault KoreID
+  string timeline_type = 2; // "CREATION", "TRANSACTION", "AUDIT"
+}
+
+message VaultTimelineResponse {
+  string timeline_kore_id = 1; // Timeline KoreID
+  int64 timeline_index = 2;
+  string timeline_hash = 3;
+  bool success = 4;
+  string status_message = 5;
+}
+
+message AssetTimelineMappingRequest {
+  string asset_kore_id = 1; // Asset KoreID
+  int64 vault_timeline_index = 2;
+}
+
+message AssetTimelineMappingResponse {
+  string mapping_kore_id = 1; // Mapping KoreID
+  string mapping_hash = 2;
+  string blockchain_anchor = 3;
+  bool success = 4;
+  string status_message = 5;
+}

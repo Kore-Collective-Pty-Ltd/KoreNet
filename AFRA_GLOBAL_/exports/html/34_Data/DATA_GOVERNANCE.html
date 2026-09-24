@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Data Governance</title><style>body{margin:0;background:#f4f1e9;color:#16201c;font:17px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:24px}header{border-bottom:3px solid #cda349}
+h1,h2,h3,h4,h5,h6{font-family:Georgia,serif;color:#0c2c25;line-height:1.25;overflow-wrap:anywhere}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:21px}a{color:#163f34;overflow-wrap:anywhere}
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b85c38;outline-offset:3px}
+.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}
+th{background:#163f34;color:#fffdf8;text-align:left}td,th{padding:9px;border:1px solid #cfc9bc;vertical-align:top;overflow-wrap:anywhere}
+blockquote{border-left:3px solid #163f34;margin-left:0;padding-left:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9e4d8;padding:16px}
+code{font-family:Arial,sans-serif}p,li,footer{overflow-wrap:anywhere}.identity{font-family:Georgia,serif;font-size:24px}
+@media(max-width:600px){header,main,footer{padding:16px}h1{font-size:28px}}
+@media print{body{background:white}.table-scroll{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}}
+</style></head><body><header><div class="identity">AFRA Global</div><div>KoreNation</div><p>INTERNAL DOCUMENT EXPORT | No approval, legal readiness or independent verification implied.</p><p>Source status: DRAFT - proposed controls; no data use approved here</p><a href="../../../34_Data/DATA_GOVERNANCE.md">Source manuscript: 34_Data/DATA_GOVERNANCE.md</a></header><main><h1 id="data-governance">Data Governance</h1>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Field</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody><tr><td>Title</td>
+<td>AFRA Global Data Accountability and Use Decisions</td>
+</tr>
+<tr><td>Document ID</td>
+<td>AFRA-34-DATA-GOVERNANCE</td>
+</tr>
+<tr><td>Version</td>
+<td>1.0.0</td>
+</tr>
+<tr><td>Status</td>
+<td>DRAFT - proposed controls; no data use approved here</td>
+</tr>
+<tr><td>Purpose</td>
+<td>Assign accountable decisions throughout a dataset&#x27;s lifecycle.</td>
+</tr>
+<tr><td>Scope</td>
+<td>Ownership, acquisition, processing, use, access, retention and incident decisions.</td>
+</tr>
+<tr><td>Inherits</td>
+<td><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Articles 3, 4.3 through 4.5, 5.1 and 9.1</td>
+</tr>
+<tr><td>Owner</td>
+<td>Data Director</td>
+</tr>
+<tr><td>Assurance</td>
+<td>Chief Compliance Officer</td>
+</tr>
+<tr><td>Prepared</td>
+<td>2026-09-08</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="purpose">PURPOSE</h2>
+<p>Separate source discovery from authority to acquire, process and publish. A<br>
+licence field, a successful parser or an internal signature cannot substitute<br>
+for the relevant human decision and supporting evidence.</p>
+<h2 id="scope">SCOPE</h2>
+<h3 id="decision-responsibilities">Decision responsibilities</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Responsibility</th>
+<th scope="col">Cannot substitute for</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>Purpose, accountable steward, lifecycle and source selection</td>
+<td>Independent evidence review</td>
+</tr>
+<tr><td>Dataset steward</td>
+<td>Metadata, quality, source updates, access requests and incidents</td>
+<td>Rights-holder permission</td>
+</tr>
+<tr><td>Research Lead</td>
+<td>Fitness for the question and independent analytical checks</td>
+<td>Ethics approval or legal transfer basis</td>
+</tr>
+<tr><td>Chief Compliance Officer</td>
+<td>Privacy, residency and control evidence</td>
+<td>A jurisdiction-specific legal opinion</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>Advisory review of terms, lawful basis and external use</td>
+<td>Programme execution or publication decision</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>Required programme acceptance and publication decisions</td>
+<td>Missing source evidence</td>
+</tr>
+</tbody>
+</table>
+</div><p>These are proposed responsibilities for the declared roles, not evidence of<br>
+appointments or operational permissions. Ordinary human data work uses its<br>
+appropriate authorised workflow; this document grants no AI tools or live access.</p>
+<h3 id="dataset-state-model">Dataset state model</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">State</th>
+<th scope="col">Entry evidence</th>
+<th scope="col">Permitted next step</th>
+</tr>
+</thead>
+<tbody><tr><td>Discovered</td>
+<td>Source identity and dated observation</td>
+<td>Assess purpose and terms</td>
+</tr>
+<tr><td>Acquisition approved</td>
+<td>Purpose, owner, rights and privacy decision for acquisition</td>
+<td>Receive through approved route</td>
+</tr>
+<tr><td>Archived</td>
+<td>Original payload, metadata, checksum and retrieval scope</td>
+<td>Inspect in controlled environment</td>
+</tr>
+<tr><td>Validated candidate</td>
+<td>Schema/quality/lineage reports and intended-use assessment</td>
+<td>Independent review</td>
+</tr>
+<tr><td>Use approved</td>
+<td>Rights, ethics/privacy and evidence decisions for exact use</td>
+<td>Prepare bounded product</td>
+</tr>
+<tr><td>Publication approved</td>
+<td>Human approval of exact output and distribution</td>
+<td>Release that version only</td>
+</tr>
+<tr><td>Quarantined/withdrawn</td>
+<td>Defect or restriction with reason</td>
+<td>Investigate; no silent reuse</td>
+</tr>
+<tr><td>Retired</td>
+<td>Retention/disposal decision and downstream assessment</td>
+<td>Retain or dispose under approved rules</td>
+</tr>
+</tbody>
+</table>
+</div><p>A dataset can be valid for one purpose and blocked for another. Track permission<br>
+by asset, version, use, audience, geography and time, rather than a global &quot;licensed&quot;<br>
+boolean. Personal information and a public source joined together inherit the<br>
+restrictions needed for the resulting product; public inputs do not erase privacy.</p>
+<h3 id="catalogue-and-existing-record-stewardship">Catalogue and existing-record stewardship</h3>
+<p>Keep <a href="DATA_CATALOGUE.html">DATA_CATALOGUE.md</a>, <a href="SOURCE_LICENSING.html">SOURCE_LICENSING.md</a><br>
+and <a href="EXTENDED_SOURCE_REGISTER.html">EXTENDED_SOURCE_REGISTER.md</a> as retained records.<br>
+This draft does not revise them. <code>INTERNAL</code> documentary observation: acquisition<br>
+and partial E6-closure statements coexist with Charter gaps and pending O-6<br>
+ratification. Record a reconciliation request and require actual asset/use evidence<br>
+before reliance. Do not declare all data absent, all uses cleared or the Charter<br>
+amended from those records alone.</p>
+<h3 id="access-retention-and-review">Access, retention and review</h3>
+<p>Record minimum-necessary fields, named access roles, purpose, residency and<br>
+retention basis before personal data use. Separate identifiers from analytical<br>
+attributes where appropriate and log authorised access without copying sensitive<br>
+values into logs. Participants&#x27; access/correction requests follow verified identity<br>
+and lawful retention processes; never disclose another person&#x27;s data in response.</p>
+<p>Set retention from the applicable purpose and legal requirements, with owner,<br>
+review trigger and disposal method. Do not invent a universal retention period.<br>
+Legal holds are specific, documented and reviewed. Derived outputs, backups,<br>
+extracts and caches belong in the retention inventory, not just the primary store.</p>
+<h3 id="incidents-and-release">Incidents and release</h3>
+<p>For quality, rights, privacy or provenance failure, quarantine the candidate and<br>
+record dataset/version, correlation ID, stage, sanitised error, affected products<br>
+and accountable reviewer. Stop new affected use; independently assess whether<br>
+existing products need correction or withdrawal. Recovery requires new evidence,<br>
+retest and renewed approval where scope changed. Report adverse findings and<br>
+unresolved issues without turning an unavailable record into zero or a clearance.</p>
+<h2 id="dependencies">DEPENDENCIES</h2>
+<ul><li><p><a href="SCOPE.html">SCOPE.md</a> and <a href="QUALITY_STANDARD.html">QUALITY_STANDARD.md</a>: declared remit and acceptance.</p>
+</li>
+<li><p><a href="../33_Research/RESEARCH_ETHICS.html">../33_Research/RESEARCH_ETHICS.md</a>: research-specific approval and consent.</p>
+</li>
+</ul>
+<h2 id="references">REFERENCES</h2>
+<ul><li><p><a href="../00_Programme_Governance/CHARTER_OF_ASSUMPTIONS.html">Charter of Assumptions</a>, Article 3, P5/P6, S4 and ATL-01/08: <code>INTERNAL</code> controls.</p>
+</li>
+<li><p><a href="SOURCE_LICENSING.html">SOURCE_LICENSING.md</a>, section 5: retained acceptance decision, not inferred approval.</p>
+</li>
+</ul>
+<h2 id="approvals">APPROVALS</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Role</th>
+<th scope="col">Decision</th>
+<th scope="col">Evidence/date</th>
+</tr>
+</thead>
+<tbody><tr><td>Data Director</td>
+<td>PENDING governance procedure</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Chief Compliance Officer</td>
+<td>PENDING controls review</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>The Jurist / Lex</td>
+<td>PENDING legal/external-use review</td>
+<td>Not recorded in this draft</td>
+</tr>
+<tr><td>Programme Owner</td>
+<td>PENDING publication</td>
+<td>Not recorded in this draft</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="revision-history">REVISION HISTORY</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document table"><table><thead><tr><th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Author</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody><tr><td>1.0.0</td>
+<td>2026-09-08</td>
+<td>GitHub Copilot</td>
+<td>Dataset lifecycle and separate evidence, rights and publication decisions.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="cross-references">CROSS REFERENCES</h2>
+<ul><li><p><a href="../33_Research/EVIDENCE_BASE.html">../33_Research/EVIDENCE_BASE.md</a>: documentary conflicts and claim appraisal.</p>
+</li>
+<li><p><a href="../19_GIS/GIS_ARCHITECTURE.html">../19_GIS/GIS_ARCHITECTURE.md</a>: spatial data handoff.</p>
+</li>
+</ul>
+<h2 id="appendices">APPENDICES</h2>
+<h3 id="appendix-a---dataset-decision-form">Appendix A - Dataset decision form</h3>
+<p>Record ID/version, publisher, custodian, owner, purpose, population/geography/period,<br>
+source/hash, fields, classification, acquisition decision, licence evidence,<br>
+use-specific rights decision, privacy/ethics basis, residency, retention, quality,<br>
+lineage, access scope, release approval, review triggers and withdrawal process.</p>
+<h3 id="appendix-b---decision-conflict-record">Appendix B - Decision conflict record</h3>
+<p>Record competing document/version/section, exact assertions, affected use, evidence<br>
+needed, accountable decision maker and disposition. Preserve the old record; only<br>
+its authorised owner may amend it. Until resolved, withhold dependent conclusions.</p>
+</main><footer>Source SHA-256: 76dc1f2d59c06bafa213052ec6da9c1f3a84b3dff8e5cfd49c99756766d81499<br>Export format version: 1.0.0. Images are linked, not fetched; diagram code is preserved, not executed. Source records retain their own evidence classifications.</footer></body></html>

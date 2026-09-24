@@ -1,0 +1,41 @@
+{
+  "reportId": "FNB-UAV-20260903T195941Z",
+  "generatedAtUtc": "2026-09-03T19:59:41.009747Z",
+  "classification": "CONFIDENTIAL",
+  "branding": "Payslip_Template.docx (locked Kore Collective letterhead)",
+  "provenance": {
+    "database": "korenet CRM + korenet_fabric (Azure Database for PostgreSQL: korenetprog.postgres.database.azure.com)",
+    "accessPath": "read-only asyncpg query executed in-cluster via crm-portal pod (akskoreneet/default)",
+    "extractedAtUtc": "2026-09-03T18:05:00Z",
+    "extractedBy": "GitHub Copilot session 405b7860",
+    "queries": [
+      "SELECT account_number,bank_name,account_type,currency,balance,status,beneficiary_id FROM crm_banking_accounts WHERE bank_name ILIKE '%fnb%' OR bank_name ILIKE '%first national%'",
+      "SELECT vault_id,name,vault_type,currency,balance,status FROM crm_vaults WHERE vault_id ILIKE 'FNB%'",
+      "SELECT * FROM \"TreasuryTransfers\" WHERE \"TransferId\"='ID-20260903172305-b8d5ca6b78444e'"
+    ]
+  },
+  "fundsMoved": false,
+  "interpretation": [
+    "Vault balances are internal KoreNet ledger entries. They do not evidence cleared funds at FNB.",
+    "Bank and vault balances are not additive.",
+    "Source status does not prove external settlement.",
+    "All Kore Collective FNB accounts are zero-balance and PENDING_ONBOARDING.",
+    "Vault rows are duplicated: every vault has a 16-character truncated twin holding an identical balance. Summing the balance column double-counts.",
+    "Accounts 62792142095 and 63193789155 are not present in crm_banking_accounts.",
+    "No funds moved. The transfer failed at OAuth token acquisition, before any outbound FNB API call was made.",
+    "The beneficiary 63193789155 is not registered in crm_banking_accounts, so the retry path could not resolve it.",
+    "An accepted approval envelope authorises execution; it does not evidence settlement."
+  ],
+  "files": [
+    {
+      "name": "01_Kore_Collective_FNB_Unified_Account_View.pdf",
+      "bytes": 29385,
+      "sha256": "719fe7790365425098417149311e2fa5479e5c5bd58fd3e2b29e3fa40480705b"
+    },
+    {
+      "name": "02_FNB_R25M_Unified_Transaction_View.pdf",
+      "bytes": 30035,
+      "sha256": "17f179f5b5fc6d28a243dcebbe402a5dc98546c1a6385b7f81404c85ea52acbe"
+    }
+  ]
+}
