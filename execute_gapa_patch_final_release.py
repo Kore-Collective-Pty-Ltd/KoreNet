@@ -313,7 +313,7 @@ class GAPAPatchOrchestrator:
         # Try environment variables first
         jwt_secret = os.environ["JWT_SECRET"]
         lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-if not lick_key:
+        if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if jwt_secret and lick_key:
@@ -410,6 +410,7 @@ if not lick_key:
             "Production enforcement: JWT_SECRET env var is required. "
             "No fallback JWT generation allowed in production."
         )
+
     def _setup_pdf_styles(self):
         """Setup PDF styles for evidence pack generation"""
         styles = getSampleStyleSheet()
