@@ -126,6 +126,7 @@ import { EXECUTOR_PNR_DNS_REPAIR_ID } from './executorPnrDnsRepairPlan';
 import { dispatchTeamsR1ReviewRelease, TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID } from './teamsR1ReviewReleaseRunbook';
 import { executeThoriumEft, FNB_THORIUM_EFT_RUNBOOK_ID, type FnbThoriumEftResult } from './fnbThoriumEftRunbook';
 import { provisionBenjiiSigningCertificate, BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID, type BenjiiCertificateResult } from './benjiiSigningCertificateRunbook';
+import { dispatchCertificateEnablement, BENJII_CERTIFICATE_ENABLE_RUNBOOK_ID } from './benjiiCertificateEnablementRunbook';
 import { createExecutorPersistence, type ExecutorPersistence } from './executorPersistence';
 import {
   executeFnbKoreCollectiveR25m,
@@ -2853,6 +2854,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Plan-only by default. Creates a separate non-exportable EC P-256, internally self-signed evidence certificate in koreconfigsa. Preserves the signed original-key binding. No private-key retrieval, original-key adoption, RBAC, mTLS, signing-authority or trust activation. Durable claim and shared approval/PNR gates required; ambiguous issuance is UNKNOWN and is never automatically retried. New fingerprint requires owner review before use.',
+  },
+  {
+    runbookId: BENJII_CERTIFICATE_ENABLE_RUNBOOK_ID,
+    title: 'Enable Benjii Signing Certificate Runbook Settings',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BENJII_SIGNING_CERTIFICATE_ENABLE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'detached-job-executor-settings',
+    requiredParams: ['image', 'expectedDeploymentUid', 'expectedResourceVersion', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-BENJII-SIGNING-CERTIFICATE-ENABLE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default. Sets only RUNBOOK_DISABLE_BENJII_SIGNING_CERTIFICATE=false and BENJII_SIGNING_CERTIFICATE_ALLOW_CREATE=true on the executor via a compare-and-swap JSON patch (uid, resourceVersion, image, original env) applied by a detached Job, which verifies the rollout and restores the original env on failure. Never changes the image, RBAC, secrets or certificates, and does not issue a certificate.',
   },
   {
     runbookId: FNB_THORIUM_EFT_RUNBOOK_ID,
@@ -11856,6 +11878,19 @@ function createMcpServer(): McpServer {
         });
         throw new Error('Benjii certificate provisioning failed or is UNKNOWN; inspect durable evidence before retry.');
       }
+    } else if (runbookId === BENJII_CERTIFICATE_ENABLE_RUNBOOK_ID) {
+      const dispatched = dispatchCertificateEnablement(corrId, confirmationPhrase, parameters, executorDnsKube);
+      const eventType = `BENJII_CERTIFICATE_SETTINGS_${dispatched.status}`;
+      log(corrId, dispatched.status === 'FAILED' ? 'HIGH' : 'MEDIUM', eventType, { runbookId, status: dispatched.status });
+      await publishAuditEvent(corrId, dispatched.status === 'FAILED' ? 'HIGH' : 'MEDIUM', 'korenet-infrastructure-errors', {
+        event: eventType, eventType, status: dispatched.status, runbookId, causationId: corrId,
+        timestampUtc: new Date().toISOString(), paymentSubmitted: false, detail: dispatched.stderrTail || undefined,
+      });
+      if (dispatched.status === 'FAILED') {
+        throw new Error(`Benjii certificate settings change refused: ${dispatched.stderrTail}`);
+      }
+      result = { status: dispatched.status, message: 'Executor certificate settings change; no payment submitted',
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
     } else if (runbookId === FNB_THORIUM_EFT_RUNBOOK_ID) {
       try {
         result = await executeThoriumEft({ parameters, correlationId: corrId, persistence: executionStore });
