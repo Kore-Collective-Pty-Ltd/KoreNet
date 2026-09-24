@@ -176,11 +176,30 @@ namespace KoreNet.API.Services
             return roles.Contains(requiredRole);
         }
 
-        private async Task<List<string>> GetUserRolesAsync(string email)
+        // Owner-set approver roster; release.conditional satisfies the CHECKER and RELEASER-1 bands.
+        internal static readonly IReadOnlySet<string> ApprovalAuthorityEmails = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "bryan@korenet.cloud",
+            "zaheer@korenet.cloud",
+            "buddyf@korenet.cloud",
+            "guy@korenet.cloud",
+            "lara@korenet.cloud",
+            "luke@korenet.cloud",
+            "sarah@korenet.cloud",
+            "corne@korenet.cloud",
+            "brett@korenet.cloud",
+            "francis@korenet.cloud",
+            "shaun@korenet.cloud",
+            "thabiso.mokoena@korenet.cloud",
+        };
+
+        private Task<List<string>> GetUserRolesAsync(string email) => Task.FromResult(ResolveRoles(email));
+
+        internal static List<string> ResolveRoles(string? email)
         {
             var roles = new List<string>();
             
-            var emailLower = email.ToLowerInvariant();
+            var emailLower = (email ?? string.Empty).ToLowerInvariant();
             
             if (emailLower == "bryan@korenet.cloud")
             {
@@ -218,8 +237,13 @@ namespace KoreNet.API.Services
                     "korevault.read"
                 });
             }
+
+            if (ApprovalAuthorityEmails.Contains(emailLower) && !roles.Contains("release.conditional"))
+            {
+                roles.Add("release.conditional");
+            }
             
-            return await Task.FromResult(roles);
+            return roles;
         }
 
         private AzureAdUser ExtractUserFromToken(string idToken)
