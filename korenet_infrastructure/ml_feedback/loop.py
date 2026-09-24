@@ -70,7 +70,7 @@ class FeedbackLoop:
         correlation_id = str(uuid.uuid4())
         logger.info("ml-feedback cycle start | correlationId=%s", correlation_id)
 
-        events = self._ingestor.drain()
+        events = self._ingestor.ingest_all()
         records = curate_records(events)
         if not records:
             logger.info("no curated records this cycle; skipping evaluation")

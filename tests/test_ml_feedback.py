@@ -224,6 +224,9 @@ class _FakeIngestor:
     def drain(self):
         return self._events
 
+    def ingest_all(self):
+        return self._events
+
 
 class _FakeStager:
     def upload(self, local_path, *, remote_name=None):
@@ -293,3 +296,113 @@ def test_full_cycle_skips_when_no_records():
     assert report.skipped_reason == "no-curated-records"
     assert report.decision is None
     assert published == []
+
+
+# --------------------------------------------------------------------------- #
+# Full-system ML ingestion: multi-source config + tolerant system mapping.
+# --------------------------------------------------------------------------- #
+
+
+def test_default_sources_cover_all_system_data(monkeypatch):
+    from korenet_infrastructure.ml_feedback.config import (
+        DEFAULT_SYSTEM_SOURCE_TOPICS,
+    )
+
+    for var in ("FEEDBACK_SOURCES", "FEEDBACK_INGEST_ALL_SYSTEM_DATA"):
+        monkeypatch.delenv(var, raising=False)
+    settings = FeedbackLoopSettings.from_env()
+    topics = {s.topic for s in settings.feedback_sources}
+    # Strict agent-feedback topic plus every system-data topic.
+    assert "korenet-ai-feedback" in topics
+    for t in DEFAULT_SYSTEM_SOURCE_TOPICS:
+        assert t in topics
+    primary = next(s for s in settings.feedback_sources if s.topic == "korenet-ai-feedback")
+    assert primary.mode == "strict"
+    system = next(s for s in settings.feedback_sources if s.topic == "korenet-settlement-errors")
+    assert system.mode == "system"
+    assert system.subscription == "ml-ingest"
+
+
+def test_system_data_can_be_disabled(monkeypatch):
+    monkeypatch.delenv("FEEDBACK_SOURCES", raising=False)
+    monkeypatch.setenv("FEEDBACK_INGEST_ALL_SYSTEM_DATA", "false")
+    settings = FeedbackLoopSettings.from_env()
+    assert [s.topic for s in settings.feedback_sources] == ["korenet-ai-feedback"]
+
+
+def test_explicit_feedback_sources_override(monkeypatch):
+    monkeypatch.setenv("FEEDBACK_SOURCES", "topic-a:sub-a:strict,topic-b")
+    settings = FeedbackLoopSettings.from_env()
+    assert [(s.topic, s.subscription, s.mode) for s in settings.feedback_sources] == [
+        ("topic-a", "sub-a", "strict"),
+        ("topic-b", "ml-ingest", "system"),
+    ]
+
+
+def test_system_event_without_agent_id_is_not_dropped():
+    """A genuine system error event (no agent_id) must map, not raise."""
+    event = AgentTraceEvent.from_system_event(
+        {
+            "correlationId": "corr-1",
+            "severity": "HIGH",
+            "source": "mcp-settlement",
+            "error": {"code": "E1", "message": "settlement failed"},
+            "context": {"corridor": "ZA-EU"},
+        },
+        "korenet-settlement-errors",
+    )
+    assert event.agent_id == "mcp-settlement"
+    assert event.correlation_id == "corr-1"
+    assert event.success is False
+    assert event.response == "settlement failed"
+    assert event.error_code == "E1"
+    assert event.metadata["sourceTopic"] == "korenet-settlement-errors"
+    # And it curates into a usable training row.
+    rows = curate_records([event])
+    assert len(rows) == 1
+
+
+def test_system_event_synthesises_identity_from_topic():
+    event = AgentTraceEvent.from_system_event({"foo": "bar"}, "sentinel-events")
+    assert event.agent_id == "system:sentinel-events"
+    assert event.correlation_id.startswith("sys-sentinel-events-")
+    assert event.metadata["sourceTopic"] == "sentinel-events"
+
+
+def test_system_event_rejects_non_object():
+    with pytest.raises(ValueError):
+        AgentTraceEvent.from_system_event(["not", "an", "object"], "korenet-vault-errors")
+
+
+def test_ingest_all_drains_every_source(monkeypatch):
+    """ingest_all iterates all configured sources, isolating per-source failure."""
+    from korenet_infrastructure.ml_feedback.config import FeedbackSource
+    from korenet_infrastructure.ml_feedback.ingestion import FeedbackIngestor
+
+    settings = _test_settings()
+    object.__setattr__(
+        settings,
+        "feedback_sources",
+        (
+            FeedbackSource("korenet-ai-feedback", "ml-feedback-loop", "strict"),
+            FeedbackSource("korenet-settlement-errors", "ml-ingest", "system"),
+            FeedbackSource("broken-topic", "ml-ingest", "system"),
+        ),
+    )
+    ingestor = FeedbackIngestor(settings)
+
+    drained: list[str] = []
+
+    def fake_drain_source(source):
+        drained.append(source.topic)
+        if source.topic == "broken-topic":
+            raise RuntimeError("subscription not found")
+        return [
+            AgentTraceEvent(agent_id=source.topic, correlation_id=f"c-{source.topic}")
+        ]
+
+    monkeypatch.setattr(ingestor, "_drain_source", fake_drain_source)
+    events = ingestor.ingest_all()
+    # All three sources attempted; the broken one isolated, the other two yield events.
+    assert drained == ["korenet-ai-feedback", "korenet-settlement-errors", "broken-topic"]
+    assert len(events) == 2
