@@ -81,7 +81,20 @@ CANONICAL_PEOPLE: Dict[str, Dict[str, str]] = {
     "EMP-013":    {"slug": "sarah-thompson", "name": "Sarah Thompson",         "email": "sarah@korenet.cloud"},
     "EMP-110513": {"slug": "superman",       "name": "Daniel Venges",          "email": "superman@korenet.cloud"},
     "EMP-308736": {"slug": "jesse-brookes",  "name": "Jesse Brookes",          "email": "jesse@korenet.cloud"},
+    # Keeps the already-issued slug so her live KoreID chain is not revoked and re-minted.
+    "EMP-004":    {"slug": "employee-emp-004", "name": "Lara Lavi",            "email": "lara@korenet.cloud"},
 }
+
+# Workforce members with no payroll roster row (the roster also feeds payroll, so
+# identity-only people must not be added there). Keyed by immutable Entra object id.
+DIRECTORY_ONLY_PEOPLE: List[Dict[str, str]] = [
+    {
+        "slug": "luke-lee",
+        "name": "Luke Lee",
+        "email": "luke@korenet.cloud",
+        "entra_object_id": "ebc4a742-af77-4bbe-baf4-b52832e5db03",
+    },
+]
 
 # Duplicate roster rows for a canonical person (same primary email, different
 # employee_id). These are DROPPED at load time and their prior KoreIDs REVOKED.
@@ -282,6 +295,20 @@ def _plan() -> List[Dict[str, str]]:
                 "email": u["email"],
             }
         )
+    planned_slugs = {p["slug"] for p in plan}
+    for person in DIRECTORY_ONLY_PEOPLE:
+        if person["slug"] in planned_slugs:
+            continue
+        plan.append(
+            {
+                "slug": person["slug"],
+                "name": person["name"],
+                "identity_class": USER_IDENTITY_CLASS,
+                "kind": "user",
+                "email": person["email"],
+                "entraObjectId": person["entra_object_id"],
+            }
+        )
     for e in INFRA_ENTITIES:
         plan.append(
             {
@@ -322,6 +349,8 @@ def issue_all(dry_run: bool = False) -> Dict[str, Any]:
             claims["employeeId"] = item["employeeId"]
         if item.get("email"):
             claims["email"] = item["email"]
+        if item.get("entraObjectId"):
+            claims["entraObjectId"] = item["entraObjectId"]
         rec = svc.issue_identity(item["name"], item["identity_class"], claims)
         issued.append({"slug": slug, "kore_id": rec.identity_id, "class": item["identity_class"]})
 
