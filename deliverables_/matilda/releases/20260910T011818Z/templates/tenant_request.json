@@ -1,0 +1,56 @@
+{
+  "eventType": "tenant.onboarding.request.documented",
+  "correlationId": "779114dc-1997-4ac9-9366-9e55c036c5b9",
+  "causationId": "matilda-welcome-pack",
+  "timestampUtc": "2026-09-10T01:18:21.699470+00:00",
+  "source": "matilda-offline-console",
+  "severity": "INFO",
+  "tenantLabel": "Matilda",
+  "requestedOperator": {
+    "displayName": "Melanie Wagner",
+    "upn": "melanie@korenet.cloud",
+    "role": "Development partner",
+    "existenceVerified": false
+  },
+  "institutionDescription": {
+    "supplied": "Private bank linked to the Vatican",
+    "independentlyVerified": false
+  },
+  "requestedBankCount": 31,
+  "requestedAllocation": {
+    "vaultA": {
+      "amount": "10000000000",
+      "currency": "EUR",
+      "fundedBalance": null
+    },
+    "vaultB": {
+      "amount": null,
+      "currency": "EUR",
+      "fundedBalance": null
+    },
+    "tokens": [
+      {
+        "symbol": "M1",
+        "quantity": "10000",
+        "contract": null
+      },
+      {
+        "symbol": null,
+        "quantity": "5000",
+        "basis": "UNRESOLVED_EACH_OR_TOTAL"
+      }
+    ],
+    "tokenDestination": null
+  },
+  "execute": false,
+  "provisioned": false,
+  "credentialDelivery": "SEPARATE_APPROVED_SECURE_CHANNEL",
+  "vaultAliases": {
+    "A": "MATILDA-VAULT-A",
+    "B": "MATILDA-VAULT-B"
+  },
+  "aliasesAreMintedIds": false,
+  "liveTenantId": null,
+  "operatorConsoleUrl": null,
+  "orchestratorEndpoint": null
+}

@@ -1,0 +1,37 @@
+{
+  "confirmationId": "CLCONF-294392-A57B0B22",
+  "bankReference": "BK-REF-3D5D623489C3",
+  "creditLineId": "CL-EMP-294392-F8A85C2F",
+  "beneficiaryId": "EMP-294392",
+  "bankId": "CORRESPONDENT_USD",
+  "bankName": "Correspondent Banking Partner",
+  "bankSwift": "CHASUS33",
+  "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+  "status": "CREDIT_LINE_CONFIRMED",
+  "instrumentReference": {
+    "uetr": "fa5718f0-c0d9-2f62-77c5-2984e360dd91",
+    "postingRef": "PAY-EMP-294392-NEP-202606-F8A85C2F",
+    "runId": "NEP-202606-F8A85C2F"
+  },
+  "tokenIds": [
+    "CLT-DISB-294392-53D407FD",
+    "CLT-STAT-294392-71E777A5"
+  ],
+  "creditLimit": "26910.00",
+  "currency": "USD",
+  "correlationId": "nepack-statutory-d19c",
+  "confirmedAt": "2026-06-18T13:51:07Z",
+  "sovereignSeal": {
+    "sealId": "SEAL-CLCONF-294392-A57B0B22",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "905569f4054ccb0d577e98312324209fe868891575a2491158da268ddd0b92b7",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+  },
+  "lick": {
+    "lickAnchored": true,
+    "canonicalSha256": "905569f4054ccb0d577e98312324209fe868891575a2491158da268ddd0b92b7",
+    "lickSignatureHex": "8977262cc9de67c1e8904e74b62122eb526bec6caabe608df08fe29252ec52a7",
+    "evidencePath": "/workspace/evidence/customer-visible-go-live/payroll-credit-line-bank-confirm-EMP-294392-NEP-202606-F8A85C2F-905569f4054c.json"
+  }
+}

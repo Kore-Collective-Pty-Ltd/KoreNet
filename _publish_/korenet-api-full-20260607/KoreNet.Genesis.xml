@@ -1,0 +1,311 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Genesis</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Genesis.CanonicalJsonSerializer">
+            <summary>
+            Canonical JSON Serializer for Genesis Anchoring.
+            Provides deterministic JSON serialization with stable key ordering for cryptographic hashing.
+            Version: 7.7.7 - Phase 1 Genesis Anchoring
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.CanonicalJsonSerializer.Serialize``1(``0)">
+            <summary>
+            Serializes an object to canonical JSON with sorted keys.
+            Keys are sorted alphabetically at all levels of nesting.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.CanonicalJsonSerializer.SerializePretty``1(``0)">
+            <summary>
+            Serializes an object to canonical JSON with pretty printing for human readability.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.CanonicalJsonSerializer.Deserialize``1(System.String)">
+            <summary>
+            Deserializes canonical JSON to an object.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.CanonicalJsonSerializer.ComputeHash``1(``0)">
+            <summary>
+            Computes SHA-256 hash of canonical JSON representation.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.CanonicalJsonSerializer.ComputeSha256Hash(System.String)">
+            <summary>
+            Computes SHA-256 hash of a string.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.CanonicalJsonSerializer.VerifyHash``1(``0,System.String)">
+            <summary>
+            Verifies that two objects produce the same canonical JSON hash.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.CanonicalJsonSerializer.SortJsonNode(System.Text.Json.Nodes.JsonNode)">
+            <summary>
+            Recursively sorts JSON nodes by key.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.CanonicalJsonSerializer.SerializeForSigning``1(``0,System.String[])">
+            <summary>
+            Creates a canonical JSON representation suitable for signing.
+            Excludes specified fields (like signatures) from the output.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.GenesisAnchorPdfGenerator">
+            <summary>
+            PDF Generator for Genesis Anchor Certificates.
+            Generates formal verification documents with plain English verification steps.
+            Version: 7.7.7 - Phase 1 Genesis Anchoring
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.GenesisAnchorPdfGenerator.GenerateCertificate(KoreNet.Genesis.Models.GenesisAnchorJson)">
+            <summary>
+            Generates a PDF certificate for a genesis anchor.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.GenesisAnchorPdfGenerator.GenerateVerificationInstructions(KoreNet.Genesis.Models.GenesisAnchorJson)">
+            <summary>
+            Generates a verification instructions PDF.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.IGenesisAnchorService">
+            <summary>
+            Genesis Anchor Service for Phase 1 Genesis Anchoring.
+            Provides immutable anchoring of KoreNet genesis state with:
+            - SHA-256 GenesisHash from canonical JSON
+            - Merkle root computation
+            - Immutable EpochId generation
+            - Append-only storage (INSERT-only, no updates/deletes)
+            - Offline verification capability
+            Version: 7.7.7 - Phase 1 Genesis Anchoring
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorService.SealAsync(KoreNet.Genesis.Models.SealGenesisRequest,System.Threading.CancellationToken)">
+            <summary>
+            Seals (creates) a new genesis anchor.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorService.GetEpochAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets an epoch by its ID.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorService.GetCurrentEpochAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets the current (most recent) epoch.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorService.GetEpochHistoryAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets the epoch history.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorService.VerifyAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Verifies a genesis anchor from JSON content.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorService.VerifyEpochAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Transitions an epoch from ANCHORED to VERIFIED state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorService.FinalizeAsSealedAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Transitions an epoch from VERIFIED to SEALED state — terminal immutable state.
+            Once sealed, the epoch cannot be modified. This is the final Genesis state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorService.IsGenesisSealedAsync(System.Threading.CancellationToken)">
+            <summary>
+            Checks whether the current epoch is in SEALED state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorService.GenerateArtifactsAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Generates artifacts for an epoch.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.IGenesisAnchorRepository">
+            <summary>
+            Repository interface for Genesis Anchor persistence.
+            INSERT-only operations - no updates or deletes allowed (append-only).
+            Version: 7.7.7 - Phase 1 Genesis Anchoring
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorRepository.InsertAnchorAsync(KoreNet.Genesis.Models.GenesisAnchorRecord,System.Threading.CancellationToken)">
+            <summary>
+            Inserts a new anchor record. This is the only write operation allowed.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorRepository.GetCurrentEpochAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets the current (most recent ANCHORED) epoch.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorRepository.GetEpochByIdAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets an epoch by its ID.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorRepository.GetEpochHistoryAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets the epoch history (most recent first).
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorRepository.MarkEpochSupersededAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Marks an epoch as superseded (state change only, no deletion).
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorRepository.UpdateEpochStateAsync(KoreNet.Genesis.Models.GenesisAnchorRecord,System.Threading.CancellationToken)">
+            <summary>
+            Updates the state and seal fields of an epoch record.
+            Used for ANCHORED → VERIFIED and VERIFIED → SEALED transitions.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.IGenesisAnchorRepository.InsertAuditLogAsync(KoreNet.Genesis.GenesisAuditLogEntry,System.Threading.CancellationToken)">
+            <summary>
+            Inserts an audit log entry.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.GenesisAuditLogEntry">
+            <summary>
+            Audit log entry for genesis operations.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.PostgresGenesisAnchorRepository">
+            <summary>
+            PRODUCTION: PostgreSQL-backed Genesis Anchor Repository.
+            Provides append-only storage with full persistence.
+            Version: 7.7.7 - Phase 1 Genesis Anchoring
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.MerkleTreeBuilder">
+            <summary>
+            Merkle Tree Builder for Genesis Anchoring.
+            Provides cryptographic proof of data integrity through Merkle root computation.
+            Version: 7.7.7 - Phase 1 Genesis Anchoring
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.MerkleTreeBuilder.AddLeaf(System.String,System.String,System.String)">
+            <summary>
+            Adds a leaf node to the Merkle tree from raw data.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.MerkleTreeBuilder.AddLeafHash(System.String,System.String,System.String)">
+            <summary>
+            Adds a leaf node with a pre-computed hash.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.MerkleTreeBuilder.Build">
+            <summary>
+            Builds the Merkle tree and returns the structure.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.MerkleTreeBuilder.ComputeMerkleRoot(System.Collections.Generic.List{System.String})">
+            <summary>
+            Computes the Merkle root from a list of leaf hashes.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.MerkleTreeBuilder.GenerateProof(System.Int32)">
+            <summary>
+            Generates a Merkle proof for a specific leaf.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.MerkleTreeBuilder.VerifyProof(KoreNet.Genesis.MerkleProof)">
+            <summary>
+            Verifies a Merkle proof.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Genesis.MerkleTreeBuilder.Clear">
+            <summary>
+            Resets the builder for reuse.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.MerkleNode">
+            <summary>
+            Represents a node in the Merkle tree.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.MerkleTreeStructure">
+            <summary>
+            Represents the complete Merkle tree structure.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.MerkleProof">
+            <summary>
+            Represents a Merkle proof for a specific leaf.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.MerkleProofSibling">
+            <summary>
+            Represents a sibling node in a Merkle proof.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.EpochState">
+            <summary>
+            Epoch state representing a complete genesis anchor point.
+            Once created, an epoch is immutable - new changes require a new epoch.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.GenesisAnchorRecord">
+            <summary>
+            Genesis anchor record - INSERT-only, append-only table.
+            New Genesis = New Epoch. Previous epochs are marked SUPERSEDED but never deleted.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.GenesisKoreIdEntry">
+            <summary>
+            KoreID registry entry for genesis anchoring.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.GenesisVaultEntry">
+            <summary>
+            Vault registry entry for genesis anchoring.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.GenesisOpeningBalance">
+            <summary>
+            Opening balance entry for genesis anchoring.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.GenesisRuleset">
+            <summary>
+            Ruleset definition for genesis anchoring.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.GenesisRule">
+            <summary>
+            Individual rule in the genesis ruleset.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.SealGenesisRequest">
+            <summary>
+            Request to seal (create) a new genesis anchor.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.SealGenesisResult">
+            <summary>
+            Result of genesis anchor sealing.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.GenesisAnchorArtifacts">
+            <summary>
+            Genesis anchor artifacts for offline verification.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.GenesisAnchorJson">
+            <summary>
+            Genesis anchor JSON artifact structure for offline verification.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Genesis.Models.VerifyGenesisResult">
+            <summary>
+            Result of genesis anchor verification.
+            </summary>
+        </member>
+    </members>
+</doc>

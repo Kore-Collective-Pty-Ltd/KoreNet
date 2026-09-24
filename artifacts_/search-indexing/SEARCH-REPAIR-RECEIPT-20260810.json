@@ -1,0 +1,18 @@
+{
+  "deliverable": "Repair Receipt",
+  "auditId": "SEARCH-AUDIT-f01f8cd4-a750-41ba-b151-8089f34642c4",
+  "correlationId": "38c18591-d0fa-4960-bdc8-edd794e39740",
+  "generatedUtc": "2026-08-10T18:48:42.020868+00:00",
+  "repairScope": "SOURCE_AND_LOCAL_VALIDATION",
+  "sourceRepairComplete": true,
+  "testsPassed": 21,
+  "liveDeploymentPerformed": false,
+  "liveClosureClaimed": false,
+  "requiredRunbookId": "RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001",
+  "requiredConfirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001",
+  "localVerificationReceipt": {
+    "sha256": "f16b7ab47064feca3efdf71b3319c948f5940a5d90f0e996b7dcf0f9cc8c34d6",
+    "receiptId": "RCPT-KRN-2026-VS20260810203811",
+    "correlationId": "a1ea26d2-8742-4671-8df3-4319ab8961bf"
+  }
+}

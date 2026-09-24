@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-204929",
+  "fullName": "KMS Mogomotsi",
+  "folder": "KMS_Mogomotsi_EMP-204929",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 810999.0,
+  "netPay": 608249.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-204929-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-204929-2D322A51",
+    "bankReference": "BK-REF-1B3625F2FB93",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-204929-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-204929-00827169",
+      "CLT-STAT-204929-107E9F9E"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-204929-00827169"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-204929-107E9F9E"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-204929-CPR-202606",
+    "korechainAnchor": "9434295f5269a3543d603d44f47d334af959db078ba094d9b0cff41238f9c7e0",
+    "uetr": "7d702bc5-2bce-7b0c-0de5-92618f93870d",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-204929",
+    "amount": 608249.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-204929",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 810999.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-05328B73375D",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "7d702bc5-2bce-7b0c-0de5-92618f93870d"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-204929",
+    "fullName": "KMS Mogomotsi",
+    "currency": "ZAR",
+    "grossAmount": 810999.0,
+    "netPay": 608249.25,
+    "settledAmount": 608249.25,
+    "availableM1": 608249.25,
+    "expectedM1": 608249.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 608249.25,
+      "beneficiaryBankCredit": 608249.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 608249.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-204929",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-204929-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-204929-00827169",
+      "CLT-STAT-204929-107E9F9E"
+    ],
+    "bankReference": "BK-REF-1B3625F2FB93",
+    "bankConfirmationId": "CLCONF-204929-2D322A51",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-05328B73375D",
+    "uetr": "7d702bc5-2bce-7b0c-0de5-92618f93870d",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

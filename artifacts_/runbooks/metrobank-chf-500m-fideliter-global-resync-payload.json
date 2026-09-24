@@ -1,0 +1,54 @@
+{
+  "runbookId": "RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612",
+  "bankBrand": "METROBANK",
+  "transactionId": "MBTC-CHF-500M-FIDELITER-20260612",
+  "amount": 500000000.0,
+  "currency": "CHF",
+  "beneficiaryName": "First Fideliter Holdings Inc",
+  "beneficiaryAccount": "292-2-9200896-6",
+  "beneficiarySwift": "MBTCPHMMXXX",
+  "beneficiaryCountry": "PH",
+  "sourceName": "KORE COLLECTIVE PTY LTD",
+  "sourceAccount": "KORE-NOSTRO-MBTC-CHF-001",
+  "sourceSwift": "MBTCPHMMXXX",
+  "koreId": "KORE-TXN-MBTC-500M-CHF-FIDELITER",
+  "uetr": "c4f8a2e1-9b3d-4a7e-8f12-6d5e3b9a0c71",
+  "transactionReference": "MBTC-CHF-500M-FIDELITER-T0",
+  "purpose": "Fuel Investment",
+  "purposeCode": "6110",
+  "settlementType": "T+0 CASH INTRABANK BOOK TRANSFER - FULLY COMPENSATED",
+  "chargesCode": "OUR",
+  "valueDate": "2026-06-12",
+  "executionDate": "2026-06-12",
+  "sovereignStack": {
+    "omnifinalMx": true,
+    "omega777Godmode": "ETERNAL_GODMODE",
+    "gfoCode": "777",
+    "gfoOperations": [
+      "FORCED_SETTLEMENT_INIT",
+      "FORCED_LEDGER_POST",
+      "FORCED_SETTLE",
+      "FORCED_RELEASE",
+      "FORCED_FINALITY",
+      "FORCED_UNIFICATION"
+    ],
+    "forceSettlementPosting": true,
+    "finality": "T+0_IRREVOCABLE",
+    "unification": "OMNIFINAL_MX_OMEGA777_ETERNAL"
+  },
+  "globalResync": {
+    "forceSettlement": true,
+    "forcePosting": true,
+    "forceRelease": true,
+    "forceFinality": true,
+    "forceUnification": true,
+    "phases": [
+      "RELEASE_PREFLIGHT",
+      "GLOBAL_RELEASE",
+      "FULL_RESYNC",
+      "RESYNC_INTEGRATE",
+      "RESYNC_SEAL",
+      "RESYNC_BROADCAST"
+    ]
+  }
+}

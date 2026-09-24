@@ -1,0 +1,16 @@
+{
+  "runbookId": "EPR-RB-20260607211128-BCB3D24B",
+  "paymentCount": 1,
+  "paymentsRoot": "artifacts\\payroll-audit-pack\\20260618_payrun_202606_full\\payments",
+  "folders": [
+    {
+      "beneficiaryId": "EMP-518155",
+      "beneficiaryName": "Rian Van Der Walt",
+      "folder": "Rian_Van_Der_Walt_EMP-518155",
+      "path": "artifacts\\payroll-audit-pack\\20260618_payrun_202606_full\\payments\\Rian_Van_Der_Walt_EMP-518155",
+      "mt910Ref": "MT910-PAY-0CA83AF9",
+      "mt950Ref": "MT950-PAY-89A5011A"
+    }
+  ],
+  "generatedAtUtc": "2026-06-20T13:15:55Z"
+}

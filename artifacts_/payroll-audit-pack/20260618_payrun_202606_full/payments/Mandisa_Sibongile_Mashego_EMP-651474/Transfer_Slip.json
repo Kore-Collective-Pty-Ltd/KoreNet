@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-76027DAC",
+  "bankSide": "sender",
+  "uetr": "190976bd-536f-46c9-b274-1c2301e19e4f",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-651474",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "62561077150",
+  "beneficiaryAccountNumber": "62561077150",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "818675.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mandisa Sibongile Mashego",
+  "transactionRef": "EFT-EMP-651474-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:28Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-76027DAC",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f1a7d61d55780e0e5ee6ffffc6686c8d4c18642f1292dd85bd5e733e91e740dd",
+    "lickVersion": "V6"
+  }
+}

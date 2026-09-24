@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-656468",
+  "fullName": "Linda Madikizela",
+  "folder": "Linda_Madikizela_EMP-656468",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-DFD25729C197",
+  "grossAmount": 806921.48,
+  "netPay": 605191.11,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-656468-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "695969.78",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-656468-C43F3173",
+    "bankReference": "BK-REF-118CA758A035",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-656468-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-656468-9A802226",
+      "CLT-STAT-656468-E99D6E40"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-656468-9A802226"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-656468-E99D6E40"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-656468-CPR-202606",
+    "korechainAnchor": "d993d0e1384458e8b9534d37eda3071063a3098892abc762204d8f39343142f6",
+    "uetr": "b6b5e6a2-ec9b-8ba6-1cc8-728c8d9c11df",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-656468",
+    "amount": 605191.11,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-656468",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 806921.48,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-DFD25729C197"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-FE6A211B24AF",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "b6b5e6a2-ec9b-8ba6-1cc8-728c8d9c11df"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-656468",
+    "fullName": "Linda Madikizela",
+    "currency": "ZAR",
+    "grossAmount": 806921.48,
+    "netPay": 605191.11,
+    "settledAmount": 605191.11,
+    "availableM1": 605191.11,
+    "expectedM1": 605191.11,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 605191.11,
+      "beneficiaryBankCredit": 605191.11,
+      "outstandingBalance": 0.0,
+      "availableM1": 605191.11,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-656468",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-656468-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-656468-9A802226",
+      "CLT-STAT-656468-E99D6E40"
+    ],
+    "bankReference": "BK-REF-118CA758A035",
+    "bankConfirmationId": "CLCONF-656468-C43F3173",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-FE6A211B24AF",
+    "uetr": "b6b5e6a2-ec9b-8ba6-1cc8-728c8d9c11df",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

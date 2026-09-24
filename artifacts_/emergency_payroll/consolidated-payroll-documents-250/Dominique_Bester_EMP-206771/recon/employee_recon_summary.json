@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-206771",
+  "fullName": "Dominique Bester",
+  "folder": "Dominique_Bester_EMP-206771",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 799899.0,
+  "netPay": 599924.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-206771-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "689912.89",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-206771-5F3B0E47",
+    "bankReference": "BK-REF-A802ECED6C76",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-206771-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-206771-715B6E3B",
+      "CLT-STAT-206771-AA63C915"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-206771-715B6E3B"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-206771-AA63C915"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-206771-CPR-202606",
+    "korechainAnchor": "ce1e369fc3d0612024d002422a6c3487f7e0de54eafdee4a9ef2dc90f2b0616e",
+    "uetr": "c66bef63-40e3-ae42-b7dc-c346ea274ff0",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-206771",
+    "amount": 599924.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-206771",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 799899.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-AD2A8682BE60",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "c66bef63-40e3-ae42-b7dc-c346ea274ff0"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-206771",
+    "fullName": "Dominique Bester",
+    "currency": "ZAR",
+    "grossAmount": 799899.0,
+    "netPay": 599924.25,
+    "settledAmount": 599924.25,
+    "availableM1": 599924.25,
+    "expectedM1": 599924.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 599924.25,
+      "beneficiaryBankCredit": 599924.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 599924.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-206771",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-206771-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-206771-715B6E3B",
+      "CLT-STAT-206771-AA63C915"
+    ],
+    "bankReference": "BK-REF-A802ECED6C76",
+    "bankConfirmationId": "CLCONF-206771-5F3B0E47",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-AD2A8682BE60",
+    "uetr": "c66bef63-40e3-ae42-b7dc-c346ea274ff0",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

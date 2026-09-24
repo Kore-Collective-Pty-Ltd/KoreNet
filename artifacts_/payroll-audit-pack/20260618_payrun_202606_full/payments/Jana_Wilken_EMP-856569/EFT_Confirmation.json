@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-3C45735B",
+  "bankSide": "sender",
+  "uetr": "a68da182-5681-42a0-ae4a-e4e0035e41c3",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-856569",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "10222431669",
+  "beneficiaryAccountNumber": "10222431669",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "798600.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Jana Wilken",
+  "transactionRef": "EFT-EMP-856569-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:27Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-3C45735B",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "34eeb4b3f5cab0546bb633bd40f67d98272ee4dd360d194c5ea48fe316392769",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-761748",
+  "fullName": "Nj Nkosi",
+  "folder": "Nj_Nkosi_EMP-761748",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-D43A3A544CEA",
+  "grossAmount": 801999.0,
+  "netPay": 601499.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-761748-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-761748-8C905896",
+    "bankReference": "BK-REF-BCC49A7C87DE",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-761748-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-761748-29405217",
+      "CLT-STAT-761748-393A126E"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-761748-29405217"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-761748-393A126E"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-761748-CPR-202606",
+    "korechainAnchor": "13b0a93665b90e91a5654c93fcfa9de5dc5149e4ca32be9a3d1f016d85178204",
+    "uetr": "769395d0-e7db-e556-3900-f8bd74c04e63",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-761748",
+    "amount": 601499.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-761748",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 801999.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-D43A3A544CEA"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-249D84686D61",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "769395d0-e7db-e556-3900-f8bd74c04e63"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-761748",
+    "fullName": "Nj Nkosi",
+    "currency": "ZAR",
+    "grossAmount": 801999.0,
+    "netPay": 601499.25,
+    "settledAmount": 601499.25,
+    "availableM1": 601499.25,
+    "expectedM1": 601499.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 601499.25,
+      "beneficiaryBankCredit": 601499.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 601499.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-761748",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-761748-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-761748-29405217",
+      "CLT-STAT-761748-393A126E"
+    ],
+    "bankReference": "BK-REF-BCC49A7C87DE",
+    "bankConfirmationId": "CLCONF-761748-8C905896",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-249D84686D61",
+    "uetr": "769395d0-e7db-e556-3900-f8bd74c04e63",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

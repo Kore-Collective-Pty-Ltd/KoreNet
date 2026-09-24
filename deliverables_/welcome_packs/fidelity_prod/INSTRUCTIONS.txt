@@ -1,0 +1,13 @@
+Client: fidelity
+
+Files in this folder:
+- fidelity.key.pem   (private key, keep secret)
+- fidelity.csr.pem   (CSR to send to your CA for signing)
+- fidelity.cert.pem  (self-signed cert for immediate testing)
+- fidelity-client-cert-K0re.pfx  (PKCS#12 for immediate testing; password: K0re)
+
+Next steps to get a production cert:
+1. Submit fidelity.csr.pem to your CA (internal or external) and request a client authentication certificate (EKU: clientAuth).
+2. When CA returns the signed certificate file (e.g., fidelity.signed.crt), run scripts\create_pfx_from_ca_signed.ps1 -KeyPath "fidelity.key.pem" -CertPath "<CA-signed-cert-path>" -OutPfx "fidelity-client-cert.pfx" -Password 'K0re'
+
+Security: move private keys into a secure HSM or Key Vault after obtaining the CA-signed certificate. Do NOT commit these files to Git.

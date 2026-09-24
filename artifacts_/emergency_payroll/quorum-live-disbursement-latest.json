@@ -1,0 +1,213 @@
+{
+  "ok": false,
+  "correlationId": "quorum-live-d19c",
+  "runbookId": "execute-payroll-quorum-live-disbursement-v1",
+  "executedAt": "2026-06-19T00:49:07Z",
+  "fundingOk": true,
+  "quorum": {
+    "evidencePath": "/workspace/evidence/payroll-quorum-approvals/quorum-quorum-live-d19c-quorum.json",
+    "quorumSatisfied": true,
+    "approvals": [
+      {
+        "authority_ref": "Bryan Maiden CEO",
+        "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+        "approved_at_utc": "2026-06-19T00:47:30Z",
+        "role": "CEO",
+        "justification": ""
+      },
+      {
+        "authority_ref": "Zaheer Sheikh CFO",
+        "approval_statement": "APPROVED FOR EMERGENCY PAYROLL RELEASE",
+        "approved_at_utc": "2026-06-19T00:47:30Z",
+        "role": "CFO",
+        "justification": ""
+      }
+    ]
+  },
+  "eprRunbookId": "EPR-RB-20260619004730-3DB4C69A",
+  "executionStatus": "BLOCKED",
+  "blockedReason": "Automated dispatch failed: EMP-159585: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-159585\",\"PaymentId\":\"PAYROLL-RTGS-EMP-159585\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"fa380cc0-9a23-4c03-97b2-1f728c31b770\",\"Uetr\":\"fa380cc0-9a23-4c03-97b2-1f728c31b770\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-159585\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-159585\",\"amount\":812235.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.4719678Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.4719678Z\\\"\"}}; EMP-167835: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-167835\",\"PaymentId\":\"PAYROLL-RTGS-EMP-167835\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"08cd132a-2671-4ec4-8645-dcd8cb70554a\",\"Uetr\":\"08cd132a-2671-4ec4-8645-dcd8cb70554a\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-167835\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-167835\",\"amount\":801500.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.4664455Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.4664455Z\\\"\"}}; EMP-315487: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-315487\",\"PaymentId\":\"PAYROLL-RTGS-EMP-315487\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"b34e8b09-0d29-423e-8aef-a9dad73c89e2\",\"Uetr\":\"b34e8b09-0d29-423e-8aef-a9dad73c89e2\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-315487\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-315487\",\"amount\":802020.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.5297516Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.5297516Z\\\"\"}}; EMP-387890: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-387890\",\"PaymentId\":\"PAYROLL-RTGS-EMP-387890\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"186798b1-08c9-4c15-9662-9f3b124e2545\",\"Uetr\":\"186798b1-08c9-4c15-9662-9f3b124e2545\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-387890\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-387890\",\"amount\":803350.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.5298006Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.5298006Z\\\"\"}}; EMP-451950: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-451950\",\"PaymentId\":\"PAYROLL-RTGS-EMP-451950\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"dfcd280e-fa97-48eb-99be-d5f8d2bcecd6\",\"Uetr\":\"dfcd280e-fa97-48eb-99be-d5f8d2bcecd6\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-451950\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-451950\",\"amount\":823240.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6199923Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6199923Z\\\"\"}}; EMP-484554: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-484554\",\"PaymentId\":\"PAYROLL-RTGS-EMP-484554\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"8ae261cf-f06e-470a-a8d2-989680918575\",\"Uetr\":\"8ae261cf-f06e-470a-a8d2-989680918575\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-484554\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-484554\",\"amount\":802350.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6237296Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6237296Z\\\"\"}}; EMP-515044: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-515044\",\"PaymentId\":\"PAYROLL-RTGS-EMP-515044\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"0e55ac67-8895-4688-b50e-13082cb0a088\",\"Uetr\":\"0e55ac67-8895-4688-b50e-13082cb0a088\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-515044\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-515044\",\"amount\":812200.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.4719707Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.4719707Z\\\"\"}}; EMP-518155: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-518155\",\"PaymentId\":\"PAYROLL-RTGS-EMP-518155\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"d695ef43-fc38-46e0-a579-5dff2dce8599\",\"Uetr\":\"d695ef43-fc38-46e0-a579-5dff2dce8599\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-518155\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-518155\",\"amount\":801500.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6002368Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6002368Z\\\"\"}}; EMP-618936: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-618936\",\"PaymentId\":\"PAYROLL-RTGS-EMP-618936\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"15692a12-6f65-4d17-92e4-2b23163ad74a\",\"Uetr\":\"15692a12-6f65-4d17-92e4-2b23163ad74a\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-618936\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-618936\",\"amount\":801500.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6279844Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6279844Z\\\"\"}}; EMP-826071: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-826071\",\"PaymentId\":\"PAYROLL-RTGS-EMP-826071\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"44c89253-1434-4f0b-978b-6072aeb88bc7\",\"Uetr\":\"44c89253-1434-4f0b-978b-6072aeb88bc7\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-826071\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-826071\",\"amount\":801240.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6199425Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6199425Z\\\"\"}}; EMP-923811: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-923811\",\"PaymentId\":\"PAYROLL-RTGS-EMP-923811\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"78111175-15fe-496f-b6fb-6a8cbff5e079\",\"Uetr\":\"78111175-15fe-496f-b6fb-6a8cbff5e079\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-923811\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-923811\",\"amount\":801500.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6001821Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6001821Z\\\"\"}}; EMP-940133: {\"detail\":{\"success\":false,\"paymentId\":\"PAYROLL-RTGS-EMP-940133\",\"PaymentId\":\"PAYROLL-RTGS-EMP-940133\",\"railType\":\"RTGS\",\"status\":\"FAILED\",\"uetr\":\"a242e6b9-41f6-4fe7-99e9-788640dbaf3f\",\"Uetr\":\"a242e6b9-41f6-4fe7-99e9-788640dbaf3f\",\"bankAck\":\"ACK-RTGS-PAYROLL-RTGS-EMP-940133\",\"ackReference\":\"ACK-RTGS-PAYROLL-RTGS-EMP-940133\",\"amount\":801500.0,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"RAIL_SUBMISSION_ERROR\",\"errorMessage\":\"{\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6200066Z\\\"}\",\"message\":\"Rail API error 503: {\\\"success\\\":false,\\\"failGate\\\":\\\"PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE\\\",\\\"endpoint\\\":\\\"api/v1/payments/initiate\\\",\\\"syntheticEnabled\\\":false,\\\"backendConfigured\\\":false,\\\"timestamp\\\":\\\"2026-06-19T00:48:06.6200066Z\\\"\"}}; EMP-669744: {\"detail\":{\"message\":\"\"}}",
+  "kipSessionId": "KIP-STD-20260619-77EBFD30",
+  "standardBankVaultStatus": "KIP_SYNCED",
+  "korechainAnchor": "3a0db6aa694e3889e83406912a7cc0d713656322417eb9e257fe548f67350570",
+  "phasesCompleted": [
+    "REGISTER",
+    "KIP_ONBOARDING",
+    "INITIATE",
+    "CRM_ROSTER_SYNC",
+    "VALIDATE",
+    "LOCK",
+    "AUTHORISE",
+    "ORCHESTRATE",
+    "VAULT_PAIRING",
+    "HUB_TO_CORRIDOR",
+    "MT199_ADVICE",
+    "BANK_CHANNEL_ACK",
+    "DISPATCH"
+  ],
+  "waypointsCompleted": [
+    "WP-KIP",
+    "WP-INIT",
+    "WP-COMP",
+    "WP-LOCK",
+    "WP-AUTH",
+    "WP-TREAS",
+    "WP-VPAIR",
+    "WP-HUB",
+    "WP-MT199",
+    "WP-BANK-ACK",
+    "WP-DISP"
+  ],
+  "eftBatchReference": "PASA-BATCH-EPR-RB-20260619004730-3DB4C69A",
+  "mt199Reference": "MT199-EPR-RB-20260619004730-3DB4C69A",
+  "pasaBatchReference": "PASA-BATCH-EPR-RB-20260619004730-3DB4C69A",
+  "swiftMxBatchReference": "SWIFT-MX-BATCH-EPR-RB-20260619004730-3DB4C69A",
+  "crmEmployeesSynced": 250,
+  "employeePayments": [
+    {
+      "beneficiaryId": "EMP-120067",
+      "amount": 48800.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "bankAck": "ACK-PACS008-f6da20ab-c94a-493b-83ff-8e788f300740"
+    },
+    {
+      "beneficiaryId": "EMP-159585",
+      "amount": 812235.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-167835",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-294392",
+      "amount": 30000.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "bankAck": "ACK-PACS008-ffdd3ac6-f9ce-4cef-b7ab-4f318f7f238f"
+    },
+    {
+      "beneficiaryId": "EMP-315487",
+      "amount": 802020.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-387890",
+      "amount": 803350.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-409804",
+      "amount": 35499.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "bankAck": "ACK-PACS008-6d44aebe-fcf5-415b-bf35-c0195d13a652"
+    },
+    {
+      "beneficiaryId": "EMP-451950",
+      "amount": 823240.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-484554",
+      "amount": 802350.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-515044",
+      "amount": 812200.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-518155",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-618936",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-642619",
+      "amount": 801500.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "bankAck": "ACK-PACS008-12eb094e-a45e-49aa-9660-fe879cb28976"
+    },
+    {
+      "beneficiaryId": "EMP-669744",
+      "amount": 42800.0,
+      "currency": "EUR",
+      "status": "REJECTED",
+      "rail": "IBAN_AMD",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-826071",
+      "amount": 801240.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-923811",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    },
+    {
+      "beneficiaryId": "EMP-929401",
+      "amount": 30000.0,
+      "currency": "USD",
+      "status": "SETTLED",
+      "rail": "SWIFT_MX",
+      "bankAck": "ACK-PACS008-2e969a5a-3a60-4e47-a158-492f38a71955"
+    },
+    {
+      "beneficiaryId": "EMP-940133",
+      "amount": 801500.0,
+      "currency": "ZAR",
+      "status": "REJECTED",
+      "rail": "SAMOS_RTGS",
+      "bankAck": ""
+    }
+  ],
+  "evidencePack": "/workspace/evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A"
+}

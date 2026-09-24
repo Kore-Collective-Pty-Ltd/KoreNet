@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "New Zealand",
+  "iso2": "NZ",
+  "iso3": "NZL",
+  "region": "Oceania",
+  "capital": "Wellington",
+  "centralBank": "Reserve Bank of New Zealand",
+  "currency": "NZD",
+  "configuredFxRate": "1.64",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "82000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "f15ca6c13a35a8433e6c667d507811e860a50df376fb85e2e25a474ec303e1ff",
+      "sizeBytes": 3770
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "2e4bc1a9c931fe66d90719719614e51b6c8c5b2e310337c32eb2bcafe50fc811",
+      "sizeBytes": 4129
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "55b2d73cfa1e1205a57eca00507f188c4ab7179a76b2df2b78bac476fb5f63b2",
+      "sizeBytes": 3838
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "d84ae4895569dfd81d166b4d1e2859247d445443c25c08ab2b20560b67c835ef",
+      "sizeBytes": 3938
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "ceab4dea27934e2711bfaaf735ea69c363ab014ffcddab59a0fd96f55b686252",
+      "sizeBytes": 3815
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "9a0ea405b8cc3f1542b78daa88762029acc637ba67a01396cc7f917a9770c39f",
+      "sizeBytes": 4977
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "period": "2026-06",
+  "correlationId": "ONBOARD-EMP-518155-0d0032ea-4f55-420c-bd17-47117ac375df",
+  "generatedAtUtc": "2026-06-19T04:10:13Z",
+  "stage": "PRE_PAYMENT_PREP (up to runbook instruction)",
+  "paymentExecuted": false,
+  "newParties": [
+    {
+      "employeeId": "EMP-518155",
+      "fullName": "Rian Van Der Walt",
+      "currency": "ZAR",
+      "grossSalary": 801500.0,
+      "estPAYE": 0.0,
+      "estUIF_employee": 0.0,
+      "estNetPay": 801500.0,
+      "rail": "SAMOS_RTGS",
+      "bank": "FNB Bank",
+      "account": "63123763898",
+      "branch": "250655",
+      "swift": "FIRNZAJJ"
+    }
+  ],
+  "amountChangeParties": [
+    "EMP-669744"
+  ],
+  "fundingDelta": {
+    "currency": "ZAR",
+    "netToBeneficiaries": 801500.0,
+    "statutoryToAuthorities": 0.0,
+    "totalAdditionalFunding": 801500.0
+  },
+  "sars": {
+    "prn": "PRN-202606-20260619",
+    "status": "SUBMISSION_PACK_PREPARED"
+  },
+  "labour": {
+    "status": "SUBMISSION_PACK_PREPARED"
+  }
+}

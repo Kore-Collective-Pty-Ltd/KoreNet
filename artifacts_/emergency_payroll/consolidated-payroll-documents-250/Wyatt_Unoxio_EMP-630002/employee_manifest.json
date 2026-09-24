@@ -1,0 +1,80 @@
+{
+  "employeeId": "EMP-630002",
+  "fullName": "Wyatt Unoxio",
+  "folder": "Wyatt_Unoxio_EMP-630002",
+  "populationStatus": "full",
+  "missingCategories": [],
+  "sourceFolders": [
+    "payroll-audit-pack-full:Wyatt_Unoxio_EMP-630002",
+    "payroll-audit-pack-partial:Wyatt_Unoxio_EMP-630002"
+  ],
+  "documents": {
+    "eft_confirmation": {
+      "canonicalName": "eft_confirmation.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/EFT_Confirmation_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "full_pay_pack": {
+      "canonicalName": "full_pay_pack.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/Full_Pay_Pack_7.7.7.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "manifest": {
+      "canonicalName": "manifest.json",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/manifest.json",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "mt910": {
+      "canonicalName": "mt910.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/MT910_Payroll_Credit_Confirmation_STAMPED_SEALED_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "mt950": {
+      "canonicalName": "mt950.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/MT950_Payroll_Statement_STAMPED_SEALED_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "payment_record": {
+      "canonicalName": "payment_record.json",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/payment_record.json",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "proof_of_payment": {
+      "canonicalName": "proof_of_payment.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/Proof_of_Payment_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "transfer_slip": {
+      "canonicalName": "transfer_slip.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/Transfer_Slip_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "welcome_letter": {
+      "canonicalName": "welcome_letter.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/Welcome_Letter.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "payslip": {
+      "canonicalName": "payslip.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/Wyatt_Unoxio_EMP-630002_Payslip.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "employment_contract": {
+      "canonicalName": "employment_contract.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Wyatt_Unoxio_EMP-630002/Wyatt_Unoxio_EMP-630002_Employment_Contract.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    }
+  },
+  "generatedAtUtc": "2026-06-20T13:13:44Z"
+}

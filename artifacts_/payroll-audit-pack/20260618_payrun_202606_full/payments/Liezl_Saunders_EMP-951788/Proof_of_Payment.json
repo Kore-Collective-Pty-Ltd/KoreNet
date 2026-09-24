@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-8CD21766",
+  "bankSide": "sender",
+  "uetr": "ed67d6bb-0de9-4906-b100-29b997eff697",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-951788",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "080393861",
+  "beneficiaryAccountNumber": "080393861",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "800090.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Liezl Saunders",
+  "transactionRef": "EFT-EMP-951788-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:46Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-8CD21766",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "25c6c74dbee7da1b985c2822be144e517178931a5002ae68dd81986485f781e7",
+    "lickVersion": "V6"
+  }
+}

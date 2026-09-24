@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Blackscreen Verification | verify.korenet.cloud</title>
+    <style>
+        :root {
+            --kore-primary: #1a237e;
+            --kore-secondary: #0d47a1;
+            --kore-accent: #00c853;
+            --kore-error: #ff5252;
+            --kore-warning: #ffc107;
+            --kore-dark: #121212;
+            --kore-light: #f5f5f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--kore-dark) 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: var(--kore-light);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--kore-accent);
+            margin-bottom: 10px;
+        }
+
+        .logo span {
+            color: var(--kore-light);
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .verification-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--kore-accent);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--kore-light);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--kore-accent);
+        }
+
+        .file-upload {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--kore-accent);
+            background: rgba(0, 200, 83, 0.05);
+        }
+
+        .file-upload.dragover {
+            border-color: var(--kore-accent);
+            background: rgba(0, 200, 83, 0.1);
+        }
+
+        .file-upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .file-upload-text {
+            color: #888;
+        }
+
+        .file-upload-text span {
+            color: var(--kore-accent);
+            text-decoration: underline;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .selected-file {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: rgba(0, 200, 83, 0.1);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .selected-file.show {
+            display: block;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--kore-accent);
+            color: var(--kore-dark);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #00e676;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-card {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .result-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .result-icon.valid {
+            background: rgba(0, 200, 83, 0.2);
+            color: var(--kore-accent);
+        }
+
+        .result-icon.invalid {
+            background: rgba(255, 82, 82, 0.2);
+            color: var(--kore-error);
+        }
+
+        .result-icon.warning {
+            background: rgba(255, 193, 7, 0.2);
+            color: var(--kore-warning);
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+        }
+
+        .result-verdict {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .module-integration {
+            margin-top: 25px;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .module-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .module-name {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .module-status {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .module-status.confirmed {
+            color: var(--kore-accent);
+        }
+
+        .module-status.n-a {
+            color: #666;
+        }
+
+        .module-status.extension_point {
+            color: var(--kore-warning);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--kore-accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--kore-accent);
+            text-decoration: none;
+        }
+
+        .api-info {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .api-info h3 {
+            color: var(--kore-accent);
+            margin-bottom: 15px;
+        }
+
+        .api-endpoint {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .api-method {
+            color: var(--kore-accent);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Kore<span>Net</span></div>
+            <p class="subtitle">Blackscreen Verification Portal</p>
+        </header>
+
+        <div class="verification-card">
+            <h2 class="card-title">Verify Blackscreen Authenticity</h2>
+            
+            <form id="verification-form">
+                <div class="form-group">
+                    <label for="file-upload">Upload Blackscreen (PDF/PNG)</label>
+                    <div class="file-upload" id="drop-zone">
+                        <div class="file-upload-icon">📄</div>
+                        <p class="file-upload-text">Drag & drop your file here or <span>browse</span></p>
+                        <p style="color: #666; font-size: 0.8rem; margin-top: 10px;">Supports PDF and PNG files up to 50MB</p>
+                    </div>
+                    <input type="file" id="file-input" accept=".pdf,.png">
+                    <div class="selected-file" id="selected-file">
+                        <strong>Selected:</strong> <span id="file-name"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="kore-id">KoreID (Optional)</label>
+                    <input type="text" id="kore-id" placeholder="e.g., KORE-TXN-202511260837-18388B12">
+                </div>
+
+                <div class="form-group">
+                    <label for="uetr">UETR (Optional)</label>
+                    <input type="text" id="uetr" placeholder="e.g., EDB3641D-585E-4E1A-873E-6B3233388E25">
+                </div>
+
+                <div class="form-group">
+                    <label for="trust-profile">Trust Profile</label>
+                    <select id="trust-profile">
+                        <option value="auto">Auto-detect</option>
+                        <option value="kore">Kore-generated only</option>
+                        <option value="trusted_800_system">Trusted 800 System</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="verify-btn">Verify Blackscreen</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Verifying blackscreen authenticity...</p>
+            </div>
+        </div>
+
+        <div class="verification-card result-card" id="result-card">
+            <div class="result-header">
+                <div class="result-icon" id="result-icon">✓</div>
+                <div>
+                    <h3 class="result-title" id="result-title">Verification Complete</h3>
+                    <p class="result-verdict" id="result-verdict">VALID_KORE_GENERATED</p>
+                </div>
+            </div>
+
+            <div class="result-details" id="result-details">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <div class="module-integration">
+                <h4>Module Integration Status</h4>
+                <div class="module-grid" id="module-grid">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <div class="api-info">
+            <h3>API Endpoints</h3>
+            <div class="api-endpoint">
+                <span class="api-method">POST</span> /api/verify/blackscreen - Validate via JSON
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">POST</span> /api/verify/blackscreen/upload - Validate via file upload
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">POST</span> /api/verify/blackscreen/register - Register new blackscreen
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">GET</span> /api/verify/blackscreen/{koreId} - Get attestation details
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2025 Kore Collective Pty Ltd. All rights reserved.</p>
+            <p><a href="https://korenet.cloud">korenet.cloud</a> | <a href="https://api.korenet.cloud">API Documentation</a></p>
+        </footer>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const selectedFile = document.getElementById('selected-file');
+        const fileName = document.getElementById('file-name');
+        const verifyBtn = document.getElementById('verify-btn');
+        const loading = document.getElementById('loading');
+        const resultCard = document.getElementById('result-card');
+        const form = document.getElementById('verification-form');
+
+        let currentFile = null;
+
+        // File upload handling
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.name.match(/\.(pdf|png)$/i)) {
+                alert('Please upload a PDF or PNG file');
+                return;
+            }
+            currentFile = file;
+            fileName.textContent = file.name;
+            selectedFile.classList.add('show');
+        }
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const koreId = document.getElementById('kore-id').value;
+            const uetr = document.getElementById('uetr').value;
+            const trustProfile = document.getElementById('trust-profile').value;
+
+            if (!currentFile && !koreId && !uetr) {
+                alert('Please upload a file or provide a KoreID/UETR');
+                return;
+            }
+
+            loading.classList.add('show');
+            resultCard.classList.remove('show');
+            verifyBtn.disabled = true;
+
+            try {
+                let result;
+                
+                if (currentFile) {
+                    // Use file upload endpoint
+                    const formData = new FormData();
+                    formData.append('file', currentFile);
+                    if (koreId) formData.append('koreId', koreId);
+                    if (uetr) formData.append('uetr', uetr);
+                    formData.append('trustProfile', trustProfile);
+
+                    const response = await fetch('/api/verify/blackscreen/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    result = await response.json();
+                } else {
+                    // Use JSON endpoint
+                    const response = await fetch('/api/verify/blackscreen', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            koreId: koreId || null,
+                            uetr: uetr || null,
+                            trustProfile: trustProfile
+                        })
+                    });
+                    result = await response.json();
+                }
+
+                displayResult(result);
+            } catch (error) {
+                displayError(error.message);
+            } finally {
+                loading.classList.remove('show');
+                verifyBtn.disabled = false;
+            }
+        });
+
+        function displayResult(result) {
+            resultCard.classList.add('show');
+            
+            const resultIcon = document.getElementById('result-icon');
+            const resultTitle = document.getElementById('result-title');
+            const resultVerdict = document.getElementById('result-verdict');
+            const resultDetails = document.getElementById('result-details');
+            const moduleGrid = document.getElementById('module-grid');
+
+            // Set icon and styling based on result
+            if (result.isValid) {
+                resultIcon.className = 'result-icon valid';
+                resultIcon.textContent = '✓';
+                resultTitle.textContent = 'Authentic Blackscreen';
+            } else {
+                if (result.verdict === 'NOT_FOUND' || result.verdict === 'UNATTESTED_CAPTURE') {
+                    resultIcon.className = 'result-icon warning';
+                    resultIcon.textContent = '?';
+                    resultTitle.textContent = 'Unverified Blackscreen';
+                } else {
+                    resultIcon.className = 'result-icon invalid';
+                    resultIcon.textContent = '✗';
+                    resultTitle.textContent = 'Invalid Blackscreen';
+                }
+            }
+
+            resultVerdict.textContent = result.verdict + ' - ' + result.reason;
+
+            // Display details
+            const details = [
+                { label: 'KoreID', value: result.koreId || 'N/A' },
+                { label: 'UETR', value: result.uetr || 'N/A' },
+                { label: 'TRN', value: result.trn || 'N/A' },
+                { label: 'Source Module', value: result.sourceModule || 'N/A' },
+                { label: 'Environment', value: result.environment || 'N/A' },
+                { label: 'Verification ID', value: result.verificationId || 'N/A' },
+                { label: 'Validated At', value: result.validatedAt ? new Date(result.validatedAt).toLocaleString() : 'N/A' }
+            ];
+
+            if (result.attestation) {
+                details.push(
+                    { label: 'Canonical Hash', value: result.attestation.canonicalHash || 'N/A' },
+                    { label: 'Artifact Hash', value: result.attestation.artifactHash || 'N/A' },
+                    { label: 'Signature Key', value: result.attestation.signatureKeyId || 'N/A' },
+                    { label: 'KIP Anchor', value: result.attestation.anchoredToKip || 'N/A' },
+                    { label: 'ULL Anchor', value: result.attestation.anchoredToUll || 'N/A' }
+                );
+            }
+
+            resultDetails.innerHTML = details.map(d => `
+                <div class="detail-item">
+                    <div class="detail-label">${d.label}</div>
+                    <div class="detail-value">${d.value}</div>
+                </div>
+            `).join('');
+
+            // Display module integration
+            if (result.moduleIntegration) {
+                const modules = Object.entries(result.moduleIntegration).map(([name, status]) => ({
+                    name: name.charAt(0).toUpperCase() + name.slice(1),
+                    status: status
+                }));
+
+                moduleGrid.innerHTML = modules.map(m => `
+                    <div class="module-item">
+                        <div class="module-name">${m.name}</div>
+                        <div class="module-status ${m.status.replace('/', '-')}">${m.status}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function displayError(message) {
+            resultCard.classList.add('show');
+            
+            const resultIcon = document.getElementById('result-icon');
+            const resultTitle = document.getElementById('result-title');
+            const resultVerdict = document.getElementById('result-verdict');
+            const resultDetails = document.getElementById('result-details');
+            const moduleGrid = document.getElementById('module-grid');
+
+            resultIcon.className = 'result-icon invalid';
+            resultIcon.textContent = '!';
+            resultTitle.textContent = 'Verification Error';
+            resultVerdict.textContent = message;
+            resultDetails.innerHTML = '';
+            moduleGrid.innerHTML = '';
+        }
+    </script>
+</body>
+</html>

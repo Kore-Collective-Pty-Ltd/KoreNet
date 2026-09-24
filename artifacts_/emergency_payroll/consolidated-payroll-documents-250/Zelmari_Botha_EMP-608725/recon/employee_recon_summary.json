@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-608725",
+  "fullName": "Zelmari Botha",
+  "folder": "Zelmari_Botha_EMP-608725",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-C28286791577",
+  "grossAmount": 825725.0,
+  "netPay": 619293.75,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-608725-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712187.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-608725-69959930",
+    "bankReference": "BK-REF-527882D940BF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-608725-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-608725-D336D74E",
+      "CLT-STAT-608725-C5F51BAA"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-608725-D336D74E"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-608725-C5F51BAA"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-608725-CPR-202606",
+    "korechainAnchor": "23d30aff5ac7622edd0315b57bbfc198eaf120e3bf941552118e9937d156f01c",
+    "uetr": "be553358-2afe-8ac6-a6a0-2a1431102d6a",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-608725",
+    "amount": 619293.75,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-608725",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 825725.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-C28286791577"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-8BCA8F5FD2C9",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "be553358-2afe-8ac6-a6a0-2a1431102d6a"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-608725",
+    "fullName": "Zelmari Botha",
+    "currency": "ZAR",
+    "grossAmount": 825725.0,
+    "netPay": 619293.75,
+    "settledAmount": 619293.75,
+    "availableM1": 619293.75,
+    "expectedM1": 619293.75,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 619293.75,
+      "beneficiaryBankCredit": 619293.75,
+      "outstandingBalance": 0.0,
+      "availableM1": 619293.75,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-608725",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-608725-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-608725-D336D74E",
+      "CLT-STAT-608725-C5F51BAA"
+    ],
+    "bankReference": "BK-REF-527882D940BF",
+    "bankConfirmationId": "CLCONF-608725-69959930",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-8BCA8F5FD2C9",
+    "uetr": "be553358-2afe-8ac6-a6a0-2a1431102d6a",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}
