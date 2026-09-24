@@ -67,6 +67,10 @@ def main() -> int:
 
     execute = _truthy(parameters.get("execute", False))
     env = dict(os.environ)
+    # KoreIDService only reads LICK_HMAC_KEY; the executor mounts KORE_LICK_HMAC_KEY.
+    mounted_key = env.get("KORE_LICK_HMAC_KEY", "").strip()
+    if not env.get("LICK_HMAC_KEY", "").strip() and mounted_key:
+        env["LICK_HMAC_KEY"] = env["KORE_LICK_HMAC_KEY"]
     if execute:
         if _truthy(env.get("KORENET_DEV_VOLATILE")) or _truthy(env.get("KOREID_ALLOW_DEV_KEY")):
             _emit("REJECTED", correlation_id, "Development or volatile KoreID mode is forbidden for live issuance")
@@ -74,7 +78,7 @@ def main() -> int:
         if not env.get("KORENET_PG_CONNECTION_STRING"):
             _emit("REJECTED", correlation_id, "KORENET_PG_CONNECTION_STRING is required for durable issuance")
             return 7
-        if not any(env.get(name) for name in ("KORE_LICK_HMAC_KEY", "KORENET_SIGNING_KEY", "LICK_HMAC_KEY")):
+        if not env.get("LICK_HMAC_KEY", "").strip():
             _emit("REJECTED", correlation_id, "Production LICK signing configuration is required")
             return 8
 
