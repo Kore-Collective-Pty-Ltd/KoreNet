@@ -209,10 +209,19 @@ class FakeBrain:
                 for m in self.memories
                 if not a.get("agentId") or m["agentId"] == a["agentId"]
             ]
-            return {
-                "memories": list(reversed(items))[: a.get("limit", 50)],
-                "count": len(items),
-            }
+            # live rows are Postgres snake_case (agent_id, memory_type, ...)
+            rows = [
+                {
+                    "id": m["id"],
+                    "agent_id": m["agentId"],
+                    "memory_type": m["memoryType"],
+                    "content": m["content"],
+                    "metadata": m["metadata"],
+                    "tags": m.get("tags", []),
+                }
+                for m in reversed(items)
+            ]
+            return {"memories": rows[: a.get("limit", 50)], "count": len(items)}
         if name == "memory_stats":
             return {"total": len(self.memories)}
         if name == "presence_heartbeat":
@@ -221,10 +230,11 @@ class FakeBrain:
         if name == "presence_snapshot":
             agents = [
                 {
-                    "agentId": k,
+                    "agent_id": k,
                     "state": v["state"],
                     "activity": v["activity"],
                     "stale": False,
+                    "seconds_since_beat": 1,
                 }
                 for k, v in self.presence.items()
             ]
