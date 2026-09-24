@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from employee_activation import activation_posture
+from employee_kyc import kyc_posture
 from employee_privacy import privacy_posture
 
 INTERNAL_VERSION = (
@@ -83,6 +84,8 @@ ENDPOINT_MODULES.update({
     "api_fx_convert": "FX",
     "api_platform_handoff": "System",
     "api_continuity": "System",
+    "api_v1_kyc": "Profile",
+    "api_v1_kyc_status": "Profile",
     "api_v2_accounts": "Accounts",
     "api_v2_transactions": "Accounts",
     "api_v2_payment_options": "Payments",
@@ -198,6 +201,7 @@ def integration_contract(modules: frozenset[str]) -> dict:
         "financialExecution": False,
         "employeePrivacy": privacy_posture(),
         "employeeActivation": activation_posture(),
+        "preSpendKyc": kyc_posture(),
         "primaryNavigation": [
             {"module": item.module, "label": item.label, "route": item.path}
             for item in destinations
