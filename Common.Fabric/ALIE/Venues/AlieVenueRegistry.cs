@@ -39,7 +39,14 @@ public sealed class AlieVenueRegistry : IAlieVenueRegistry
 
     private readonly Dictionary<string, IAlieVenueAdapter> _adapters;
 
-    public AlieVenueRegistry(IConfiguration configuration, ILoggerFactory loggerFactory)
+    /// <param name="providedAdapters">
+    /// Real transports, supplied by the host. Common.Fabric cannot reference a FIX engine, so a
+    /// venue with a live session arrives here by injection and replaces its fail-closed placeholder.
+    /// </param>
+    public AlieVenueRegistry(
+        IConfiguration configuration,
+        ILoggerFactory loggerFactory,
+        IEnumerable<IAlieVenueAdapter>? providedAdapters = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(loggerFactory);
@@ -52,6 +59,19 @@ public sealed class AlieVenueRegistry : IAlieVenueRegistry
 
         foreach (var code in Platforms)
             _adapters[code] = new AlieSessionVenueAdapter(code, AlieVenueKind.Platform, configuration, logger);
+
+        foreach (var adapter in providedAdapters ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(adapter.VenueCode)) continue;
+
+            // Kind is a credit property, not a transport one: letting an injected adapter change a
+            // dealer into a platform would move where the PEP looks for the counterparty.
+            if (_adapters.TryGetValue(adapter.VenueCode, out var existing) && existing.Kind != adapter.Kind)
+                throw new InvalidOperationException(
+                    $"Venue '{adapter.VenueCode}' is registered as {existing.Kind} but the supplied adapter declares {adapter.Kind}.");
+
+            _adapters[adapter.VenueCode] = adapter;
+        }
     }
 
     public IReadOnlyCollection<IAlieVenueAdapter> All => _adapters.Values;

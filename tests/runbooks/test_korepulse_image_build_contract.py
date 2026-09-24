@@ -23,7 +23,9 @@ FABRIC_PACKAGE_LOCK = ROOT / "Fabric.Data/packages.lock.json"
 
 def load_script():
     sys.path.insert(0, str(ROOT / "Scripts"))
-    spec = importlib.util.spec_from_file_location("rb_korepulse_image_build_001", SCRIPT)
+    spec = importlib.util.spec_from_file_location(
+        "rb_korepulse_image_build_001", SCRIPT
+    )
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -47,7 +49,9 @@ def test_workflow_is_manual_exact_main_build_only_and_oidc_bound():
     assert text.index("uses: actions/setup-dotnet@v4") < text.index(
         "dotnet restore KorePulse.Module/KorePulse.Module.csproj --locked-mode"
     )
-    assert "dotnet restore KorePulse.Module/KorePulse.Module.csproj --locked-mode" in text
+    assert (
+        "dotnet restore KorePulse.Module/KorePulse.Module.csproj --locked-mode" in text
+    )
     assert "dotnet build KorePulse.Module/KorePulse.Module.csproj" in text
     assert "--file KorePulse.Module/Dockerfile" in text
     assert '--image "korepulse:${SOURCE_SHA}"' in text
@@ -94,12 +98,18 @@ def test_referenced_railsync_graph_uses_fixed_openapi_version():
         "dependencies"
     ]["net10.0"]
 
-    assert 'PackageReference Include="Microsoft.OpenApi" Version="2.7.5"' in railsync_project
+    assert (
+        'PackageReference Include="Microsoft.OpenApi" Version="2.7.5"'
+        in railsync_project
+    )
     assert railsync_dependencies["Microsoft.OpenApi"]["resolved"] == "2.7.5"
-    assert fabric_dependencies["Microsoft.OpenApi"]["resolved"] == "2.7.5"
-    assert korepulse_dependencies["railsync.module"]["dependencies"][
-        "Microsoft.OpenApi"
-    ] == "[2.7.5, )"
+    assert fabric_dependencies["railsync.contracts"]["type"] == "Project"
+    assert "railsync.module" not in fabric_dependencies
+    assert "Microsoft.OpenApi" not in fabric_dependencies
+    assert (
+        korepulse_dependencies["railsync.module"]["dependencies"]["Microsoft.OpenApi"]
+        == "[2.7.5, )"
+    )
 
 
 def test_receipt_python_compiles_and_emits_exact_digest_contract():
@@ -113,7 +123,7 @@ def test_receipt_python_compiles_and_emits_exact_digest_contract():
     _, tail = step["run"].split("python - <<'PY'\n", 1)
     embedded, _ = tail.split("\nPY\n", 1)
     compile(embedded, "korepulse-image-build-receipt", "exec")
-    assert 'f"{os.environ[\'REGISTRY\']}/korepulse@"' in embedded
+    assert "f\"{os.environ['REGISTRY']}/korepulse@\"" in embedded
     assert module.IMAGE_RE.fullmatch(
         "korenetsacr.azurecr.io/korepulse@sha256:" + ("a" * 64)
     )

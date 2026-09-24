@@ -22,4 +22,3 @@ services/customer-portal/orchestrator.py:34
 services/verification-portal/orchestrator.py:31
 services/verification-portal/orchestrator.py:34
 sign_pacs008_with_tron_key.py:126
-tests/test_bofa_treasury_journal_api.py:12

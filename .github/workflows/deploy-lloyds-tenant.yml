@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   gate:
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     steps:
       - name: Verify confirmation phrase
         env:
@@ -49,7 +49,7 @@ jobs:
 
   deploy:
     needs: gate
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4

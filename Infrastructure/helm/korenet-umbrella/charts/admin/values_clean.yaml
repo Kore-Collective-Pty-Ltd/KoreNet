@@ -95,7 +95,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__ServiceBus
+        key: SERVICEBUS_CONNECTION_STRING
 
 livenessProbe:
   httpGet:

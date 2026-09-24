@@ -20,12 +20,10 @@ spec:
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
-        - containerPort: 80
+        - containerPort: 8080
           name: http
         - containerPort: 50051
           name: grpc
-        - containerPort: 8080
-          name: signalr
         env:
           # Operator-supplied extras from .Values.env (rendered FIRST so that
           # Kubernetes last-one-wins semantics keep the critical secret-backed
@@ -39,26 +37,41 @@ spec:
           # be shadowed by plaintext values from the operator's values file.
           # This keeps the fail-closed C# services from starting with missing
           # or spoofed credentials.
+          - name: VECTOR_ZULU_JWT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-vector-zulu-credentials
+                key: VECTOR_ZULU_JWT_SECRET
+          - name: VECTOR_ZULU_LICK_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-vector-zulu-credentials
+                key: VECTOR_ZULU_LICK_KEY
+          - name: ConnectionStrings__Redis
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: REDIS_CONNECTION_STRING
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: ConnectionStrings__ServiceBus
+                key: SERVICEBUS_CONNECTION_STRING
           - name: AzureServiceBus__ConnectionString
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-servicebus-connection-string
+                key: SERVICEBUS_CONNECTION_STRING
           - name: JWT__SecretKey
             valueFrom:
               secretKeyRef:

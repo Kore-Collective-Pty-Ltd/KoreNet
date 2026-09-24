@@ -16,14 +16,24 @@ RUN dotnet restore -r linux-x64
 COPY Tools/runbook-executor/runtime/RedisVerifier/Program.cs ./
 RUN dotnet publish -c Release -r linux-x64 --self-contained true --no-restore -o /redis-publish
 
+# kubelogin ships no release newer than v0.2.19, whose published binary links a Go stdlib
+# carrying 9 HIGH findings. Rebuilding the same released commit on a current toolchain
+# clears them; the commit pin replaces the published-checksum check the download had.
+FROM golang:1.26 AS kubelogin-build
+ARG KUBELOGIN_VERSION=v0.2.19
+ARG KUBELOGIN_COMMIT=a9b10fbf8422f0c5b687eb58f26d7995f2fe206d
+ENV GOFLAGS=-buildvcs=false
+RUN git clone --depth 1 --branch "${KUBELOGIN_VERSION}" https://github.com/Azure/kubelogin /src \
+  && test "$(git -C /src rev-parse HEAD)" = "${KUBELOGIN_COMMIT}" \
+  && cd /src \
+  && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o /out/kubelogin .
+
 # Assemble late runtime assets across independent low-depth scratch stages
 # (each FROM scratch resets the graph-driver layer-depth counter; a single
 # stage hit "max depth exceeded" once this crossed ~130 individual COPY
 # layers, so new files are added to whichever stage below has headroom).
 FROM scratch AS runtime-payload
 WORKDIR /payload
-COPY Scripts/rb_korekyc_entra_registration_001.py ./Scripts/rb_korekyc_entra_registration_001.py
-COPY config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml ./config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml
 COPY Scripts/rb_pipeline_rollout_001.py Scripts/rb_bob_mcp_agent_catalog_deploy_001.py ./Scripts/
 COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
 COPY services/korepipeline/k8s.yaml services/korepipeline/ingress.yaml ./services/korepipeline/
@@ -93,11 +103,15 @@ COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml
 COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml
 COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml ./docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 COPY Scripts/rb_korebank_site_rollout_001.py ./Scripts/rb_korebank_site_rollout_001.py
+COPY Scripts/rb_korekyc_entra_registration_001.py ./Scripts/rb_korekyc_entra_registration_001.py
+COPY Scripts/rb_paylockx_site_deploy_001.py ./Scripts/rb_paylockx_site_deploy_001.py
+COPY config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml ./config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml
 COPY config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml
 COPY config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml ./config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml
 COPY config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml ./config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml
 COPY config/runbooks/RB-CARD-MANAGER-GRAPH-REPAIR-001.yaml ./config/runbooks/RB-CARD-MANAGER-GRAPH-REPAIR-001.yaml
 COPY config/runbooks/RB-SENTINEL-RECOVERY-001.yaml ./config/runbooks/RB-SENTINEL-RECOVERY-001.yaml
+COPY config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml
 COPY config/runbooks/RB-ARGO-RECONCILIATION-CONTROL-001.yaml ./config/runbooks/RB-ARGO-RECONCILIATION-CONTROL-001.yaml
 COPY config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml ./config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml
 COPY config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml ./config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml
@@ -236,6 +250,8 @@ COPY Scripts/rb_portal_aad_callbacks_001.py ./Scripts/rb_portal_aad_callbacks_00
 COPY Scripts/rb_crypto_browser_rollout_001.py ./Scripts/rb_crypto_browser_rollout_001.py
 COPY config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml ./config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml
 COPY Scripts/rb_koretradex_operational_rollout_001.py ./Scripts/rb_koretradex_operational_rollout_001.py
+COPY Scripts/rb_koretradex_gitops_prepare_001.py Scripts/prepare_koretradex_gitops.py ./Scripts/
+COPY config/runbooks/RB-KORETRADEX-GITOPS-PREPARE-001.yaml ./config/runbooks/RB-KORETRADEX-GITOPS-PREPARE-001.yaml
 COPY Scripts/rb_korenet_cloud_m365_signin_001.py ./Scripts/rb_korenet_cloud_m365_signin_001.py
 COPY Scripts/rb_approvals_portal_auth_repair_001.py ./Scripts/rb_approvals_portal_auth_repair_001.py
 COPY Scripts/rb_abnamro_route_repair_001.py ./Scripts/rb_abnamro_route_repair_001.py
@@ -271,6 +287,7 @@ COPY Scripts/rb_bank_pairing_nostro_classify_001.py ./Scripts/rb_bank_pairing_no
 # cannot silently diverge from Fabric.Data without the handler refusing to run it.
 COPY Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql ./fabric-amount-migration.sql
 COPY config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml ./config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml
+COPY config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
@@ -278,14 +295,14 @@ ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet Runbook Executor — Gated State-Change API"
 
-ARG HELM_VERSION=v4.2.3
-ARG HELM_SHA256=e9b88b4ee95b18c706839c28d3a0220e5bc470e9cd9262410c90793c45ff8b7c
+ARG HELM_VERSION=v4.3.0
+ARG HELM_SHA256=86584a54def73570558f66f5111cc53dfed56689637ae32c1201205d494f54fb
 ARG KUBELOGIN_VERSION=v0.2.19
-ARG KUBELOGIN_SHA256=ebaeff02aa899c5cae6a2b954b64fc02738185319df2570f7dc053451efa4b2f
-ARG TERRAFORM_VERSION=1.13.3
-ARG TERRAFORM_SHA256=71fc43d92ea09907be5d416d2405a6a9c2d1ceaed633f5e175c0af26e8c4b365
+ARG TERRAFORM_VERSION=1.16.3
+ARG TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8
 
 RUN apt-get -o Acquire::Retries=5 update \
+  && apt-get -o Acquire::Retries=5 upgrade -y \
   && apt-get -o Acquire::Retries=5 install -y --no-install-recommends ca-certificates curl git python3 python3-pip python3-requests tar unzip wget \
   && ln -s /usr/bin/python3 /usr/local/bin/python \
   && rm -rf /var/lib/apt/lists/*
@@ -299,13 +316,9 @@ RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 RUN wget -qO /usr/local/bin/kubectl "https://dl.k8s.io/release/$(wget -qO- https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" \
   && chmod +x /usr/local/bin/kubectl
 
-RUN wget -qO /tmp/kubelogin.zip "https://github.com/Azure/kubelogin/releases/download/${KUBELOGIN_VERSION}/kubelogin-linux-amd64.zip" \
-  && echo "${KUBELOGIN_SHA256}  /tmp/kubelogin.zip" | sha256sum -c - \
-  && unzip -q /tmp/kubelogin.zip -d /tmp/kubelogin \
-  && mv /tmp/kubelogin/bin/linux_amd64/kubelogin /usr/local/bin/kubelogin \
-  && chmod +x /usr/local/bin/kubelogin \
-  && kubelogin --version \
-  && rm -rf /tmp/kubelogin.zip /tmp/kubelogin
+COPY --from=kubelogin-build /out/kubelogin /usr/local/bin/kubelogin
+RUN chmod +x /usr/local/bin/kubelogin \
+  && kubelogin --version
 
 RUN wget -qO /tmp/helm.tar.gz "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" \
   && echo "${HELM_SHA256}  /tmp/helm.tar.gz" | sha256sum -c - \
@@ -324,7 +337,10 @@ RUN wget -qO /tmp/terraform.zip "https://releases.hashicorp.com/terraform/${TERR
 
 WORKDIR /app
 COPY Tools/runbook-executor/package*.json ./
-RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
+# npm is only needed to install; the runtime entrypoint is node, and npm's bundled
+# dependencies are the largest remaining vulnerability source in this image.
+RUN npm install --omit=dev --ignore-scripts && npm cache clean --force \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY --from=builder /app/dist ./dist
 COPY --from=redis-verifier-build /redis-publish ./redis-verifier

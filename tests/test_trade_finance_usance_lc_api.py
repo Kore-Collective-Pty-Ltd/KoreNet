@@ -8,7 +8,6 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FASTAPI_DIR = REPO_ROOT / "api" / "fastapi"
 
@@ -16,6 +15,7 @@ if str(FASTAPI_DIR) not in sys.path:
     sys.path.insert(0, str(FASTAPI_DIR))
 
 import trade_finance_endpoints as trade_finance_api
+
 from korenet_infrastructure.services.payment_trade_finance_usance_lc_engine_r467 import (
     TradeFinanceUsanceLCEngineR467,
 )
@@ -31,7 +31,6 @@ from korenet_infrastructure.services.payment_trade_finance_usance_lc_manager_r46
 from korenet_infrastructure.services.payment_trade_finance_usance_lc_r467 import (
     TradeFinanceUsanceLCR467,
 )
-
 
 AUTH_HEADER = {"Authorization": f"Bearer {trade_finance_api.TRADE_FINANCE_DEMO_TOKEN}"}
 APPROVAL_HEADER = {
@@ -74,7 +73,9 @@ def test_issue_and_fetch_usance_lc_via_api():
     assert payload["status"] == "success"
     record_id = payload["record"]["record_id"]
 
-    fetch = client.get(f"/api/v1/trade-finance/usance-lcs/{record_id}", headers=AUTH_HEADER)
+    fetch = client.get(
+        f"/api/v1/trade-finance/usance-lcs/{record_id}", headers=AUTH_HEADER
+    )
     assert fetch.status_code == 200
     assert fetch.json()["record"]["status"] == "ISSUED"
 
@@ -106,7 +107,10 @@ def test_accept_and_settle_route_enforces_maturity_rule():
     premature = client.post(
         f"/api/v1/trade-finance/usance-lcs/{record_id}/settle",
         headers=APPROVAL_HEADER,
-        json={"settled_at": "2026-04-10T00:00:00+00:00", "settlement_reference": "SET-1"},
+        json={
+            "settled_at": "2026-04-10T00:00:00+00:00",
+            "settlement_reference": "SET-1",
+        },
     )
     assert premature.status_code == 400
     assert "before maturity_date" in premature.json()["detail"]
@@ -177,8 +181,10 @@ def test_portal_route_renders_html_workflow_screen():
     assert "Invoice mismatch" in response.text
 
 
-def test_main_app_includes_trade_finance_routes():
-    spec = importlib.util.spec_from_file_location("korenet_fastapi_main_test", FASTAPI_DIR / "main.py")
+def test_main_app_excludes_legacy_trade_finance_routes():
+    spec = importlib.util.spec_from_file_location(
+        "korenet_fastapi_main_test", FASTAPI_DIR / "main.py"
+    )
     assert spec is not None and spec.loader is not None
     fastapi_main = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fastapi_main)
@@ -187,6 +193,7 @@ def test_main_app_includes_trade_finance_routes():
     response = client.get("/openapi.json")
     assert response.status_code == 200
     paths = response.json()["paths"]
-    assert "/api/v1/trade-finance/usance-lcs" in paths
-    assert "/api/v1/trade-finance/usance-lcs/{record_id}/settle" in paths
-    assert "/api/v1/trade-finance/usance-lcs/portal" in paths
+    assert "/auth/login" in paths
+    assert "/api/v1/trade-finance/usance-lcs" not in paths
+    assert "/api/v1/trade-finance/usance-lcs/{record_id}/settle" not in paths
+    assert "/api/v1/trade-finance/usance-lcs/portal" not in paths

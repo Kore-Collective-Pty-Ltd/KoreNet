@@ -11,7 +11,9 @@ from korenet_infrastructure.services.bofa_treasury_journal_service import (
     BofaTreasuryJournalService,
 )
 
-v1_treasury_router = APIRouter(prefix="/api/v1/treasury", tags=["BoFA Treasury Journal"])
+v1_treasury_router = APIRouter(
+    prefix="/api/v1/treasury", tags=["BoFA Treasury Journal"]
+)
 treasury_log_router = APIRouter(prefix="/api/treasury", tags=["Treasury Journal Log"])
 v1_bofa_router = APIRouter(prefix="/api/v1", tags=["BoFA Bank Connector"])
 
@@ -26,6 +28,7 @@ def _service(
     return BofaTreasuryJournalService(rail_dispatcher=rail_dispatcher)
 
 
+@treasury_log_router.post("/journal/entry")
 @v1_treasury_router.post("/journal-entry")
 async def treasury_journal_entry(
     body: Dict[str, Any] = Body(default_factory=dict),
@@ -76,4 +79,3 @@ router = APIRouter()
 router.include_router(v1_treasury_router)
 router.include_router(treasury_log_router)
 router.include_router(v1_bofa_router)
-

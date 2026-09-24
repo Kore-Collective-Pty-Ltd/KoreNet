@@ -86,7 +86,10 @@ def test_each_missing_datastore_is_named():
 def test_configured_but_unreadable_canonical_ledger_blocks_consumption():
     class UnreadablePrimary(_Store):
         def verify(self):
-            return False, "canonical ledger dependency unavailable: InsufficientPrivilege"
+            return (
+                False,
+                "canonical ledger dependency unavailable: InsufficientPrivilege",
+            )
 
     gaps = sync_worker._dependency_gaps(_Pub(), _Store(), UnreadablePrimary())
     assert gaps == ["canonical ledger dependency unavailable: InsufficientPrivilege"]

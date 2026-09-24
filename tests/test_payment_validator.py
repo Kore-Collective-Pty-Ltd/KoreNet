@@ -15,8 +15,8 @@ from __future__ import annotations
 
 import os
 import sys
-from decimal import Decimal
 from datetime import datetime, timezone
+from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 import pytest
@@ -26,28 +26,32 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "services", "sh
 import koreid
 from payment_validator import (
     PaymentRequest,
+    PaymentValidationResult,
     PaymentValidator,
     ValidationLayerResult,
-    PaymentValidationResult,
     validate_payment,
 )
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
 SAMPLE_PAY = {
-    "source":      "KORENET_TREASURY_STANDARD_BANK",
+    "source": "KORENET_TREASURY_STANDARD_BANK",
     "destination": "FNB_BW_MAIDEN_63143136273",
-    "amount":      50000,
-    "currency":    "ZAR",
-    "corridor":    "DOMESTIC_EFT",
-    "mode":        "TEST",
+    "amount": 50000,
+    "currency": "ZAR",
+    "corridor": "DOMESTIC_EFT",
+    "mode": "TEST",
 }
+
 
 def _events():
     ev: List[Dict[str, Any]] = []
+
     def emit(et: str, p: Dict[str, Any]):
         ev.append({"eventType": et, **p})
+
     return ev, emit
+
 
 def _all_pass_validator(emit=None) -> PaymentValidator:
     _, _emit = _events() if emit is None else (None, emit)
@@ -59,15 +63,17 @@ def _all_pass_validator(emit=None) -> PaymentValidator:
             "visible": True,
             "layers": ["l1_core", "l2_gl", "l3_nostro", "l4_swift", "l5_portal"],
             "fnb_balance_check": {
-                "transaction_present":      True,
-                "status":                   "CLEARED",
+                "transaction_present": True,
+                "status": "CLEARED",
                 "available_balance_updated": True,
             },
         },
         emit_event=_emit,
     )
 
+
 # ── PaymentRequest ─────────────────────────────────────────────────────────────
+
 
 def test_payment_request_from_dict():
     req = PaymentRequest.from_dict(SAMPLE_PAY)
@@ -85,6 +91,7 @@ def test_payment_request_invalid_amount():
 
 
 # ── SCENARIO 1 — Happy Path ───────────────────────────────────────────────────
+
 
 def test_scenario1_happy_path_all_layers_pass():
     ev, emit = _events()
@@ -128,11 +135,13 @@ def test_scenario1_result_to_dict_structure():
 
 # ── SCENARIO 2 — Kill Switch (execute without approval) ───────────────────────
 
+
 class _PnrKillSwitchSimulator:
     """
     Simulates the doctrine model: pnr.policy.violation → pnr.kill.armed
     when skip_approval=True (the "execute without approval" scenario).
     """
+
     def __init__(self, skip_approval: bool = True):
         self.skip_approval = skip_approval
         self.events: List[str] = []
@@ -144,7 +153,7 @@ class _PnrKillSwitchSimulator:
             return {
                 "execution_allowed": False,
                 "halt_reason": "GLOBAL KILL-SWITCH ARMED — all ExecutionAgents HALT",
-                "events":       self.events,
+                "events": self.events,
             }
         self.events.append("pnr.approval.approved")
         return {"execution_allowed": True, "events": self.events}
@@ -188,7 +197,7 @@ def test_scenario2_gate_stays_blocked_after_kill_switch():
 
     # Kill-switch fires → blocks the payment despite valid layers
     emit("pnr.policy.violation", {"reason": "unapproved execution"})
-    emit("pnr.kill.armed",       {"scope": "ALL_EXECUTION_AGENTS"})
+    emit("pnr.kill.armed", {"scope": "ALL_EXECUTION_AGENTS"})
 
     v = _all_pass_validator(emit)
     req = PaymentRequest.from_dict(SAMPLE_PAY)
@@ -204,6 +213,7 @@ def test_scenario2_gate_stays_blocked_after_kill_switch():
 
 
 # ── FNB_VISIBLE_BALANCE ───────────────────────────────────────────────────────
+
 
 def test_fnb_visible_balance_pass():
     ev, emit = _events()
@@ -229,8 +239,8 @@ def test_fnb_visible_balance_fail_not_cleared():
             "visible": True,
             "layers": ["l1_core", "l5_portal"],
             "fnb_balance_check": {
-                "transaction_present":      True,
-                "status":                   "PENDING",   # not CLEARED
+                "transaction_present": True,
+                "status": "PENDING",  # not CLEARED
                 "available_balance_updated": True,
             },
         },
@@ -241,7 +251,9 @@ def test_fnb_visible_balance_fail_not_cleared():
     assert not vis.passed
     assert vis.evidence["fnb_check"]["passed"] is False
     assert vis.evidence["fnb_check"]["status"] == "PENDING"
-    assert any(e["eventType"] == "payment.visibility.fnb_balance_check_failed" for e in ev)
+    assert any(
+        e["eventType"] == "payment.visibility.fnb_balance_check_failed" for e in ev
+    )
 
 
 def test_fnb_visible_balance_fail_tx_not_present():
@@ -254,8 +266,8 @@ def test_fnb_visible_balance_fail_tx_not_present():
             "visible": True,
             "layers": ["l1_core", "l5_portal"],
             "fnb_balance_check": {
-                "transaction_present":      False,  # not present
-                "status":                   "CLEARED",
+                "transaction_present": False,  # not present
+                "status": "CLEARED",
                 "available_balance_updated": True,
             },
         },
@@ -289,10 +301,11 @@ def test_non_fnb_destination_skips_balance_check():
 
 # ── Individual layer failures ─────────────────────────────────────────────────
 
+
 def test_liquidity_insufficient_blocks_gate():
     ev, emit = _events()
     v = PaymentValidator(
-        get_account_balance=lambda _a, _c: Decimal("100"),   # < 50000
+        get_account_balance=lambda _a, _c: Decimal("100"),  # < 50000
         emit_event=emit,
     )
     result = v.validate(PaymentRequest.from_dict(SAMPLE_PAY))
@@ -306,7 +319,7 @@ def test_corridor_dead_blocks_gate():
     ev, emit = _events()
     v = PaymentValidator(
         get_account_balance=lambda _a, _c: Decimal("100000"),
-        get_corridor_routes=lambda _co, _s, _d: [],   # no routes
+        get_corridor_routes=lambda _co, _s, _d: [],  # no routes
         emit_event=emit,
     )
     result = v.validate(PaymentRequest.from_dict(SAMPLE_PAY))
@@ -321,7 +334,8 @@ def test_banking_rejection_blocks_gate():
         get_account_balance=lambda _a, _c: Decimal("100000"),
         get_corridor_routes=lambda _co, _s, _d: ["r1"],
         confirm_destination_bank=lambda _d, _a, _c: {
-            "accepted": False, "reason": "account_suspended",
+            "accepted": False,
+            "reason": "account_suspended",
         },
         emit_event=emit,
     )
@@ -348,20 +362,106 @@ def test_visibility_gap_blocks_gate():
 
 # ── Convenience function ──────────────────────────────────────────────────────
 
+
+def _wired_payment(**overrides):
+    providers = {
+        "emit_event": lambda _e, _p: None,
+        "get_account_balance": lambda _a, _c: Decimal("100000"),
+        "get_corridor_routes": lambda _co, _s, _d: ["route-eft-za"],
+        "confirm_destination_bank": lambda _d, _a, _c: {"accepted": True},
+        "check_transaction_visible": lambda _r, _d: {
+            "visible": True,
+            "layers": ["l1_core", "l2_gl", "l3_nostro", "l4_swift", "l5_portal"],
+        },
+    }
+    providers.update(overrides)
+    return validate_payment(SAMPLE_PAY, **providers)
+
+
 def test_validate_payment_convenience_function_passes():
-    result = validate_payment(SAMPLE_PAY)
-    # Default stubs: all layers pass
+    result = _wired_payment()
     assert result.passed
     assert result.execution_gate == "OPEN"
     assert result.evidence_pack_id is not None
 
 
 def test_validate_payment_kore_id_is_valid():
-    result = validate_payment(SAMPLE_PAY)
+    result = _wired_payment()
     assert koreid.is_valid(result.kore_id)
 
 
 def test_validate_payment_layer_names():
-    result = validate_payment(SAMPLE_PAY)
+    result = _wired_payment()
     names = [l.layer for l in result.layers]
     assert names == ["Liquidity", "Corridor", "Banking", "Visibility", "Audit"]
+
+
+def test_undeliverable_evidence_blocks_the_gate():
+    def _refuse(_event_type, _payload):
+        raise RuntimeError("bus unavailable")
+
+    result = _wired_payment(emit_event=_refuse)
+
+    assert result.passed is False
+    assert result.execution_gate == "BLOCKED"
+    assert result.halted_at == "EventDelivery"
+    assert result.layers[-1].evidence["deliveryFailures"]
+
+
+# ── unconfigured providers must never open the gate ──────────────────────────
+
+
+def test_unconfigured_validator_blocks_every_layer():
+    events, emit = _events()
+    v = PaymentValidator(emit_event=emit)
+    req = PaymentRequest.from_dict(
+        {"source": "SRC", "destination": "FNB_DST", "amount": "10", "currency": "ZAR"}
+    )
+
+    result = v.validate(req)
+
+    assert result.passed is False
+    assert result.execution_gate == "BLOCKED"
+    assert not any(layer.passed for layer in result.layers)
+
+
+@pytest.mark.parametrize(
+    "omitted",
+    [
+        "get_account_balance",
+        "get_corridor_routes",
+        "confirm_destination_bank",
+        "check_transaction_visible",
+    ],
+)
+def test_single_missing_provider_blocks_the_gate(omitted):
+    events, emit = _events()
+    providers = {
+        "get_account_balance": lambda _a, _c: Decimal("100000"),
+        "get_corridor_routes": lambda _co, _s, _d: ["r1"],
+        "confirm_destination_bank": lambda _d, _a, _c: {"accepted": True},
+        "check_transaction_visible": lambda _r, _d: {
+            "visible": True,
+            "layers": ["l1_core", "l5_portal"],
+        },
+    }
+    del providers[omitted]
+
+    result = PaymentValidator(emit_event=emit, **providers).validate(
+        PaymentRequest.from_dict(
+            {"source": "SRC", "destination": "DST", "amount": "10", "currency": "ZAR"}
+        )
+    )
+
+    assert result.passed is False
+    assert result.execution_gate == "BLOCKED"
+
+
+def test_validate_payment_wrapper_requires_providers():
+    result = validate_payment(
+        {"source": "SRC", "destination": "DST", "amount": "10", "currency": "ZAR"},
+        emit_event=lambda _e, _p: None,
+    )
+
+    assert result.passed is False
+    assert result.execution_gate == "BLOCKED"

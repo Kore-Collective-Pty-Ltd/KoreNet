@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import os
+import socket
 import sys
-from decimal import Decimal
 from datetime import datetime, timezone
+from decimal import Decimal
+from unittest.mock import Mock
 
 import pytest
 
@@ -13,28 +15,73 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "services", "sh
 
 import koreid
 from quest_diagnostics import (
-    QuestDiagnostics,
-    QuestDiagnosticResult,
     LayerResult,
+    QuestDiagnosticResult,
+    QuestDiagnostics,
     run_diagnostics,
 )
 
 FIXED = datetime(2026, 7, 5, 12, 0, 0, tzinfo=timezone.utc)
 
+
+@pytest.fixture(autouse=True)
+def _forbid_network(monkeypatch):
+    monkeypatch.setattr(
+        socket.socket,
+        "connect",
+        Mock(
+            side_effect=AssertionError(
+                "Network access is forbidden in diagnostic unit tests"
+            )
+        ),
+    )
+
+
+def test_runner_failure_keeps_causation_and_alerts_when_bus_is_down():
+    sink = Mock(side_effect=RuntimeError("bus unavailable"))
+    notify = Mock()
+    diag = QuestDiagnostics(emit_event=sink, notify_failure=notify)
+    result = diag.report_failure(
+        error_type="ValueError",
+        trigger="event:agent.heartbeat",
+        elapsed_ms=12,
+        causation_id="heartbeat-7",
+    )
+    assert result.passed is False
+    assert result.total_latency_ms == 12
+    assert result.summary["deliveryFailures"] == ["diagnostic.failure"]
+    notify.assert_called_once()
+    assert notify.call_args.args[0]["causationId"] == "heartbeat-7"
+    assert sink.call_args.args[1]["causationId"] == "heartbeat-7"
+    assert notify.call_args.args[0]["correlationId"] == result.run_id
+    assert result.to_dict()["correlationId"] == result.run_id
+    assert result.to_dict()["causationId"] == "heartbeat-7"
+    assert result.to_dict()["trigger"] == "event:agent.heartbeat"
+
+
 # ── helpers ───────────────────────────────────────────────────────────────────
+
 
 def _collect_events():
     events = []
+
     def emit(event_type, payload=None):
         events.append({"eventType": event_type, **(payload or {})})
+
     return events, emit
 
 
 # ── LayerResult ───────────────────────────────────────────────────────────────
 
+
 def test_layer_result_to_dict():
-    lr = LayerResult(layer="Liquidity", passed=True, message="ok", latency_ms=1.5,
-                     detail={"balance": "100"})
+    lr = LayerResult(
+        layer="Liquidity",
+        passed=True,
+        message="ok",
+        latency_ms=1.5,
+        detail={"balance": "100"},
+    )
     d = lr.to_dict()
     assert d["layer"] == "Liquidity"
     assert d["passed"] is True
@@ -42,6 +89,7 @@ def test_layer_result_to_dict():
 
 
 # ── 1. Liquidity ──────────────────────────────────────────────────────────────
+
 
 def test_liquidity_balanced():
     events, emit = _collect_events()
@@ -83,6 +131,7 @@ def test_liquidity_provider_raises():
 
 # ── 2. Routing ────────────────────────────────────────────────────────────────
 
+
 def test_routing_all_corridors_active():
     events, emit = _collect_events()
     diag = QuestDiagnostics(
@@ -110,12 +159,16 @@ def test_routing_dead_corridor():
 
 # ── 3. Banking Visibility ─────────────────────────────────────────────────────
 
+
 def test_banking_visibility_all_layers():
     events, emit = _collect_events()
     diag = QuestDiagnostics(
         get_bank_layers=lambda _: {
-            "l1_core": True, "l2_gl": True, "l3_nostro": True,
-            "l4_swift": True, "l5_portal": True,
+            "l1_core": True,
+            "l2_gl": True,
+            "l3_nostro": True,
+            "l4_swift": True,
+            "l5_portal": True,
         },
         emit_event=emit,
     )
@@ -128,8 +181,11 @@ def test_banking_visibility_missing_layer():
     events, emit = _collect_events()
     diag = QuestDiagnostics(
         get_bank_layers=lambda _: {
-            "l1_core": True, "l2_gl": False, "l3_nostro": True,
-            "l4_swift": True, "l5_portal": True,
+            "l1_core": True,
+            "l2_gl": False,
+            "l3_nostro": True,
+            "l4_swift": True,
+            "l5_portal": True,
         },
         emit_event=emit,
     )
@@ -140,6 +196,7 @@ def test_banking_visibility_missing_layer():
 
 
 # ── 4. Chain Indexing ─────────────────────────────────────────────────────────
+
 
 def test_chain_indexing_valid():
     events, emit = _collect_events()
@@ -174,13 +231,23 @@ def test_chain_indexing_invalid_head():
         emit_event=emit,
     )
     r = diag.validate_chain_indexing()
-    # index=0 with valid=False: our logic uses `or head.get("index", 0) >= 0`
-    # so index=0 ≥ 0 → chain_ok=True; the result depends on mesh_ok only
-    # index 0 is technically valid (genesis); passes with mesh ok
-    assert r.passed  # index 0 ≥ 0 counts as valid
+    assert not r.passed
+    assert "chain head invalid" in r.message
+
+
+@pytest.mark.parametrize("verified", [0, -1, 3, True, "1", None])
+def test_chain_indexing_requires_verified_mesh_records(verified):
+    events, emit = _collect_events()
+    diag = QuestDiagnostics(
+        get_chain_head=lambda: {"index": 0, "valid": True},
+        get_mesh_stats=lambda: {"verified": verified, "total": 2},
+        emit_event=emit,
+    )
+    assert not diag.validate_chain_indexing().passed
 
 
 # ── 5. Event Emission ─────────────────────────────────────────────────────────
+
 
 def test_event_emission_live():
     events, emit = _collect_events()
@@ -188,7 +255,9 @@ def test_event_emission_live():
     r = diag.validate_event_emission()
     assert r.passed
     assert "probe_nonce" in r.detail
-    probe = next((e for e in events if e["eventType"] == "quest.diagnostic.probe"), None)
+    probe = next(
+        (e for e in events if e["eventType"] == "quest.diagnostic.probe"), None
+    )
     assert probe is not None
 
 
@@ -199,10 +268,11 @@ def test_event_emission_sink_raises():
     diag = QuestDiagnostics(emit_event=bad_emit)
     r = diag.validate_event_emission()
     assert not r.passed
-    assert "bus offline" in r.message
+    assert "delivery failed" in r.message
 
 
 # ── Full orchestration ────────────────────────────────────────────────────────
+
 
 def test_run_all_pass():
     events, emit = _collect_events()
@@ -211,17 +281,22 @@ def test_run_all_pass():
         get_bank_balance=lambda _: Decimal("500"),
         get_active_routes=lambda _: ["r1"],
         get_bank_layers=lambda _: {
-            "l1_core": True, "l2_gl": True, "l3_nostro": True,
-            "l4_swift": True, "l5_portal": True,
+            "l1_core": True,
+            "l2_gl": True,
+            "l3_nostro": True,
+            "l4_swift": True,
+            "l5_portal": True,
         },
         get_chain_head=lambda: {"index": 1, "valid": True},
         get_mesh_stats=lambda: {"verified": 2, "total": 2},
         emit_event=emit,
+        get_signal_snapshot=_valid_signals,
+        now=lambda: FIXED,
     )
     result = diag.run()
     assert result.passed
     assert result.halted_at is None
-    assert len(result.layers) == 5
+    assert len(result.layers) == 6
     assert all(l.passed for l in result.layers)
     assert koreid.is_valid(result.kore_id)
     assert any(e["eventType"] == "quest.diagnostic.completed" for e in events)
@@ -231,14 +306,14 @@ def test_run_halts_on_first_failure_fail_fast():
     events, emit = _collect_events()
     diag = QuestDiagnostics(
         get_chain_balance=lambda _: Decimal("1"),
-        get_bank_balance=lambda _: Decimal("2"),   # mismatch → layer 1 fails
+        get_bank_balance=lambda _: Decimal("2"),  # mismatch → layer 1 fails
         emit_event=emit,
         fail_fast=True,
     )
     result = diag.run()
     assert not result.passed
     assert result.halted_at == "Liquidity"
-    assert len(result.layers) == 1   # halted after first
+    assert len(result.layers) == 1  # halted after first
     assert any(e["eventType"] == "quest.diagnostic.failed" for e in events)
 
 
@@ -246,22 +321,22 @@ def test_run_all_layers_no_fail_fast():
     events, emit = _collect_events()
     diag = QuestDiagnostics(
         get_chain_balance=lambda _: Decimal("1"),
-        get_bank_balance=lambda _: Decimal("2"),     # layer 1 fails
-        get_active_routes=lambda _: [],              # layer 2 fails
+        get_bank_balance=lambda _: Decimal("2"),  # layer 1 fails
+        get_active_routes=lambda _: [],  # layer 2 fails
         emit_event=emit,
         fail_fast=False,
     )
     result = diag.run()
     assert not result.passed
-    assert len(result.layers) == 5   # all layers still run
+    assert len(result.layers) == 6
     assert result.summary["failed_layers"] >= 2
 
 
 def test_run_diagnostics_convenience_function():
-    """run_diagnostics with no real chain/mesh uses stub defaults — must pass."""
+    """Missing providers must not imply readiness."""
     result = run_diagnostics()
-    assert result.passed
-    assert len(result.layers) == 5
+    assert not result.passed
+    assert result.halted_at == "Liquidity"
 
 
 def test_result_to_dict_structure():
@@ -273,4 +348,82 @@ def test_result_to_dict_structure():
     assert "layers" in d
     assert "summary" in d
     assert isinstance(d["layers"], list)
-    assert len(d["layers"]) == 5
+    assert len(d["layers"]) == 1
+
+
+def _valid_signals():
+    fields = {
+        "eventbus": "silent",
+        "events": "missingCount",
+        "liquidity": "stale",
+        "chain": "stale",
+        "banking": "unavailable",
+        "reconciliation": "mismatchCount",
+        "audit": "gapCount",
+    }
+    return {
+        name: {
+            "observedAt": FIXED.isoformat(),
+            "evidenceRef": f"test:{name}",
+            field: 0 if field.endswith("Count") else False,
+        }
+        for name, field in fields.items()
+    }
+
+
+@pytest.mark.parametrize("signal", list(_valid_signals()))
+@pytest.mark.parametrize(
+    "fault", ["missing", "stale", "future", "naive", "reference", "bad-value"]
+)
+def test_signal_checks_fail_closed(signal, fault):
+    snapshot = _valid_signals()
+    if fault == "missing":
+        del snapshot[signal]
+    elif fault == "stale":
+        snapshot[signal]["observedAt"] = "2026-07-05T11:00:00+00:00"
+    elif fault == "future":
+        snapshot[signal]["observedAt"] = "2026-07-05T13:00:00+00:00"
+    elif fault == "naive":
+        snapshot[signal]["observedAt"] = "2026-07-05T12:00:00"
+    elif fault == "reference":
+        snapshot[signal]["evidenceRef"] = ""
+    else:
+        field = next(
+            key for key in snapshot[signal] if key not in {"observedAt", "evidenceRef"}
+        )
+        snapshot[signal][field] = "false"
+    events, emit = _collect_events()
+    diag = QuestDiagnostics(
+        get_signal_snapshot=lambda: snapshot, now=lambda: FIXED, emit_event=emit
+    )
+    result = diag.validate_signals()
+    assert not result.passed
+    assert signal in result.message
+
+
+def test_failure_fans_out_with_correlation_even_when_bus_fails():
+    alerts = []
+
+    def unavailable(event_type, payload):
+        raise RuntimeError("bus offline")
+
+    diag = QuestDiagnostics(
+        emit_event=unavailable, notify_failure=alerts.append, fail_fast=False
+    )
+    result = diag.run()
+    assert not result.passed
+    assert result.summary["deliveryFailures"]
+    assert len(alerts) == 1
+    assert alerts[0]["correlationId"] == result.run_id
+    assert alerts[0]["causationId"] == result.run_id
+    assert alerts[0]["eventType"] == "diagnostic.failure"
+
+
+def test_emitted_events_share_run_correlation():
+    events, emit = _collect_events()
+    result = QuestDiagnostics(
+        emit_event=emit, notify_failure=lambda payload: None
+    ).run()
+    assert all(event["correlationId"] == result.run_id for event in events)
+    assert all(event["causationId"] == result.run_id for event in events)
+    assert all(event["messageId"] and event["timestampUtc"] for event in events)

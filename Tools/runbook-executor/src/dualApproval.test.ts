@@ -78,6 +78,41 @@ async function run(maker: ApprovalEnvelope, checker: ApprovalEnvelope | undefine
 }
 
 describe('dual approval (maker/checker)', () => {
+  it.each([
+    [1, 'MAKER_APPROVAL_REPLAY_STORE_UNAVAILABLE'],
+    [2, 'CHECKER_APPROVAL_REPLAY_STORE_UNAVAILABLE'],
+  ])('fails closed when nonce consumption call %s throws', async (failedCall, reason) => {
+    const store = new InMemoryApprovalNonceStore();
+    const consume = store.consume.bind(store);
+    let calls = 0;
+    jest.spyOn(store, 'consume').mockImplementation(async (claim) => {
+      calls += 1;
+      if (calls === failedCall) throw new Error('Replay store unavailable');
+      return consume(claim);
+    });
+
+    const result = await run(sign(bryan, 'bryan-maiden'), sign(buddy, 'buddy-ford'), store);
+
+    expect(result).toEqual({ allowed: false, reason, detail: 'Replay store unavailable' });
+    expect(calls).toBe(failedCall);
+  });
+
+  it('does not consume either nonce when the checker signature is invalid', async () => {
+    const store = new InMemoryApprovalNonceStore();
+    const consume = jest.spyOn(store, 'consume');
+    const maker = sign(bryan, 'bryan-maiden');
+    const checker = sign(buddy, 'buddy-ford');
+    const signature = Buffer.from(checker.signature, 'base64');
+    signature[0] ^= 1;
+
+    const rejected = await run(maker, { ...checker, signature: signature.toString('base64') }, store);
+
+    expect(rejected).toMatchObject({ allowed: false, reason: 'CHECKER_APPROVAL_SIGNATURE_INVALID' });
+    expect(consume).not.toHaveBeenCalled();
+    expect((await run(maker, checker, store)).allowed).toBe(true);
+    expect(consume).toHaveBeenCalledTimes(2);
+  });
+
   it('accepts two distinct authorities', async () => {
     const result = await run(sign(bryan, 'bryan-maiden'), sign(buddy, 'buddy-ford'));
     expect(result.allowed).toBe(true);

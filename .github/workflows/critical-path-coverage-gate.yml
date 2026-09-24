@@ -33,7 +33,7 @@ concurrency:
 jobs:
   critical-path-coverage:
     name: Money / authorization path test and CI coverage
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     env:
       # Turns an absent discovery snapshot into a failure rather than a skip.
       # Locally the suite skips so a fresh checkout stays runnable; in CI a
@@ -55,6 +55,11 @@ jobs:
 
       - name: Enforce the critical-path coverage baseline
         run: python Scripts/analyse_critical_path_coverage.py
+
+      # GitHub-hosted images carry no pytest; the self-hosted images this job
+      # used to run on did. See #7649.
+      - name: Install test tooling
+        run: python -m pip install pytest
 
       - name: Regression tests for the gate itself
         run: python -m pytest tests/test_critical_path_coverage_gate.py --noconftest -o addopts='' -q

@@ -125,8 +125,6 @@ MULTI_SIG_THRESHOLD = 2
 # LICK Authentication Configuration
 _lick_shim_module = None  # loaded lazily from sovereign shim
 LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
-    "LICK_HMAC_SECRET"
-)
 if not LICK_HMAC_KEY:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 

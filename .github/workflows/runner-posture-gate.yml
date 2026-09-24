@@ -1,11 +1,11 @@
-name: Runner posture gate (self-hosted-only)
+name: Runner posture gate (github-hosted-default)
 
-# Enforces the self-hosted-only runner posture declared in
-# config/fleet/benjii-prime-control-plane-integration.option3.yaml. Fails the PR
-# if any workflow job introduces a GitHub-hosted (or ambiguous) runner that is
-# not sanctioned in .github/runner-posture-exemptions.yml.
-#
-# This gate itself runs on a self-hosted runner, per the posture it enforces.
+# Enforces the runner posture declared in
+# config/fleet/benjii-prime-control-plane-integration.option3.yaml. Owner
+# decision 2026-09-22 changed that posture to github-hosted-default; this gate
+# was NOT removed with it. It still fails the PR if a job declares no explicit
+# runner, uses an unresolvable runner expression, or retains a self-hosted
+# runner without an entry in .github/runner-posture-exemptions.yml.
 
 on:
   pull_request:
@@ -28,8 +28,8 @@ concurrency:
 
 jobs:
   validate-runner-posture:
-    name: Validate self-hosted-only posture
-    runs-on: [self-hosted, linux]
+    name: Validate runner posture
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,7 +37,7 @@ jobs:
           python-version: "3.11"
       - name: Install validator deps
         run: pip install pyyaml
-      - name: Enforce self-hosted-only runner posture
+      - name: Enforce declared runner posture
         run: python Scripts/validate_self_hosted_runners.py
       - name: Validate control-plane contract consistency
         run: python Scripts/validate_control_plane_contract.py

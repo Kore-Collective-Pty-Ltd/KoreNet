@@ -170,6 +170,40 @@ def _event_sink(event: Dict[str, Any]) -> None:
             pass
 
 
+def _publish_diagnostic(event_type: str, source: str, payload: Dict[str, Any]) -> None:
+    """Diagnostic evidence path: a configured bus that refuses the event must fail.
+
+    Readiness may not be inferred from an event the EVENT_SYSTEM never accepted,
+    so unlike _event_sink this surfaces the bus error to the caller.
+    """
+    event = {"eventType": event_type, "source": source, **payload}
+    _event_sink(event)
+    if _sb_sender is None:
+        return
+    from azure.servicebus import ServiceBusMessage
+
+    _sb_sender.send_messages(
+        ServiceBusMessage(json.dumps(event), subject=str(event_type))
+    )
+
+
+def _alert_diagnostic_failure(alert: Dict[str, Any]) -> None:
+    """Route a diagnostic failure to Teams; an undelivered alert is itself a failure."""
+    if not TEAMS.configured:
+        raise RuntimeError("TEAMS_WEBHOOK_URL is not configured")
+    outcome = TEAMS.notify(
+        "QUEST diagnostic FAILED",
+        {
+            "severity": alert.get("severity", "HIGH"),
+            "trigger": alert.get("trigger", "manual"),
+            "summary": json.dumps(alert.get("summary", {}))[:900],
+        },
+        correlation_id=str(alert.get("correlationId", "")),
+    )
+    if not outcome.get("sent"):
+        raise RuntimeError(f"Teams alert not delivered: {outcome.get('reason')}")
+
+
 # ---------------------------------------------------------------- single authority
 _CANON = AlignmentState(
     alignment_version=os.getenv("BENJII_ALIGNMENT_VERSION", "v1"),
@@ -325,9 +359,9 @@ def _register_with_agent_os() -> None:
         return
     _event_sink(
         {
-            "eventType": "benjii.agentos.registered"
-            if ok
-            else "benjii.agentos.register_failed",
+            "eventType": (
+                "benjii.agentos.registered" if ok else "benjii.agentos.register_failed"
+            ),
             "target": _AGENT_OS.base_url,
         }
     )
@@ -2159,16 +2193,11 @@ def quest_diagnose(req: QuestDiagReq) -> Dict[str, Any]:
     """
 
     def _emit(event_type: str, payload: Dict[str, Any]) -> None:
-        _event_sink(
-            {
-                "eventType": event_type,
-                "source": "quest.diagnostics.part3",
-                **payload,
-            }
-        )
+        _publish_diagnostic(event_type, "quest.diagnostics.part3", payload)
 
     result = qd.run_diagnostics(
         emit_event=_emit,
+        notify_failure=_alert_diagnostic_failure,
         chain=CHAIN,
         mesh=MESH,
         corridors=req.corridors,
@@ -2186,11 +2215,14 @@ def quest_diagnose_quick() -> Dict[str, Any]:
     """
 
     def _emit(event_type: str, payload: Dict[str, Any]) -> None:
-        _event_sink(
-            {"eventType": event_type, "source": "quest.diagnostics.quick", **payload}
-        )
+        _publish_diagnostic(event_type, "quest.diagnostics.quick", payload)
 
-    result = qd.run_diagnostics(emit_event=_emit, chain=CHAIN, mesh=MESH)
+    result = qd.run_diagnostics(
+        emit_event=_emit,
+        notify_failure=_alert_diagnostic_failure,
+        chain=CHAIN,
+        mesh=MESH,
+    )
     # return 503 if any layer failed so k8s probes can act on it
     if not result.passed:
         from fastapi.responses import JSONResponse
@@ -2245,6 +2277,9 @@ def validate_payment_endpoint(req: ValidatePaymentReq) -> Dict[str, Any]:
         except Exception:
             pass
 
+    # Balance, route, bank-acceptance and visibility providers are bank-side reads
+    # this service does not hold. They stay uninjected, so every such layer fails
+    # and the gate reports BLOCKED rather than opening on a default value.
     validator = pv.PaymentValidator(
         emit_event=_emit,
         chain_anchor=_chain_anchor,

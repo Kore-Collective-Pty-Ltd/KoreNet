@@ -93,13 +93,19 @@ def test_readiness_requires_a_recent_positive_marker(tmp_path, monkeypatch):
     assert not marker.exists()
 
 
-@pytest.mark.parametrize("body", [
-    "not-json", "[]", "null", '{}',
-    '{"ready": false, "updatedAt": 1000}',
-    '{"ready": true, "updatedAt": true}',
-    '{"ready": true, "updatedAt": 1001}',
-    '{"ready": true, "updatedAt": "1000"}',
-])
+@pytest.mark.parametrize(
+    "body",
+    [
+        "not-json",
+        "[]",
+        "null",
+        "{}",
+        '{"ready": false, "updatedAt": 1000}',
+        '{"ready": true, "updatedAt": true}',
+        '{"ready": true, "updatedAt": 1001}',
+        '{"ready": true, "updatedAt": "1000"}',
+    ],
+)
 def test_invalid_readiness_is_not_ready(tmp_path, monkeypatch, body):
     marker = tmp_path / "ready.json"
     marker.write_text(body, encoding="utf-8")
@@ -112,23 +118,30 @@ def test_receive_failure_clears_readiness_before_retry(tmp_path, monkeypatch):
     marker = tmp_path / "ready.json"
     monkeypatch.setattr(sync_worker, "_readiness_path", lambda: marker)
     publisher_errors = []
+
     class Publisher:
         def __init__(self, *args, **kwargs):
             pass
+
         def publish_error(self, **kwargs):
             publisher_errors.append(kwargs)
+
     class StopRetry(BaseException):
         pass
+
     class Configuration:
         service_bus_namespace = "synthetic.servicebus.windows.net"
         service_bus_subscription = "fnb-ledger-sync"
+
     def consume(*args):
         assert not sync_worker.is_ready()
         sync_worker._set_ready(True)
         raise RuntimeError("synthetic receiver failure")
+
     def retry(*args):
         assert not sync_worker.is_ready()
         raise StopRetry()
+
     monkeypatch.setattr(sync_worker, "EventPublisher", Publisher)
     monkeypatch.setattr(sync_worker, "_dependency_gaps", lambda *args: [])
     monkeypatch.setattr(sync_worker, "_consume", consume)
@@ -141,10 +154,13 @@ def test_receive_failure_clears_readiness_before_retry(tmp_path, monkeypatch):
 
 def test_worker_manifest_uses_functional_readiness():
     from pathlib import Path
+
     import yaml
 
     manifest = yaml.safe_load((Path(SERVICE_DIR) / "k8s-sync-worker.yaml").read_text())
     container = manifest["spec"]["template"]["spec"]["containers"][0]
     assert container["readinessProbe"]["exec"]["command"] == [
-        "python", "sync_worker.py", "--check-ready"
+        "python",
+        "sync_worker.py",
+        "--check-ready",
     ]
