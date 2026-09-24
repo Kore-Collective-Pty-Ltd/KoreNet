@@ -3965,7 +3965,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         <label class="checkbox-item"><input type="checkbox" checked disabled> ISIN Registration (Globally Searchable) (locked)</label>
         <input type="hidden" name="include_isin" value="true">
         <label class="checkbox-item"><input type="checkbox" name="include_clearstream" checked> Clearstream Registration</label>
-        <label class="checkbox-item"><input type="checkbox" name="include_euroclear" checked> Euroclear Registration</label>
+        <label class="checkbox-item"><input type="checkbox" name="include_euroclear"> Euroclear Registration</label>
         <label class="checkbox-item"><input type="checkbox" name="include_binance" checked> Binance Registration</label>
         <label class="checkbox-item"><input type="checkbox" name="include_bloomberg" checked> Bloomberg Registration</label>
       </div>
@@ -6651,6 +6651,18 @@ def api_generate():
             if failure["missing"]
             else "Instrument creation rejected by protected-asset validation"
         )
+        # These three checks run only when the instrument claims Euroclear registration.
+        if {
+            "Euroclear Verification",
+            "Euroclear Reference Match",
+            "Funding Evidence",
+        } & set(failure["missing"]):
+            failure["error"] = failure["message"] = (
+                failure["message"]
+                + ". Euroclear Registration is selected, which needs an external Euroclear"
+                " confirmation for this ISIN and linked funding evidence. Untick Euroclear"
+                " Registration to create the instrument without a Euroclear claim"
+            )
         _audit_log(
             "NCD_PROTECTED_ASSET_BOUNDARY_VIOLATION",
             _authenticated_actor(),

@@ -82,7 +82,17 @@ def test_creation_pack_policy_preserves_euroclear_selection(euroclear_requested)
     }
 
 
-def test_creation_boundary_rejection_reports_actionable_error_without_persisting():
+@pytest.mark.parametrize(
+    "validation, euroclear_remedy",
+    [
+        ({"isinValid": False, "fundsEvidenceLinked": False}, True),
+        ({"euroclearVerification": False, "euroclearReferenceMatches": False}, True),
+        ({"isinValid": False}, False),
+    ],
+)
+def test_creation_boundary_rejection_reports_actionable_error_without_persisting(
+    validation, euroclear_remedy
+):
     from flask import Flask, g, jsonify, request
 
     sys.path.insert(0, str(PORTAL_DIR))
@@ -110,9 +120,7 @@ def test_creation_boundary_rejection_reports_actionable_error_without_persisting
     saved, events, audits = [], [], []
 
     def blocked_generation(params):
-        raise ProtectedAssetBoundaryViolation(
-            {"isinValid": False, "fundsEvidenceLinked": False}
-        )
+        raise ProtectedAssetBoundaryViolation(dict(validation))
 
     namespace = {
         "request": request,
@@ -157,13 +165,23 @@ def test_creation_boundary_rejection_reports_actionable_error_without_persisting
     body = response.get_json()
     assert response.status_code == 409
     assert body["success"] is False
-    assert "Valid ISIN" in body["error"]
-    assert "Funding Evidence" in body["error"]
+    assert ("Valid ISIN" in body["error"]) is ("isinValid" in validation)
+    assert ("Funding Evidence" in body["error"]) is (
+        "fundsEvidenceLinked" in validation
+    )
+    assert ("Untick Euroclear Registration" in body["error"]) is euroclear_remedy
+    assert body["message"] == body["error"]
     assert body["correlationId"] == response.headers["X-Correlation-ID"]
     assert audits[-1][2]["correlationId"] == body["correlationId"]
     assert events[-1][0] == "NCD.ValidationFailed"
     assert events[-1][1]["correlationId"] == body["correlationId"]
     assert saved == []
+
+
+def test_create_form_does_not_preselect_euroclear():
+    source = (PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig")
+    boxes = re.findall(r'<input type="checkbox" name="include_euroclear"[^>]*>', source)
+    assert boxes == ['<input type="checkbox" name="include_euroclear">']
 
 
 @pytest.fixture
