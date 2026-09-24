@@ -27,6 +27,7 @@ PERSONAL_LEDGER_ENDPOINTS = frozenset({
     "cards", "card_management", "api_cards_reveal", "api_cards_wallet_provision",
     "api_v2_accounts", "api_v2_transactions", "api_v2_profile", "profile_page",
     "transfer_page", "transfer_submit", "fx_desk", "api_fx_convert",
+    "api_v1_kyc", "api_v1_kyc_status",
 })
 
 # Roles that administer payroll or treasury but never gain personal spending visibility.
