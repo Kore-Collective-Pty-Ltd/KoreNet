@@ -4,24 +4,25 @@ Generate Comprehensive Deep Root Trace for 5M USD Emirates Transfer
 Includes fund origin analysis, multi-level traces, and routing verification
 """
 
-import json
-import os
 import datetime
 import hashlib
+import json
+import os
 from pathlib import Path
-from reportlab.lib.pagesizes import A4
+
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
 
 class Emirates5MDeepRootTraceGenerator:
@@ -501,7 +502,7 @@ class Emirates5MDeepRootTraceGenerator:
             ["Regulatory Approval", f"UAE-CB-APPROVAL-{timestamp}"],
             [
                 "Blockchain Proof",
-                f"0x{hashlib.sha256(f'root{self.transfer_data['kore_id']}'.encode()).hexdigest()[:32]}",
+                f"""0x{hashlib.sha256(f"root{self.transfer_data['kore_id']}".encode()).hexdigest()[:32]}""",
             ],
             ["Lloyd's Certificate", f"LLOYDS-EMIRATES-5M-{timestamp}"],
             [

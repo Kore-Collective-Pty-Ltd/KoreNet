@@ -466,7 +466,7 @@ class WellsFargo80MDocumentationGenerator:
                     "reference": self.wells_ref,
                     "balance_before": 7200000000.00,  # 7.2B remaining after previous withdrawals
                     "balance_after": 7200000000.00 - self.transfer_amount,
-                    "verification_hash": f"0x{hashlib.sha256(f'debit{self.transfer_amount}{self.source_account['account_number']}'.encode()).hexdigest()[:16]}",
+                    "verification_hash": f"""0x{hashlib.sha256(f"debit{self.transfer_amount}{self.source_account['account_number']}".encode()).hexdigest()[:16]}""",
                 },
                 "cryptographic_proof": {
                     "merkle_root": f"0x{hashlib.sha256(f'merkle{self.timestamp}'.encode()).hexdigest()[:32]}",
@@ -487,7 +487,7 @@ class WellsFargo80MDocumentationGenerator:
                     "reference": self.trn,
                     "balance_before": 5000000.00,  # Example existing balance
                     "balance_after": 5000000.00 + self.transfer_amount,
-                    "verification_hash": f"0x{hashlib.sha256(f'credit{self.transfer_amount}{self.destination_account['account_number']}'.encode()).hexdigest()[:16]}",
+                    "verification_hash": f"""0x{hashlib.sha256(f"credit{self.transfer_amount}{self.destination_account['account_number']}".encode()).hexdigest()[:16]}""",
                 },
                 "cryptographic_proof": {
                     "merkle_root": f"0x{hashlib.sha256(f'merkle_recv{self.timestamp}'.encode()).hexdigest()[:32]}",
