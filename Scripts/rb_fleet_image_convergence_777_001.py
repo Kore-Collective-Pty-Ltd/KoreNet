@@ -28,7 +28,7 @@ RUNBOOK_ID = "RB-FLEET-IMAGE-CONVERGENCE-777-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 MANIFEST = Path("config/fleet/image-digests-77.7.7.json")
 REGISTRY = "korenetsacr.azurecr.io/"
-ROLLOUT_TIMEOUT = "180s"
+ROLLOUT_TIMEOUT = "480s"
 MAX_BATCH = 50
 
 IMAGE_REPO = re.compile(r"^korenetsacr\.azurecr\.io/([^:@]+)")
@@ -259,7 +259,7 @@ def main() -> int:
             continue
         rollout = run(
             ["kubectl", "rollout", "status", f"deployment/{name}", "-n", ns, f"--timeout={ROLLOUT_TIMEOUT}"],
-            timeout=200,
+            timeout=500,
         )
         ok = rollout.returncode == 0
         if ok:
