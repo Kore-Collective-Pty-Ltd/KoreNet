@@ -1,0 +1,79 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korenet/approvals-host
+  # Populated only from a validated RB-TEAMS-APPROVALS-IMAGE-BUILD-001 receipt.
+  digest: "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+  tag: 77.7.7
+  pullPolicy: Always
+serviceAccount:
+  create: false
+  name: korenet-deploy
+service:
+  type: ClusterIP
+  port: 8080
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts: []
+  tls: []
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 2Gi
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75
+secretProvider:
+  enabled: true
+  keyVaultName: koreconfigsa
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ApprovalsConsumer__TopicName
+    value: korenet-graph-events
+  - name: ApprovalsConsumer__SubscriptionName
+    value: teams-approval-integration
+  - name: ApprovalsConsumer__RequireLickSignature
+    value: "true"
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: teams-approval-integration-secrets
+        key: POSTGRES_CONNECTION_STRING
+  - name: APPROVALS_SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
+  - name: KORE_LICK_HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: teams-approval-integration-secrets
+        key: KORE_LICK_HMAC_KEY
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
+probes:
+  readiness:
+    path: /health/ready
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  liveness:
+    path: /health/live
+    initialDelaySeconds: 15
+    periodSeconds: 30
