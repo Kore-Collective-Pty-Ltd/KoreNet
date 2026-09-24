@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -15,10 +16,52 @@ from ecosystem_control_center import (  # noqa: E402
     build_autoheal_proposal,
     build_gaps,
     build_overview,
+    load_product_fabric,
     probe_portals,
     register_flask_control_center,
     render_control_center_html,
 )
+
+
+@pytest.mark.parametrize("mode", ["OMEGAFINAL", "OMEGA_FULL"])
+def test_product_fabric_exposes_canonical_mode_without_delivery_claims(
+    monkeypatch, tmp_path, mode
+):
+    document = {
+        "schema": "korenet.omegafinal-product-fabric/v1",
+        "mode": mode,
+        "products": [{"key": "ncd"}],
+        "executionMode": "human-rbac-and-bpm",
+        "governance": {"autonomousPayment": False},
+    }
+    path = tmp_path / "fabric.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    monkeypatch.setenv("KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH", str(path))
+    result = load_product_fabric()
+    assert result["operatingMode"] == "OMEGA_FULL"
+    assert result["modeEvidenceScope"] == "CONFIGURATION_ONLY"
+    assert result["mode"] == mode
+    assert result["governance"] == document["governance"]
+    assert result["executionMode"] == document["executionMode"]
+    assert json.loads(path.read_text(encoding="utf-8")) == document
+
+
+@pytest.mark.parametrize("mode", [None, "omega_full", "", "unknown", 1, {}, []])
+def test_product_fabric_runtime_rejects_unsupported_mode(monkeypatch, tmp_path, mode):
+    path = tmp_path / "fabric.json"
+    path.write_text(
+        json.dumps(
+            {
+                "schema": "korenet.omegafinal-product-fabric/v1",
+                "mode": mode,
+                "products": [{"key": "ncd"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH", str(path))
+    with pytest.raises(RuntimeError, match="unsupported product-fabric mode"):
+        load_product_fabric()
 
 
 def test_portal_contract_uses_canonical_hosts():

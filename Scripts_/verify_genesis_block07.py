@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import json
 import os
 import sys
@@ -12,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from korenet_infrastructure.genesis.block07_canonical import (
     SignerAuthority,
+    seal_signing_bytes,
     verify_sealed_block07,
 )
 from korenet_infrastructure.sovereign._evidence import (
@@ -42,6 +45,11 @@ def main(argv=None) -> int:
     parser.add_argument("--known-commitments", type=Path)
     parser.add_argument("--verification-key-env", metavar="ENVIRONMENT_VARIABLE_NAME")
     parser.add_argument(
+        "--prepare-signing-envelope",
+        action="store_true",
+        help="Emit an unsigned evidence-attestation request; never grants execution approval.",
+    )
+    parser.add_argument(
         "--expected-previous-block",
         metavar="0xHASH",
         help="§3 chain predecessor the pack must link to (the anchor block's parentHash).",
@@ -58,20 +66,56 @@ def main(argv=None) -> int:
         "--signer-thumbprint",
         help="Hex thumbprint of the certificate anchoring the signer's trust chain.",
     )
+    parser.add_argument(
+        "--signer-algorithm",
+        choices=("RS256", "ES256"),
+        default="RS256",
+        help="Algorithm of the externally trusted signer key; Benjii P-256 uses ES256.",
+    )
+    parser.add_argument(
+        "--signer-certificate",
+        type=Path,
+        help="Externally trusted public PEM certificate for co-signature verification.",
+    )
     args = parser.parse_args(argv)
     signer = None
-    if args.signer_key_id or args.signer_vault_ref or args.signer_thumbprint:
+    if (
+        args.signer_key_id
+        or args.signer_vault_ref
+        or args.signer_thumbprint
+        or args.signer_certificate
+    ):
         # Partial declarations are rejected rather than half-trusted.
         if not (args.signer_key_id and args.signer_vault_ref):
             parser.error(
                 "--signer-key-id and --signer-vault-ref must be given together"
             )
-        signer = SignerAuthority(
-            key_id=args.signer_key_id,
-            key_vault_ref=args.signer_vault_ref,
-            certificate_thumbprint=args.signer_thumbprint,
+        if args.signer_certificate and not args.signer_thumbprint:
+            parser.error("--signer-certificate requires --signer-thumbprint")
+    if args.prepare_signing_envelope and not (
+        args.signer_key_id
+        and args.signer_vault_ref
+        and args.signer_thumbprint
+        and args.signer_certificate
+        and args.verification_key_env
+        and args.expected_previous_block
+    ):
+        parser.error(
+            "Signing preparation requires signer identity, trusted certificate and pin, HMAC verification, and predecessor"
         )
     try:
+        if args.signer_key_id and args.signer_vault_ref:
+            signer = SignerAuthority(
+                key_id=args.signer_key_id,
+                key_vault_ref=args.signer_vault_ref,
+                algorithm=args.signer_algorithm,
+                certificate_thumbprint=args.signer_thumbprint,
+                certificate_pem=(
+                    args.signer_certificate.read_bytes()
+                    if args.signer_certificate
+                    else None
+                ),
+            )
         envelope = _load_json(args.evidence_pack)
         known = _load_json(args.known_commitments) if args.known_commitments else None
         if known is not None and (
@@ -84,6 +128,22 @@ def main(argv=None) -> int:
             if args.verification_key_env
             else None
         )
+        if args.prepare_signing_envelope:
+            if (
+                not isinstance(envelope, dict)
+                or "sovereign_signature_base64" in envelope
+            ):
+                raise ValueError(
+                    "Signing preparation requires an unsigned evidence envelope"
+                )
+            if signer is None:
+                raise ValueError("Signer authority is required")
+            envelope = {
+                **envelope,
+                "signer_key_id": signer.key_id,
+                "signer_certificate_thumbprint": signer.certificate_thumbprint,
+                "sovereign_signature_algorithm": signer.algorithm,
+            }
         result = verify_sealed_block07(
             envelope,
             verification_key=key,
@@ -92,6 +152,48 @@ def main(argv=None) -> int:
             expected_previous_block=args.expected_previous_block,
             signer_authority=signer,
         )
+        if args.prepare_signing_envelope:
+            required_checks = {"B07-15", "B07-16", "B07-17", "B07-18"}
+            checks = {check.id: check.status.value for check in result.checks}
+            if result.failed or any(
+                checks.get(check) != "PASS" for check in required_checks
+            ):
+                raise ValueError(
+                    "Evidence integrity, candidate commitment and predecessor must verify before signing"
+                )
+            from korenet_infrastructure.genesis.block07_signature import (
+                load_trusted_signer_key,
+            )
+
+            load_trusted_signer_key(
+                signer.certificate_pem, signer.certificate_thumbprint, signer.algorithm
+            )
+            signing_bytes = seal_signing_bytes(envelope, signer)
+            print(
+                json.dumps(
+                    {
+                        "status": "AWAITING_SIGNATURE",
+                        "purpose": "BLOCK07_EVIDENCE_ATTESTATION",
+                        "algorithm": signer.algorithm,
+                        "keyId": signer.key_vault_ref,
+                        "signerKeyId": signer.key_id,
+                        "executionAuthorized": False,
+                        "canonical": False,
+                        "payloadBase64": base64.b64encode(signing_bytes).decode(
+                            "ascii"
+                        ),
+                        "digestBase64": base64.b64encode(
+                            hashlib.sha256(signing_bytes).digest()
+                        ).decode("ascii"),
+                        "signatureDestination": "sovereign_signature_base64",
+                        "envelope": envelope,
+                        "verification": result.to_dict(),
+                    },
+                    sort_keys=True,
+                    allow_nan=False,
+                )
+            )
+            return 0
     except (OSError, ValueError, TypeError, UnicodeError, SovereignEvidenceError):
         print(
             json.dumps(

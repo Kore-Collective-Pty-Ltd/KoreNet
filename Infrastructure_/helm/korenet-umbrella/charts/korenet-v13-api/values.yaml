@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetacr.azurecr.io/korenet-v13-api
-  tag: 20260429-live1
+  tag: 77.7.7
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP

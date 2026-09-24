@@ -227,7 +227,7 @@ def validate(
         "unsupported product-fabric schema",
     )
     _require(
-        document.get("mode") == "OMEGAFINAL",
+        document.get("mode") in ("OMEGAFINAL", "OMEGA_FULL"),
         "unsupported product-fabric mode",
     )
     _require(

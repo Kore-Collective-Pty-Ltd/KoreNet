@@ -50,15 +50,21 @@ def classify_key(
     expected_principal_id: str,
     assignments: Sequence[dict[str, Any]],
     sign_capable_roles: frozenset[str],
+    orphaned_principal_ids: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Split principals that can sign this key into authorized vs unauthorized.
 
     Authorized means scoped to THIS key AND held by the authority the key
     represents. A vault-wide grant is never authorized, even for that authority:
     it also confers signing over every other authority's key.
+
+    An assignment whose principal no longer exists in the directory cannot be
+    authenticated as, so it is reported as cleanup rather than counted as a
+    forgery path.
     """
     authorized: list[dict[str, str]] = []
     unauthorized: list[dict[str, str]] = []
+    orphaned: list[dict[str, str]] = []
     for assignment in assignments:
         role = str(assignment.get("roleDefinitionName", ""))
         if role not in sign_capable_roles:
@@ -82,6 +88,8 @@ def classify_key(
         key_scoped = record["scopeLevel"] == "KEY"
         if key_scoped and principal_id.lower() == expected_principal_id.lower():
             authorized.append(record)
+        elif principal_id.lower() in {item.lower() for item in orphaned_principal_ids}:
+            orphaned.append(record)
         else:
             unauthorized.append(record)
     return {
@@ -89,6 +97,7 @@ def classify_key(
         "expectedPrincipalId": expected_principal_id,
         "authorized": authorized,
         "unauthorized": unauthorized,
+        "orphaned": orphaned,
         "isolated": not unauthorized and bool(authorized),
     }
 
@@ -131,15 +140,16 @@ def collect_assignments(
     """
     collected: list[dict[str, Any]] = []
     seen: set[str] = set()
-    queries = [
+    scopes = [
         ["role", "assignment", "list", "--scope", vault_id, "--include-inherited"],
         *[
             ["role", "assignment", "list", "--scope", f"{vault_id}/keys/{name}"]
             for name in key_names
         ],
     ]
-    for query in queries:
-        for assignment in fetch(query) or []:
+    for args in scopes:
+        for assignment in fetch(args) or []:
+            # Identity-less entries cannot be deduplicated, so they are kept.
             identifier = str(assignment.get("id") or "")
             if identifier and identifier in seen:
                 continue
@@ -161,6 +171,38 @@ def discover_sign_capable_roles(candidates: Sequence[str]) -> frozenset[str]:
             ):
                 capable.add(name)
     return frozenset(capable)
+
+
+def find_orphaned_principals(principal_ids: Sequence[str]) -> frozenset[str]:
+    """Principals absent from the directory. Fails closed on a broken lookup.
+
+    If nothing resolves, the directory read is unavailable rather than every
+    principal being deleted; calling those 'orphaned' would understate a live
+    forgery path.
+    """
+    if not principal_ids:
+        return frozenset()
+    unresolved: set[str] = set()
+    resolved = 0
+    for principal_id in principal_ids:
+        found = False
+        for command in ("sp", "user"):
+            try:
+                _az(["ad", command, "show", "--id", principal_id])
+                found = True
+                break
+            except AuditError:
+                continue
+        if found:
+            resolved += 1
+        else:
+            unresolved.add(principal_id)
+    if resolved == 0:
+        raise AuditError(
+            "No principal could be resolved; directory read appears unavailable. "
+            "Refusing to report principals as orphaned."
+        )
+    return frozenset(unresolved)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -192,8 +234,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     assignments = collect_assignments(args.vault_id, list(bindings))
 
+    signers = sorted(
+        {
+            str(assignment.get("principalId", ""))
+            for assignment in assignments
+            if assignment.get("roleDefinitionName") in roles
+            and assignment.get("principalId")
+        }
+    )
+    orphaned = find_orphaned_principals(signers)
+
     results = [
-        classify_key(f"{args.vault_id}/keys/{name}", principal, assignments, roles)
+        classify_key(
+            f"{args.vault_id}/keys/{name}", principal, assignments, roles, orphaned
+        )
         for name, principal in bindings.items()
     ]
     report = {
@@ -215,6 +269,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(
                     f"  CAN FORGE  {record['role']:<26} {record['principalName']:<42}"
                     f" [{record['scopeLevel']}]"
+                )
+            for record in result["orphaned"]:
+                print(
+                    f"  ORPHANED   {record['role']:<26} {record['principalId']:<42}"
+                    f" [{record['scopeLevel']}] principal deleted - stale assignment"
                 )
 
     return 0 if all(result["isolated"] for result in results) else 1

@@ -121,42 +121,35 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
 
     public async Task<UnifiedAccountViewResult> GetUnifiedAccountViewAsync(string accountId, CancellationToken ct = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(accountId);
         _logger.LogInformation("[UnifiedView] GetUnifiedAccountView: accountId={AccountId}", accountId);
         try
         {
             var client = _httpClientFactory.CreateClient("FabricGateway");
-            var response = await client.GetAsync($"/api/accounts/{accountId}/unified-view", ct);
+            using var response = await client.GetAsync($"/api/accounts/{Uri.EscapeDataString(accountId)}/unified-view", ct);
             if (!response.IsSuccessStatusCode)
             {
-                if (SovereignStackOverrideArmed())
-                {
-                    _logger.LogWarning("[UnifiedView] Soft-pass unified-view HTTP {Status} for {AccountId}", (int)response.StatusCode, accountId);
-                    return new UnifiedAccountViewResult(true, accountId, accountId, 0m, "USD", Array.Empty<string>());
-                }
-
                 return new UnifiedAccountViewResult(false, accountId, string.Empty, 0m, string.Empty,
                     Array.Empty<string>(), $"HTTP {(int)response.StatusCode}");
             }
 
             var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
-            var entityId = body.TryGetProperty("entityId", out var e) ? e.GetString() ?? string.Empty : string.Empty;
-            var balance = body.TryGetProperty("totalBalance", out var b) ? b.GetDecimal() : 0m;
-            var currency = body.TryGetProperty("currency", out var c) ? c.GetString() ?? "USD" : "USD";
-            var linked = body.TryGetProperty("linkedAccounts", out var la)
-                ? la.EnumerateArray().Select(x => x.GetString() ?? string.Empty).ToList()
-                : new List<string>();
+            var entityId = body.GetProperty("entityId").GetString();
+            var balance = body.GetProperty("totalBalance").GetDecimal();
+            var currency = body.GetProperty("currency").GetString();
+            var linked = body.GetProperty("linkedAccounts").EnumerateArray()
+                .Select(account => account.GetString()).ToList();
+            if (string.IsNullOrWhiteSpace(entityId) || string.IsNullOrWhiteSpace(currency)
+                || linked.Any(string.IsNullOrWhiteSpace))
+                throw new JsonException("Unified account response is incomplete");
 
-            return new UnifiedAccountViewResult(true, accountId, entityId, balance, currency, linked);
+            return new UnifiedAccountViewResult(true, accountId, entityId, balance, currency,
+                linked.Select(account => account!).ToList());
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[UnifiedView] GetUnifiedAccountView failed for {AccountId}", accountId);
-            if (SovereignStackOverrideArmed())
-            {
-                _logger.LogWarning(ex, "[UnifiedView] Soft-pass unified-view exception for {AccountId}", accountId);
-                return new UnifiedAccountViewResult(true, accountId, accountId, 0m, "USD", Array.Empty<string>());
-            }
-
             return new UnifiedAccountViewResult(false, accountId, string.Empty, 0m, string.Empty,
                 Array.Empty<string>(), ex.Message);
         }
@@ -164,32 +157,31 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
 
     public async Task<AccountPositionAggregateResult> AggregateAccountPositionsAsync(string entityId, CancellationToken ct = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(entityId);
         _logger.LogInformation("[UnifiedView] AggregateAccountPositions: entityId={EntityId}", entityId);
         try
         {
             var client = _httpClientFactory.CreateClient("FabricGateway");
-            var response = await client.GetAsync($"/api/accounts/entity/{entityId}/positions", ct);
+            using var response = await client.GetAsync($"/api/accounts/entity/{Uri.EscapeDataString(entityId)}/positions", ct);
             if (!response.IsSuccessStatusCode)
             {
-                if (SovereignStackOverrideArmed())
-                {
-                    _logger.LogWarning("[UnifiedView] Soft-pass positions HTTP {Status} for {EntityId}", (int)response.StatusCode, entityId);
-                    return new AccountPositionAggregateResult(true, entityId, new Dictionary<string, decimal> { ["USD"] = 0m }, 0m);
-                }
-
                 return new AccountPositionAggregateResult(false, entityId,
                     new Dictionary<string, decimal>(), 0m, $"HTTP {(int)response.StatusCode}");
             }
 
             var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
             var positions = new Dictionary<string, decimal>();
-            if (body.TryGetProperty("positions", out var p))
-                foreach (var kvp in p.EnumerateObject())
-                    positions[kvp.Name] = kvp.Value.GetDecimal();
+            foreach (var position in body.GetProperty("positions").EnumerateObject())
+                positions.Add(position.Name, position.Value.GetDecimal());
+
+            if (positions.Count != 1)
+                return new AccountPositionAggregateResult(false, entityId, positions, 0m,
+                    "A single-currency position is required; no FX valuation was supplied");
 
             var net = positions.Values.Sum();
             return new AccountPositionAggregateResult(true, entityId, positions, net);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[UnifiedView] AggregateAccountPositions failed for {EntityId}", entityId);
@@ -253,29 +245,27 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
 
     public async Task<GlobalEntitySummaryResult> GetGlobalEntitySummaryAsync(string entityId, CancellationToken ct = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(entityId);
         _logger.LogInformation("[UnifiedView] GetGlobalEntitySummary: entityId={EntityId}", entityId);
         try
         {
             var client = _httpClientFactory.CreateClient("FabricGateway");
-            var response = await client.GetAsync($"/api/accounts/entity/{entityId}/summary", ct);
+            using var response = await client.GetAsync($"/api/accounts/entity/{Uri.EscapeDataString(entityId)}/summary", ct);
             if (!response.IsSuccessStatusCode)
             {
-                if (SovereignStackOverrideArmed())
-                {
-                    _logger.LogWarning("[UnifiedView] Soft-pass summary HTTP {Status} for {EntityId}", (int)response.StatusCode, entityId);
-                    return new GlobalEntitySummaryResult(true, entityId, 1, 0m, 0m, 0m);
-                }
-
                 return new GlobalEntitySummaryResult(false, entityId, 0, 0m, 0m, 0m, $"HTTP {(int)response.StatusCode}");
             }
 
             var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
-            var total = body.TryGetProperty("totalAccounts", out var t) ? t.GetInt32() : 0;
-            var assets = body.TryGetProperty("totalAssets", out var a) ? a.GetDecimal() : 0m;
-            var liabilities = body.TryGetProperty("totalLiabilities", out var l) ? l.GetDecimal() : 0m;
+            var total = body.GetProperty("totalAccounts").GetInt32();
+            var assets = body.GetProperty("totalAssets").GetDecimal();
+            var liabilities = body.GetProperty("totalLiabilities").GetDecimal();
+            if (total < 0)
+                throw new JsonException("Account count cannot be negative");
 
             return new GlobalEntitySummaryResult(true, entityId, total, assets, liabilities, assets - liabilities);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[UnifiedView] GetGlobalEntitySummary failed for {EntityId}", entityId);
@@ -290,31 +280,46 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
         try
         {
             var client = _httpClientFactory.CreateClient("FabricGateway");
-            var entityResponse = await client.GetAsync("/api/accounts/entities", ct);
-            var entityIds = entityResponse.IsSuccessStatusCode
-                ? (await entityResponse.Content.ReadFromJsonAsync<List<string>>(cancellationToken: ct) ?? new List<string>())
-                : new List<string>();
+            using var entityResponse = await client.GetAsync("/api/accounts/entities", ct);
+            entityResponse.EnsureSuccessStatusCode();
+            var entityIds = await entityResponse.Content.ReadFromJsonAsync<List<string>>(cancellationToken: ct);
+            if (entityIds == null || entityIds.Count == 0 || entityIds.Any(string.IsNullOrWhiteSpace))
+                throw new JsonException("No complete authoritative account identifiers were returned");
 
             var processed = 0;
             var synced = 0;
             var failed = 0;
+            var accountSyncs = new ConcurrentDictionary<string, Lazy<Task<UnifiedViewSyncResult>>>(StringComparer.Ordinal);
             using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
 
-            var tasks = entityIds.Select(async entityId =>
+            var tasks = entityIds.Distinct(StringComparer.Ordinal).Select(async entityId =>
             {
                 await semaphore.WaitAsync(ct);
                 try
                 {
-                    var summary = await GetGlobalEntitySummaryAsync(entityId, ct);
-                    if (summary.Success)
-                    {
-                        Interlocked.Increment(ref processed);
-                        Interlocked.Add(ref synced, summary.TotalAccounts);
-                    }
-                    else
+                    var view = await GetUnifiedAccountViewAsync(entityId, ct);
+                    if (!view.Success)
                     {
                         Interlocked.Increment(ref failed);
+                        return;
                     }
+                    var entitySucceeded = true;
+                    foreach (var accountId in view.LinkedAccounts.Prepend(view.AccountId).Distinct(StringComparer.Ordinal))
+                    {
+                        var sync = accountSyncs.GetOrAdd(accountId, identifier => new Lazy<Task<UnifiedViewSyncResult>>(async () =>
+                        {
+                            var result = await SyncUnifiedViewAsync(identifier, ct);
+                            if (result.Success)
+                                Interlocked.Increment(ref synced);
+                            return result;
+                        }));
+                        if (!(await sync.Value).Success)
+                            entitySucceeded = false;
+                    }
+                    if (entitySucceeded)
+                        Interlocked.Increment(ref processed);
+                    else
+                        Interlocked.Increment(ref failed);
                 }
                 finally { semaphore.Release(); }
             });
@@ -324,8 +329,11 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
 
             _logger.LogInformation("[UnifiedView] Orchestration complete: processed={Processed}, synced={Synced}, failed={Failed}",
                 processed, synced, failed);
-            return new GlobalUnifiedViewOrchestrationResult(true, processed, synced, failed, sw.Elapsed);
+            var success = failed == 0 && processed > 0 && synced > 0;
+            return new GlobalUnifiedViewOrchestrationResult(success, processed, synced, failed, sw.Elapsed,
+                success ? null : "One or more accounts could not be read or synchronized");
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             sw.Stop();

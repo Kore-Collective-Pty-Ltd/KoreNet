@@ -24,6 +24,7 @@ import os
 from typing import Any
 
 from korenet_infrastructure.persistence.sync_ledger_schema import psycopg2_connect
+from korenet_infrastructure.persistence import ncd_event_outbox
 
 # Single shared dashboard database (NCD + CRM). Override via env; defaults to the
 # database CRM already runs on so the two dashboards converge on one DB.
@@ -165,6 +166,8 @@ def save_registry(instruments: list[dict]) -> None:
     the list are upserted (preserving order via ``position``), and any ncd_id no
     longer in the list is deleted, all within one transaction.
     """
+    if ncd_event_outbox.enabled():
+        raise RuntimeError("Bulk registry replacement is unsupported with the NCD outbox enabled")
     conn = _connect()
     try:
         with conn, conn.cursor() as cur:
@@ -295,7 +298,8 @@ def update_instrument(
                     "Protected Asset Boundary Violation: update affected "
                     f"{cur.rowcount} rows"
                 )
-            return cur.rowcount
+            ncd_event_outbox.stage_change(cur, "UPDATE", instrument)
+            return 1
     finally:
         conn.close()
 
@@ -400,7 +404,8 @@ def insert_instrument(instrument: dict, *, position: int) -> int:
                 raise RuntimeError(
                     f"Protected Asset Boundary Violation: insert affected {cur.rowcount} rows"
                 )
-            return cur.rowcount
+            ncd_event_outbox.stage_change(cur, "INSERT", instrument)
+            return 1
     finally:
         conn.close()
 
@@ -435,7 +440,8 @@ def delete_instrument(
                     "Protected Asset Boundary Violation: delete affected "
                     f"{cur.rowcount} rows"
                 )
-            return cur.rowcount
+            ncd_event_outbox.stage_change(cur, "DELETE", expected_instrument)
+            return 1
     finally:
         conn.close()
 

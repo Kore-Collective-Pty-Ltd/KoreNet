@@ -63,7 +63,7 @@ spec:
         - name: korenetsacr-secret
       containers:
       - name: bitcoin-core
-        image: korenetsacr.azurecr.io/korebtc-node:27.0-1.0.0
+        image: korenetsacr.azurecr.io/korebtc-node:77.7.7
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8332
