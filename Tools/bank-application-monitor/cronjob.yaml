@@ -1,0 +1,77 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bank-application-monitor
+  namespace: default
+  labels:
+    app: bank-application-monitor
+    tier: observability
+spec:
+  # Every 15 minutes. Adjust as needed.
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 3600
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: bank-application-monitor
+        spec:
+          restartPolicy: Never
+          # Reuses the ncd-portal identity (ACR pull + Postgres access already granted).
+          serviceAccountName: ncd-portal-sa
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: monitor
+              # Reuses the ncd-portal image (already has python3 + psycopg2). No custom build.
+              image: korenetsacr.azurecr.io/korenet/ncd-portal:c1f27122dd108b0f2b68896653570092f0184e67
+              command: ["python3", "/scripts/monitor.py"]
+              envFrom:
+                - configMapRef:
+                    name: bank-application-monitor-teams
+                    optional: true
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: POSTGRES_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: fabric-data-db-connstrings
+                      key: POSTGRES_CONNECTION_STRING
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "100m"
+                  memory: "128Mi"
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: script
+              configMap:
+                name: bank-application-monitor-script
+                defaultMode: 0555
+            - name: tmp
+              emptyDir: {}
