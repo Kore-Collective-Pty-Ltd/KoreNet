@@ -45,23 +45,29 @@ Raw TXT documents include:
 Version: 7.7.7 - Omega Ultra Sovereign Edition
 """
 
+import hashlib
 import json
 import os
 import uuid
-import hashlib
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 try:
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4, landscape
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import mm, inch
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, KeepTogether
-    )
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     HAS_REPORTLAB = True
 except ImportError:
     HAS_REPORTLAB = False
@@ -86,6 +92,7 @@ def format_currency(amount: float, currency: str = "USD") -> str:
 # =============================================================================
 # RAW TXT BANK-ISSUED & REGULATOR-ISSUED DOCUMENT GENERATORS
 # =============================================================================
+
 
 def generate_federal_reserve_fedwire_confirmation(result: dict, output_dir: str) -> str:
     """Federal Reserve FEDWIRE Settlement Confirmation"""
@@ -142,7 +149,7 @@ Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC
 ================================================================
 """
     path = os.path.join(output_dir, f"FEDWIRE_SETTLEMENT_CONFIRMATION_{trn}.txt")
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         f.write(doc)
     return path
 
@@ -201,7 +208,7 @@ Washington, DC 20219
 ================================================================
 """
     path = os.path.join(output_dir, f"OCC_REGULATORY_FILING_{trn}.txt")
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         f.write(doc)
     return path
 
@@ -268,7 +275,7 @@ Herndon, VA 20171
 ================================================================
 """
     path = os.path.join(output_dir, f"NACHA_ACH_BATCH_CONFIRMATION_{trn}.txt")
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         f.write(doc)
     return path
 
@@ -332,7 +339,7 @@ Vienna, VA 22182
 ================================================================
 """
     path = os.path.join(output_dir, f"FINCEN_CTR_FILING_{trn}.txt")
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         f.write(doc)
     return path
 
@@ -406,7 +413,7 @@ Washington, DC 20220
 ================================================================
 """
     path = os.path.join(output_dir, f"OFAC_SANCTIONS_CERTIFICATE_{trn}.txt")
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         f.write(doc)
     return path
 
@@ -458,7 +465,7 @@ BankFind: https://www.fdic.gov/BankFind/
 ================================================================
 """
     path = os.path.join(output_dir, f"FDIC_INSURANCE_CERTIFICATE_{trn}.txt")
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         f.write(doc)
     return path
 
@@ -537,7 +544,7 @@ AML/BSA COMPLIANCE CERTIFICATION
 ================================================================
 """
     path = os.path.join(output_dir, f"AML_BSA_COMPLIANCE_CERTIFICATE_{trn}.txt")
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         f.write(doc)
     return path
 
@@ -570,7 +577,7 @@ Kore Collective Pty Ltd
 {{5:{{MAC:{mt103['trailerBlock']['mac']}}}{{CHK:{mt103['trailerBlock']['chk']}}}}}
 """
     path = os.path.join(output_dir, f"MT103_RAW_{trn}.txt")
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         f.write(doc)
     return path
 
@@ -662,7 +669,7 @@ def generate_pacs008_raw_txt(result: dict, output_dir: str) -> str:
 </Document>
 """
     path = os.path.join(output_dir, f"PACS008_RAW_{trn}.txt")
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         f.write(doc)
     return path
 
@@ -736,7 +743,7 @@ FDIC Certificate: 3511  |  OCC Charter: 1
 ================================================================
 """
     path = os.path.join(output_dir, f"WIRE_CONFIRMATION_REMITTANCE_{trn}.txt")
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         f.write(doc)
     return path
 
@@ -753,16 +760,24 @@ def generate_all_raw_txt_documents(results: dict, output_dir: str) -> dict:
         print(f"\nGenerating raw TXT documents for {result['transferLabel']}...")
 
         docs = {}
-        docs["fedwire_settlement"] = generate_federal_reserve_fedwire_confirmation(result, output_dir)
+        docs["fedwire_settlement"] = generate_federal_reserve_fedwire_confirmation(
+            result, output_dir
+        )
         docs["occ_regulatory"] = generate_occ_regulatory_filing(result, output_dir)
-        docs["nacha_ach_batch"] = generate_nacha_ach_batch_confirmation(result, output_dir)
+        docs["nacha_ach_batch"] = generate_nacha_ach_batch_confirmation(
+            result, output_dir
+        )
         docs["fincen_ctr"] = generate_fincen_ctr_filing(result, output_dir)
         docs["ofac_sanctions"] = generate_ofac_sanctions_certificate(result, output_dir)
         docs["fdic_insurance"] = generate_fdic_insurance_certificate(result, output_dir)
-        docs["aml_bsa_compliance"] = generate_aml_bsa_compliance_certificate(result, output_dir)
+        docs["aml_bsa_compliance"] = generate_aml_bsa_compliance_certificate(
+            result, output_dir
+        )
         docs["mt103_raw"] = generate_mt103_raw_txt(result, output_dir)
         docs["pacs008_raw"] = generate_pacs008_raw_txt(result, output_dir)
-        docs["wire_confirmation"] = generate_wire_confirmation_with_remittance(result, output_dir)
+        docs["wire_confirmation"] = generate_wire_confirmation_with_remittance(
+            result, output_dir
+        )
 
         all_docs[key] = docs
         for doc_type, doc_path in docs.items():
@@ -775,6 +790,7 @@ def generate_all_raw_txt_documents(results: dict, output_dir: str) -> dict:
 # PAY PACK PDF v7.7.7 GENERATOR
 # =============================================================================
 
+
 def generate_paypack_pdf_777(result: dict, pdf_path: str):
     """Generate comprehensive Pay Pack PDF v7.7.7 for a single transfer"""
     if not HAS_REPORTLAB:
@@ -786,39 +802,76 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     rc = result["releaseCodes"]
 
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4,
-        rightMargin=12*mm, leftMargin=12*mm,
-        topMargin=12*mm, bottomMargin=12*mm
+        pdf_path,
+        pagesize=A4,
+        rightMargin=12 * mm,
+        leftMargin=12 * mm,
+        topMargin=12 * mm,
+        bottomMargin=12 * mm,
     )
     styles = getSampleStyleSheet()
 
-    title_style = ParagraphStyle('Title777', parent=styles['Heading1'], fontSize=16, spaceAfter=8,
-                                  alignment=TA_CENTER, textColor=colors.HexColor('#0a1628'))
-    subtitle_style = ParagraphStyle('Sub777', parent=styles['Heading2'], fontSize=10, spaceAfter=6,
-                                     alignment=TA_CENTER, textColor=colors.HexColor('#2c5282'))
-    heading_style = ParagraphStyle('H777', parent=styles['Heading2'], fontSize=11, spaceAfter=4,
-                                    spaceBefore=8, textColor=colors.HexColor('#1a365d'))
-    subheading_style = ParagraphStyle('SH777', parent=styles['Heading3'], fontSize=9, spaceAfter=3,
-                                       spaceBefore=4, textColor=colors.HexColor('#2c5282'))
-    normal_style = ParagraphStyle('N777', parent=styles['Normal'], fontSize=7, spaceAfter=2)
-    small_style = ParagraphStyle('S777', parent=styles['Normal'], fontSize=6, spaceAfter=1)
-    footer_style = ParagraphStyle('F777', parent=styles['Normal'], fontSize=6, spaceAfter=1,
-                                   alignment=TA_CENTER, textColor=colors.grey)
+    title_style = ParagraphStyle(
+        "Title777",
+        parent=styles["Heading1"],
+        fontSize=16,
+        spaceAfter=8,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor("#0a1628"),
+    )
+    subtitle_style = ParagraphStyle(
+        "Sub777",
+        parent=styles["Heading2"],
+        fontSize=10,
+        spaceAfter=6,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor("#2c5282"),
+    )
+    heading_style = ParagraphStyle(
+        "H777",
+        parent=styles["Heading2"],
+        fontSize=11,
+        spaceAfter=4,
+        spaceBefore=8,
+        textColor=colors.HexColor("#1a365d"),
+    )
+    subheading_style = ParagraphStyle(
+        "SH777",
+        parent=styles["Heading3"],
+        fontSize=9,
+        spaceAfter=3,
+        spaceBefore=4,
+        textColor=colors.HexColor("#2c5282"),
+    )
+    normal_style = ParagraphStyle(
+        "N777", parent=styles["Normal"], fontSize=7, spaceAfter=2
+    )
+    small_style = ParagraphStyle(
+        "S777", parent=styles["Normal"], fontSize=6, spaceAfter=1
+    )
+    footer_style = ParagraphStyle(
+        "F777",
+        parent=styles["Normal"],
+        fontSize=6,
+        spaceAfter=1,
+        alignment=TA_CENTER,
+        textColor=colors.grey,
+    )
 
     elements = []
 
-    def make_table(data, col_widths, header_color='#2c5282'):
+    def make_table(data, col_widths, header_color="#2c5282"):
         t = Table(data, colWidths=col_widths)
         style_cmds = [
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor(header_color)),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.4, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('LEFTPADDING', (0, 0), (-1, -1), 3),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 3),
-            ('TOPPADDING', (0, 0), (-1, -1), 2),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(header_color)),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTSIZE", (0, 0), (-1, -1), 6),
+            ("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 3),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+            ("TOPPADDING", (0, 0), (-1, -1), 2),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
         ]
         t.setStyle(TableStyle(style_cmds))
         return t
@@ -834,18 +887,44 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     elements.append(Paragraph(f"<b>ACH Direct Debit Transfer</b>", subtitle_style))
     elements.append(Paragraph(f"USD {result['amount']:,.2f}", title_style))
     elements.append(Spacer(1, 10))
-    elements.append(Paragraph(f"From: {source['bankName']} ({source['accountNumber']})", normal_style))
-    elements.append(Paragraph(f"To: {beneficiary['accountName']} ({beneficiary['accountNumber']})", normal_style))
-    elements.append(Paragraph(f"At: {beneficiary['bankName']} (SWIFT: {beneficiary['swiftCode']})", normal_style))
+    elements.append(
+        Paragraph(
+            f"From: {source['bankName']} ({source['accountNumber']})", normal_style
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"To: {beneficiary['accountName']} ({beneficiary['accountNumber']})",
+            normal_style,
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"At: {beneficiary['bankName']} (SWIFT: {beneficiary['swiftCode']})",
+            normal_style,
+        )
+    )
     elements.append(Paragraph(f"Reference: {result['reference']}", normal_style))
-    elements.append(Paragraph(f"Settlement: {result['settlementType']} | Status: {result['status']}", normal_style))
+    elements.append(
+        Paragraph(
+            f"Settlement: {result['settlementType']} | Status: {result['status']}",
+            normal_style,
+        )
+    )
     elements.append(Spacer(1, 10))
     elements.append(Paragraph(f"KoreID: {result['koreId']}", small_style))
     elements.append(Paragraph(f"UETR: {result['uetr']}", small_style))
     elements.append(Paragraph(f"TRN: {result['trn']}", small_style))
-    elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", small_style))
+    elements.append(
+        Paragraph(
+            f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            small_style,
+        )
+    )
     elements.append(Spacer(1, 15))
-    elements.append(Paragraph("CONFIDENTIAL - AUTHORIZED RECIPIENTS ONLY", footer_style))
+    elements.append(
+        Paragraph("CONFIDENTIAL - AUTHORIZED RECIPIENTS ONLY", footer_style)
+    )
     elements.append(PageBreak())
 
     # =========================================================================
@@ -868,16 +947,34 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     elements.append(Spacer(1, 6))
 
     # SSI
-    elements.append(Paragraph("1a. Standard Settlement Instructions (SSI)", subheading_style))
+    elements.append(
+        Paragraph("1a. Standard Settlement Instructions (SSI)", subheading_style)
+    )
     ssi = result["ssi"]
     ssi_data = [
         ["", "Source (Debtor)", "Beneficiary (Creditor)"],
-        ["Account Name", ssi["source"]["accountName"], ssi["beneficiary"]["accountName"]],
-        ["Account Number", ssi["source"]["accountNumber"], ssi["beneficiary"]["accountNumber"]],
+        [
+            "Account Name",
+            ssi["source"]["accountName"],
+            ssi["beneficiary"]["accountName"],
+        ],
+        [
+            "Account Number",
+            ssi["source"]["accountNumber"],
+            ssi["beneficiary"]["accountNumber"],
+        ],
         ["Bank", ssi["source"]["bankName"], ssi["beneficiary"]["bankName"]],
         ["SWIFT/BIC", ssi["source"]["swiftCode"], ssi["beneficiary"]["swiftCode"]],
-        ["Routing", ssi["source"]["routingNumber"], ssi["beneficiary"]["routingNumber"]],
-        ["Account Type", ssi["source"]["accountType"], ssi["beneficiary"]["accountType"]],
+        [
+            "Routing",
+            ssi["source"]["routingNumber"],
+            ssi["beneficiary"]["routingNumber"],
+        ],
+        [
+            "Account Type",
+            ssi["source"]["accountType"],
+            ssi["beneficiary"]["accountType"],
+        ],
         ["Rail", ssi["settlementRail"], ssi["clearingSystem"]],
     ]
     elements.append(make_table(ssi_data, [80, 200, 200]))
@@ -904,7 +1001,10 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["End-to-End ID", ct["paymentId"]["endToEndId"]],
         ["UETR", ct["paymentId"]["uetr"]],
         ["Transaction ID", ct["paymentId"]["transactionId"]],
-        ["Amount", f"{ct['interbankSettlementAmount']['currency']} {ct['interbankSettlementAmount']['amount']:,.2f}"],
+        [
+            "Amount",
+            f"{ct['interbankSettlementAmount']['currency']} {ct['interbankSettlementAmount']['amount']:,.2f}",
+        ],
         ["Settlement Date", ct["interbankSettlementDate"]],
         ["Charge Bearer", ct["chargeBearer"]],
         ["Debtor", ct["debtor"]["name"]],
@@ -935,7 +1035,12 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     ]
     elements.append(make_table(mt103_data, [110, 30, 340]))
     elements.append(Spacer(1, 4))
-    elements.append(Paragraph(f"MAC: {result['mt103']['trailerBlock']['mac']} | CHK: {result['mt103']['trailerBlock']['chk']} | UETR: {result['uetr']}", small_style))
+    elements.append(
+        Paragraph(
+            f"MAC: {result['mt103']['trailerBlock']['mac']} | CHK: {result['mt103']['trailerBlock']['chk']} | UETR: {result['uetr']}",
+            small_style,
+        )
+    )
     elements.append(PageBreak())
 
     # =========================================================================
@@ -944,11 +1049,14 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     elements.append(Paragraph("4. PAYMENT SLIP - T+0 SETTLEMENT", heading_style))
     slip_data = [
         ["", "Details"],
-        ["Date", datetime.now().strftime('%Y-%m-%d')],
-        ["Time", datetime.now().strftime('%H:%M:%S UTC')],
+        ["Date", datetime.now().strftime("%Y-%m-%d")],
+        ["Time", datetime.now().strftime("%H:%M:%S UTC")],
         ["From Account", f"{source['accountNumber']} - {source['accountName']}"],
         ["From Bank", f"{source['bankName']} (SWIFT: {source['swiftCode']})"],
-        ["To Account", f"{beneficiary['accountNumber']} - {beneficiary['accountName']}"],
+        [
+            "To Account",
+            f"{beneficiary['accountNumber']} - {beneficiary['accountName']}",
+        ],
         ["To Bank", f"{beneficiary['bankName']} (SWIFT: {beneficiary['swiftCode']})"],
         ["Amount", f"USD {result['amount']:,.2f}"],
         ["Reference", result["reference"]],
@@ -957,7 +1065,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["TRN", result["trn"]],
         ["UETR", result["uetr"]],
     ]
-    elements.append(make_table(slip_data, [90, 390], '#1a365d'))
+    elements.append(make_table(slip_data, [90, 390], "#1a365d"))
     elements.append(Spacer(1, 8))
 
     # =========================================================================
@@ -967,9 +1075,16 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     dl = result["traces"]["deepLedger"]
     dl_data = [["Level", "Ledger", "Status", "Beneficiary Account", "Beneficiary Name"]]
     for trace in dl:
-        dl_data.append([str(trace["level"]), trace["ledger"], trace["status"],
-                       trace["beneficiaryAccount"], trace["beneficiaryName"]])
-    elements.append(make_table(dl_data, [35, 140, 50, 120, 135], '#4a5568'))
+        dl_data.append(
+            [
+                str(trace["level"]),
+                trace["ledger"],
+                trace["status"],
+                trace["beneficiaryAccount"],
+                trace["beneficiaryName"],
+            ]
+        )
+    elements.append(make_table(dl_data, [35, 140, 50, 120, 135], "#4a5568"))
     elements.append(Spacer(1, 4))
 
     # Deep downstream verbose
@@ -1005,7 +1120,11 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     # =========================================================================
     # 6. HUMMINGBIRD TRACES (L1-L6)
     # =========================================================================
-    elements.append(Paragraph("6. HUMMINGBIRD TRACES (L1-L6) with Behavioral Analysis", heading_style))
+    elements.append(
+        Paragraph(
+            "6. HUMMINGBIRD TRACES (L1-L6) with Behavioral Analysis", heading_style
+        )
+    )
     hb = result["traces"]["hummingbird"]
     hb_data = [["Level", "Hop", "Status", "Behavioral Analysis", "Beneficiary"]]
     behavioral = [
@@ -1019,10 +1138,16 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         "Deep packet inspection clear - No anomalies detected",
     ]
     for i, trace in enumerate(hb):
-        hb_data.append([str(trace["level"]), trace["hop"], trace["status"],
-                       behavioral[i] if i < len(behavioral) else "Normal",
-                       trace["beneficiaryAccount"]])
-    elements.append(make_table(hb_data, [30, 110, 40, 195, 105], '#2f855a'))
+        hb_data.append(
+            [
+                str(trace["level"]),
+                trace["hop"],
+                trace["status"],
+                behavioral[i] if i < len(behavioral) else "Normal",
+                trace["beneficiaryAccount"],
+            ]
+        )
+    elements.append(make_table(hb_data, [30, 110, 40, 195, 105], "#2f855a"))
     elements.append(Spacer(1, 8))
 
     # =========================================================================
@@ -1040,10 +1165,16 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         "Settlement finalized via FEDWIRE T+0",
     ]
     for i, trace in enumerate(ss):
-        ss_data.append([str(trace["level"]), trace["check"], trace["status"],
-                       ss_details[i] if i < len(ss_details) else "Verified",
-                       trace["beneficiaryAccount"]])
-    elements.append(make_table(ss_data, [30, 115, 40, 195, 100], '#c53030'))
+        ss_data.append(
+            [
+                str(trace["level"]),
+                trace["check"],
+                trace["status"],
+                ss_details[i] if i < len(ss_details) else "Verified",
+                trace["beneficiaryAccount"],
+            ]
+        )
+    elements.append(make_table(ss_data, [30, 115, 40, 195, 100], "#c53030"))
 
     elements.append(PageBreak())
 
@@ -1059,14 +1190,17 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["Bank", source["bankName"]],
         ["SWIFT/BIC", source["swiftCode"]],
         ["Debit Amount", f"USD {result['amount']:,.2f}"],
-        ["Value Date", datetime.now().strftime('%Y-%m-%d')],
+        ["Value Date", datetime.now().strftime("%Y-%m-%d")],
         ["Posting Status", "POSTED"],
         ["GL Entry", f"DR {source['accountNumber']} USD {result['amount']:,.2f}"],
         ["Ledger Status", "CoreLedger: POSTED | KoreLedger: SYNCED | BALKC: ANCHORED"],
-        ["MT900 Confirmation", f"CONFIRMED at {result['monitoring']['mt900Debit']['timestamp']}"],
+        [
+            "MT900 Confirmation",
+            f"CONFIRMED at {result['monitoring']['mt900Debit']['timestamp']}",
+        ],
         ["Verification Hash", generate_hash(f"SENDER-DEBIT-{result['trn']}")],
     ]
-    elements.append(make_table(sender_data, [100, 380], '#c53030'))
+    elements.append(make_table(sender_data, [100, 380], "#c53030"))
     elements.append(Spacer(1, 8))
 
     # =========================================================================
@@ -1081,16 +1215,19 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["Bank", beneficiary["bankName"]],
         ["SWIFT/BIC", beneficiary["swiftCode"]],
         ["Credit Amount", f"USD {result['amount']:,.2f}"],
-        ["Value Date", datetime.now().strftime('%Y-%m-%d')],
+        ["Value Date", datetime.now().strftime("%Y-%m-%d")],
         ["Posting Status", "POSTED"],
         ["GL Entry", f"CR {beneficiary['accountNumber']} USD {result['amount']:,.2f}"],
         ["Ledger Status", "CoreLedger: POSTED | KoreLedger: SYNCED | BALKC: ANCHORED"],
-        ["MT910 Confirmation", f"CONFIRMED at {result['monitoring']['mt910Credit']['timestamp']}"],
+        [
+            "MT910 Confirmation",
+            f"CONFIRMED at {result['monitoring']['mt910Credit']['timestamp']}",
+        ],
         ["Fund Location", f"Beneficiary Ledger Account at {beneficiary['bankName']}"],
         ["APO Status", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
         ["Verification Hash", generate_hash(f"RECEIVER-CREDIT-{result['trn']}")],
     ]
-    elements.append(make_table(receiver_data, [100, 380], '#2f855a'))
+    elements.append(make_table(receiver_data, [100, 380], "#2f855a"))
 
     elements.append(PageBreak())
 
@@ -1112,7 +1249,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["Beneficial Ownership", "VERIFIED", now_str, "CDD Rule"],
         ["CTR Filing (>$10K)", "FILED", now_str, "31 USC 5313"],
     ]
-    elements.append(make_table(aml_data, [110, 65, 130, 175], '#2c5282'))
+    elements.append(make_table(aml_data, [110, 65, 130, 175], "#2c5282"))
     elements.append(Spacer(1, 6))
 
     # =========================================================================
@@ -1127,7 +1264,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["Compliance Clearance", "APPROVED", "BSA/AML Compliance Dept"],
         ["Escrow Authorization", "LOCKED -> RELEASED", "Multisig (2/2)"],
     ]
-    elements.append(make_table(approval_data, [130, 80, 270], '#4a5568'))
+    elements.append(make_table(approval_data, [130, 80, 270], "#4a5568"))
     elements.append(Spacer(1, 4))
 
     pid_data = [
@@ -1141,7 +1278,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["Verification Hash", rc["verificationHash"]],
         ["OTT Code", rc["ottCode"]],
     ]
-    elements.append(make_table(pid_data, [120, 360], '#1a365d'))
+    elements.append(make_table(pid_data, [120, 360], "#1a365d"))
 
     elements.append(PageBreak())
 
@@ -1181,9 +1318,12 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["Token Validity", "SINGLE USE - CONSUMED ON SETTLEMENT"],
         ["Associated Amount", f"USD {result['amount']:,.2f}"],
         ["Issued At", result["executedAt"]],
-        ["Consumed At", result["monitoring"]["settlementFinality"]["finalityTimestamp"]],
+        [
+            "Consumed At",
+            result["monitoring"]["settlementFinality"]["finalityTimestamp"],
+        ],
     ]
-    elements.append(make_table(ott_data, [110, 370], '#4a5568'))
+    elements.append(make_table(ott_data, [110, 370], "#4a5568"))
 
     elements.append(PageBreak())
 
@@ -1196,7 +1336,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     elements.append(Paragraph("14. REMITTANCE ADVICE", heading_style))
     rem_data = [
         ["", "Details"],
-        ["Date", datetime.now().strftime('%Y-%m-%d')],
+        ["Date", datetime.now().strftime("%Y-%m-%d")],
         ["From", f"{source['accountName']} - {source['bankName']}"],
         ["From Account", source["accountNumber"]],
         ["To", f"{beneficiary['accountName']} - {beneficiary['bankName']}"],
@@ -1211,7 +1351,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["Settlement", f"{result['settlementType']} - Same Day"],
         ["Status", "SETTLED - IRREVOCABLE"],
     ]
-    elements.append(make_table(rem_data, [90, 390], '#1a365d'))
+    elements.append(make_table(rem_data, [90, 390], "#1a365d"))
     elements.append(Spacer(1, 6))
 
     # =========================================================================
@@ -1257,7 +1397,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["Anchor Hash", esc["blockchainAnchor"]["anchorHash"][:48] + "..."],
         ["Confirmations", str(esc["blockchainAnchor"]["confirmations"])],
     ]
-    elements.append(make_table(esc_data, [110, 370], '#4a5568'))
+    elements.append(make_table(esc_data, [110, 370], "#4a5568"))
     elements.append(Spacer(1, 6))
 
     # =========================================================================
@@ -1267,34 +1407,63 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     mon = result["monitoring"]
     ack_data = [
         ["Type", "Status", "Timestamp", "Reference"],
-        ["MT012 Network ACK", mon["swiftAckNak"]["swiftNetworkAck"]["status"],
-         mon["swiftAckNak"]["swiftNetworkAck"]["timestamp"],
-         mon["swiftAckNak"]["swiftNetworkAck"]["reference"]],
-        ["FIN ACK", mon["swiftAckNak"]["finAck"]["status"],
-         mon["swiftAckNak"]["finAck"]["timestamp"],
-         mon["swiftAckNak"]["finAck"]["reference"]],
-        ["MT019 Delivery", mon["swiftAckNak"]["deliveryNotification"]["status"],
-         mon["swiftAckNak"]["deliveryNotification"]["timestamp"],
-         mon["swiftAckNak"]["deliveryNotification"]["reference"]],
-        ["PACS.002 Status", mon["pacs002Status"]["settlementStatus"],
-         mon["pacs002Status"]["timestamp"],
-         mon["pacs002Status"]["statusDescription"]],
+        [
+            "MT012 Network ACK",
+            mon["swiftAckNak"]["swiftNetworkAck"]["status"],
+            mon["swiftAckNak"]["swiftNetworkAck"]["timestamp"],
+            mon["swiftAckNak"]["swiftNetworkAck"]["reference"],
+        ],
+        [
+            "FIN ACK",
+            mon["swiftAckNak"]["finAck"]["status"],
+            mon["swiftAckNak"]["finAck"]["timestamp"],
+            mon["swiftAckNak"]["finAck"]["reference"],
+        ],
+        [
+            "MT019 Delivery",
+            mon["swiftAckNak"]["deliveryNotification"]["status"],
+            mon["swiftAckNak"]["deliveryNotification"]["timestamp"],
+            mon["swiftAckNak"]["deliveryNotification"]["reference"],
+        ],
+        [
+            "PACS.002 Status",
+            mon["pacs002Status"]["settlementStatus"],
+            mon["pacs002Status"]["timestamp"],
+            mon["pacs002Status"]["statusDescription"],
+        ],
     ]
-    elements.append(make_table(ack_data, [90, 80, 160, 150], '#4a5568'))
+    elements.append(make_table(ack_data, [90, 80, 160, 150], "#4a5568"))
     elements.append(Spacer(1, 4))
 
     fin = mon["settlementFinality"]
-    elements.append(Paragraph(f"<b>Settlement Finality:</b> Type={fin['settlementType']} | Status={fin['settlementStatus']} | Irrevocability={fin['irrevocabilityStatus']} | Finality={fin['finalityTimestamp']}", small_style))
+    elements.append(
+        Paragraph(
+            f"<b>Settlement Finality:</b> Type={fin['settlementType']} | Status={fin['settlementStatus']} | Irrevocability={fin['irrevocabilityStatus']} | Finality={fin['finalityTimestamp']}",
+            small_style,
+        )
+    )
 
     # People who viewed/manipulated
     elements.append(Spacer(1, 4))
-    elements.append(Paragraph("<b>Persons who viewed/manipulated this transfer:</b>", small_style))
-    elements.append(Paragraph("BW Maiden (Governor) - Authorized | General Benjii (Commander) - Authorized | settlement.executor@korenet.vip - Executed", small_style))
+    elements.append(
+        Paragraph("<b>Persons who viewed/manipulated this transfer:</b>", small_style)
+    )
+    elements.append(
+        Paragraph(
+            "BW Maiden (Governor) - Authorized | General Benjii (Commander) - Authorized | settlement.executor@korenet.vip - Executed",
+            small_style,
+        )
+    )
 
     # Receiver provided references
     elements.append(Spacer(1, 4))
     elements.append(Paragraph("<b>All receiver provided references:</b>", small_style))
-    elements.append(Paragraph(f"MT910 Credit Confirmation | PACS.002 ACSC | Beneficiary Bank Internal Ref: {beneficiary['bankName']}-{uuid.uuid4().hex[:8].upper()}", small_style))
+    elements.append(
+        Paragraph(
+            f"MT910 Credit Confirmation | PACS.002 ACSC | Beneficiary Bank Internal Ref: {beneficiary['bankName']}-{uuid.uuid4().hex[:8].upper()}",
+            small_style,
+        )
+    )
 
     elements.append(PageBreak())
 
@@ -1312,26 +1481,53 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["5", "Pairing Reinstatement", rw["step5_reinstate_pairings"]["status"]],
         ["6", "Settlement Confirmation", rw["step6_settlement_confirmation"]["status"]],
     ]
-    elements.append(make_table(release_data, [30, 250, 200], '#1a365d'))
+    elements.append(make_table(release_data, [30, 250, 200], "#1a365d"))
     elements.append(Spacer(1, 8))
 
     # Digital Notarization
     elements.append(Paragraph("18a. DIGITAL NOTARIZATION", subheading_style))
     sig_data = [["Signatory", "Role", "Status", "Signature Hash"]]
     for sig_name in result["notarizationSignatories"]:
-        role = "Governor" if "Maiden" in sig_name else ("DAO" if "DAO" in sig_name else ("Commander" if "Benjii" in sig_name else sig_name))
+        role = (
+            "Governor"
+            if "Maiden" in sig_name
+            else (
+                "DAO"
+                if "DAO" in sig_name
+                else ("Commander" if "Benjii" in sig_name else sig_name)
+            )
+        )
         sig_hash = generate_hash(f"SIG-{sig_name}-{result['trn']}")[:16]
         sig_data.append([sig_name, role, "SIGNED", sig_hash])
-    elements.append(make_table(sig_data, [150, 80, 60, 190], '#0a1628'))
+    elements.append(make_table(sig_data, [150, 80, 60, 190], "#0a1628"))
     elements.append(Spacer(1, 4))
-    elements.append(Paragraph(f"Blockchain Anchor: {esc['blockchainAnchor']['anchorHash']}", small_style))
-    elements.append(Paragraph("Compliance Grade: PERPETUAL_INSTITUTIONAL_MILITARY_GRADE", small_style))
-    elements.append(Paragraph(f"Document Hash: {generate_hash(f'PAYPACK-777-{result[chr(39)+'trn'+chr(39)] if False else result['trn']}')}", small_style))
+    elements.append(
+        Paragraph(
+            f"Blockchain Anchor: {esc['blockchainAnchor']['anchorHash']}", small_style
+        )
+    )
+    elements.append(
+        Paragraph(
+            "Compliance Grade: PERPETUAL_INSTITUTIONAL_MILITARY_GRADE", small_style
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"""Document Hash: {generate_hash(f"PAYPACK-777-{result[chr(39)+'trn'+chr(39)] if False else result['trn']}")}""",
+            small_style,
+        )
+    )
 
     elements.append(Spacer(1, 20))
     elements.append(Paragraph("--- END OF PAY PACK PDF v7.7.7 ---", footer_style))
-    elements.append(Paragraph("KORE COLLECTIVE PTY LTD | Registration: 2020/118214/07", footer_style))
-    elements.append(Paragraph("Omega Ultra Sovereign Edition | CONFIDENTIAL", footer_style))
+    elements.append(
+        Paragraph(
+            "KORE COLLECTIVE PTY LTD | Registration: 2020/118214/07", footer_style
+        )
+    )
+    elements.append(
+        Paragraph("Omega Ultra Sovereign Edition | CONFIDENTIAL", footer_style)
+    )
 
     doc.build(elements)
     print(f"Pay Pack PDF v7.7.7 generated: {pdf_path}")
@@ -1341,13 +1537,14 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
 # MAIN
 # =============================================================================
 
+
 def main():
     print("=" * 100)
     print("PAY PACK PDF v7.7.7 GENERATOR + RAW TXT BANK & REGULATOR DOCUMENTS")
     print("=" * 100)
 
     # Load execution results
-    with open(RESULTS_FILE, 'r') as f:
+    with open(RESULTS_FILE, "r") as f:
         results = json.load(f)
 
     output_dir = OUTPUT_BASE
@@ -1364,10 +1561,12 @@ def main():
 
         beneficiary = result["beneficiary"]
         ben_short = beneficiary["accountName"].replace(" ", "_")[:30]
-        bank_short = beneficiary["bankName"].split(",")[0].replace(" ", "_").replace(".", "")
+        bank_short = (
+            beneficiary["bankName"].split(",")[0].replace(" ", "_").replace(".", "")
+        )
         pdf_path = os.path.join(
             output_dir,
-            f"PAY_PACK_PDF_777_{ben_short}_{bank_short}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+            f"PAY_PACK_PDF_777_{ben_short}_{bank_short}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
         )
         generate_paypack_pdf_777(result, pdf_path)
 
