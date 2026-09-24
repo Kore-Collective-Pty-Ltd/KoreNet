@@ -12,18 +12,14 @@ using Xunit;
 namespace Common.Fabric.Tests.Services;
 
 /// <summary>
-/// Escrow authorisation previously compared signer identifiers against a hardcoded
-/// roster of five names, and counted OCCURRENCES rather than distinct signers - so
-/// the same signer repeated twice satisfied the "2-of-N multi-sig" threshold alone.
+/// Escrow authorisation used to accept caller-supplied signer identifiers, first against a
+/// hardcoded roster and then against a configured allowlist. Identifiers prove nothing, so
+/// the identifier-only path now rejects everything; signed approvals go through
+/// <see cref="Common.Fabric.Security.IEscrowApprovalVerifier"/>.
 /// </summary>
-/// <remarks>
-/// Every case lives in one sequential test with try/finally restore, matching
-/// UniversalLickRs256Tests: the allowlist is a process-global environment variable,
-/// so splitting these across parallel xUnit classes would race.
-/// </remarks>
 public class UniversalLickEscrowAuthorizationTests
 {
-    private const string AllowlistEnvVar = "KORE_ESCROW_AUTHORIZED_SIGNERS";
+    private const string LegacyAllowlistEnvVar = "KORE_ESCROW_AUTHORIZED_SIGNERS";
 
     private static UniversalLickService BuildService()
     {
@@ -44,73 +40,31 @@ public class UniversalLickEscrowAuthorizationTests
     }
 
     [Fact]
-    public async Task EscrowAuthorizationRequiresDistinctConfiguredSigners()
+    public async Task IdentifierOnlyEscrowAuthenticationAlwaysRejects()
     {
-        var original = Environment.GetEnvironmentVariable(AllowlistEnvVar);
+        var original = Environment.GetEnvironmentVariable(LegacyAllowlistEnvVar);
         try
         {
             var service = BuildService();
 
-            // Nothing configured: authorises nobody rather than falling back to a roster.
-            Environment.SetEnvironmentVariable(AllowlistEnvVar, null);
-            Assert.False(
-                await service.ValidateEscrowAuthenticationAsync(
+            foreach (var configured in new string?[] { null, "alice,bob,carol" })
+            {
+                Environment.SetEnvironmentVariable(LegacyAllowlistEnvVar, configured);
+
+                Assert.False(await service.ValidateEscrowAuthenticationAsync(
                     "ESC-1", new List<string> { "alice", "bob" }),
-                "an unconfigured allowlist must authorise no one");
-
-            // The retired hardcoded roster must no longer be honoured.
-            Assert.False(
-                await service.ValidateEscrowAuthenticationAsync(
-                    "ESC-2", new List<string> { "bryan-maiden", "general-benjii" }),
-                "the hardcoded roster must not survive as an implicit default");
-
-            Environment.SetEnvironmentVariable(AllowlistEnvVar, "alice,bob,carol");
-
-            // Two distinct configured signers.
-            Assert.True(
-                await service.ValidateEscrowAuthenticationAsync(
-                    "ESC-3", new List<string> { "alice", "bob" }));
-
-            // The defect: one signer repeated previously met the 2-of-N threshold.
-            Assert.False(
-                await service.ValidateEscrowAuthenticationAsync(
-                    "ESC-4", new List<string> { "alice", "alice" }),
-                "one signer repeated must not satisfy a 2-of-N threshold");
-
-            // Same, with casing and whitespace used to disguise the repeat.
-            Assert.False(
-                await service.ValidateEscrowAuthenticationAsync(
-                    "ESC-5", new List<string> { "alice", " ALICE " }),
-                "case and whitespace must not manufacture a second signer");
-
-            // A configured signer plus an unknown one is still only one signer.
-            Assert.False(
-                await service.ValidateEscrowAuthenticationAsync(
-                    "ESC-6", new List<string> { "alice", "mallory" }));
-
-            // Unknown signers alone.
-            Assert.False(
-                await service.ValidateEscrowAuthenticationAsync(
-                    "ESC-7", new List<string> { "mallory", "trudy" }));
-
-            // Empty and whitespace entries cannot pad the count.
-            Assert.False(
-                await service.ValidateEscrowAuthenticationAsync(
-                    "ESC-8", new List<string> { "alice", "", "   " }));
-
-            // Genuine two-of-three, presented out of order and oddly cased.
-            Assert.True(
-                await service.ValidateEscrowAuthenticationAsync(
-                    "ESC-9", new List<string> { "CAROL", "alice" }));
-
-            // An empty list authorises nothing.
-            Assert.False(
-                await service.ValidateEscrowAuthenticationAsync(
-                    "ESC-10", new List<string>()));
+                    "typed names must not authorise an escrow, allowlisted or not");
+                Assert.False(await service.ValidateEscrowAuthenticationAsync(
+                    "ESC-2", new List<string> { "bryan-maiden", "general-benjii" }));
+                Assert.False(await service.ValidateEscrowAuthenticationAsync(
+                    "ESC-3", new List<string> { "CAROL", "alice", "bob" }));
+                Assert.False(await service.ValidateEscrowAuthenticationAsync(
+                    "ESC-4", new List<string>()));
+            }
         }
         finally
         {
-            Environment.SetEnvironmentVariable(AllowlistEnvVar, original);
+            Environment.SetEnvironmentVariable(LegacyAllowlistEnvVar, original);
         }
     }
 }
