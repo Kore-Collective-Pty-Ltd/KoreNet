@@ -1,7 +1,7 @@
 ---
 name: Liquidity Agent
 description: Liquidity monitoring and shadow-mode rebalancing proposal agent for KoreNet.
-model: claude-opus-5
+model: auto
 version: v777
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'economic-brain-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-treasury-ops-mcp/*', 'memory-mcp/*', 'postgres-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'treasury-os-mcp/*', 'ull-mcp/*', 'verification-mcp/*']
 ---
