@@ -68,6 +68,23 @@ def test_workflow_builds_both_required_images_and_resolves_digests():
     assert "retention-days: 90" in text
 
 
+def test_workflow_refreshes_oidc_after_builds_before_digest_resolution():
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["build-only"]["steps"]
+    names = [step.get("name") for step in steps]
+    resolve_index = names.index("Resolve immutable digests")
+    original = steps[names.index("Azure login (OIDC)")]
+    refresh = steps[resolve_index - 1]
+
+    assert names.index("Build GlobalPipelines image in ACR") < resolve_index - 1
+    assert names.index("Build runbook executor image in ACR") < resolve_index - 1
+    assert refresh["uses"] == original["uses"] == "azure/login@v2"
+    assert refresh["with"] == original["with"]
+    assert refresh["env"] == original["env"] == steps[resolve_index]["env"]
+    assert not refresh.get("continue-on-error", False)
+    assert "if" not in refresh
+
+
 def test_workflow_embedded_receipt_python_compiles_after_yaml_parsing():
     workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     steps = workflow["jobs"]["build-only"]["steps"]
