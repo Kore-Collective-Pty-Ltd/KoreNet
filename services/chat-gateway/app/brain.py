@@ -58,6 +58,32 @@ def _corr(cid: str | None) -> str:
     return cid if _is_uuid(cid) else str(uuid.uuid5(uuid.NAMESPACE_URL, cid))
 
 
+_SNAKE_TO_CAMEL = {
+    "agent_id": "agentId",
+    "memory_type": "memoryType",
+    "last_beat_at": "lastBeatAt",
+    "seconds_since_beat": "secondsSinceBeat",
+    "attention_target": "attentionTarget",
+    "created_at": "createdAt",
+    "updated_at": "updatedAt",
+    "access_count": "accessCount",
+    "reinforcement_count": "reinforcementCount",
+    "source_correlation_id": "sourceCorrelationId",
+    "causation_id": "causationId",
+    "parent_id": "parentId",
+}
+
+
+def normalize_row(row: dict[str, Any]) -> dict[str, Any]:
+    """The brain servers return Postgres snake_case column names; expose both
+    spellings so callers written against the tool schema (camelCase) work."""
+    out = dict(row)
+    for snake, camel in _SNAKE_TO_CAMEL.items():
+        if snake in out and camel not in out:
+            out[camel] = out[snake]
+    return out
+
+
 def parse_mcp_response(status: int, content_type: str, text: str) -> dict[str, Any]:
     """Unwrap a streamable-HTTP MCP ``tools/call`` response into ``{"ok", "data"|"error"}``."""
     if status >= 400:
@@ -297,7 +323,7 @@ class BrainFabric:
         out = await self.call(client, self._s.brain_memory_url, "memory_recent", args)
         data = out.get("data") if out.get("ok") else None
         items = data.get("memories") if isinstance(data, dict) else data
-        return [m for m in (items or []) if isinstance(m, dict)]
+        return [normalize_row(m) for m in (items or []) if isinstance(m, dict)]
 
     async def memory_stats(self, client: httpx.AsyncClient) -> dict[str, Any]:
         return await self.call(
@@ -582,11 +608,15 @@ class BrainFabric:
             {"onlyActive": only_active, "limit": limit, "correlationId": _corr(None)},
             timeout=6.0,
         )
-        return (
-            out.get("data")
-            if out.get("ok") and isinstance(out.get("data"), dict)
-            else {"agents": [], "agentCount": 0, "error": out.get("error")}
-        )
+        if out.get("ok") and isinstance(out.get("data"), dict):
+            snap = dict(out["data"])
+            snap["agents"] = [
+                normalize_row(a)
+                for a in (snap.get("agents") or [])
+                if isinstance(a, dict)
+            ]
+            return snap
+        return {"agents": [], "agentCount": 0, "error": out.get("error")}
 
     # ------------------------------------------------------------- composite
     async def awareness_block(
