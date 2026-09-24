@@ -265,10 +265,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
             {
                 IsAuthorized = isAuthorized,
                 EscrowId = request.EscrowId,
-                AuthorizedCount = request.SignerIds.Count(id => 
-                    _fourSignatories.ContainsKey(id.ToLower()) || 
-                    new[] { "bryan-maiden", "general-benjii", "lara-escrow-agent", "luke-compliance-officer", "marjorie-trustee" }
-                        .Contains(id.ToLower()))
+                AuthorizedCount = isAuthorized ? request.SignerIds.Count : 0
             };
         }
         catch (Exception ex)
