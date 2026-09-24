@@ -169,7 +169,6 @@ def test_creation_boundary_rejection_reports_actionable_error_without_persisting
 @pytest.fixture
 def isolated_save_app():
     from flask import Flask, g, jsonify, request
-
     from services.shared.custody_registration_guard import (
         CustodyRegistrationUnverifiedError,
     )
@@ -811,13 +810,14 @@ def mapping_client():
 
     sys.path.insert(0, str(ROOT / "services" / "shared"))
     sys.path.insert(0, str(PORTAL_DIR))
-    from korenet_auth import require_role
     from ncd_update_guard import (
         ProtectedAssetBoundaryViolation,
         assess_evidence_mapping,
         save_failure_contract,
         transition_evidence_mapping,
     )
+
+    from korenet_auth import require_role
 
     tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
     functions = [
