@@ -10,6 +10,7 @@
 
       * infra/phase0-runbook-executor.bicep                  (table + RBAC + RSA receipt key)
       * deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml
+            * deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml
       * deploy/k8s/mcp-runbook-executor/deployment.yaml
 
     This script is the ONE orchestrated, fail-closed sequence a privileged operator
@@ -91,6 +92,7 @@ $CorrelationId = [guid]::NewGuid().ToString()
 $RepoRoot = Split-Path $PSScriptRoot -Parent
 $BicepPath = Join-Path $RepoRoot 'infra/phase0-runbook-executor.bicep'
 $SpcPath = Join-Path $RepoRoot 'deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml'
+$BofaEdgeRbacPath = Join-Path $RepoRoot 'deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml'
 $DeploymentPath = Join-Path $RepoRoot 'deploy/k8s/mcp-runbook-executor/deployment.yaml'
 $Deployment = 'mcp-runbook-executor'
 $CryptoConfigMap = 'runbook-executor-crypto-config'
@@ -164,7 +166,7 @@ Assert-Tool kubectl
 
 # --- Preflight: verify referenced files exist ------------------------------
 Write-Step "Preflight — verifying committed artifacts"
-foreach ($f in $BicepPath, $SpcPath, $DeploymentPath) {
+foreach ($f in $BicepPath, $SpcPath, $BofaEdgeRbacPath, $DeploymentPath) {
     if (-not (Test-Path $f)) { throw "Missing required artifact: $f" }
     Write-Ok (Resolve-Path $f -Relative)
 }
@@ -273,6 +275,9 @@ if ($Execute) {
         Write-Err "Confirmation phrase mismatch — aborting rollout (STEPS 1-4 already applied)."
         throw "Rollout not confirmed."
     }
+    kubectl apply -f $BofaEdgeRbacPath | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "BofA Prologis edge RBAC apply failed." }
+    Write-Ok "BofA Prologis edge RBAC applied"
     kubectl apply -f $DeploymentPath | Out-Null
     if ($Image) {
         kubectl set image "deployment/$Deployment" "$Deployment=$Image" -n $Namespace | Out-Null
@@ -281,6 +286,7 @@ if ($Execute) {
     kubectl rollout status "deployment/$Deployment" -n $Namespace --timeout=180s
     Write-Ok "rollout complete"
 } else {
+    Write-Plan "kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml (requires confirmation phrase at runtime)"
     Write-Plan "kubectl apply -f deploy/k8s/mcp-runbook-executor/deployment.yaml"
     if ($Image) { Write-Plan "kubectl set image deployment/$Deployment $Deployment=$Image -n $Namespace" }
     Write-Plan "kubectl rollout status deployment/$Deployment -n $Namespace   (requires confirmation phrase at runtime)"

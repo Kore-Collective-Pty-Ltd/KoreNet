@@ -119,7 +119,8 @@ class CapitecRollbackToFNBWorkflow:
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC signature"""
         try:
-            lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_key:
+            lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+            if not lick_key:
                 logger.warning("LICK key not found, using fallback")
                 raise RuntimeError(
                     "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
@@ -147,9 +148,11 @@ class CapitecRollbackToFNBWorkflow:
             "Host": "api.korenet.cloud",
         }
 
-        jwt_token = os.getenv(
-            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
-        ) or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        jwt_token = (
+            os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+            or os.getenv("KORENET_PROD_TOKEN")
+            or os.getenv("JWT_BEARER")
+        )
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
 
@@ -636,7 +639,8 @@ class CapitecRollbackToFNBWorkflow:
             grpc_payload = json.dumps(payload)
             jwt_token = (
                 os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
-                or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+                or os.getenv("KORENET_PROD_TOKEN")
+                or os.getenv("JWT_BEARER")
                 or ""
             )
 

@@ -27,17 +27,21 @@ from portal_sovereign_profile import build_instrument_sovereign_envelope  # noqa
 _SOVEREIGN_SIGNING_KEY = os.environ.get(
     "SOVEREIGN_SIGNING_KEY", "korenet-sovereign-v777-production"
 )
-_PORTAL_BASE_URL = os.environ.get(
-    "NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud"
-)
+_PORTAL_BASE_URL = os.environ.get("NCD_PORTAL_PUBLIC_URL", "https://ncd.korenet.cloud")
 
 # ── NEXUS Quantum Sovereign constants ────────────────────────────────────────
 _LICK_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_KEY", "")
 _NEXUS_NCD_VARIANT = "nexus-quantum-ncd-sovereign"
 _NEXUS_NCD_TARGETS = [
-    "ULL-BROADCAST-NCD-01", "ULL-BROADCAST-NCD-02", "ULL-BROADCAST-NCD-03",
-    "ANNA-GLOBAL-REGISTRY",  "CLEARSTREAM-NCD",     "EUROCLEAR-NCD",
-    "BLOOMBERG-NCD",         "OKX-NCD",             "KORENET-LEDGER-NCD",
+    "ULL-BROADCAST-NCD-01",
+    "ULL-BROADCAST-NCD-02",
+    "ULL-BROADCAST-NCD-03",
+    "ANNA-GLOBAL-REGISTRY",
+    "CLEARSTREAM-NCD",
+    "EUROCLEAR-NCD",
+    "BLOOMBERG-NCD",
+    "OKX-NCD",
+    "KORENET-LEDGER-NCD",
 ]
 
 EXCHANGE_FLAG_DEFAULTS: Dict[str, Any] = {
@@ -330,7 +334,9 @@ def refresh_instrument_sovereign_stack(
         idreg.publish_public("isin", inst["isin"], inst)
 
     cert_hash = sovereign_certification_hash(inst)
-    cert_id = f"SVC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+    cert_id = (
+        f"SVC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+    )
     omega = omega_stamp(
         ncd_id,
         float(inst.get("amount") or 0),
@@ -361,10 +367,10 @@ def refresh_instrument_sovereign_stack(
             "verification_url": f"{portal_base_url}/registry/{kid}",
             # NEXUS Quantum Sovereign layer
             "nexus_quantum_sovereign": nexus_audit,
-            "nexus_audit_id":          nexus_audit["audit_id"],
-            "nexus_audit_complete":    nexus_audit["audit_complete"],
-            "nexus_quantum_anchor":    nexus_audit["quantum_anchor"],
-            "nexus_sovereign_tier":    nexus_audit["sovereign_tier"],
+            "nexus_audit_id": nexus_audit["audit_id"],
+            "nexus_audit_complete": nexus_audit["audit_complete"],
+            "nexus_quantum_anchor": nexus_audit["quantum_anchor"],
+            "nexus_sovereign_tier": nexus_audit["sovereign_tier"],
             **sovereign_meta,
         }
     )

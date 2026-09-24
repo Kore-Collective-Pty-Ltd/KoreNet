@@ -30,7 +30,8 @@ JWT_SECRET = os.environ["JWT_SECRET"]
 BTC_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME")
 BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD")
 
-LICK_HMAC_KEY_B64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
+LICK_HMAC_KEY_B64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
 
 BITCOIN_POD = "bitcoin-core-0"
 BITCOIN_NAMESPACE = "bitcoin-core"

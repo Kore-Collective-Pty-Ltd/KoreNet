@@ -11,6 +11,27 @@ This directory contains the OPA Rego policy and static data for the ALIE Policy 
 | `alie_pep.rego` | Main policy: default-deny, deny rules, obligation rules, decision output |
 | `data.static.json` | Static reference data: allowed/blacklisted instruments, counterparty limits, thresholds |
 
+## Identifying a counterparty
+
+A counterparty code is a **brand, not a legal person**. The BIC directory carries 200 entities
+named "Morgan" and 41 named "Merrill"; a broker-dealer arm is a different legal entity from the
+bank, with a different balance sheet, a different master agreement and a different position in a
+default waterfall. Credit is extended to exactly one of them, so a new counterparty must say which:
+
+```json
+{
+  "name": "EXAMPLE-DEALER",
+  "limit": 25000000,
+  "legal_entity": { "bic": "AAAAGB2L", "name": "EXAMPLE DEALER LIMITED" }
+}
+```
+
+Verify the BIC against the ISO 9362 directory rather than composing one — an invented BIC is
+indistinguishable from a real one at review time. Entries predating this field are grandfathered in
+`AlieCounterpartyLegalEntityTests`; **anything new without a `legal_entity` fails that test.**
+Reusing an existing code for a different legal entity of the same brand is the failure it guards
+against.
+
 ## Decision Model
 
 The PEP produces one of three decisions:

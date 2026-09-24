@@ -42,6 +42,9 @@ export type TrustedAuthority = {
   sourceChannels: string[];
   algorithms: Array<'RS256'>;
   publicKeyPem: string;
+  // Absent means automated: an authority must declare itself human to escape
+  // the bounds placed on automated holders of a treasury role.
+  automated?: boolean;
 };
 
 export function loadTrustedAuthoritiesFromEnv(
@@ -63,11 +66,15 @@ export function loadTrustedAuthoritiesFromEnv(
       !(candidate as TrustedAuthority).sourceChannels.every((channel) => typeof channel === 'string') ||
       !Array.isArray((candidate as TrustedAuthority).algorithms) ||
       !(candidate as TrustedAuthority).algorithms.every((algorithm) => algorithm === 'RS256') ||
-      typeof (candidate as TrustedAuthority).publicKeyPem !== 'string'
+      typeof (candidate as TrustedAuthority).publicKeyPem !== 'string' ||
+      !['boolean', 'undefined'].includes(typeof (candidate as TrustedAuthority).automated)
     ) {
       throw new Error(`Trusted authority registry entry ${index} is invalid`);
     }
-    return candidate as TrustedAuthority;
+    return {
+      ...(candidate as TrustedAuthority),
+      automated: (candidate as TrustedAuthority).automated !== false,
+    };
   });
 }
 

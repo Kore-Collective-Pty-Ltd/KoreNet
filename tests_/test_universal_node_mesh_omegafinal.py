@@ -293,8 +293,8 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "environment: ${{ vars.UNIVERSAL_MESH_BUILD_ENVIRONMENT }}" in workflow
     assert "environment: production-build" not in workflow
     assert "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**" in workflow
-    assert "ubuntu-latest" not in workflow
-    assert workflow.count("runs-on: self-hosted") == 2
+    assert "runs-on: self-hosted" not in workflow
+    assert workflow.count("runs-on: ubuntu-latest") == 2
     assert "universal-core-regional-nodepool.bicep" in workflow
     assert "CONFIRM RUNBOOK EXECUTION: RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001" in workflow
 

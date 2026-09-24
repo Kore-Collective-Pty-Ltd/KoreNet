@@ -1,4 +1,5 @@
 """Read-only SYSTEM_OVERVIEW execution report generator (non-executable)."""
+
 from __future__ import annotations
 
 import json
@@ -76,17 +77,23 @@ def main() -> None:
     pools_ok = all(pool_in_doc.values()) and pool_catalogue_ok
     spendable_posture = "SPENDABLE" in overview and "fail-closed" in overview.lower()
 
-    overall = structure_ok and vault_ok and pools_ok and cross_refs and spendable_posture
+    overall = (
+        structure_ok and vault_ok and pools_ok and cross_refs and spendable_posture
+    )
     spendable = False
 
     def yn(ok: bool) -> str:
         return "PASS" if ok else "FAIL"
 
     section_rows = "\n".join(
-        f"| {m.split(". ", 1)[1]} | {yn(ok)} |" for m, ok in section_checks.items()
+        f"| {m.split('. ', 1)[1]} | {yn(ok)} |" for m, ok in section_checks.items()
     )
-    layer_rows = "\n".join(f"| Layer {layer} | {yn(ok)} |" for layer, ok in layer_checks.items())
-    vault_rows = "\n".join(f"| {vault} | {yn(ok)} |" for vault, ok in vault_checks.items())
+    layer_rows = "\n".join(
+        f"| Layer {layer} | {yn(ok)} |" for layer, ok in layer_checks.items()
+    )
+    vault_rows = "\n".join(
+        f"| {vault} | {yn(ok)} |" for vault, ok in vault_checks.items()
+    )
     pool_rows = "\n".join(f"| `{pid}` | {yn(ok)} |" for pid, ok in pool_in_doc.items())
     companion_rows = "\n".join(
         f"| `{doc}` | {yn(ok)} |" for doc, ok in companion_checks.items()

@@ -6,15 +6,18 @@ EXPOSE 8443
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
+COPY ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "NuGet.Config", "global.json", ".editorconfig", "./"]
 COPY ["CardManagementPortal.Module/CardManagementPortal.Module.csproj", "CardManagementPortal.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
 RUN dotnet restore "CardManagementPortal.Module/CardManagementPortal.Module.csproj"
 COPY CardManagementPortal.Module/ CardManagementPortal.Module/
 COPY Common.Fabric/ Common.Fabric/
 COPY KoreNet.Common/ KoreNet.Common/
-# Copy proto files needed by Common.Fabric (relative path ../Fabric.Data/Protos from Common.Fabric)
-COPY Fabric.Data/Protos/ Fabric.Data/Protos/
+COPY Fabric.Data/ Fabric.Data/
+COPY RailSync.Contracts/ RailSync.Contracts/
 WORKDIR /src/CardManagementPortal.Module
 RUN dotnet build "CardManagementPortal.Module.csproj" -c Release -o /app/build
 

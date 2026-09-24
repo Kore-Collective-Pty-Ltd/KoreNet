@@ -61,7 +61,7 @@ permissions:
 jobs:
   validate:
     name: Compile IaC and verify runtime pins
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 

@@ -211,7 +211,7 @@ class ComprehensiveForcedCreditExecutor:
 
         jwt_secret = os.environ["JWT_SECRET"]
         lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
-if not lick_key:
+        if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if jwt_secret and lick_key:
@@ -222,7 +222,8 @@ if not lick_key:
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
         else:
             self.jwt_token = (
-                os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+                os.getenv("KORENET_PROD_TOKEN")
+                or os.getenv("JWT_BEARER")
                 or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
                 or ""
             )

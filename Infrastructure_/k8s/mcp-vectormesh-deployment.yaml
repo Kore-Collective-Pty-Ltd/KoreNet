@@ -35,7 +35,7 @@ metadata:
     autoheal.korenet.cloud/enabled: "true"
     korenet.cloud/description: "Unified VectorMesh brain layer - semantic search + presence + persistence + observability"
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app: mcp-vectormesh
@@ -54,7 +54,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: vectormesh
-          image: korenetsacr.azurecr.io/mcp-vectormesh-server:1.0.0-20260719-unified
+          image: korenetsacr.azurecr.io/mcp-vectormesh-server@sha256:${VECTORMESH_IMAGE_DIGEST}
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

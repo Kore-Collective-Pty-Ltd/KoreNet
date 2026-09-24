@@ -51,6 +51,9 @@ spec:
             - name: health
               containerPort: 8080
               protocol: TCP
+            - name: liveness
+              containerPort: 8081
+              protocol: TCP
 
           envFrom:
             - configMapRef:
@@ -149,6 +152,13 @@ spec:
               value: "false"
             - name: RUNBOOK_DISABLE_CRM_MAIL_SENDER_PROVISION
               value: "false"
+            # RB-BENJII-SIGNING-CERTIFICATE-001: separate non-exportable evidence certificate
+            # in koreconfigsa. Eligibility only; signed approval, exact confirmation, PNR
+            # and kill-switch gates still apply, and trust is never activated.
+            - name: RUNBOOK_DISABLE_BENJII_SIGNING_CERTIFICATE
+              value: "false"
+            - name: BENJII_SIGNING_CERTIFICATE_ALLOW_CREATE
+              value: "true"
             # Present on the live deployment but previously undeclared here, so a
             # kubectl apply would have removed them. Values copied verbatim from the
             # running pod; this codifies existing state rather than changing it.
@@ -324,10 +334,15 @@ spec:
               # Cluster-wide verification passes hold large kubectl snapshots.
               memory: "2Gi"
 
+          # Liveness is answered by a worker thread, not the main event loop.
+          # Runbooks dispatch with spawnSync and block that loop for up to their
+          # 30-minute budget, which previously SIGKILLed the pod mid-execution
+          # and lost the adapter's rollback. The sentinel still fails a genuinely
+          # wedged executor: it knows each runbook's declared deadline.
           livenessProbe:
             httpGet:
               path: /healthz
-              port: health
+              port: liveness
             initialDelaySeconds: 15
             periodSeconds: 20
             failureThreshold: 3

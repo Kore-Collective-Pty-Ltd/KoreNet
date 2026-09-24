@@ -25,7 +25,7 @@ env:
 
 jobs:
   validate:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Tools/mcp-github-server
@@ -45,7 +45,7 @@ jobs:
   build-only:
     needs: validate
     if: github.event_name != 'pull_request'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 

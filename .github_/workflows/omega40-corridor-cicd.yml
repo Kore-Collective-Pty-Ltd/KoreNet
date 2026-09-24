@@ -34,7 +34,7 @@ env:
 
 jobs:
   test-python:
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: services/omega40/corridor-intelligence
@@ -60,7 +60,7 @@ jobs:
         run: pytest tests/ -q
 
   build-mcp:
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Tools/mcp-corridor-intelligence-server
@@ -76,7 +76,7 @@ jobs:
   build-and-push:
     needs: [test-python, build-mcp]
     if: github.event_name != 'pull_request'
-    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    runs-on: ubuntu-latest
     environment: production
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
@@ -110,7 +110,7 @@ jobs:
   deploy:
     needs: build-and-push
     if: github.ref == 'refs/heads/main'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4

@@ -43,7 +43,7 @@ env:
 jobs:
   deploy:
     name: Apply sentinel bridges and probe health
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4

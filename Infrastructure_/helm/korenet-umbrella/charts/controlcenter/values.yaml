@@ -137,7 +137,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__ServiceBus
+        key: SERVICEBUS_CONNECTION_STRING
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: NO_MOCKS

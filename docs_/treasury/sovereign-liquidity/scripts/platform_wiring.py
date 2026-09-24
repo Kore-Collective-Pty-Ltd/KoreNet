@@ -1,4 +1,5 @@
 """Platform wiring: Service Bus, Event Hub, Fleet, Graph, Fabric for SL production deploy."""
+
 from __future__ import annotations
 
 import json
@@ -18,7 +19,11 @@ AGENT_ID = "sovereign-liquidity-production-deploy"
 SENTINEL_TOPIC = "sentinel-events"
 INFRA_ERRORS_TOPIC = "korenet-infrastructure-errors"
 TREASURY_TOPIC = "treasury-events"
-TREASURY_TOPIC_FALLBACKS = ("approval-events", "krpt-events", "korenet-infrastructure-errors")
+TREASURY_TOPIC_FALLBACKS = (
+    "approval-events",
+    "krpt-events",
+    "korenet-infrastructure-errors",
+)
 EH_HUB_DEFAULT = "korenet-infrastructure-errors"
 
 
@@ -33,7 +38,9 @@ def _publish_service_bus(topic: str, payload: dict[str, Any]) -> dict[str, Any]:
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
     try:
-        from korenet_infrastructure.middleware.event_bus_connector import EventBusConnector
+        from korenet_infrastructure.middleware.event_bus_connector import (
+            EventBusConnector,
+        )
 
         bus = EventBusConnector()
         return bus.publish(topic, payload)
@@ -47,7 +54,9 @@ def _treasury_topic_available() -> bool:
     if not conn:
         return False
     try:
-        from azure.servicebus.management import ServiceBusAdministrationClient  # type: ignore
+        from azure.servicebus.management import (
+            ServiceBusAdministrationClient,  # type: ignore
+        )
 
         with ServiceBusAdministrationClient.from_connection_string(conn) as admin:
             admin.get_topic(TREASURY_TOPIC)
@@ -110,7 +119,9 @@ def _publish_event_hub(hub: str, payload: dict[str, Any]) -> dict[str, Any]:
         from azure.eventhub import EventData, EventHubProducerClient  # type: ignore
 
         body = json.dumps(payload).encode("utf-8")
-        with EventHubProducerClient.from_connection_string(conn, eventhub_name=hub) as client:
+        with EventHubProducerClient.from_connection_string(
+            conn, eventhub_name=hub
+        ) as client:
             batch = client.create_batch()
             batch.add(EventData(body))
             client.send_batch(batch)
@@ -137,9 +148,15 @@ def _emit_fleet_heartbeat(
         "heartbeatSubject": "agent.heartbeat",
     }
     if dry_run:
-        return {"http": {"status": "SKIPPED"}, "bus": {"status": "SKIPPED"}, "payload": payload}
+        return {
+            "http": {"status": "SKIPPED"},
+            "bus": {"status": "SKIPPED"},
+            "payload": payload,
+        }
 
-    api_base = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
+    api_base = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud").rstrip(
+        "/"
+    )
     url = f"{api_base}/api/v1/fleet/agents/{AGENT_ID}/heartbeat"
     http_result: dict[str, Any]
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -169,7 +186,10 @@ def _emit_fleet_heartbeat(
     conn = os.environ.get("SERVICE_BUS_CONNECTION_STRING", "").strip()
     if conn:
         try:
-            from azure.servicebus import ServiceBusClient, ServiceBusMessage  # type: ignore
+            from azure.servicebus import (  # type: ignore
+                ServiceBusClient,
+                ServiceBusMessage,
+            )
 
             envelope = {
                 **payload,
@@ -284,4 +304,56 @@ def wire_platform_integrations(
         audit_payload,
     )
     sb_treasury = _publish_treasury_event(
-        {**audit_payload, "event_type": "TREASU
+        {**audit_payload, "event_type": "TREASURY_LIQUIDITY_DEPLOY"}
+    )
+
+    eh_hub = os.environ.get("KORENET_EVENTHUB_NAME", EH_HUB_DEFAULT)
+    eh_payload = {
+        **audit_payload,
+        "type": "sovereign_liquidity.phase_complete",
+        "specversion": "1.0",
+        "note": "CloudEvents-compatible",
+    }
+    eh_result = _publish_event_hub(eh_hub, eh_payload)
+
+    fleet = _emit_fleet_heartbeat(
+        correlation_id=correlation_id,
+        runbook_id=runbook_id,
+        dry_run=dry_run,
+    )
+
+    teams_title = "Sovereign Liquidity Production Deploy"
+    teams_body = (
+        f"Runbook {runbook_id} completed with status {overall_status}. "
+        f"SPENDABLE={spendable}. dryRun={dry_run}"
+    )
+    teams = _post_teams_alert(
+        correlation_id=correlation_id,
+        title=teams_title,
+        body=teams_body,
+        severity=severity,
+        dry_run=dry_run,
+    )
+
+    graph_bus = _publish_service_bus(
+        "korenet-graph-events",
+        {**audit_payload, "channel": "OPS_TEAMS_ALERT_ATTESTED"},
+    )
+
+    return {
+        "correlationId": correlation_id,
+        "timestamp": ts,
+        "eventId": event_id,
+        "dryRun": dry_run,
+        "overallStatus": overall_status,
+        "spendable": spendable,
+        "serviceBus": {
+            "infrastructureErrors": sb_infra,
+            "treasuryEvents": sb_treasury,
+            "graphEvents": graph_bus,
+        },
+        "eventHub": {"hub": eh_hub, **eh_result},
+        "fleet": fleet,
+        "teams": teams,
+        "fabricNote": "Fabric LICK/UV attestation sealed in pnr_arming.py go-live-arming-v1.json",
+    }

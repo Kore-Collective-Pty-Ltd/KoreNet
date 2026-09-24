@@ -7,16 +7,16 @@
 #
 # The suite is READ-ONLY - it contains no apply/delete/patch/scale/create/rollout/exec
 # verbs - so the accompanying RBAC grants get/list/watch only.
-FROM node:20-bookworm-slim AS builder
+FROM node:22-bookworm-slim AS builder
 WORKDIR /app
 ENV NODE_OPTIONS=--max-old-space-size=4096
 COPY package*.json ./
-RUN npm install --ignore-scripts
+RUN npm ci --ignore-scripts
 COPY tsconfig.json ./
 COPY src/ ./src/
 RUN npm run build
 
-FROM node:20-bookworm-slim AS runtime
+FROM node:22-bookworm-slim AS runtime
 LABEL org.opencontainers.image.description="KoreNet MCP verification server (read-only platform verification suite)"
 
 ARG KUBECTL_VERSION=v1.30.4
@@ -39,7 +39,7 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 
 # VERIFY_REPO_ROOT layout: the server resolves <root>/scripts/<suite>.ps1 and writes
