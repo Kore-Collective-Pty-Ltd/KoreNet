@@ -1,0 +1,79 @@
+runbookId: RB-GENESIS-BURN-500T-001
+title: Genesis 500T KORE Contract Burn
+version: "2.0.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GENESIS-BURN-500T-001"
+dispatcher: Tools/runbook-executor/src/genesisBurnRunbook.ts
+defaultDryRun: true
+executionIntentRequired: true
+approvalEnvelopeRequired: true
+pnrPreflightRequired: true
+legacyScriptExecutable: false
+phases:
+  preflight:
+    name: Signed approval, PNR and reviewed contract validation
+    requires:
+      - exact_confirmation_phrase
+      - signed_approval_envelope
+      - pnr_kill_switch_clear
+      - reviewed_binding_digest
+      - transaction_signature_source_chain_and_calldata_match
+      - runtime_code_hash_match
+      - live_token_decimals_symbol_balance_and_supply
+      - durable_operation_claim
+  execute:
+    name: Broadcast the supplied signed burn(uint256) transaction once
+    irreversible: true
+    retries: 0
+  postflight:
+    name: Verify receipt, burn event and exact supply reduction
+    emits:
+      - durable_attempt_evidence
+      - durable_outcome_evidence
+    uncertainOutcome: UNKNOWN
+    canonicalGenesisFinalized: false
+    monetaryLedgerUpdatePerformed: false
+environment:
+  required:
+    - GENESIS_BURN_BINDING_PATH
+    - GENESIS_BURN_RPC_URL
+  liveEnablement:
+    RUNBOOK_DISABLE_GENESIS_BURN: "false"
+    GENESIS_BURN_ALLOW_SEND: "true"
+  defaultDisabled: true
+  auditTopic: korenet-settlement-errors
+binding:
+  source: reviewed_operator_configuration
+  required:
+    - tenantId
+    - chainId
+    - contract
+    - source
+    - runtimeCodeHash
+    - decimals
+    - maxGas
+    - maxFeePerGas
+    - minConfirmations
+    - method
+    - symbol
+  method: burn(uint256)
+  symbol: KORE
+  note: Contract and source are not inferred from the legacy 99Q label or 0x07 address.
+parameters:
+  fixed:
+    amount: "500000000000000"
+    token: KORE
+  required:
+    - tenantId
+    - causationId
+    - idempotencyId
+    - bindingSha256
+    - signedTransaction
+    - executionIntentObject
+  optional:
+    - execute
+limitations:
+  - No signing keys are read or created by this dispatcher.
+  - A receipt is not a sovereign attestation or a historical Block 07 anchor.
+  - A token transfer to 0x07 is not accepted as proof of a supply burn.
+  - Live enablement requires a reviewed binding and a governed executor deployment.

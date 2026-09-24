@@ -1,0 +1,3445 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Shared</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Shared.Constants.KoreNetConstants">
+            <summary>
+            KoreNet system constants
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Constants.KoreNetConstants.Endpoints">
+            <summary>
+            Default endpoints
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Constants.KoreNetConstants.Namespaces">
+            <summary>
+            Default namespaces
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Constants.KoreNetConstants.CacheKeys">
+            <summary>
+            Cache keys
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Constants.KoreNetConstants.MessageTopics">
+            <summary>
+            Message queue topics
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Constants.KoreNetConstants.Headers">
+            <summary>
+            HTTP header names
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Constants.KoreNetConstants.ErrorTopics">
+            <summary>
+            Azure Service Bus error topics — error routing table.
+            Every caught error MUST route to the correct topic.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Constants.KoreNetConstants.ChainTopics">
+            <summary>
+            Azure Service Bus KoreChain event topics.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Constants.KoreNetConstants.ServiceNames">
+            <summary>
+            Standard KoreNet service identifiers.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Constants.KoreNetConstants.Build">
+            <summary>
+            Current sovereign build version.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Extensions.KoreSovereignWebExtensions">
+            <summary>
+            Master sovereign web extensions for ASP.NET Core services.
+            Call AddKoreNetSovereign() in Program.cs to wire all cross-cutting concerns:
+              - Correlation context middleware
+              - Audit request logging
+              - Standardized /healthz and /readyz endpoints
+              - Structured error event bus
+              - KoreChain event bus
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Extensions.KoreSovereignWebExtensions.AddKoreNetSovereign(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.String,System.String)">
+            <summary>
+            Adds all KoreNet sovereign services to the DI container.
+            Call this in WebApplicationBuilder.Services.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Extensions.KoreSovereignWebExtensions.UseKoreNetSovereign(Microsoft.AspNetCore.Builder.IApplicationBuilder,System.String)">
+            <summary>
+            Registers correlation and audit middleware in the ASP.NET Core pipeline.
+            Call this after app.UseRouting() but before app.UseAuthorization().
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Extensions.KoreSovereignWebExtensions.MapKoreNetHealth(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)">
+            <summary>
+            Maps the /healthz and /readyz endpoints.
+            Call this after app.UseRouting() — typically app.MapKoreNetHealth().
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Extensions.KoreServiceMetadata">
+            <summary>Service metadata registered in DI for health endpoint responses.</summary>
+        </member>
+        <member name="M:KoreNet.Shared.Extensions.KoreServiceMetadata.#ctor(System.String,System.String)">
+            <summary>Service metadata registered in DI for health endpoint responses.</summary>
+        </member>
+        <member name="T:KoreNet.Shared.Extensions.ServiceCollectionExtensions">
+            <summary>
+            Extension methods for IServiceCollection
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Extensions.ServiceCollectionExtensions.AddKoreNetShared(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds KoreNet.Shared services to the service collection
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Helpers.DateTimeHelper">
+            <summary>
+            DateTime helper utilities
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Helpers.DateTimeHelper.GetIso8601Timestamp">
+            <summary>
+            Gets the current UTC timestamp in ISO 8601 format
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Helpers.DateTimeHelper.GetUnixTimestamp">
+            <summary>
+            Gets the current Unix timestamp in seconds
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Helpers.DateTimeHelper.GetUnixTimestampMillis">
+            <summary>
+            Gets the current Unix timestamp in milliseconds
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Helpers.DateTimeHelper.FromUnixTimestamp(System.Int64)">
+            <summary>
+            Converts Unix timestamp to DateTime
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Helpers.DateTimeHelper.FromUnixTimestampMillis(System.Int64)">
+            <summary>
+            Converts Unix timestamp in milliseconds to DateTime
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Helpers.DateTimeHelper.IsWithinBusinessHours(System.DateTime)">
+            <summary>
+            Checks if a datetime is within business hours (9 AM - 5 PM UTC)
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Helpers.DateTimeHelper.GetNextBusinessDay(System.DateTime)">
+            <summary>
+            Gets the next business day
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Middleware.AuditMiddleware">
+            <summary>
+            ASP.NET Core middleware that logs structured audit entries for every inbound HTTP request.
+            Captures method, path, status code, duration, and correlation ID.
+            Exempt paths: /health, /healthz, /readyz, /metrics, /favicon.ico
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Middleware.CorrelationMiddleware">
+            <summary>
+            ASP.NET Core middleware that extracts or creates a CorrelationContext for every request.
+            Propagates X-Correlation-Id, X-Kore-Id, X-UETR, and X-Trace-Id headers inbound/outbound.
+            This middleware MUST be registered early in the pipeline (before controllers and services).
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry">
+            <summary>
+            Represents a single entry in the agent's conversation memory.
+            Each entry captures a command, its context, and the outcome.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.Id">
+            <summary>
+            Unique entry ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.ConversationId">
+            <summary>
+            Teams conversation ID this entry belongs to
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.UserAadId">
+            <summary>
+            AAD Object ID of the user who issued the command
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.UserDisplayName">
+            <summary>
+            Display name of the user
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.Command">
+            <summary>
+            The command that was executed (e.g., TRACE, ESCALATE, CASE)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.Args">
+            <summary>
+            Raw command arguments
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.CaseId">
+            <summary>
+            Case ID if the command was related to a case
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.KoreId">
+            <summary>
+            KoreId if the command referenced a transaction
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.Bank">
+            <summary>
+            Bank code if the command referenced a bank
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.Success">
+            <summary>
+            Whether the command succeeded
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.Summary">
+            <summary>
+            Brief summary of the command outcome
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.CorrelationId">
+            <summary>
+            Correlation ID for tracing
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentMemoryEntry.Timestamp">
+            <summary>
+            When the entry was created
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.AgentConversationMemory">
+            <summary>
+            Represents the agent's memory for a specific conversation.
+            Tracks recent commands, active case context, and user interactions.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentConversationMemory.ConversationId">
+            <summary>
+            Teams conversation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentConversationMemory.ActiveCaseId">
+            <summary>
+            The currently active case in this conversation (last referenced case)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentConversationMemory.ActiveBank">
+            <summary>
+            Bank context for this conversation (last referenced bank)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentConversationMemory.ActiveKoreId">
+            <summary>
+            Last KoreId referenced in this conversation
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentConversationMemory.Entries">
+            <summary>
+            Recent command history for this conversation (most recent first)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentConversationMemory.CreatedAt">
+            <summary>
+            When this conversation memory was first created
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentConversationMemory.LastActivityAt">
+            <summary>
+            When this conversation memory was last updated
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentConversationMemory.CommandCount">
+            <summary>
+            Number of commands processed in this conversation
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.AgentConversationMemory.KnownUsers">
+            <summary>
+            Map of user AAD IDs to display names seen in this conversation
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.KoreNetEventDto">
+            <summary>
+            KoreNet event DTO for Teams integration.
+            Represents events published to Teams channels.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.EventType">
+            <summary>
+            Event type (e.g., PAYMENT.LIMBO_DETECTED)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.Severity">
+            <summary>
+            Severity level (INFO/WARN/CRITICAL)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.CorrelationId">
+            <summary>
+            Correlation ID for tracing
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.Trn">
+            <summary>
+            Transaction Reference Number
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.Bank">
+            <summary>
+            Bank identifier
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.Amount">
+            <summary>
+            Transaction amount
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.Currency">
+            <summary>
+            Currency code (ISO 4217)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.Timestamp">
+            <summary>
+            Event timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.Tags">
+            <summary>
+            Additional tags/metadata
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.HumanSummary">
+            <summary>
+            Human-readable summary (short)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.NextAction">
+            <summary>
+            Next action recommendation (short, actionable)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.CurrentMilestone">
+            <summary>
+            Current payment milestone
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.SourceSystem">
+            <summary>
+            Source system that generated the event
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.BeneficiaryName">
+            <summary>
+            Beneficiary name (redacted if needed)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.KoreNetEventDto.AccountLast4">
+            <summary>
+            Last 4 digits of account number (for display)
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsCaseDto">
+            <summary>
+            Teams case DTO for case management.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.Id">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.Trn">
+            <summary>
+            Transaction Reference Number
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.Bank">
+            <summary>
+            Bank identifier
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.Severity">
+            <summary>
+            Severity level
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.State">
+            <summary>
+            Case state
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.StateString">
+            <summary>
+            State as string
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.TeamsTeamId">
+            <summary>
+            Teams Team ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.TeamsChannelId">
+            <summary>
+            Teams Channel ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.TeamsMessageId">
+            <summary>
+            Teams Message ID (root thread)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.TeamsWebUrl">
+            <summary>
+            Teams Web URL for deep linking to the thread
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.Amount">
+            <summary>
+            Transaction amount
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.Currency">
+            <summary>
+            Currency code
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.CurrentMilestone">
+            <summary>
+            Current payment milestone
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.HumanSummary">
+            <summary>
+            Human-readable summary
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.NextAction">
+            <summary>
+            Next action recommendation
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.CaseUrl">
+            <summary>
+            Case URL for deep linking
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.PackUrl">
+            <summary>
+            Escalation pack URL
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.EventType">
+            <summary>
+            Event type that created this case
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.ResolvedBy">
+            <summary>
+            Resolved by actor
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.ResolutionProof">
+            <summary>
+            Resolution proof reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.CreatedAt">
+            <summary>
+            Created timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.UpdatedAt">
+            <summary>
+            Updated timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.ResolvedAt">
+            <summary>
+            Resolved timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsCaseDto.TimeToResolve">
+            <summary>
+            Time to resolve (if resolved)
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto">
+            <summary>
+            Teams approval DTO for approval workflow.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.Id">
+            <summary>
+            Approval ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.RequiredGroups">
+            <summary>
+            Required groups for approval (JSON array)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.Status">
+            <summary>
+            Approval status
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.StatusString">
+            <summary>
+            Status as string
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.ActionName">
+            <summary>
+            Action name being approved
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.ActionHash">
+            <summary>
+            Action hash for verification
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.ActionHashShort">
+            <summary>
+            Short action hash for display
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.RequestedByAadId">
+            <summary>
+            Requested by actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.RequestedByDisplayName">
+            <summary>
+            Requested by actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.Decisions">
+            <summary>
+            Decisions made on this approval
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.CreatedAt">
+            <summary>
+            Created timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.CompletedAt">
+            <summary>
+            Completed timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.ExpiresAt">
+            <summary>
+            Expiration timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.IsComplete">
+            <summary>
+            Whether approval is complete (approved or rejected)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDto.IsApproved">
+            <summary>
+            Whether approval is approved
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto">
+            <summary>
+            Teams approval decision DTO.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto.Id">
+            <summary>
+            Decision ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto.ApprovalId">
+            <summary>
+            Approval ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto.ActorAadId">
+            <summary>
+            Actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto.ActorDisplayName">
+            <summary>
+            Actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto.ActorGroup">
+            <summary>
+            Actor group (Treasury/Compliance)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto.Decision">
+            <summary>
+            Decision (Approve/Reject)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto.DecisionString">
+            <summary>
+            Decision as string
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto.Reason">
+            <summary>
+            Reason for decision
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto.Timestamp">
+            <summary>
+            Decision timestamp
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.EscalationPackDto">
+            <summary>
+            Escalation pack DTO.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalationPackDto.Id">
+            <summary>
+            Pack ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalationPackDto.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalationPackDto.StorageUri">
+            <summary>
+            Storage URI (SAS URL or internal proxy)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalationPackDto.HashSha256">
+            <summary>
+            SHA256 hash of the pack
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalationPackDto.SizeBytes">
+            <summary>
+            Pack size in bytes
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalationPackDto.Contents">
+            <summary>
+            Pack contents manifest
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalationPackDto.CreatedAt">
+            <summary>
+            Created timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalationPackDto.ExpiresAt">
+            <summary>
+            Expiration timestamp for SAS URL
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto">
+            <summary>
+            Teams escalation pack DTO with full details.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.Id">
+            <summary>
+            Pack ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.Trn">
+            <summary>
+            Transaction Reference Number
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.Bank">
+            <summary>
+            Bank identifier
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.StorageUri">
+            <summary>
+            Storage URI (SAS URL or internal proxy)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.HashSha256">
+            <summary>
+            SHA256 hash of the pack
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.FileSizeBytes">
+            <summary>
+            File size in bytes
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.ContentType">
+            <summary>
+            Content type (MIME type)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.FileName">
+            <summary>
+            File name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.Components">
+            <summary>
+            Pack components included
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.GeneratedByAadId">
+            <summary>
+            Generated by actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.GeneratedByDisplayName">
+            <summary>
+            Generated by actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.DownloadCount">
+            <summary>
+            Download count
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.LastDownloadedAt">
+            <summary>
+            Last downloaded timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.ExpiresAt">
+            <summary>
+            Expiration timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalationPackDto.CreatedAt">
+            <summary>
+            Created timestamp
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto">
+            <summary>
+            Teams audit log entry DTO.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.Id">
+            <summary>
+            Log entry ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.CaseId">
+            <summary>
+            Case ID (nullable for system actions)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.ActorAadId">
+            <summary>
+            Actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.ActorDisplayName">
+            <summary>
+            Actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.ActorRole">
+            <summary>
+            Actor role
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.Action">
+            <summary>
+            Action performed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.ActionCategory">
+            <summary>
+            Action category (CASE, APPROVAL, EXECUTION, TRACE, ESCALATION, MESSAGE, CARD, RBAC, SYSTEM)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.PayloadJson">
+            <summary>
+            Action payload (JSON)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.ResponseJson">
+            <summary>
+            Response payload (JSON)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.Success">
+            <summary>
+            Whether action succeeded
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.Error">
+            <summary>
+            Error message if failed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.ErrorCode">
+            <summary>
+            Error code if failed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.DurationMs">
+            <summary>
+            Duration in milliseconds
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.SourceIp">
+            <summary>
+            Source IP address
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.UserAgent">
+            <summary>
+            User agent
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.TeamsChannelId">
+            <summary>
+            Teams channel ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.TeamsMessageId">
+            <summary>
+            Teams message ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsAuditLogDto.Timestamp">
+            <summary>
+            Timestamp
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TraceCommandRequest">
+            <summary>
+            Request DTO for trace command.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandRequest.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandRequest.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandRequest.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandRequest.Trn">
+            <summary>
+            Transaction Reference Number
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandRequest.Bank">
+            <summary>
+            Bank identifier
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandRequest.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandRequest.CardToken">
+            <summary>
+            Card token for verification
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.EscalateCommandRequest">
+            <summary>
+            Request DTO for escalate command.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandRequest.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandRequest.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandRequest.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandRequest.Trn">
+            <summary>
+            Transaction Reference Number
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandRequest.BankTarget">
+            <summary>
+            Target bank for escalation
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandRequest.EscalationNote">
+            <summary>
+            Escalation note (optional)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandRequest.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandRequest.CardToken">
+            <summary>
+            Card token for verification
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest">
+            <summary>
+            Request DTO for approval action.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest.Action">
+            <summary>
+            Action type (approve/reject)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest.Decision">
+            <summary>
+            Decision (APPROVE/REJECT)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest.ApprovalId">
+            <summary>
+            Approval ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest.Bank">
+            <summary>
+            Bank identifier
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest.ActionName">
+            <summary>
+            Action name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest.ActionHash">
+            <summary>
+            Action hash for verification
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest.Reason">
+            <summary>
+            Reason for decision
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionRequest.CardToken">
+            <summary>
+            Card token for verification
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.ExecuteActionRequest">
+            <summary>
+            Request DTO for execute action (Sentinel).
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionRequest.Action">
+            <summary>
+            Action type
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionRequest.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionRequest.Bank">
+            <summary>
+            Bank identifier
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionRequest.ActionName">
+            <summary>
+            Action name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionRequest.ActionHash">
+            <summary>
+            Action hash for verification
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionRequest.LickSignature">
+            <summary>
+            LICK signature for verification
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionRequest.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionRequest.CardToken">
+            <summary>
+            Card token for verification
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.ReleaseCommandRequest">
+            <summary>
+            Request DTO for release command.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandRequest.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandRequest.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandRequest.Trn">
+            <summary>
+            Transaction Reference Number
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandRequest.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.BotMessageRequest">
+            <summary>
+            Request DTO for bot message handling.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.Text">
+            <summary>
+            Message text
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.ChannelId">
+            <summary>
+            Channel ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.TeamId">
+            <summary>
+            Team ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.MessageId">
+            <summary>
+            Message ID (for replies)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.ReplyToId">
+            <summary>
+            Reply to message ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.UserAadId">
+            <summary>
+            User Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.UserDisplayName">
+            <summary>
+            User display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.ConversationId">
+            <summary>
+            Conversation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.ActivityId">
+            <summary>
+            Activity ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.ServiceUrl">
+            <summary>
+            Service URL for bot responses
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageRequest.Attachments">
+            <summary>
+            File attachments included with the message.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest">
+            <summary>
+            Request DTO for card action submit.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.Action">
+            <summary>
+            Action type
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.ApprovalId">
+            <summary>
+            Approval ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.Bank">
+            <summary>
+            Bank identifier
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.Trn">
+            <summary>
+            Transaction Reference Number
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.ActionName">
+            <summary>
+            Action name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.ActionHash">
+            <summary>
+            Action hash
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.Decision">
+            <summary>
+            Decision (for approval actions)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.Reason">
+            <summary>
+            Reason (for approval actions)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.BankTarget">
+            <summary>
+            Bank target (for escalation)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.EscalationNote">
+            <summary>
+            Escalation note
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.LickSignature">
+            <summary>
+            LICK signature (for execute)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardActionSubmitRequest.CardToken">
+            <summary>
+            Card token for verification
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.CardTokenPayload">
+            <summary>
+            Card token payload for signing/verification.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardTokenPayload.Version">
+            <summary>
+            Token version
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardTokenPayload.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardTokenPayload.Action">
+            <summary>
+            Action type
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardTokenPayload.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardTokenPayload.Expiration">
+            <summary>
+            Expiration timestamp (Unix epoch seconds)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardTokenPayload.Nonce">
+            <summary>
+            Nonce for replay prevention
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.LickVerificationRequest">
+            <summary>
+            LICK signature verification request.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationRequest.Signature">
+            <summary>
+            Signature to verify
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationRequest.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationRequest.Action">
+            <summary>
+            Action being executed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationRequest.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationRequest.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationRequest.Timestamp">
+            <summary>
+            Timestamp of the signature
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationRequest.ActorId">
+            <summary>
+            Actor identity
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsMessagePostRequest">
+            <summary>
+            Teams message post request.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostRequest.TeamId">
+            <summary>
+            Team ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostRequest.ChannelId">
+            <summary>
+            Channel ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostRequest.Content">
+            <summary>
+            Message content (HTML or plain text)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostRequest.ReplyToId">
+            <summary>
+            Reply to message ID (for thread replies)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostRequest.AdaptiveCard">
+            <summary>
+            Adaptive card JSON (optional)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostRequest.Importance">
+            <summary>
+            Importance level
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostRequest.Attachments">
+            <summary>
+            File attachments to include in chat context.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsBotMessageDto">
+            <summary>
+            DTO for Teams bot message handling.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsBotMessageDto.Text">
+            <summary>
+            Message text
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsBotMessageDto.ActorAadId">
+            <summary>
+            Actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsBotMessageDto.ActorDisplayName">
+            <summary>
+            Actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsBotMessageDto.ActorGroups">
+            <summary>
+            Actor groups for RBAC
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsBotMessageDto.ChannelId">
+            <summary>
+            Channel ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsBotMessageDto.TeamId">
+            <summary>
+            Team ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsBotMessageDto.MessageId">
+            <summary>
+            Message ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsBotMessageDto.ReplyToId">
+            <summary>
+            Reply to message ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsBotMessageDto.Attachments">
+            <summary>
+            File attachments included with the message.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsMessageAttachmentDto">
+            <summary>
+            DTO for Teams message attachments.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessageAttachmentDto.Id">
+            <summary>
+            Attachment ID.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessageAttachmentDto.Name">
+            <summary>
+            Attachment file name.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessageAttachmentDto.ContentType">
+            <summary>
+            Attachment content type.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessageAttachmentDto.ContentUrl">
+            <summary>
+            Attachment content URL.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsApprovalActionDto">
+            <summary>
+            DTO for Teams approval action.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalActionDto.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalActionDto.ApprovalId">
+            <summary>
+            Approval ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalActionDto.ActorAadId">
+            <summary>
+            Actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalActionDto.ActorDisplayName">
+            <summary>
+            Actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalActionDto.ActorGroups">
+            <summary>
+            Actor groups for RBAC
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalActionDto.Reason">
+            <summary>
+            Reason for decision
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalActionDto.CardToken">
+            <summary>
+            Card token for verification
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsApprovalActionDto.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto">
+            <summary>
+            DTO for Teams execute action (Sentinel).
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.ActionName">
+            <summary>
+            Action name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.ActionHash">
+            <summary>
+            Action hash
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.LickSignature">
+            <summary>
+            LICK signature
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.ActorAadId">
+            <summary>
+            Actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.ActorDisplayName">
+            <summary>
+            Actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.ActorGroups">
+            <summary>
+            Actor groups for RBAC
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.CardToken">
+            <summary>
+            Card token for verification
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsExecuteActionDto.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto">
+            <summary>
+            DTO for Teams trace command.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto.Trn">
+            <summary>
+            Transaction Reference Number
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto.Bank">
+            <summary>
+            Bank identifier
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto.ActorAadId">
+            <summary>
+            Actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto.ActorDisplayName">
+            <summary>
+            Actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto.ActorGroups">
+            <summary>
+            Actor groups for RBAC
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto.CardToken">
+            <summary>
+            Card token for verification
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsTraceCommandDto.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto">
+            <summary>
+            DTO for Teams escalate command.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.Trn">
+            <summary>
+            Transaction Reference Number
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.BankTarget">
+            <summary>
+            Target bank for escalation
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.EscalationNote">
+            <summary>
+            Escalation note
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.ActorAadId">
+            <summary>
+            Actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.ActorDisplayName">
+            <summary>
+            Actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.ActorGroups">
+            <summary>
+            Actor groups for RBAC
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.CardToken">
+            <summary>
+            Card token for verification
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsEscalateCommandDto.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsReleaseCommandDto">
+            <summary>
+            DTO for Teams release command.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsReleaseCommandDto.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsReleaseCommandDto.KoreId">
+            <summary>
+            KoreNet internal ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsReleaseCommandDto.Uetr">
+            <summary>
+            Universal End-to-End Transaction Reference
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsReleaseCommandDto.Trn">
+            <summary>
+            Transaction Reference Number
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsReleaseCommandDto.ActorAadId">
+            <summary>
+            Actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsReleaseCommandDto.ActorDisplayName">
+            <summary>
+            Actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsReleaseCommandDto.ActorGroups">
+            <summary>
+            Actor groups for RBAC
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsReleaseCommandDto.CardToken">
+            <summary>
+            Card token for verification
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsReleaseCommandDto.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TraceCommandResponse">
+            <summary>
+            Response DTO for trace command.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandResponse.Success">
+            <summary>
+            Whether the trace was successful
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandResponse.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandResponse.TracePackId">
+            <summary>
+            Trace pack ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandResponse.TracePackUrl">
+            <summary>
+            Trace pack URL
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandResponse.CurrentMilestone">
+            <summary>
+            Current payment milestone
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandResponse.Summary">
+            <summary>
+            Trace summary
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandResponse.Error">
+            <summary>
+            Error message if failed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandResponse.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TraceCommandResponse.Timestamp">
+            <summary>
+            Timestamp
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.EscalateCommandResponse">
+            <summary>
+            Response DTO for escalate command.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandResponse.Success">
+            <summary>
+            Whether the escalation was successful
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandResponse.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandResponse.EscalationPackId">
+            <summary>
+            Escalation pack ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandResponse.EscalationPackUrl">
+            <summary>
+            Escalation pack URL
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandResponse.TargetChannel">
+            <summary>
+            Target bank channel
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandResponse.TeamsMessageId">
+            <summary>
+            Teams message ID for the escalation
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandResponse.Error">
+            <summary>
+            Error message if failed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandResponse.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.EscalateCommandResponse.Timestamp">
+            <summary>
+            Timestamp
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse">
+            <summary>
+            Response DTO for approval action.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.Success">
+            <summary>
+            Whether the approval action was successful
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.ApprovalId">
+            <summary>
+            Approval ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.Decision">
+            <summary>
+            Decision recorded
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.ApprovalStatus">
+            <summary>
+            Current approval status
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.IsComplete">
+            <summary>
+            Whether approval is complete
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.IsApproved">
+            <summary>
+            Whether approval is approved (dual-control satisfied)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.RemainingGroups">
+            <summary>
+            Remaining required groups
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.Error">
+            <summary>
+            Error message if failed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ApprovalActionResponse.Timestamp">
+            <summary>
+            Timestamp
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.ExecuteActionResponse">
+            <summary>
+            Response DTO for execute action (Sentinel).
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionResponse.Success">
+            <summary>
+            Whether the execution was successful
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionResponse.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionResponse.ExecutionId">
+            <summary>
+            Execution ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionResponse.LickVerified">
+            <summary>
+            LICK verification status
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionResponse.ExecutionStatus">
+            <summary>
+            Execution status
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionResponse.Result">
+            <summary>
+            Result details
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionResponse.Error">
+            <summary>
+            Error message if failed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionResponse.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ExecuteActionResponse.Timestamp">
+            <summary>
+            Timestamp
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.ReleaseCommandResponse">
+            <summary>
+            Response DTO for release command.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandResponse.Success">
+            <summary>
+            Whether the release was initiated successfully
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandResponse.CaseId">
+            <summary>
+            Case ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandResponse.ApprovalId">
+            <summary>
+            Approval ID for the release
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandResponse.Status">
+            <summary>
+            Release status
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandResponse.RequiredApprovers">
+            <summary>
+            Required approvers
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandResponse.Error">
+            <summary>
+            Error message if failed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandResponse.CorrelationId">
+            <summary>
+            Correlation ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ReleaseCommandResponse.Timestamp">
+            <summary>
+            Timestamp
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.BotMessageResponse">
+            <summary>
+            Response DTO for bot message handling.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageResponse.Success">
+            <summary>
+            Whether the message was processed successfully
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageResponse.ResponseMessage">
+            <summary>
+            Response message to send back
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageResponse.AdaptiveCard">
+            <summary>
+            Adaptive card to send (if any)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageResponse.ParsedCommand">
+            <summary>
+            Command that was parsed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.BotMessageResponse.Error">
+            <summary>
+            Error message if failed
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.TeamsMessagePostResponse">
+            <summary>
+            Response DTO for Teams message post.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostResponse.Success">
+            <summary>
+            Whether the message was posted successfully
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostResponse.MessageId">
+            <summary>
+            Message ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostResponse.ThreadId">
+            <summary>
+            Thread ID (for root messages)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostResponse.WebUrl">
+            <summary>
+            Web URL to the message
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.TeamsMessagePostResponse.Error">
+            <summary>
+            Error message if failed
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.LickVerificationResponse">
+            <summary>
+            Response DTO for LICK signature verification.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationResponse.IsValid">
+            <summary>
+            Whether the signature is valid
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationResponse.Status">
+            <summary>
+            Verification status
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationResponse.ActorId">
+            <summary>
+            Actor identity verified
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationResponse.SignatureTimestamp">
+            <summary>
+            Signature timestamp
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.LickVerificationResponse.Error">
+            <summary>
+            Error message if invalid
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.CardTokenVerificationResponse">
+            <summary>
+            Response DTO for card token verification.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardTokenVerificationResponse.IsValid">
+            <summary>
+            Whether the token is valid
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardTokenVerificationResponse.Payload">
+            <summary>
+            Parsed token payload
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.CardTokenVerificationResponse.Error">
+            <summary>
+            Error message if invalid
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.RbacEvaluationResponse">
+            <summary>
+            Response DTO for RBAC evaluation.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.RbacEvaluationResponse.Allowed">
+            <summary>
+            Whether access is allowed
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.RbacEvaluationResponse.IsAuthorized">
+            <summary>
+            Whether the actor is authorized (alias for Allowed)
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.RbacEvaluationResponse.ActorAadId">
+            <summary>
+            Actor Azure AD ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.RbacEvaluationResponse.ActorDisplayName">
+            <summary>
+            Actor display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.RbacEvaluationResponse.Roles">
+            <summary>
+            Actor roles
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.RbacEvaluationResponse.Groups">
+            <summary>
+            Actor groups
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.RbacEvaluationResponse.MatchedRole">
+            <summary>
+            The role that matched for authorization
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.RbacEvaluationResponse.DenialReason">
+            <summary>
+            Denial reason if not allowed
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.DTOs.ChannelRoutingResult">
+            <summary>
+            Channel routing result.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ChannelRoutingResult.TeamId">
+            <summary>
+            Team ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ChannelRoutingResult.ChannelId">
+            <summary>
+            Channel ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ChannelRoutingResult.ChannelName">
+            <summary>
+            Channel name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ChannelRoutingResult.Category">
+            <summary>
+            Channel category
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.DTOs.ChannelRoutingResult.IsBankSpecific">
+            <summary>
+            Whether this is a bank-specific channel
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory">
+            <summary>
+            Interface for creating Adaptive Cards for Teams.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory.CreateTraceCard(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,System.String,System.Guid)">
+            <summary>
+            Creates a Trace Card for operators.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="cardToken">Signed card token</param>
+            <param name="correlationId">Correlation ID</param>
+            <returns>Adaptive Card JSON</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory.CreateEscalateCard(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,System.String,System.Guid)">
+            <summary>
+            Creates an Escalate Card for operators.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="cardToken">Signed card token</param>
+            <param name="correlationId">Correlation ID</param>
+            <returns>Adaptive Card JSON</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory.CreateApprovalCard(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,KoreNet.Shared.Teams.DTOs.TeamsApprovalDto,System.String)">
+            <summary>
+            Creates an Approval Card for Treasury/Compliance approvers.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="approvalDto">Approval data</param>
+            <param name="cardToken">Signed card token</param>
+            <returns>Adaptive Card JSON</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory.CreateApprovalCard(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,KoreNet.Shared.Teams.DTOs.TeamsApprovalDto,System.String,System.Guid)">
+            <summary>
+            Creates an Approval Card for Treasury/Compliance approvers with correlation ID.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="approvalDto">Approval data</param>
+            <param name="cardToken">Signed card token</param>
+            <param name="correlationId">Correlation ID</param>
+            <returns>Adaptive Card JSON</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory.CreateExecuteCard(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,KoreNet.Shared.Teams.DTOs.TeamsApprovalDto,System.String,System.Guid)">
+            <summary>
+            Creates an Execute Card for Sentinel executors.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="approvalDto">Approval data (must be approved)</param>
+            <param name="cardToken">Signed card token</param>
+            <param name="correlationId">Correlation ID</param>
+            <returns>Adaptive Card JSON</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory.CreateCaseSummaryCard(KoreNet.Shared.Teams.DTOs.TeamsCaseDto)">
+            <summary>
+            Creates a Case Summary Card.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <returns>Adaptive Card JSON</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory.CreateErrorCard(System.String,System.Nullable{System.Guid},System.Guid)">
+            <summary>
+            Creates an Error Card.
+            </summary>
+            <param name="errorMessage">Error message</param>
+            <param name="caseId">Case ID (optional)</param>
+            <param name="correlationId">Correlation ID</param>
+            <returns>Adaptive Card JSON</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory.CreateSuccessCard(System.String,System.Nullable{System.Guid},System.String)">
+            <summary>
+            Creates a Success Card.
+            </summary>
+            <param name="message">Success message</param>
+            <param name="caseId">Case ID (optional)</param>
+            <param name="details">Additional details</param>
+            <returns>Adaptive Card JSON</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory.ValidateCard(System.String)">
+            <summary>
+            Validates an Adaptive Card JSON.
+            </summary>
+            <param name="cardJson">Card JSON to validate</param>
+            <returns>True if valid</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAdaptiveCardFactory.SubstituteVariables(System.String,System.Collections.Generic.IDictionary{System.String,System.String})">
+            <summary>
+            Substitutes variables in a card template.
+            </summary>
+            <param name="template">Card template with ${variable} placeholders</param>
+            <param name="variables">Variable values</param>
+            <returns>Card JSON with substituted values</returns>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.IAgentMemoryStore">
+            <summary>
+            Interface for the Teams agent memory store.
+            Tracks conversation context, recent commands, and active case/transaction references
+            so the bot can provide contextual responses across multiple interactions.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAgentMemoryStore.GetConversationMemoryAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets the conversation memory for a specific conversation.
+            Returns null if no memory exists for this conversation.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAgentMemoryStore.RecordCommandAsync(KoreNet.Shared.Teams.DTOs.AgentMemoryEntry,System.Threading.CancellationToken)">
+            <summary>
+            Records a command execution in the conversation memory.
+            Creates the conversation memory if it doesn't exist.
+            Updates active context (case, bank, koreId) based on the entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAgentMemoryStore.SetActiveCaseAsync(System.String,System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Sets the active case context for a conversation.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAgentMemoryStore.GetActiveCaseAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets the active case ID for a conversation, if any.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAgentMemoryStore.GetRecentEntriesAsync(System.String,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets recent command entries for a conversation.
+            </summary>
+            <param name="conversationId">Teams conversation ID</param>
+            <param name="limit">Maximum number of entries to return</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAgentMemoryStore.ClearConversationMemoryAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Clears the memory for a specific conversation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.IAuditWriter">
+            <summary>
+            Interface for Teams audit log writing.
+            Records all actions for compliance and debugging.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.WriteAsync(System.Nullable{System.Guid},System.String,System.String,System.String,System.String,System.String,System.Object,System.Object,System.Guid,System.Boolean,System.String,System.String,System.Nullable{System.Int64},System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Writes a comprehensive audit log entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.WriteCaseActionAsync(System.Guid,System.String,System.String,System.String,System.String,System.Object,System.Guid,System.Boolean,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Writes an audit log entry for a case action.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.WriteApprovalActionAsync(System.Guid,System.Guid,System.String,System.String,System.String,System.String,System.Int32,System.String,System.Guid,System.Boolean,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Writes an audit log entry for an approval action.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.WriteExecutionActionAsync(System.Guid,System.String,System.String,System.String,System.String,System.Boolean,System.String,System.Guid,System.Boolean,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Writes an audit log entry for an execution action.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.WriteTraceActionAsync(System.Guid,System.String,System.String,System.Nullable{System.Guid},System.Nullable{System.Guid},System.String,System.Guid,System.Boolean,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Writes an audit log entry for a trace action.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.WriteEscalationActionAsync(System.Guid,System.String,System.String,System.String,System.String,System.Guid,System.Boolean,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Writes an audit log entry for an escalation action.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.WriteMessageActionAsync(System.Nullable{System.Guid},System.String,System.String,System.String,System.Guid,System.Boolean,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Writes an audit log entry for a Teams message action.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.WriteCardActionAsync(System.Guid,System.String,System.String,System.String,System.String,System.Boolean,System.Guid,System.Boolean,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Writes an audit log entry for a card action.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.WriteRbacActionAsync(System.String,System.String,System.String,System.Boolean,System.String,System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Writes an audit log entry for an RBAC check.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.WriteSystemActionAsync(System.String,System.Object,System.Guid,System.Boolean,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Writes an audit log entry for a system action.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.GetAuditLogsByCaseAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets audit logs for a case.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.GetAuditLogsByCorrelationAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets audit logs by correlation ID.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.GetAuditLogsByActorAsync(System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Gets audit logs by actor.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.GetAuditLogsByActionAsync(System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Gets audit logs by action type.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IAuditWriter.GetFailedActionsAsync(System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Gets failed actions.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner">
+            <summary>
+            Interface for Adaptive Card token signing and verification.
+            Provides anti-spoof protection for card submissions.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner.CreateToken(System.Guid,System.String,System.Guid,System.Nullable{System.Int32})">
+            <summary>
+            Creates a signed card token.
+            </summary>
+            <param name="caseId">Case ID</param>
+            <param name="action">Action type (trace, escalate, approve, reject, execute)</param>
+            <param name="correlationId">Correlation ID</param>
+            <param name="ttlSeconds">Token time-to-live in seconds (null for default)</param>
+            <returns>Signed token string</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner.CreateToken(KoreNet.Shared.Teams.DTOs.CardTokenPayload)">
+            <summary>
+            Creates a signed card token with custom payload.
+            </summary>
+            <param name="payload">Token payload</param>
+            <returns>Signed token string</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner.VerifyToken(System.String,System.Guid,System.String)">
+            <summary>
+            Verifies a card token.
+            </summary>
+            <param name="token">Token to verify</param>
+            <param name="expectedCaseId">Expected case ID</param>
+            <param name="expectedAction">Expected action</param>
+            <returns>Verification response</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner.VerifyToken(System.String)">
+            <summary>
+            Verifies a card token without action validation.
+            </summary>
+            <param name="token">Token to verify</param>
+            <returns>Verification response with payload</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner.IsNonceUsedAsync(System.String)">
+            <summary>
+            Checks if a nonce has been used (replay protection).
+            </summary>
+            <param name="nonce">Nonce to check</param>
+            <returns>True if nonce has been used</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner.MarkNonceUsedAsync(System.String,System.DateTimeOffset)">
+            <summary>
+            Marks a nonce as used.
+            </summary>
+            <param name="nonce">Nonce to mark</param>
+            <param name="expirationTime">When the nonce record can be cleaned up</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner.CleanupExpiredNoncesAsync(System.Threading.CancellationToken)">
+            <summary>
+            Cleans up expired nonce records.
+            </summary>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Number of records cleaned up</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner.GenerateNonce">
+            <summary>
+            Generates a cryptographically secure nonce.
+            </summary>
+            <returns>Nonce string</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner.ValidateTokenAsync(System.String)">
+            <summary>
+            Validates a card token asynchronously.
+            </summary>
+            <param name="token">Token to validate</param>
+            <returns>Validation result with IsValid and Error properties</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICardTokenSigner.GenerateTokenAsync(System.Guid,System.String,System.Guid)">
+            <summary>
+            Generates a signed card token asynchronously.
+            </summary>
+            <param name="caseId">Case ID</param>
+            <param name="action">Action type</param>
+            <param name="correlationId">Correlation ID</param>
+            <returns>Signed token string</returns>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.CardTokenValidationResult">
+            <summary>
+            Result of card token validation.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.CardTokenValidationResult.IsValid">
+            <summary>
+            Whether the token is valid.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.CardTokenValidationResult.Error">
+            <summary>
+            Error message if validation failed.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.CardTokenValidationResult.Success">
+            <summary>
+            Creates a successful validation result.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.CardTokenValidationResult.Failure(System.String)">
+            <summary>
+            Creates a failed validation result.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.ICaseService">
+            <summary>
+            Interface for Teams case service.
+            Manages case lifecycle and Teams thread mapping.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.CreateCaseAsync(KoreNet.Shared.Teams.DTOs.KoreNetEventDto,System.Threading.CancellationToken)">
+            <summary>
+            Creates a new case from a KoreNet event.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.GetCaseAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets a case by ID.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.FindCaseByKoreIdAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Finds an existing case by KoreId.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.FindCaseByUetrAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Finds an existing case by UETR.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.FindCaseByTrnAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Finds an existing case by TRN.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.FindOrCreateCaseAsync(KoreNet.Shared.Teams.DTOs.KoreNetEventDto,System.Threading.CancellationToken)">
+            <summary>
+            Finds or creates a case for an event.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.UpdateCaseStateAsync(System.Guid,System.Int32,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Updates the case state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.UpdateTeamsThreadAsync(System.Guid,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Updates the Teams thread mapping for a case.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.UpdateCaseDetailsAsync(System.Guid,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Updates the case with current milestone and summary.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.ResolveCaseAsync(System.Guid,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Resolves a case.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.GetCasesByBankAsync(System.String,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>
+            Gets cases by bank and state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.GetOpenCasesAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets open cases.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.GetCaseUrl(System.Guid)">
+            <summary>
+            Gets the case URL for deep linking.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseService.SetPackUrlAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Sets the escalation pack URL for a case.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.ICaseStateMachine">
+            <summary>
+            Interface for case state machine.
+            Computes state transitions based on events and posts updates to Teams.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseStateMachine.ProcessEvent(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,KoreNet.Shared.Teams.DTOs.KoreNetEventDto)">
+            <summary>
+            Processes an event and computes the next state.
+            </summary>
+            <param name="caseDto">Current case data</param>
+            <param name="eventDto">Event to process</param>
+            <returns>State transition result</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseStateMachine.GetValidTransitions(System.Int32)">
+            <summary>
+            Gets the valid transitions from a given state.
+            </summary>
+            <param name="currentState">Current state</param>
+            <returns>List of valid next states</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseStateMachine.IsValidTransition(System.Int32,System.Int32)">
+            <summary>
+            Checks if a transition is valid.
+            </summary>
+            <param name="fromState">Current state</param>
+            <param name="toState">Target state</param>
+            <returns>True if transition is valid</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseStateMachine.GetStateName(System.Int32)">
+            <summary>
+            Gets the state name for display.
+            </summary>
+            <param name="state">State value</param>
+            <returns>State name</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseStateMachine.ShouldAutoResolve(System.String)">
+            <summary>
+            Determines if a case should be auto-resolved based on milestone.
+            </summary>
+            <param name="milestone">Current milestone</param>
+            <returns>True if case should be resolved</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseStateMachine.IsLimboDetected(System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Determines if limbo is detected based on milestones.
+            </summary>
+            <param name="presentMilestones">Milestones that are present</param>
+            <param name="missingMilestones">Milestones that are missing</param>
+            <returns>True if limbo is detected</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseStateMachine.GetRecommendedNextAction(System.Int32,System.String)">
+            <summary>
+            Gets the recommended next action for a state.
+            </summary>
+            <param name="state">Current state</param>
+            <param name="eventType">Event type that caused the state</param>
+            <returns>Recommended next action</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ICaseStateMachine.ComputeNextState(System.Int32,System.String)">
+            <summary>
+            Computes the next state based on current state and event type.
+            </summary>
+            <param name="currentState">Current state</param>
+            <param name="eventType">Event type</param>
+            <returns>Next state</returns>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.StateTransitionResult">
+            <summary>
+            Result of a state transition.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.TransitionOccurred">
+            <summary>
+            Whether a transition occurred.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.PreviousState">
+            <summary>
+            Previous state.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.NewState">
+            <summary>
+            New state.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.PreviousStateName">
+            <summary>
+            Previous state name.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.NewStateName">
+            <summary>
+            New state name.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.TransitionSummary">
+            <summary>
+            Summary of the transition.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.NextAction">
+            <summary>
+            Recommended next action.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.ShouldResolve">
+            <summary>
+            Whether the case should be resolved.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.ShouldNotifyTeams">
+            <summary>
+            Whether Teams should be notified.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.NoTransition(System.Int32,System.String)">
+            <summary>
+            Creates a no-transition result.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.StateTransitionResult.Transition(System.Int32,System.Int32,System.String,System.String,System.String,System.String,System.Boolean)">
+            <summary>
+            Creates a transition result.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.IEscalationPackService">
+            <summary>
+            Interface for escalation pack service.
+            Generates and manages bank technician evidence packs.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IEscalationPackService.GeneratePackAsync(System.Guid,System.Nullable{System.Guid},System.Nullable{System.Guid},System.String,System.String,System.String,System.String,System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Generates an escalation pack for a case.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IEscalationPackService.GetPackAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets an escalation pack by ID.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IEscalationPackService.GetPackByCaseAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets the latest escalation pack for a case.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IEscalationPackService.GetPacksByCaseAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets all escalation packs for a case.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IEscalationPackService.GetPackUrl(System.Guid)">
+            <summary>
+            Gets the pack URL for a case.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IEscalationPackService.GetPackDownloadUrlAsync(System.Guid,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets a pre-signed URL for downloading the pack.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IEscalationPackService.GetPackContentAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets the pack content as a byte array.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IEscalationPackService.RecordDownloadAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Records a pack download.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IEscalationPackService.ValidatePackHashAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Validates pack integrity using SHA256 hash.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IEscalationPackService.GetPacksByBankAsync(System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Gets packs by bank.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher">
+            <summary>
+            Interface for publishing KoreNet events to the message bus.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishEventAsync(KoreNet.Shared.Teams.DTOs.KoreNetEventDto,System.Threading.CancellationToken)">
+            <summary>
+            Publishes a KoreNet event to the message bus.
+            </summary>
+            <param name="eventDto">Event to publish</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishPaymentLimboDetectedAsync(System.Guid,System.Nullable{System.Guid},System.String,System.String,System.Decimal,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Publishes a payment limbo detected event.
+            </summary>
+            <param name="koreId">KoreNet internal ID</param>
+            <param name="uetr">Universal End-to-End Transaction Reference</param>
+            <param name="trn">Transaction Reference Number</param>
+            <param name="bank">Bank identifier</param>
+            <param name="amount">Transaction amount</param>
+            <param name="currency">Currency code</param>
+            <param name="currentMilestone">Current payment milestone</param>
+            <param name="summary">Human-readable summary</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishPaymentStateChangedAsync(System.Guid,System.Nullable{System.Guid},System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Publishes a payment state changed event.
+            </summary>
+            <param name="koreId">KoreNet internal ID</param>
+            <param name="uetr">Universal End-to-End Transaction Reference</param>
+            <param name="trn">Transaction Reference Number</param>
+            <param name="bank">Bank identifier</param>
+            <param name="previousMilestone">Previous payment milestone</param>
+            <param name="newMilestone">New payment milestone</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishCaseCreatedAsync(System.Guid,System.Guid,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Publishes a case created event.
+            </summary>
+            <param name="caseId">Case ID</param>
+            <param name="koreId">KoreNet internal ID</param>
+            <param name="bank">Bank identifier</param>
+            <param name="severity">Severity level</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishCaseResolvedAsync(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Publishes a case resolved event.
+            </summary>
+            <param name="caseId">Case ID</param>
+            <param name="koreId">KoreNet internal ID</param>
+            <param name="resolution">Resolution details</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishApprovalRequestedAsync(System.Guid,System.Guid,System.String,System.Collections.Generic.IEnumerable{System.String},System.Threading.CancellationToken)">
+            <summary>
+            Publishes an approval requested event.
+            </summary>
+            <param name="caseId">Case ID</param>
+            <param name="approvalId">Approval ID</param>
+            <param name="actionName">Action requiring approval</param>
+            <param name="requiredGroups">Required approval groups</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishApprovalCompletedAsync(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Publishes an approval completed event.
+            </summary>
+            <param name="caseId">Case ID</param>
+            <param name="approvalId">Approval ID</param>
+            <param name="status">Final approval status</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishSentinelExecutionStartedAsync(System.Guid,System.Guid,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Publishes a Sentinel execution started event.
+            </summary>
+            <param name="caseId">Case ID</param>
+            <param name="executionId">Execution ID</param>
+            <param name="actionName">Action being executed</param>
+            <param name="actorId">Executor ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishSentinelExecutionCompletedAsync(System.Guid,System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Publishes a Sentinel execution completed event.
+            </summary>
+            <param name="caseId">Case ID</param>
+            <param name="executionId">Execution ID</param>
+            <param name="result">Execution result</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishFundsVisibleAsync(System.Guid,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Publishes a funds visible event.
+            </summary>
+            <param name="koreId">KoreNet internal ID</param>
+            <param name="bank">Bank identifier</param>
+            <param name="proofRef">Proof reference</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IKoreNetEventPublisher.PublishFundsSpendableAsync(System.Guid,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Publishes a funds spendable event.
+            </summary>
+            <param name="koreId">KoreNet internal ID</param>
+            <param name="bank">Bank identifier</param>
+            <param name="proofRef">Proof reference</param>
+            <param name="cancellationToken">Cancellation token</param>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.ILickSignatureVerifier">
+            <summary>
+            Interface for LICK signature verification.
+            Validates signatures for Sentinel execution gating.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ILickSignatureVerifier.VerifySignatureAsync(KoreNet.Shared.Teams.DTOs.LickVerificationRequest,System.Threading.CancellationToken)">
+            <summary>
+            Verifies a LICK signature for an execution request.
+            </summary>
+            <param name="request">Verification request containing signature and action details</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Verification response</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ILickSignatureVerifier.VerifySignatureAsync(System.String,System.Guid,System.String,System.Nullable{System.Guid},System.Nullable{System.Guid},System.DateTimeOffset,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Verifies a LICK signature with explicit parameters.
+            </summary>
+            <param name="signature">The signature to verify</param>
+            <param name="caseId">Case ID</param>
+            <param name="action">Action being executed</param>
+            <param name="koreId">KoreNet internal ID</param>
+            <param name="uetr">Universal End-to-End Transaction Reference</param>
+            <param name="timestamp">Signature timestamp</param>
+            <param name="actorId">Actor ID (Sentinel user)</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Verification response</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ILickSignatureVerifier.IsSignatureFresh(System.DateTimeOffset)">
+            <summary>
+            Validates signature freshness (within acceptable time window).
+            </summary>
+            <param name="signatureTimestamp">Timestamp from the signature</param>
+            <returns>True if signature is fresh</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ILickSignatureVerifier.ComputeActionHash(System.Guid,System.String,System.Nullable{System.Guid},System.Nullable{System.Guid},System.DateTimeOffset)">
+            <summary>
+            Computes the action hash for verification.
+            </summary>
+            <param name="caseId">Case ID</param>
+            <param name="action">Action name</param>
+            <param name="koreId">KoreNet internal ID</param>
+            <param name="uetr">Universal End-to-End Transaction Reference</param>
+            <param name="timestamp">Timestamp</param>
+            <returns>Action hash</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ILickSignatureVerifier.IsHealthyAsync(System.Threading.CancellationToken)">
+            <summary>
+            Checks if the LICK service is healthy.
+            </summary>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>True if service is healthy</returns>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator">
+            <summary>
+            Interface for RBAC evaluation based on Azure AD groups.
+            Enforces role-based access control for Teams operations.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.Evaluate(System.String,System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Evaluates if an actor is authorized for an action.
+            </summary>
+            <param name="actorAadId">Actor Azure AD ID</param>
+            <param name="actorGroups">Actor's group memberships</param>
+            <param name="requiredRoles">Required roles for the action</param>
+            <returns>Evaluation response</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.EvaluateForAction(System.String,System.Collections.Generic.IEnumerable{System.String},System.String)">
+            <summary>
+            Evaluates if an actor can perform a specific action type.
+            </summary>
+            <param name="actorAadId">Actor Azure AD ID</param>
+            <param name="actorGroups">Actor's group memberships</param>
+            <param name="actionType">Action type (trace, escalate, approve, execute, etc.)</param>
+            <returns>Evaluation response</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.GetRolesForGroups(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Gets the roles for an actor based on their group memberships.
+            </summary>
+            <param name="actorGroups">Actor's group memberships</param>
+            <returns>List of roles</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.MapGroupToRole(System.String)">
+            <summary>
+            Maps an Azure AD group name to a KoreNet role.
+            </summary>
+            <param name="groupName">Azure AD group name</param>
+            <returns>KoreNet role or null if no mapping</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.HasRole(System.Collections.Generic.IEnumerable{System.String},System.String)">
+            <summary>
+            Checks if an actor has a specific role.
+            </summary>
+            <param name="actorGroups">Actor's group memberships</param>
+            <param name="role">Role to check</param>
+            <returns>True if actor has the role</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.IsOperator(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Checks if an actor is an operator.
+            </summary>
+            <param name="actorGroups">Actor's group memberships</param>
+            <returns>True if actor is an operator</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.IsTreasuryApprover(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Checks if an actor is a treasury approver.
+            </summary>
+            <param name="actorGroups">Actor's group memberships</param>
+            <returns>True if actor is a treasury approver</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.IsComplianceApprover(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Checks if an actor is a compliance approver.
+            </summary>
+            <param name="actorGroups">Actor's group memberships</param>
+            <returns>True if actor is a compliance approver</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.IsSentinelExecutor(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Checks if an actor is a Sentinel executor.
+            </summary>
+            <param name="actorGroups">Actor's group memberships</param>
+            <returns>True if actor is a Sentinel executor</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.IsAdmin(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Checks if an actor is an admin.
+            </summary>
+            <param name="actorGroups">Actor's group memberships</param>
+            <returns>True if actor is an admin</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.GetRequiredRolesForAction(System.String)">
+            <summary>
+            Gets the required roles for an action type.
+            </summary>
+            <param name="actionType">Action type</param>
+            <returns>Required roles</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.IRbacEvaluator.EvaluateAsync(System.String,System.Collections.Generic.IEnumerable{System.String},System.String,System.String)">
+            <summary>
+            Evaluates if an actor is authorized for an action asynchronously.
+            </summary>
+            <param name="actorAadId">Actor Azure AD ID</param>
+            <param name="actorGroups">Actor's group memberships</param>
+            <param name="requiredRole">Required role for the action</param>
+            <param name="actionType">Action type</param>
+            <returns>Evaluation response</returns>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService">
+            <summary>
+            Interface for Teams approval service.
+            Manages dual-control approval workflows for Treasury and Compliance.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.CreateApprovalAsync(System.Guid,System.String,System.String,System.String,System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Creates a new approval request for a case.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.GetApprovalAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets an approval by ID.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.GetApprovalByCaseAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets the pending approval for a case.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.RecordDecisionAsync(System.Guid,System.String,System.String,System.String,System.Int32,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Records an approval decision from an approver.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.GetDecisionsAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets decisions for an approval.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.IsApprovedAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Checks if approval is approved.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.IsRejectedAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Checks if approval is rejected.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.IsPendingAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Checks if approval is pending.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.HasActorVotedAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Checks if actor has voted on approval.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.HasGroupVotedAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Checks if group has voted on approval.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.CancelApprovalAsync(System.Guid,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Cancels an approval.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.ExpireApprovalAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Expires an approval.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.GetPendingApprovalsAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets all pending approvals.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.ComputeActionHash(System.Guid,System.String,System.Guid)">
+            <summary>
+            Computes action hash for verification.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsApprovalService.ValidateActionHash(System.Guid,System.String,System.Guid,System.String)">
+            <summary>
+            Validates action hash.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.IApprovalService">
+            <summary>
+            Alias for backward compatibility.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.ITeamsClient">
+            <summary>
+            Interface for Teams client operations.
+            Abstracts Microsoft Graph API interactions for Teams messaging.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsClient.PostMessageAsync(System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Posts a message to a Teams channel.
+            </summary>
+            <param name="teamId">Team ID</param>
+            <param name="channelId">Channel ID</param>
+            <param name="content">Message content (HTML or plain text)</param>
+            <param name="importance">Message importance (normal, high, urgent)</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Message post response with message ID</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsClient.ReplyToThreadAsync(System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Replies to an existing message thread.
+            </summary>
+            <param name="teamId">Team ID</param>
+            <param name="channelId">Channel ID</param>
+            <param name="parentMessageId">Parent message ID (thread root)</param>
+            <param name="content">Reply content</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Message post response with reply ID</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsClient.PostAdaptiveCardAsync(System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Posts an Adaptive Card to a Teams channel.
+            </summary>
+            <param name="teamId">Team ID</param>
+            <param name="channelId">Channel ID</param>
+            <param name="adaptiveCardJson">Adaptive Card JSON</param>
+            <param name="fallbackText">Fallback text for clients that don't support cards</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Message post response with message ID</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsClient.ReplyWithAdaptiveCardAsync(System.String,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Replies to a thread with an Adaptive Card.
+            </summary>
+            <param name="teamId">Team ID</param>
+            <param name="channelId">Channel ID</param>
+            <param name="parentMessageId">Parent message ID (thread root)</param>
+            <param name="adaptiveCardJson">Adaptive Card JSON</param>
+            <param name="fallbackText">Fallback text</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Message post response with reply ID</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsClient.UpdateMessageAsync(System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Updates an existing message.
+            </summary>
+            <param name="teamId">Team ID</param>
+            <param name="channelId">Channel ID</param>
+            <param name="messageId">Message ID to update</param>
+            <param name="content">New content</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Success status</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsClient.GetChannelInfoAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets channel information.
+            </summary>
+            <param name="teamId">Team ID</param>
+            <param name="channelId">Channel ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Channel information</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsClient.ListChannelsAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Lists channels in a team.
+            </summary>
+            <param name="teamId">Team ID</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>List of channels</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsClient.IsHealthyAsync(System.Threading.CancellationToken)">
+            <summary>
+            Checks if the client is healthy and can connect to Teams.
+            </summary>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Health status</returns>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.ChannelInfo">
+            <summary>
+            Channel information DTO.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.ChannelInfo.Id">
+            <summary>
+            Channel ID
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.ChannelInfo.DisplayName">
+            <summary>
+            Channel display name
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.ChannelInfo.Description">
+            <summary>
+            Channel description
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.ChannelInfo.WebUrl">
+            <summary>
+            Web URL to the channel
+            </summary>
+        </member>
+        <member name="P:KoreNet.Shared.Teams.Interfaces.ChannelInfo.IsGeneral">
+            <summary>
+            Whether this is the general channel
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer">
+            <summary>
+            Interface for composing Teams messages in the standard KoreNet format.
+            Ensures consistent, human-readable, compliance-safe messaging.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.ComposeRootCaseMessage(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,KoreNet.Shared.Teams.DTOs.KoreNetEventDto)">
+            <summary>
+            Composes the root case thread message.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="eventDto">Triggering event</param>
+            <returns>Formatted message HTML</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.ComposeUpdateMessage(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,System.String,System.String,System.String,System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Composes an update message for a case thread.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="updateSummary">Summary of what changed</param>
+            <param name="delta">Specific changes</param>
+            <param name="nextAction">Recommended next action</param>
+            <param name="evidenceRefs">Evidence references</param>
+            <returns>Formatted message HTML</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.ComposeApprovalRequestMessage(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,KoreNet.Shared.Teams.DTOs.TeamsApprovalDto,System.String)">
+            <summary>
+            Composes an approval request message.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="approvalDto">Approval data</param>
+            <param name="requestedBy">Actor who requested approval</param>
+            <returns>Formatted message HTML</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.ComposeExecutionMessage(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,System.String,System.Boolean,System.String,System.Guid)">
+            <summary>
+            Composes an execution started message.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="executorDisplayName">Executor name</param>
+            <param name="lickVerified">Whether LICK was verified</param>
+            <param name="actionName">Action being executed</param>
+            <param name="correlationId">Correlation ID</param>
+            <returns>Formatted message HTML</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.ComposeResolutionMessage(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,System.String,System.String,System.String,System.TimeSpan)">
+            <summary>
+            Composes a resolution message.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="finalMilestone">Final milestone (VISIBLE or SPENDABLE)</param>
+            <param name="proofRef">Proof reference</param>
+            <param name="closedBy">Who closed the case</param>
+            <param name="timeToResolve">Time taken to resolve</param>
+            <returns>Formatted message HTML</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.ComposeErrorMessage(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,System.String,System.String)">
+            <summary>
+            Composes an error message.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="errorSummary">Error summary (no sensitive details)</param>
+            <param name="nextAction">Recommended next action</param>
+            <returns>Formatted message HTML</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.ComposeTraceCompletedMessage(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,System.String,System.String,System.String)">
+            <summary>
+            Composes a trace completed message.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="packUrl">Escalation pack URL</param>
+            <param name="currentMilestone">Current milestone</param>
+            <param name="summary">Trace summary</param>
+            <returns>Formatted message HTML</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.ComposeEscalationMessage(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,System.String,System.String,System.String)">
+            <summary>
+            Composes an escalation message.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="targetBank">Target bank for escalation</param>
+            <param name="packUrl">Escalation pack URL</param>
+            <param name="escalationNote">Optional escalation note</param>
+            <returns>Formatted message HTML</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.ComposeApprovalDecisionMessage(KoreNet.Shared.Teams.DTOs.TeamsCaseDto,KoreNet.Shared.Teams.DTOs.TeamsApprovalDecisionDto,KoreNet.Shared.Teams.DTOs.TeamsApprovalDto)">
+            <summary>
+            Composes an approval decision message.
+            </summary>
+            <param name="caseDto">Case data</param>
+            <param name="decisionDto">Decision data</param>
+            <param name="approvalDto">Approval data</param>
+            <returns>Formatted message HTML</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.FormatSeverity(System.String)">
+            <summary>
+            Formats a severity badge.
+            </summary>
+            <param name="severity">Severity level</param>
+            <returns>Formatted severity string</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.FormatCaseIdShort(System.Guid)">
+            <summary>
+            Formats a case ID for display (short form).
+            </summary>
+            <param name="caseId">Full case ID</param>
+            <returns>Short case ID</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.FormatAmount(System.Decimal,System.String)">
+            <summary>
+            Formats an amount with currency.
+            </summary>
+            <param name="amount">Amount</param>
+            <param name="currency">Currency code</param>
+            <returns>Formatted amount string</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.RedactSensitiveInfo(System.String)">
+            <summary>
+            Redacts sensitive information from a string.
+            </summary>
+            <param name="input">Input string</param>
+            <returns>Redacted string</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsMessageComposer.FormatAccountLast4(System.String)">
+            <summary>
+            Formats an account number showing only last 4 digits.
+            </summary>
+            <param name="accountNumber">Full account number</param>
+            <returns>Masked account number</returns>
+        </member>
+        <member name="T:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy">
+            <summary>
+            Interface for Teams channel routing policy.
+            Determines which Teams channel to route messages to based on event type and bank.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.GetRoutingForEvent(KoreNet.Shared.Teams.DTOs.KoreNetEventDto)">
+            <summary>
+            Gets the routing result for a KoreNet event.
+            </summary>
+            <param name="eventDto">The event to route</param>
+            <returns>Channel routing result</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.GetRoutingForBankEscalation(System.String)">
+            <summary>
+            Gets the routing result for a bank-specific escalation.
+            </summary>
+            <param name="bank">Bank identifier</param>
+            <returns>Channel routing result for the bank escalation channel</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.GetRoutingForCategory(System.String)">
+            <summary>
+            Gets the routing result for a specific channel category.
+            </summary>
+            <param name="category">Channel category</param>
+            <returns>Channel routing result</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.GetOpsChannelRouting">
+            <summary>
+            Gets the default operations channel routing.
+            </summary>
+            <returns>Channel routing result for ops channel</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.GetTreasuryChannelRouting">
+            <summary>
+            Gets the treasury channel routing.
+            </summary>
+            <returns>Channel routing result for treasury channel</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.GetGbccChannelRouting">
+            <summary>
+            Gets the GBCC channel routing.
+            </summary>
+            <returns>Channel routing result for GBCC channel</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.GetErrorsChannelRouting">
+            <summary>
+            Gets the errors channel routing.
+            </summary>
+            <returns>Channel routing result for errors channel</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.GetPaymentMirrorChannelRouting">
+            <summary>
+            Gets the payment mirror channel routing.
+            </summary>
+            <returns>Channel routing result for payment mirror channel</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.GetComplianceChannelRouting">
+            <summary>
+            Gets the compliance channel routing.
+            </summary>
+            <returns>Channel routing result for compliance channel</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.IsBankAllowed(System.String)">
+            <summary>
+            Validates if a bank is in the allow list.
+            </summary>
+            <param name="bank">Bank identifier</param>
+            <returns>True if bank is allowed</returns>
+        </member>
+        <member name="M:KoreNet.Shared.Teams.Interfaces.ITeamsRoutingPolicy.GetAllBankChannels">
+            <summary>
+            Gets all configured bank channels.
+            </summary>
+            <returns>Dictionary of bank to channel routing</returns>
+        </member>
+        <member name="T:KoreNet.Shared.Utilities.CurrencyFormatter">
+            <summary>
+            Currency formatting utilities
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Utilities.CurrencyFormatter.Format(System.Decimal,System.String)">
+            <summary>
+            Formats an amount with currency symbol
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Utilities.CurrencyFormatter.FormatWithCode(System.Decimal,System.String)">
+            <summary>
+            Formats an amount with currency code (e.g., "1,000.00 USD")
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Utilities.CurrencyFormatter.FormatAbbreviated(System.Decimal,System.String)">
+            <summary>
+            Formats a large amount in abbreviated form (e.g., "1.5B USD")
+            </summary>
+        </member>
+        <member name="T:KoreNet.Shared.Utilities.KoreIdGenerator">
+            <summary>
+            KoreID generation utilities
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Utilities.KoreIdGenerator.Generate(System.String)">
+            <summary>
+            Generates a new KoreID
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Utilities.KoreIdGenerator.GenerateUETR">
+            <summary>
+            Generates a UETR (Unique End-to-End Transaction Reference)
+            </summary>
+        </member>
+        <member name="M:KoreNet.Shared.Utilities.KoreIdGenerator.IsValid(System.String)">
+            <summary>
+            Validates a KoreID format
+            </summary>
+        </member>
+    </members>
+</doc>

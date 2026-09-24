@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-882972",
+  "fullName": "Sandra Coetzee",
+  "folder": "Sandra_Coetzee_EMP-882972",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-EA3F647195FA",
+  "grossAmount": 47520.0,
+  "netPay": 37065.6,
+  "currency": "EUR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-882972-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "42625.44",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-882972-18680C8E",
+    "bankReference": "BK-REF-3C6BA9B136CF",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-882972-EUR",
+    "creditLineTokens": [
+      "CLT-DISB-882972-730FB811",
+      "CLT-STAT-882972-B507CC18"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-882972-730FB811"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-882972-B507CC18"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-882972-CPR-202606",
+    "korechainAnchor": "c5e5ae4dbd83fac67ae980246ac31796e8b1eb751f5344bb89bf14dfeebcbb6e",
+    "uetr": "5eadf989-5c5e-4b9c-d470-fbe4d6d34562",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-882972",
+    "amount": 37065.6,
+    "currency": "EUR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-882972",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 47520.0,
+    "currency": "EUR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-EA3F647195FA"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-152831AA4BD1",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "5eadf989-5c5e-4b9c-d470-fbe4d6d34562"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-882972",
+    "fullName": "Sandra Coetzee",
+    "currency": "EUR",
+    "grossAmount": 47520.0,
+    "netPay": 37065.6,
+    "settledAmount": 37065.6,
+    "availableM1": 37065.6,
+    "expectedM1": 37065.6,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 37065.6,
+      "beneficiaryBankCredit": 37065.6,
+      "outstandingBalance": 0.0,
+      "availableM1": 37065.6,
+      "m1ReducedBy": 0.0,
+      "currency": "EUR",
+      "employeeId": "EMP-882972",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-882972-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-882972-730FB811",
+      "CLT-STAT-882972-B507CC18"
+    ],
+    "bankReference": "BK-REF-3C6BA9B136CF",
+    "bankConfirmationId": "CLCONF-882972-18680C8E",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-152831AA4BD1",
+    "uetr": "5eadf989-5c5e-4b9c-d470-fbe4d6d34562",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

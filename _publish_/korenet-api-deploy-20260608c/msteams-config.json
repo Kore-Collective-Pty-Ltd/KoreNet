@@ -1,0 +1,98 @@
+{
+  "MSTeamsNotifications": {
+    "Enabled": true,
+    "WebhookUrl": "${MSTEAMS_WEBHOOK_URL}",
+    "DefaultWebhookUrl": "https://korenet.webhook.office.com/webhookb2/korenet-notifications",
+    "Priority": 1,
+    "NotifyOnFailure": true,
+    "NotifyOnSuccess": true,
+    "NotifyOnWarning": true,
+    "Domain": "korenet.cloud",
+    "TenantId": "${AZURE_TENANT_ID}",
+        "Channels": {
+          "Alerts": "${MSTEAMS_ALERTS_WEBHOOK}",
+          "Payments": "${MSTEAMS_PAYMENTS_WEBHOOK}",
+          "Settlement": "${MSTEAMS_SETTLEMENT_WEBHOOK}",
+          "Compliance": "${MSTEAMS_COMPLIANCE_WEBHOOK}",
+          "Ops": "${MSTEAMS_OPS_WEBHOOK}",
+          "GBCC": "${MSTEAMS_GBCC_WEBHOOK}",
+          "Errors": "${MSTEAMS_ERRORS_WEBHOOK}",
+          "PaymentMirror": "${MSTEAMS_PAYMENTMIRROR_WEBHOOK}",
+          "TreasuryOps": "${MSTEAMS_TREASURY_OPS_WEBHOOK}"
+        },
+        "EmailFallback": {
+          "Enabled": true,
+          "DefaultRecipient": "acbops@korenet.cloud",
+          "Channels": {
+            "Ops": "acbops@korenet.cloud",
+            "GBCC": "gbcc-ops@korenet.cloud",
+            "Alerts": "sentinel-ops@korenet.cloud",
+            "Errors": "errors@korenet.cloud",
+            "Payments": "acbops@korenet.cloud",
+            "PaymentMirror": "paymentmirror@korenet.cloud",
+            "Settlement": "treasury-oversight@korenet.cloud",
+            "Compliance": "compliance@korenet.cloud",
+            "TreasuryOps": "treasury-oversight@korenet.cloud"
+          }
+        }
+  },
+  "MicrosoftGraph": {
+    "Enabled": true,
+    "TenantId": "${AZURE_TENANT_ID}",
+    "ClientId": "${AZURE_CLIENT_ID}",
+    "ClientSecret": "${AZURE_CLIENT_SECRET}",
+    "Domain": "korenet.cloud",
+    "AuthorizationEndpoint": "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/authorize",
+    "TokenEndpoint": "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/token",
+    "GraphEndpoint": "https://graph.microsoft.com/v1.0",
+    "Scopes": [
+      "https://graph.microsoft.com/.default"
+    ],
+    "ApplicationPermissions": [
+      "Channel.ReadBasic.All",
+      "Team.ReadBasic.All",
+      "TeamMember.Read.All",
+      "User.Read.All",
+      "Group.Read.All",
+      "GroupMember.Read.All",
+      "Mail.Send",
+      "TeamsAppInstallation.ReadWriteForTeam.All",
+      "TeamsAppInstallation.ReadWriteSelfForTeam.All"
+    ],
+    "DelegatedPermissions": [
+      "Chat.ReadWrite",
+      "ChannelMessage.Send",
+      "TeamsAppInstallation.ReadWriteForTeam",
+      "TeamsAppInstallation.ReadWriteSelfForTeam"
+    ],
+    "ResourceSpecificApplicationPermissions": [
+      "ChannelMessage.Read.Group",
+      "ChannelMessage.Send.Group"
+    ]
+  },
+  "FleetIntegrations": {
+    "GitHub": {
+      "Owner": "Kore-Collective-Pty-Ltd",
+      "Repository": "KoreNet",
+      "RepositoryUrl": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet",
+      "ApiBaseUrl": "https://api.github.com",
+      "TokenEnvironmentVariable": "GITHUB_TOKEN"
+    },
+    "EventHub": {
+      "HubName": "korenet-control-plane",
+      "CallbackPath": "/api/v1/callbacks/events",
+      "FullyQualifiedNamespace": "${EVENTHUB_FQNS}"
+    },
+    "EventBus": {
+      "ServiceBusSuffix": "servicebus.windows.net"
+    },
+    "Entra": {
+      "TenantDomain": "korenet.onmicrosoft.com",
+      "PosturePath": "/api/v1/entra/agents365-access"
+    },
+    "Graph": {
+      "Endpoint": "https://graph.microsoft.com/v1.0",
+      "MessagingTool": "sendTeamsMessage"
+    }
+  }
+}

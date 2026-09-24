@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "European Central Bank",
+  "abbreviation": "ECB",
+  "registryType": "Central Bank",
+  "registryHeadquarters": "Frankfurt",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "500000000000.00",
+  "calculatedCurrencyEquivalent": "465000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "23ff727077684fb6f8b779a404b3ba8e98ba394b2761164dcf3b21fd6f360b49",
+      "sizeBytes": 3711
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "2cade94cf725189ae2171700f2512c1510b40b595100dcb961125fb2449d02d1",
+      "sizeBytes": 4092
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "ce784698453bd49cd09093a6dafd0d88c9d41dc5ba2295c1e949f7be70991838",
+      "sizeBytes": 3690
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "779e2336b3f349e5741b26693a2dc66a7bc40f4d6f8a62ce433fd90c0d476690",
+      "sizeBytes": 3879
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "8db2df43f34286ea1225bd73c416a22aa0e810e6c1630ed721643c0962bfae31",
+      "sizeBytes": 3759
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "96d5c363994ed5e2081ed1734c3596e13993bd04c57bba3e08610bd60a6fd686",
+      "sizeBytes": 4921
+    }
+  ]
+}

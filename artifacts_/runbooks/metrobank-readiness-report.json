@@ -1,0 +1,51 @@
+{
+    "generatedAtUtc":  "2026-05-10T02:21:53.0409973Z",
+    "runbookId":  "RB-METROBANK-CHF500M-KIP-POSTCOMPLETE-GFO777",
+    "executeRequested":  false,
+    "status":  "failed",
+    "anchors":  {
+                    "koreId":  "KORE-TXN-09052601/C5CB9FB6-D914",
+                    "uetr":  "4109baed-8d8a-425a-a597-d16bfafadb1c",
+                    "transactionRef":  "KC-NOSTRO-METROBANK-CHF-2026-05-09-F523E9"
+                },
+    "checks":  [
+                   {
+                       "name":  "confirmation",
+                       "status":  "ok",
+                       "detail":  "Expected confirmation phrase accepted."
+                   },
+                   {
+                       "name":  "evidence",
+                       "status":  "ok",
+                       "detail":  "Found .bankbridge_pop_body.txt"
+                   },
+                   {
+                       "name":  "evidence",
+                       "status":  "ok",
+                       "detail":  "Found bankbridge-pop-payload.json"
+                   },
+                   {
+                       "name":  "evidence",
+                       "status":  "ok",
+                       "detail":  "Found bankbridge_deposit_body_2.txt"
+                   },
+                   {
+                       "name":  "evidence",
+                       "status":  "ok",
+                       "detail":  "Found bankbridge_deposit_body_3.txt"
+                   },
+                   {
+                       "name":  "evidence",
+                       "status":  "ok",
+                       "detail":  "Found retrieve_metrobank_500m_chf_bank_docs_kip_resync_gfo36_sovereign.py"
+                   },
+                   {
+                       "name":  "failure",
+                       "status":  "error",
+                       "detail":  "Invalid JWT secret in KORENET_JWT_SECRET. Replace the placeholder value with a real secret."
+                   }
+               ],
+    "payloadPath":  "C:\\Code\\KoreNet\\KoreNet\\artifacts\\runbooks\\metrobank-kip-resync-payload.json",
+    "workflowPath":  "C:\\Code\\KoreNet\\KoreNet\\retrieve_metrobank_500m_chf_bank_docs_kip_resync_gfo36_sovereign.py",
+    "error":  "Invalid JWT secret in KORENET_JWT_SECRET. Replace the placeholder value with a real secret."
+}

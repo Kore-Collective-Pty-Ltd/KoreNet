@@ -1,0 +1,202 @@
+{
+  "basis": "ILLUSTRATIVE -- planning assumptions requiring founder validation",
+  "raise_usd": 250000000,
+  "use_of_funds": [
+    {
+      "category": "Bank acquisitions (equity consideration)",
+      "usd": 120000000
+    },
+    {
+      "category": "Regulatory capital injection into acquired banks",
+      "usd": 45000000
+    },
+    {
+      "category": "Platform remediation, rebuild and integration",
+      "usd": 20000000
+    },
+    {
+      "category": "Security assurance, certification and licensing",
+      "usd": 12000000
+    },
+    {
+      "category": "Commercial build-out (sales, solutions, marketing)",
+      "usd": 18000000
+    },
+    {
+      "category": "Working capital and 24-month runway",
+      "usd": 25000000
+    },
+    {
+      "category": "Transaction, legal and diligence costs",
+      "usd": 10000000
+    }
+  ],
+  "use_of_funds_total": 250000000,
+  "use_of_funds_balanced": true,
+  "azure_actuals": {
+    "2026-06": 0.0,
+    "2026-07": 0.0,
+    "2026-08": 1545469.96,
+    "2026-09 (1-3 Sep, partial)": 114254.28,
+    "_note": "Microsoft Azure Sponsorship subscription. Figures are list-rate consumption and may be offset by sponsorship credit; invoiced cash cost must be confirmed. Zero months are not credible as usage and require explanation."
+  },
+  "assumptions": {
+    "years": [
+      2027,
+      2028,
+      2029,
+      2030,
+      2031
+    ],
+    "deposits_acquired_usd": [
+      400000000,
+      500000000,
+      0,
+      0,
+      0
+    ],
+    "deposit_organic_growth": 0.25,
+    "net_interest_margin": 0.03,
+    "bank_fee_income_rate_on_deposits": 0.005,
+    "bank_cost_income_ratio": 0.55,
+    "corridor_volume_usd": [
+      2000000000,
+      8000000000,
+      20000000000,
+      38000000000,
+      60000000000
+    ],
+    "corridor_take_rate": 0.0022,
+    "institutions_live": [
+      2,
+      6,
+      15,
+      28,
+      45
+    ],
+    "arr_per_institution_usd": 450000,
+    "implementation_fee_usd": 150000,
+    "infra_cost_usd": [
+      15000000,
+      8000000,
+      9000000,
+      10500000,
+      12000000
+    ],
+    "headcount": [
+      85,
+      120,
+      155,
+      185,
+      210
+    ],
+    "loaded_cost_per_fte_usd": 125000,
+    "gna_and_compliance_usd": [
+      6000000,
+      9000000,
+      12000000,
+      15000000,
+      18000000
+    ],
+    "sales_marketing_usd": [
+      4000000,
+      7000000,
+      10000000,
+      13000000,
+      15000000
+    ]
+  },
+  "projection": [
+    {
+      "year": 2027,
+      "deposits": 400000000,
+      "institutions_live": 2,
+      "net_interest_income": 12000000,
+      "bank_fee_income": 2000000,
+      "corridor_volume": 2000000000,
+      "corridor_revenue": 4400000,
+      "platform_revenue": 1200000,
+      "total_revenue": 19600000,
+      "bank_opex": 7700000,
+      "people_cost": 10625000,
+      "infrastructure_cost": 15000000,
+      "other_opex": 10000000,
+      "total_opex": 43325000,
+      "ebitda": -23725000,
+      "ebitda_margin": -1.2105
+    },
+    {
+      "year": 2028,
+      "deposits": 1000000000,
+      "institutions_live": 6,
+      "net_interest_income": 30000000,
+      "bank_fee_income": 5000000,
+      "corridor_volume": 8000000000,
+      "corridor_revenue": 17600000,
+      "platform_revenue": 3300000,
+      "total_revenue": 55900000,
+      "bank_opex": 19250000,
+      "people_cost": 15000000,
+      "infrastructure_cost": 8000000,
+      "other_opex": 16000000,
+      "total_opex": 58250000,
+      "ebitda": -2350000,
+      "ebitda_margin": -0.042
+    },
+    {
+      "year": 2029,
+      "deposits": 1250000000,
+      "institutions_live": 15,
+      "net_interest_income": 37500000,
+      "bank_fee_income": 6250000,
+      "corridor_volume": 20000000000,
+      "corridor_revenue": 44000000,
+      "platform_revenue": 8100000,
+      "total_revenue": 95850000,
+      "bank_opex": 24062500,
+      "people_cost": 19375000,
+      "infrastructure_cost": 9000000,
+      "other_opex": 22000000,
+      "total_opex": 74437500,
+      "ebitda": 21412500,
+      "ebitda_margin": 0.2234
+    },
+    {
+      "year": 2030,
+      "deposits": 1562500000,
+      "institutions_live": 28,
+      "net_interest_income": 46875000,
+      "bank_fee_income": 7812500,
+      "corridor_volume": 38000000000,
+      "corridor_revenue": 83600000,
+      "platform_revenue": 14550000,
+      "total_revenue": 152837500,
+      "bank_opex": 30078125,
+      "people_cost": 23125000,
+      "infrastructure_cost": 10500000,
+      "other_opex": 28000000,
+      "total_opex": 91703125,
+      "ebitda": 61134375,
+      "ebitda_margin": 0.4
+    },
+    {
+      "year": 2031,
+      "deposits": 1953125000,
+      "institutions_live": 45,
+      "net_interest_income": 58593750,
+      "bank_fee_income": 9765625,
+      "corridor_volume": 60000000000,
+      "corridor_revenue": 132000000,
+      "platform_revenue": 22800000,
+      "total_revenue": 223159375,
+      "bank_opex": 37597656,
+      "people_cost": 26250000,
+      "infrastructure_cost": 12000000,
+      "other_opex": 33000000,
+      "total_opex": 108847656,
+      "ebitda": 114311719,
+      "ebitda_margin": 0.5122
+    }
+  ],
+  "excluded": "ACE Global B.V. in-ground concession and copper/nickel portfolios are EXCLUDED pending independent verification; see risk register."
+}

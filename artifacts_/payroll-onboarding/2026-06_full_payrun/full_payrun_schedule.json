@@ -1,0 +1,2511 @@
+{
+  "period_label": "June 2026",
+  "funding": {
+    "source_name": "Kore Collective Payroll Vault (FNB ZAR NOMFC PRIMARY)",
+    "source_account_ref": "FNB_ZAR_NOMFC_PRIMARY",
+    "primary_vault": "SIM-VAULT-PAYROLL",
+    "corridor_vault": "SIM-VAULT-CORRIDOR"
+  },
+  "employees": [
+    {
+      "beneficiaryId": "EMP-753139",
+      "destinationAccountHolder": "Abigail C Bozeman",
+      "country": "",
+      "currency": "USD",
+      "nett": 65500.0,
+      "bankAccountNumber": "7054564542",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-725665",
+      "destinationAccountHolder": "Adam Fowler",
+      "country": "",
+      "currency": "USD",
+      "nett": 49800.0,
+      "bankAccountNumber": "637764138",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-515044",
+      "destinationAccountHolder": "Adriaan Van Eeden",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 812200.0,
+      "bankAccountNumber": "1611053941",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-759150",
+      "destinationAccountHolder": "Adv R Thulare",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825725.0,
+      "bankAccountNumber": "63209341336",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-321908",
+      "destinationAccountHolder": "AJC Wilken",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798600.0,
+      "bankAccountNumber": "53830012448",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-011",
+      "destinationAccountHolder": "Albert P Vandal",
+      "country": "",
+      "currency": "USD",
+      "nett": 145676.0,
+      "bankAccountNumber": "2506064",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-322473",
+      "destinationAccountHolder": "Anastasia Alexander",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825725.0,
+      "bankAccountNumber": "1254224130",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-209706",
+      "destinationAccountHolder": "Andrea Marie Rahme",
+      "country": "",
+      "currency": "USD",
+      "nett": 45663.0,
+      "bankAccountNumber": "374007040100",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-651744",
+      "destinationAccountHolder": "A Nkosi",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 835720.0,
+      "bankAccountNumber": "1196832046",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-509702",
+      "destinationAccountHolder": "Antonia Maria van den Bedem (Lois)",
+      "country": "",
+      "currency": "EUR",
+      "nett": 25212.0,
+      "bankAccountNumber": "LT653250018079415582",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-387406",
+      "destinationAccountHolder": "Antonio M F Dos Santos",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 839500.0,
+      "bankAccountNumber": "62733286779",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-725504",
+      "destinationAccountHolder": "Anton P Vidima",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 818437.0,
+      "bankAccountNumber": "1381442771",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-457020",
+      "destinationAccountHolder": "April Peebles",
+      "country": "",
+      "currency": "USD",
+      "nett": 46556.0,
+      "bankAccountNumber": "3890928873",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-518112",
+      "destinationAccountHolder": "Arista Williams",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 724540.0,
+      "bankAccountNumber": "62931658043",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-523696",
+      "destinationAccountHolder": "Ashley Stringer",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 723570.0,
+      "bankAccountNumber": "62381897259",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-638081",
+      "destinationAccountHolder": "Asindile E Sipungu",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 837533.0,
+      "bankAccountNumber": "63202164955",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-670742",
+      "destinationAccountHolder": "Awanyo Mensah Vovo",
+      "country": "",
+      "currency": "USD",
+      "nett": 52350.0,
+      "bankAccountNumber": "TG53TG0550170814001843100140",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-720997",
+      "destinationAccountHolder": "Basmah Rakad Abdelhadi Aldairiah",
+      "country": "",
+      "currency": "USD",
+      "nett": 49998.0,
+      "bankAccountNumber": "JO21ABCJ0092000101506382010840",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-284096",
+      "destinationAccountHolder": "Bhekithemba Cele",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "63104915062",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-315487",
+      "destinationAccountHolder": "BONGIWE BC MBONGWE",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 802020.0,
+      "bankAccountNumber": "074633392",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-007",
+      "destinationAccountHolder": "Brett Riley",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 3566734.0,
+      "bankAccountNumber": "1321626916",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-412967",
+      "destinationAccountHolder": "Brian Miller",
+      "country": "",
+      "currency": "USD",
+      "nett": 49989.0,
+      "bankAccountNumber": "4710198",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-929401",
+      "destinationAccountHolder": "Brittny Anderson",
+      "country": "",
+      "currency": "USD",
+      "nett": 30000.0,
+      "bankAccountNumber": "608026566654465",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-001",
+      "destinationAccountHolder": "Bryan Wayne Maiden",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 9530500.0,
+      "bankAccountNumber": "63193789155",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-892579",
+      "destinationAccountHolder": "Caitlin Riley",
+      "country": "",
+      "currency": "USD",
+      "nett": 49869.0,
+      "bankAccountNumber": "3325216152692",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-810285",
+      "destinationAccountHolder": "Cameron Lavi-Jones",
+      "country": "",
+      "currency": "USD",
+      "nett": 49670.0,
+      "bankAccountNumber": "707025982",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-516825",
+      "destinationAccountHolder": "CBB Mahlati",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 832400.0,
+      "bankAccountNumber": "1973026758",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-829087",
+      "destinationAccountHolder": "Chen Wei",
+      "country": "",
+      "currency": "USD",
+      "nett": 49987.0,
+      "bankAccountNumber": "01288820050776",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-893038",
+      "destinationAccountHolder": "Christiaan Sklar",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 481198.0,
+      "bankAccountNumber": "1875220133",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-308924",
+      "destinationAccountHolder": "Christopher Smith",
+      "country": "",
+      "currency": "EUR",
+      "nett": 72103.0,
+      "bankAccountNumber": "BE23967994485691",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-435922",
+      "destinationAccountHolder": "Christo Sean Visser",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798500.0,
+      "bankAccountNumber": "62070047016",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-972025",
+      "destinationAccountHolder": "CN Jasper",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 802230.0,
+      "bankAccountNumber": "9125995270",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-291442",
+      "destinationAccountHolder": "Connor Ford",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 721150.0,
+      "bankAccountNumber": "62724981263",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-868882",
+      "destinationAccountHolder": "Corn\u00e9 Kotze",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 1240900.0,
+      "bankAccountNumber": "63143889898",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-866958",
+      "destinationAccountHolder": "Cornelius T Hlatsiwayo",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 856400.0,
+      "bankAccountNumber": "62938789750",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-328366",
+      "destinationAccountHolder": "Corne Van Tonder",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 822350.0,
+      "bankAccountNumber": "63013337539",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-885943",
+      "destinationAccountHolder": "Daniel Sekudu",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 812500.0,
+      "bankAccountNumber": "63068325498",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-110513",
+      "destinationAccountHolder": "Daniel Venges",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 1650000.0,
+      "bankAccountNumber": "53002613917",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-523141",
+      "destinationAccountHolder": "Dan Plato",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 822120.0,
+      "bankAccountNumber": "403519192",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-002",
+      "destinationAccountHolder": "David Andrew Ford",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 5350770.0,
+      "bankAccountNumber": "2552832292",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-855182",
+      "destinationAccountHolder": "Dawn Ford",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 1560900.0,
+      "bankAccountNumber": "28034561114",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-110028",
+      "destinationAccountHolder": "Deon Nico Strydom",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 756500.0,
+      "bankAccountNumber": "1889976286",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-457552",
+      "destinationAccountHolder": "Deuron Ntshingila",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 803500.0,
+      "bankAccountNumber": "10272577462",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-436908",
+      "destinationAccountHolder": "Dewald Reyenders",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "1712001653",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-206771",
+      "destinationAccountHolder": "Dominique Bester",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 799899.0,
+      "bankAccountNumber": "62814404480",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-589181",
+      "destinationAccountHolder": "Donna Riley",
+      "country": "",
+      "currency": "USD",
+      "nett": 98775.0,
+      "bankAccountNumber": "325215607672",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-842947",
+      "destinationAccountHolder": "Dr Gloria Neo Coangae",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 771900.0,
+      "bankAccountNumber": "4116927986",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-547711",
+      "destinationAccountHolder": "Dr. Thele L N Moema",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 755345.0,
+      "bankAccountNumber": "62040991607",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-940133",
+      "destinationAccountHolder": "DS Mathe",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801500.0,
+      "bankAccountNumber": "9210738945",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-910412",
+      "destinationAccountHolder": "Duduzile E. Mnqayi",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "62180673595",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-809316",
+      "destinationAccountHolder": "EC Smith",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 732335.0,
+      "bankAccountNumber": "1521352958",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-839218",
+      "destinationAccountHolder": "Elise Tshilumba",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798056.0,
+      "bankAccountNumber": "62096635556",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-332930",
+      "destinationAccountHolder": "Erica Swart",
+      "country": "",
+      "currency": "EUR",
+      "nett": 52350.0,
+      "bankAccountNumber": "NL37ABNA0125412649",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-145062",
+      "destinationAccountHolder": "Eric Xander Striger",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 35000.0,
+      "bankAccountNumber": "62819733272",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-128622",
+      "destinationAccountHolder": "Ernest Saunders",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 823500.0,
+      "bankAccountNumber": "1620152760",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-130602",
+      "destinationAccountHolder": "Erwin Da Gama",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "2408497112",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-772411",
+      "destinationAccountHolder": "Erwin Mulder",
+      "country": "",
+      "currency": "EUR",
+      "nett": 108560.0,
+      "bankAccountNumber": "NL39RABO0340523867",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-130308",
+      "destinationAccountHolder": "E Silosky",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 810999.0,
+      "bankAccountNumber": "10229873020",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-009",
+      "destinationAccountHolder": "Etienne Dundee Walters-Du Plooy",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 1209300.0,
+      "bankAccountNumber": "80205418509",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-282783",
+      "destinationAccountHolder": "Eugene Joubert",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 822200.0,
+      "bankAccountNumber": "62424051332",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-170543",
+      "destinationAccountHolder": "Evelyn Nompumelelo Kunene",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 800590.0,
+      "bankAccountNumber": "1857546162",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-717931",
+      "destinationAccountHolder": "Evette Nareen De Beer",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 444300.0,
+      "bankAccountNumber": "62274881492",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-444615",
+      "destinationAccountHolder": "Francis Hendrika Van Heerden",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 1665590.0,
+      "bankAccountNumber": "51045281469",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-335703",
+      "destinationAccountHolder": "Francois Kotze",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "63109077544",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-951812",
+      "destinationAccountHolder": "Frans M.J. van Rijn",
+      "country": "",
+      "currency": "EUR",
+      "nett": 50043.0,
+      "bankAccountNumber": "NL30REVO4716904118",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-967716",
+      "destinationAccountHolder": "Gilbert T Makotore",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798700.0,
+      "bankAccountNumber": "200997388813",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-696386",
+      "destinationAccountHolder": "G Modimoeng",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 799790.0,
+      "bankAccountNumber": "1886609541",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-660964",
+      "destinationAccountHolder": "Grant Hudson Veale",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 806921.48,
+      "bankAccountNumber": "002364786",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-669320",
+      "destinationAccountHolder": "Gregory Vierheilig",
+      "country": "",
+      "currency": "USD",
+      "nett": 75500.0,
+      "bankAccountNumber": "771008290565",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-642968",
+      "destinationAccountHolder": "GS Zwane",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 800560.0,
+      "bankAccountNumber": "1587737106",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-005",
+      "destinationAccountHolder": "Guy R Vandal",
+      "country": "",
+      "currency": "GBP",
+      "nett": 215501.0,
+      "bankAccountNumber": "GB20TRWI23147081475767",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-366705",
+      "destinationAccountHolder": "Guy Vandal",
+      "country": "",
+      "currency": "USD",
+      "nett": 49850.0,
+      "bankAccountNumber": "106310384",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-199932",
+      "destinationAccountHolder": "HKK Nkuna",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 832098.0,
+      "bankAccountNumber": "1613755943",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-258069",
+      "destinationAccountHolder": "Hlanganisile A Ngwenya",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 788650.0,
+      "bankAccountNumber": "63208521054",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-993518",
+      "destinationAccountHolder": "Iain J L Sturgeon",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 600000.0,
+      "bankAccountNumber": "63115320515",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-660774",
+      "destinationAccountHolder": "Ike Olekaibe",
+      "country": "",
+      "currency": "USD",
+      "nett": 47566.0,
+      "bankAccountNumber": "2925151405",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-569101",
+      "destinationAccountHolder": "Innocent Mabaso",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 834434.0,
+      "bankAccountNumber": "63042566331",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-817167",
+      "destinationAccountHolder": "Irma Du Toit",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 818437.0,
+      "bankAccountNumber": "53003176168",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-445563",
+      "destinationAccountHolder": "Is Kgomo",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 810999.0,
+      "bankAccountNumber": "4070342244",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-972306",
+      "destinationAccountHolder": "Itumeleng Mokoena",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 799989.0,
+      "bankAccountNumber": "10241163690",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-206049",
+      "destinationAccountHolder": "Jabulani J Dhludhlu",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 833250.0,
+      "bankAccountNumber": "1223801088",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-455192",
+      "destinationAccountHolder": "Jackie Van Tonder",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 745300.0,
+      "bankAccountNumber": "2366581145",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-555654",
+      "destinationAccountHolder": "Jacobus Van Der Merwe",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801000.0,
+      "bankAccountNumber": "10139516946",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-663215",
+      "destinationAccountHolder": "James S Chapman",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 875650.0,
+      "bankAccountNumber": "1594754495",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-856569",
+      "destinationAccountHolder": "Jana Wilken",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798600.0,
+      "bankAccountNumber": "10222431669",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-334202",
+      "destinationAccountHolder": "Jan Hendrik Wilken",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798600.0,
+      "bankAccountNumber": "10222777735",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-988624",
+      "destinationAccountHolder": "Janine Lynn Moulton",
+      "country": "",
+      "currency": "USD",
+      "nett": 50998.0,
+      "bankAccountNumber": "217131012638",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-776165",
+      "destinationAccountHolder": "Jan Willem de Boer",
+      "country": "",
+      "currency": "EUR",
+      "nett": 52334.0,
+      "bankAccountNumber": "NL27RABO0353021660",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-653293",
+      "destinationAccountHolder": "Jeffrey Pey",
+      "country": "",
+      "currency": "USD",
+      "nett": 53450.0,
+      "bankAccountNumber": "213475099523429",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-398832",
+      "destinationAccountHolder": "Jemayne Andrews",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 829900.0,
+      "bankAccountNumber": "166256048",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-386428",
+      "destinationAccountHolder": "Jerome Van Der Byl",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "1935944213",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-308736",
+      "destinationAccountHolder": "Jesse Brookes",
+      "country": "",
+      "currency": "USD",
+      "nett": 152350.0,
+      "bankAccountNumber": "140329829083917",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-447049",
+      "destinationAccountHolder": "JJ Muller",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 810999.0,
+      "bankAccountNumber": "10012207546",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-264795",
+      "destinationAccountHolder": "JM Wilken",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 864300.0,
+      "bankAccountNumber": "62329963773",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-382517",
+      "destinationAccountHolder": "Jody Bloch",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 824400.0,
+      "bankAccountNumber": "1103485903",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-509203",
+      "destinationAccountHolder": "Johannes France Ford",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 275000.0,
+      "bankAccountNumber": "10218619667",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-893130",
+      "destinationAccountHolder": "Johannes Michael Wilken",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 843560.0,
+      "bankAccountNumber": "10222767845",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-457485",
+      "destinationAccountHolder": "Johannes P Jordaan",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 765300.0,
+      "bankAccountNumber": "62846807503",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-311660",
+      "destinationAccountHolder": "Johan Nicolaas Bouwer",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 766400.0,
+      "bankAccountNumber": "1050711262",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-381933",
+      "destinationAccountHolder": "John A. Goldring",
+      "country": "",
+      "currency": "USD",
+      "nett": 55980.0,
+      "bankAccountNumber": "446053706973",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-355287",
+      "destinationAccountHolder": "Jonathan Adam",
+      "country": "",
+      "currency": "USD",
+      "nett": 86500.0,
+      "bankAccountNumber": "4770849498",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-185581",
+      "destinationAccountHolder": "Jonathan Mduduzi Gumbi",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 765900.0,
+      "bankAccountNumber": "1501210902",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-406077",
+      "destinationAccountHolder": "Joy I Hughes",
+      "country": "",
+      "currency": "CAD",
+      "nett": 68536.0,
+      "bankAccountNumber": "8820597",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-484172",
+      "destinationAccountHolder": "Kate Maiden",
+      "country": "",
+      "currency": "EUR",
+      "nett": 25120.0,
+      "bankAccountNumber": "NL71ABNA0136213278",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-181911",
+      "destinationAccountHolder": "Kathleen-Ann Mariano",
+      "country": "",
+      "currency": "CAD",
+      "nett": 34275.72,
+      "bankAccountNumber": "5100235",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-908049",
+      "destinationAccountHolder": "Katrina Catherine Nandipha Gogela",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798600.0,
+      "bankAccountNumber": "63158164897",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-589457",
+      "destinationAccountHolder": "Katrina Giebelhaus",
+      "country": "",
+      "currency": "CAD",
+      "nett": 68535.35,
+      "bankAccountNumber": "3998244",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-660782",
+      "destinationAccountHolder": "Khutjo Kevin Moloto",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 829900.0,
+      "bankAccountNumber": "63209227304",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-889662",
+      "destinationAccountHolder": "King Dwafiba Ongama Koyana",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 1560080.0,
+      "bankAccountNumber": "10030352507",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-852730",
+      "destinationAccountHolder": "KL Matseke",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 810999.0,
+      "bankAccountNumber": "9350814522",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-204929",
+      "destinationAccountHolder": "KMS Mogomotsi",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 810999.0,
+      "bankAccountNumber": "51025694830",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-014",
+      "destinationAccountHolder": "Kris William Barrett",
+      "country": "",
+      "currency": "USD",
+      "nett": 75556.0,
+      "bankAccountNumber": "1378229858",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-004",
+      "destinationAccountHolder": "Lara Lavi",
+      "country": "",
+      "currency": "USD",
+      "nett": 154400.0,
+      "bankAccountNumber": "825097931",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-811549",
+      "destinationAccountHolder": "Latham William Dixon",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 776900.0,
+      "bankAccountNumber": "10012872214",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-117433",
+      "destinationAccountHolder": "Leon Perumal",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 785599.0,
+      "bankAccountNumber": "10089839402",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-790816",
+      "destinationAccountHolder": "Leslie Loggenberg",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 416890.0,
+      "bankAccountNumber": "1908398726",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-565211",
+      "destinationAccountHolder": "Leslie Peck Vierheilig",
+      "country": "",
+      "currency": "USD",
+      "nett": 97500.0,
+      "bankAccountNumber": "0213393650",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-644622",
+      "destinationAccountHolder": "Leslie P Vierheilig",
+      "country": "",
+      "currency": "USD",
+      "nett": 37500.0,
+      "bankAccountNumber": "0213393650",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-951788",
+      "destinationAccountHolder": "Liezl Saunders",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 800090.0,
+      "bankAccountNumber": "080393861",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-656468",
+      "destinationAccountHolder": "Linda Madikizela",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 806921.48,
+      "bankAccountNumber": "15979209983",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-276770",
+      "destinationAccountHolder": "Linh Pham",
+      "country": "",
+      "currency": "USD",
+      "nett": 79300.0,
+      "bankAccountNumber": "488068759931",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-396879",
+      "destinationAccountHolder": "LMA Badenhorst",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801899.0,
+      "bankAccountNumber": "10013507567",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-466482",
+      "destinationAccountHolder": "LMA Badenhorst",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 822100.0,
+      "bankAccountNumber": "10013507567",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-919906",
+      "destinationAccountHolder": "L Shabalala",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 815560.0,
+      "bankAccountNumber": "218003146",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-299451",
+      "destinationAccountHolder": "Lucas Ebersohn",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 803450.0,
+      "bankAccountNumber": "371786819",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-163941",
+      "destinationAccountHolder": "Luke Maiden",
+      "country": "",
+      "currency": "EUR",
+      "nett": 25120.0,
+      "bankAccountNumber": "NL38REVO8461355980",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-623879",
+      "destinationAccountHolder": "Lungile John Fisanti",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798600.0,
+      "bankAccountNumber": "1289039356",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-682523",
+      "destinationAccountHolder": "Manasvi Atrey",
+      "country": "",
+      "currency": "USD",
+      "nett": 51600.0,
+      "bankAccountNumber": "OM880180010650653204017",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-651474",
+      "destinationAccountHolder": "Mandisa Sibongile Mashego",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 818675.0,
+      "bankAccountNumber": "62561077150",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-279075",
+      "destinationAccountHolder": "Manuel Portes Medina",
+      "country": "",
+      "currency": "USD",
+      "nett": 76800.0,
+      "bankAccountNumber": "D062BRRD00000000002480011268",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-846649",
+      "destinationAccountHolder": "Marcus van Nierop",
+      "country": "",
+      "currency": "EUR",
+      "nett": 25454.0,
+      "bankAccountNumber": "CH1900774010433799101",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-780478",
+      "destinationAccountHolder": "Mark Andrew Greenslade",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 765000.0,
+      "bankAccountNumber": "0836405581",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-748726",
+      "destinationAccountHolder": "Maruma Holdings Ltd",
+      "country": "",
+      "currency": "USD",
+      "nett": 46989.0,
+      "bankAccountNumber": "227386200023",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-964152",
+      "destinationAccountHolder": "Matthew C Long",
+      "country": "",
+      "currency": "USD",
+      "nett": 144626.44,
+      "bankAccountNumber": "898168099851",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-790746",
+      "destinationAccountHolder": "Max Dino Salazar",
+      "country": "",
+      "currency": "USD",
+      "nett": 86501.0,
+      "bankAccountNumber": "1340037743142",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-674114",
+      "destinationAccountHolder": "Max Macauley",
+      "country": "",
+      "currency": "GBP",
+      "nett": 25987.0,
+      "bankAccountNumber": "GB94REVO00997099837671",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-340196",
+      "destinationAccountHolder": "Maxmillian HA Van Wyk",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801000.0,
+      "bankAccountNumber": "1693633017Capitec",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-500204",
+      "destinationAccountHolder": "Mazhar Iqbal",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 810090.0,
+      "bankAccountNumber": "81402422818",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-685119",
+      "destinationAccountHolder": "Mazwi Lunga Genius Gono",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801100.0,
+      "bankAccountNumber": "10256255146",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-583352",
+      "destinationAccountHolder": "Mbulelo Mfuku",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 802100.0,
+      "bankAccountNumber": "63071120538",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-797228",
+      "destinationAccountHolder": "Mbuleo M Singaphi",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 821395.0,
+      "bankAccountNumber": "63020572368",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-132681",
+      "destinationAccountHolder": "Mfundo Nela",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 843200.0,
+      "bankAccountNumber": "2318292198",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-015",
+      "destinationAccountHolder": "Michael Joseph Iuliuicci",
+      "country": "",
+      "currency": "USD",
+      "nett": 75543.0,
+      "bankAccountNumber": "458148146692943",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-120789",
+      "destinationAccountHolder": "Michael Strasser",
+      "country": "",
+      "currency": "USD",
+      "nett": 49599.99,
+      "bankAccountNumber": "7560038999",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-310525",
+      "destinationAccountHolder": "Micheal Ma",
+      "country": "",
+      "currency": "USD",
+      "nett": 49998.0,
+      "bankAccountNumber": "7113294164",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-480554",
+      "destinationAccountHolder": "Millicent Bozeman",
+      "country": "",
+      "currency": "USD",
+      "nett": 158000.0,
+      "bankAccountNumber": "0072493438",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-191538",
+      "destinationAccountHolder": "Millicent Eason Bozeman",
+      "country": "",
+      "currency": "USD",
+      "nett": 98899.0,
+      "bankAccountNumber": "3061366608",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-008",
+      "destinationAccountHolder": "Millicent E Bozeman",
+      "country": "",
+      "currency": "USD",
+      "nett": 208787.0,
+      "bankAccountNumber": "2918430678",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-925835",
+      "destinationAccountHolder": "Mkhululi N Mtakatya",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 821395.0,
+      "bankAccountNumber": "63031606875",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-118522",
+      "destinationAccountHolder": "Mncedisi Mlilo",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "62928406017",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-761967",
+      "destinationAccountHolder": "M Ngoasheng",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 744098.0,
+      "bankAccountNumber": "10010102869",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-143105",
+      "destinationAccountHolder": "Moegammad Zieyaad Hattas",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 252600.0,
+      "bankAccountNumber": "2145943702",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-374197",
+      "destinationAccountHolder": "Moeketsi Valashiya",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825725.0,
+      "bankAccountNumber": "63185973964",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-120067",
+      "destinationAccountHolder": "Mogau Mathe",
+      "country": "",
+      "currency": "USD",
+      "nett": 48800.0,
+      "bankAccountNumber": "805122287",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-673441",
+      "destinationAccountHolder": "Monique Mulder",
+      "country": "",
+      "currency": "EUR",
+      "nett": 51450.0,
+      "bankAccountNumber": "NL28RABO0145541649",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-612512",
+      "destinationAccountHolder": "Monjenverley Mcs Van Heerden",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825825.0,
+      "bankAccountNumber": "10078718692J",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-159104",
+      "destinationAccountHolder": "Monyameli Mosoeu",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 800765.0,
+      "bankAccountNumber": "280047886",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-642619",
+      "destinationAccountHolder": "Mosebjadi M M Mathe",
+      "country": "",
+      "currency": "USD",
+      "nett": 801500.0,
+      "bankAccountNumber": "63107851586",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-333910",
+      "destinationAccountHolder": "Mounkala Nkatansi Las Rudolph Steiner",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 803400.0,
+      "bankAccountNumber": "62758490933",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-159585",
+      "destinationAccountHolder": "MP BESTER",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 812235.0,
+      "bankAccountNumber": "9096349421",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-179450",
+      "destinationAccountHolder": "Mthunzi Zazu Mthimkhulu",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825725.0,
+      "bankAccountNumber": "10182263876",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-778718",
+      "destinationAccountHolder": "Muhammad Bilal",
+      "country": "",
+      "currency": "USD",
+      "nett": 51250.0,
+      "bankAccountNumber": "PK62ALFH0136001010457602",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-704462",
+      "destinationAccountHolder": "Nadia Tetrault",
+      "country": "",
+      "currency": "GBP",
+      "nett": 36991.0,
+      "bankAccountNumber": "GB80TRWI23080117077517",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-488431",
+      "destinationAccountHolder": "Naledi Bolita",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825820.0,
+      "bankAccountNumber": "10073707196",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-987497",
+      "destinationAccountHolder": "Naledi Boltina",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 821174.36,
+      "bankAccountNumber": "10073707196",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-484554",
+      "destinationAccountHolder": "Nathaniel Kofi Kwei Smith",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 802350.0,
+      "bankAccountNumber": "12157659763",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-547289",
+      "destinationAccountHolder": "Neliswa Sobukwe",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801120.0,
+      "bankAccountNumber": "1352181787",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-844692",
+      "destinationAccountHolder": "Nene  Reginald",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 734344.0,
+      "bankAccountNumber": "10255914920",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-945150",
+      "destinationAccountHolder": "Neville S Peterson",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 813430.0,
+      "bankAccountNumber": "635056403",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-882899",
+      "destinationAccountHolder": "Nhlanhla Xakaza",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 756659.0,
+      "bankAccountNumber": "63112171367",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-761748",
+      "destinationAccountHolder": "Nj Nkosi",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "1461050748",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-536072",
+      "destinationAccountHolder": "N Manaka",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 810999.0,
+      "bankAccountNumber": "62573469816",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-387890",
+      "destinationAccountHolder": "N.M Kamoto",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 803350.0,
+      "bankAccountNumber": "1325210501",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-217511",
+      "destinationAccountHolder": "Nomfefe Zintle Mokoena",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 821025.12,
+      "bankAccountNumber": "10136137723",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-267344",
+      "destinationAccountHolder": "Nthabiseng D Mashego",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 818437.0,
+      "bankAccountNumber": "1151854091",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-388448",
+      "destinationAccountHolder": "Oath Bonkolo",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 799800.0,
+      "bankAccountNumber": "62580440601",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-180054",
+      "destinationAccountHolder": "Odwa Oscar Gxumisa",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 802155.0,
+      "bankAccountNumber": "1194541087",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-863032",
+      "destinationAccountHolder": "Paul Reichman",
+      "country": "",
+      "currency": "USD",
+      "nett": 49800.0,
+      "bankAccountNumber": "8284065",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-854309",
+      "destinationAccountHolder": "Peter Nienaber",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 819880.0,
+      "bankAccountNumber": "63045019866",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-600634",
+      "destinationAccountHolder": "Phillip Vandal",
+      "country": "",
+      "currency": "CAD",
+      "nett": 45116.0,
+      "bankAccountNumber": "0009809",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-551423",
+      "destinationAccountHolder": "Piliswa Makubalo",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798600.0,
+      "bankAccountNumber": "62711475807",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-238490",
+      "destinationAccountHolder": "Princess Majali",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825725.0,
+      "bankAccountNumber": "63208182632",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-231181",
+      "destinationAccountHolder": "Promise Ncube",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 866454.0,
+      "bankAccountNumber": "1282758551",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-225297",
+      "destinationAccountHolder": "Pule Mokoena",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 799898.0,
+      "bankAccountNumber": "1767458868",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-311256",
+      "destinationAccountHolder": "Quyen Huynh",
+      "country": "",
+      "currency": "USD",
+      "nett": 105220.0,
+      "bankAccountNumber": "138134363624",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-659993",
+      "destinationAccountHolder": "Rabichunderan Selvanathan",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 823400.0,
+      "bankAccountNumber": "62791444905",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-518155",
+      "destinationAccountHolder": "Rian Van Der Walt",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801500.0,
+      "bankAccountNumber": "63123763898",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-784656",
+      "destinationAccountHolder": "Richard Rudolf Ruijtenbeek",
+      "country": "",
+      "currency": "EUR",
+      "nett": 25996.0,
+      "bankAccountNumber": "NL74INGB0005527979",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-668960",
+      "destinationAccountHolder": "Rita Jolicoeur",
+      "country": "",
+      "currency": "CAD",
+      "nett": 57000.0,
+      "bankAccountNumber": "5048764",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-388952",
+      "destinationAccountHolder": "Robert Beringer",
+      "country": "",
+      "currency": "USD",
+      "nett": 52700.0,
+      "bankAccountNumber": "1470015456426",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-010",
+      "destinationAccountHolder": "Robert Duran",
+      "country": "",
+      "currency": "USD",
+      "nett": 68955.0,
+      "bankAccountNumber": "116431496772879",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-012",
+      "destinationAccountHolder": "Robert Terhune III",
+      "country": "",
+      "currency": "USD",
+      "nett": 158787.0,
+      "bankAccountNumber": "822000566447",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-518510",
+      "destinationAccountHolder": "Robert Terhune IV",
+      "country": "",
+      "currency": "USD",
+      "nett": 25447.0,
+      "bankAccountNumber": "138122808104",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-554665",
+      "destinationAccountHolder": "Rokiah Binte Ahamed",
+      "country": "",
+      "currency": "USD",
+      "nett": 49800.0,
+      "bankAccountNumber": "0010498070",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-244653",
+      "destinationAccountHolder": "Roma Charline James",
+      "country": "",
+      "currency": "GBP",
+      "nett": 15000.0,
+      "bankAccountNumber": "GB28BUKB20555900726257",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-236355",
+      "destinationAccountHolder": "Rueben Martin",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 795454.0,
+      "bankAccountNumber": "2350805448",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-937760",
+      "destinationAccountHolder": "Samuel Fidelis",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 876090.0,
+      "bankAccountNumber": "31000642041",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-882972",
+      "destinationAccountHolder": "Sandra Coetzee",
+      "country": "",
+      "currency": "EUR",
+      "nett": 47520.0,
+      "bankAccountNumber": "GB10NAIA07097601200997",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-409804",
+      "destinationAccountHolder": "Sarah Puckett",
+      "country": "",
+      "currency": "USD",
+      "nett": 49899.0,
+      "bankAccountNumber": "215618832418",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-013",
+      "destinationAccountHolder": "Sarah Thompson",
+      "country": "",
+      "currency": "USD",
+      "nett": 76087.0,
+      "bankAccountNumber": "1982063413",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-996444",
+      "destinationAccountHolder": "S.E Dawkins",
+      "country": "",
+      "currency": "GBP",
+      "nett": 21200.0,
+      "bankAccountNumber": "80311278",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-314663",
+      "destinationAccountHolder": "Shaheed Desai",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825000.0,
+      "bankAccountNumber": "63151333423",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-106523",
+      "destinationAccountHolder": "Shani Naidoo",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 789050.0,
+      "bankAccountNumber": "011471603",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-923811",
+      "destinationAccountHolder": "Sharon Mashinya",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801500.0,
+      "bankAccountNumber": "63167503515",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-268769",
+      "destinationAccountHolder": "Shela FM Moyo",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 790409.0,
+      "bankAccountNumber": "63205730335",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-483642",
+      "destinationAccountHolder": "Sheree Carla Lavin",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 722670.0,
+      "bankAccountNumber": "1625121553",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-867624",
+      "destinationAccountHolder": "Sikhumbuzo Bhekinkosi Renold Kunene",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 799787.0,
+      "bankAccountNumber": "63202769816",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-396062",
+      "destinationAccountHolder": "Silumko Bushula",
+      "country": "",
+      "currency": "USD",
+      "nett": 79871.0,
+      "bankAccountNumber": "1567292990",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-201436",
+      "destinationAccountHolder": "Simphwevi Vilakazi",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825725.0,
+      "bankAccountNumber": "1314011209",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-494692",
+      "destinationAccountHolder": "Smith Phillippus Lodewyk Jacobus",
+      "country": "",
+      "currency": "USD",
+      "nett": 52300.0,
+      "bankAccountNumber": "9030028229428",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-290085",
+      "destinationAccountHolder": "Solomon Kofi Nimako",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "0361120205",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-726869",
+      "destinationAccountHolder": "Steve Crawford",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 821395.0,
+      "bankAccountNumber": "1531343382",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-618936",
+      "destinationAccountHolder": "Steve Tshupo",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801500.0,
+      "bankAccountNumber": "63176333135",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-732172",
+      "destinationAccountHolder": "Suzanne Juliet Felix",
+      "country": "",
+      "currency": "EUR",
+      "nett": 49875.0,
+      "bankAccountNumber": "NL05RABO0383162963",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-826071",
+      "destinationAccountHolder": "Swinny Maudi Mogale",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801240.0,
+      "bankAccountNumber": "1277553317",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-451950",
+      "destinationAccountHolder": "SYLVESTER C JEWELL",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 823240.0,
+      "bankAccountNumber": "62232481979",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-420258",
+      "destinationAccountHolder": "Tahlia Torcat Iannucci",
+      "country": "",
+      "currency": "USD",
+      "nett": 26455.0,
+      "bankAccountNumber": "253563688105",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-982501",
+      "destinationAccountHolder": "Talitha Roxanne Du Rand",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 723554.0,
+      "bankAccountNumber": "1889976286",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-954948",
+      "destinationAccountHolder": "Tandeka Toni",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798800.0,
+      "bankAccountNumber": "2465065676",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-715100",
+      "destinationAccountHolder": "TB Septipa",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 810999.0,
+      "bankAccountNumber": "62928755109",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-640177",
+      "destinationAccountHolder": "Thabani Mabizela",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 806921.48,
+      "bankAccountNumber": "63204351760",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-006",
+      "destinationAccountHolder": "Thabiso Morrison Mokoena",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 3573200.0,
+      "bankAccountNumber": "335405991",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-902618",
+      "destinationAccountHolder": "Thato Nono Motswetla",
+      "country": "",
+      "currency": "USD",
+      "nett": 51210.0,
+      "bankAccountNumber": "36814327007018",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-896610",
+      "destinationAccountHolder": "Themba Hilton Sukumani",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "9139923180",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-762056",
+      "destinationAccountHolder": "Thembelani S Mbolekwana",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 810999.0,
+      "bankAccountNumber": "63186378733",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-243160",
+      "destinationAccountHolder": "Tiffani Terhune",
+      "country": "",
+      "currency": "USD",
+      "nett": 48997.0,
+      "bankAccountNumber": "7871842188",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-735074",
+      "destinationAccountHolder": "Timothy Siganga",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 803276.0,
+      "bankAccountNumber": "62835842528",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-958810",
+      "destinationAccountHolder": "Tina Sutcliffe",
+      "country": "",
+      "currency": "GBP",
+      "nett": 49998.0,
+      "bankAccountNumber": "GB28REVO00997031271790",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-294392",
+      "destinationAccountHolder": "Tressia Ann Harman",
+      "country": "",
+      "currency": "USD",
+      "nett": 30000.0,
+      "bankAccountNumber": "479722551790417",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-532273",
+      "destinationAccountHolder": "Tumeka Nangu",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 798600.0,
+      "bankAccountNumber": "63183109925",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-167835",
+      "destinationAccountHolder": "Tzaphah P P Mathe",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801500.0,
+      "bankAccountNumber": "63114788441",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-671624",
+      "destinationAccountHolder": "Victor Mudau",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 822200.0,
+      "bankAccountNumber": "62348851503",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-163536",
+      "destinationAccountHolder": "Wafa Iqbal",
+      "country": "",
+      "currency": "GBP",
+      "nett": 50000.0,
+      "bankAccountNumber": "50658668",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-649117",
+      "destinationAccountHolder": "Wakhe Mahamba",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 821438.0,
+      "bankAccountNumber": "62743344830",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-190564",
+      "destinationAccountHolder": "Wakhe Mahamba",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825820.0,
+      "bankAccountNumber": "62743344830",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-669744",
+      "destinationAccountHolder": "W Bozeman",
+      "country": "",
+      "currency": "EUR",
+      "nett": 43624.0,
+      "bankAccountNumber": "BE38905865547272",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-580720",
+      "destinationAccountHolder": "Willem Adriaan Bezuidenhout",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "15743054579",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-161767",
+      "destinationAccountHolder": "Willem Adriaan Bezuidenhout",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801999.0,
+      "bankAccountNumber": "15743054579",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-557505",
+      "destinationAccountHolder": "Willem Jan Scheele",
+      "country": "",
+      "currency": "EUR",
+      "nett": 52765.0,
+      "bankAccountNumber": "NL11REVO7199925689",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-783484",
+      "destinationAccountHolder": "William Bozeman III",
+      "country": "",
+      "currency": "USD",
+      "nett": 65500.0,
+      "bankAccountNumber": "7153398792",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-816729",
+      "destinationAccountHolder": "Winny WM Ramoloto",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 796890.0,
+      "bankAccountNumber": "021097763",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-160975",
+      "destinationAccountHolder": "Wouterus Wilhelmus Maria van den Bedem",
+      "country": "",
+      "currency": "EUR",
+      "nett": 51430.0,
+      "bankAccountNumber": "LT903250042508400696",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-630002",
+      "destinationAccountHolder": "Wyatt Unoxio",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 799899.0,
+      "bankAccountNumber": "1395884879",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-003",
+      "destinationAccountHolder": "Zaheer Mohammed Sheikh",
+      "country": "",
+      "currency": "GBP",
+      "nett": 215500.0,
+      "bankAccountNumber": "GB05TRWI23147020245951",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-810945",
+      "destinationAccountHolder": "Zaib Mohammed Sheikh",
+      "country": "",
+      "currency": "GBP",
+      "nett": 40540.0,
+      "bankAccountNumber": "GB48TRWI60846475420385",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-805272",
+      "destinationAccountHolder": "Zain Sheikh",
+      "country": "",
+      "currency": "GBP",
+      "nett": 41350.0,
+      "bankAccountNumber": "GB47TRWI60846475421082",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-608725",
+      "destinationAccountHolder": "Zelmari Botha",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 825725.0,
+      "bankAccountNumber": "4121267084",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-696850",
+      "destinationAccountHolder": "Zethu Damane",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 801330.0,
+      "bankAccountNumber": "63206568511",
+      "rail": "SA_EFT",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-237221",
+      "destinationAccountHolder": "Zia  Mohammed Sheik",
+      "country": "",
+      "currency": "GBP",
+      "nett": 40075.0,
+      "bankAccountNumber": "GB13TRWI60846475409569",
+      "rail": "SWIFT_MX",
+      "payable": true
+    },
+    {
+      "beneficiaryId": "EMP-670858",
+      "destinationAccountHolder": "Z Shabangu",
+      "country": "ZA",
+      "currency": "ZAR",
+      "nett": 810999.0,
+      "bankAccountNumber": "414326636",
+      "rail": "SA_EFT",
+      "payable": true
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Israel",
+  "iso2": "IL",
+  "iso3": "ISR",
+  "region": "Asia",
+  "capital": "Jerusalem",
+  "centralBank": "Bank of Israel",
+  "currency": "ILS",
+  "configuredFxRate": "3.72",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "186000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "63da0241d95eaec9625fc68a70399e4835e4eca97ae014918ccbc880d687acdd",
+      "sizeBytes": 3753
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "f1c525caa5a4e63e7afcb0d39d7ddef684980d4a69629b3f285070a5776c7844",
+      "sizeBytes": 4103
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "a59344fd27a3d608678bd769c475fbf61a5a464e6de6cb0e503fb5ba4aa3c3cb",
+      "sizeBytes": 3816
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "23529bd67f592066ce70b02cc0e11dd88882afbb24f1338590864191b279deeb",
+      "sizeBytes": 3915
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "a3f48920982f754f3b77fb69a1dfac8cd4c91c61b561f04ee3093dca9535c691",
+      "sizeBytes": 3800
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "92dcbc587cc34a56849fa16f70a8e62733655fb7792b75fd06204d75314bdd61",
+      "sizeBytes": 4946
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "eventType": "zambia_compliance_bible.local_build",
+  "correlationId": "22c10215-da5b-4594-83a1-3260f0bd9951",
+  "causationId": "owner-zambia-banking-compliance-bible-20260911",
+  "timestampUtc": "2026-09-11T16:05:15.856435+00:00",
+  "status": "COMPLETE DISCUSSION DRAFT / NOT LEGAL ADVICE / NO NAMED ZAMBIAN BANK RELATIONSHIP",
+  "chapters": 10,
+  "pages": 19,
+  "statutes": [
+    "Banking and Financial Services Act No. 7 of 2017 (Zambia)",
+    "Prohibition and Prevention of Money Laundering Act No. 14 of 2001 (as amended); Financial Intelligence Centre Act No. 46 of 2010 (as amended)",
+    "National Payment Systems Act No. 1 of 2007 (Zambia)",
+    "Securities Act No. 41 of 2016 (Zambia)",
+    "Pension Scheme Regulation Act No. 28 of 1996 (as amended); Insurance Act No. 38 of 2021 (Zambia)",
+    "Companies Act No. 10 of 2017 (Zambia)",
+    "Income Tax Act, Cap. 323 (as amended, Zambia)",
+    "Bank of Zambia balance-of-payments monitoring regulations (made under the Bank of Zambia Act)",
+    "Data Protection Act No. 3 of 2021 (Zambia)",
+    "Summary chapter - see the statute-specific chapters above for sources"
+  ],
+  "outputs": {
+    "ZAMBIA_BANKING_COMPLIANCE_BIBLE.pdf": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\zambia-compliance-bible\\2026-09-11\\ZAMBIA_BANKING_COMPLIANCE_BIBLE.pdf",
+      "sha256": "211059c59e33773a4ccc38268eb7affc69424b0a98f9392a2519688a02767402",
+      "bytes": 1088317
+    },
+    "ZAMBIA_BANKING_COMPLIANCE_BIBLE.md": {
+      "path": "C:\\Code\\korenetnew\\deliverables\\zambia-compliance-bible\\2026-09-11\\ZAMBIA_BANKING_COMPLIANCE_BIBLE.md",
+      "sha256": "d4f6a031c47a417ba0066a24d367a25db7ff01ad3fc80a256a8778b3d594a2d3",
+      "bytes": 11235
+    }
+  }
+}

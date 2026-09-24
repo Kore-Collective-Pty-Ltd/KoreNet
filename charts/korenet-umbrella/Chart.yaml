@@ -1,6 +1,0 @@
-apiVersion: v2
-name: korenet-umbrella
-description: KoreNet umbrella Helm chart — deploys all production services across all clusters
-type: application
-version: 7.7.7
-appVersion: "7.7.7"

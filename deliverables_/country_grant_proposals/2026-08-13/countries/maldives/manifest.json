@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Maldives",
+  "iso2": "MV",
+  "iso3": "MDV",
+  "region": "Asia",
+  "capital": "Male",
+  "centralBank": "Maldives Monetary Authority",
+  "currency": "MVR",
+  "configuredFxRate": "15.42",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "771000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "d1ccd7e22f2724021b38b713552c4434e705ced948be682d6feae7b8879f4007",
+      "sizeBytes": 3762
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "370359a5eae12570e1e25bd2d0ec675e0fbb33e314df736f6693bbbc66614acb",
+      "sizeBytes": 4118
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "af9c137fae2cb8277bc0fb48e5f06d14a4056c6ce4ab0465adc6591c3072b983",
+      "sizeBytes": 3830
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "6db60f7124fd7cc978d5e6f5c5da987285d2c0f8d7e7fd799adc842b4abe98c4",
+      "sizeBytes": 3920
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "007f965be9853fd20709b71ab0edc006208c6276a1da16a5dec859abf724925e",
+      "sizeBytes": 3811
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "a878216777321b7b1770c059823edf0243255adc00517fd075f04c07a93dfabb",
+      "sizeBytes": 4959
+    }
+  ]
+}

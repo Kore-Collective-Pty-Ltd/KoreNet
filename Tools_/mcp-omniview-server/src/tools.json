@@ -1,0 +1,87 @@
+{
+  "service": "omniview",
+  "baseEnv": "FASTAPI_URL",
+  "baseDefault": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+  "errorTopic": "korenet-infrastructure-errors",
+  "category": "infrastructure",
+  "tools": [
+    {
+      "name": "omniview_getStatus",
+      "description": "Get OmniView status.",
+      "path": "/api/omniview/status",
+      "params": []
+    },
+    {
+      "name": "omniview_getOverview",
+      "description": "Get OmniView overview.",
+      "path": "/api/omniview/overview",
+      "params": []
+    },
+    {
+      "name": "omniview_getMetrics",
+      "description": "Get OmniView metrics.",
+      "path": "/api/omniview/metrics",
+      "params": []
+    },
+    {
+      "name": "omniview_getFleetPanorama",
+      "description": "Get the fleet panorama.",
+      "path": "/api/omniview/fleet/panorama",
+      "params": []
+    },
+    {
+      "name": "omniview_getFleetPods",
+      "description": "Get fleet pods.",
+      "path": "/api/omniview/fleet/pods",
+      "params": []
+    },
+    {
+      "name": "omniview_getFleetNodes",
+      "description": "Get fleet nodes.",
+      "path": "/api/omniview/fleet/nodes",
+      "params": []
+    },
+    {
+      "name": "omniview_getPaymentsPanorama",
+      "description": "Get the payments panorama.",
+      "path": "/api/omniview/payments/panorama",
+      "params": []
+    },
+    {
+      "name": "omniview_getSettlementPanorama",
+      "description": "Get the settlement panorama.",
+      "path": "/api/omniview/settlement/panorama",
+      "params": []
+    },
+    {
+      "name": "omniview_getCorridorsPanorama",
+      "description": "Get the corridors panorama.",
+      "path": "/api/omniview/corridors/panorama",
+      "params": []
+    },
+    {
+      "name": "omniview_getLiveAlerts",
+      "description": "Get live alerts.",
+      "path": "/api/omniview/alerts/live",
+      "params": []
+    },
+    {
+      "name": "omniview_getActiveIncidents",
+      "description": "Get active incidents.",
+      "path": "/api/omniview/incidents/active",
+      "params": []
+    },
+    {
+      "name": "omniview_getSlaPanorama",
+      "description": "Get the SLA panorama.",
+      "path": "/api/omniview/sla/panorama",
+      "params": []
+    },
+    {
+      "name": "omniview_getSentinelOverview",
+      "description": "Get the Sentinel overview.",
+      "path": "/api/omniview/sentinel/overview",
+      "params": []
+    }
+  ]
+}

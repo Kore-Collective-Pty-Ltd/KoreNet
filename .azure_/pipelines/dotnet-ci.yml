@@ -1,0 +1,67 @@
+# Optional .NET CI — runs from GitHub source (not Azure Repos).
+# Alternative to .github/workflows/dotnet-build.yml
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - "**/*.sln"
+      - "**/*.csproj"
+      - "**/*.cs"
+      - Common.Fabric/**
+      - KoreNet.API/**
+      - Kore*.Module/**
+      - services/crm-portal/**
+      - .azure/pipelines/dotnet-ci.yml
+
+pr:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - "**/*.sln"
+      - "**/*.csproj"
+      - "**/*.cs"
+      - Common.Fabric/**
+      - KoreNet.API/**
+      - Kore*.Module/**
+      - services/crm-portal/**
+
+variables:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: Build
+    continueOnError: true
+    steps:
+      - checkout: self
+        fetchDepth: 1
+      - task: UseDotNet@2
+        inputs:
+          version: 10.0.x
+      - bash: |
+          set -euo pipefail
+          if [ "$(Build.Reason)" = "PullRequest" ]; then TARGET=KoreNet.API/KoreNet.API.csproj; else TARGET=KoreNet.Solution.sln; fi
+          dotnet restore "${TARGET}"
+          dotnet build "${TARGET}" -c Release --no-restore -m:1
+        displayName: Restore and build
+
+  - job: FailGate
+    steps:
+      - checkout: self
+        fetchDepth: 1
+      - task: UsePythonVersion@0
+        inputs:
+          versionSpec: "3.12"
+      - bash: |
+          set -euo pipefail
+          pip install pytest requests reportlab cryptography pydantic fastapi
+          pip install -r requirements.txt pytest
+          pytest tests/test_fail_gate_enforcer.py -q

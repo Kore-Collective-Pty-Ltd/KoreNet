@@ -1,0 +1,42 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20260722115746",
+  "kind": "verification-suite",
+  "correlationId": "faeb8d84-9980-4ac2-9365-3beb47d480ed",
+  "startedUtc": "2026-07-22T09:57:41.4372749Z",
+  "finishedUtc": "2026-07-22T09:57:46.0797877Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": true,
+  "query": "",
+  "counts": {
+    "UNKNOWN": 1
+  },
+  "results": [
+    {
+      "priority": 5,
+      "domain": "Treasury",
+      "key": "treasury-migration",
+      "tool": "Treasury Migration Tracker",
+      "status": "UNKNOWN",
+      "evidence": {
+        "note": "scaled to 0 (idle/complete)",
+        "deployment": "default/migration-runner",
+        "ready": 0,
+        "want": 0
+      },
+      "correlationId": "faeb8d84-9980-4ac2-9365-3beb47d480ed",
+      "atUtc": "2026-07-22T09:57:46.0380055Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}

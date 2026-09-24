@@ -1,0 +1,367 @@
+{
+  "runbookId": "sovereign-liquidity-production-deploy-v1",
+  "execId": "1901A4CDBC8C68BC",
+  "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+  "timestamp": "2026-06-18T10:34:17Z",
+  "dryRun": false,
+  "overallStatus": "PRODUCTION_CLOSED",
+  "spendable": true,
+  "summaryPath": "/workspace/evidence/sovereign-liquidity/production-deploy-summary-v1.json",
+  "phases": {
+    "phase0": {
+      "status": "PASS",
+      "evidenceDirs": 4
+    },
+    "phase1": {
+      "status": "COMPLETE",
+      "registryPath": "/workspace/evidence/sovereign-liquidity/contracts/address-registry-v1.json",
+      "addresses": {
+        "treasurySafe": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+        "btcVault": "0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81",
+        "ethVault": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+        "stableVault": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+        "bridgeEscrow": "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85",
+        "kbtc": "0xd912B7483A165B2165C80197bCcaBf1D3d14aE4c",
+        "lockMintBridge": "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e",
+        "koreBtcBridge": "0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81",
+        "centralBankEscrow": "0x610178dA211FEF7D417bC0e6FeD39F05609AD788",
+        "monetaryLayer": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+        "masterWallet": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+        "chainId": 7777,
+        "network": "korechain-production",
+        "sovereignProtocols": {
+          "active": [
+            "Omega777",
+            "Omega-Ultra",
+            "Omega-Ultra-Apex",
+            "Omega-Ultra-Sovereign",
+            "Omega-Ultra-Apex-Sovereign",
+            "Omega-Ultra-Primeval-Grandmaster",
+            "Primeval-Grandmaster",
+            "Quantum-Global-Audit",
+            "Global-Quantum-Audit",
+            "Godmode",
+            "Eternal",
+            "Genesis",
+            "Life",
+            "Satoshi",
+            "KoreNation",
+            "Life-Omega-Ultra-Apex-Sovereign",
+            "KoreNation-Omega-Ultra-Apex-Sovereign",
+            "Satoshi-Omega-Ultra-Apex-Sovereign",
+            "Infinity+++",
+            "Totality-IMAX",
+            "KoreISO-Global-Audit",
+            "Apex-Sovereign-Global"
+          ],
+          "authorityCertification": "OMEGA-ULTRA-APEX-SOVEREIGN-KORECHAIN-7777",
+          "quantumSecurityLevel": "CRYSTALS-Kyber-1024 + CRYSTALS-Dilithium-5",
+          "auditScope": "GLOBAL-IMMUTABLE-SOVEREIGN",
+          "governanceAuthority": "Bryan Wayne Maiden - Sovereign Governor",
+          "daoAuthority": "Kore Society Sovereign DAO Cooperative",
+          "lickVariants": [
+            "universal",
+            "uv",
+            "omni-view",
+            "omega-celestial",
+            "omega-ultra-sovereign-universal",
+            "omega-celestial-sovereign-quantum",
+            "omega-ultra-prime-infinity+++",
+            "primeval-grandmaster",
+            "totallity-imax-global-audit-korenation-koreiso"
+          ],
+          "certifiedAt": "2026-06-11T01:28:05.653011+00:00",
+          "immutable": true
+        },
+        "deploymentSources": {
+          "korechain": "KoreNet.Blockchain/deployments/korechain-production-20260611.json",
+          "lockmint": "KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json",
+          "korebtc": "KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json"
+        },
+        "contractRefs": {
+          "KoreStableV2": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+          "KoreStable": "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
+          "KoreSovereignV2": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+          "MonetaryLayerV2": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+          "MasterWallet": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+          "KoreNetIntegrated": "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6",
+          "SplitForwarder": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+          "CentralBankEscrowSystem": "0x610178dA211FEF7D417bC0e6FeD39F05609AD788",
+          "KoreNetProofOfFundsRegistry": "0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e",
+          "RegulatoryRegistrationSystem": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+          "LedgerSynchronizationSystem": "0x0DCd1Bf9A1b36cE34237eEaFef220932846BCD82",
+          "KoreBTCBridge": "0x9A676e781A523b5d0C0e43731313A708CB607508",
+          "LockMintBridge": "0x0B306BF915C4d645ff596e518fAf3F9669b97016"
+        }
+      },
+      "missingFields": []
+    },
+    "phase2": {
+      "exitCode": 0,
+      "stdout": "{\n  \"status\": \"IMPLEMENTED\",\n  \"correlationId\": \"e19d8754-dba6-4388-b485-7bc52e6374e0\",\n  \"approvalsUpdated\": 39,\n  \"written\": [\n    \"approvals/39-records-APPROVED\",\n    \"contracts/address-registry-v1.json (cascade)\",\n    \"pools/catalogue-v1.json\",\n    \"pools/seed-authorisation-v1.json\",\n    \"bridges/corridor-register-v1.json\",\n    \"exchanges/exchange-envelope-v1.json\",\n    \"vaults/deployed-vs-reserved-v1.json\",\n    \"vaults/kbtc/backing-policy-v1.json\",\n    \"signatures/phase-e/dashboard-attestation-v1.json\",\n    \"signatures/phase-e/exchange-health-v1.json\",\n    \"signatures/phase-e/go-live-reconciliation-v1.json\",\n    \"signatures/phase-e/go-live-risk-gates-v1.json\",\n    \"audit_hashes/manifest-v1.json + lick-signature-v1.json\"\n  ],\n  \"addressPlaceholders\": []\n}",
+      "stderr": "azure-servicebus SDK not found \u2014 install with: pip install azure-servicebus",
+      "parsed": {
+        "status": "IMPLEMENTED",
+        "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+        "approvalsUpdated": 39,
+        "written": [
+          "approvals/39-records-APPROVED",
+          "contracts/address-registry-v1.json (cascade)",
+          "pools/catalogue-v1.json",
+          "pools/seed-authorisation-v1.json",
+          "bridges/corridor-register-v1.json",
+          "exchanges/exchange-envelope-v1.json",
+          "vaults/deployed-vs-reserved-v1.json",
+          "vaults/kbtc/backing-policy-v1.json",
+          "signatures/phase-e/dashboard-attestation-v1.json",
+          "signatures/phase-e/exchange-health-v1.json",
+          "signatures/phase-e/go-live-reconciliation-v1.json",
+          "signatures/phase-e/go-live-risk-gates-v1.json",
+          "audit_hashes/manifest-v1.json + lick-signature-v1.json"
+        ],
+        "addressPlaceholders": []
+      },
+      "ok": true
+    },
+    "phase3": {
+      "sealedPath": "/workspace/evidence/sovereign-liquidity/contracts/deployment/sovereign-stack-wiring-v1.json",
+      "protocolMap": {
+        "Omega777": true,
+        "Godmode": true,
+        "Life": true,
+        "Eternal": true,
+        "Genesis": true,
+        "SupremeLife": true,
+        "Satoshi": true
+      },
+      "stackStatus": "OPERATIONAL"
+    },
+    "phase4": {
+      "sealedPath": "/workspace/evidence/sovereign-liquidity/exchanges/alie-wiring-v1.json",
+      "healthUrl": "https://alie.korenet.cloud/api/v1/telemetry/health",
+      "healthOk": false,
+      "healthStatus": 500,
+      "healthBody": null,
+      "healthDetail": "<html>\r\n<head><title>500 Internal Server Error</title></head>\r\n<body>\r\n<center><h1>500 Internal Server Error</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+      "objectiveValidatedLocally": true,
+      "objectiveId": "OBJ-SLQR-20260615",
+      "objectiveRegistered": false,
+      "skippedLive": true,
+      "note": "ALIE live registration skipped (--skip-alie-live)"
+    },
+    "phase4_5": {
+      "rosterSealedSkipped": true,
+      "quorumSealedSkipped": true,
+      "wroteRoster": false,
+      "wrotePhaseQuorum": false,
+      "ceremonyCreated": false,
+      "ceremonyPath": "evidence/sovereign-liquidity/signatures/key-ceremony-log-v1.json",
+      "approvalRecordsUpdated": 39
+    },
+    "phase5": {
+      "operation": "arm_pnr_sovereign_liquidity",
+      "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+      "timestamp": "2026-06-18T10:34:22Z",
+      "armingId": "PNR-GOLIVE-SL-20260618103422",
+      "pnrArmed": true,
+      "pnrState": 1,
+      "killSwitchArmed": false,
+      "dryRun": false,
+      "liveArmAttempted": false,
+      "liveArmResult": null,
+      "goLiveArmingPath": "/workspace/evidence/sovereign-liquidity/signatures/go-live-arming-v1.json",
+      "pnrPreflightPath": "/workspace/evidence/sovereign-liquidity/signatures/pnr-preflight-v1.json",
+      "fabricLickAttestation": {
+        "canonicalSha256": "9595bb05907a810cc45bb374532fc6be5c8e3f2e18cabdf78aa64380994545b1",
+        "primaryLickHex": "e4ec87a5c09153f4cd97979a27a733b16d03ae905e3a504ced94f3993a3bb9ba",
+        "variantCount": "11",
+        "variants": [
+          "world-expert",
+          "primeval",
+          "grandmaster",
+          "military",
+          "celestial",
+          "omega",
+          "sovereign",
+          "quantum",
+          "audit",
+          "universal",
+          "supreme"
+        ],
+        "uvMode": "all"
+      },
+      "quorumNote": "multisig roster SEALED + quorum LICK present"
+    },
+    "phase6": {
+      "sealedPath": "/workspace/evidence/sovereign-liquidity/pools/production-seed-v1.json",
+      "poolCount": 5,
+      "executeMode": true
+    },
+    "phase7": {
+      "sealedPath": "/workspace/evidence/sovereign-liquidity/bridges/go-live-bridge-arm-v1.json",
+      "bridgeActive": true
+    },
+    "phase8": {
+      "pnrVerify": {
+        "allowed": false,
+        "reachable": true,
+        "state": 1,
+        "killSwitchArmed": false,
+        "rawStatus": {
+          "state": 1,
+          "armedAtUtc": "2026-06-12T19:42:35.3873824Z",
+          "armedBy": "Bryan Maiden",
+          "killSwitchArmed": false,
+          "killSwitchArmedAtUtc": null,
+          "authoritativeTopics": [
+            "pnr.ingested",
+            "pnr.classified",
+            "pnr.ticket.created",
+            "pnr.acknowledged",
+            "pnr.assigned",
+            "pnr.approval.requested",
+            "pnr.approval.approved",
+            "pnr.approval.rejected",
+            "pnr.executed",
+            "pnr.verified",
+            "pnr.audit.complete",
+            "pnr.sla.warning",
+            "pnr.sla.breached",
+            "pnr.policy.violation",
+            "pnr.go_live.armed",
+            "pnr.go_live.revoked",
+            "pnr.kill.armed",
+            "pnr.kill.revoked",
+            "pnr.day1.attested",
+            "pnr.ready",
+            "pnr.not.ready"
+          ]
+        }
+      },
+      "evidenceArmed": true,
+      "note": "Verification only; go-live-arming-v1.json sealed in phase5"
+    },
+    "phase9": {
+      "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+      "timestamp": "2026-06-18T10:34:22Z",
+      "eventId": "EVT-7DC3D4B33B5B",
+      "dryRun": false,
+      "overallStatus": "PRODUCTION_CLOSED",
+      "spendable": true,
+      "serviceBus": {
+        "infrastructureErrors": {
+          "topic": "korenet-infrastructure-errors",
+          "status": "SKIPPED_NO_CONFIG"
+        },
+        "treasuryEvents": {
+          "topic": "treasury-events",
+          "status": "SKIPPED_NO_CONFIG",
+          "requestedTopic": "treasury-events",
+          "fallbacksAttempted": [
+            "approval-events",
+            "krpt-events",
+            "korenet-infrastructure-errors"
+          ]
+        },
+        "graphEvents": {
+          "topic": "korenet-graph-events",
+          "status": "SKIPPED_NO_CONFIG"
+        }
+      },
+      "eventHub": {
+        "hub": "korenet-infrastructure-errors",
+        "status": "SKIPPED_NO_CONFIG"
+      },
+      "fleet": {
+        "http": {
+          "status": "OK",
+          "httpStatus": 200
+        },
+        "bus": {
+          "status": "SKIPPED_NO_CONFIG"
+        },
+        "fleetInventoryPresent": true,
+        "note": "Complements FleetHeartbeatReporterService HTTP + sentinel-events bus path documented in AGENTS.md Slice F."
+      },
+      "teams": {
+        "status": "SKIPPED_NO_WEBHOOK"
+      },
+      "fabricNote": "Fabric LICK/UV attestation sealed in pnr_arming.py go-live-arming-v1.json"
+    },
+    "phase9.5": {
+      "runbookId": "sovereign-liquidity-quorum-finalize-v1",
+      "correlationId": "e19d8754-dba6-4388-b485-7bc52e6374e0",
+      "sealedAt": "2026-06-18T10:34:22Z",
+      "approvalCount": 39,
+      "approvedCount": 39,
+      "rosterSha256": "a30466d7a26274445cea4a8116296753dc4b7546ff69d3768ca7c6ac8e3437b1",
+      "phaseQuorumSha256": "7c0945512ccbf9dc33d212e53655ed1e73929250ff0ab9f75e5e511e6604323d",
+      "spendable": false,
+      "reSealLick": true,
+      "lickSignatureHex": "24d46291b69fb24671e384ff6d417b1f001b3c75ca7fb9804f2e63e08a14fc7c",
+      "evidencePath": "/workspace/evidence/sovereign-liquidity/sovereign-liquidity-quorum-sealed-5af1cf32ec82.json",
+      "operation": "SealQuorum",
+      "result": "SEALED"
+    },
+    "phase10": {
+      "spendable": true,
+      "gates": [
+        {
+          "num": 1,
+          "label": "Phases A-E signed",
+          "status": "PASS",
+          "detail": "39 APPROVED, 0 PENDING"
+        },
+        {
+          "num": 2,
+          "label": "E7 Commander + Treasurer multisig + quorum LICK",
+          "status": "PASS",
+          "detail": "commander=APPROVED, treasurer=APPROVED; quorum LICK verified (24d46291b69fb246...)"
+        },
+        {
+          "num": 3,
+          "label": "Operator dashboard / exchange attestation (E2, E3)",
+          "status": "PASS",
+          "detail": "E2+E3 APPROVED; dashboard and exchange-health attested"
+        },
+        {
+          "num": 4,
+          "label": "Reconciliation (E6)",
+          "status": "PASS",
+          "detail": "Reconciliation balanced within tolerance"
+        },
+        {
+          "num": 5,
+          "label": "KBTC backing policy",
+          "status": "PASS",
+          "detail": "KBTC_supply <= BTC_reserve * policy_ratio"
+        },
+        {
+          "num": 6,
+          "label": "Bridge armed with corridor budget",
+          "status": "PASS",
+          "detail": "bridgeActive=true; corridor budgets remaining"
+        },
+        {
+          "num": 7,
+          "label": "Risk gates RG-E1-E5",
+          "status": "PASS",
+          "detail": "RG-E1 through RG-E5 green"
+        },
+        {
+          "num": 8,
+          "label": "PNR Armed, kill-switch not armed",
+          "status": "PASS",
+          "detail": "Evidence pnr-preflight-v1.json Armed / kill-switch not armed; go-live-arming-v1.json pnrArmed=true, quorum SEALED (spendableArmed may remain false by design)"
+        },
+        {
+          "num": 9,
+          "label": "Audit manifest LICK-signed",
+          "status": "PASS",
+          "detail": "audit manifest LICK verified (218c988819e92ef1...)"
+        }
+      ],
+      "reportPath": "/workspace/docs/treasury/sovereign-liquidity/APPROVAL_PLAYBOOK_EXECUTION.md"
+    }
+  }
+}

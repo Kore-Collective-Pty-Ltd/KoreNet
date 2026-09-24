@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-11E42B81",
+  "bankSide": "sender",
+  "uetr": "6fc5eaaf-b8b3-4925-9fe7-2f7e4ccc0f59",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-772411",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "NL39RABO0340523867",
+  "beneficiaryAccountNumber": "NL39RABO0340523867",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "108560.00",
+  "currency": "EUR",
+  "beneficiaryName": "Erwin Mulder",
+  "transactionRef": "EFT-EMP-772411-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:01Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-11E42B81",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "62afb580669ad370ea3cc982fbb127354a672639247f1fff8a12150837183f63",
+    "lickVersion": "V6"
+  }
+}

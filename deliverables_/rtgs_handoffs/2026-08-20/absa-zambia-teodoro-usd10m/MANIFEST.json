@@ -1,0 +1,59 @@
+{
+  "contains_credentials": false,
+  "execution_authorized": false,
+  "files": [
+    {
+      "path": "01-draft-rtgs-banker-handoff.pdf",
+      "sha256": "c1c0d56d9ca7f9b11e5c720998e226367ea0d78884c50bcc102aae5292b119ac",
+      "size": 4603
+    },
+    {
+      "path": "02-absa-banker-execution-checklist.pdf",
+      "sha256": "f38e3a037b4d4d5391d94a6d50e0e19fa7232fff1c5dedbf87a200f28827043e",
+      "size": 3972
+    },
+    {
+      "path": "03-absa-rtgs-ack-template.pdf",
+      "sha256": "8162024b74d65d32f39e91dc7caccf10d019af3fc60c86a828ee58bdb7855602",
+      "size": 4043
+    },
+    {
+      "path": "04-required-information-and-preconditions.pdf",
+      "sha256": "09fe29f2fc9aa8a9116c6322a25b610c9aad9908fbbbab2a3bcd12696a1b395c",
+      "size": 2973
+    }
+  ],
+  "internal_reference": "DRAFT-KCPL-ABSA-ZM-20260820-001",
+  "issue_date": "2026-08-20",
+  "missing_preconditions": [
+    "Exact titled ABSA South Africa source account and proof that Kore Collective Pty Ltd is authorized to instruct it",
+    "Authenticated account mandate, authorized signatories, delegated limits, and maker-checker approval",
+    "Payment purpose plus executed contract, invoice, and applicable trade or delivery evidence",
+    "Requested value date and bank cut-off confirmation",
+    "ABSA written fee quote, confirmation that BEN is permitted, and expected net beneficiary credit",
+    "Independent beneficiary-name/account verification through an authenticated ABSA channel",
+    "Completed KYC, beneficial-owner, AML, sanctions, PEP, adverse-media, exchange-control, tax, and regulatory checks",
+    "Authenticated human signatures on the final bank-accepted instruction"
+  ],
+  "pack_version": "2026-08-20.1",
+  "payment_transmitted": false,
+  "schema": "korenet.rtgs-banker-handoff/v1",
+  "settlement_confirmed": false,
+  "status": "DRAFT_NOT_AUTHORIZED_FOR_EXECUTION",
+  "transaction": {
+    "beneficiary": "TEODORO LIMITED",
+    "beneficiary_account": "2028934",
+    "beneficiary_bank": "ABSA BANK ZAMBIA",
+    "beneficiary_bic": "BARCZMLX",
+    "charge_option": "BEN",
+    "currency": "USD",
+    "expected_net_credit": "UNKNOWN_PENDING_BANK_FEE_QUOTE",
+    "gross_amount": "10,000,000.00",
+    "purpose": "NOT PROVIDED - SUPPORTING CONTRACT/INVOICE REQUIRED",
+    "sender": "Kore Collective Pty Ltd",
+    "source_account": "NOT PROVIDED - BANK VERIFICATION REQUIRED",
+    "source_bank": "Absa Bank Limited, South Africa",
+    "uetr": "NOT ASSIGNED - RETURN BANK-GENERATED UETR IN ACK",
+    "value_date": "NOT PROVIDED - BANK CONFIRMATION REQUIRED"
+  }
+}

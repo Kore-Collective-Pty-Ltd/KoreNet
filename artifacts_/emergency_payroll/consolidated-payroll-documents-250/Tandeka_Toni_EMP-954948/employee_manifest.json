@@ -1,0 +1,80 @@
+{
+  "employeeId": "EMP-954948",
+  "fullName": "Tandeka Toni",
+  "folder": "Tandeka_Toni_EMP-954948",
+  "populationStatus": "full",
+  "missingCategories": [],
+  "sourceFolders": [
+    "payroll-audit-pack-full:Tandeka_Toni_EMP-954948",
+    "payroll-audit-pack-partial:Tandeka_Toni_EMP-954948"
+  ],
+  "documents": {
+    "eft_confirmation": {
+      "canonicalName": "eft_confirmation.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/EFT_Confirmation_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "full_pay_pack": {
+      "canonicalName": "full_pay_pack.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/Full_Pay_Pack_7.7.7.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "manifest": {
+      "canonicalName": "manifest.json",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/manifest.json",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "mt910": {
+      "canonicalName": "mt910.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/MT910_Payroll_Credit_Confirmation_STAMPED_SEALED_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "mt950": {
+      "canonicalName": "mt950.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/MT950_Payroll_Statement_STAMPED_SEALED_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "payment_record": {
+      "canonicalName": "payment_record.json",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/payment_record.json",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "proof_of_payment": {
+      "canonicalName": "proof_of_payment.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/Proof_of_Payment_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "payslip": {
+      "canonicalName": "payslip.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/Tandeka_Toni_EMP-954948_Payslip.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "employment_contract": {
+      "canonicalName": "employment_contract.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/Tandeka_Toni_EMP-954948_Employment_Contract.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "transfer_slip": {
+      "canonicalName": "transfer_slip.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/Transfer_Slip_STAMPED_SEALED.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "welcome_letter": {
+      "canonicalName": "welcome_letter.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Tandeka_Toni_EMP-954948/Welcome_Letter.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    }
+  },
+  "generatedAtUtc": "2026-06-20T13:13:49Z"
+}

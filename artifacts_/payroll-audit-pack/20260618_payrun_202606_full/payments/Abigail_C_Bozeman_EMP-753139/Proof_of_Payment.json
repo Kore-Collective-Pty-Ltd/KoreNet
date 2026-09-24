@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-78B4A0AA",
+  "bankSide": "sender",
+  "uetr": "17dc4c9a-8bb3-4ca5-bfe8-196c8214f5b0",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-753139",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "7054564542",
+  "beneficiaryAccountNumber": "7054564542",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "65500.00",
+  "currency": "USD",
+  "beneficiaryName": "Abigail C Bozeman",
+  "transactionRef": "EFT-EMP-753139-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:58Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-78B4A0AA",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "004acb2603f88bb44f00be010244990508e235406dc145f3477cd1bb39371a34",
+    "lickVersion": "V6"
+  }
+}

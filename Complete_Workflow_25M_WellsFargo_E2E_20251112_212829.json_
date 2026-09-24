@@ -1,0 +1,398 @@
+{
+  "payment_data": {
+    "payment_instruction": {
+      "transaction_reference": "PAY-20251112-7609",
+      "uetr": "fe5f497a-b261-4d26-bd0c-162e3b23708a",
+      "kore_id": "12112502/4b804a63-4c3e-4e63-8c64-fa234585ebcb",
+      "escrow_id": "ESC-WELLSFARGO-20251112-6278BD61",
+      "amount": 25000000.0,
+      "currency": "USD",
+      "value_date": "2025-11-12",
+      "payment_rail": "SWIFT_INTERNATIONAL",
+      "settlement_type": "T+0",
+      "ordering_customer": {
+        "name": "JP Morgan 250B Vault",
+        "account": "JPMORGAN-250B-VAULT",
+        "bank": "JP Morgan Chase Bank",
+        "swift": "CHASUS33XXX",
+        "address": "383 Madison Avenue, New York, NY 10179"
+      },
+      "beneficiary": {
+        "account_name": "Wells Fargo",
+        "account_number": "1301599765",
+        "routing_number": "121000248",
+        "swift_code": "WFBIUS6SXXX",
+        "bank_name": "Wells Fargo Bank",
+        "bank_address": "1408 Lake Tapps Pkwy SE Ste 101, Auburn, WA 98092",
+        "beneficiary_address": "18306 DRIFTWOOD DRIVE E, LAKE TAPPS WA 98391",
+        "country": "United States"
+      },
+      "purpose": "International USD Transfer - T+0 Settlement",
+      "remittance_info": "Wells Fargo Payment - KoreID: 12112502/4b804a63-4c3e-4e63-8c64-fa234585ebcb"
+    },
+    "escrow_contract": {
+      "escrow_id": "ESC-WELLSFARGO-20251112-6278BD61",
+      "contract_type": "MULTISIG_ESCROW_INTERNATIONAL",
+      "platform": "KoreNet Escrow Framework",
+      "currency_handling": "FIAT_RAIL_WITH_STABLECOIN_MIRROR",
+      "settlement_policy": "T+0_SUBJECT_TO_BANK_CONFIRMATION",
+      "required_signers": [
+        "Treasury",
+        "Legal"
+      ],
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "client_portal_visibility_flag_set"
+      ],
+      "dispute_window_hours": 24,
+      "audit_trail": "ALWAYS_ON_IMMUTABLE_LICK_SIGNATURE",
+      "on_chain_anchor": "0xc789e60e2b3e97fe28b5eb15d5f5534bcb63f619c6138f94cdaa0dc8a9114656",
+      "created_at": "2025-11-12T21:28:29.007696+00:00"
+    },
+    "kore_orchestrator": {
+      "orchestration_id": "ORCH-96547B79",
+      "workflow_type": "E2E_INTERNATIONAL_TRANSFER",
+      "phases": [
+        "PRE_EXECUTION_VALIDATION",
+        "ESCROW_CONTRACT_GENERATION",
+        "TREASURY_FUND_RESERVATION",
+        "BANK_INSTRUCTION_COMPOSITION",
+        "DUAL_SIGNOFF_TREASURY_LEGAL",
+        "SWIFT_DISPATCH",
+        "BANK_CREDIT_MONITORING",
+        "MULTISIG_RELEASE_EXECUTION"
+      ],
+      "status": "INITIATED"
+    },
+    "kore_router": {
+      "routing_id": "ROUTE-76F67FC2",
+      "routing_path": "JPMORGAN_VAULT -> KORENET_SETTLEMENT -> SWIFT_NETWORK -> WELLS_FARGO",
+      "intermediary_banks": [
+        {
+          "bank": "JP Morgan Chase",
+          "swift": "CHASUS33XXX",
+          "role": "ORIGINATING_BANK"
+        },
+        {
+          "bank": "Federal Reserve",
+          "swift": "FRNYUS33XXX",
+          "role": "CLEARING_HOUSE"
+        },
+        {
+          "bank": "Wells Fargo",
+          "swift": "WFBIUS6SXXX",
+          "role": "BENEFICIARY_BANK"
+        }
+      ],
+      "routing_type": "SWIFT_CORRESPONDENT_BANKING",
+      "estimated_settlement_time": "T+0 (Same Day)"
+    }
+  },
+  "mt103_message": {
+    "message_type": "MT103",
+    "block_1": {
+      "application_id": "F",
+      "service_id": "01",
+      "logical_terminal": "KORENETVXXX"
+    },
+    "block_2": {
+      "message_type": "103",
+      "input_time": "2511122128",
+      "message_priority": "N",
+      "receiver": "WFBIUS6SXXX"
+    },
+    "block_3": {
+      "108": "fe5f497a-b261-4d26-bd0c-162e3b23708a"
+    },
+    "block_4": {
+      "20": "PAY-20251112-7609",
+      "23B": "CRED",
+      "32A": "251112USD25000000.00",
+      "50K": [
+        "JP Morgan 250B Vault",
+        "JPMORGAN-250B-VAULT",
+        "383 Madison Avenue, New York, NY 10179"
+      ],
+      "52A": "CHASUS33XXX",
+      "57A": "WFBIUS6SXXX",
+      "59": [
+        "/1301599765",
+        "Wells Fargo",
+        "18306 DRIFTWOOD DRIVE E, LAKE TAPPS WA 98391"
+      ],
+      "70": [
+        "Wells Fargo Payment - KoreID: 12112502/4b804a63-4c3e-4e63-8c64-fa234585ebcb",
+        "KoreID: 12112502/4b804a63-4c3e-4e63-8c64-fa234585ebcb",
+        "/ACK/REQUEST ACKNOWLEDGMENT"
+      ],
+      "71A": "OUR"
+    },
+    "block_5": {
+      "CHK": "9F277EA4D3077E2E"
+    }
+  },
+  "mt199_nudge": {
+    "message_type": "MT199",
+    "payment_rail": "SWIFT_INTERNATIONAL",
+    "block_1": {
+      "application_id": "F",
+      "service_id": "01",
+      "logical_terminal": "KORENETVXXX"
+    },
+    "block_2": {
+      "message_type": "199",
+      "input_time": "2511122128",
+      "message_priority": "U",
+      "receiver": "WFBIUS6SXXX"
+    },
+    "block_3": {
+      "108": "fe5f497a-b261-4d26-bd0c-162e3b23708a"
+    },
+    "block_4": {
+      "20": "PAY-20251112-7609",
+      "21": "fe5f497a-b261-4d26-bd0c-162e3b23708a",
+      "79": [
+        "REQUEST EXPEDITED SWIFT SETTLEMENT AND CREDIT POSTING",
+        "PAYMENT RAIL: SWIFT INTERNATIONAL USD TRANSFER",
+        "BENEFICIARY: Wells Fargo",
+        "ACCOUNT: 1301599765",
+        "ROUTING: 121000248",
+        "BANK: Wells Fargo Bank WFBIUS6SXXX",
+        "AMOUNT: USD 25,000,000.00",
+        "UETR: fe5f497a-b261-4d26-bd0c-162e3b23708a",
+        "KoreID: 12112502/4b804a63-4c3e-4e63-8c64-fa234585ebcb",
+        "ESCROW: ESC-WELLSFARGO-20251112-6278BD61",
+        "ROUTING: JPMORGAN -> SWIFT NETWORK -> WELLS FARGO",
+        "TRANSACTION: INTERNATIONAL USD SWIFT T+0",
+        "/ACK/REQUEST ACKNOWLEDGMENT",
+        "KINDLY CONFIRM CREDIT POSTING AT EARLIEST CONVENIENCE"
+      ]
+    },
+    "block_5": {
+      "CHK": "C074CD345F6CF222"
+    }
+  },
+  "release_workflow": {
+    "workflow_steps": [
+      {
+        "step": "FUND_RELEASE",
+        "vault_id": "JPMORGAN-250B-VAULT",
+        "escrow_id": "ESC-WELLSFARGO-20251112-6278BD61",
+        "amount": 25000000.0,
+        "currency": "USD",
+        "release_id": "REL-20251112-8E92E601",
+        "timestamp": "2025-11-12T21:28:29.008157+00:00",
+        "status": "RELEASED"
+      },
+      {
+        "step": "PAIRING_DISSOLUTION",
+        "vault_id": "JPMORGAN-250B-VAULT",
+        "preserved_accounts": [
+          "INVESTEC-NOSTRO-MARJORIE-20B",
+          "INVESTEC-NOSTRO-50023258486",
+          "BOC-ESCROW-MARJORIE-20B-USD",
+          "BOC_VALE_LIQUIDITY_BRIDGE"
+        ],
+        "dissolution_id": "DIS-C65EA636",
+        "timestamp": "2025-11-12T21:28:29.008166+00:00",
+        "status": "DISSOLVED"
+      },
+      {
+        "step": "MASTER_VAULT_SYNC",
+        "vault_id": "JPMORGAN-250B-VAULT",
+        "sync_id": "SYNC-91DBF063",
+        "sync_targets": [
+          "MASTER_VAULT",
+          "REGIONAL_VAULTS",
+          "BACKUP_VAULTS"
+        ],
+        "timestamp": "2025-11-12T21:28:29.008171+00:00",
+        "status": "SYNCED"
+      },
+      {
+        "step": "ULL_BROADCAST",
+        "broadcast_id": "ULL-886FBC6C",
+        "systems": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "KoreLedger",
+          "ULL",
+          "KoreMesh",
+          "GlobalMesh",
+          "APIKoreMesh"
+        ],
+        "transaction_hash": "63273d0068b0c884d79de9e1c63e71cddaf3b3654a9334477b3630f08ad11a1e",
+        "timestamp": "2025-11-12T21:28:29.008198+00:00",
+        "status": "BROADCASTED"
+      },
+      {
+        "step": "PAIRING_REINSTATEMENT",
+        "vault_id": "JPMORGAN-250B-VAULT",
+        "reinstatement_id": "REIN-A1D893B1",
+        "timestamp": "2025-11-12T21:28:29.008203+00:00",
+        "status": "REINSTATED"
+      }
+    ],
+    "lick_signature": "44a0ccdee58e61745c92d3e7f6da99e64f01c1176a107afe63c88833ea62e6ee",
+    "lick_timestamp": "1762982909",
+    "workflow_status": "COMPLETED"
+  },
+  "kip_resync": {
+    "resync_phases": [
+      {
+        "phase": "DETECTION",
+        "payment_rail": "SWIFT_INTERNATIONAL",
+        "artifacts_detected": [
+          "MT103_MESSAGE",
+          "SWIFT_INSTRUCTION",
+          "VAULT_CERTIFICATES",
+          "LEDGER_ENTRIES",
+          "COMPLIANCE_DOCS",
+          "ESCROW_CONTRACT"
+        ],
+        "missing_stages": [
+          "MT910_CREDIT_CONFIRMATION",
+          "FINAL_SETTLEMENT_PROOF"
+        ],
+        "timestamp": "2025-11-12T21:28:29.008383+00:00"
+      },
+      {
+        "phase": "REBUILD_MISSING",
+        "rebuilt_artifacts": [
+          {
+            "artifact": "MT910_CREDIT_CONFIRMATION",
+            "type": "INTERNATIONAL_SWIFT_CONFIRMATION",
+            "status": "GENERATED",
+            "confirmation_id": "MT910-CONF-48BE949E",
+            "note": "MT910 confirmation for international SWIFT transfer"
+          },
+          {
+            "artifact": "FINAL_SETTLEMENT_PROOF",
+            "status": "GENERATED",
+            "proof_id": "SETTLE-47828A47"
+          }
+        ],
+        "timestamp": "2025-11-12T21:28:29.008397+00:00"
+      },
+      {
+        "phase": "RECONCILE_AND_REPORT",
+        "gl_reconciliation": "MATCHED",
+        "message_reconciliation": "MATCHED",
+        "ack_reconciliation": "MATCHED",
+        "report_pack_regenerated": true,
+        "resync_hash": "42121dbdf655adfa85e58f6e9d764fbf4f09c57c1a21f2c125b4933883f8390b",
+        "ull_anchor": "ULL-ANCHOR-5C87B4A7",
+        "timestamp": "2025-11-12T21:28:29.008409+00:00"
+      }
+    ],
+    "lick_signature": "1af88c360e6d03ce348399aa6cd31a656e1ecdbcf47b7461b6facea4f31db3dd",
+    "lick_timestamp": "1762982909",
+    "resync_status": "COMPLETED"
+  },
+  "escrow_settlement": {
+    "settlement_id": "SETTLE-20251112-1D8171C3",
+    "escrow_id": "ESC-WELLSFARGO-20251112-6278BD61",
+    "status": "SETTLED",
+    "settlement_type": "BANK_FINAL_INTERNATIONAL_SWIFT",
+    "payment_rail": "SWIFT_INTERNATIONAL",
+    "tamper_lock": {
+      "lock_id": "LOCK-BF743E79",
+      "lock_hash": "3add84ffbedaac34e7bf321c85428fbcc1df672a541e62f90a96d910ec2f6eeb",
+      "blockchain_anchor": "0x9b1db848d90c99e15d2c9f60662aa3369ede4c3e92d318f72be6046e79499d7e",
+      "timestamp": "2025-11-12T21:28:29.008549+00:00"
+    },
+    "bank_confirmation": {
+      "bank": "Wells Fargo Bank",
+      "account": "1301599765",
+      "credit_posted": true,
+      "confirmation_type": "MT910_INTERNATIONAL",
+      "confirmation_time": "2025-11-12T21:28:29.008554+00:00"
+    },
+    "timestamp": "2025-11-12T21:28:29.008558+00:00",
+    "lick_signature": "0dba78a8bff13e37ef0c97930aa41f4377cb0cb4f52b42748dd8397581ea411d",
+    "lick_timestamp": "1762982909"
+  },
+  "post_settlement_monitoring": {
+    "monitoring_id": "MON-20251112-59E69E21",
+    "payment_reference": "PAY-20251112-7609",
+    "uetr": "fe5f497a-b261-4d26-bd0c-162e3b23708a",
+    "monitoring_started": "2025-11-12T21:28:29.008642+00:00",
+    "checks": [
+      {
+        "check_type": "BANK_CREDIT_CONFIRMATION",
+        "description": "Verify credit posted to beneficiary account",
+        "target_bank": "Wells Fargo Bank (WFBIUS6SXXX)",
+        "target_account": "1301599765",
+        "status": "CONFIRMED",
+        "confirmation_time": "2025-11-12T21:28:29.008648+00:00",
+        "credit_amount": 25000000.0,
+        "credit_currency": "USD",
+        "funds_available": true
+      },
+      {
+        "check_type": "ESCROW_SETTLEMENT_STATUS",
+        "description": "Verify escrow contract settlement completion",
+        "escrow_id": "ESC-WELLSFARGO-20251112-6278BD61",
+        "status": "SETTLED",
+        "settlement_confirmation": "2025-11-12T21:28:29.008651+00:00",
+        "tamper_lock_verified": true,
+        "blockchain_anchor_verified": true
+      },
+      {
+        "check_type": "ULL_BROADCAST_VERIFICATION",
+        "description": "Verify ULL broadcast to all systems",
+        "systems_confirmed": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "KoreLedger",
+          "ULL",
+          "KoreMesh",
+          "GlobalMesh",
+          "APIKoreMesh"
+        ],
+        "status": "CONFIRMED",
+        "broadcast_timestamp": "2025-11-12T21:28:29.008654+00:00",
+        "all_systems_synced": true
+      },
+      {
+        "check_type": "LEDGER_SYNC_STATUS",
+        "description": "Verify ledger synchronization across all nodes",
+        "ledger_systems": [
+          "MASTER_LEDGER",
+          "REGIONAL_LEDGERS",
+          "BACKUP_LEDGERS",
+          "COMPLIANCE_LEDGER",
+          "AUDIT_LEDGER"
+        ],
+        "status": "SYNCED",
+        "sync_timestamp": "2025-11-12T21:28:29.008657+00:00",
+        "all_ledgers_consistent": true
+      },
+      {
+        "check_type": "FUND_AVAILABILITY_CHECK",
+        "description": "Verify funds are available and spendable",
+        "beneficiary_account": "1301599765",
+        "status": "AVAILABLE",
+        "available_balance": 25000000.0,
+        "currency": "USD",
+        "spendability": "ENABLED",
+        "withdrawal_restrictions": "NONE",
+        "verification_timestamp": "2025-11-12T21:28:29.008660+00:00"
+      }
+    ],
+    "monitoring_completed": "2025-11-12T21:28:29.008663+00:00",
+    "overall_status": "SETTLEMENT_CONFIRMED",
+    "all_checks_passed": true,
+    "lick_signature": "34e847f61346ff6de945489ef885f7c9c5e823d4b3e693757c71290191868bd3",
+    "lick_timestamp": "1762982909"
+  },
+  "execution_timestamp": "2025-11-12T21:28:29.031072+00:00",
+  "workflow_status": "COMPLETED"
+}

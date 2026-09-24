@@ -1,0 +1,162 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Licensing & Vendor Spend Intelligence
+  version: 1.0.0
+  description: >
+    Read-only / propose-only licensing & vendor-spend intelligence: renewal,
+    utilisation, rightsizing, spend-waste and contract-risk scoring with
+    PROPOSE-ONLY rightsize/contract-reconcile/consolidate/renewal-review
+    runbooks. Executes nothing.
+servers:
+  - url: https://vendorspend.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/vendor/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied spend snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed vendor-spend report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VendorSpendReport"
+  /api/v1/vendor/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream spend snapshot
+      responses:
+        "200":
+          description: LICK-signed vendor-spend report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VendorSpendReport"
+        "503":
+          description: Upstream spend source not configured (fail-closed)
+  /api/v1/vendor/score:
+    post:
+      operationId: scoreLicenses
+      summary: Per-license dimension scoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed per-license scores
+  /api/v1/vendor/contract:
+    post:
+      operationId: contractRisk
+      summary: Entitlement contract-risk detection per license
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed contract-risk map
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Entitlement:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        tier: { type: string }
+        locked: { type: boolean }
+    ExpectedEntitlement:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        tier: { type: string }
+        required: { type: boolean }
+    License:
+      type: object
+      required: [vendor, name]
+      properties:
+        vendor: { type: string }
+        name: { type: string }
+        currency: { type: string }
+        seatsPurchased: { type: integer, minimum: 0 }
+        seatsActive: { type: integer, minimum: 0 }
+        seatsNeeded: { type: integer, minimum: 0 }
+        unitCost: { type: string, description: "Decimal string (exact money)" }
+        billingPeriod: { type: string, enum: [monthly, annual] }
+        renewalInDays: { type: integer, minimum: 0 }
+        renewalReviewWindowDays: { type: integer, minimum: 0 }
+        autoRenew: { type: boolean }
+        committed: { type: boolean }
+        entitlements:
+          type: array
+          items: { $ref: "#/components/schemas/Entitlement" }
+        expectedEntitlements:
+          type: array
+          items: { $ref: "#/components/schemas/ExpectedEntitlement" }
+    SnapshotBody:
+      type: object
+      properties:
+        licenses:
+          type: array
+          items: { $ref: "#/components/schemas/License" }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    VendorSpendReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        licenseCount: { type: integer }
+        allLicensesHealthy: { type: boolean }
+        failingCount: { type: integer }
+        licenses:
+          type: array
+          items: { type: object }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }

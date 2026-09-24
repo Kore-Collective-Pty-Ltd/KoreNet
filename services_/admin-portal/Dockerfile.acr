@@ -1,0 +1,58 @@
+FROM node:18-alpine AS frontend
+
+WORKDIR /app
+COPY AdminPortal/package*.json ./
+RUN npm ci || npm install
+
+COPY AdminPortal/ ./
+# Host COPY can pull in node_modules without execute bits; rebuild in-container.
+RUN rm -rf node_modules && (npm ci || npm install)
+RUN npm run build
+
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+COPY services/admin-portal/requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+
+FROM python:3.11-slim
+
+LABEL org.opencontainers.image.title="KoreNet Admin Portal" \
+      org.opencontainers.image.vendor="KoreNet" \
+      org.opencontainers.image.licenses="Proprietary"
+
+RUN groupadd -r korenet && useradd -r -g korenet -u 1001 adminportal
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
+
+WORKDIR /app
+COPY services/admin-portal/ ./
+COPY services/shared/ /shared/
+COPY --from=frontend /app/dist /app/static
+
+RUN mkdir -p /tmp/gunicorn && chown -R adminportal:korenet /tmp/gunicorn /app /shared
+
+USER 1001
+
+ENV ADMIN_STATIC_ROOT=/app/static \
+    AUTH_LOGIN_PATH=/login \
+    AUTH_BYPASS_PATHS=/login,/assets,/config.json,/vite.svg,/health,/healthz,/ready,/api/apex/integration-status \
+    AUTH_REQUIRE_M365_DOMAIN=korenet.cloud
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -fsS http://localhost:8080/health || exit 1
+
+CMD ["python", "-m", "gunicorn", \
+     "--bind", "0.0.0.0:8080", \
+     "--timeout", "120", \
+     "--workers", "4", \
+     "--worker-connections", "200", \
+     "--keep-alive", "5", \
+     "spa_gateway:app"]

@@ -1,0 +1,19 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:a55580df05727377006a07880a5301d059fabf2024c24c0a4eb9a49a79a89de1",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "DEPLOY_EXECUTOR_WITH_KOREOPS_INCLUSTER_CONNECTION_REPAIR",
+    "sourceSha": "034aed9e578e5af48c7d97d7136f82fdeef8e408",
+    "buildRunId": "34715418028",
+    "buildCorrelationId": "46be99bd-5b16-4c37-9218-93f56da3fff6",
+    "observedPreviousImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:81bd3f72e6410a7171063286799b23eb3654b2cb35578b96d0e3dd38462fdfd0",
+    "movesMoney": false,
+    "financialExecution": false,
+    "credentialIssuancePerformed": false,
+    "reason": "Deploy only the verified executor image containing the merged in-cluster connection repair. Recheck the live baseline before signing; observedPreviousImage records evidence, not an enforced compare-and-swap parameter. Preserve existing credentials. Do not deploy GlobalPipelines or KoreOps application images, apply CSI bindings, or issue credentials."
+  }
+}

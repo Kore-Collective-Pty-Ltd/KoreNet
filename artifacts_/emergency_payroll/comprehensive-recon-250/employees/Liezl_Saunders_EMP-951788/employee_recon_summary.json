@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-951788",
+  "fullName": "Liezl Saunders",
+  "folder": "Liezl_Saunders_EMP-951788",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-8D3BF1AD898E",
+  "grossAmount": 800090.0,
+  "netPay": 600067.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-951788-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690077.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-951788-4A99484C",
+    "bankReference": "BK-REF-F079F61C9D56",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-951788-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-951788-E454A0AE",
+      "CLT-STAT-951788-0F2DA650"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-951788-E454A0AE"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-951788-0F2DA650"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-951788-CPR-202606",
+    "korechainAnchor": "2c2c265ba0cfca311d679556aa8a7ce531a98e2bbdfc12956d7d5d23aa47d3d4",
+    "uetr": "77a3abdc-68ce-cee4-0f94-1a9b6372c4b3",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-951788",
+    "amount": 600067.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-951788",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 800090.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-8D3BF1AD898E"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-9490594E8498",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "77a3abdc-68ce-cee4-0f94-1a9b6372c4b3"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-951788",
+    "fullName": "Liezl Saunders",
+    "currency": "ZAR",
+    "grossAmount": 800090.0,
+    "netPay": 600067.5,
+    "settledAmount": 600067.5,
+    "availableM1": 600067.5,
+    "expectedM1": 600067.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 600067.5,
+      "beneficiaryBankCredit": 600067.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 600067.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-951788",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-951788-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-951788-E454A0AE",
+      "CLT-STAT-951788-0F2DA650"
+    ],
+    "bankReference": "BK-REF-F079F61C9D56",
+    "bankConfirmationId": "CLCONF-951788-4A99484C",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-9490594E8498",
+    "uetr": "77a3abdc-68ce-cee4-0f94-1a9b6372c4b3",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

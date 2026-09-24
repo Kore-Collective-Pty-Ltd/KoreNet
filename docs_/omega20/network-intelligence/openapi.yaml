@@ -1,0 +1,310 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Network Path Intelligence API
+  description: >-
+    Read-only / propose-only network intelligence. Evaluates reachability,
+    egress exposure, latency SLAs, and NSG/route drift; returns LICK-signed
+    reports and PROPOSE-ONLY runbook proposals. No network resource is ever
+    mutated.
+  version: 1.0.0
+servers:
+  - url: https://omega20-network-intelligence.korenet.cloud
+    description: Production
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        RS256 JWT (issuer https://auth.korenet.cloud, audience korenet-fleet)
+        required on /api/v1/* when NET_AUTH_ENFORCE=true.
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+      description: Optional caller-supplied correlation id; generated if absent.
+  schemas:
+    NetworkPath:
+      type: object
+      required: [source, dest, port]
+      properties:
+        source: { type: string }
+        dest: { type: string }
+        port: { type: integer, minimum: 0, maximum: 65535 }
+        protocol: { type: string, default: TCP }
+        allowed: { type: boolean, default: false }
+        required: { type: boolean, default: false }
+        allowlisted: { type: boolean, default: false }
+        public: { type: boolean, default: false }
+        latencyP95Ms: { type: number, nullable: true }
+        latencySlaMs: { type: number, nullable: true }
+    NsgRule:
+      type: object
+      required: [name, access]
+      properties:
+        name: { type: string }
+        access: { type: string, description: "e.g. Allow / Deny" }
+        baselineAccess: { type: string, nullable: true }
+    Route:
+      type: object
+      required: [name, nextHop]
+      properties:
+        name: { type: string }
+        nextHop: { type: string }
+        baselineNextHop: { type: string, nullable: true }
+    SnapshotBody:
+      type: object
+      properties:
+        paths:
+          type: array
+          items: { $ref: '#/components/schemas/NetworkPath' }
+        nsgRules:
+          type: array
+          items: { $ref: '#/components/schemas/NsgRule' }
+        routes:
+          type: array
+          items: { $ref: '#/components/schemas/Route' }
+    PathsBody:
+      type: object
+      required: [paths]
+      properties:
+        paths:
+          type: array
+          items: { $ref: '#/components/schemas/NetworkPath' }
+    DriftBody:
+      type: object
+      properties:
+        nsgRules:
+          type: array
+          items: { $ref: '#/components/schemas/NsgRule' }
+        routes:
+          type: array
+          items: { $ref: '#/components/schemas/Route' }
+    PathStatus:
+      type: object
+      properties:
+        source: { type: string }
+        dest: { type: string }
+        port: { type: integer }
+        status: { type: string, enum: [OK, WARN, FAIL] }
+        blockedRequired: { type: boolean }
+        unexpectedAllow: { type: boolean }
+        egressExposed: { type: boolean }
+        latencyBreach: { type: boolean }
+        latencyP95Ms: { type: number, nullable: true }
+        latencySlaMs: { type: number, nullable: true }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId:
+          type: string
+          enum:
+            - RB-NET-OPEN-REQUIRED-PATH-001
+            - RB-NET-BLOCK-EGRESS-001
+            - RB-NET-TIGHTEN-NSG-001
+            - RB-NET-FIX-ROUTE-001
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase:
+          type: string
+          example: "CONFIRM RUNBOOK EXECUTION: RB-NET-OPEN-REQUIRED-PATH-001"
+        executionTool: { type: string, example: runbooks_execute }
+        correlationId: { type: string, format: uuid }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string, format: date-time }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, enum: [HMAC-SHA256] }
+    NetworkReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        pathCount: { type: integer }
+        allPathsHealthy: { type: boolean }
+        failingCount: { type: integer }
+        paths:
+          type: array
+          items: { $ref: '#/components/schemas/PathStatus' }
+        nsgDrift:
+          type: array
+          items: { type: string }
+        routeDrift:
+          type: array
+          items: { type: string }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    PathsResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        paths:
+          type: array
+          items: { $ref: '#/components/schemas/PathStatus' }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    DriftResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        nsgDrift:
+          type: array
+          items: { type: string }
+        routeDrift:
+          type: array
+          items: { type: string }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    ErrorEnvelope:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        errorCode:
+          type: string
+          enum:
+            - LICK_KEY_NOT_PROVISIONED
+            - JWT_MISSING
+            - JWT_INVALID
+            - JWT_KEY_NOT_PROVISIONED
+            - UPSTREAM_NOT_CONFIGURED
+            - UPSTREAM_HTTP_ERROR
+            - UPSTREAM_UNREACHABLE
+        message: { type: string }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  service: { type: string, example: omega20-network-intelligence }
+                  version: { type: string, example: 1.0.0 }
+  /readyz:
+    get:
+      summary: Readiness probe
+      security: []
+      responses:
+        '200':
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+                  lickSigning: { type: boolean }
+                  authEnforced: { type: boolean }
+                  persistence: { type: boolean }
+                  upstreamConfigured: { type: boolean }
+        '503':
+          description: Not ready (fail-closed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  /api/v1/network/analyze:
+    post:
+      summary: Analyze a supplied network snapshot
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed network report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NetworkReport' }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+        '503':
+          description: LICK key not provisioned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  /api/v1/network/report:
+    get:
+      summary: Live network report from the upstream metrics snapshot
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      responses:
+        '200':
+          description: LICK-signed network report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NetworkReport' }
+        '502':
+          description: Upstream error / unreachable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+        '503':
+          description: Upstream not configured / LICK key not provisioned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  /api/v1/network/paths:
+    post:
+      summary: Classify a set of paths (reachability / egress / latency)
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PathsBody' }
+      responses:
+        '200':
+          description: LICK-signed path statuses
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PathsResponse' }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  /api/v1/network/drift:
+    post:
+      summary: Detect NSG and route drift against baseline
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DriftBody' }
+      responses:
+        '200':
+          description: LICK-signed drift result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DriftResponse' }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorEnvelope' }

@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-D8480CC8",
+  "bankSide": "sender",
+  "uetr": "677e37f9-ab3d-4a9d-967d-4e213b431761",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-882899",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63112171367",
+  "beneficiaryAccountNumber": "63112171367",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "756659.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Nhlanhla Xakaza",
+  "transactionRef": "EFT-EMP-882899-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:32Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-D8480CC8",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "506fde6c63931f56960483169a6085a1d7044e4400a1eb7516d5f3209970d7b2",
+    "lickVersion": "V6"
+  }
+}

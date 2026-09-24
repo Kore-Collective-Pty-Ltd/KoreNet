@@ -1,0 +1,60 @@
+{
+  "packageType": "SANITIZED_INVESTEC_INTEGRATION_WELCOME_PACKS",
+  "generatedAtUtc": "2026-08-31T13:40:26Z",
+  "repositoryRevision": "bb067506c89b333f9d6b45c9ab06aab12405fdc0",
+  "bank": {
+    "name": "Investec Bank Limited",
+    "swiftBic": "IVESZAJJ"
+  },
+  "classification": {
+    "issuer": "KoreNet",
+    "bankIssued": false,
+    "proofOfFunds": false,
+    "credentialsIncluded": false,
+    "accountNumbersMasked": true
+  },
+  "databaseEvidence": {
+    "queryCorrelationIds": [
+      "f3383391-cb6f-4e52-95b4-99f260ce4f06",
+      "50ae5902-3e98-465e-bc95-6442f4ad2e3d",
+      "5581512d-c302-432d-af18-d6db094348bc"
+    ],
+    "tables": [
+      "public.Vaults",
+      "public.VaultBalances",
+      "public.BankAccountPairings",
+      "public.nostro_accounts",
+      "public.linked_bank_accounts"
+    ]
+  },
+  "files": [
+    {
+      "name": "Bryan_Wayne_Maiden_Investec_Integration_Welcome_Pack.docx",
+      "sha256": "b62096858ca2667de71e33b033c77b531d30c7ceff02118cc5ba129df6816a50"
+    },
+    {
+      "name": "Bryan_Wayne_Maiden_Investec_Integration_Welcome_Pack.md",
+      "sha256": "fee28a6093ef4dde22045a79e16f0d18033ebc3c837dea97d838697d0fb0d485"
+    },
+    {
+      "name": "Investec_Vault_Inventory.docx",
+      "sha256": "e498caf0ef0f9c195678459f80eab7e06f6d446c95ead4ed7aa52113e0584eaa"
+    },
+    {
+      "name": "Investec_Vault_Inventory.md",
+      "sha256": "01898358df12696e5582bafdef75786858c3983398d2fe527c2c39b13e47a40e"
+    },
+    {
+      "name": "Kore_Collective_Pty_Ltd_Investec_Integration_Welcome_Pack.docx",
+      "sha256": "f8956d9828a5f1c43e2a23164004cc810a7f52d10eb6f1929eb81b9a9096196d"
+    },
+    {
+      "name": "Kore_Collective_Pty_Ltd_Investec_Integration_Welcome_Pack.md",
+      "sha256": "6fced26d922d7e11a94a3dba6b7842cf8276c856b78a1d51cb67ceb31e26d801"
+    },
+    {
+      "name": "README.md",
+      "sha256": "7a2f010c3d3289a017a53d8ce130ef25fad7b5fda5fd72ad8c6826662b3845a7"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.PostGenesisVerification.Application</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Services.VerificationOrchestrator">
+            <summary>
+            Orchestrates the full Post-Genesis Verification across all 18 sections.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V01_GenesisExecutionValidationVerifier">
+            <summary>
+            Section 1 — Genesis Execution Validation.
+            Confirms Genesis orchestration completed successfully.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V02_GlobalLedgerMergeVerificationVerifier">
+            <summary>
+            Section 2 — Global Ledger Merge Verification.
+            Validates the ledger merge completed successfully.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V03_GlobalLedgerSyncVerificationVerifier">
+            <summary>
+            Section 3 — Global Ledger Sync Verification.
+            Confirms merged ledgers synchronized across all nodes.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V04_TreasurySystemVerificationVerifier">
+            <summary>
+            Section 4 — Treasury System Verification.
+            Validates treasury structures post-Genesis.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V05_VaultHydrationVerificationVerifier">
+            <summary>
+            Section 5 — Vault Hydration Verification.
+            Validates vault liquidity initialization.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V06_CorridorActivationVerificationVerifier">
+            <summary>
+            Section 6 — Corridor Activation Verification.
+            Verifies correspondent corridors.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V07_AccountStructureVerificationVerifier">
+            <summary>
+            Section 7 — Account Structure Verification.
+            Validates Stanlib accounts post-Genesis.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V08_SignatoryAuthorityVerificationVerifier">
+            <summary>
+            Section 8 — Signatory Authority Verification.
+            Verifies Bryan Wayne Maiden signatory.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V09_PaymentReconciliationVerificationVerifier">
+            <summary>
+            Section 9 — Payment Reconciliation Verification.
+            Verifies payment remediation post-Genesis.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V10_LedgerIntegrityScanVerifier">
+            <summary>
+            Section 10 — Ledger Integrity Scan.
+            Performs final ledger integrity check.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V11_PostgreSqlHealthVerificationVerifier">
+            <summary>
+            Section 11 — PostgreSQL Health Verification.
+            Validates database health post-Genesis.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V12_AzureManagedServicesVerificationVerifier">
+            <summary>
+            Section 12 — Azure Managed Services Verification.
+            Validates infrastructure services post-Genesis.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V13_ApiHealthVerificationVerifier">
+            <summary>
+            Section 13 — API Health Verification.
+            Verifies API endpoints post-Genesis.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V14_WorkerSystemVerificationVerifier">
+            <summary>
+            Section 14 — Worker System Verification.
+            Validates background workers post-Genesis.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V15_ObservabilityVerificationVerifier">
+            <summary>
+            Section 15 — Observability Verification.
+            Verifies telemetry post-Genesis.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V16_GlobalTopologyVerificationVerifier">
+            <summary>
+            Section 16 — Global Topology Verification.
+            Validates graph topology post-Genesis, including full account coverage.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V17_FinalStatusCalculationVerifier">
+            <summary>
+            Section 17 — Final Status Calculation.
+            Calculates final system state per domain.
+            </summary>
+        </member>
+        <member name="T:KoreNet.PostGenesisVerification.Application.Verifiers.V18_FinalOutputReportVerifier">
+            <summary>
+            Section 18 — Final Output Report.
+            Generates consolidated verification report.
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,91 @@
+{
+  "documentType": "HSBC_UK_ONBOARDING_AND_RAIL_CONFIRMATION_SCHEDULE",
+  "documentAuthority": "KORE_REQUEST_FOR_HSBC_CONFIRMATION",
+  "packageId": "HSBC-UK-NEM-KORE-C3E312F8693B",
+  "packageSha256": "10c97f89db6f55c08d6095da5a5d1c7e4a125c9d39ddb01a551370d0badf494e",
+  "correlationId": "c45417ef-d33d-49a3-b08e-eb9b34ba5d86",
+  "status": "PENDING_HSBC_RESPONSE",
+  "disclaimer": "This schedule records Kore's requested scope. It is not an HSBC-issued requirements document and does not evidence HSBC approval or availability.",
+  "applicantRequirements": [
+    "HSBC_CURRENT_APPLICATION_FORMS",
+    "CERTIFIED_REGISTRATION_AND_CONSTITUTIONAL_DOCUMENTS",
+    "DIRECTOR_SIGNATORY_AND_UBO_IDENTITY_EVIDENCE",
+    "REGISTERED_AND_TRADING_ADDRESS_EVIDENCE",
+    "OWNERSHIP_AND_CONTROL_STRUCTURE",
+    "TAX_RESIDENCY_AND_APPLICABLE_SELF_CERTIFICATIONS",
+    "BUSINESS_ACTIVITY_EXPECTED_ACCOUNT_USE_AND_TRANSACTION_PROFILE",
+    "SOURCE_OF_FUNDS_AND_SOURCE_OF_WEALTH_EVIDENCE_AS_REQUIRED",
+    "BOARD_RESOLUTION_MANDATE_AND_SIGNING_RULES",
+    "HSBC_COMPLIANCE_AND_RISK_APPROVAL"
+  ],
+  "connectivityRequirements": [
+    "HSBC_NOMINATED_SECURE_EXCHANGE_CHANNEL",
+    "CHANNEL_ELIGIBILITY_AND_CONTRACT",
+    "AUTHENTICATION_OAUTH2_AND_MTLS_PROFILE_IF_APPLICABLE",
+    "CERTIFICATE_AND_KEY_EXCHANGE_PROCEDURE",
+    "SOURCE_IP_AND_NETWORK_CONTROLS",
+    "MESSAGE_FORMATS_SCHEMAS_AND_VERSIONING",
+    "CORRELATION_IDEMPOTENCY_RETRY_AND_DUPLICATE_RULES",
+    "STATUS_REASON_CODE_AND_ERROR_HANDLING_CATALOGUE",
+    "SANDBOX_OR_NON_VALUE_UAT_ACCESS",
+    "HSBC_OBSERVED_CERTIFICATION_AND_PRODUCTION_APPROVAL",
+    "OPERATIONS_INCIDENT_AND_SECURITY_CONTACTS"
+  ],
+  "candidateRails": [
+    {
+      "rail": "CHAPS",
+      "requested": true,
+      "hsbcAvailabilityConfirmed": false,
+      "eligibilityConfirmed": false,
+      "contracted": false,
+      "uatCertified": false,
+      "productionAuthorized": false,
+      "hsbcResponseRequired": [
+        "SUPPORTED_USE_CASES_AND_CURRENCIES",
+        "ACCOUNT_AND_CHANNEL_PREREQUISITES",
+        "LIMITS_CUTOFFS_VALUE_DATING_AND_CALENDAR",
+        "MESSAGE_OR_FILE_FORMATS_AND_REQUIRED_IDENTIFIERS",
+        "APPROVAL_RELEASE_AND_MAKER_CHECKER_CONTROLS",
+        "ACKNOWLEDGEMENT_STATUS_REJECTION_RETURN_AND_REVERSAL_FLOW",
+        "FEES_SERVICE_LEVELS_AND_SUPPORT_MODEL",
+        "RECONCILIATION_STATEMENT_AND_BANK_EVIDENCE_FORMATS",
+        "UAT_TEST_CASES_CERTIFICATION_AND_PRODUCTION_PROMOTION"
+      ]
+    },
+    {
+      "rail": "SWIFT",
+      "requested": true,
+      "hsbcAvailabilityConfirmed": false,
+      "eligibilityConfirmed": false,
+      "contracted": false,
+      "uatCertified": false,
+      "productionAuthorized": false,
+      "hsbcResponseRequired": [
+        "SUPPORTED_USE_CASES_AND_CURRENCIES",
+        "ACCOUNT_AND_CHANNEL_PREREQUISITES",
+        "LIMITS_CUTOFFS_VALUE_DATING_AND_CALENDAR",
+        "MESSAGE_OR_FILE_FORMATS_AND_REQUIRED_IDENTIFIERS",
+        "APPROVAL_RELEASE_AND_MAKER_CHECKER_CONTROLS",
+        "ACKNOWLEDGEMENT_STATUS_REJECTION_RETURN_AND_REVERSAL_FLOW",
+        "FEES_SERVICE_LEVELS_AND_SUPPORT_MODEL",
+        "RECONCILIATION_STATEMENT_AND_BANK_EVIDENCE_FORMATS",
+        "UAT_TEST_CASES_CERTIFICATION_AND_PRODUCTION_PROMOTION"
+      ]
+    }
+  ],
+  "paymentInitiation": {
+    "requestedInCurrentApplication": false,
+    "requiresSeparateHsbcApproval": true,
+    "requiresSeparateMandate": true,
+    "requiresUatCertification": true,
+    "productionAuthorized": false
+  },
+  "hsbcResponse": {
+    "relationshipOwner": null,
+    "onboardingReference": null,
+    "requirementsDocumentReferences": [],
+    "railDecisions": [],
+    "responseEvidenceFile": null,
+    "responseEvidenceSha256": null
+  }
+}

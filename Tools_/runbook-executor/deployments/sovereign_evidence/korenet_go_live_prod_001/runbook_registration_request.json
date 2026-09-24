@@ -1,0 +1,13 @@
+{
+  "requestedAt": "2026-06-03T00:00:00Z",
+  "requestSource": "runbook-executor",
+  "runbook": {
+    "runbookId": "RB-KORENET-GO-LIVE-PROD-001",
+    "title": "KoreNet Production Go-Live (KORS Pipeline)",
+    "risk": "CRITICAL",
+    "notes": [
+      "Requires PNR GO-LIVE Armed and exact confirmation phrase.",
+      "KORS validate must pass before execute stage."
+    ]
+  }
+}

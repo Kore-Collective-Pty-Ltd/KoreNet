@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-7F8FE9C2",
+  "bankSide": "sender",
+  "uetr": "d984f654-f283-47c9-b1ad-980d02a84314",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-589181",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "325215607672",
+  "beneficiaryAccountNumber": "325215607672",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "98775.00",
+  "currency": "USD",
+  "beneficiaryName": "Donna Riley",
+  "transactionRef": "EFT-EMP-589181-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:15Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-7F8FE9C2",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "f45c0aa3676e2903050bc71a067fb2707b49fdab4f17f969e17867e10b7efa4c",
+    "lickVersion": "V6"
+  }
+}

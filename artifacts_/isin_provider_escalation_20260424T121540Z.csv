@@ -1,0 +1,1461 @@
+isin,instrument_type,issuer,holder,deposit_reference,bloomberg,euroclear,clearstream,oin,escalation_required,missing_identifiers,subject,cc,body
+US2860209004,TREASURY_BILL,Kore Collective Pty Ltd,Genesis Solutions A&P LLC,TBILL-GENESIS-10B-T5-8DD3B059,US2860209004,ECL-US2860209004,CST-US2860209004,,YES,oin,Searchability escalation: US2860209004 TREASURY_BILL Kore Collective Pty Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US2860209004.
+Instrument type: TREASURY_BILL
+Issuer: Kore Collective Pty Ltd
+Holder: Genesis Solutions A&P LLC
+Deposit reference: TBILL-GENESIS-10B-T5-8DD3B059
+Bloomberg: US2860209004
+Euroclear: ECL-US2860209004
+Clearstream: CST-US2860209004
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US3336190828,TREASURY_BILL,Kore Collective Pty Ltd,Genesis Solutions A&P LLC,TBILL-GENESIS-10B-T4-DA79D366,US3336190828,ECL-US3336190828,CST-US3336190828,,YES,oin,Searchability escalation: US3336190828 TREASURY_BILL Kore Collective Pty Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US3336190828.
+Instrument type: TREASURY_BILL
+Issuer: Kore Collective Pty Ltd
+Holder: Genesis Solutions A&P LLC
+Deposit reference: TBILL-GENESIS-10B-T4-DA79D366
+Bloomberg: US3336190828
+Euroclear: ECL-US3336190828
+Clearstream: CST-US3336190828
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US3919833794,TREASURY_BILL,Kore Collective Pty Ltd,Genesis Solutions A&P LLC,TBILL-GENESIS-10B-T3-9338F094,US3919833794,ECL-US3919833794,CST-US3919833794,,YES,oin,Searchability escalation: US3919833794 TREASURY_BILL Kore Collective Pty Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US3919833794.
+Instrument type: TREASURY_BILL
+Issuer: Kore Collective Pty Ltd
+Holder: Genesis Solutions A&P LLC
+Deposit reference: TBILL-GENESIS-10B-T3-9338F094
+Bloomberg: US3919833794
+Euroclear: ECL-US3919833794
+Clearstream: CST-US3919833794
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US3368738759,TREASURY_BILL,Kore Collective Pty Ltd,Genesis Solutions A&P LLC,TBILL-GENESIS-10B-T2-2055E4E7,US3368738759,ECL-US3368738759,CST-US3368738759,,YES,oin,Searchability escalation: US3368738759 TREASURY_BILL Kore Collective Pty Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US3368738759.
+Instrument type: TREASURY_BILL
+Issuer: Kore Collective Pty Ltd
+Holder: Genesis Solutions A&P LLC
+Deposit reference: TBILL-GENESIS-10B-T2-2055E4E7
+Bloomberg: US3368738759
+Euroclear: ECL-US3368738759
+Clearstream: CST-US3368738759
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US5682049979,TREASURY_BILL,Kore Collective Pty Ltd,Genesis Solutions A&P LLC,TBILL-GENESIS-10B-T1-BF91F36C,US5682049979,ECL-US5682049979,CST-US5682049979,,YES,oin,Searchability escalation: US5682049979 TREASURY_BILL Kore Collective Pty Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US5682049979.
+Instrument type: TREASURY_BILL
+Issuer: Kore Collective Pty Ltd
+Holder: Genesis Solutions A&P LLC
+Deposit reference: TBILL-GENESIS-10B-T1-BF91F36C
+Bloomberg: US5682049979
+Euroclear: ECL-US5682049979
+Clearstream: CST-US5682049979
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US949746WF07,TREASURY_BILL,Kore Collective Pty Ltd,Genesis Solutions A&P LLC,TBILL-GENESIS-50B-US949746WF07,US949746WF07,ECL-US949746WF07,CST-US949746WF07,,YES,oin,Searchability escalation: US949746WF07 TREASURY_BILL Kore Collective Pty Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US949746WF07.
+Instrument type: TREASURY_BILL
+Issuer: Kore Collective Pty Ltd
+Holder: Genesis Solutions A&P LLC
+Deposit reference: TBILL-GENESIS-50B-US949746WF07
+Bloomberg: US949746WF07
+Euroclear: ECL-US949746WF07
+Clearstream: CST-US949746WF07
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA3192950013,NCD,Kore Artificial Intelligence Corporation,Kore Collective Pty Ltd,CLEARSTREAM-KOREAI-NCD-1BUSD-5Y-20260319-BC521600,,,CLEARSTREAM-KOREAI-NCD-1BUSD-5Y-20260319-BC521600,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA3192950013 NCD Kore Artificial Intelligence Corporation,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA3192950013.
+Instrument type: NCD
+Issuer: Kore Artificial Intelligence Corporation
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-KOREAI-NCD-1BUSD-5Y-20260319-BC521600
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-KOREAI-NCD-1BUSD-5Y-20260319-BC521600
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA5791831437,NCD,KoreLynx Financial Services Ltd,Kore Collective Pty Ltd,CLEARSTREAM-KORELYNX-NCD-1BUSD-5Y-20260319-75E0370C,,,CLEARSTREAM-KORELYNX-NCD-1BUSD-5Y-20260319-75E0370C,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA5791831437 NCD KoreLynx Financial Services Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA5791831437.
+Instrument type: NCD
+Issuer: KoreLynx Financial Services Ltd
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-KORELYNX-NCD-1BUSD-5Y-20260319-75E0370C
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-KORELYNX-NCD-1BUSD-5Y-20260319-75E0370C
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA1641961623,NCD,Kore Conx Solutions Pty Ltd,Kore Collective Pty Ltd,CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-16F3D99F,,,CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-16F3D99F,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA1641961623 NCD Kore Conx Solutions Pty Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA1641961623.
+Instrument type: NCD
+Issuer: Kore Conx Solutions Pty Ltd
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-16F3D99F
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-16F3D99F
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA3202367422,NCD,KoreChain Technology Corporation,Kore Collective Pty Ltd,CLEARSTREAM-KORECHAIN-NCD-1BUSD-5Y-20260319-6C18698B,,,CLEARSTREAM-KORECHAIN-NCD-1BUSD-5Y-20260319-6C18698B,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA3202367422 NCD KoreChain Technology Corporation,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA3202367422.
+Instrument type: NCD
+Issuer: KoreChain Technology Corporation
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-KORECHAIN-NCD-1BUSD-5Y-20260319-6C18698B
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-KORECHAIN-NCD-1BUSD-5Y-20260319-6C18698B
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA1525151085,NCD,Kore Artificial Intelligence Corporation,Kore Collective Pty Ltd,CLEARSTREAM-KOREAI-NCD-1BUSD-5Y-20260319-30F59AB7,,,CLEARSTREAM-KOREAI-NCD-1BUSD-5Y-20260319-30F59AB7,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA1525151085 NCD Kore Artificial Intelligence Corporation,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA1525151085.
+Instrument type: NCD
+Issuer: Kore Artificial Intelligence Corporation
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-KOREAI-NCD-1BUSD-5Y-20260319-30F59AB7
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-KOREAI-NCD-1BUSD-5Y-20260319-30F59AB7
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA3384666146,NCD,KoreLynx Financial Services Ltd,Kore Collective Pty Ltd,CLEARSTREAM-KORELYNX-NCD-1BUSD-5Y-20260319-7BC5A088,,,CLEARSTREAM-KORELYNX-NCD-1BUSD-5Y-20260319-7BC5A088,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA3384666146 NCD KoreLynx Financial Services Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA3384666146.
+Instrument type: NCD
+Issuer: KoreLynx Financial Services Ltd
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-KORELYNX-NCD-1BUSD-5Y-20260319-7BC5A088
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-KORELYNX-NCD-1BUSD-5Y-20260319-7BC5A088
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA2234289455,NCD,Kore Conx Solutions Pty Ltd,Kore Collective Pty Ltd,CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-345E3BED,,,CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-345E3BED,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA2234289455 NCD Kore Conx Solutions Pty Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA2234289455.
+Instrument type: NCD
+Issuer: Kore Conx Solutions Pty Ltd
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-345E3BED
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-345E3BED
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA1330287389,NCD,KoreChain Technology Corporation,Kore Collective Pty Ltd,CLEARSTREAM-KORECHAIN-NCD-1BUSD-5Y-20260319-8ED58BFA,,,CLEARSTREAM-KORECHAIN-NCD-1BUSD-5Y-20260319-8ED58BFA,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA1330287389 NCD KoreChain Technology Corporation,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA1330287389.
+Instrument type: NCD
+Issuer: KoreChain Technology Corporation
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-KORECHAIN-NCD-1BUSD-5Y-20260319-8ED58BFA
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-KORECHAIN-NCD-1BUSD-5Y-20260319-8ED58BFA
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA3339735681,NCD,Kore Conx Solutions Pty Ltd,Kore Collective Pty Ltd,CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-3697E583,,,CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-3697E583,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA3339735681 NCD Kore Conx Solutions Pty Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA3339735681.
+Instrument type: NCD
+Issuer: Kore Conx Solutions Pty Ltd
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-3697E583
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-KORECONX-NCD-1BUSD-5Y-20260319-3697E583
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+CA2391954716,NCD,Caisse Financial Group,Albert Paul Vandal,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260318-E82913AC,,,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260318-E82913AC,,YES,bloomberg|euroclear|oin,Searchability escalation: CA2391954716 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument CA2391954716.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Albert Paul Vandal
+Deposit reference: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260318-E82913AC
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260318-E82913AC
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+CA2919137281,NCD,Caisse Financial Group,Albert Paul Vandal,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260318-8B90B362,,,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260318-8B90B362,,YES,bloomberg|euroclear|oin,Searchability escalation: CA2919137281 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument CA2919137281.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Albert Paul Vandal
+Deposit reference: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260318-8B90B362
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260318-8B90B362
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US46625H4E71,NCD,"JPMorgan Chase Bank, N.A.","AMERICAN METALLURGY DE MÉXICO, S.A. DE C.V.",CLEARSTREAM-JPM-NCD-26BUSD-5Y-20260313-E35D9547,,,CLEARSTREAM-JPM-NCD-26BUSD-5Y-20260313-E35D9547,,YES,bloomberg|euroclear|oin,"Searchability escalation: US46625H4E71 NCD JPMorgan Chase Bank, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument US46625H4E71.
+Instrument type: NCD
+Issuer: JPMorgan Chase Bank, N.A.
+Holder: AMERICAN METALLURGY DE MÉXICO, S.A. DE C.V.
+Deposit reference: CLEARSTREAM-JPM-NCD-26BUSD-5Y-20260313-E35D9547
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-JPM-NCD-26BUSD-5Y-20260313-E35D9547
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR2464218070,NCD,ABN AMRO Bank N.V.,Albert Paul Vandal,CLEARSTREAM-ABNA-NCD-1150BEUR-5Y-20260309-EF312CE2,,,CLEARSTREAM-ABNA-NCD-1150BEUR-5Y-20260309-EF312CE2,,YES,bloomberg|euroclear|oin,Searchability escalation: FR2464218070 NCD ABN AMRO Bank N.V.,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR2464218070.
+Instrument type: NCD
+Issuer: ABN AMRO Bank N.V.
+Holder: Albert Paul Vandal
+Deposit reference: CLEARSTREAM-ABNA-NCD-1150BEUR-5Y-20260309-EF312CE2
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABNA-NCD-1150BEUR-5Y-20260309-EF312CE2
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR2219614888,NCD,Caisse Financial Group,Albert Paul Vandal,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-667E70C5,,,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-667E70C5,,YES,bloomberg|euroclear|oin,Searchability escalation: FR2219614888 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR2219614888.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Albert Paul Vandal
+Deposit reference: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-667E70C5
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-667E70C5
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR5826573850,NCD,Caisse Financial Group,Albert Paul Vandal,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-84535B08,,,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-84535B08,,YES,bloomberg|euroclear|oin,Searchability escalation: FR5826573850 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR5826573850.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Albert Paul Vandal
+Deposit reference: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-84535B08
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-84535B08
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR3774609453,NCD,Caisse Financial Group,Albert Paul Vandal,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-5F3C1916,,,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-5F3C1916,,YES,bloomberg|euroclear|oin,Searchability escalation: FR3774609453 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR3774609453.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Albert Paul Vandal
+Deposit reference: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-5F3C1916
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-5F3C1916
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR1520360090,NCD,Caisse Financial Group,Albert Paul Vandal,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-BB620A7F,,,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-BB620A7F,,YES,bloomberg|euroclear|oin,Searchability escalation: FR1520360090 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR1520360090.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Albert Paul Vandal
+Deposit reference: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-BB620A7F
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-BB620A7F
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR1682566435,NCD,Caisse Financial Group,Albert Paul Vandal,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-68D17F9B,,,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-68D17F9B,,YES,bloomberg|euroclear|oin,Searchability escalation: FR1682566435 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR1682566435.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Albert Paul Vandal
+Deposit reference: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-68D17F9B
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-68D17F9B
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR2159429693,NCD,Caisse Financial Group,Albert Paul Vandal,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-C2D8B59A,,,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-C2D8B59A,,YES,bloomberg|euroclear|oin,Searchability escalation: FR2159429693 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR2159429693.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Albert Paul Vandal
+Deposit reference: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-C2D8B59A
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-C2D8B59A
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR2635534553,NCD,Caisse Financial Group,Kore Collective Pty Ltd,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-E2822D08,,,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-E2822D08,,YES,bloomberg|euroclear|oin,Searchability escalation: FR2635534553 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR2635534553.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-E2822D08
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-E2822D08
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR1223630260,NCD,Caisse Financial Group,Kore Collective Pty Ltd,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-CC700A3A,,,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-CC700A3A,,YES,bloomberg|euroclear|oin,Searchability escalation: FR1223630260 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR1223630260.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-CC700A3A
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-CC700A3A
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR2459337695,NCD,Caisse Financial Group,Kore Collective Pty Ltd,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-08A04915,,,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-08A04915,,YES,bloomberg|euroclear|oin,Searchability escalation: FR2459337695 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR2459337695.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-08A04915
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-08A04915
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR1377424874,NCD,Caisse Financial Group,Kore Collective Pty Ltd,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-2647A7EB,,,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-2647A7EB,,YES,bloomberg|euroclear|oin,Searchability escalation: FR1377424874 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR1377424874.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-2647A7EB
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-2647A7EB
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR9862330365,NCD,Caisse Financial Group,Kore Collective Pty Ltd,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-1DC26942,,,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-1DC26942,,YES,bloomberg|euroclear|oin,Searchability escalation: FR9862330365 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR9862330365.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-1DC26942
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-1DC26942
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR2220079261,NCD,Caisse Financial Group,Kore Collective Pty Ltd,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-C3E27F58,,,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-C3E27F58,,YES,bloomberg|euroclear|oin,Searchability escalation: FR2220079261 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR2220079261.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-C3E27F58
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-C3E27F58
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR1239329782,NCD,Caisse Financial Group,Kore Collective Pty Ltd,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-49DC6CF5,,,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-49DC6CF5,,YES,bloomberg|euroclear|oin,Searchability escalation: FR1239329782 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR1239329782.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-49DC6CF5
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-49DC6CF5
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR2351520760,NCD,Caisse Financial Group,Kore Collective Pty Ltd,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-EB55D284,,,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-EB55D284,,YES,bloomberg|euroclear|oin,Searchability escalation: FR2351520760 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR2351520760.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-EB55D284
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-EB55D284
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR2760356251,NCD,Caisse Financial Group,Kore Collective Pty Ltd,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-BC7340EC,,,CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-BC7340EC,,YES,bloomberg|euroclear|oin,Searchability escalation: FR2760356251 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR2760356251.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-BC7340EC
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260309-BC7340EC
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR2776346585,NCD,Caisse Financial Group,Kore Collective Pty Ltd,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-186F2A71,,,CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-186F2A71,,YES,bloomberg|euroclear|oin,Searchability escalation: FR2776346585 NCD Caisse Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR2776346585.
+Instrument type: NCD
+Issuer: Caisse Financial Group
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-186F2A71
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260309-186F2A71
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+NL9669033044,NCD,ABN AMRO Bank N.V.,Kore Collective Pty Ltd,CEDEL-NL9669033044-20260306,,,CEDEL-NL9669033044-20260306,,YES,bloomberg|euroclear|oin,Searchability escalation: NL9669033044 NCD ABN AMRO Bank N.V.,SCBOPS|REQUESTOR,"Please investigate searchability for instrument NL9669033044.
+Instrument type: NCD
+Issuer: ABN AMRO Bank N.V.
+Holder: Kore Collective Pty Ltd
+Deposit reference: CEDEL-NL9669033044-20260306
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CEDEL-NL9669033044-20260306
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+NL1811622436,NCD,ABN AMRO Bank N.V.,Kore Collective Pty Ltd,CEDEL-NL1811622436-20260306,,,CEDEL-NL1811622436-20260306,,YES,bloomberg|euroclear|oin,Searchability escalation: NL1811622436 NCD ABN AMRO Bank N.V.,SCBOPS|REQUESTOR,"Please investigate searchability for instrument NL1811622436.
+Instrument type: NCD
+Issuer: ABN AMRO Bank N.V.
+Holder: Kore Collective Pty Ltd
+Deposit reference: CEDEL-NL1811622436-20260306
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CEDEL-NL1811622436-20260306
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+NL4466192325,NCD,ABN AMRO Bank N.V.,Kore Collective Pty Ltd,CEDEL-NL4466192325-20260306,,,CEDEL-NL4466192325-20260306,,YES,bloomberg|euroclear|oin,Searchability escalation: NL4466192325 NCD ABN AMRO Bank N.V.,SCBOPS|REQUESTOR,"Please investigate searchability for instrument NL4466192325.
+Instrument type: NCD
+Issuer: ABN AMRO Bank N.V.
+Holder: Kore Collective Pty Ltd
+Deposit reference: CEDEL-NL4466192325-20260306
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CEDEL-NL4466192325-20260306
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA6836401699,NCD,Bidvest Bank Limited,Kore Collective Pty Ltd,CEDEL-ZA6836401699-20260303,,,CEDEL-ZA6836401699-20260303,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA6836401699 NCD Bidvest Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA6836401699.
+Instrument type: NCD
+Issuer: Bidvest Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CEDEL-ZA6836401699-20260303
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CEDEL-ZA6836401699-20260303
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+XS2173880787,NCD,Caise Financial Group,Albert P Vandal,COURTESY-DEP-NCD-CAISE-FG-20260128-5F0920,,,COURTESY-DEP-NCD-CAISE-FG-20260128-5F0920,,YES,bloomberg|euroclear|oin,Searchability escalation: XS2173880787 NCD Caise Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument XS2173880787.
+Instrument type: NCD
+Issuer: Caise Financial Group
+Holder: Albert P Vandal
+Deposit reference: COURTESY-DEP-NCD-CAISE-FG-20260128-5F0920
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: COURTESY-DEP-NCD-CAISE-FG-20260128-5F0920
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US2838022059,NCD,Metbank Limited,DumRug Trading (Pty) Ltd,DEP-MET-DUMRUG-20260216214122,,,,,YES,bloomberg|euroclear|clearstream|oin,Searchability escalation: US2838022059 NCD Metbank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US2838022059.
+Instrument type: NCD
+Issuer: Metbank Limited
+Holder: DumRug Trading (Pty) Ltd
+Deposit reference: DEP-MET-DUMRUG-20260216214122
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: MISSING
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US1039217617,NCD,Credit Bank Kenya Limited,Janglual Group Ltd,DEP-20260216-03B5C2AB,,,,,YES,bloomberg|euroclear|clearstream|oin,Searchability escalation: US1039217617 NCD Credit Bank Kenya Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US1039217617.
+Instrument type: NCD
+Issuer: Credit Bank Kenya Limited
+Holder: Janglual Group Ltd
+Deposit reference: DEP-20260216-03B5C2AB
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: MISSING
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US7980353855,NCD,Metbank Limited,DumRug Trading (Pty) Ltd,DEP-MET-DUMRUG-20260216200709,,,,,YES,bloomberg|euroclear|clearstream|oin,Searchability escalation: US7980353855 NCD Metbank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US7980353855.
+Instrument type: NCD
+Issuer: Metbank Limited
+Holder: DumRug Trading (Pty) Ltd
+Deposit reference: DEP-MET-DUMRUG-20260216200709
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: MISSING
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US2453679670,NCD,Metbank Limited,DumRug Trading (Pty) Ltd,DEP-MET-DUMRUG-20260216200238,,,,,YES,bloomberg|euroclear|clearstream|oin,Searchability escalation: US2453679670 NCD Metbank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US2453679670.
+Instrument type: NCD
+Issuer: Metbank Limited
+Holder: DumRug Trading (Pty) Ltd
+Deposit reference: DEP-MET-DUMRUG-20260216200238
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: MISSING
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZAFE0850DA24,NCD,ABSA Bank Limited,Pharaoh Auto Investment (Pty) Ltd,CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260207,,,CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260207,,YES,bloomberg|euroclear|oin,Searchability escalation: ZAFE0850DA24 NCD ABSA Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZAFE0850DA24.
+Instrument type: NCD
+Issuer: ABSA Bank Limited
+Holder: Pharaoh Auto Investment (Pty) Ltd
+Deposit reference: CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260207
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260207
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+KE86BCF08399,NCD,ABSA Bank Kenya Plc,Kore Collective Pty Ltd,CLEARSTREAM-ABSA_KENYA_48M_USD-20260207,,,CLEARSTREAM-ABSA_KENYA_48M_USD-20260207,,YES,bloomberg|euroclear|oin,Searchability escalation: KE86BCF08399 NCD ABSA Bank Kenya Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument KE86BCF08399.
+Instrument type: NCD
+Issuer: ABSA Bank Kenya Plc
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-ABSA_KENYA_48M_USD-20260207
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABSA_KENYA_48M_USD-20260207
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+UGFDCC86B018,NCD,ABSA Bank Uganda Limited,Joel Cox,CLEARSTREAM-ABSA_UGANDA_48M_USD-20260207,,,CLEARSTREAM-ABSA_UGANDA_48M_USD-20260207,,YES,bloomberg|euroclear|oin,Searchability escalation: UGFDCC86B018 NCD ABSA Bank Uganda Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument UGFDCC86B018.
+Instrument type: NCD
+Issuer: ABSA Bank Uganda Limited
+Holder: Joel Cox
+Deposit reference: CLEARSTREAM-ABSA_UGANDA_48M_USD-20260207
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABSA_UGANDA_48M_USD-20260207
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USD8EE3653F3,NCD,"JPMorgan Chase Bank, N.A.",Kore Collective Pty Ltd,CLEARSTREAM-JPMORGAN_85M_USD-20260207,,,CLEARSTREAM-JPMORGAN_85M_USD-20260207,,YES,bloomberg|euroclear|oin,"Searchability escalation: USD8EE3653F3 NCD JPMorgan Chase Bank, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument USD8EE3653F3.
+Instrument type: NCD
+Issuer: JPMorgan Chase Bank, N.A.
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-JPMORGAN_85M_USD-20260207
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-JPMORGAN_85M_USD-20260207
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZADAEF92C537,NCD,ABSA Bank Limited,Pharaoh Auto Investment (Pty) Ltd,CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260205,,,CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260205,,YES,bloomberg|euroclear|oin,Searchability escalation: ZADAEF92C537 NCD ABSA Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZADAEF92C537.
+Instrument type: NCD
+Issuer: ABSA Bank Limited
+Holder: Pharaoh Auto Investment (Pty) Ltd
+Deposit reference: CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260205
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260205
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+KE37C6B48808,NCD,ABSA Bank Kenya Plc,Kore Collective Pty Ltd,CLEARSTREAM-ABSA_KENYA_48M_USD-20260205,,,CLEARSTREAM-ABSA_KENYA_48M_USD-20260205,,YES,bloomberg|euroclear|oin,Searchability escalation: KE37C6B48808 NCD ABSA Bank Kenya Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument KE37C6B48808.
+Instrument type: NCD
+Issuer: ABSA Bank Kenya Plc
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-ABSA_KENYA_48M_USD-20260205
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABSA_KENYA_48M_USD-20260205
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+UG0A775A3117,NCD,ABSA Bank Uganda Limited,Kore Collective Pty Ltd,CLEARSTREAM-ABSA_UGANDA_48M_USD-20260205,,,CLEARSTREAM-ABSA_UGANDA_48M_USD-20260205,,YES,bloomberg|euroclear|oin,Searchability escalation: UG0A775A3117 NCD ABSA Bank Uganda Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument UG0A775A3117.
+Instrument type: NCD
+Issuer: ABSA Bank Uganda Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-ABSA_UGANDA_48M_USD-20260205
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABSA_UGANDA_48M_USD-20260205
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US02D75EC8D1,NCD,"JPMorgan Chase Bank, N.A.",Kore Collective Pty Ltd,CLEARSTREAM-JPMORGAN_85M_USD-20260205,,,CLEARSTREAM-JPMORGAN_85M_USD-20260205,,YES,bloomberg|euroclear|oin,"Searchability escalation: US02D75EC8D1 NCD JPMorgan Chase Bank, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument US02D75EC8D1.
+Instrument type: NCD
+Issuer: JPMorgan Chase Bank, N.A.
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-JPMORGAN_85M_USD-20260205
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-JPMORGAN_85M_USD-20260205
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZAA683482D42,NCD,ABSA Bank Limited,Pharaoh Auto Investment (Pty) Ltd,CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260205,,,CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260205,,YES,bloomberg|euroclear|oin,Searchability escalation: ZAA683482D42 NCD ABSA Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZAA683482D42.
+Instrument type: NCD
+Issuer: ABSA Bank Limited
+Holder: Pharaoh Auto Investment (Pty) Ltd
+Deposit reference: CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260205
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260205
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+KE8469B773B3,NCD,ABSA Bank Kenya Plc,Kore Collective Pty Ltd,CLEARSTREAM-ABSA_KENYA_48M_USD-20260205,,,CLEARSTREAM-ABSA_KENYA_48M_USD-20260205,,YES,bloomberg|euroclear|oin,Searchability escalation: KE8469B773B3 NCD ABSA Bank Kenya Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument KE8469B773B3.
+Instrument type: NCD
+Issuer: ABSA Bank Kenya Plc
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-ABSA_KENYA_48M_USD-20260205
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABSA_KENYA_48M_USD-20260205
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+UG40D82C76B2,NCD,ABSA Bank Uganda Limited,Kore Collective Pty Ltd,CLEARSTREAM-ABSA_UGANDA_48M_USD-20260205,,,CLEARSTREAM-ABSA_UGANDA_48M_USD-20260205,,YES,bloomberg|euroclear|oin,Searchability escalation: UG40D82C76B2 NCD ABSA Bank Uganda Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument UG40D82C76B2.
+Instrument type: NCD
+Issuer: ABSA Bank Uganda Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-ABSA_UGANDA_48M_USD-20260205
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABSA_UGANDA_48M_USD-20260205
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US4FCE9E59B2,NCD,"JPMorgan Chase Bank, N.A.",Kore Collective Pty Ltd,CLEARSTREAM-JPMORGAN_85M_USD-20260205,,,CLEARSTREAM-JPMORGAN_85M_USD-20260205,,YES,bloomberg|euroclear|oin,"Searchability escalation: US4FCE9E59B2 NCD JPMorgan Chase Bank, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument US4FCE9E59B2.
+Instrument type: NCD
+Issuer: JPMorgan Chase Bank, N.A.
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-JPMORGAN_85M_USD-20260205
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-JPMORGAN_85M_USD-20260205
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+KEB9181CAFE8,NCD,ABSA Bank Kenya Plc,MESHACK ODUNGA,CLR-ABSA-KE-38M-USD-20260202,,,CLR-ABSA-KE-38M-USD-20260202,,YES,bloomberg|euroclear|oin,Searchability escalation: KEB9181CAFE8 NCD ABSA Bank Kenya Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument KEB9181CAFE8.
+Instrument type: NCD
+Issuer: ABSA Bank Kenya Plc
+Holder: MESHACK ODUNGA
+Deposit reference: CLR-ABSA-KE-38M-USD-20260202
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-ABSA-KE-38M-USD-20260202
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+KE92F3E1CA67,NCD,ABSA Bank Kenya Plc,Kore Collective Pty Ltd,CLR-ABSA-KE-38M-USD-20260201,,,CLR-ABSA-KE-38M-USD-20260201,,YES,bloomberg|euroclear|oin,Searchability escalation: KE92F3E1CA67 NCD ABSA Bank Kenya Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument KE92F3E1CA67.
+Instrument type: NCD
+Issuer: ABSA Bank Kenya Plc
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-ABSA-KE-38M-USD-20260201
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-ABSA-KE-38M-USD-20260201
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USE6E5C02445,NCD,Kore.ai Inc.,Kore Collective Pty Ltd,CLR-KOREAI-20260201,,,CLR-KOREAI-20260201,,YES,bloomberg|euroclear|oin,Searchability escalation: USE6E5C02445 NCD Kore.ai Inc.,SCBOPS|REQUESTOR,"Please investigate searchability for instrument USE6E5C02445.
+Instrument type: NCD
+Issuer: Kore.ai Inc.
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-KOREAI-20260201
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-KOREAI-20260201
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GB85D31A0714,NCD,KoreLynx Technologies Ltd,Kore Collective Pty Ltd,CLR-KORELYNX-20260201,,,CLR-KORELYNX-20260201,,YES,bloomberg|euroclear|oin,Searchability escalation: GB85D31A0714 NCD KoreLynx Technologies Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GB85D31A0714.
+Instrument type: NCD
+Issuer: KoreLynx Technologies Ltd
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-KORELYNX-20260201
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-KORELYNX-20260201
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US1E83F97EB9,NCD,KoreConX Inc.,Kore Collective Pty Ltd,CLR-KORECONX-20260201,,,CLR-KORECONX-20260201,,YES,bloomberg|euroclear|oin,Searchability escalation: US1E83F97EB9 NCD KoreConX Inc.,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US1E83F97EB9.
+Instrument type: NCD
+Issuer: KoreConX Inc.
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-KORECONX-20260201
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-KORECONX-20260201
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+KYA7A49F6703,NCD,korechain.cloud Ltd,Kore Collective Pty Ltd,CLR-KORECHAINIO-20260201,,,CLR-KORECHAINIO-20260201,,YES,bloomberg|euroclear|oin,Searchability escalation: KYA7A49F6703 NCD korechain.cloud Ltd,SCBOPS|REQUESTOR,"Please investigate searchability for instrument KYA7A49F6703.
+Instrument type: NCD
+Issuer: korechain.cloud Ltd
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-KORECHAINIO-20260201
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-KORECHAINIO-20260201
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+XSBA9F7468D8,NCD,Caise Financial Group,Albert P Vandal,SUPERSEDED-COURTESY-DEP-NCD-CAISE-FG-20260128-5F0920,,,,,YES,bloomberg|euroclear|clearstream|oin,Searchability escalation: XSBA9F7468D8 NCD Caise Financial Group,SCBOPS|REQUESTOR,"Please investigate searchability for instrument XSBA9F7468D8.
+Instrument type: NCD
+Issuer: Caise Financial Group
+Holder: Albert P Vandal
+Deposit reference: SUPERSEDED-COURTESY-DEP-NCD-CAISE-FG-20260128-5F0920
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: MISSING
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USBD043CCFA1,NCD,"Marvel Entertainment, LLC",Kore Collective Pty Ltd,CLR-MARVEL-20260119,,,CLR-MARVEL-20260119,,YES,bloomberg|euroclear|oin,"Searchability escalation: USBD043CCFA1 NCD Marvel Entertainment, LLC",SCBOPS|REQUESTOR,"Please investigate searchability for instrument USBD043CCFA1.
+Instrument type: NCD
+Issuer: Marvel Entertainment, LLC
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-MARVEL-20260119
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-MARVEL-20260119
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US82E3E0DE27,NCD,"Warner Bros. Discovery, Inc.",Kore Collective Pty Ltd,CLR-WARNER-BROTHERS-20260119,,,CLR-WARNER-BROTHERS-20260119,,YES,bloomberg|euroclear|oin,"Searchability escalation: US82E3E0DE27 NCD Warner Bros. Discovery, Inc.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument US82E3E0DE27.
+Instrument type: NCD
+Issuer: Warner Bros. Discovery, Inc.
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-WARNER-BROTHERS-20260119
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-WARNER-BROTHERS-20260119
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USE116517F25,NCD,Paramount Global,Kore Collective Pty Ltd,CLR-PARAMOUNT-PICTU-20260119,,,CLR-PARAMOUNT-PICTU-20260119,,YES,bloomberg|euroclear|oin,Searchability escalation: USE116517F25 NCD Paramount Global,SCBOPS|REQUESTOR,"Please investigate searchability for instrument USE116517F25.
+Instrument type: NCD
+Issuer: Paramount Global
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-PARAMOUNT-PICTU-20260119
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-PARAMOUNT-PICTU-20260119
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US3D8C5B89D9,NCD,Lionsgate Entertainment Corp.,Kore Collective Pty Ltd,CLR-LIONSGATE-20260119,,,CLR-LIONSGATE-20260119,,YES,bloomberg|euroclear|oin,Searchability escalation: US3D8C5B89D9 NCD Lionsgate Entertainment Corp.,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US3D8C5B89D9.
+Instrument type: NCD
+Issuer: Lionsgate Entertainment Corp.
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-LIONSGATE-20260119
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-LIONSGATE-20260119
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USC7659C5EB0,NCD,"JPMorgan Chase Bank, N.A.",Lauren Capital Management Inc.,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,YES,bloomberg|euroclear|oin,"Searchability escalation: USC7659C5EB0 NCD JPMorgan Chase Bank, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument USC7659C5EB0.
+Instrument type: NCD
+Issuer: JPMorgan Chase Bank, N.A.
+Holder: Lauren Capital Management Inc.
+Deposit reference: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US6354BA6EE5,NCD,"JPMorgan Chase Bank, N.A.",Lauren Capital Management Inc.,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,YES,bloomberg|euroclear|oin,"Searchability escalation: US6354BA6EE5 NCD JPMorgan Chase Bank, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument US6354BA6EE5.
+Instrument type: NCD
+Issuer: JPMorgan Chase Bank, N.A.
+Holder: Lauren Capital Management Inc.
+Deposit reference: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US1FE27492B9,NCD,"JPMorgan Chase Bank, N.A.",Lauren Capital Management Inc.,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,YES,bloomberg|euroclear|oin,"Searchability escalation: US1FE27492B9 NCD JPMorgan Chase Bank, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument US1FE27492B9.
+Instrument type: NCD
+Issuer: JPMorgan Chase Bank, N.A.
+Holder: Lauren Capital Management Inc.
+Deposit reference: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US9BCE73F5C5,NCD,"JPMorgan Chase Bank, N.A.",Nordic Trust Alliance KB (Custodian for Lauren Capital Management Inc.),Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,YES,bloomberg|euroclear|oin,"Searchability escalation: US9BCE73F5C5 NCD JPMorgan Chase Bank, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument US9BCE73F5C5.
+Instrument type: NCD
+Issuer: JPMorgan Chase Bank, N.A.
+Holder: Nordic Trust Alliance KB (Custodian for Lauren Capital Management Inc.)
+Deposit reference: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USF13C9A2FB4,NCD,"Bank of America, N.A.",Lauren Capital Management Inc.,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,YES,bloomberg|euroclear|oin,"Searchability escalation: USF13C9A2FB4 NCD Bank of America, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument USF13C9A2FB4.
+Instrument type: NCD
+Issuer: Bank of America, N.A.
+Holder: Lauren Capital Management Inc.
+Deposit reference: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US82BADE6B23,NCD,"Bank of America, N.A.",Lauren Capital Management Inc.,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,YES,bloomberg|euroclear|oin,"Searchability escalation: US82BADE6B23 NCD Bank of America, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument US82BADE6B23.
+Instrument type: NCD
+Issuer: Bank of America, N.A.
+Holder: Lauren Capital Management Inc.
+Deposit reference: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US4728718671,NCD,"Bank of America, N.A.",Lauren Capital Management Inc.,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,YES,bloomberg|euroclear|oin,"Searchability escalation: US4728718671 NCD Bank of America, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument US4728718671.
+Instrument type: NCD
+Issuer: Bank of America, N.A.
+Holder: Lauren Capital Management Inc.
+Deposit reference: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US441E7D99F7,NCD,"Bank of America, N.A.",Nordic Trust Alliance KB (Custodian for Lauren Capital Management Inc.),Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,YES,bloomberg|euroclear|oin,"Searchability escalation: US441E7D99F7 NCD Bank of America, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument US441E7D99F7.
+Instrument type: NCD
+Issuer: Bank of America, N.A.
+Holder: Nordic Trust Alliance KB (Custodian for Lauren Capital Management Inc.)
+Deposit reference: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USA507F62200,NCD,"Bank of America, N.A.",Nordic Trust Alliance KB (Custodian for Lauren Capital Management Inc.),Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,,Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance,,YES,bloomberg|euroclear|oin,"Searchability escalation: USA507F62200 NCD Bank of America, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument USA507F62200.
+Instrument type: NCD
+Issuer: Bank of America, N.A.
+Holder: Nordic Trust Alliance KB (Custodian for Lauren Capital Management Inc.)
+Deposit reference: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US230E463772,NCD,The Bank of New York Mellon,Kore Collective Pty Ltd,CLEARSTREAM-BNYM-NCD-100BUSD-5Y-20260106-41C34009,,,CLEARSTREAM-BNYM-NCD-100BUSD-5Y-20260106-41C34009,,YES,bloomberg|euroclear|oin,Searchability escalation: US230E463772 NCD The Bank of New York Mellon,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US230E463772.
+Instrument type: NCD
+Issuer: The Bank of New York Mellon
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-BNYM-NCD-100BUSD-5Y-20260106-41C34009
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-BNYM-NCD-100BUSD-5Y-20260106-41C34009
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+DED0097842C8,NCD,DQS Holding GmbH (DQS AG & DQS South Africa),Kore Collective Pty Ltd,CLR-NCD-20260106-4EC55C,,,CLR-NCD-20260106-4EC55C,,YES,bloomberg|euroclear|oin,Searchability escalation: DED0097842C8 NCD DQS Holding GmbH (DQS AG & DQS South Africa),SCBOPS|REQUESTOR,"Please investigate searchability for instrument DED0097842C8.
+Instrument type: NCD
+Issuer: DQS Holding GmbH (DQS AG & DQS South Africa)
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-NCD-20260106-4EC55C
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-NCD-20260106-4EC55C
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+DE0842108BE0,NCD,Mercedes-Benz Group AG,Kore Collective Pty Ltd,CLR-NCD-20260106-B109C5,,,CLR-NCD-20260106-B109C5,,YES,bloomberg|euroclear|oin,Searchability escalation: DE0842108BE0 NCD Mercedes-Benz Group AG,SCBOPS|REQUESTOR,"Please investigate searchability for instrument DE0842108BE0.
+Instrument type: NCD
+Issuer: Mercedes-Benz Group AG
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-NCD-20260106-B109C5
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-NCD-20260106-B109C5
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA465C75AD93,NCD,Absa Bank Limited,Kore Collective Pty Ltd,CLR-NCD-20260106-A53036,,,CLR-NCD-20260106-A53036,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA465C75AD93 NCD Absa Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA465C75AD93.
+Instrument type: NCD
+Issuer: Absa Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-NCD-20260106-A53036
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-NCD-20260106-A53036
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+AEDD7D433056,NCD,Emirates NBD,Kore Collective Pty Ltd,CLEARSTREAM-NCD-EMIRATES-NBD-20251229,,,CLEARSTREAM-NCD-EMIRATES-NBD-20251229,,YES,bloomberg|euroclear|oin,Searchability escalation: AEDD7D433056 NCD Emirates NBD,SCBOPS|REQUESTOR,"Please investigate searchability for instrument AEDD7D433056.
+Instrument type: NCD
+Issuer: Emirates NBD
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-EMIRATES-NBD-20251229
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-EMIRATES-NBD-20251229
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+AEDF3DF55D70,NCD,First Abu Dhabi Bank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-FIRST-ABU-DHABI-BANK-20251229,,,CLEARSTREAM-NCD-FIRST-ABU-DHABI-BANK-20251229,,YES,bloomberg|euroclear|oin,Searchability escalation: AEDF3DF55D70 NCD First Abu Dhabi Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument AEDF3DF55D70.
+Instrument type: NCD
+Issuer: First Abu Dhabi Bank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-FIRST-ABU-DHABI-BANK-20251229
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-FIRST-ABU-DHABI-BANK-20251229
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+AE8B783FB5D7,NCD,Mashreq Bank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-MASHREQ-BANK-20251229,,,CLEARSTREAM-NCD-MASHREQ-BANK-20251229,,YES,bloomberg|euroclear|oin,Searchability escalation: AE8B783FB5D7 NCD Mashreq Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument AE8B783FB5D7.
+Instrument type: NCD
+Issuer: Mashreq Bank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-MASHREQ-BANK-20251229
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-MASHREQ-BANK-20251229
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USD52A575953,NCD,Citibank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-CITIBANK-20251229,,,CLEARSTREAM-NCD-CITIBANK-20251229,,YES,bloomberg|euroclear|oin,Searchability escalation: USD52A575953 NCD Citibank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument USD52A575953.
+Instrument type: NCD
+Issuer: Citibank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-CITIBANK-20251229
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-CITIBANK-20251229
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USBAF5F23C90,NCD,JP Morgan Chase,Kore Collective Pty Ltd,CLEARSTREAM-NCD-JP-MORGAN-CHASE-20251229,,,CLEARSTREAM-NCD-JP-MORGAN-CHASE-20251229,,YES,bloomberg|euroclear|oin,Searchability escalation: USBAF5F23C90 NCD JP Morgan Chase,SCBOPS|REQUESTOR,"Please investigate searchability for instrument USBAF5F23C90.
+Instrument type: NCD
+Issuer: JP Morgan Chase
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-JP-MORGAN-CHASE-20251229
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-JP-MORGAN-CHASE-20251229
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+UGDA6AD9E996,NCD,ABSA Bank Uganda Limited,ABSA Bank Uganda Limited (Balance Sheet),CLEARSTREAM-ABSA_UGANDA-69D8F605,,,CLEARSTREAM-ABSA_UGANDA-69D8F605,,YES,bloomberg|euroclear|oin,Searchability escalation: UGDA6AD9E996 NCD ABSA Bank Uganda Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument UGDA6AD9E996.
+Instrument type: NCD
+Issuer: ABSA Bank Uganda Limited
+Holder: ABSA Bank Uganda Limited (Balance Sheet)
+Deposit reference: CLEARSTREAM-ABSA_UGANDA-69D8F605
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-ABSA_UGANDA-69D8F605
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+UG7D31C31E72,NCD,Diamond Trust Bank Uganda Limited,Diamond Trust Bank Uganda Limited (Balance Sheet),CLEARSTREAM-DIAMOND_TRUST_UGANDA-27D239E1,,,CLEARSTREAM-DIAMOND_TRUST_UGANDA-27D239E1,,YES,bloomberg|euroclear|oin,Searchability escalation: UG7D31C31E72 NCD Diamond Trust Bank Uganda Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument UG7D31C31E72.
+Instrument type: NCD
+Issuer: Diamond Trust Bank Uganda Limited
+Holder: Diamond Trust Bank Uganda Limited (Balance Sheet)
+Deposit reference: CLEARSTREAM-DIAMOND_TRUST_UGANDA-27D239E1
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-DIAMOND_TRUST_UGANDA-27D239E1
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+UG545DF88923,NCD,Stanbic Bank Uganda Limited,Stanbic Bank Uganda Limited (Balance Sheet),CLEARSTREAM-STANBIC_UGANDA-56326ABF,,,CLEARSTREAM-STANBIC_UGANDA-56326ABF,,YES,bloomberg|euroclear|oin,Searchability escalation: UG545DF88923 NCD Stanbic Bank Uganda Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument UG545DF88923.
+Instrument type: NCD
+Issuer: Stanbic Bank Uganda Limited
+Holder: Stanbic Bank Uganda Limited (Balance Sheet)
+Deposit reference: CLEARSTREAM-STANBIC_UGANDA-56326ABF
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-STANBIC_UGANDA-56326ABF
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USBD84AFCE61,NCD,Fidelity USA,Kore Collective Pty Ltd,CLEARSTREAM-NCD-FIDELITY-USA-20251228,,,CLEARSTREAM-NCD-FIDELITY-USA-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: USBD84AFCE61 NCD Fidelity USA,SCBOPS|REQUESTOR,"Please investigate searchability for instrument USBD84AFCE61.
+Instrument type: NCD
+Issuer: Fidelity USA
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-FIDELITY-USA-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-FIDELITY-USA-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+CACB93F3E730,NCD,Bank of Montreal,Kore Collective Pty Ltd,CLEARSTREAM-NCD-BANK-OF-MONTREAL-20251228,,,CLEARSTREAM-NCD-BANK-OF-MONTREAL-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: CACB93F3E730 NCD Bank of Montreal,SCBOPS|REQUESTOR,"Please investigate searchability for instrument CACB93F3E730.
+Instrument type: NCD
+Issuer: Bank of Montreal
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-BANK-OF-MONTREAL-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-BANK-OF-MONTREAL-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+CA172E82C4D2,NCD,Royal Bank of Canada,Kore Collective Pty Ltd,CLEARSTREAM-NCD-ROYAL-BANK-OF-CANADA-20251228,,,CLEARSTREAM-NCD-ROYAL-BANK-OF-CANADA-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: CA172E82C4D2 NCD Royal Bank of Canada,SCBOPS|REQUESTOR,"Please investigate searchability for instrument CA172E82C4D2.
+Instrument type: NCD
+Issuer: Royal Bank of Canada
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-ROYAL-BANK-OF-CANADA-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-ROYAL-BANK-OF-CANADA-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FRA5E0E52233,NCD,Societe Generale,Kore Collective Pty Ltd,CLEARSTREAM-NCD-SOCIETE-GENERALE-20251228,,,CLEARSTREAM-NCD-SOCIETE-GENERALE-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: FRA5E0E52233 NCD Societe Generale,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FRA5E0E52233.
+Instrument type: NCD
+Issuer: Societe Generale
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-SOCIETE-GENERALE-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-SOCIETE-GENERALE-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+FR60AF058C41,NCD,BNP Paribas,Kore Collective Pty Ltd,CLEARSTREAM-NCD-BNP-PARIBAS-20251228,,,CLEARSTREAM-NCD-BNP-PARIBAS-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: FR60AF058C41 NCD BNP Paribas,SCBOPS|REQUESTOR,"Please investigate searchability for instrument FR60AF058C41.
+Instrument type: NCD
+Issuer: BNP Paribas
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-BNP-PARIBAS-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-BNP-PARIBAS-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+NL8A68797D25,NCD,ING,Kore Collective Pty Ltd,CLEARSTREAM-NCD-ING-20251228,,,CLEARSTREAM-NCD-ING-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: NL8A68797D25 NCD ING,SCBOPS|REQUESTOR,"Please investigate searchability for instrument NL8A68797D25.
+Instrument type: NCD
+Issuer: ING
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-ING-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-ING-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GB9BD3EA80F0,NCD,Revolut,Kore Collective Pty Ltd,CLEARSTREAM-NCD-REVOLUT-20251228,,,CLEARSTREAM-NCD-REVOLUT-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: GB9BD3EA80F0 NCD Revolut,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GB9BD3EA80F0.
+Instrument type: NCD
+Issuer: Revolut
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-REVOLUT-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-REVOLUT-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GBCA7CF385E5,NCD,Wise,Kore Collective Pty Ltd,CLEARSTREAM-NCD-WISE-20251228,,,CLEARSTREAM-NCD-WISE-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: GBCA7CF385E5 NCD Wise,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GBCA7CF385E5.
+Instrument type: NCD
+Issuer: Wise
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-WISE-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-WISE-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+CHFE697052A6,NCD,UBS,Kore Collective Pty Ltd,CLEARSTREAM-NCD-UBS-20251228,,,CLEARSTREAM-NCD-UBS-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: CHFE697052A6 NCD UBS,SCBOPS|REQUESTOR,"Please investigate searchability for instrument CHFE697052A6.
+Instrument type: NCD
+Issuer: UBS
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-UBS-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-UBS-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+CH32F38EEED6,NCD,Zurich Cantonal Bank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-ZURICH-CANTONAL-BANK-20251228,,,CLEARSTREAM-NCD-ZURICH-CANTONAL-BANK-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: CH32F38EEED6 NCD Zurich Cantonal Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument CH32F38EEED6.
+Instrument type: NCD
+Issuer: Zurich Cantonal Bank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-ZURICH-CANTONAL-BANK-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-ZURICH-CANTONAL-BANK-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+TH1754CB3977,NCD,Kasikorn Bank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-KASIKORN-BANK-20251228,,,CLEARSTREAM-NCD-KASIKORN-BANK-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: TH1754CB3977 NCD Kasikorn Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument TH1754CB3977.
+Instrument type: NCD
+Issuer: Kasikorn Bank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-KASIKORN-BANK-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-KASIKORN-BANK-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+SG33C75152C1,NCD,UOB Singapore,Kore Collective Pty Ltd,CLEARSTREAM-NCD-UOB-SINGAPORE-20251228,,,CLEARSTREAM-NCD-UOB-SINGAPORE-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: SG33C75152C1 NCD UOB Singapore,SCBOPS|REQUESTOR,"Please investigate searchability for instrument SG33C75152C1.
+Instrument type: NCD
+Issuer: UOB Singapore
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-UOB-SINGAPORE-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-UOB-SINGAPORE-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+SG86AC53A073,NCD,DBS Singapore,Kore Collective Pty Ltd,CLEARSTREAM-NCD-DBS-SINGAPORE-20251228,,,CLEARSTREAM-NCD-DBS-SINGAPORE-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: SG86AC53A073 NCD DBS Singapore,SCBOPS|REQUESTOR,"Please investigate searchability for instrument SG86AC53A073.
+Instrument type: NCD
+Issuer: DBS Singapore
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-DBS-SINGAPORE-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-DBS-SINGAPORE-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+IDE23A38F3E4,NCD,Bank Negara Indonesia,Kore Collective Pty Ltd,CLEARSTREAM-NCD-BANK-NEGARA-INDONESI-20251228,,,CLEARSTREAM-NCD-BANK-NEGARA-INDONESI-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: IDE23A38F3E4 NCD Bank Negara Indonesia,SCBOPS|REQUESTOR,"Please investigate searchability for instrument IDE23A38F3E4.
+Instrument type: NCD
+Issuer: Bank Negara Indonesia
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-BANK-NEGARA-INDONESI-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-BANK-NEGARA-INDONESI-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+MY3E9A6B5061,NCD,Bank Negara Malaysia,Kore Collective Pty Ltd,CLEARSTREAM-NCD-BANK-NEGARA-MALAYSIA-20251228,,,CLEARSTREAM-NCD-BANK-NEGARA-MALAYSIA-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: MY3E9A6B5061 NCD Bank Negara Malaysia,SCBOPS|REQUESTOR,"Please investigate searchability for instrument MY3E9A6B5061.
+Instrument type: NCD
+Issuer: Bank Negara Malaysia
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-BANK-NEGARA-MALAYSIA-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-BANK-NEGARA-MALAYSIA-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZAFD7B0E9D52,NCD,Tyme Bank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-TYME-BANK-20251228,,,CLEARSTREAM-NCD-TYME-BANK-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: ZAFD7B0E9D52 NCD Tyme Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZAFD7B0E9D52.
+Instrument type: NCD
+Issuer: Tyme Bank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-TYME-BANK-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-TYME-BANK-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZAD5EB8BDED1,NCD,Investec,Kore Collective Pty Ltd,CLEARSTREAM-NCD-INVESTEC-20251228,,,CLEARSTREAM-NCD-INVESTEC-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: ZAD5EB8BDED1 NCD Investec,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZAD5EB8BDED1.
+Instrument type: NCD
+Issuer: Investec
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-INVESTEC-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-INVESTEC-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA2ED1C3FB44,NCD,Capitec Business,Kore Collective Pty Ltd,CLEARSTREAM-NCD-CAPITEC-BUSINESS-20251228,,,CLEARSTREAM-NCD-CAPITEC-BUSINESS-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA2ED1C3FB44 NCD Capitec Business,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA2ED1C3FB44.
+Instrument type: NCD
+Issuer: Capitec Business
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-CAPITEC-BUSINESS-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-CAPITEC-BUSINESS-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA97E9C86EA0,NCD,Standard Bank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-STANDARD-BANK-20251228,,,CLEARSTREAM-NCD-STANDARD-BANK-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA97E9C86EA0 NCD Standard Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA97E9C86EA0.
+Instrument type: NCD
+Issuer: Standard Bank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-STANDARD-BANK-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-STANDARD-BANK-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZAB0FD3F46A4,NCD,Nedbank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-NEDBANK-20251228,,,CLEARSTREAM-NCD-NEDBANK-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: ZAB0FD3F46A4 NCD Nedbank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZAB0FD3F46A4.
+Instrument type: NCD
+Issuer: Nedbank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-NEDBANK-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-NEDBANK-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+DOC24CE60149,NCD,Banco Reservo,Kore Collective Pty Ltd,CLEARSTREAM-NCD-BANCO-RESERVO-20251228,,,CLEARSTREAM-NCD-BANCO-RESERVO-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: DOC24CE60149 NCD Banco Reservo,SCBOPS|REQUESTOR,"Please investigate searchability for instrument DOC24CE60149.
+Instrument type: NCD
+Issuer: Banco Reservo
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-BANCO-RESERVO-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-BANCO-RESERVO-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+PH62CB2D2861,NCD,Philippine Bank of Commerce,Kore Collective Pty Ltd,CLEARSTREAM-NCD-PHILIPPINE-BANK-OF-C-20251228,,,CLEARSTREAM-NCD-PHILIPPINE-BANK-OF-C-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: PH62CB2D2861 NCD Philippine Bank of Commerce,SCBOPS|REQUESTOR,"Please investigate searchability for instrument PH62CB2D2861.
+Instrument type: NCD
+Issuer: Philippine Bank of Commerce
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-PHILIPPINE-BANK-OF-C-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-PHILIPPINE-BANK-OF-C-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+PHD70AEB2957,NCD,Metrobank Philippines,Kore Collective Pty Ltd,CLEARSTREAM-NCD-METROBANK-PHILIPPINE-20251228,,,CLEARSTREAM-NCD-METROBANK-PHILIPPINE-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: PHD70AEB2957 NCD Metrobank Philippines,SCBOPS|REQUESTOR,"Please investigate searchability for instrument PHD70AEB2957.
+Instrument type: NCD
+Issuer: Metrobank Philippines
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-METROBANK-PHILIPPINE-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-METROBANK-PHILIPPINE-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+PHB9D1C6F4C1,NCD,Philippine National Bank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-PHILIPPINE-NATIONAL--20251228,,,CLEARSTREAM-NCD-PHILIPPINE-NATIONAL--20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: PHB9D1C6F4C1 NCD Philippine National Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument PHB9D1C6F4C1.
+Instrument type: NCD
+Issuer: Philippine National Bank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-PHILIPPINE-NATIONAL--20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-PHILIPPINE-NATIONAL--20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+AE2ADC32DE81,NCD,Emirates Islamic Bank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-EMIRATES-ISLAMIC-BAN-20251228,,,CLEARSTREAM-NCD-EMIRATES-ISLAMIC-BAN-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: AE2ADC32DE81 NCD Emirates Islamic Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument AE2ADC32DE81.
+Instrument type: NCD
+Issuer: Emirates Islamic Bank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-EMIRATES-ISLAMIC-BAN-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-EMIRATES-ISLAMIC-BAN-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US8F208F3547,NCD,Truist,Kore Collective Pty Ltd,CLEARSTREAM-NCD-TRUIST-20251228,,,CLEARSTREAM-NCD-TRUIST-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: US8F208F3547 NCD Truist,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US8F208F3547.
+Instrument type: NCD
+Issuer: Truist
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-TRUIST-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-TRUIST-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GBCC0C746CF0,NCD,HSBC UK,Kore Collective Pty Ltd,CLEARSTREAM-NCD-HSBC-UK-20251228,,,CLEARSTREAM-NCD-HSBC-UK-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: GBCC0C746CF0 NCD HSBC UK,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GBCC0C746CF0.
+Instrument type: NCD
+Issuer: HSBC UK
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-HSBC-UK-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-HSBC-UK-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GB4995135929,NCD,Barclays Plc,Kore Collective Pty Ltd,CLEARSTREAM-NCD-BARCLAYS-PLC-20251228,,,CLEARSTREAM-NCD-BARCLAYS-PLC-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: GB4995135929 NCD Barclays Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GB4995135929.
+Instrument type: NCD
+Issuer: Barclays Plc
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-BARCLAYS-PLC-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-BARCLAYS-PLC-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USE331B7E4E2,NCD,Fifth Third Bank,Kore Collective Pty Ltd,CLEARSTREAM-NCD-FIFTH-THIRD-BANK-20251228,,,CLEARSTREAM-NCD-FIFTH-THIRD-BANK-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: USE331B7E4E2 NCD Fifth Third Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument USE331B7E4E2.
+Instrument type: NCD
+Issuer: Fifth Third Bank
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-FIFTH-THIRD-BANK-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-FIFTH-THIRD-BANK-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US2582F3E1A9,NCD,Wells Fargo,Kore Collective Pty Ltd,CLEARSTREAM-NCD-WELLS-FARGO-20251228,,,CLEARSTREAM-NCD-WELLS-FARGO-20251228,,YES,bloomberg|euroclear|oin,Searchability escalation: US2582F3E1A9 NCD Wells Fargo,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US2582F3E1A9.
+Instrument type: NCD
+Issuer: Wells Fargo
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLEARSTREAM-NCD-WELLS-FARGO-20251228
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-NCD-WELLS-FARGO-20251228
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USB902DE0A08,NCD,"Bank of America, N.A.",Bank of America Corporation (Balance Sheet),CLEARSTREAM-BOFA-5275D732,,,CLEARSTREAM-BOFA-5275D732,,YES,bloomberg|euroclear|oin,"Searchability escalation: USB902DE0A08 NCD Bank of America, N.A.",SCBOPS|REQUESTOR,"Please investigate searchability for instrument USB902DE0A08.
+Instrument type: NCD
+Issuer: Bank of America, N.A.
+Holder: Bank of America Corporation (Balance Sheet)
+Deposit reference: CLEARSTREAM-BOFA-5275D732
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-BOFA-5275D732
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZASBSA202512209C5E8,NCD,Standard Bank of South Africa Limited,Kore Collective Pty Ltd,CLR-5B-USD-SBSA-3D0E600B,,,CLR-5B-USD-SBSA-3D0E600B,,YES,bloomberg|euroclear|oin,Searchability escalation: ZASBSA202512209C5E8 NCD Standard Bank of South Africa Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZASBSA202512209C5E8.
+Instrument type: NCD
+Issuer: Standard Bank of South Africa Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5B-USD-SBSA-3D0E600B
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5B-USD-SBSA-3D0E600B
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GB19D1218573,NCD,Barclays Bank Plc,Zaheer,CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251218-19D57456,,,CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251218-19D57456,,YES,bloomberg|euroclear|oin,Searchability escalation: GB19D1218573 NCD Barclays Bank Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GB19D1218573.
+Instrument type: NCD
+Issuer: Barclays Bank Plc
+Holder: Zaheer
+Deposit reference: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251218-19D57456
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251218-19D57456
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GB80D1218898,NCD,Barclays Bank Plc,Zayeed,CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251218-80D897D1,,,CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251218-80D897D1,,YES,bloomberg|euroclear|oin,Searchability escalation: GB80D1218898 NCD Barclays Bank Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GB80D1218898.
+Instrument type: NCD
+Issuer: Barclays Bank Plc
+Holder: Zayeed
+Deposit reference: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251218-80D897D1
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251218-80D897D1
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GBNCD1217009913,NCD,HSBC UK Bank plc,Merle Valcarcel Thomas,CLR-500M-EUR-HSBC-UK-MANILA,,,CLR-500M-EUR-HSBC-UK-MANILA,,YES,bloomberg|euroclear|oin,Searchability escalation: GBNCD1217009913 NCD HSBC UK Bank plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GBNCD1217009913.
+Instrument type: NCD
+Issuer: HSBC UK Bank plc
+Holder: Merle Valcarcel Thomas
+Deposit reference: CLR-500M-EUR-HSBC-UK-MANILA
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-500M-EUR-HSBC-UK-MANILA
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZANCDABS2513,NCD,Absa Bank Limited,Kore Collective Pty Ltd,CLR-29D400F6,,,CLR-29D400F6,,YES,bloomberg|euroclear|oin,Searchability escalation: ZANCDABS2513 NCD Absa Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZANCDABS2513.
+Instrument type: NCD
+Issuer: Absa Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-29D400F6
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-29D400F6
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+AECEAAC2DA75,NCD,Emirates Islamic Bank,Khadija Perfumes,CLR-400M-USD-EIB-KP,,,CLR-400M-USD-EIB-KP,,YES,bloomberg|euroclear|oin,Searchability escalation: AECEAAC2DA75 NCD Emirates Islamic Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument AECEAAC2DA75.
+Instrument type: NCD
+Issuer: Emirates Islamic Bank
+Holder: Khadija Perfumes
+Deposit reference: CLR-400M-USD-EIB-KP
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-400M-USD-EIB-KP
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA9EED4EEE76,NCD,Absa Bank Limited,Dawn Ford,CLR-2M-ZAR-ABSA-DF,,,CLR-2M-ZAR-ABSA-DF,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA9EED4EEE76 NCD Absa Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA9EED4EEE76.
+Instrument type: NCD
+Issuer: Absa Bank Limited
+Holder: Dawn Ford
+Deposit reference: CLR-2M-ZAR-ABSA-DF
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-2M-ZAR-ABSA-DF
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US20CC31E853,NCD,Citibank N.A.,Harvey Portes,CLR-100M-USD-CITI-HP,,,CLR-100M-USD-CITI-HP,,YES,bloomberg|euroclear|oin,Searchability escalation: US20CC31E853 NCD Citibank N.A.,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US20CC31E853.
+Instrument type: NCD
+Issuer: Citibank N.A.
+Holder: Harvey Portes
+Deposit reference: CLR-100M-USD-CITI-HP
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-100M-USD-CITI-HP
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US60A298D9D1,NCD,Wells Fargo Bank,Wells Fargo Equity Holdings International LLC,CLR-50M-USD-WF-EHILLC,,,CLR-50M-USD-WF-EHILLC,,YES,bloomberg|euroclear|oin,Searchability escalation: US60A298D9D1 NCD Wells Fargo Bank,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US60A298D9D1.
+Instrument type: NCD
+Issuer: Wells Fargo Bank
+Holder: Wells Fargo Equity Holdings International LLC
+Deposit reference: CLR-50M-USD-WF-EHILLC
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-50M-USD-WF-EHILLC
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+USA46A361D49,NCD,Bank of America,Kore Collective Pty Ltd,CLR-50M-USD-BOA-002,,,CLR-50M-USD-BOA-002,,YES,bloomberg|euroclear|oin,Searchability escalation: USA46A361D49 NCD Bank of America,SCBOPS|REQUESTOR,"Please investigate searchability for instrument USA46A361D49.
+Instrument type: NCD
+Issuer: Bank of America
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-50M-USD-BOA-002
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-50M-USD-BOA-002
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+US6E44A9AB37,NCD,Bank of America,Kore Collective Pty Ltd,CLR-50M-USD-BOA-001,,,CLR-50M-USD-BOA-001,,YES,bloomberg|euroclear|oin,Searchability escalation: US6E44A9AB37 NCD Bank of America,SCBOPS|REQUESTOR,"Please investigate searchability for instrument US6E44A9AB37.
+Instrument type: NCD
+Issuer: Bank of America
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-50M-USD-BOA-001
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-50M-USD-BOA-001
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA348E4E4151,NCD,Investec Bank Limited,Kore Collective Pty Ltd,CLR-5M-ZAR-INVESTEC-010,,,CLR-5M-ZAR-INVESTEC-010,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA348E4E4151 NCD Investec Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA348E4E4151.
+Instrument type: NCD
+Issuer: Investec Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5M-ZAR-INVESTEC-010
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5M-ZAR-INVESTEC-010
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA38ECD140C7,NCD,Investec Bank Limited,Kore Collective Pty Ltd,CLR-5M-ZAR-INVESTEC-009,,,CLR-5M-ZAR-INVESTEC-009,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA38ECD140C7 NCD Investec Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA38ECD140C7.
+Instrument type: NCD
+Issuer: Investec Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5M-ZAR-INVESTEC-009
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5M-ZAR-INVESTEC-009
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA8AD3760701,NCD,Investec Bank Limited,Kore Collective Pty Ltd,CLR-5M-ZAR-INVESTEC-008,,,CLR-5M-ZAR-INVESTEC-008,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA8AD3760701 NCD Investec Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA8AD3760701.
+Instrument type: NCD
+Issuer: Investec Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5M-ZAR-INVESTEC-008
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5M-ZAR-INVESTEC-008
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA50C3350A67,NCD,Investec Bank Limited,Kore Collective Pty Ltd,CLR-5M-ZAR-INVESTEC-007,,,CLR-5M-ZAR-INVESTEC-007,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA50C3350A67 NCD Investec Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA50C3350A67.
+Instrument type: NCD
+Issuer: Investec Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5M-ZAR-INVESTEC-007
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5M-ZAR-INVESTEC-007
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA792CDEE2C7,NCD,Investec Bank Limited,Kore Collective Pty Ltd,CLR-5M-ZAR-INVESTEC-006,,,CLR-5M-ZAR-INVESTEC-006,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA792CDEE2C7 NCD Investec Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA792CDEE2C7.
+Instrument type: NCD
+Issuer: Investec Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5M-ZAR-INVESTEC-006
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5M-ZAR-INVESTEC-006
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZAD1FB8224B0,NCD,Investec Bank Limited,Kore Collective Pty Ltd,CLR-5M-ZAR-INVESTEC-005,,,CLR-5M-ZAR-INVESTEC-005,,YES,bloomberg|euroclear|oin,Searchability escalation: ZAD1FB8224B0 NCD Investec Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZAD1FB8224B0.
+Instrument type: NCD
+Issuer: Investec Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5M-ZAR-INVESTEC-005
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5M-ZAR-INVESTEC-005
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA89EE7BEFA9,NCD,Investec Bank Limited,Kore Collective Pty Ltd,CLR-5M-ZAR-INVESTEC-004,,,CLR-5M-ZAR-INVESTEC-004,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA89EE7BEFA9 NCD Investec Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA89EE7BEFA9.
+Instrument type: NCD
+Issuer: Investec Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5M-ZAR-INVESTEC-004
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5M-ZAR-INVESTEC-004
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA933D0F3801,NCD,Investec Bank Limited,Kore Collective Pty Ltd,CLR-5M-ZAR-INVESTEC-003,,,CLR-5M-ZAR-INVESTEC-003,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA933D0F3801 NCD Investec Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA933D0F3801.
+Instrument type: NCD
+Issuer: Investec Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5M-ZAR-INVESTEC-003
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5M-ZAR-INVESTEC-003
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA89AFBB2598,NCD,Investec Bank Limited,Kore Collective Pty Ltd,CLR-5M-ZAR-INVESTEC-002,,,CLR-5M-ZAR-INVESTEC-002,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA89AFBB2598 NCD Investec Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA89AFBB2598.
+Instrument type: NCD
+Issuer: Investec Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5M-ZAR-INVESTEC-002
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5M-ZAR-INVESTEC-002
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZAD8FDE16599,NCD,Investec Bank Limited,Kore Collective Pty Ltd,CLR-5M-ZAR-INVESTEC-001,,,CLR-5M-ZAR-INVESTEC-001,,YES,bloomberg|euroclear|oin,Searchability escalation: ZAD8FDE16599 NCD Investec Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZAD8FDE16599.
+Instrument type: NCD
+Issuer: Investec Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-5M-ZAR-INVESTEC-001
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-5M-ZAR-INVESTEC-001
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZA7246B88306,NCD,Absa Bank Limited,Marjory Bingham Attorneys Trust,CLR-500M-ZAR-ABSA-MBAT,,,CLR-500M-ZAR-ABSA-MBAT,,YES,bloomberg|euroclear|oin,Searchability escalation: ZA7246B88306 NCD Absa Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZA7246B88306.
+Instrument type: NCD
+Issuer: Absa Bank Limited
+Holder: Marjory Bingham Attorneys Trust
+Deposit reference: CLR-500M-ZAR-ABSA-MBAT
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-500M-ZAR-ABSA-MBAT
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+PH3CC2620DA1,NCD,HSBC Manila,Merle Thomas,CLR-500M-EUR-HSBC-MANILA,,,CLR-500M-EUR-HSBC-MANILA,,YES,bloomberg|euroclear|oin,Searchability escalation: PH3CC2620DA1 NCD HSBC Manila,SCBOPS|REQUESTOR,"Please investigate searchability for instrument PH3CC2620DA1.
+Instrument type: NCD
+Issuer: HSBC Manila
+Holder: Merle Thomas
+Deposit reference: CLR-500M-EUR-HSBC-MANILA
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-500M-EUR-HSBC-MANILA
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+ZANCDABS3503,NCD,Absa Bank Limited,Kore Collective Pty Ltd,CLR-350B-EUR-ABSA,,,CLR-350B-EUR-ABSA,,YES,bloomberg|euroclear|oin,Searchability escalation: ZANCDABS3503 NCD Absa Bank Limited,SCBOPS|REQUESTOR,"Please investigate searchability for instrument ZANCDABS3503.
+Instrument type: NCD
+Issuer: Absa Bank Limited
+Holder: Kore Collective Pty Ltd
+Deposit reference: CLR-350B-EUR-ABSA
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLR-350B-EUR-ABSA
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GBF241B52CE6,NCD,Barclays Bank Plc,First Fideliter Holdings Inc.,CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-F2E48890,,,CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-F2E48890,,YES,bloomberg|euroclear|oin,Searchability escalation: GBF241B52CE6 NCD Barclays Bank Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GBF241B52CE6.
+Instrument type: NCD
+Issuer: Barclays Bank Plc
+Holder: First Fideliter Holdings Inc.
+Deposit reference: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-F2E48890
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-F2E48890
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GBB1C9C0B367,NCD,Barclays Bank Plc,Zayeed al Hassan,CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-067E4DF4,,,CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-067E4DF4,,YES,bloomberg|euroclear|oin,Searchability escalation: GBB1C9C0B367 NCD Barclays Bank Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GBB1C9C0B367.
+Instrument type: NCD
+Issuer: Barclays Bank Plc
+Holder: Zayeed al Hassan
+Deposit reference: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-067E4DF4
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-067E4DF4
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."
+GB9BAFA78579,NCD,Barclays Bank Plc,Blackstone UK Investments,CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-0A2978AA,,,CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-0A2978AA,,YES,bloomberg|euroclear|oin,Searchability escalation: GB9BAFA78579 NCD Barclays Bank Plc,SCBOPS|REQUESTOR,"Please investigate searchability for instrument GB9BAFA78579.
+Instrument type: NCD
+Issuer: Barclays Bank Plc
+Holder: Blackstone UK Investments
+Deposit reference: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-0A2978AA
+Bloomberg: MISSING
+Euroclear: MISSING
+Clearstream: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251217-0A2978AA
+OIN: MISSING
+SCBOPS is copied on our side. Add the requestor to cc before sending."

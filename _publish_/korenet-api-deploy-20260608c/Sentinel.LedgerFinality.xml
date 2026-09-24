@@ -1,0 +1,1509 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Sentinel.LedgerFinality</name>
+    </assembly>
+    <members>
+        <member name="T:Sentinel.LedgerFinality.Data.LedgerFinalityDbContext">
+            <summary>
+            Database context for Ledger Finality Enforcement System.
+            Manages all entities related to ledger state tracking, attestations, violations, and auto-execution.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.DependencyInjection">
+            <summary>
+            Dependency injection registration for Sentinel Ledger Finality Enforcement System.
+            Registers all services, workers, and database context for the 10-phase system.
+            </summary>
+        </member>
+        <member name="M:Sentinel.LedgerFinality.DependencyInjection.AddSentinelLedgerFinality(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Adds all Sentinel Ledger Finality services to the service collection.
+            </summary>
+        </member>
+        <member name="M:Sentinel.LedgerFinality.DependencyInjection.AddSentinelLedgerFinalityWorkers(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds background workers for Sentinel Ledger Finality.
+            Call this separately if you want to enable background processing.
+            </summary>
+        </member>
+        <member name="M:Sentinel.LedgerFinality.DependencyInjection.EnsureLedgerFinalityDatabaseAsync(System.IServiceProvider)">
+            <summary>
+            Ensures the database is created and migrations are applied.
+            Call this during application startup.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction">
+            <summary>
+            Core entity tracking ledger finality state for a transaction.
+            Implements the canonical state machine: INITIATED → ACKNOWLEDGED → SETTLED → POSTED → AVAILABLE → SPENDABLE
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.KoreId">
+            <summary>KoreID for the transaction</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.Uetr">
+            <summary>SWIFT UETR (Unique End-to-End Transaction Reference)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.Imad">
+            <summary>Fedwire IMAD (Input Message Accountability Data)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.Omad">
+            <summary>Fedwire OMAD (Output Message Accountability Data)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.CurrentState">
+            <summary>Current ledger state</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.PreviousState">
+            <summary>Previous ledger state (for audit)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.StateVersion">
+            <summary>State version for optimistic concurrency</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.AmountMinorUnits">
+            <summary>Transaction amount in minor units</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.Currency">
+            <summary>Currency code (ISO 4217)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.SenderBankCode">
+            <summary>Sending bank BIC/SWIFT code</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.ReceiverBankCode">
+            <summary>Receiving bank BIC/SWIFT code</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.Corridor">
+            <summary>Payment corridor (e.g., US-ZA, EU-UK)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.AccountType">
+            <summary>Account type (TRUST, TREASURY, IOLTA, SOVEREIGN, STANDARD)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.RailType">
+            <summary>Payment rail type (SWIFT, FEDWIRE, SEPA, RTGS, etc.)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.InitiatedAt">
+            <summary>Transaction initiated timestamp (UTC)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.AcknowledgedAt">
+            <summary>Transaction acknowledged timestamp (UTC)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.SettledAt">
+            <summary>Transaction settled timestamp (UTC)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.PostedAt">
+            <summary>Transaction posted timestamp (UTC)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.AvailableAt">
+            <summary>Transaction available timestamp (UTC)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.SpendableAt">
+            <summary>Transaction spendable timestamp (UTC)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.IsInViolation">
+            <summary>Is transaction in violation state</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.ViolationType">
+            <summary>Current violation type if any</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.ViolationDetectedAt">
+            <summary>Violation detected timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.IsFrozen">
+            <summary>Is transaction frozen</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.FreezeReason">
+            <summary>Freeze reason if frozen</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.EscalationTier">
+            <summary>Current escalation tier (0-5)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.LickSignature">
+            <summary>LICK signature for current state</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.LickSignedAt">
+            <summary>LICK signature timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.StateChainHash">
+            <summary>Hash of all state transitions for integrity</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerFinalityTransaction.UpdatedAt">
+            <summary>Last updated timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.LedgerStateTransition">
+            <summary>
+            Records each state transition with full audit trail.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.FromState">
+            <summary>State before transition</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.ToState">
+            <summary>State after transition</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.TransitionedAt">
+            <summary>Transition timestamp (UTC)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.TriggerEvidence">
+            <summary>Evidence that triggered this transition</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.EvidenceType">
+            <summary>Evidence type (BANK_ACK, SWIFT_GPI, MT910, etc.)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.LickSignature">
+            <summary>LICK signature for this transition</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.KoreId">
+            <summary>KoreID for audit</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.TransactionReference">
+            <summary>UETR/IMAD/OMAD reference</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.TransitionHash">
+            <summary>SHA256 hash of transition record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.PreviousTransitionHash">
+            <summary>Previous transition hash (chain)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.NextTransitionSlaDeadline">
+            <summary>SLA deadline for next transition</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.WithinSla">
+            <summary>Was this transition within SLA</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerStateTransition.MetadataJson">
+            <summary>Transition metadata JSON</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.LedgerViolationEvent">
+            <summary>
+            Records ledger state violations - these are events, not issues.
+            Violations trigger automatic escalation without human intervention.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.ViolationType">
+            <summary>Type of violation</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.ViolationCode">
+            <summary>Violation code for categorization</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.Description">
+            <summary>Human-readable violation description</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.Severity">
+            <summary>Violation severity (1-5, 5 being most severe)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.ExpectedState">
+            <summary>Expected state at time of violation</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.ActualState">
+            <summary>Actual state at time of violation</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.BreachedSla">
+            <summary>SLA that was breached (if applicable)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.SlaDeadline">
+            <summary>SLA deadline that was missed</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.SlaOverage">
+            <summary>How much time past SLA deadline</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.ResponsibleBankCode">
+            <summary>Bank responsible for violation (if applicable)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.DetectedAt">
+            <summary>Violation detected timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.IsAcknowledged">
+            <summary>Has this violation been acknowledged</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.AcknowledgedBy">
+            <summary>Acknowledged by (if acknowledged)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.AcknowledgedAt">
+            <summary>Acknowledged timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.HasTriggeredAutoEscalation">
+            <summary>Has this violation triggered auto-escalation</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.AutoEscalationTriggeredAt">
+            <summary>Auto-escalation triggered timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.EscalationTierAtViolation">
+            <summary>Escalation tier at time of violation</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.HasRegulatorBundle">
+            <summary>Has regulator bundle been generated</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.RegulatorBundleId">
+            <summary>Regulator bundle ID if generated</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.EvidenceJson">
+            <summary>Evidence JSON supporting the violation</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.LickSignature">
+            <summary>LICK signature for violation record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.RecordHash">
+            <summary>SHA256 hash of violation record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.IsResolved">
+            <summary>Is this violation resolved</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.ResolutionDescription">
+            <summary>Resolution description</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.ResolvedAt">
+            <summary>Resolved timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.LedgerViolationEvent.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.RegulatorBundle">
+            <summary>
+            Phase 4: Regulator Event Bundle
+            Auto-compiled evidence pack for regulatory submission when SLA is breached.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.Status">
+            <summary>Bundle status</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.RegulatorCode">
+            <summary>Target regulator code (e.g., FCA, SEC, SARB)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.RegulatorName">
+            <summary>Target regulator name</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.TargetBankCode">
+            <summary>Target bank code (bank being reported)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.TargetBankName">
+            <summary>Target bank name</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.BundleReference">
+            <summary>Bundle reference number</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.LegalFraming">
+            <summary>Legal framing statement</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.TransactionTimelineJson">
+            <summary>Section 1: Full transaction timeline JSON</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.SettlementProofJson">
+            <summary>Section 2: Settlement proof (UETR/IMAD/OMAD)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.BankAcknowledgementsJson">
+            <summary>Section 3: Bank acknowledgements</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.MissingLedgerStepJson">
+            <summary>Section 4: Missing ledger step highlighted</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.PostingAttestationHistoryJson">
+            <summary>Section 5: Posting attestation history</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.SpendabilityTestResultsJson">
+            <summary>Section 6: Spendability test results</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.NarrativeLockHistoryJson">
+            <summary>Section 7: Narrative lock history</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.PatternCorrelationJson">
+            <summary>Section 8: Pattern correlation data</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.CanonicalJson">
+            <summary>Complete bundle as canonical JSON</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.SignedPdfBase64">
+            <summary>Signed PDF content (base64)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.PdfHash">
+            <summary>PDF hash for verification</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.CompilationStartedAt">
+            <summary>Bundle compilation started timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.CompilationCompletedAt">
+            <summary>Bundle compilation completed timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.SubmittedAt">
+            <summary>Bundle submitted timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.SubmissionReference">
+            <summary>Submission reference from regulator</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.AcknowledgedAt">
+            <summary>Regulator acknowledgement timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.AcknowledgementReference">
+            <summary>Regulator acknowledgement reference</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.AutoSubmissionHookUrl">
+            <summary>Auto-submission hook URL</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.AutoSubmissionAttempted">
+            <summary>Has auto-submission been attempted</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.AutoSubmissionResult">
+            <summary>Auto-submission result</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.LickSignature">
+            <summary>LICK signature for bundle</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.BundleHash">
+            <summary>SHA256 hash of bundle</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.RegulatorBundle.UpdatedAt">
+            <summary>Updated timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog">
+            <summary>
+            Phase 9: Sentinel Auto-Execution Action Log
+            Records all automatic actions taken by Sentinel without human approval.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.ActionType">
+            <summary>Type of auto-action executed</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.ActionCode">
+            <summary>Action code for categorization</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.Description">
+            <summary>Human-readable action description</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.TriggerType">
+            <summary>Trigger that caused this action</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.TriggerEventId">
+            <summary>Trigger event ID</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.InitiatedAt">
+            <summary>Action initiated timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.CompletedAt">
+            <summary>Action completed timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.IsSuccessful">
+            <summary>Was action successful</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.FailureReason">
+            <summary>Failure reason if not successful</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.TargetEntity">
+            <summary>Target entity (bank, regulator, etc.)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.TargetContactEmail">
+            <summary>Target contact email</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.ActionPayloadJson">
+            <summary>Action payload JSON</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.ActionResultJson">
+            <summary>Action result JSON</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.HumanNotified">
+            <summary>Was human notified of this action</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.HumanNotifiedAt">
+            <summary>Human notification timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.NotifiedOperator">
+            <summary>Sentinel operator who was notified</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.IsIrreversible">
+            <summary>Is this action irreversible</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.LickSignature">
+            <summary>LICK signature for action record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.RecordHash">
+            <summary>SHA256 hash of action record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SentinelAutoActionLog.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.PatternTracker">
+            <summary>
+            Phase 8: Cross-Bank Pattern Correlation
+            Tracks patterns across banks, corridors, account types, and delay patterns.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.PatternType">
+            <summary>Pattern type being tracked</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.PatternCode">
+            <summary>Pattern code for categorization</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.Description">
+            <summary>Human-readable pattern description</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.BankCode">
+            <summary>Bank code (if bank-specific pattern)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.BankName">
+            <summary>Bank name</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.Corridor">
+            <summary>Corridor (if corridor-specific pattern)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.AccountType">
+            <summary>Account type (TRUST, TREASURY, IOLTA, SOVEREIGN, STANDARD)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.Currency">
+            <summary>Currency (if currency-specific pattern)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.AmountThresholdMinorUnits">
+            <summary>Amount threshold (if amount-specific pattern)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.TimeOfDayStart">
+            <summary>Time of day range start (if time-specific pattern)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.TimeOfDayEnd">
+            <summary>Time of day range end</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.OccurrenceCount">
+            <summary>Number of occurrences detected</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.FirstOccurrenceAt">
+            <summary>First occurrence timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.LastOccurrenceAt">
+            <summary>Last occurrence timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.AverageDelayMinutes">
+            <summary>Average delay in minutes (for delay patterns)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.MaxDelayMinutes">
+            <summary>Maximum delay in minutes</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.MinDelayMinutes">
+            <summary>Minimum delay in minutes</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.ConfidenceScore">
+            <summary>Pattern confidence score (0-100)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.IsExposed">
+            <summary>Has this pattern been exposed to regulators</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.ExposedAt">
+            <summary>Exposure timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.RegulatorBundleId">
+            <summary>Regulator bundle ID if exposed</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.RiskWeight">
+            <summary>Risk weight assigned to this pattern (1-10)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.HasElevatedRisk">
+            <summary>Has this pattern triggered counterparty risk elevation</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.RiskElevatedAt">
+            <summary>Risk elevation timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.ContributingTransactionIdsJson">
+            <summary>Transaction IDs contributing to this pattern (JSON array)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.AnalysisDataJson">
+            <summary>Pattern analysis data (JSON)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.LickSignature">
+            <summary>LICK signature for pattern record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.RecordHash">
+            <summary>SHA256 hash of pattern record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.IsActive">
+            <summary>Is this pattern active</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternTracker.UpdatedAt">
+            <summary>Updated timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.PatternExposureReport">
+            <summary>
+            Phase 8: Pattern Exposure Report
+            Generated report exposing systemic behavior patterns.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.ReportReference">
+            <summary>Report reference number</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.Title">
+            <summary>Report title</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.PeriodStart">
+            <summary>Report period start</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.PeriodEnd">
+            <summary>Report period end</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.TargetBankCode">
+            <summary>Target bank code (if bank-specific report)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.TargetBankName">
+            <summary>Target bank name</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.TargetCorridor">
+            <summary>Target corridor (if corridor-specific report)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.PatternCount">
+            <summary>Number of patterns included</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.TotalTransactionsAnalyzed">
+            <summary>Total transactions analyzed</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.TotalViolationsDetected">
+            <summary>Total violations detected</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.OverallRiskScore">
+            <summary>Overall risk score (0-100)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.ExecutiveSummary">
+            <summary>Executive summary</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.PatternDetailsJson">
+            <summary>Pattern details JSON</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.StatisticalAnalysisJson">
+            <summary>Statistical analysis JSON</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.RecommendationsJson">
+            <summary>Recommendations JSON</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.GeneratedAt">
+            <summary>Report generated timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.PdfBase64">
+            <summary>Report PDF content (base64)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.PdfHash">
+            <summary>PDF hash for verification</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.IsSubmittedToRegulator">
+            <summary>Has report been submitted to regulator</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.SubmittedAt">
+            <summary>Submission timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.RegulatorAckReference">
+            <summary>Regulator acknowledgement reference</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.LickSignature">
+            <summary>LICK signature for report</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.ReportHash">
+            <summary>SHA256 hash of report</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PatternExposureReport.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.HardSlaClockEntry">
+            <summary>
+            Phase 3: Hard SLA Clock Entry
+            Tracks irreversible SLA deadlines and consequences.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.SlaTier">
+            <summary>SLA tier (T+X, T+Y, T+Z)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.ActionType">
+            <summary>SLA action type</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.Deadline">
+            <summary>SLA deadline timestamp (UTC)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.HoursFromSettlement">
+            <summary>Hours from settlement to deadline</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.DeadlineReached">
+            <summary>Has deadline been reached</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.DeadlineReachedAt">
+            <summary>Deadline reached timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.ActionExecuted">
+            <summary>Has action been executed</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.ActionExecutedAt">
+            <summary>Action executed timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.ActionResult">
+            <summary>Action result</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.IsActive">
+            <summary>Is this SLA entry active</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.SlaMet">
+            <summary>Was this SLA met (transaction progressed before deadline)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.SlaMetAt">
+            <summary>SLA met timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.TargetEntity">
+            <summary>Target entity for action (bank, regulator, treasury)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.TargetContactEmail">
+            <summary>Target contact email</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.NoticeContent">
+            <summary>Notice content (for PRE_NOTICE actions)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.NoticeSentAt">
+            <summary>Notice sent timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.RegulatorBundleId">
+            <summary>Regulator bundle ID (for REGULATOR_BUNDLE actions)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.TreasuryInstructionId">
+            <summary>Treasury instruction ID (for TREASURY_RECALL actions)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.LickSignature">
+            <summary>LICK signature for SLA entry</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.RecordHash">
+            <summary>SHA256 hash of SLA entry</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.HardSlaClockEntry.UpdatedAt">
+            <summary>Updated timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord">
+            <summary>
+            Phase 6: Replay Settlement Record
+            Tracks forced reconciliation and replay settlement operations.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.Mode">
+            <summary>Replay mode</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.ReplayReference">
+            <summary>Replay reference number</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.SettlementProof">
+            <summary>Settlement proof (UETR/IMAD/OMAD)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.SettlementProofType">
+            <summary>Settlement proof type</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.InitiatedAt">
+            <summary>Replay initiated timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.CompletedAt">
+            <summary>Replay completed timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.IsSuccessful">
+            <summary>Was replay successful</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.FailureReason">
+            <summary>Failure reason if not successful</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.SuspenseLedgerReconciled">
+            <summary>Suspense ledger reconciled</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.SuspenseLedgerDetailsJson">
+            <summary>Suspense ledger reconciliation details JSON</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.NostroReconciled">
+            <summary>Nostro reconciled</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.NostroDetailsJson">
+            <summary>Nostro reconciliation details JSON</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.ClearingAccountsReconciled">
+            <summary>Clearing accounts reconciled</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.ClearingAccountsDetailsJson">
+            <summary>Clearing accounts reconciliation details JSON</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.EvidenceCollectedJson">
+            <summary>Evidence collected during replay (JSON)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.DiscrepanciesJson">
+            <summary>Discrepancies found during reconciliation (JSON)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.ReportGenerated">
+            <summary>Reconciliation report generated</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.ReportPdfBase64">
+            <summary>Report PDF content (base64)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.ReportHash">
+            <summary>Report hash</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.InitiatedBy">
+            <summary>Initiated by (system or operator)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.LickSignature">
+            <summary>LICK signature for replay record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.RecordHash">
+            <summary>SHA256 hash of replay record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.ReplaySettlementRecord.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.PostingAttestation">
+            <summary>
+            Phase 2: Posting Attestation Enforcement
+            External accountability mechanism requiring banks to attest to posting status.
+            Silence = refusal. Refusal = escalation trigger. Absence after SLA = violation.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.BankCode">
+            <summary>Bank BIC/SWIFT code providing attestation</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.BankName">
+            <summary>Bank name</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.Statement">
+            <summary>Attestation statement from bank</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.Status">
+            <summary>Attestation status: PENDING, CONFIRMED, REFUSED, SILENT, EXPIRED</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.IssuerType">
+            <summary>Issuer type: SYSTEM or OFFICER</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.IssuerId">
+            <summary>Issuer identifier (system ID or officer ID)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.IssuerName">
+            <summary>Issuer name if officer</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.BankSignature">
+            <summary>Optional digital signature from bank</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.RequestedAt">
+            <summary>Attestation request sent timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.RespondedAt">
+            <summary>Attestation response received timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.SlaDeadline">
+            <summary>SLA deadline for attestation response</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.WithinSla">
+            <summary>Was attestation received within SLA</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.ReminderCount">
+            <summary>Number of reminder requests sent</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.LastReminderAt">
+            <summary>Last reminder sent timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.HasTriggeredEscalation">
+            <summary>Has this attestation triggered escalation</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.EscalationTriggeredAt">
+            <summary>Escalation triggered timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.LickSignature">
+            <summary>LICK signature for attestation record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.RecordHash">
+            <summary>SHA256 hash of attestation record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.RawResponseJson">
+            <summary>Raw response from bank (JSON)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.PostingAttestation.UpdatedAt">
+            <summary>Updated timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.SpendabilityTest">
+            <summary>
+            Phase 7: Spendability Assertion Test
+            Automatically tests if funds are actually spendable through various methods.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.TestType">
+            <summary>Type of spendability test</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.Result">
+            <summary>Test result status</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.TestAmountMinorUnits">
+            <summary>Test amount in minor units (for micro-debit tests)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.TestCurrency">
+            <summary>Test currency</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.InitiatedAt">
+            <summary>Test initiated timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.CompletedAt">
+            <summary>Test completed timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.TimeoutDeadline">
+            <summary>Test timeout deadline</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.TestReferenceId">
+            <summary>Test reference ID (for tracking)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.FailureReason">
+            <summary>Failure reason if test failed</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.FailureCode">
+            <summary>Failure code from bank/system</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.HasTriggeredViolation">
+            <summary>Has this test triggered SPENDABILITY_WITHHELD_EXCEPTION</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.ViolationTriggeredAt">
+            <summary>Violation triggered timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.RawResponseJson">
+            <summary>Raw test response (JSON)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.LickSignature">
+            <summary>LICK signature for test record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.RecordHash">
+            <summary>SHA256 hash of test record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.SpendabilityTest.UpdatedAt">
+            <summary>Updated timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Entities.NarrativeLock">
+            <summary>
+            Phase 5: Bank Narrative Lock
+            Captures and locks the first explanation from a bank to prevent story-swapping.
+            </summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.BankCode">
+            <summary>Bank providing the narrative</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.SequenceNumber">
+            <summary>Narrative sequence number (1 = first/locked narrative)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.NarrativeText">
+            <summary>The narrative text from bank</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.NarrativeHash">
+            <summary>SHA256 hash of narrative text (immutable)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.Status">
+            <summary>Narrative lock status</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.IsFirstNarrative">
+            <summary>Is this the first/locked narrative</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.PriorNarrativeHash">
+            <summary>Reference to prior narrative hash (for subsequent narratives)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.DeltaExplanation">
+            <summary>Delta explanation (for subsequent narratives)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.DriftDetected">
+            <summary>Has drift been detected from first narrative</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.DriftScore">
+            <summary>Drift score (0-100, higher = more drift)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.CredibilityBreachTriggered">
+            <summary>Has CREDIBILITY_BREACH_EVENT been triggered</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.CredibilityBreachAt">
+            <summary>Credibility breach timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.NarrativeSource">
+            <summary>Source of narrative (EMAIL, API, PHONE, LETTER)</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.NarrativeProvider">
+            <summary>Person/system providing narrative</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.ReceivedAt">
+            <summary>Narrative received timestamp</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.LickSignature">
+            <summary>LICK signature for narrative record</summary>
+        </member>
+        <member name="P:Sentinel.LedgerFinality.Entities.NarrativeLock.CreatedAt">
+            <summary>Created timestamp</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.LedgerState">
+            <summary>
+            Canonical Ledger State Machine states for the Ledger Finality Enforcement System.
+            Implements the mandatory state progression: INITIATED → ACKNOWLEDGED → SETTLED → POSTED → AVAILABLE → SPENDABLE
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.INITIATED">
+            <summary>Transaction initiated but not yet acknowledged by any party</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.ACKNOWLEDGED">
+            <summary>Transaction acknowledged by receiving institution</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.SETTLED">
+            <summary>Transaction settled through clearing system</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.POSTED">
+            <summary>Funds posted to beneficiary account ledger</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.AVAILABLE">
+            <summary>Funds available in beneficiary account</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.SPENDABLE">
+            <summary>Funds spendable by beneficiary (final state)</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.FAILED">
+            <summary>Transaction failed - terminal state</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.REJECTED">
+            <summary>Transaction rejected - terminal state</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.RETURNED">
+            <summary>Transaction returned after settlement - terminal state</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.FROZEN">
+            <summary>Transaction frozen by compliance/regulatory action</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerState.VIOLATION">
+            <summary>Transaction in violation state - requires escalation</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.PostingAttestationStatus">
+            <summary>
+            Posting attestation status from banks/institutions.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PostingAttestationStatus.PENDING">
+            <summary>Attestation pending - no response received</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PostingAttestationStatus.CONFIRMED">
+            <summary>Bank confirmed funds posted and available</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PostingAttestationStatus.REFUSED">
+            <summary>Bank explicitly refused to post</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PostingAttestationStatus.SILENT">
+            <summary>Bank silent beyond SLA - treated as refusal</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PostingAttestationStatus.EXPIRED">
+            <summary>Attestation expired without response</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.LedgerViolationType">
+            <summary>
+            Types of ledger state violations.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.SETTLED_TO_POSTED_SLA_BREACH">
+            <summary>SETTLED → POSTED transition exceeded SLA</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.POSTED_TO_AVAILABLE_FAILURE">
+            <summary>POSTED → AVAILABLE transition failed</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.AVAILABLE_TO_SPENDABLE_FAILURE">
+            <summary>AVAILABLE → SPENDABLE transition failed</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.ATTESTATION_MISSING">
+            <summary>Posting attestation missing after SLA</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.ATTESTATION_REFUSED">
+            <summary>Posting attestation explicitly refused</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.SPENDABILITY_WITHHELD">
+            <summary>Spendability test failed</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.NARRATIVE_DRIFT">
+            <summary>Bank narrative drift detected</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.PATTERN_EXPOSURE">
+            <summary>Pattern exposure detected across multiple transactions</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.INVARIANT_VIOLATION">
+            <summary>Invariant rule violation</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.POSTED_NOT_SPENDABLE_NO_HOLD">
+            <summary>POSTED but not spendable with no legal hold (enforcement switch 1)</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.LedgerViolationType.DESTINATION_NOT_CREDITED">
+            <summary>Destination not credited within SLA (enforcement switch 2)</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.SpendabilityTestType">
+            <summary>
+            Spendability test types for Phase 7.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SpendabilityTestType.MICRO_DEBIT">
+            <summary>Micro-debit test (small amount withdrawal)</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SpendabilityTestType.INTERNAL_TRANSFER">
+            <summary>Internal transfer test</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SpendabilityTestType.BALANCE_INQUIRY">
+            <summary>Balance inquiry verification</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.SpendabilityTestResult">
+            <summary>
+            Spendability test result status.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SpendabilityTestResult.PENDING">
+            <summary>Test pending execution</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SpendabilityTestResult.PASSED">
+            <summary>Test passed - funds are spendable</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SpendabilityTestResult.FAILED">
+            <summary>Test failed - funds not spendable</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SpendabilityTestResult.TIMEOUT">
+            <summary>Test timed out</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SpendabilityTestResult.SKIPPED">
+            <summary>Test skipped (not applicable)</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.RegulatorBundleStatus">
+            <summary>
+            Regulator bundle status for Phase 4.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.RegulatorBundleStatus.COMPILING">
+            <summary>Bundle being compiled</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.RegulatorBundleStatus.READY">
+            <summary>Bundle ready for submission</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.RegulatorBundleStatus.SUBMITTED">
+            <summary>Bundle submitted to regulator</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.RegulatorBundleStatus.ACKNOWLEDGED">
+            <summary>Bundle acknowledged by regulator</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.RegulatorBundleStatus.UNDER_REVIEW">
+            <summary>Bundle under review</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.RegulatorBundleStatus.ACTION_TAKEN">
+            <summary>Bundle action taken</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.SentinelAutoAction">
+            <summary>
+            Sentinel auto-execution action types for Phase 9.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SentinelAutoAction.GENERATE_REGULATOR_BUNDLE">
+            <summary>Generate regulator evidence bundle</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SentinelAutoAction.DISPATCH_BANK_NOTICE">
+            <summary>Dispatch bank notice</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SentinelAutoAction.TRIGGER_TREASURY_OFFSET">
+            <summary>Trigger treasury offset/recall</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SentinelAutoAction.ELEVATE_COUNTERPARTY_RISK">
+            <summary>Elevate counterparty risk score</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SentinelAutoAction.NOTIFY_SENTINEL_OPERATOR">
+            <summary>Notify designated Sentinel operator</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SentinelAutoAction.LOG_AUDIT_TRAIL">
+            <summary>Log immutable audit trail</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SentinelAutoAction.FREEZE_REPLAY_ACTIONS">
+            <summary>Freeze replay actions</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SentinelAutoAction.ASSEMBLE_REGULATORY_PACK">
+            <summary>Assemble regulatory pack</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SentinelAutoAction.GENERATE_EVIDENCE_PACK">
+            <summary>Generate evidence pack for enforcement switch violation</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.SentinelAutoAction.PUBLISH_SERVICE_BUS_EVENT">
+            <summary>Publish structured event to Service Bus</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.PatternType">
+            <summary>
+            Pattern types for cross-bank correlation (Phase 8).
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PatternType.SYSTEMATIC_DELAY">
+            <summary>Systematic delay pattern</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PatternType.SELECTIVE_POSTING">
+            <summary>Selective posting pattern</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PatternType.CORRIDOR_DELAY">
+            <summary>Corridor-specific delays</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PatternType.ACCOUNT_TYPE_DISCRIMINATION">
+            <summary>Account type discrimination</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PatternType.AMOUNT_THRESHOLD_DELAY">
+            <summary>Amount threshold delays</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PatternType.TIME_OF_DAY_DELAY">
+            <summary>Time-of-day delays</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.PatternType.NARRATIVE_MANIPULATION">
+            <summary>Narrative manipulation</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.ReplayMode">
+            <summary>
+            Replay settlement mode for Phase 6.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.ReplayMode.FULL">
+            <summary>Full replay with fund movement</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.ReplayMode.RECONCILIATION_ONLY">
+            <summary>Reconciliation only - no fund movement</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.ReplayMode.LEDGER_SYNC">
+            <summary>Ledger sync only</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.ReplayMode.EVIDENCE_COLLECTION">
+            <summary>Evidence collection only</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.HardSlaAction">
+            <summary>
+            Hard SLA action types for Phase 3.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.HardSlaAction.PRE_NOTICE">
+            <summary>Pre-notice to bank and internal</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.HardSlaAction.REGULATOR_BUNDLE">
+            <summary>Regulator event bundle auto-generated</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.HardSlaAction.TREASURY_RECALL">
+            <summary>Treasury recall/offset instruction prepared</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.HardSlaAction.ESCALATE">
+            <summary>Escalation to next tier</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.HardSlaAction.FREEZE">
+            <summary>Freeze transaction</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Enums.NarrativeLockStatus">
+            <summary>
+            Narrative lock status for Phase 5.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.NarrativeLockStatus.AWAITING">
+            <summary>No narrative received yet</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.NarrativeLockStatus.LOCKED">
+            <summary>First narrative captured and locked</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.NarrativeLockStatus.DRIFT_DETECTED">
+            <summary>Narrative drift detected</summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Enums.NarrativeLockStatus.CREDIBILITY_BREACH">
+            <summary>Credibility breach event triggered</summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Migrations.InitialCreate">
+            <summary>
+            Initial migration for Sentinel Ledger Finality Enforcement System.
+            Creates all tables for the 10-phase system.
+            </summary>
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Migrations.SyncAllPendingModelChanges">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.SyncAllPendingModelChanges.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.SyncAllPendingModelChanges.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.SyncAllPendingModelChanges.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Migrations.EFSyncUpdate">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.EFSyncUpdate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.EFSyncUpdate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.EFSyncUpdate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Migrations.ProductionSync_20260217033715">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.ProductionSync_20260217033715.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.ProductionSync_20260217033715.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.ProductionSync_20260217033715.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Migrations.AzurePostgreSQLUpdate">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.AzurePostgreSQLUpdate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.AzurePostgreSQLUpdate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.AzurePostgreSQLUpdate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Migrations.WorldExpertEnhancement">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.WorldExpertEnhancement.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.WorldExpertEnhancement.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.WorldExpertEnhancement.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Migrations.ProductionSync_20260217">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.ProductionSync_20260217.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.ProductionSync_20260217.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Migrations.ProductionSync_20260217.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Models.HardSlaConfiguration">
+            <summary>
+            Configuration for Hard SLA Clock (Phase 3).
+            Defines irreversible SLA deadlines and consequences.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.HardSlaConfiguration.SlaTiers">
+            <summary>
+            SLA tiers with hours from settlement and actions.
+            These actions cannot be paused by humans.
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.HardSlaConfiguration.RailOverrides">
+            <summary>
+            Rail-specific SLA overrides (some rails have tighter SLAs)
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Models.EscalationTierConfiguration">
+            <summary>
+            Configuration for Escalation Tiers (aligned with existing Sentinel).
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Models.SpendabilityTestConfiguration">
+            <summary>
+            Configuration for Spendability Tests (Phase 7).
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Models.PatternDetectionConfiguration">
+            <summary>
+            Configuration for Pattern Detection (Phase 8).
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.PatternDetectionConfiguration.MinOccurrencesForPattern">
+            <summary>
+            Minimum occurrences before a pattern is considered significant
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.PatternDetectionConfiguration.ConfidenceThresholdForExposure">
+            <summary>
+            Confidence threshold for pattern exposure (0-100)
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.PatternDetectionConfiguration.RiskWeightThresholdForElevation">
+            <summary>
+            Risk weight thresholds for counterparty risk elevation
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.PatternDetectionConfiguration.PatternConfigs">
+            <summary>
+            Pattern type configurations
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Models.RegulatorConfiguration">
+            <summary>
+            Regulator configuration for bundle submission (Phase 4).
+            </summary>
+        </member>
+        <member name="M:Sentinel.LedgerFinality.Models.RegulatorConfiguration.GetRegulatorByCurrency(System.String)">
+            <summary>
+            Get regulator by currency
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:Sentinel.LedgerFinality.Models.EnforcementMode" -->
+        <member name="T:Sentinel.LedgerFinality.Models.GlobalInvariantRules">
+            <summary>
+            Global invariant rules (Phase 0).
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.GlobalInvariantRules.SettledToPosted">
+            <summary>
+            Invariant: SETTLED funds MUST transition to POSTED
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.GlobalInvariantRules.PostedToAvailable">
+            <summary>
+            Invariant: POSTED funds MUST become AVAILABLE
+            </summary>
+        </member>
+        <member name="F:Sentinel.LedgerFinality.Models.GlobalInvariantRules.AvailableToSpendable">
+            <summary>
+            Invariant: AVAILABLE funds MUST be SPENDABLE
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.IHardSlaClockService">
+            <summary>
+            Phase 3: Hard SLA Clock Service
+            Implements irreversible SLA deadlines with automatic consequences.
+            No warnings. No reminders. Only consequences.
+            These actions cannot be paused by humans.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:Sentinel.LedgerFinality.Services.ILedgerStateMachineService" -->
+        <member name="T:Sentinel.LedgerFinality.Services.LedgerStateMismatchException">
+            <summary>
+            Exception raised when ledger state invariants are violated.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.ILickSignatureService">
+            <summary>
+            LICK (Ledger-Independent Cryptographic Keying) Signature Service
+            Implements HMAC-SHA256 authentication with 17 variants for the Ledger Finality system.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.INarrativeLockService">
+            <summary>
+            Phase 5: Bank Narrative Lock Service
+            Prevents story-swapping by capturing and locking the first explanation from a bank.
+            Any narrative drift triggers CREDIBILITY_BREACH_EVENT.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.IPatternCorrelationService">
+            <summary>
+            Phase 8: Cross-Bank Pattern Correlation Service
+            Exposes systemic behavior quietly by correlating patterns across bank, corridor, account type, and delay patterns.
+            Generates PATTERN_EXPOSURE_REPORT for regulator escalation and risk weighting.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.IPostingAttestationService">
+            <summary>
+            Phase 2: Posting Attestation Enforcement Service
+            Introduces external accountability by requiring banks to attest to posting status.
+            Rules: Silence = refusal, Refusal = escalation trigger, Attestation absence after SLA = violation.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.IRegulatorBundleService">
+            <summary>
+            Phase 4: Regulator Event Bundle Service
+            Auto-compiles a Regulator-Ready Evidence Pack when SLA is breached.
+            Outputs: Signed PDF, Canonical JSON, Auto-submission hooks.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:Sentinel.LedgerFinality.Services.IReplaySettlementService" -->
+        <member name="T:Sentinel.LedgerFinality.Services.ISentinelAutoExecutionService">
+            <summary>
+            Phase 9: Sentinel Auto-Execution Engine
+            This is the teeth. Sentinel listens for violations and auto-executes enforcement actions.
+            No approval required. Sentinel executes.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Services.ISpendabilityAssertionService">
+            <summary>
+            Phase 7: Spendability Assertion Service
+            Posting is meaningless without movement. This service automatically tests if funds are actually spendable.
+            Failure raises SPENDABILITY_WITHHELD_EXCEPTION, treated equal to non-posting.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Workers.PatternAnalysisWorker">
+            <summary>
+            Background worker that analyzes transactions for patterns and generates exposure reports.
+            Runs on a configurable interval (default: 5 minutes).
+            Exposes systemic behavior quietly for regulator escalation.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Workers.SlaEvaluatorWorker">
+            <summary>
+            Background worker that evaluates SLA deadlines and processes breached entries.
+            Runs on a configurable interval (default: 60 seconds).
+            This worker cannot be paused by humans - it executes automatically.
+            </summary>
+        </member>
+        <member name="T:Sentinel.LedgerFinality.Workers.ViolationProcessorWorker">
+            <summary>
+            Background worker that processes pending violations and triggers auto-execution.
+            Runs on a configurable interval (default: 30 seconds).
+            No approval required - Sentinel executes automatically.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

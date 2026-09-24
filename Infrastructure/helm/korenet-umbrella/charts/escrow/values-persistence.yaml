@@ -1,8 +1,0 @@
-# Production persistence override for the standalone default-ns `escrow` release.
-# Pins the durable-Postgres Escrow.Module image (replaces the monolith default in
-# values.yaml). DB + ServiceBus + LICK env come from the chart's deployment template.
-# Apply with: helm upgrade escrow <chart> -n default -f values-persistence.yaml
-image:
-  repository: korenetsacr.azurecr.io/escrow
-  tag: pg-persist-20260621
-  pullPolicy: Always

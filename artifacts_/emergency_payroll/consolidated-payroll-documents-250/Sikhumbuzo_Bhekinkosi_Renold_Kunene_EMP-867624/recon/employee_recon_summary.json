@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-867624",
+  "fullName": "Sikhumbuzo Bhekinkosi Renold Kunene",
+  "folder": "Sikhumbuzo_Bhekinkosi_Renold_Kunene_EMP-867624",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-C3D5494E2D7E",
+  "grossAmount": 799787.0,
+  "netPay": 599840.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-867624-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "689816.29",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-867624-C4FE8445",
+    "bankReference": "BK-REF-DBB3B488441D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-867624-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-867624-76A16620",
+      "CLT-STAT-867624-97A07DAE"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-867624-76A16620"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-867624-97A07DAE"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-867624-CPR-202606",
+    "korechainAnchor": "4b24117a6ac5c8cc07eea497d3d810858788aaf5b67c91b3e20fbf78c0f87f3f",
+    "uetr": "8f99b38a-a6f2-e0e4-b28f-a4f7ce6605fc",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-867624",
+    "amount": 599840.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-867624",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 799787.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-C3D5494E2D7E"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-77D9F0C8C9CD",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "8f99b38a-a6f2-e0e4-b28f-a4f7ce6605fc"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-867624",
+    "fullName": "Sikhumbuzo Bhekinkosi Renold Kunene",
+    "currency": "ZAR",
+    "grossAmount": 799787.0,
+    "netPay": 599840.25,
+    "settledAmount": 599840.25,
+    "availableM1": 599840.25,
+    "expectedM1": 599840.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 599840.25,
+      "beneficiaryBankCredit": 599840.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 599840.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-867624",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-867624-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-867624-76A16620",
+      "CLT-STAT-867624-97A07DAE"
+    ],
+    "bankReference": "BK-REF-DBB3B488441D",
+    "bankConfirmationId": "CLCONF-867624-C4FE8445",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-77D9F0C8C9CD",
+    "uetr": "8f99b38a-a6f2-e0e4-b28f-a4f7ce6605fc",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

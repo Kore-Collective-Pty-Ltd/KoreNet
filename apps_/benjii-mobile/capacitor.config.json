@@ -1,0 +1,8 @@
+{
+  "appId": "cloud.korenation.benjiiprime",
+  "appName": "KoreNation Benjii Prime",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

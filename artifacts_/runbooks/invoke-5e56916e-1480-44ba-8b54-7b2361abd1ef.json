@@ -1,0 +1,13 @@
+{
+  "target": "mcp-runbook-executor",
+  "namespace": "korenet-copilot",
+  "imageTag": "latest-with-pnr-arm-bootstrap",
+  "reason": "Roll out executor image containing PNR arming/bootstrap exemption and statutory payroll registration",
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "operatorConfirmation": "CONFIRM RUNBOOK EXECUTION: RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "intent": "Roll out MCP runbook executor with PNR arming bootstrap route so RB-PNR-GOLIVE-ARM-20260612 can arm PNR safely",
+    "requestedScope": "MCP_RUNBOOK_EXECUTOR_ROLLOUT",
+    "requestedAt": "2026-06-19T14:57:23.1743016Z"
+  }
+}
