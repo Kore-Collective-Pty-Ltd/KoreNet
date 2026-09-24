@@ -60,7 +60,7 @@ public sealed class AnthropicConversationalService : IConversationalAIService
         _model = configuration["AzureAnthropic__Model"]
             ?? configuration["AzureAnthropic:Model"]
             ?? Environment.GetEnvironmentVariable("AZURE_ANTHROPIC_MODEL")
-            ?? "claude-opus-5";
+            ?? "claude-fable-5-1";
 
         _anthropicVersion = configuration["AzureAnthropic__AnthropicVersion"]
             ?? configuration["AzureAnthropic:AnthropicVersion"]

@@ -5,6 +5,7 @@ identifiers with sane sovereign defaults; every value is overridable via env.
 Secrets (Anthropic key, Service Bus connection string, fleet JWT, LICK key) are
 read from the environment only and are never logged.
 """
+
 from __future__ import annotations
 
 import os
@@ -74,7 +75,9 @@ class Settings:
         )
     )
     # Directory of the built web SPA to serve (index.html + assets).
-    web_dist: str = field(default_factory=lambda: _env("CHAT_GATEWAY_WEB_DIST", "web/dist"))
+    web_dist: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_WEB_DIST", "web/dist")
+    )
 
     # --- Microsoft 365 / Entra delegated user authentication ------------
     entra_client_id: str = field(
@@ -103,13 +106,31 @@ class Settings:
         )
     )
 
-    # --- Anthropic (primary, Claude Opus 4.8) ----------------------------
+    # --- Anthropic (primary chain: Claude Fable 5.1 -> Claude Opus 5.5) ---
+    # Both live on the KoreHubServices Foundry account (sub 5ebb02ce, RG AI);
+    # korenetfoundry-resource's subscription is disabled and must not be default.
     anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY"))
-    anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-opus-4-8"))
-    anthropic_base_url: str = field(
-        default_factory=lambda: _env("ANTHROPIC_BASE_URL", "https://api.anthropic.com").rstrip("/")
+    anthropic_model: str = field(
+        default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-fable-5-1")
     )
-    anthropic_version: str = field(default_factory=lambda: _env("ANTHROPIC_VERSION", "2023-06-01"))
+    anthropic_model_chain: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            m.strip()
+            for m in _env(
+                "CHAT_GATEWAY_ANTHROPIC_CHAIN", "claude-fable-5-1,claude-opus-5-5"
+            ).split(",")
+            if m.strip()
+        )
+    )
+    anthropic_base_url: str = field(
+        default_factory=lambda: _env(
+            "ANTHROPIC_BASE_URL",
+            "https://korehubservices.cognitiveservices.azure.com/anthropic",
+        ).rstrip("/")
+    )
+    anthropic_version: str = field(
+        default_factory=lambda: _env("ANTHROPIC_VERSION", "2023-06-01")
+    )
 
     # --- Azure OpenAI (fallback + cognitive services) --------------------
     azure_openai_endpoint: str = field(
@@ -121,49 +142,81 @@ class Settings:
     azure_openai_api_version: str = field(
         default_factory=lambda: _env("AZURE_OPENAI_API_VERSION", "2025-04-01-preview")
     )
-    azure_openai_api_key: str = field(default_factory=lambda: _env("AZURE_OPENAI_API_KEY"))
-    azure_openai_ad_token: str = field(default_factory=lambda: _env("AZURE_OPENAI_AD_TOKEN"))
+    azure_openai_api_key: str = field(
+        default_factory=lambda: _env("AZURE_OPENAI_API_KEY")
+    )
+    azure_openai_ad_token: str = field(
+        default_factory=lambda: _env("AZURE_OPENAI_AD_TOKEN")
+    )
+    # Azure chain: Foundry model-router picks the GPT tier per request, then
+    # gpt-6-astra, then gpt-5.5. All three are deployed on KoreHubServices.
     azure_chat_deployment: str = field(
-        default_factory=lambda: _env("AZURE_OPENAI_DEPLOYMENT", "gpt-5.5")
+        default_factory=lambda: _env("AZURE_OPENAI_DEPLOYMENT", "model-router")
     )
     azure_fallback_deployments: tuple[str, ...] = field(
         default_factory=lambda: tuple(
             d.strip()
-            for d in _env("CHAT_GATEWAY_AZURE_FALLBACKS", "gpt-5.5,gpt-4o").split(",")
+            for d in _env("CHAT_GATEWAY_AZURE_FALLBACKS", "gpt-6-astra,gpt-5.5").split(
+                ","
+            )
             if d.strip()
         )
     )
-    tts_deployment: str = field(default_factory=lambda: _env("BENJII_TTS_DEPLOYMENT", "gpt-4o-mini-tts"))
+    tts_deployment: str = field(
+        default_factory=lambda: _env("BENJII_TTS_DEPLOYMENT", "gpt-4o-mini-tts")
+    )
     tts_voice: str = field(default_factory=lambda: _env("BENJII_TTS_VOICE", "alloy"))
-    stt_deployment: str = field(default_factory=lambda: _env("BENJII_STT_DEPLOYMENT", "whisper"))
-    image_deployment: str = field(default_factory=lambda: _env("CHAT_GATEWAY_IMAGE_DEPLOYMENT", "dall-e-3"))
+    stt_deployment: str = field(
+        default_factory=lambda: _env("BENJII_STT_DEPLOYMENT", "whisper")
+    )
+    image_deployment: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_IMAGE_DEPLOYMENT", "dall-e-3")
+    )
     embedding_deployment: str = field(
-        default_factory=lambda: _env("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-3-large")
+        default_factory=lambda: _env(
+            "AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-3-large"
+        )
     )
 
     # --- VectorMesh unified memory ---------------------------------------
     vectormesh_url: str = field(
-        default_factory=lambda: _env("BENJII_MEMORY_URL", "https://benjii-prime.korenet.cloud").rstrip("/")
+        default_factory=lambda: _env(
+            "BENJII_MEMORY_URL", "https://benjii-prime.korenet.cloud"
+        ).rstrip("/")
     )
-    vectormesh_namespace: str = field(default_factory=lambda: _env("BENJII_MEMORY_NAMESPACE", "korenet-fleet"))
-    vectormesh_disabled: bool = field(default_factory=lambda: _env_bool("BENJII_MEMORY_DISABLED", False))
+    vectormesh_namespace: str = field(
+        default_factory=lambda: _env("BENJII_MEMORY_NAMESPACE", "korenet-fleet")
+    )
+    vectormesh_disabled: bool = field(
+        default_factory=lambda: _env_bool("BENJII_MEMORY_DISABLED", False)
+    )
 
     # --- PRIME instance registry (digital twins / versions) --------------
     prime_url: str = field(
-        default_factory=lambda: _env("BENJII_CONTROLPLANE_URL", "https://benjii-prime.korenet.cloud").rstrip("/")
+        default_factory=lambda: _env(
+            "BENJII_CONTROLPLANE_URL", "https://benjii-prime.korenet.cloud"
+        ).rstrip("/")
     )
 
     # --- Status board (RAG) extra sources --------------------------------
     # Optional master control plane health probe target (/health or /readyz).
-    master_controlplane_url: str = field(default_factory=lambda: _env("MASTER_CONTROLPLANE_URL", "").rstrip("/"))
+    master_controlplane_url: str = field(
+        default_factory=lambda: _env("MASTER_CONTROLPLANE_URL", "").rstrip("/")
+    )
     # Optional ops endpoint returning JSON {cronJobs:[{name,lastRun,status}],
     # hydration:[{name,status,detail}], metrics:[{name,value,rag,detail}]}.
-    ops_metrics_url: str = field(default_factory=lambda: _env("CHAT_GATEWAY_OPS_METRICS_URL", "").rstrip("/"))
+    ops_metrics_url: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_OPS_METRICS_URL", "").rstrip("/")
+    )
     # Canonical Service Bus namespace FQDN; a mismatch vs the configured one is
     # surfaced as a possible split-brain (see teams-events namespace split-brain).
-    canonical_sb_namespace: str = field(default_factory=lambda: _env("KORENET_CANONICAL_SB_NAMESPACE", ""))
+    canonical_sb_namespace: str = field(
+        default_factory=lambda: _env("KORENET_CANONICAL_SB_NAMESPACE", "")
+    )
     # Namespace whose CronJobs are read (in-cluster k8s API) for the cron view.
-    cron_namespace: str = field(default_factory=lambda: _env("CHAT_GATEWAY_CRON_NAMESPACE", "default"))
+    cron_namespace: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_CRON_NAMESPACE", "default")
+    )
 
     # --- Azure Service Bus (EventBus monitor + error routing) ------------
     servicebus_connection_string: str = field(
@@ -186,7 +239,9 @@ class Settings:
         )
     )
     eventbus_subscription: str = field(
-        default_factory=lambda: _env("CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION", "chat-gateway-monitor")
+        default_factory=lambda: _env(
+            "CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION", "chat-gateway-monitor"
+        )
     )
 
     # --- Fleet auth (attached to outbound mesh/memory calls) -------------
@@ -195,19 +250,37 @@ class Settings:
     # shared Key Vault secret); ``fleet_jwt`` is the static fallback.
     fleet_jwt: str = field(default_factory=lambda: _env("KORENET_BEARER_TOKEN"))
     jwt_secret: str = field(default_factory=lambda: _env("KORENET_JWT_SECRET"))
-    jwt_issuer: str = field(default_factory=lambda: _env("KORENET_JWT_ISSUER", "https://auth.korenet.cloud"))
-    jwt_audience: str = field(default_factory=lambda: _env("KORENET_JWT_AUDIENCE", "korenet-fleet"))
-    jwt_ttl_seconds: int = field(default_factory=lambda: _env_int("KORENET_JWT_TTL_SECONDS", 300))
+    jwt_issuer: str = field(
+        default_factory=lambda: _env("KORENET_JWT_ISSUER", "https://auth.korenet.cloud")
+    )
+    jwt_audience: str = field(
+        default_factory=lambda: _env("KORENET_JWT_AUDIENCE", "korenet-fleet")
+    )
+    jwt_ttl_seconds: int = field(
+        default_factory=lambda: _env_int("KORENET_JWT_TTL_SECONDS", 300)
+    )
     lick_hmac_key: str = field(default_factory=lambda: _env("KORE_LICK_HMAC_KEY"))
-    lick_agent: str = field(default_factory=lambda: _env("CHAT_GATEWAY_LICK_AGENT", "chat-gateway"))
+    lick_agent: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_LICK_AGENT", "chat-gateway")
+    )
 
     # --- Files ------------------------------------------------------------
-    files_root: str = field(default_factory=lambda: _env("CHAT_GATEWAY_FILES_ROOT", "/tmp/chat-gateway-files"))
-    max_upload_bytes: int = field(default_factory=lambda: _env_int("CHAT_GATEWAY_MAX_UPLOAD_BYTES", 25 * 1024 * 1024))
+    files_root: str = field(
+        default_factory=lambda: _env(
+            "CHAT_GATEWAY_FILES_ROOT", "/tmp/chat-gateway-files"
+        )
+    )
+    max_upload_bytes: int = field(
+        default_factory=lambda: _env_int(
+            "CHAT_GATEWAY_MAX_UPLOAD_BYTES", 25 * 1024 * 1024
+        )
+    )
 
     # --- Connectors persistence ------------------------------------------
     connectors_path: str = field(
-        default_factory=lambda: _env("CHAT_GATEWAY_CONNECTORS_PATH", "/tmp/chat-gateway-connectors.json")
+        default_factory=lambda: _env(
+            "CHAT_GATEWAY_CONNECTORS_PATH", "/tmp/chat-gateway-connectors.json"
+        )
     )
 
     # --- Chat sessions persistence ---------------------------------------
@@ -215,16 +288,26 @@ class Settings:
     # ConfigMap written via the in-cluster k8s API; the file path is a local
     # cache / dev fallback. Caps keep the ConfigMap under the 1 MiB object limit.
     sessions_namespace: str = field(
-        default_factory=lambda: _env("CHAT_GATEWAY_SESSIONS_NAMESPACE", "korenet-copilot")
+        default_factory=lambda: _env(
+            "CHAT_GATEWAY_SESSIONS_NAMESPACE", "korenet-copilot"
+        )
     )
     sessions_configmap: str = field(
-        default_factory=lambda: _env("CHAT_GATEWAY_SESSIONS_CONFIGMAP", "chat-gateway-sessions")
+        default_factory=lambda: _env(
+            "CHAT_GATEWAY_SESSIONS_CONFIGMAP", "chat-gateway-sessions"
+        )
     )
     sessions_path: str = field(
-        default_factory=lambda: _env("CHAT_GATEWAY_SESSIONS_PATH", "/data/chat-gateway-sessions.json")
+        default_factory=lambda: _env(
+            "CHAT_GATEWAY_SESSIONS_PATH", "/data/chat-gateway-sessions.json"
+        )
     )
-    max_sessions: int = field(default_factory=lambda: _env_int("CHAT_GATEWAY_MAX_SESSIONS", 100))
-    max_turns: int = field(default_factory=lambda: _env_int("CHAT_GATEWAY_MAX_TURNS_PER_SESSION", 400))
+    max_sessions: int = field(
+        default_factory=lambda: _env_int("CHAT_GATEWAY_MAX_SESSIONS", 100)
+    )
+    max_turns: int = field(
+        default_factory=lambda: _env_int("CHAT_GATEWAY_MAX_TURNS_PER_SESSION", 400)
+    )
 
     # --- Error-topic routing map -----------------------------------------
     @property

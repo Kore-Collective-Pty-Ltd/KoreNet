@@ -5,6 +5,7 @@ monitor, cognitive services, tools management, connectors, and files into one
 service that serves both the desktop (Electron) client and the web client at
 ``chat.korenet.cloud`` (the built SPA is served from ``CHAT_GATEWAY_WEB_DIST``).
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -29,7 +30,7 @@ from .config import get_settings
 from .connectors import ConnectorStore
 from .eventbus import EventBusClient
 from .files import FileStore
-from .llm import ChatMessage, LlmClient
+from .llm import ChatMessage, LlmClient, resolve_model_request
 from .logging_utils import (
     configure_logging,
     get_correlation_id,
@@ -77,7 +78,13 @@ def http() -> httpx.AsyncClient:
 async def _startup() -> None:
     global _http
     _http = httpx.AsyncClient(follow_redirects=True)
-    log(_LOG, logging.INFO, "chat-gateway started", agentCount=len(registry.list()), env=settings.environment)
+    log(
+        _LOG,
+        logging.INFO,
+        "chat-gateway started",
+        agentCount=len(registry.list()),
+        env=settings.environment,
+    )
 
 
 @app.on_event("shutdown")
@@ -88,19 +95,33 @@ async def _shutdown() -> None:
 
 @app.middleware("http")
 async def _correlation_mw(request: Request, call_next):
-    cid = set_correlation_id(request.headers.get("x-correlation-id") or request.headers.get("correlationId"))
+    cid = set_correlation_id(
+        request.headers.get("x-correlation-id") or request.headers.get("correlationId")
+    )
     start = time.monotonic()
     try:
         response = await call_next(request)
     except Exception as exc:  # noqa: BLE001 - route to EventBus, then re-raise as 500
-        log(_LOG, logging.ERROR, "unhandled error", path=request.url.path, error=str(exc))
+        log(
+            _LOG,
+            logging.ERROR,
+            "unhandled error",
+            path=request.url.path,
+            error=str(exc),
+        )
         await eventbus.publish_error(
             "infrastructure",
-            {"code": "UNHANDLED_EXCEPTION", "message": str(exc), "category": "infrastructure"},
+            {
+                "code": "UNHANDLED_EXCEPTION",
+                "message": str(exc),
+                "category": "infrastructure",
+            },
             {"path": request.url.path},
             correlation_id=cid,
         )
-        return JSONResponse(status_code=500, content={"error": "internal error", "correlationId": cid})
+        return JSONResponse(
+            status_code=500, content={"error": "internal error", "correlationId": cid}
+        )
     response.headers["x-correlation-id"] = cid
     log(
         _LOG,
@@ -164,7 +185,10 @@ async def status() -> dict:
         "agentCount": len(registry.list()),
         "llm": llm.status(),
         "memory": mem,
-        "eventbus": {"configured": eventbus.configured(), "topics": list(settings.eventbus_topics)},
+        "eventbus": {
+            "configured": eventbus.configured(),
+            "topics": list(settings.eventbus_topics),
+        },
         "cognitive": {
             "tts": settings.tts_deployment,
             "stt": settings.stt_deployment,
@@ -185,7 +209,10 @@ async def status_board(live: bool = False) -> dict:
         "agentCount": len(registry.list()),
         "llm": llm.status(),
         "memory": await memory.health(http()),
-        "eventbus": {"configured": eventbus.configured(), "topics": list(settings.eventbus_topics)},
+        "eventbus": {
+            "configured": eventbus.configured(),
+            "topics": list(settings.eventbus_topics),
+        },
         "cognitive": {
             "tts": settings.tts_deployment,
             "stt": settings.stt_deployment,
@@ -223,10 +250,14 @@ def _parse_messages(raw: list[dict]) -> list[ChatMessage]:
     return msgs
 
 
-async def _build_system(agent_id: str, use_memory: bool, latest_user: str, twin: str | None) -> str:
+async def _build_system(
+    agent_id: str, use_memory: bool, latest_user: str, twin: str | None
+) -> str:
     system = registry.persona_prompt(agent_id)
     if twin:
-        system += f"\n\n[Active instance: {twin} — a registered digital twin of this agent.]"
+        system += (
+            f"\n\n[Active instance: {twin} — a registered digital twin of this agent.]"
+        )
     if use_memory and latest_user:
         mem_items = await memory.retrieve(http(), latest_user, top_k=6)
         if mem_items:
@@ -234,21 +265,24 @@ async def _build_system(agent_id: str, use_memory: bool, latest_user: str, twin:
             for it in mem_items[:6]:
                 snippet = it.get("content") or it.get("text") or json.dumps(it)
                 lines.append(f"- {str(snippet)[:500]}")
-            system += "\n\n--- UNIFIED MEMORY (VectorMesh recall) ---\n" + "\n".join(lines)
+            system += "\n\n--- UNIFIED MEMORY (VectorMesh recall) ---\n" + "\n".join(
+                lines
+            )
     return system
 
 
 @app.post("/api/chat")
 async def chat(payload: dict = Body(...)) -> StreamingResponse:
     agent_id = str(payload.get("agentId", "")).strip()
-    if not registry.get(agent_id):
+    agent = registry.get(agent_id)
+    if not agent:
         raise HTTPException(status_code=404, detail=f"unknown agent '{agent_id}'")
     messages = _parse_messages(payload.get("messages", []))
     if not messages:
         raise HTTPException(status_code=400, detail="messages required")
     use_memory = bool(payload.get("useMemory", True))
     twin = payload.get("twinInstanceId")
-    model_override = payload.get("model")
+    model_override = resolve_model_request(payload.get("model"), agent.model)
     latest_user = next((m.content for m in reversed(messages) if m.role == "user"), "")
     cid = get_correlation_id()
 
@@ -258,28 +292,57 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
         # still records what was asked.
         try:
             await asyncio.to_thread(
-                sessions.append_turn, session_id, "user", latest_user,
-                None, agent_id, twin or "",
+                sessions.append_turn,
+                session_id,
+                "user",
+                latest_user,
+                None,
+                agent_id,
+                twin or "",
             )
         except KeyError:
             session_id = None  # unknown session id — don't persist against it
         except Exception as exc:  # noqa: BLE001 - never break chat on persistence
-            log(_LOG, logging.WARNING, "session user-turn persist failed", error=str(exc))
+            log(
+                _LOG,
+                logging.WARNING,
+                "session user-turn persist failed",
+                error=str(exc),
+            )
 
     async def gen() -> AsyncIterator[bytes]:
         system = await _build_system(agent_id, use_memory, latest_user, twin)
         result: dict = {}
         collected: list[str] = []
-        yield _sse({"type": "start", "agentId": agent_id, "correlationId": cid, "sessionId": session_id})
+        yield _sse(
+            {
+                "type": "start",
+                "agentId": agent_id,
+                "correlationId": cid,
+                "sessionId": session_id,
+            }
+        )
         try:
-            async for delta in llm.stream(http(), system, messages, model_override, _result=result):
+            async for delta in llm.stream(
+                http(), system, messages, model_override, _result=result
+            ):
                 collected.append(delta)
                 yield _sse({"type": "delta", "text": delta})
         except Exception as exc:  # noqa: BLE001
-            log(_LOG, logging.ERROR, "chat stream failed", agentId=agent_id, error=str(exc))
+            log(
+                _LOG,
+                logging.ERROR,
+                "chat stream failed",
+                agentId=agent_id,
+                error=str(exc),
+            )
             await eventbus.publish_error(
                 "infrastructure",
-                {"code": "CHAT_STREAM_FAILED", "message": str(exc), "category": "infrastructure"},
+                {
+                    "code": "CHAT_STREAM_FAILED",
+                    "message": str(exc),
+                    "category": "infrastructure",
+                },
                 {"agentId": agent_id},
                 correlation_id=cid,
             )
@@ -292,7 +355,12 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
             store_status = await memory.store(
                 http(),
                 f"User: {latest_user}\n{registry.get(agent_id).name}: {full}",
-                {"agentId": agent_id, "twin": twin, "correlationId": cid, "kind": "chat-exchange"},
+                {
+                    "agentId": agent_id,
+                    "twin": twin,
+                    "correlationId": cid,
+                    "kind": "chat-exchange",
+                },
             )
         # Persist the assistant turn to the durable session (fail-open).
         if session_id and full:
@@ -304,11 +372,21 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
             }
             try:
                 await asyncio.to_thread(
-                    sessions.append_turn, session_id, "assistant", full,
-                    turn_meta, agent_id, twin or "",
+                    sessions.append_turn,
+                    session_id,
+                    "assistant",
+                    full,
+                    turn_meta,
+                    agent_id,
+                    twin or "",
                 )
             except Exception as exc:  # noqa: BLE001 - never break chat on persistence
-                log(_LOG, logging.WARNING, "session assistant-turn persist failed", error=str(exc))
+                log(
+                    _LOG,
+                    logging.WARNING,
+                    "session assistant-turn persist failed",
+                    error=str(exc),
+                )
         yield _sse(
             {
                 "type": "done",
@@ -321,13 +399,16 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
             }
         )
 
-    return StreamingResponse(gen(), media_type="text/event-stream", headers={"x-correlation-id": cid})
+    return StreamingResponse(
+        gen(), media_type="text/event-stream", headers={"x-correlation-id": cid}
+    )
 
 
 @app.post("/api/chat/complete")
 async def chat_complete(payload: dict = Body(...)) -> dict:
     agent_id = str(payload.get("agentId", "")).strip()
-    if not registry.get(agent_id):
+    agent = registry.get(agent_id)
+    if not agent:
         raise HTTPException(status_code=404, detail=f"unknown agent '{agent_id}'")
     messages = _parse_messages(payload.get("messages", []))
     if not messages:
@@ -336,7 +417,12 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
     twin = payload.get("twinInstanceId")
     latest_user = next((m.content for m in reversed(messages) if m.role == "user"), "")
     system = await _build_system(agent_id, use_memory, latest_user, twin)
-    result = await llm.complete(http(), system, messages, payload.get("model"))
+    result = await llm.complete(
+        http(),
+        system,
+        messages,
+        resolve_model_request(payload.get("model"), agent.model),
+    )
     # Governance claims carry no evidence unless an independent verifier supplied it.
     content, provenance = enforce_claim_provenance(result.content or "")
     store_status = {"stored": False}
@@ -344,23 +430,49 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
         store_status = await memory.store(
             http(),
             f"User: {latest_user}\n{registry.get(agent_id).name}: {content}",
-            {"agentId": agent_id, "twin": twin, "correlationId": get_correlation_id(), "kind": "chat-exchange"},
+            {
+                "agentId": agent_id,
+                "twin": twin,
+                "correlationId": get_correlation_id(),
+                "kind": "chat-exchange",
+            },
         )
     session_id = str(payload.get("sessionId", "")).strip() or None
     if session_id:
         try:
             if latest_user:
-                await asyncio.to_thread(sessions.append_turn, session_id, "user", latest_user, None, agent_id, twin or "")
+                await asyncio.to_thread(
+                    sessions.append_turn,
+                    session_id,
+                    "user",
+                    latest_user,
+                    None,
+                    agent_id,
+                    twin or "",
+                )
             if content:
                 await asyncio.to_thread(
-                    sessions.append_turn, session_id, "assistant", content,
-                    {"model": result.model, "provider": result.provider, "usage": result.usage,
-                     "memoryStored": store_status.get("stored", False),
-                     "provenance": provenance.to_dict()},
-                    agent_id, twin or "",
+                    sessions.append_turn,
+                    session_id,
+                    "assistant",
+                    content,
+                    {
+                        "model": result.model,
+                        "provider": result.provider,
+                        "usage": result.usage,
+                        "memoryStored": store_status.get("stored", False),
+                        "provenance": provenance.to_dict(),
+                    },
+                    agent_id,
+                    twin or "",
                 )
         except Exception as exc:  # noqa: BLE001 - never break chat on persistence
-            log(_LOG, logging.WARNING, "session persist (complete) failed", error=str(exc))
+            log(
+                _LOG,
+                logging.WARNING,
+                "session persist (complete) failed",
+                error=str(exc),
+            )
     return {
         "content": content,
         "model": result.model,
@@ -403,7 +515,9 @@ async def sessions_get(session_id: str) -> dict:
 @app.patch("/api/sessions/{session_id}")
 async def sessions_rename(session_id: str, payload: dict = Body(...)) -> dict:
     try:
-        return await asyncio.to_thread(sessions.rename, session_id, str(payload.get("title", "")))
+        return await asyncio.to_thread(
+            sessions.rename, session_id, str(payload.get("title", ""))
+        )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="session not found") from exc
 
@@ -427,6 +541,8 @@ async def sessions_delete(session_id: str) -> dict:
 @app.get("/api/memory/health")
 async def memory_health() -> dict:
     return await memory.health(http())
+
+
 @app.post("/api/memory/retrieve")
 async def memory_retrieve(payload: dict = Body(...)) -> dict:
     query = str(payload.get("query", ""))
@@ -445,11 +561,16 @@ async def memory_store(payload: dict = Body(...)) -> dict:
 # ===========================================================================
 @app.get("/api/eventbus/events")
 async def eventbus_events(maxPerTopic: int = 20) -> dict:
-    return {"events": await eventbus.peek_all(maxPerTopic), "topics": list(settings.eventbus_topics)}
+    return {
+        "events": await eventbus.peek_all(maxPerTopic),
+        "topics": list(settings.eventbus_topics),
+    }
 
 
 @app.get("/api/eventbus/stream")
-async def eventbus_stream(intervalSeconds: int = 10, maxPerTopic: int = 20) -> StreamingResponse:
+async def eventbus_stream(
+    intervalSeconds: int = 10, maxPerTopic: int = 20
+) -> StreamingResponse:
     interval = max(3, min(60, intervalSeconds))
     cid = get_correlation_id()
 
@@ -469,14 +590,21 @@ async def eventbus_stream(intervalSeconds: int = 10, maxPerTopic: int = 20) -> S
             yield _sse({"type": "events", "events": fresh, "totalPeeked": len(events)})
             await asyncio.sleep(interval)
 
-    return StreamingResponse(gen(), media_type="text/event-stream", headers={"x-correlation-id": cid})
+    return StreamingResponse(
+        gen(), media_type="text/event-stream", headers={"x-correlation-id": cid}
+    )
 
 
 @app.post("/api/eventbus/publish-error")
 async def eventbus_publish_error(payload: dict = Body(...)) -> dict:
     category = str(payload.get("category", "infrastructure"))
-    error = payload.get("error") or {"code": "MANUAL", "message": payload.get("message", "")}
-    return await eventbus.publish_error(category, error, payload.get("context"), payload.get("severity", "MEDIUM"))
+    error = payload.get("error") or {
+        "code": "MANUAL",
+        "message": payload.get("message", ""),
+    }
+    return await eventbus.publish_error(
+        category, error, payload.get("context"), payload.get("severity", "MEDIUM")
+    )
 
 
 # ===========================================================================
@@ -485,7 +613,9 @@ async def eventbus_publish_error(payload: dict = Body(...)) -> dict:
 @app.post("/api/tts")
 async def tts(payload: dict = Body(...)) -> Response:
     try:
-        audio = await cognitive.synthesize_speech(http(), str(payload.get("text", "")), payload.get("voice"))
+        audio = await cognitive.synthesize_speech(
+            http(), str(payload.get("text", "")), payload.get("voice")
+        )
     except CognitiveError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     return Response(content=audio, media_type="audio/mpeg")
@@ -495,7 +625,12 @@ async def tts(payload: dict = Body(...)) -> Response:
 async def stt(file: UploadFile = File(...)) -> dict:
     data = await file.read()
     try:
-        text = await cognitive.transcribe(http(), data, file.content_type or "audio/webm", file.filename or "clip.webm")
+        text = await cognitive.transcribe(
+            http(),
+            data,
+            file.content_type or "audio/webm",
+            file.filename or "clip.webm",
+        )
     except CognitiveError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     return {"text": text}
@@ -551,8 +686,13 @@ async def _alert_hub_degraded(catalog: dict) -> None:
         return
     _hub_alert_state["key"] = key
     _hub_alert_state["at"] = now
-    log(_LOG, logging.CRITICAL, "required hub surface dropped",
-        requiredMissing=missing, hubVersion=catalog.get("hubVersion"))
+    log(
+        _LOG,
+        logging.CRITICAL,
+        "required hub surface dropped",
+        requiredMissing=missing,
+        hubVersion=catalog.get("hubVersion"),
+    )
     await eventbus.publish_error(
         "infrastructure",
         {
@@ -560,8 +700,11 @@ async def _alert_hub_degraded(catalog: dict) -> None:
             "message": f"Required MCP hub surface(s) missing/undeployed: {', '.join(missing)}",
             "category": "infrastructure",
         },
-        {"requiredMissing": missing, "hubVersion": catalog.get("hubVersion"),
-         "surfaces": ["copilot", "teams", "windows", "web"]},
+        {
+            "requiredMissing": missing,
+            "hubVersion": catalog.get("hubVersion"),
+            "surfaces": ["copilot", "teams", "windows", "web"],
+        },
         severity="CRITICAL",
     )
 
@@ -571,12 +714,20 @@ async def _probe_hub_server(server: dict) -> dict:
     key = server.get("key")
     url = server.get("probeUrl")
     if not url:
-        return {"key": key, "reachable": None, "probeUrl": None,
-                "detail": "local/stdio surface \u2014 no remote probe"}
+        return {
+            "key": key,
+            "reachable": None,
+            "probeUrl": None,
+            "detail": "local/stdio surface \u2014 no remote probe",
+        }
     try:
         r = await http().get(url, timeout=8.0)
-        return {"key": key, "reachable": r.status_code < 500, "probeUrl": url,
-                "httpStatus": r.status_code}
+        return {
+            "key": key,
+            "reachable": r.status_code < 500,
+            "probeUrl": url,
+            "httpStatus": r.status_code,
+        }
     except Exception as exc:  # noqa: BLE001 - report, never swallow
         return {"key": key, "reachable": False, "probeUrl": url, "detail": str(exc)}
 
@@ -601,7 +752,9 @@ async def tools_health() -> JSONResponse:
         "requiredMissing": catalog["requiredMissing"],
         "alerts": catalog["alerts"],
     }
-    return JSONResponse(status_code=200 if catalog["status"] == "ok" else 503, content=body)
+    return JSONResponse(
+        status_code=200 if catalog["status"] == "ok" else 503, content=body
+    )
 
 
 @app.post("/api/tools/reconnect")
@@ -622,15 +775,23 @@ async def tools_reconnect(payload: dict = Body(default=None)) -> dict:
         r["key"] for r in results if r["key"] in required and r["reachable"] is False
     )
     if unreachable_required:
-        log(_LOG, logging.CRITICAL, "required hub surface unreachable on reconnect",
-            unreachable=unreachable_required)
+        log(
+            _LOG,
+            logging.CRITICAL,
+            "required hub surface unreachable on reconnect",
+            unreachable=unreachable_required,
+        )
         await eventbus.publish_error(
             "infrastructure",
-            {"code": "REQUIRED_HUB_SURFACE_UNREACHABLE",
-             "message": f"Required hub surface(s) unreachable: {', '.join(unreachable_required)}",
-             "category": "infrastructure"},
-            {"unreachable": unreachable_required,
-             "surfaces": ["copilot", "teams", "windows", "web"]},
+            {
+                "code": "REQUIRED_HUB_SURFACE_UNREACHABLE",
+                "message": f"Required hub surface(s) unreachable: {', '.join(unreachable_required)}",
+                "category": "infrastructure",
+            },
+            {
+                "unreachable": unreachable_required,
+                "surfaces": ["copilot", "teams", "windows", "web"],
+            },
             severity="CRITICAL",
         )
     await _alert_hub_degraded(catalog)
@@ -698,7 +859,11 @@ async def connectors_delete(connector_id: str) -> dict:
 async def files_upload(file: UploadFile = File(...)) -> dict:
     data = await file.read()
     try:
-        stored = files.save_upload(file.filename or "file", data, file.content_type or "application/octet-stream")
+        stored = files.save_upload(
+            file.filename or "file",
+            data,
+            file.content_type or "application/octet-stream",
+        )
     except ValueError as exc:
         raise HTTPException(status_code=413, detail=str(exc)) from exc
     return stored.__dict__
@@ -740,10 +905,14 @@ def _sse(obj: dict) -> bytes:
 # ===========================================================================
 # Static SPA (web client at chat.korenet.cloud) — mounted last as a catch-all.
 # ===========================================================================
-_web_dist = (settings.repo_root / "services" / "chat-gateway" / settings.web_dist)
+_web_dist = settings.repo_root / "services" / "chat-gateway" / settings.web_dist
 if not _web_dist.is_absolute():
     _web_dist = Path(settings.web_dist)
-_spa_dir = _web_dist if _web_dist.is_dir() else Path(__file__).resolve().parent.parent / "web" / "dist"
+_spa_dir = (
+    _web_dist
+    if _web_dist.is_dir()
+    else Path(__file__).resolve().parent.parent / "web" / "dist"
+)
 
 if _spa_dir.is_dir():
 
@@ -753,4 +922,9 @@ if _spa_dir.is_dir():
 
     app.mount("/", StaticFiles(directory=str(_spa_dir), html=True), name="spa")
 else:
-    log(_LOG, logging.WARNING, "web SPA dist not found; API-only mode", expected=str(_spa_dir))
+    log(
+        _LOG,
+        logging.WARNING,
+        "web SPA dist not found; API-only mode",
+        expected=str(_spa_dir),
+    )
