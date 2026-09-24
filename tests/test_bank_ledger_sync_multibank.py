@@ -64,6 +64,19 @@ def test_sohar_attributes_to_a_fresh_vault_not_the_config_record():
     sohar = profile_for("BSHROMRU")
     assert sohar.vault_id == "VAULT-BSHROMRU"
     assert sohar.currency == "OMR"
+    assert sohar.country_iso2 == "OM"
+
+
+def test_sohar_has_no_account_until_the_bank_confirms_one():
+    assert profile_for("BSHROMRU").account_identifier == ""
+
+
+def test_sohar_attributes_to_a_fresh_vault_not_the_config_record():
+    # Attributing to `oman_sohar_islamic_banking` would stack bank-confirmed
+    # credits on top of an unconfirmed OMR 12bn config figure.
+    sohar = profile_for("BSHROMRU")
+    assert sohar.vault_id == "VAULT-BSHROMRU"
+    assert sohar.currency == "OMR"
     assert sohar.account_identifier == ""
 
 
