@@ -51,6 +51,7 @@
     <Compile Include="..\KoreNet.API\Tests\MicrosoftGraphCredentialFactoryTests.cs" Link="Tests\MicrosoftGraphCredentialFactoryTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\TenantProvisioningServiceTests.cs" Link="Tests\TenantProvisioningServiceTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\DelegatedAuthorityApprovalPolicyTests.cs" Link="Tests\DelegatedAuthorityApprovalPolicyTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\AzureAdSsoApprovalRolesTests.cs" Link="Tests\AzureAdSsoApprovalRolesTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
