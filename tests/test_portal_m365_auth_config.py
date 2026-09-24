@@ -365,8 +365,21 @@ def test_patch_all_portals_auth_uses_full_admin_list_and_secret_ref():
     # keeps portal_admin via the M365/domain path.
     expected_admins = {
         "bryan@korenet.cloud",
-        "buddy@korenet.cloud",
+        "buddyf@korenet.cloud",
+        "lara@korenet.cloud",
+        "luke@korenet.cloud",
         "guy@korenet.cloud",
+        "millicent@korenet.cloud",
+        "zaheer@korenet.cloud",
+        "brett@korenet.cloud",
+        "francis@korenet.cloud",
+        "sarah@korenet.cloud",
+        "kris@korenet.cloud",
+        "michael@korenet.cloud",
+        "corne@korenet.cloud",
+        "shaun@korenet.cloud",
+        "thabiso.mokoena@korenet.cloud",
+        "morrisonbank@korenet.cloud",
     }
     configured_admins = set(module.SUPERADMIN_EMAILS.split(","))
     session_secret_env = next(
