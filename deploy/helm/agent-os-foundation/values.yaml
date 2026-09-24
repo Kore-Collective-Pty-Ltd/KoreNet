@@ -2,7 +2,7 @@
 namespace: default
 
 korenetPrime:
-  image: korenetsacr.azurecr.io/korenet-prime:latest
+  image: korenetsacr.azurecr.io/korenet-prime:77.7.7
   imagePullPolicy: Always
   replicas: 1
   # Event Fabric sink (optional; blank = stdout-only).
@@ -15,7 +15,7 @@ korenetPrime:
     limits: { cpu: "500m", memory: "512Mi" }
 
 gadgetPortal:
-  image: korenetsacr.azurecr.io/gadget-portal:latest
+  image: korenetsacr.azurecr.io/gadget-portal:77.7.7
   imagePullPolicy: Always
   replicas: 2
   resources:

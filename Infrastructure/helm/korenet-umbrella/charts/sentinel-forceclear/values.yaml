@@ -6,7 +6,7 @@ service:
   replicaCount: 1
   image:
     repository: korenet/sentinel-forceclear-service
-    tag: 20260429-live1
+    tag: 77.7.7
     pullPolicy: IfNotPresent
   resources:
     requests:
@@ -28,7 +28,7 @@ engine:
   replicaCount: 1
   image:
     repository: korenet/sentinel-forceclear-engine
-    tag: 20260429-live1
+    tag: 77.7.7
     pullPolicy: IfNotPresent
   resources:
     requests:
