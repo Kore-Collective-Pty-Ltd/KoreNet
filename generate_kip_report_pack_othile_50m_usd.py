@@ -1,31 +1,32 @@
 #!/usr/bin/env python3
 
+import base64
+import hashlib
+import hmac
 import json
 import os
 import sys
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-import uuid
-import hashlib
-import hmac
-import base64
-from reportlab.lib.pagesizes import letter, A4
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Image,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.pdfgen import canvas
-from reportlab.lib.utils import ImageReader
-import requests
 
 
 class KIPReportPackGenerator:
@@ -1103,7 +1104,7 @@ Quantum Security Analysis:
                     "document_hash": hashlib.sha256(
                         f"{self.payment_data['settlement_id']}-KIP-REPORT".encode()
                     ).hexdigest(),
-                    "verification_url": f"https://verify.korenet.cloud/kip/{hashlib.sha256(f'{self.payment_data['uetr']}-{self.payment_data['settlement_id']}-VERIFY'.encode()).hexdigest()}",
+                    "verification_url": f"""https://verify.korenet.cloud/kip/{hashlib.sha256(f"{self.payment_data['uetr']}-{self.payment_data['settlement_id']}-VERIFY".encode()).hexdigest()}""",
                     "blockchain_anchor": hashlib.sha256(
                         f"{self.payment_data['uetr']}-ULL".encode()
                     ).hexdigest(),
