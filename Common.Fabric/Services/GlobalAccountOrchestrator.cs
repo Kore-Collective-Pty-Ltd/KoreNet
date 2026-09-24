@@ -82,30 +82,51 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
 
     public async Task<AccountProvisionResult> ProvisionGlobalAccountAsync(string accountId, string institutionId, string currency, CancellationToken ct = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(accountId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(institutionId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(currency);
+        ct.ThrowIfCancellationRequested();
         _logger.LogInformation("[GlobalAccountOrchestrator] PROVISION account={AccountId} institution={InstitutionId} currency={Currency}", accountId, institutionId, currency);
         var provisionId = $"PROV-{Guid.NewGuid():N}";
+        var correlationId = Guid.NewGuid().ToString();
         var client = _httpClientFactory.CreateClient("GlobalAccountOrchestrator");
-        var provisioned = false;
-        var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        var accepted = 0;
+        using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        await _auditTrail.LogAsync("AccountProvisioningStarted", new { correlationId, provisionId,
+            timestampUtc = DateTime.UtcNow, requiredTargets = AccountServiceEndpoints.Count });
 
         var tasks = AccountServiceEndpoints.Select(async kvp =>
         {
             await semaphore.WaitAsync(ct);
             try
             {
-                var resp = await client.PostAsJsonAsync($"{kvp.Value}/internal/accounts/provision",
-                    new { accountId, institutionId, currency, provisionId, timestamp = DateTime.UtcNow }, ct);
-                if (resp.IsSuccessStatusCode) provisioned = true;
-                else _logger.LogWarning("[GlobalAccountOrchestrator] PROVISION {Endpoint} returned {Status}", kvp.Key, (int)resp.StatusCode);
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{kvp.Value}/internal/accounts/provision")
+                {
+                    Content = JsonContent.Create(new { accountId, institutionId, currency, provisionId, timestamp = DateTime.UtcNow })
+                };
+                request.Headers.Add("X-Correlation-ID", correlationId);
+                using var resp = await client.SendAsync(request, ct);
+                if (resp.IsSuccessStatusCode)
+                    Interlocked.Increment(ref accepted);
+                else
+                    await _auditTrail.LogAsync("AccountProvisioningTargetRejected", new { correlationId,
+                        provisionId, target = kvp.Key, statusCode = (int)resp.StatusCode, timestampUtc = DateTime.UtcNow });
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[GlobalAccountOrchestrator] PROVISION {Endpoint} failed", kvp.Key);
+                _logger.LogWarning("[GlobalAccountOrchestrator] PROVISION {Endpoint} failed: {ErrorType}, correlationId={CorrelationId}",
+                    kvp.Key, ex.GetType().Name, correlationId);
+                await _auditTrail.LogAsync("AccountProvisioningTargetFailed", new { correlationId, provisionId,
+                    target = kvp.Key, errorType = ex.GetType().Name, timestampUtc = DateTime.UtcNow });
             }
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
 
+        var provisioned = accepted == AccountServiceEndpoints.Count;
+        await _auditTrail.LogAsync("AccountProvisioningCompleted", new { correlationId, provisionId,
+            provisioned, acceptedTargets = accepted, requiredTargets = AccountServiceEndpoints.Count, timestampUtc = DateTime.UtcNow });
         return new AccountProvisionResult(accountId, institutionId, currency, provisioned, provisionId, DateTime.UtcNow);
     }
 

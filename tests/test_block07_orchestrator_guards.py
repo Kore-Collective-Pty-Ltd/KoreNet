@@ -237,3 +237,41 @@ def test_burn_base_units_accepts_uint256_maximum():
     instance = orch()
     instance._m1_burn_base_units = 2**256 - 1
     assert instance._resolve_burn_base_units(6) == 2**256 - 1
+
+
+# ── Chain linkage (§3): the anchor block's parent ────────────────────────────
+
+PARENT = "0x" + "a" * 64
+
+
+def test_parent_hash_is_read_from_the_anchor_block():
+    seen = {}
+
+    def rpc(method, params):
+        seen["method"], seen["params"] = method, params
+        return {"hash": "0x" + "b" * 64, "parentHash": PARENT}
+
+    assert orch(rpc=rpc)._get_block_parent_hash(7) == PARENT
+    assert seen["method"] == "eth_getBlockByNumber"
+    assert seen["params"] == ["0x7", False]
+
+
+def test_missing_block_fails_closed():
+    with pytest.raises(Block07GenesisError, match="not found on chain"):
+        orch(rpc=lambda *_: None)._get_block_parent_hash(7)
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        {"hash": "0x" + "b" * 64},
+        {"parentHash": None},
+        {"parentHash": ""},
+        {"parentHash": 7},
+        {"parentHash": "no-0x-prefix"},
+    ],
+)
+def test_unusable_parent_hash_refuses_to_seal(block):
+    # An unlinkable pack must never be sealed as if its lineage were known.
+    with pytest.raises(Block07GenesisError, match="parentHash"):
+        orch(rpc=lambda *_: block)._get_block_parent_hash(7)

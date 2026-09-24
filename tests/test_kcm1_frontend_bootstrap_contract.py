@@ -1,3 +1,4 @@
+import ast
 import json
 from pathlib import Path
 
@@ -14,6 +15,7 @@ APP = ROOT / "frontend" / "src" / "App.tsx"
 KCM1_DASHBOARD = ROOT / "frontend" / "src" / "components" / "Kcm1OperationsDashboard.tsx"
 BUILD_WORKFLOW = ROOT / ".github" / "workflows" / "kcm1-frontend-build.yml"
 UNIFY_INGRESS = ROOT / "deploy" / "k8s" / "unify-commandcenter-ingress.yaml"
+TIER_ONE_CONTRACTS = ROOT / "services" / "tier-one-trading" / "contracts.py"
 
 
 def test_kcm1_manifest_is_digest_pinned_and_two_replica() -> None:
@@ -109,10 +111,11 @@ def test_kcm1_exposes_only_canonical_read_only_trading_panels() -> None:
     assert "location = /api/trading/readiness" in nginx
     assert "tier-one-trading.default.svc.cluster.local/readyz" in nginx
     assert "limit_except GET HEAD { deny all; }" in nginx
+    # Allow-list must carry every hardcoded key in tier-one-trading contracts.PANELS.
     assert (
-        "(markets|orders|positions|risk|custody|tokenization|mint-proposals|settlement|audit)"
-        in nginx
-    )
+        "(data-sources|markets|signals|trunks|lights|orders|positions|risk"
+        "|custody|tokenization|mint-proposals|settlement|audit)"
+    ) in nginx
     assert "tier-one-trading.default.svc.cluster.local/api/panels/$1" in nginx
     assert "/api/trading/proposals" not in nginx
     assert "/api/trading/workspace" not in nginx
@@ -121,6 +124,34 @@ def test_kcm1_exposes_only_canonical_read_only_trading_panels() -> None:
     assert "fetch('/api/trading/readiness'" in dashboard
     assert "configuredPanels" in dashboard
     assert "authenticated records remain in the Trading Platform" in dashboard
+
+
+def test_kcm1_panel_allowlist_does_not_drift_from_tier_one_contract() -> None:
+    tier_one = ast.parse(TIER_ONE_CONTRACTS.read_text(encoding="utf-8"))
+
+    contract_keys: set[str] = set()
+    for node in tier_one.body:
+        if not isinstance(node, ast.AnnAssign) or not isinstance(node.target, ast.Name):
+            continue
+        if node.target.id != "PANELS":
+            continue
+        for element in getattr(node.value, "elts", []):
+            if (
+                isinstance(element, ast.Call)
+                and isinstance(element.func, ast.Name)
+                and element.func.id == "PanelContract"
+                and element.args
+                and isinstance(element.args[0], ast.Constant)
+            ):
+                contract_keys.add(element.args[0].value)
+
+    assert contract_keys, "no PanelContract keys found in contracts.PANELS"
+
+    nginx = KCM1_NGINX.read_text(encoding="utf-8")
+    allowlist = nginx.split("^/api/trading/panels/(", 1)[1].split(")$", 1)[0]
+
+    # A key in the contract but absent here is served upstream yet 503s at KCM1.
+    assert contract_keys == set(allowlist.split("|"))
 
 
 def test_kcm1_image_has_an_explicit_build_identity_marker() -> None:

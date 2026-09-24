@@ -37,12 +37,19 @@ invariants:
   - any failed post-write check restores the previous registry secret version
 bootstrap:
   required: true
-  reason: The live registry rejects signatures from both enabled rb-approval-bryan-maiden key versions, so the registry cannot safely authorize its own repair.
+  # Retained as a deliberate control for a CRITICAL registry mutation, no longer because of circularity.
+  reason: An independent operator must attest a change to the registry that authorizes every runbook approval.
   authority: independent Phase-0 governance operator
   sourceChannel: owner-confirmed-governance-recovery
   privateKeyExportAllowed: false
+  circularityResolved:
+    date: "2026-09-23"
+    supersededReason: The live registry rejects signatures from both enabled rb-approval-bryan-maiden key versions, so the registry cannot safely authorize its own repair.
+    evidence:
+      - RB-KOREORACLE-REPAIR-001 completed with exitCode 0 on an envelope signed by the scope.targetKeyId version 8acb7ff3657f4f9b801b7c58111e6cf6, and a signed APPROVAL_ACCEPTANCE_RECEIPT was issued for authorityId bryan-maiden.
+      - runbooks_getAuthorityProvenance for authorityId bryan-maiden returned five accepted approval records dated 2026-09-23, every one integrityValid true.
 implementation:
-  status: BLOCKED_CIRCULAR_AUTHORITY_RECOVERY
+  status: BLOCKED_IMPLEMENTATION_NOT_BUILT
   dispatcherBound: false
   activationRequirements:
     - independently attest the current registry fingerprint
