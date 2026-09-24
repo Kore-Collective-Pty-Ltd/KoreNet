@@ -293,6 +293,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-payroll-release.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-postgres-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-port-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kcm1-frontend-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korevaults-rollout.yaml
