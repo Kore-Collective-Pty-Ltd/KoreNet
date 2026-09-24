@@ -20,7 +20,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
-from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.asymmetric import padding, utils
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicNumbers
 
@@ -104,7 +104,7 @@ def main() -> None:
     unsigned = {k: v for k, v in env.items() if k != "signature"}
     digest = hashlib.sha256(canonicalize(unsigned).encode()).digest()
     try:
-        pub.verify(base64.b64decode(env["signature"]), digest, padding.PKCS1v15(), hashes.SHA256())
+        pub.verify(base64.b64decode(env["signature"]), digest, padding.PKCS1v15(), utils.Prehashed(hashes.SHA256()))
     except Exception as exc:
         fail(f"RS256 signature invalid: {exc}")
 
