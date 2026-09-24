@@ -68,13 +68,17 @@ def test_both_quantity_forms_together_are_ambiguous_and_rejected():
 
 
 def test_tokens_form_returns_decimal_and_defers_scaling():
-    tokens, base = orch({"BLOCK07_M1_BURN_TOKENS": "7"}, m1_address=M1)._resolve_burn_config()
+    tokens, base = orch(
+        {"BLOCK07_M1_BURN_TOKENS": "7"}, m1_address=M1
+    )._resolve_burn_config()
     assert tokens == Decimal("7")
     assert base is None
 
 
 def test_tokens_form_preserves_fractional_precision():
-    tokens, _ = orch({"BLOCK07_M1_BURN_TOKENS": "7.000001"}, m1_address=M1)._resolve_burn_config()
+    tokens, _ = orch(
+        {"BLOCK07_M1_BURN_TOKENS": "7.000001"}, m1_address=M1
+    )._resolve_burn_config()
     assert tokens == Decimal("7.000001")
 
 
@@ -152,18 +156,26 @@ def test_zero_decimals_is_accepted():
 
 
 def test_successful_receipt_is_accepted():
-    assert Block07SovereignGenesisOrchestrator._require_success({"status": "0x1"}, "SARB") == "0x1"
+    assert (
+        Block07SovereignGenesisOrchestrator._require_success({"status": "0x1"}, "SARB")
+        == "0x1"
+    )
 
 
 def test_uppercase_success_status_is_accepted():
-    assert Block07SovereignGenesisOrchestrator._require_success({"status": "0X1"}, "SARB") == "0x1"
+    assert (
+        Block07SovereignGenesisOrchestrator._require_success({"status": "0X1"}, "SARB")
+        == "0x1"
+    )
 
 
 @pytest.mark.parametrize("status", ["0x0", None, "", "1", 1, "0x2"])
 def test_a_mined_but_unsuccessful_transaction_fails_closed(status):
     # Being mined is not being successful; a revert must never pass as settlement.
     with pytest.raises(Block07GenesisError, match="did not succeed on chain"):
-        Block07SovereignGenesisOrchestrator._require_success({"status": status}, "M1 burn")
+        Block07SovereignGenesisOrchestrator._require_success(
+            {"status": status}, "M1 burn"
+        )
 
 
 def test_receipt_without_status_field_fails_closed():
@@ -173,7 +185,9 @@ def test_receipt_without_status_field_fails_closed():
 
 def test_failure_message_identifies_the_leg():
     with pytest.raises(Block07GenesisError, match="Investec"):
-        Block07SovereignGenesisOrchestrator._require_success({"status": "0x0"}, "Investec")
+        Block07SovereignGenesisOrchestrator._require_success(
+            {"status": "0x0"}, "Investec"
+        )
 
 
 # ── Anchor window ────────────────────────────────────────────────────────────
@@ -191,7 +205,9 @@ def test_blocks_inside_the_anchor_window_are_accepted(block_number):
     [SOVEREIGN_ANCHOR_BLOCK - 1, SOVEREIGN_ANCHOR_WINDOW_END + 1, 0, 10**6],
 )
 def test_blocks_outside_the_anchor_window_fail_closed(block_number):
-    with pytest.raises(Block07GenesisError, match="outside the sovereign anchor window"):
+    with pytest.raises(
+        Block07GenesisError, match="outside the sovereign anchor window"
+    ):
         orch()._require_anchor_window(block_number, "SARB")
 
 
@@ -212,7 +228,9 @@ def test_burn_scaling_preserves_all_digits(precision):
     instance._m1_burn_tokens = Decimal("123456789012345678901234567890.123456")
     with localcontext() as context:
         context.prec = precision
-        assert instance._resolve_burn_base_units(6) == 123456789012345678901234567890123456
+        assert (
+            instance._resolve_burn_base_units(6) == 123456789012345678901234567890123456
+        )
 
 
 def test_burn_scaling_never_rounds_fractional_base_units():
@@ -237,3 +255,41 @@ def test_burn_base_units_accepts_uint256_maximum():
     instance = orch()
     instance._m1_burn_base_units = 2**256 - 1
     assert instance._resolve_burn_base_units(6) == 2**256 - 1
+
+
+# ── Chain linkage (§3): the anchor block's parent ────────────────────────────
+
+PARENT = "0x" + "a" * 64
+
+
+def test_parent_hash_is_read_from_the_anchor_block():
+    seen = {}
+
+    def rpc(method, params):
+        seen["method"], seen["params"] = method, params
+        return {"hash": "0x" + "b" * 64, "parentHash": PARENT}
+
+    assert orch(rpc=rpc)._get_block_parent_hash(7) == PARENT
+    assert seen["method"] == "eth_getBlockByNumber"
+    assert seen["params"] == ["0x7", False]
+
+
+def test_missing_block_fails_closed():
+    with pytest.raises(Block07GenesisError, match="not found on chain"):
+        orch(rpc=lambda *_: None)._get_block_parent_hash(7)
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        {"hash": "0x" + "b" * 64},
+        {"parentHash": None},
+        {"parentHash": ""},
+        {"parentHash": 7},
+        {"parentHash": "no-0x-prefix"},
+    ],
+)
+def test_unusable_parent_hash_refuses_to_seal(block):
+    # An unlinkable pack must never be sealed as if its lineage were known.
+    with pytest.raises(Block07GenesisError, match="parentHash"):
+        orch(rpc=lambda *_: block)._get_block_parent_hash(7)

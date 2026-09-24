@@ -25,7 +25,7 @@ env:
 
 jobs:
   validate-and-build:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4

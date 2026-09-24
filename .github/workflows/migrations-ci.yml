@@ -43,7 +43,7 @@ permissions:
 jobs:
   migration-tests:
     name: Migration tests
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository

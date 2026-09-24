@@ -61,15 +61,23 @@ spec:
               value: "https://korehubservices.cognitiveservices.azure.com"
             - name: AZURE_OPENAI_API_VERSION
               value: "2025-04-01-preview"
-            # Agent model served from Azure AI Foundry (korehubservices/AI). Primary
-            # deployment + a fallback chain of models that actually exist in that
-            # Foundry resource (the old default "gpt-4o" is NOT deployed there and
-            # would 404 on failover). Verified via `az cognitiveservices account
-            # deployment list -n korehubservices -g AI`.
+            # Model selection is AUTO. Azure chain: Foundry model-router picks the
+            # GPT tier per request, then gpt-6-astra (DataZoneStandard), then
+            # gpt-5.5 — all deployed on korehubservices/AI. Verified via
+            # `az cognitiveservices account deployment list -n KoreHubServices -g AI`.
             - name: AZURE_OPENAI_DEPLOYMENT
-              value: "gpt-5.5"
+              value: "model-router"
             - name: CHAT_GATEWAY_AZURE_FALLBACKS
-              value: "gpt-5.4-pro,gpt-4.1"
+              value: "gpt-6-astra,gpt-5.5"
+            # Anthropic chain (Claude Fable 5.1 -> Claude Opus 5.5) served from the
+            # SAME hub account's Anthropic Messages route; korenetfoundry-resource
+            # (subscription 96da9bb1) is disabled and must not be referenced.
+            - name: ANTHROPIC_BASE_URL
+              value: "https://korehubservices.cognitiveservices.azure.com/anthropic"
+            - name: ANTHROPIC_MODEL
+              value: "claude-fable-5-1"
+            - name: CHAT_GATEWAY_ANTHROPIC_CHAIN
+              value: "claude-fable-5-1,claude-opus-5-5"
             # VectorMesh unified memory + PRIME instance registry (digital twins).
             - name: BENJII_MEMORY_URL
               value: "http://benjii-prime.default.svc.cluster.local"
@@ -77,6 +85,20 @@ spec:
               value: "korenet-fleet"
             - name: BENJII_CONTROLPLANE_URL
               value: "http://benjii-prime.default.svc.cluster.local"
+            # Brain Fabric — the ONE persistence + presence plane (korenet_brain).
+            # In-cluster, same namespace; every chat turn heartbeats presence,
+            # writes an episodic memory and creates KG synapses here, and every
+            # hub MCP server is heartbeated from real probes on a timer.
+            - name: BRAIN_MEMORY_MCP_URL
+              value: "http://mcp-memory.korenet-copilot.svc.cluster.local:8080/mcp"
+            - name: BRAIN_PRESENCE_MCP_URL
+              value: "http://mcp-presence.korenet-copilot.svc.cluster.local:8080/mcp"
+            - name: BRAIN_KG_MCP_URL
+              value: "http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080/mcp"
+            - name: BRAIN_PRESENCE_SYNC_SECONDS
+              value: "60"
+            - name: BRAIN_RECALL_LIMIT
+              value: "8"
             # Status board (RAG) sources — all real, in-cluster.
             #  * master control plane health probe (enterprise orchestration tier)
             #  * canonical Service Bus namespace enables the split-brain check
@@ -107,9 +129,9 @@ spec:
               value: "korenet-servicebus.servicebus.windows.net"
             - name: CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION
               value: "mcp-korenet"
-            # Claude Opus 4.8 primary key (optional). Present only when the optional
+            # Anthropic key for the hub account (optional). Present only when the
             # SecretProviderClass overlay (secretproviderclass.yaml) is applied +
-            # mounted; otherwise the gateway falls back to Azure OpenAI (gpt-5.5).
+            # mounted; otherwise the gateway runs the Azure chain only.
             - name: ANTHROPIC_API_KEY
               valueFrom:
                 secretKeyRef:

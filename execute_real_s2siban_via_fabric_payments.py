@@ -34,7 +34,8 @@ FABRIC_DATA_HOST = os.getenv(
     "FABRIC_DATA_HOST", "fabric-data.default.svc.cluster.local"
 )
 FABRIC_DATA_PORT = int(os.getenv("FABRIC_DATA_PORT", "50051"))
-LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()BENEFICIARY = {
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+BENEFICIARY = {
     "companyName": "PT STRATEGIS PRIMA KONSULTAN INDO",
     "address": "Ruko Pascal Barat No. 10, Jl. Scientia Square Barat, Gading Serpong, Kel. Medang, Kec. Pagedangan Kab. Tangerang 15810 Provinsi Banten, Indonesia",
     "companyReg": "8120109891856",
@@ -186,14 +187,16 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
+
 lick_key = _lick_shim()
 if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    raise RuntimeError(
+        "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+    )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",

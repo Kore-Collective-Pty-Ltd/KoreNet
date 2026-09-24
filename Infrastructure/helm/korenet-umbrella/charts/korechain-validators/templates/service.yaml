@@ -13,7 +13,7 @@ spec:
     targetPort: grpc
     name: grpc
   - port: {{ .Values.service.signalrPort }}
-    targetPort: signalr
+    targetPort: http
     name: signalr
   selector:
     app: {{ .Chart.Name }}

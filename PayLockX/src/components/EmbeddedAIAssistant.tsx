@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MessageCircle, Send, Minimize2, Maximize2, Bot, Zap } from 'lucide-react';
+import { Send, Minimize2, Maximize2, Bot, Zap } from 'lucide-react';
 
 interface AIModels {
   [key: string]: {
@@ -62,11 +62,11 @@ export const EmbeddedAIAssistant: React.FC<EmbeddedAIAssistantProps> = ({
       ]
     };
 
-    const suggestions = contextualSuggestions[pageContext as keyof typeof contextualSuggestions] || 
+    const suggestions = contextualSuggestions[pageContext as keyof typeof contextualSuggestions] ||
                        ['How can I help you with this page?'];
-    
+
     const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
-    
+
     const systemMessage: ChatMessage = {
       id: Date.now().toString(),
       type: 'system',
@@ -157,8 +157,8 @@ export const EmbeddedAIAssistant: React.FC<EmbeddedAIAssistantProps> = ({
       {isExpanded && (
         <div className="ai-assistant-body">
           <div className="model-selector">
-            <select 
-              value={selectedModel} 
+            <select
+              value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
               className="model-dropdown"
             >
@@ -203,7 +203,7 @@ export const EmbeddedAIAssistant: React.FC<EmbeddedAIAssistantProps> = ({
               className="message-input"
               rows={2}
             />
-            <button 
+            <button
               onClick={sendMessage}
               disabled={!inputMessage.trim() || isLoading}
               className="send-button"

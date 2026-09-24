@@ -57,7 +57,7 @@ env:
 jobs:
   deploy:
     name: Deploy Apex Elite Portal — ${{ inputs.portal_filter }}
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: production
     strategy:
       fail-fast: false

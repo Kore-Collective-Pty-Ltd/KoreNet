@@ -31,7 +31,7 @@ env:
 
 jobs:
   plan-images:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       images: ${{ steps.collect.outputs.images }}
     steps:
@@ -59,7 +59,7 @@ jobs:
           echo "images=${NAMES_JSON}" >> "$GITHUB_OUTPUT"
 
   build:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: plan-images
     strategy:
       fail-fast: false
@@ -103,7 +103,7 @@ jobs:
           fi
 
   deploy-umbrella:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: build
     steps:
       - uses: actions/checkout@v4
@@ -148,7 +148,7 @@ jobs:
             -n "${{ env.NS }}" --atomic --wait --timeout 15m
 
   post-checks:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: deploy-umbrella
     steps:
       - uses: actions/checkout@v4

@@ -31,6 +31,38 @@ def test_workflow_is_manual_build_only_with_exact_confirmation():
     assert "id-token: write" in text
 
 
+def test_receipt_resolution_refreshes_oidc_after_build():
+    workflow = _workflow()
+    steps = workflow["jobs"]["build-only"]["steps"]
+    build = next(
+        index
+        for index, step in enumerate(steps)
+        if "az acr build" in step.get("run", "")
+    )
+    resolve = next(
+        index
+        for index, step in enumerate(steps)
+        if "az acr repository show" in step.get("run", "")
+    )
+    initial = next(
+        step for step in steps[:build] if step.get("uses") == "azure/login@v2"
+    )
+    refreshes = [
+        step
+        for step in steps[build + 1 : resolve]
+        if step.get("uses") == "azure/login@v2"
+    ]
+    assert (
+        len(refreshes) == 1
+    ), "A fresh OIDC assertion is required after the long ACR build"
+    refresh = refreshes[0]
+    assert refresh["with"] == initial["with"]
+    assert "creds" not in refresh["with"]
+    assert not refresh.get("continue-on-error", False)
+    assert "if" not in refresh
+    assert workflow["permissions"] == {"contents": "read", "id-token": "write"}
+
+
 def test_source_binding_rules_are_declared():
     text = WORKFLOW.read_text(encoding="utf-8")
 
@@ -57,7 +89,8 @@ def _validation_script():
     step = next(
         item
         for item in steps
-        if item.get("name") == "Validate confirmation and bind source to current origin/main"
+        if item.get("name")
+        == "Validate confirmation and bind source to current origin/main"
     )
     return step["run"]
 
@@ -82,15 +115,22 @@ def _git(repo, *args):
         ["git", "-C", str(repo), *args],
         check=True,
         capture_output=True,
-        env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
-             "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"},
+        env={
+            **os.environ,
+            "GIT_AUTHOR_NAME": "t",
+            "GIT_AUTHOR_EMAIL": "t@t",
+            "GIT_COMMITTER_NAME": "t",
+            "GIT_COMMITTER_EMAIL": "t@t",
+        },
     )
 
 
 def _rev(repo, ref="HEAD"):
     return subprocess.run(
         ["git", "-C", str(repo), "rev-parse", ref],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout.strip()
 
 
@@ -123,23 +163,42 @@ def workspace(tmp_path):
     clone = tmp_path / "clone"
     _git(tmp_path, "clone", str(origin), str(clone))
     _git(clone, "fetch", str(seed), "side:refs/side")
-    return {"origin": origin, "seed": seed, "clone": clone,
-            "base": base, "unrelated": unrelated, "unmerged": unmerged}
+    return {
+        "origin": origin,
+        "seed": seed,
+        "clone": clone,
+        "base": base,
+        "unrelated": unrelated,
+        "unmerged": unmerged,
+    }
 
 
-def _run_validation(workspace, source_sha, tmp_path, *, checkout=None,
-                    phrase="CONFIRM BUILD ONLY: CRM-PORTAL", max_behind="50"):
+def _run_validation(
+    workspace,
+    source_sha,
+    tmp_path,
+    *,
+    checkout=None,
+    phrase="CONFIRM BUILD ONLY: CRM-PORTAL",
+    max_behind="50",
+):
     clone = workspace["clone"]
     _git(clone, "checkout", "--detach", checkout or source_sha)
     github_env = tmp_path / f"github_env_{source_sha[:8]}_{os.urandom(4).hex()}"
     github_env.write_text("", encoding="utf-8")
     completed = subprocess.run(
         [_bash(), "-c", _validation_script()],
-        cwd=str(clone), capture_output=True, text=True,
-        env={**os.environ, "SOURCE_SHA": source_sha, "CONFIRMATION_PHRASE": phrase,
-             "EXPECTED_CONFIRMATION": "CONFIRM BUILD ONLY: CRM-PORTAL",
-             "MAX_COMMITS_BEHIND_MAIN": max_behind,
-             "GITHUB_ENV": str(github_env)},
+        cwd=str(clone),
+        capture_output=True,
+        text=True,
+        env={
+            **os.environ,
+            "SOURCE_SHA": source_sha,
+            "CONFIRMATION_PHRASE": phrase,
+            "EXPECTED_CONFIRMATION": "CONFIRM BUILD ONLY: CRM-PORTAL",
+            "MAX_COMMITS_BEHIND_MAIN": max_behind,
+            "GITHUB_ENV": str(github_env),
+        },
     )
     return completed, github_env.read_text(encoding="utf-8")
 
@@ -172,7 +231,10 @@ def test_changed_build_inputs_and_ungoverned_sources_are_refused(workspace, tmp_
     assert "services/crm-portal/app.py" in drifted.stdout + drifted.stderr
 
     wrong_phrase, _ = _run_validation(
-        workspace, _rev(clone, "origin/main"), tmp_path, phrase="CONFIRM BUILD ONLY: crm-portal"
+        workspace,
+        _rev(clone, "origin/main"),
+        tmp_path,
+        phrase="CONFIRM BUILD ONLY: crm-portal",
     )
     assert wrong_phrase.returncode != 0
 
@@ -238,7 +300,9 @@ def test_guard_covers_every_path_the_dockerfile_bakes_into_the_image():
 
 def test_guard_excludes_the_inert_workflow_copy():
     """The executed definition is always main's, so diffing it only misfires."""
-    assert ".github/workflows/deploy-crm-portal.yml" not in _declared_build_input_paths()
+    assert (
+        ".github/workflows/deploy-crm-portal.yml" not in _declared_build_input_paths()
+    )
     assert "deploy-crm-portal.yml" not in _dockerfile_source_paths()
 
 

@@ -43,7 +43,7 @@ env:
 
 jobs:
   test:
-    runs-on: [self-hosted, korenet]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ${{ env.SERVICE_DIR }}
@@ -64,7 +64,7 @@ jobs:
   build-and-push:
     needs: test
     if: github.event_name == 'workflow_dispatch'
-    runs-on: [self-hosted, korenet]
+    runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4

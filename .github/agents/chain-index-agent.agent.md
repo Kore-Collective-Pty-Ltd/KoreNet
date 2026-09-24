@@ -1,7 +1,7 @@
 ---
 name: Chain Index Agent
 description: Read-only blockchain indexing, finality, gas, and settlement provenance agent for KoreNet.
-model: claude-opus-5
+model: auto
 version: v777
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'blockchainmonitor-mcp/*', 'bob-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreoracle-mcp/*', 'ledger-mcp/*', 'memory-mcp/*', 'postgres-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'verification-mcp/*']
 ---

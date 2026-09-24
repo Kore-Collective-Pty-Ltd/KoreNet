@@ -1,10 +1,10 @@
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 import yaml
 
 from Scripts.document_delivery import publish_files
-from Scripts.migrate_static_to_sharepoint import classify, load_mapping
+from Scripts.migrate_static_to_sharepoint import ALLOWED_ROOTS, destination_for
 
 
 class SuccessfulSharePoint:
@@ -59,24 +59,19 @@ def test_publish_files_fails_closed_without_sharepoint_confirmation(
 
 
 def test_payroll_artifacts_are_classified_for_sharepoint_migration() -> None:
-    root = Path(__file__).resolve().parents[1]
-    mapping = load_mapping(root / "korenet_portal/app/docvault/static_mapping.yaml")
-
-    target = classify(
-        "artifacts/standard-bank-payroll-packs/Payroll_2026-08-10.zip",
-        mapping,
+    target = destination_for(
+        PurePosixPath("artifacts/standard-bank-payroll-packs/Payroll_2026-08-10.zip")
     )
 
-    assert target == "06-Kore-Corpus/Payroll"
+    assert target == (
+        "06-Kore-Corpus/Artifacts/standard-bank-payroll-packs/Payroll_2026-08-10.zip"
+    )
 
 
 def test_generated_artifact_targets_exist_in_canonical_taxonomy() -> None:
     root = Path(__file__).resolve().parents[1]
-    mapping = load_mapping(root / "korenet_portal/app/docvault/static_mapping.yaml")
     taxonomy_data = yaml.safe_load(
-        (root / "korenet_portal/app/docvault/taxonomy.yaml").read_text(
-            encoding="utf-8"
-        )
+        (root / "korenet_portal/app/docvault/taxonomy.yaml").read_text(encoding="utf-8")
     )
 
     def folder_paths(nodes, prefix=""):
@@ -89,11 +84,14 @@ def test_generated_artifact_targets_exist_in_canonical_taxonomy() -> None:
 
     canonical_paths = folder_paths(taxonomy_data["tree"])
 
+    for destination_root in ALLOWED_ROOTS.values():
+        assert destination_root in canonical_paths, destination_root
+
     for source in (
         "artifacts/standard-bank-payroll-packs/payroll.zip",
         "artifacts/reconciliation/result.json",
         "evidence/payroll/receipt.json",
     ):
-        target = classify(source, mapping)
-        assert target is not None
-        assert target in canonical_paths, target
+        relative_path = PurePosixPath(source)
+        target = destination_for(relative_path)
+        assert target.startswith(f"{ALLOWED_ROOTS[relative_path.parts[0]]}/"), target

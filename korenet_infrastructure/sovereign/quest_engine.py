@@ -17,6 +17,7 @@ Activation phases (sequential, fail-gated):
 No stubs. No mocks. No simulations. In-process live handlers. LICK-signed.
 Evidence: deployments/sovereign_evidence/quest_engine/
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -26,6 +27,7 @@ import os
 import threading
 import time
 import uuid
+from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,10 +51,15 @@ def _invoke_live(handler, *args, **kwargs) -> Dict[str, Any]:
         body = handler(*args, **kwargs)
         return {"status_code": 200, "ok": True, "body": body}
     except HTTPException as exc:
-        return {"status_code": exc.status_code, "ok": False, "body": {"detail": exc.detail}}
+        return {
+            "status_code": exc.status_code,
+            "ok": False,
+            "body": {"detail": exc.detail},
+        }
     except Exception as exc:  # noqa: BLE001
         logger.error("Quest live handler failed: %s", exc)
         return {"status_code": 500, "ok": False, "body": {"error": str(exc)}}
+
 
 QUEST_PHASES = [
     "QUANTUM_INIT",
@@ -79,44 +86,144 @@ ULL_BROADCAST_NODES = [
 ]
 
 GLOBAL_BROADCAST_ENDPOINTS = [
-    "SWIFT-FIN", "SWIFT-GPI", "RTGS-SAMOS", "RTGS-TARGET2", "RTGS-FEDWIRE",
-    "CLEARSTREAM", "EUROCLEAR", "PAPSS", "ACH-PASA", "PAYSHAP",
-    "SEPA", "CHAPS", "BACS", "CHIPS", "CLS",
-    "BLOOMBERG-TERMINAL", "REUTERS-EIKON", "ICE-CONNECT",
-    "TEAMS-SERVICE-BUS", "GRAPH-API-WEBHOOK", "KORENET-MESH",
+    "SWIFT-FIN",
+    "SWIFT-GPI",
+    "RTGS-SAMOS",
+    "RTGS-TARGET2",
+    "RTGS-FEDWIRE",
+    "CLEARSTREAM",
+    "EUROCLEAR",
+    "PAPSS",
+    "ACH-PASA",
+    "PAYSHAP",
+    "SEPA",
+    "CHAPS",
+    "BACS",
+    "CHIPS",
+    "CLS",
+    "BLOOMBERG-TERMINAL",
+    "REUTERS-EIKON",
+    "ICE-CONNECT",
+    "TEAMS-SERVICE-BUS",
+    "GRAPH-API-WEBHOOK",
+    "KORENET-MESH",
 ]
 
 AFRICAN_NATIONS = [
-    "DZ", "AO", "BJ", "BW", "BF", "BI", "CV", "CM", "CF", "TD",
-    "KM", "CG", "CD", "CI", "DJ", "EG", "GQ", "ER", "SZ", "ET",
-    "GA", "GM", "GH", "GN", "GW", "KE", "LS", "LR", "LY", "MG",
-    "MW", "ML", "MR", "MU", "MA", "MZ", "NA", "NE", "NG", "RW",
-    "ST", "SN", "SC", "SL", "SO", "ZA", "SS", "SD", "TZ", "TG",
-    "TN", "UG", "ZM", "ZW",
+    "DZ",
+    "AO",
+    "BJ",
+    "BW",
+    "BF",
+    "BI",
+    "CV",
+    "CM",
+    "CF",
+    "TD",
+    "KM",
+    "CG",
+    "CD",
+    "CI",
+    "DJ",
+    "EG",
+    "GQ",
+    "ER",
+    "SZ",
+    "ET",
+    "GA",
+    "GM",
+    "GH",
+    "GN",
+    "GW",
+    "KE",
+    "LS",
+    "LR",
+    "LY",
+    "MG",
+    "MW",
+    "ML",
+    "MR",
+    "MU",
+    "MA",
+    "MZ",
+    "NA",
+    "NE",
+    "NG",
+    "RW",
+    "ST",
+    "SN",
+    "SC",
+    "SL",
+    "SO",
+    "ZA",
+    "SS",
+    "SD",
+    "TZ",
+    "TG",
+    "TN",
+    "UG",
+    "ZM",
+    "ZW",
 ]
 
 PAYMENT_RAILS = [
-    "SWIFT-GPI", "RTGS-SAMOS", "RTGS-TARGET2", "RTGS-FEDWIRE", "RTGS-CHAPS",
-    "ACH-PASA", "PAYSHAP", "PAPSS", "SEPA-CREDIT", "SEPA-INSTANT",
-    "BACS", "CHIPS", "CLS", "ZIG-RAIL", "EUROCLEAR", "CLEARSTREAM",
-    "KOREBTC", "KORECHAIN", "CBDC-RAIL", "DEFI-RAIL",
-    "ILP-CONNECTOR", "STABLECOIN-GATEWAY", "HTLC-RAIL",
-    "BINANCE-CHAIN", "ICE-CONNECT", "BLOOMBERG-TERMINAL",
-    "ACH-US", "NEFT-IN", "IMPS-IN", "RTP-US", "ZENITH-NG",
+    "SWIFT-GPI",
+    "RTGS-SAMOS",
+    "RTGS-TARGET2",
+    "RTGS-FEDWIRE",
+    "RTGS-CHAPS",
+    "ACH-PASA",
+    "PAYSHAP",
+    "PAPSS",
+    "SEPA-CREDIT",
+    "SEPA-INSTANT",
+    "BACS",
+    "CHIPS",
+    "CLS",
+    "ZIG-RAIL",
+    "EUROCLEAR",
+    "CLEARSTREAM",
+    "KOREBTC",
+    "KORECHAIN",
+    "CBDC-RAIL",
+    "DEFI-RAIL",
+    "ILP-CONNECTOR",
+    "STABLECOIN-GATEWAY",
+    "HTLC-RAIL",
+    "BINANCE-CHAIN",
+    "ICE-CONNECT",
+    "BLOOMBERG-TERMINAL",
+    "ACH-US",
+    "NEFT-IN",
+    "IMPS-IN",
+    "RTP-US",
+    "ZENITH-NG",
 ]
 
 SOVEREIGN_TECHNOLOGY_NODES = [
-    "KORENET-API-CLUSTER", "KOREBTC-NODE", "KORECHAIN-VALIDATOR",
-    "QUANTUM-HANDSHAKE-SERVER-LONDON", "QUANTUM-HANDSHAKE-SERVER-NYC",
-    "ULL-MESH-GATEWAY", "PAPSS-CONNECTOR", "SWIFT-GPI-GATEWAY",
-    "SAMOS-RTGS-BRIDGE", "INVESTEC-NODE-VAULT", "NCD-REGISTRY-NODE",
-    "UETR-TRACKER-NODE", "GENESIS-ORCHESTRATOR-NODE", "LEDGER-FINALITY-NODE",
-    "VAULT-SYNC-DAEMON", "COMPLIANCE-ENGINE-NODE", "SETTLEMENT-FINALITY-NODE",
+    "KORENET-API-CLUSTER",
+    "KOREBTC-NODE",
+    "KORECHAIN-VALIDATOR",
+    "QUANTUM-HANDSHAKE-SERVER-LONDON",
+    "QUANTUM-HANDSHAKE-SERVER-NYC",
+    "ULL-MESH-GATEWAY",
+    "PAPSS-CONNECTOR",
+    "SWIFT-GPI-GATEWAY",
+    "SAMOS-RTGS-BRIDGE",
+    "INVESTEC-NODE-VAULT",
+    "NCD-REGISTRY-NODE",
+    "UETR-TRACKER-NODE",
+    "GENESIS-ORCHESTRATOR-NODE",
+    "LEDGER-FINALITY-NODE",
+    "VAULT-SYNC-DAEMON",
+    "COMPLIANCE-ENGINE-NODE",
+    "SETTLEMENT-FINALITY-NODE",
 ]
 
 
 def _lick_sign(payload: Dict[str, Any]) -> str:
     import hmac as _hmac
+
     key = (
         os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
         or os.environ.get("KORE_LICK_HMAC_KEY")
@@ -124,6 +231,7 @@ def _lick_sign(payload: Dict[str, Any]) -> str:
     )
     if not key:
         import logging as _logging
+
         _logging.getLogger("KoreNet.Sovereign.LickSign").critical(
             "FAIL-GATE [_lick_sign quest_engine]: no LICK HMAC key in env "
             "(UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET unset). "
@@ -131,13 +239,28 @@ def _lick_sign(payload: Dict[str, Any]) -> str:
         )
         try:
             import json as _j_lick
+
             _conn = os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
-            _hub = os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+            _hub = os.environ.get(
+                "KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors"
+            )
             if _conn:
-                from azure.eventhub import EventHubProducerClient as _EHP, EventData as _EHD  # type: ignore
-                _pl = _j_lick.dumps({"event_type": "LICK_KEY_MISSING", "severity": "CRITICAL", "source": "quest_engine._lick_sign"}).encode()
+                from azure.eventhub import EventData as _EHD
+                from azure.eventhub import (
+                    EventHubProducerClient as _EHP,  # type: ignore
+                )
+
+                _pl = _j_lick.dumps(
+                    {
+                        "event_type": "LICK_KEY_MISSING",
+                        "severity": "CRITICAL",
+                        "source": "quest_engine._lick_sign",
+                    }
+                ).encode()
                 with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
-                    _b = _ehc.create_batch(); _b.add(_EHD(_pl)); _ehc.send_batch(_b)
+                    _b = _ehc.create_batch()
+                    _b.add(_EHD(_pl))
+                    _ehc.send_batch(_b)
         except Exception:
             pass  # Absolute last-resort EH emit
         raise RuntimeError(
@@ -159,10 +282,13 @@ def _seal(*parts: str) -> str:
 def _save_evidence(name: str, data: Dict[str, Any]) -> None:
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    (EVIDENCE_DIR / f"{name}_{ts}.json").write_text(json.dumps(data, indent=2, default=str))
+    (EVIDENCE_DIR / f"{name}_{ts}.json").write_text(
+        json.dumps(data, indent=2, default=str)
+    )
 
 
 # ─── Data classes ─────────────────────────────────────────────────────────────
+
 
 @dataclass
 class QuestPhaseResult:
@@ -196,7 +322,9 @@ class QuestPhaseResult:
 
 @dataclass
 class QuestActivationReport:
-    quest_id: str = field(default_factory=lambda: f"QUEST-{uuid.uuid4().hex[:12].upper()}")
+    quest_id: str = field(
+        default_factory=lambda: f"QUEST-{uuid.uuid4().hex[:12].upper()}"
+    )
     version: str = VERSION
     activated_by: str = "BENJII_SOVEREIGN_MASTER"
     status: str = "PENDING"
@@ -240,6 +368,7 @@ class QuestActivationReport:
 
 # ─── QUEST Engine ─────────────────────────────────────────────────────────────
 
+
 class QuestEngine:
     """QUEST — Quantum Universal Enforcement & Settlement Technology.
 
@@ -248,7 +377,15 @@ class QuestEngine:
     Kill-switch is the ONLY gate. In-process live handlers. LICK-signed.
     """
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        diagnostics=None,
+        diagnostic_max_age_seconds: float = 120,
+        clock=time.monotonic,
+    ) -> None:
+        if not 0 < diagnostic_max_age_seconds < float("inf"):
+            raise ValueError("diagnostic_max_age_seconds must be finite and positive")
         self.engine_id = f"QUEST-ENGINE-{uuid.uuid4().hex[:8].upper()}"
         self.version = VERSION
         self.armed = True
@@ -258,6 +395,125 @@ class QuestEngine:
         self._lock = threading.Lock()
         self._perpetual_thread: Optional[threading.Thread] = None
         self.activation_reports: List[QuestActivationReport] = []
+        self._diagnostics = diagnostics
+        self._diagnostic_lock = threading.Lock()
+        self._diagnostic_max_age = diagnostic_max_age_seconds
+        self._diagnostic_clock = clock
+        self._last_diagnostic = None
+        self._last_diagnostic_at = None
+        self._monitor_stop = threading.Event()
+        self._monitor_thread: Optional[threading.Thread] = None
+
+    def run_diagnostics(
+        self, *, trigger: str = "manual", causation_id: Optional[str] = None
+    ) -> Dict[str, Any]:
+        from services.shared.quest_diagnostics import QuestDiagnostics
+
+        if not isinstance(trigger, str) or not trigger.strip():
+            raise ValueError("Diagnostic trigger is required")
+        if causation_id is not None and (
+            not isinstance(causation_id, str) or not causation_id.strip()
+        ):
+            raise ValueError("Diagnostic causation ID must be nonempty")
+        with self._diagnostic_lock:
+            if self._diagnostics is None:
+                self._diagnostics = QuestDiagnostics(fail_fast=False)
+            started = self._diagnostic_clock()
+            diagnostic_started = time.perf_counter()
+            with self._lock:
+                self._last_diagnostic = {
+                    "passed": False,
+                    "summary": {"status": "RUNNING"},
+                }
+                self._last_diagnostic_at = started
+            try:
+                result = self._diagnostics.run(
+                    trigger=trigger, causation_id=causation_id
+                ).to_dict()
+            except Exception as exc:
+                result = self._diagnostics.report_failure(
+                    error_type=type(exc).__name__,
+                    trigger=trigger,
+                    causation_id=causation_id,
+                    elapsed_ms=(time.perf_counter() - diagnostic_started) * 1000,
+                ).to_dict()
+            with self._lock:
+                self._last_diagnostic = deepcopy(result)
+                self._last_diagnostic_at = started
+            return result
+
+    def handle_diagnostic_event(self, event: Dict[str, Any]) -> Dict[str, Any]:
+        event_type = event.get("eventType")
+        message_id = event.get("messageId")
+        if not isinstance(event_type, str) or not event_type.strip():
+            raise ValueError("Diagnostic trigger eventType is required")
+        if not isinstance(message_id, str) or not message_id.strip():
+            raise ValueError("Diagnostic trigger messageId is required")
+        if event_type.startswith(("quest.diagnostic.", "diagnostic.")):
+            raise ValueError("Diagnostic output cannot trigger another diagnostic run")
+        return self.run_diagnostics(
+            trigger=f"event:{event_type}", causation_id=message_id
+        )
+
+    def _monitor_loop(self, interval_seconds: float) -> None:
+        try:
+            while not self._monitor_stop.is_set() and not self.kill_switch_active:
+                self.run_diagnostics(trigger="schedule")
+                if self._monitor_stop.wait(interval_seconds):
+                    break
+        finally:
+            self._monitor_stop.set()
+
+    def start_monitoring(self, *, interval_seconds: float = 90) -> None:
+        if not 0 < interval_seconds < float("inf"):
+            raise ValueError("Monitoring interval must be finite and positive")
+        with self._lock:
+            if self.kill_switch_active:
+                raise RuntimeError("QUEST kill switch is active")
+            if self._monitor_thread and self._monitor_thread.is_alive():
+                return
+            self._monitor_stop.clear()
+            self._monitor_thread = threading.Thread(
+                target=self._monitor_loop,
+                args=(interval_seconds,),
+                daemon=True,
+                name="QUEST-DIAGNOSTICS",
+            )
+            self._monitor_thread.start()
+
+    def stop_monitoring(self, *, timeout_seconds: float = 5) -> bool:
+        if not 0 <= timeout_seconds < float("inf"):
+            raise ValueError("Monitoring stop timeout must be finite and nonnegative")
+        with self._lock:
+            self._monitor_stop.set()
+            worker = self._monitor_thread
+        if worker and worker is not threading.current_thread():
+            worker.join(timeout_seconds)
+        return not (worker and worker.is_alive())
+
+    def diagnostic_status(self) -> Dict[str, Any]:
+        with self._lock:
+            age = (
+                self._diagnostic_clock() - self._last_diagnostic_at
+                if self._last_diagnostic_at is not None
+                else None
+            )
+            fresh = age is not None and 0 <= age <= self._diagnostic_max_age
+            return {
+                "status": (
+                    "PASS"
+                    if fresh and self._last_diagnostic["passed"] is True
+                    else "FAIL"
+                ),
+                "fresh": fresh,
+                "age_seconds": age,
+                "max_age_seconds": self._diagnostic_max_age,
+                "last_result": deepcopy(self._last_diagnostic),
+                "execution_authorized": False,
+                "monitoring_running": bool(
+                    self._monitor_thread and self._monitor_thread.is_alive()
+                ),
+            }
 
     # ── Kill-switch ────────────────────────────────────────────────────────
 
@@ -266,6 +522,7 @@ class QuestEngine:
             return {"status": "REJECTED", "reason": "Invalid kill-switch code"}
         with self._lock:
             self.kill_switch_active = True
+            self._monitor_stop.set()
             self.armed = False
             self.quest_live = False
         return {"status": "QUEST_KILL_SWITCH_ACTIVE", "engine_id": self.engine_id}
@@ -298,7 +555,9 @@ class QuestEngine:
         result.api_ok = resp["ok"]
         result.nodes_broadcast = len(ULL_BROADCAST_NODES)
         result.status = "COMPLETE" if resp["ok"] else "DEGRADED"
-        result.seal_hash = _seal(report.quest_id, "QUANTUM_INIT", str(resp["status_code"]))
+        result.seal_hash = _seal(
+            report.quest_id, "QUANTUM_INIT", str(resp["status_code"])
+        )
         return result
 
     def _phase_sovereign_sync(self, report: QuestActivationReport) -> QuestPhaseResult:
@@ -323,7 +582,9 @@ class QuestEngine:
         result.seal_hash = _seal(report.quest_id, "SOVEREIGN_SYNC", str(synced))
         return result
 
-    def _phase_universal_broadcast(self, report: QuestActivationReport) -> QuestPhaseResult:
+    def _phase_universal_broadcast(
+        self, report: QuestActivationReport
+    ) -> QuestPhaseResult:
         from korenet_infrastructure.api import quest_sovereign_live as live
 
         result = QuestPhaseResult(phase="UNIVERSAL_BROADCAST")
@@ -343,10 +604,14 @@ class QuestEngine:
         result.api_status_code = resp["status_code"]
         result.api_ok = resp["ok"]
         result.status = "COMPLETE" if resp["ok"] else "DEGRADED"
-        result.seal_hash = _seal(report.quest_id, "UNIVERSAL_BROADCAST", str(len(ULL_BROADCAST_NODES)))
+        result.seal_hash = _seal(
+            report.quest_id, "UNIVERSAL_BROADCAST", str(len(ULL_BROADCAST_NODES))
+        )
         return result
 
-    def _phase_enforcement_sweep(self, report: QuestActivationReport) -> QuestPhaseResult:
+    def _phase_enforcement_sweep(
+        self, report: QuestActivationReport
+    ) -> QuestPhaseResult:
         from korenet_infrastructure.api import quest_sovereign_live as live
 
         result = QuestPhaseResult(phase="ENFORCEMENT_SWEEP")
@@ -358,13 +623,18 @@ class QuestEngine:
                 "phase": "ENFORCEMENT_SWEEP",
                 "enforcement_type": "FULL_SOVEREIGN",
                 "compliance_rules": [
-                    "NO_STUBS", "AML_ENFORCED", "KYC_ENFORCED",
-                    "SETTLEMENT_FINALITY", "IMMUTABILITY_LOCKED",
+                    "NO_STUBS",
+                    "AML_ENFORCED",
+                    "KYC_ENFORCED",
+                    "SETTLEMENT_FINALITY",
+                    "IMMUTABILITY_LOCKED",
                 ],
                 "timestamp": _utcnow(),
             }
             payload["lick_signature"] = _lick_sign(payload)
-            resp = _invoke_live(live.handle_quest_enforcement_sweep, iso2.lower(), payload)
+            resp = _invoke_live(
+                live.handle_quest_enforcement_sweep, iso2.lower(), payload
+            )
             if resp["ok"] or resp["status_code"] in (200, 201, 202):
                 swept += 1
         result.nations_swept = swept
@@ -420,7 +690,9 @@ class QuestEngine:
         result.seal_hash = _seal(report.quest_id, "FINALITY_LOCK", epoch_id)
         return result
 
-    def _phase_technology_verify(self, report: QuestActivationReport) -> QuestPhaseResult:
+    def _phase_technology_verify(
+        self, report: QuestActivationReport
+    ) -> QuestPhaseResult:
         from korenet_infrastructure.api import quest_sovereign_live as live
 
         result = QuestPhaseResult(phase="TECHNOLOGY_VERIFY")
@@ -438,7 +710,9 @@ class QuestEngine:
             if resp["ok"] or resp["status_code"] in (200, 201, 202):
                 live_count += 1
         result.nodes_broadcast = live_count
-        result.status = "COMPLETE" if live_count == len(SOVEREIGN_TECHNOLOGY_NODES) else "PARTIAL"
+        result.status = (
+            "COMPLETE" if live_count == len(SOVEREIGN_TECHNOLOGY_NODES) else "PARTIAL"
+        )
         result.seal_hash = _seal(report.quest_id, "TECHNOLOGY_VERIFY", str(live_count))
         return result
 
@@ -471,18 +745,26 @@ class QuestEngine:
 
     # ── Main activation ────────────────────────────────────────────────────
 
-    def activate(self, activated_by: str = "BENJII_SOVEREIGN_MASTER") -> QuestActivationReport:
+    def activate(
+        self, activated_by: str = "BENJII_SOVEREIGN_MASTER"
+    ) -> QuestActivationReport:
         """Run the full QUEST activation sequence — fail-gated across all phases."""
         if self.kill_switch_active:
-            return QuestActivationReport(status="BLOCKED_KILL_SWITCH", activated_by=activated_by)
+            return QuestActivationReport(
+                status="BLOCKED_KILL_SWITCH", activated_by=activated_by
+            )
 
-        from korenet_infrastructure.api._sovereign_gate import require_pnr_armed
+        from korenet_infrastructure.api._sovereign_gate import pnr_preflight
 
         try:
-            require_pnr_armed(source="quest.engine.activate")
+            pnr_preflight(
+                correlation_id=str(uuid.uuid4()), source="quest.engine.activate"
+            )
         except Exception as exc:  # noqa: BLE001
             logger.error("QUEST activation blocked by PNR gate: %s", exc)
-            return QuestActivationReport(status="BLOCKED_PNR", activated_by=activated_by)
+            return QuestActivationReport(
+                status="BLOCKED_PNR", activated_by=activated_by
+            )
 
         report = QuestActivationReport(activated_by=activated_by)
         phase_fns = {
@@ -503,11 +785,19 @@ class QuestEngine:
             phase_result = phase_fns[phase_name](report)
             report.phase_results.append(phase_result)
             report.phases_completed += 1
-            report.nations_enforced = max(report.nations_enforced, phase_result.nations_swept)
+            report.nations_enforced = max(
+                report.nations_enforced, phase_result.nations_swept
+            )
             report.rails_live = max(report.rails_live, phase_result.rails_activated)
-            report.technology_nodes_live = max(report.technology_nodes_live, phase_result.nodes_broadcast)
-            report.ull_nodes_broadcast = max(report.ull_nodes_broadcast, len(ULL_BROADCAST_NODES))
-            report.global_endpoints_broadcast = max(report.global_endpoints_broadcast, len(GLOBAL_BROADCAST_ENDPOINTS))
+            report.technology_nodes_live = max(
+                report.technology_nodes_live, phase_result.nodes_broadcast
+            )
+            report.ull_nodes_broadcast = max(
+                report.ull_nodes_broadcast, len(ULL_BROADCAST_NODES)
+            )
+            report.global_endpoints_broadcast = max(
+                report.global_endpoints_broadcast, len(GLOBAL_BROADCAST_ENDPOINTS)
+            )
 
         report.quest_live = not self.kill_switch_active
         report.status = "QUEST_LIVE" if report.quest_live else report.status
@@ -533,7 +823,9 @@ class QuestEngine:
             try:
                 self.activate(activated_by="QUEST_PERPETUAL_DAEMON")
             except Exception as _loop_exc:
-                logger.error("QuestEngine._perpetual_loop: activate() raised — %s", _loop_exc)
+                logger.error(
+                    "QuestEngine._perpetual_loop: activate() raised — %s", _loop_exc
+                )
             time.sleep(PERPETUAL_INTERVAL)
 
     def start_perpetual(self) -> None:
@@ -546,6 +838,7 @@ class QuestEngine:
         self._perpetual_thread.start()
 
     def status(self) -> Dict[str, Any]:
+        diagnostics = self.diagnostic_status()
         with self._lock:
             return {
                 "engine_id": self.engine_id,
@@ -555,8 +848,11 @@ class QuestEngine:
                 "kill_switch_active": self.kill_switch_active,
                 "quest_live": self.quest_live,
                 "activations_run": len(self.activation_reports),
-                "perpetual_running": bool(self._perpetual_thread and self._perpetual_thread.is_alive()),
+                "perpetual_running": bool(
+                    self._perpetual_thread and self._perpetual_thread.is_alive()
+                ),
                 "timestamp": _utcnow(),
+                "diagnostics": diagnostics,
             }
 
 
@@ -575,7 +871,9 @@ def get_quest_engine() -> QuestEngine:
     return _quest_instance
 
 
-def activate_quest(activated_by: str = "BENJII_SOVEREIGN_MASTER") -> QuestActivationReport:
+def activate_quest(
+    activated_by: str = "BENJII_SOVEREIGN_MASTER",
+) -> QuestActivationReport:
     """Convenience entry-point: activate QUEST immediately."""
     engine = get_quest_engine()
     return engine.activate(activated_by=activated_by)

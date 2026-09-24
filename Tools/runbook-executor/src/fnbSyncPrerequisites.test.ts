@@ -30,7 +30,7 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
       'approvalEnvelopeRequired: true', 'directExecutionSupported: false', 'movesMoney: false'])
       expect(entry).toContain(field);
     expect(source.indexOf('await dispatchFnbSyncPrerequisites(')).toBeGreaterThan(source.indexOf('if (registration?.disabledForExecution)'));
-    expect(source).toContain('fnbSyncOuterApprovalOptions(runbookId) ?? ledgerFreezeOuterApprovalOptions(runbookId)');
+    expect(source).toMatch(/fnbSyncOuterApprovalOptions\(runbookId\)\s*\?\?\s*ledgerFreezeOuterApprovalOptions\(runbookId\)/);
     const spec = `config/runbooks/${id}.yaml`;
     expect(readFileSync(resolve(root, spec), 'utf8')).toContain('disabledForExecution: false');
     expect(readFileSync(resolve(root, 'Tools/runbook-executor/Dockerfile'), 'utf8')).toContain(`COPY ${spec} ./${spec}`);

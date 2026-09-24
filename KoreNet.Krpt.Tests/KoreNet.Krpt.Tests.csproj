@@ -34,6 +34,7 @@
     <Compile Include="../src/KoreNet.Genesis/MerkleTreeBuilder.cs" Link="Runtime/GenesisMerkleTreeBuilder.cs" />
     <Compile Include="../KoreNet.API/Controllers/KrptHealthController.cs" Link="Runtime/KrptHealthController.cs" />
     <Compile Include="../KoreNet.API/Controllers/KrptValidationController.cs" Link="Runtime/KrptValidationController.cs" />
+    <Compile Include="../KoreNet.API/Security/KrptHsmFailureClassifier.cs" Link="Runtime/KrptHsmFailureClassifier.cs" />
     <Compile Include="../KoreNet.API/Services/Events/KrptValidationAuditSink.cs" Link="Runtime/KrptValidationAuditSink.cs" />
     <Compile Include="../KoreNet.API/Controllers/KrptUetrController.cs" Link="Runtime/KrptUetrController.cs" />
     <Compile Include="../KoreNet.API/Controllers/KrptReconController.cs" Link="Runtime/KrptReconController.cs" />

@@ -118,6 +118,8 @@ spec:
               value: "/data"
             - name: NCD_GLOBAL_REGISTRY_PATH
               value: "/data/global_isin_registry.json"
+            - name: KORE_CUSTODY_CONFIRMATIONS_FILE
+              value: "/etc/korenet/custody/confirmations.json"
             # --- Shared dashboard Postgres (single DB for NCD + CRM pods) ---
             # KORENET_PG_CONNECTION_STRING is injected via the korenet-secrets
             # envFrom above. KORENET_DASHBOARD_DB overrides the connection
@@ -194,6 +196,9 @@ spec:
               mountPath: /data
             - name: tmp-dir
               mountPath: /tmp
+            - name: custody-confirmations
+              mountPath: /etc/korenet/custody
+              readOnly: true
             - name: omegafinal-product-fabric
               mountPath: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
               subPath: omegafinal_product_fabric.v1.json
@@ -201,6 +206,14 @@ spec:
       volumes:
         - name: tmp-dir
           emptyDir: {}
+        - name: custody-confirmations
+          secret:
+            secretName: ncd-custody-confirmations
+            optional: true
+            defaultMode: 0440
+            items:
+              - key: confirmations.json
+                path: confirmations.json
         - name: omegafinal-product-fabric
           configMap:
             name: omegafinal-product-fabric-v1
