@@ -56,7 +56,9 @@ def test_merge_does_not_invent_missing_application_version():
 
 
 def test_ui_profile_retains_legacy_version_and_banner_contract():
-    profile = build_sovereign_ui_config("CRM Portal", public_url="https://example.invalid/")
+    profile = build_sovereign_ui_config(
+        "CRM Portal", public_url="https://example.invalid/"
+    )
     assert profile["version"] == profile["profile_version"] == PORTAL_VERSION_OMEGA
     assert profile["portal"] == "crm-portal"
     assert profile["public_url"] == "https://example.invalid"

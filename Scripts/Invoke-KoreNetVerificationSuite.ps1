@@ -47,6 +47,7 @@ param(
     [switch]   $SkipCluster,
     [string]   $Query,
     [int]      $TimeoutSec = 8,
+    [guid]     $CorrelationId = [guid]::NewGuid(),
     [string]   $ReceiptDir = (Join-Path $PSScriptRoot '..' 'receipts')
 )
 
@@ -59,7 +60,7 @@ if ($Only) { $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object
 # ----------------------------------------------------------------------------------------------------
 # Correlation + result store  (Correlation ID Tracker)
 # ----------------------------------------------------------------------------------------------------
-$script:CorrelationId = [guid]::NewGuid().ToString()
+$script:CorrelationId = $CorrelationId.ToString()
 $script:Results       = [System.Collections.Generic.List[object]]::new()
 $script:MissingTools  = [System.Collections.Generic.List[object]]::new()
 $script:StartUtc      = [datetime]::UtcNow
