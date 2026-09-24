@@ -351,11 +351,11 @@ function createMcpServer(): McpServer {
             const res = await client.query(
               `INSERT INTO ${QUALIFIED}
                  (agent_id, memory_type, content, embedding, confidence, tags, metadata, parent_id, source_correlation_id, causation_id)
-               VALUES ($1, $2, $3, ${vec === null ? 'NULL' : '$4::vector'}, $5, $6, $7::jsonb, $8, $9, $10)
+               VALUES ($1, $2, $3, $4::vector, $5, $6, $7::jsonb, $8, $9, $10)
                RETURNING ${MEMORY_PROJECTION}`,
-              vec === null
-                ? [args.agentId, args.memoryType, args.content, args.confidence, args.tags, JSON.stringify(args.metadata), args.parentId ?? null, args.sourceCorrelationId ?? corrId, args.causationId ?? corrId]
-                : [args.agentId, args.memoryType, args.content, vec, args.confidence, args.tags, JSON.stringify(args.metadata), args.parentId ?? null, args.sourceCorrelationId ?? corrId, args.causationId ?? corrId]
+              // $4 is always bound: dropping it left $5..$10 with a 9-element array (42P18),
+              // which rejected every non-embedded write.
+              [args.agentId, args.memoryType, args.content, vec, args.confidence, args.tags, JSON.stringify(args.metadata), args.parentId ?? null, args.sourceCorrelationId ?? corrId, args.causationId ?? corrId]
             );
             const stored = res.rows[0]!;
             return {
@@ -550,11 +550,9 @@ function createMcpServer(): McpServer {
             const insRes = await client.query(
               `INSERT INTO ${QUALIFIED}
                  (agent_id, memory_type, content, embedding, confidence, tags, metadata, parent_id, source_correlation_id, causation_id)
-               VALUES ($1, $2, $3, ${vec === null ? 'NULL' : '$4::vector'}, $5, $6, $7::jsonb, $8, $9, $10)
+               VALUES ($1, $2, $3, $4::vector, $5, $6, $7::jsonb, $8, $9, $10)
                RETURNING ${MEMORY_PROJECTION}`,
-              vec === null
-                ? [args.agentId, args.memoryType, args.content, args.confidence, args.tags, JSON.stringify(args.metadata), args.supersedesId, corrId, args.causationId ?? corrId]
-                : [args.agentId, args.memoryType, args.content, vec, args.confidence, args.tags, JSON.stringify(args.metadata), args.supersedesId, corrId, args.causationId ?? corrId]
+              [args.agentId, args.memoryType, args.content, vec, args.confidence, args.tags, JSON.stringify(args.metadata), args.supersedesId, corrId, args.causationId ?? corrId]
             );
             const created = insRes.rows[0]!;
             await client.query(

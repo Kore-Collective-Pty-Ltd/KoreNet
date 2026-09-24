@@ -191,6 +191,49 @@ class Settings:
         default_factory=lambda: _env_bool("BENJII_MEMORY_DISABLED", False)
     )
 
+    # --- Brain Fabric (unified memory + presence, korenet_brain) ---------
+    # mcp-memory and mcp-presence share korenet_brain with the knowledge-graph,
+    # intent, coordinator and dream servers, so this is the one plane every
+    # agent's turns and presence land on regardless of client or replica.
+    brain_memory_url: str = field(
+        default_factory=lambda: _env(
+            "BRAIN_MEMORY_MCP_URL", "https://mcp-memory.korenet.cloud/mcp"
+        )
+    )
+    brain_presence_url: str = field(
+        default_factory=lambda: _env(
+            "BRAIN_PRESENCE_MCP_URL", "https://mcp-presence.korenet.cloud/mcp"
+        )
+    )
+    brain_kg_url: str = field(
+        default_factory=lambda: _env(
+            "BRAIN_KG_MCP_URL", "https://mcp-knowledge-graph.korenet.cloud/mcp"
+        )
+    )
+    brain_disabled: bool = field(
+        default_factory=lambda: _env_bool("BRAIN_DISABLED", False)
+    )
+    # Deployed brain servers keep MCP sessions in memory across 2 replicas; each
+    # call therefore rides ONE dedicated TCP connection (initialize + call on the
+    # same pod). Tests set this false to inject a mock transport.
+    brain_pin_connection: bool = field(
+        default_factory=lambda: _env_bool("BRAIN_PIN_CONNECTION", True)
+    )
+    brain_recall_limit: int = field(
+        default_factory=lambda: _env_int("BRAIN_RECALL_LIMIT", 8)
+    )
+    brain_presence_prompt_limit: int = field(
+        default_factory=lambda: _env_int("BRAIN_PRESENCE_PROMPT_LIMIT", 25)
+    )
+    brain_content_max_chars: int = field(
+        default_factory=lambda: _env_int("BRAIN_CONTENT_MAX_CHARS", 16000)
+    )
+    # Control-plane presence sync: heartbeat every reachable hub MCP server into
+    # the Presence Mesh so the fleet's situational model reflects real probes.
+    brain_presence_sync_seconds: int = field(
+        default_factory=lambda: _env_int("BRAIN_PRESENCE_SYNC_SECONDS", 60)
+    )
+
     # --- PRIME instance registry (digital twins / versions) --------------
     prime_url: str = field(
         default_factory=lambda: _env(
