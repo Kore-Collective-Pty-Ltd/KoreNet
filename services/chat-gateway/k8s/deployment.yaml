@@ -85,6 +85,20 @@ spec:
               value: "korenet-fleet"
             - name: BENJII_CONTROLPLANE_URL
               value: "http://benjii-prime.default.svc.cluster.local"
+            # Brain Fabric — the ONE persistence + presence plane (korenet_brain).
+            # In-cluster, same namespace; every chat turn heartbeats presence,
+            # writes an episodic memory and creates KG synapses here, and every
+            # hub MCP server is heartbeated from real probes on a timer.
+            - name: BRAIN_MEMORY_MCP_URL
+              value: "http://mcp-memory.korenet-copilot.svc.cluster.local:8080/mcp"
+            - name: BRAIN_PRESENCE_MCP_URL
+              value: "http://mcp-presence.korenet-copilot.svc.cluster.local:8080/mcp"
+            - name: BRAIN_KG_MCP_URL
+              value: "http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080/mcp"
+            - name: BRAIN_PRESENCE_SYNC_SECONDS
+              value: "60"
+            - name: BRAIN_RECALL_LIMIT
+              value: "8"
             # Status board (RAG) sources — all real, in-cluster.
             #  * master control plane health probe (enterprise orchestration tier)
             #  * canonical Service Bus namespace enables the split-brain check
