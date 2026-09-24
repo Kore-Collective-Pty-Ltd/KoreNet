@@ -124,6 +124,11 @@ def main() -> int:
     batch_offset = parameters.get("batchOffset")
     batch_size = parameters.get("batchSize")
     max_failures = parameters.get("maxFailures", 3)
+    exclude = parameters.get("excludeDeployments") or []
+    if not isinstance(exclude, list) or not all(type(x) is str for x in exclude):
+        emit("REJECTED", correlation_id, "excludeDeployments must be a list of namespace/name strings")
+        return 8
+    excluded = set(exclude)
     if (
         type(batch_offset) is not int
         or batch_offset < 0
@@ -191,6 +196,8 @@ def main() -> int:
         if needs:
             targets.append({"ns": ns, "name": name, "images": needs, "deploy": deploy})
     targets.sort(key=lambda t: (t["ns"], t["name"]))
+    excluded_present = [t for t in targets if f"{t['ns']}/{t['name']}" in excluded]
+    targets = [t for t in targets if f"{t['ns']}/{t['name']}" not in excluded]
     batch = targets[batch_offset : batch_offset + batch_size]
 
     emit(
@@ -203,6 +210,7 @@ def main() -> int:
         batchOffset=batch_offset,
         zeroReplicaCount=len(zero_replica),
         skippedBlocked=sorted(skipped_blocked),
+        skippedExcluded=sorted(f"{t['ns']}/{t['name']}" for t in excluded_present),
         manifestSha256=hashlib.sha256(manifest_bytes).hexdigest(),
     )
 
