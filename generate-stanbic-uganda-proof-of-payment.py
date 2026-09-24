@@ -4,10 +4,10 @@ Generate comprehensive proof of payment for Stanbic Bank Uganda
 Using existing KoreNet payment documentation infrastructure
 """
 
-import json
-import hashlib
 import datetime
-from typing import Dict, Any
+import hashlib
+import json
+from typing import Any, Dict
 
 
 def generate_koreid() -> str:
@@ -106,7 +106,7 @@ def generate_bank_verifiable_ledger(payment_data: Dict[str, Any]) -> Dict[str, A
         "destination_account": payment_data["account_number"],
         "blockchain_anchor": {
             "network": "TRON",
-            "transaction_hash": f"0x{hashlib.sha256(f'stanbic-uganda-{payment_data['timestamp']}'.encode()).hexdigest()}",
+            "transaction_hash": f"""0x{hashlib.sha256(f"stanbic-uganda-{payment_data['timestamp']}".encode()).hexdigest()}""",
             "block_number": 65432110,
             "confirmation_count": 20,
         },

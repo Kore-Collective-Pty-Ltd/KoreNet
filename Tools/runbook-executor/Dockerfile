@@ -109,6 +109,7 @@ COPY config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml ./config/runbook
 COPY config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml ./config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml
 COPY config/runbooks/RB-CARD-MANAGER-GRAPH-REPAIR-001.yaml ./config/runbooks/RB-CARD-MANAGER-GRAPH-REPAIR-001.yaml
 COPY config/runbooks/RB-SENTINEL-RECOVERY-001.yaml ./config/runbooks/RB-SENTINEL-RECOVERY-001.yaml
+COPY config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml
 COPY config/runbooks/RB-ARGO-RECONCILIATION-CONTROL-001.yaml ./config/runbooks/RB-ARGO-RECONCILIATION-CONTROL-001.yaml
 COPY config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml ./config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml
 COPY config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml ./config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml

@@ -4,8 +4,8 @@ Generate Ethereum-based PACS.008 Metafile for Alchemy Ingestion
 Creates a 100B USD PACS.008 message with Ethereum blockchain tokenization
 """
 
-import json
 import hashlib
+import json
 from datetime import datetime
 from pathlib import Path
 
@@ -136,7 +136,7 @@ def create_ethereum_anchoring_proof(tokens, signature_data):
     timestamp = datetime.now()
     block_number = 18234567 + int(timestamp.strftime("%H%M%S"))
 
-    transaction_hash = f"0x{hashlib.sha256(f'{signature_data['messageHash']}{timestamp.isoformat()}'.encode()).hexdigest()}"
+    transaction_hash = f"""0x{hashlib.sha256(f"{signature_data['messageHash']}{timestamp.isoformat()}".encode()).hexdigest()}"""
 
     anchoring_proof = {
         "blockchainNetwork": "Ethereum Mainnet",

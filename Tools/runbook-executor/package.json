@@ -1,7 +1,7 @@
 {
   "name": "runbook-executor",
   "version": "103.1.0",
-  "description": "KoreNet Runbook Executor — gated, audited state-changing runbook API",
+  "description": "KoreNet Runbook Executor \u2014 gated, audited state-changing runbook API",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@azure/container-registry": "^1.1.2",
     "@azure/data-tables": "^13.3.1",
     "@azure/identity": "^4.4.1",
     "@azure/keyvault-certificates": "4.10.3",
@@ -24,6 +25,7 @@
     "express": "^4.19.2",
     "fast-xml-parser": "^5.10.1",
     "pg": "^8.23.0",
+    "tar-stream": "^3.2.1",
     "uuid": "^11.1.1",
     "yaml": "^2.9.1",
     "zod": "^3.23.8"
@@ -33,6 +35,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^20.14.10",
     "@types/pg": "^8.23.1",
+    "@types/tar-stream": "^3.1.4",
     "@types/uuid": "^10.0.0",
     "@typescript-eslint/eslint-plugin": "^7.16.0",
     "@typescript-eslint/parser": "^7.16.0",
