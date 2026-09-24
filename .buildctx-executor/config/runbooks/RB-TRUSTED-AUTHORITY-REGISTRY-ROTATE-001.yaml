@@ -1,0 +1,60 @@
+runbookId: RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001
+title: Trusted Authority Registry Public Key Rotation
+version: "1.0.0"
+status: REGISTERED_BOOTSTRAP_REQUIRED
+risk: CRITICAL
+registered: true
+executable: false
+directExecutionSupported: false
+executionPath: registration-only
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001"
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  autoRollbackOnFailure: true
+scope:
+  keyVaultName: koreconfigsa
+  registrySecretName: KORENET-TRUSTED-AUTHORITY-REGISTRY-JSON
+  authorityId: bryan-maiden
+  targetKeyId: https://koreconfigsa.vault.azure.net/keys/rb-approval-bryan-maiden/8acb7ff3657f4f9b801b7c58111e6cf6
+  mutableFields: [publicKeyPem]
+  preservedFields: [authorityId, enabled, roles, sourceChannels, algorithms]
+requiredParameters: [authorityId, targetKeyId, executionIntentObject]
+optionalParameters: [execute]
+invariants:
+  - private key material never leaves Azure Key Vault
+  - only the publicKeyPem field for the exact authorityId may change
+  - the target key must be enabled RSA with sign and verify operations
+  - the generated public key must verify a challenge signature made by the target Key Vault key
+  - the current registry secret version and public-key fingerprint are recorded before mutation
+  - registry schema validation and duplicate-authority checks pass before and after mutation
+  - PNR must be Armed and the kill switch must be clear before mutation
+  - executor restart and a signed no-op approval probe must pass after rotation
+  - any failed post-write check restores the previous registry secret version
+bootstrap:
+  required: true
+  # Retained as a deliberate control for a CRITICAL registry mutation, no longer because of circularity.
+  reason: An independent operator must attest a change to the registry that authorizes every runbook approval.
+  authority: independent Phase-0 governance operator
+  sourceChannel: owner-confirmed-governance-recovery
+  privateKeyExportAllowed: false
+  circularityResolved:
+    date: "2026-09-23"
+    supersededReason: The live registry rejects signatures from both enabled rb-approval-bryan-maiden key versions, so the registry cannot safely authorize its own repair.
+    evidence:
+      - RB-KOREORACLE-REPAIR-001 completed with exitCode 0 on an envelope signed by the scope.targetKeyId version 8acb7ff3657f4f9b801b7c58111e6cf6, and a signed APPROVAL_ACCEPTANCE_RECEIPT was issued for authorityId bryan-maiden.
+      - runbooks_getAuthorityProvenance for authorityId bryan-maiden returned five accepted approval records dated 2026-09-23, every one integrityValid true.
+implementation:
+  status: BLOCKED_IMPLEMENTATION_NOT_BUILT
+  dispatcherBound: false
+  activationRequirements:
+    - independently attest the current registry fingerprint
+    - verify the target Key Vault public key and challenge signature
+    - implement reviewed public-key-only mutation with exact-version rollback
+    - add unit and integration tests
+    - deploy the executor through the Phase-0 bootstrap path
+    - verify live registration before enabling execution

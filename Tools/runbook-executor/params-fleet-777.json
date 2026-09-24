@@ -1,0 +1,8 @@
+{
+  "digestsManifestSha256": "5f201ce8b297b0039df3fd2710b42b90d46a1ef88fed027b3d43bdb75c3c5988",
+  "verificationOnly": true,
+  "scaleZeroToOne": true,
+  "batchOffset": 0,
+  "batchSize": 50,
+  "maxFailures": 3
+}

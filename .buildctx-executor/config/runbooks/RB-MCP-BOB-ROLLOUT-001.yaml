@@ -1,0 +1,75 @@
+runbookId: RB-MCP-BOB-ROLLOUT-001
+title: Bob MCP Immutable Image Upgrade
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MCP-BOB-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+  existingDeploymentRequired: true
+  imageOnly: true
+  modifiesCredentials: false
+  modifiesRbac: false
+  modifiesConfiguration: false
+
+target:
+  context: akskoreneet
+  namespace: korenet-copilot
+  deployment: mcp-bob
+  container: mcp-bob
+  imageRepository: korenetsacr.azurecr.io/mcp/bob
+
+requiredParameters:
+  - image
+  - rollbackImage
+  - sourceCommit
+  - rollbackOnFailure
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ROLLOUT_MCP_BOB
+  verificationOnly: false
+  movesMoney: false
+
+verification:
+  - authenticatedBaselineSuiteReadiness
+  - rollbackDigestAttestedByReadyPod
+  - serverSideImageDryRun
+  - rolloutStatus
+  - exactTargetDigest
+  - targetDigestAttestedByReadyPod
+  - https://mcp-bob.korenet.cloud/readyz
+  - statusEqualsReady
+  - serviceEqualsMcpBobServer
+
+limitations:
+  - Suite readiness does not attest executor credential files or downstream authentication.
+  - Source commit and image provenance must be reviewed before signing approval.
+  - First deployment and credential provisioning are separate operations.
+
+rollback:
+  restoreImage: rollbackImage
+  verifyRollout: true
+  verifyReadyPodDigest: true
+  verifySuiteReadiness: true
+  reportVerifiedOrFailed: true
+
+implementation:
+  executionPath: in-process-exact-target-rollout
+  module: Tools/runbook-executor/src/omegaFinalRolloutRunbook.ts
+  readinessTransport: mTLS-TLS1.3
+  requiredCredentialFileSettings:
+    - BOB_ROLLOUT_CLIENT_CERT_FILE
+    - BOB_ROLLOUT_CLIENT_KEY_FILE
+    - BOB_ROLLOUT_CA_FILE

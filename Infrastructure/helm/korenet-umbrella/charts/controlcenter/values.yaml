@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/controlcenter
   pullPolicy: Always
-  tag: "77.7.7@sha256:f419b2ae3f377e09166bcb44877428732e7c00eec153411d3cae91dd80c81a57"
+  tag: "77.7.7@sha256:0afab567d9cebd7615f0141f2298c53e90a99f5439dde9cc6bad9c0a8c0dd2e4"
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''

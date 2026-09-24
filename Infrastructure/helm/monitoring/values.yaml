@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/monitoring
-  tag: "77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
+  tag: "77.7.7@sha256:daed4867150a8d037a83e3e7a669beff3f79c5ece9e8769f572fe2dddcb56264"
   pullPolicy: Always
 service:
   type: ClusterIP

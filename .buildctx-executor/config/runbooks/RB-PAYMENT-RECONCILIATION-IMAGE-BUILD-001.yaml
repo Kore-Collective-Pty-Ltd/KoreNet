@@ -1,0 +1,47 @@
+runbookId: RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001
+version: "1.0.0"
+status: ACTIVE
+title: PaymentReconciliation Immutable Image Build
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  deploysResources: false
+  buildsImages: true
+  sourceMustEqualMainHead: true
+  immutableDigestOutputRequired: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+
+requiredParameters:
+  - sourceSha
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+executionIntent:
+  runbookId: RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001
+  requestedAction: BUILD_PAYMENT_RECONCILIATION_IMAGE
+  movesMoney: false
+  deploymentPerformed: false
+
+outputs:
+  - paymentReconciliationImageDigest
+  - workflowRunId
+  - workflowRunUrl
+
+implementation:
+  executionPath: github-workflow-dispatch
+  workflowPath: .github/workflows/payment-reconciliation-image-build.yml
+  scriptPath: Scripts/rb_payment_reconciliation_image_build_001.py
+
+boundaries:
+  - builds only PaymentReconciliation.Module/Dockerfile
+  - emits one correlation-bound immutable digest receipt
+  - performs no Kubernetes, AKS, Entra, Graph, payment, settlement, ledger, or rollout mutation
+  - deployment requires a separately reviewed and registered rollout contract

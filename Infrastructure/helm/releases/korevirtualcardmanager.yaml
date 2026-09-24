@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korevirtualcardmanager
-  tag: "77.7.7@sha256:254a7d8a8633dc8726fb3f7633306c0948357f9d806039f6dcec09e26f95798c"
+  tag: "77.7.7@sha256:4421bd62cd4ced8b5aeb1299de2c6385aa3225f9dc7c42654abd123ae6440bcc"
   pullPolicy: Always
 env:
 - name: ASPNETCORE_ENVIRONMENT
