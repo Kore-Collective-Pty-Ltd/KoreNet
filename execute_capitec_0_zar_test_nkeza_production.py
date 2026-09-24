@@ -38,10 +38,13 @@ class Capitec0ZARTestProductionTransfer:
         self.uetr = str(uuid.uuid4())
 
         self.jwt_token = os.getenv("JWT_BEARER", "")
-        self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-lick_key = _lick_shim()
-if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
+        self.lick_key = _lick_shim()
+        if not self.lick_key:
+            raise RuntimeError(
+                "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+            )
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 
         self.amount = 0.00
@@ -88,7 +91,7 @@ if not lick_key:
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         canonical_string = f"{body}\n{timestamp}"
         signature = hmac.new(
-            self.lick_key.encode("utf-8"),
+            self.lick_key,
             canonical_string.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
