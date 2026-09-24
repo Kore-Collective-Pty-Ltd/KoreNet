@@ -62,7 +62,7 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   host: koretradex.korenet.cloud
   annotations:
