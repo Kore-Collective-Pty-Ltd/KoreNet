@@ -92,6 +92,78 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '500': { $ref: '#/components/responses/DependencyError' }
         '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v1/kyc/status:
+    get:
+      operationId: getKoreBankKycStatus
+      x-ms-visibility: important
+      x-required-module: Profile
+      description: Compact pre-spend KYC state for the signed-in employee. Status view is a permitted non-spending function and stays reachable while the decision is pending. Carries verification references only; identity documents are never stored or returned. Response is not cacheable.
+      responses:
+        '200':
+          description: KYC decision summary. spendingAllowed is true only when the state is APPROVED and the minimum evidence verifies.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [state, spendingAllowed, reasonCode, correlationId]
+                properties:
+                  state: { type: string, enum: [PENDING, APPROVED, REJECTED, EXPIRED, REVIEW_REQUIRED, UNKNOWN] }
+                  spendingAllowed: { type: boolean }
+                  reasonCode:
+                    type: string
+                    nullable: true
+                    enum: [KYC_PENDING, KYC_REJECTED, KYC_EXPIRED, KYC_REVIEW_REQUIRED, IDENTITY_DOCUMENT_MISSING, RESIDENTIAL_ADDRESS_MISSING, IDENTITY_DOCUMENT_VERIFICATION_FAILED, RESIDENTIAL_ADDRESS_VERIFICATION_FAILED, null]
+                  kycVerificationId: { type: string, nullable: true }
+                  verifiedAtUtc: { type: string, nullable: true }
+                  correlationId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v1/kyc:
+    get:
+      operationId: getKoreBankKyc
+      x-ms-visibility: advanced
+      x-required-module: Profile
+      description: Full pre-spend KYC decision posture for the signed-in employee — minimum requirement satisfaction, blockers, evidence references and the spending function lists. Response is not cacheable.
+      responses:
+        '200':
+          description: KYC decision detail. Evidence carries verification references only, never document images.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [state, spendingAllowed, reasonCode, blockers, minimumRequirement, evidence, spendingFunctionsBlockedUntilApproved, nonSpendingFunctionsPermitted, correlationId]
+                properties:
+                  state: { type: string, enum: [PENDING, APPROVED, REJECTED, EXPIRED, REVIEW_REQUIRED, UNKNOWN] }
+                  spendingAllowed: { type: boolean }
+                  reasonCode: { type: string, nullable: true }
+                  blockers: { type: array, items: { type: string } }
+                  minimumRequirement:
+                    type: object
+                    required: [governmentIssuedIdentification, residentialAddress]
+                    properties:
+                      governmentIssuedIdentification:
+                        type: object
+                        required: [required, minimumDocuments, satisfied]
+                        properties:
+                          required: { type: boolean, enum: [true] }
+                          minimumDocuments: { type: integer, enum: [1] }
+                          acceptedDocumentTypes: { type: array, items: { type: string } }
+                          satisfied: { type: boolean }
+                      residentialAddress:
+                        type: object
+                        required: [required, verificationRequired, satisfied]
+                        properties:
+                          required: { type: boolean, enum: [true] }
+                          verificationRequired: { type: boolean, enum: [true] }
+                          satisfied: { type: boolean }
+                  evidence: { type: object, additionalProperties: true }
+                  spendingFunctionsBlockedUntilApproved: { type: array, items: { type: string } }
+                  nonSpendingFunctionsPermitted: { type: array, items: { type: string } }
+                  correlationId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/DependencyError' }
   /api/v2/profile:
     get:
       operationId: getKoreBankProfileV2

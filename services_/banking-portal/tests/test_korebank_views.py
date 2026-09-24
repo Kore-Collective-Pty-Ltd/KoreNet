@@ -671,7 +671,10 @@ def test_openapi_matches_versioned_read_routes(portal) -> None:
     module, _ = portal
     contract = yaml.safe_load((SERVICE_ROOT / "openapi.v2.yaml").read_text(encoding="utf-8"))
     routes = {rule.rule for rule in module.app.url_map.iter_rules() if rule.rule.startswith("/api/v2/")}
-    documented_v1 = {"/api/v1/platform-handoff", "/api/v1/continuity"}
+    documented_v1 = {
+        "/api/v1/platform-handoff", "/api/v1/continuity",
+        "/api/v1/kyc", "/api/v1/kyc/status",
+    }
     assert set(contract["paths"]) == routes | documented_v1
     assert documented_v1.issubset({rule.rule for rule in module.app.url_map.iter_rules()})
     operation_ids = []

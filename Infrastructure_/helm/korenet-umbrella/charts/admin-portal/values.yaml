@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/admin-portal
   pullPolicy: Always
-  tag: deploy-20260613-prime-infinity
+  tag: 77.7.7
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "documentType": "banking_platform_handoff",
   "employeeBankingHandoffId": "KOREBANK-EMPLOYEE-ONLINE-BANKING-20260919-001",
   "platform": "korebank.korenet.cloud",
@@ -41,6 +41,87 @@
         "documented, scoped and logged security investigations"
       ],
       "enforcementStatus": "NOT_VERIFIED"
+    },
+    "preSpendKyc": {
+      "requiredBeforeSpending": true,
+      "gate": "FAIL_CLOSED",
+      "implementationStatus": "IMPLEMENTED",
+      "deploymentVerification": "PENDING",
+      "providerCertification": "UNKNOWN",
+      "enforcement": {
+        "envFlag": "KOREBANK_REQUIRE_PRESPEND_KYC",
+        "deployedDefault": "disabled",
+        "decisionSources": ["KOREBANK_KYC_REGISTER", "KOREBANK_KYC_PATH"]
+      },
+      "minimumRequirement": {
+        "governmentIssuedIdentification": {
+          "required": true,
+          "minimumDocuments": 1,
+          "acceptedDocumentTypes": [
+            "passport",
+            "drivers_license",
+            "provincial_or_state_identity_card",
+            "national_identity_card",
+            "other_provider_approved_government_identification"
+          ]
+        },
+        "residentialAddress": {
+          "required": true,
+          "addressType": "home_or_primary_residential_address",
+          "verificationRequired": true
+        }
+      },
+      "states": ["PENDING", "APPROVED", "REJECTED", "EXPIRED", "REVIEW_REQUIRED"],
+      "reasonCodes": [
+        "KYC_PENDING",
+        "KYC_REJECTED",
+        "KYC_EXPIRED",
+        "KYC_REVIEW_REQUIRED",
+        "IDENTITY_DOCUMENT_MISSING",
+        "RESIDENTIAL_ADDRESS_MISSING",
+        "IDENTITY_DOCUMENT_VERIFICATION_FAILED",
+        "RESIDENTIAL_ADDRESS_VERIFICATION_FAILED"
+      ],
+      "spendingFunctionsBlockedUntilApproved": [
+        "card_usage",
+        "merchant_payment",
+        "cash_withdrawal",
+        "wallet_funding",
+        "wallet_transfer",
+        "bank_transfer",
+        "wire_transfer",
+        "SWIFT",
+        "Interac_e_Transfer",
+        "Wise",
+        "foreign_exchange",
+        "beneficiary_payment",
+        "scheduled_payment",
+        "recurring_payment",
+        "external_payment_rail_access"
+      ],
+      "nonSpendingFunctionsPermitted": [
+        "secure_sign_in",
+        "profile_completion",
+        "KYC_document_submission",
+        "KYC_status_view",
+        "support_contact",
+        "mandatory_disclosure_view"
+      ],
+      "gatedEndpoints": {
+        "transfer_submit": "bank_transfer",
+        "api_fx_convert": "foreign_exchange",
+        "api_cards_wallet_provision": "card_usage"
+      },
+      "endpoints": {
+        "decision": "/api/v1/kyc",
+        "status": "/api/v1/kyc/status"
+      },
+      "privacyControls": [
+        "identity documents are never stored by the portal",
+        "decision records carry verification results and receipt references only",
+        "privileged access to KYC records is logged",
+        "KYC records are segregated from general HR records"
+      ]
     }
   },
   "verification": {
@@ -261,6 +342,7 @@
       "commercialAgreements": "UNKNOWN",
       "securityAssessment": "UNKNOWN",
       "networkCertification": "UNKNOWN",
+      "kycGoLive": "UNKNOWN",
       "productionReadiness": "MISSING",
       "employeePrivacy": "MISSING",
       "activationEligibility": "MISSING",

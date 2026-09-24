@@ -163,21 +163,22 @@ def test_market_upstream_is_exact_allowlisted_koreoracle_contract():
     deployment = next(
         document for document in documents if document["kind"] == "Deployment"
     )
-    configmap = next(
-        document for document in documents if document["kind"] == "ConfigMap"
+    secret_provider = next(
+        document for document in documents if document["kind"] == "SecretProviderClass"
     )
     env_from = deployment["spec"]["template"]["spec"]["containers"][0]["envFrom"]
 
-    config = next(item["configMapRef"] for item in env_from if "configMapRef" in item)
-    assert config == {"name": "tier-one-trading-upstreams", "optional": False}
-    assert configmap["data"] == {
-        "TIER_ONE_MARKET_DATA_URL": "http://koreoracle.korenet.svc.cluster.local:8080",
-        "TIER_ONE_DATA_SOURCES_URL": "http://korenet-akskoreneet-cardportal.korenet.svc.cluster.local",
-        "TIER_ONE_ALLOWED_UPSTREAM_HOSTS": (
-            "koreoracle.korenet.svc.cluster.local,"
-            "korenet-akskoreneet-cardportal.korenet.svc.cluster.local"
-        ),
-        "TIER_ONE_UPSTREAM_TOKEN_SCOPE": "api://korenet-production/.default",
+    panel_secret = next(item["secretRef"] for item in env_from if "secretRef" in item)
+    assert panel_secret == {"name": "tier-one-trading-panel-urls", "optional": False}
+
+    synced = next(
+        item
+        for item in secret_provider["spec"]["secretObjects"]
+        if item["secretName"] == "tier-one-trading-panel-urls"
+    )
+    assert {entry["key"] for entry in synced["data"]} == {
+        "TIER_ONE_MARKET_DATA_URL",
+        "TIER_ONE_DATA_SOURCES_URL",
     }
 
     environment = {

@@ -54,9 +54,13 @@ jobs:
             echo 'KCM1 bundle contains the generic VIP login surface'
             exit 1
           fi
+          if grep -q 'trading.korenet.cloud' build/static/js/main.*.js; then
+            echo 'KCM1 payroll bundle must not cross-link the Trading domain'
+            exit 1
+          fi
           test "$(grep -o '<title>KoreNet VIP Portal</title>' public/index.html | wc -l)" = "1"
 
-      - name: Initialize isolated Azure CLI cache
+      - name: Isolate Azure CLI configuration
         shell: bash
         run: |
           AZURE_CONFIG_DIR="${RUNNER_TEMP}/.azure-kcm1-${GITHUB_RUN_ID}"
