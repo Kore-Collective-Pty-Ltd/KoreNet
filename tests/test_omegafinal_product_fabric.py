@@ -93,6 +93,16 @@ def test_missing_product_fabric_mode_is_rejected() -> None:
         verifier.validate(REPO_ROOT, document)
 
 
+@pytest.mark.parametrize("mode", ["OMEGAFINAL", "OMEGA_FULL"])
+def test_supported_product_fabric_modes_preserve_validation(mode) -> None:
+    document = _contract()
+    original = copy.deepcopy(document)
+    document["mode"] = mode
+    assert verifier.validate(REPO_ROOT, document) == verifier.validate(REPO_ROOT)
+    assert document["governance"] == original["governance"]
+    assert document["executionMode"] == original["executionMode"]
+
+
 def test_release_scope_ingress_ownership_is_exclusive() -> None:
     owners = verifier._validate_release_ingress_exclusivity(
         [

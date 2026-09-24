@@ -43,7 +43,7 @@ spec:
       containers:
       - name: korenet-staging-fastapi
         # Override the tag at apply time via kustomization.yaml `images:`.
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:staging
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:77.7.7
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000

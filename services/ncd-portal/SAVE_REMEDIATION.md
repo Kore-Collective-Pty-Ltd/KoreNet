@@ -338,6 +338,165 @@ uncertain; manually resubmitting the instrument is not a safe replay mechanism.
   production configuration and rollout remain unverified. Publication follows
   persistence; there is no distributed atomicity or replay across those stores.
 
+## OMEGA_FULL Follow-up: Local Candidate
+
+The following additions are implemented locally and have not been published or
+deployed. They preserve the existing human RBAC/BPM and agent/runbook boundaries.
+
+- Shared profile flags now respect an explicitly disabled primary setting instead
+  of falling through to an enabled alias or default. Blank/unset primary settings
+  still consult their aliases. Existing defaults remain unchanged.
+- The product-fabric runtime and offline verifier accept canonical `OMEGA_FULL`
+  as well as legacy `OMEGAFINAL`. The runtime rejects unsupported modes and reports
+  `operatingMode=OMEGA_FULL` with `modeEvidenceScope=CONFIGURATION_ONLY`. The source
+  contract and its governance/execution settings are not rewritten. This is a
+  compatible name for the existing fabric contract, not a new authority grant,
+  external-delivery attestation or assertion that all integrations are active.
+- `GET /api/download/<filename>?existing_only=true` serves an existing file without
+  cleanup, regeneration or registry writes. It returns a non-cacheable response
+  marked `X-NCD-Document-Source: existing-file`. A missing file returns
+  `404 NCD-DOC-NOT-FOUND`, scoped to the serving replica; this does not prove the
+  document is absent from another replica or external store. Invalid option values
+  are rejected. Omitting the option preserves the existing download behavior.
+  The existing authentication boundary is unchanged.
+
+The combined shared-profile, control-center, product-fabric and NCD regression
+selection passed **385 tests** after formatting. This includes executable tests
+for flag precedence, runtime/offline mode acceptance and rejection, governance
+preservation, exact document bytes and absence of cleanup/regeneration calls.
+These tests use local fixtures; they are not authenticated production checks.
+
+Still outstanding:
+
+- Provider-backed funding/settlement linkage needs approved connector and
+  transaction mappings plus an artifact/provenance verification contract. No
+  mapping or receipt is inferred from an amount, name or editable status flag.
+- Original R60bn and Chase documents and authenticated portal access are required
+  for document-specific put/call and post-deploy workflow verification.
+- Durable change-notification replay is now implemented in the local candidate
+  described below. Production migration, consumer adoption and activation remain
+  pending; legacy lifecycle publication is not automatically made transactional.
+- End-to-end delivery receipts for Teams, Copilot, Fabric and other configured
+  surfaces remain unverified. Catalogue presence is not delivery evidence.
+- These additions need an isolated release review, build and separately confirmed
+  rollout. The earlier completed NCD rollout did not include this follow-up.
+
+## Durable NCD Change Feed: Local Candidate (2026-09-23)
+
+The PostgreSQL store now supports an opt-in transactional outbox in
+`korenet_infrastructure/persistence/ncd_event_outbox.py`. Successful single-record
+insert, update (including revision capture), and delete stage a
+`NCD.RegistryChanged` notification using the same cursor and transaction. If
+staging fails, the instrument change and revision roll back together. No
+production database was modified during implementation.
+
+The event contains an immutable message ID, tenant, correlation/causation IDs,
+UTC timestamp, operation, NCD/KoreID identity and a SHA-256 snapshot digest. It
+does not include amounts, account details, document content or the complete
+instrument. The digest is local integrity evidence, not bank or depository
+attestation. This is a new change-notification feed on `ncd-instruments`, not a
+replacement for the portal's existing `INSTRUMENT_ISSUED` or `NCD.Saved` messages.
+Existing subscribers must explicitly adopt this event contract. No historic
+notifications are backfilled or replayed automatically.
+
+The bounded relay uses PostgreSQL `FOR UPDATE SKIP LOCKED`, a committed lease
+token, a 120-second lease, capped exponential retry delay and at most five
+attempts. It acknowledges the outbox row only after broker acknowledgment and
+only while it still owns the unexpired lease. A crash or ambiguous send may
+redeliver the same message ID. Expired final-attempt leases become visible dead
+letters rather than being retried forever. It never replays an instrument save,
+approval, payment or settlement. Ordering across multiple workers is not promised.
+
+Consumers can use `consume_once(connect, consumer_id, payload, handler)` to insert
+an inbox record and apply their database projection with the supplied cursor in
+one transaction. A duplicate is ignored only when its payload hash matches;
+conflicting content is rejected. Failed handler writes and deduplication records
+roll back together. Exactly-once effects apply only to writes on that transaction:
+external HTTP, Teams, Fabric and other side effects need their own idempotent
+delivery adapter/outbox. Consumers acknowledge their broker message only after
+this transaction commits, and must abandon/dead-letter failures appropriately.
+
+### Configuration And Activation
+
+1. Build and review a new immutable NCD image containing this follow-up. The
+  previously deployed image does not contain it. Keep outbox mode disabled
+  while verifying the existing authoritative PostgreSQL registry and tenant.
+2. Through an approved migration path, provision the outbox and inbox DDL using
+  the module's `--provision` mode in the configured dashboard database. This
+  mode performs DDL and is not a read-only check; it was run only against the
+  disposable test database here. No production migration was submitted.
+3. Configure `NCD_EVENT_OUTBOX_ENABLED=true` and the actual UUID in
+  `NCD_EVENT_TENANT_ID` on the portal. An explicitly conflicting instrument
+  tenant is rejected. File-store fallback and whole-registry replacement are
+  refused in this mode, because they cannot provide this transaction contract.
+  Provision/seed the existing registry before activation. No new tenant grant
+  or authority is introduced by these settings.
+4. Configure the relay's `KORENET_PG_CONNECTION_STRING` through the existing
+  approved secret reference, `KORENET_DASHBOARD_DB` to the same database,
+  `NCD_EVENT_SERVICEBUS_NAMESPACE` to the approved Service Bus hostname, and
+  the same tenant/enable settings. Delivery uses `DefaultAzureCredential`;
+  provision least-privilege Data Sender access on the lifecycle/error topics
+  through the existing identity approval process, not inline credentials.
+5. `python -m korenet_infrastructure.persistence.ncd_event_outbox --render-job`
+  renders a suspended CronJob. It additionally requires `NCD_OUTBOX_IMAGE`
+  (NCD image digest), `NCD_OUTBOX_NAMESPACE`, `NCD_OUTBOX_SERVICE_ACCOUNT`,
+  `NCD_OUTBOX_DB_SECRET_NAME` and `NCD_OUTBOX_DB_SECRET_KEY`. It does not apply
+  anything or connect to PostgreSQL/Service Bus. The spec uses non-root UID1002,
+  a read-only filesystem, dropped capabilities, resource limits, a 90-second
+  job deadline, no job retries and `concurrencyPolicy=Forbid`. The deadline is
+  shorter than the lease; interrupted work is recovered by later runs.
+6. Review and deploy the suspended schedule through the governed deployment path.
+  Verify consumer handling/deduplication and existing infrastructure-error topic
+  routing to Teams, then authorize activation. No schedule was applied here.
+  The command without mode flags runs one bounded relay batch; it is not a daemon.
+7. `--status` performs a tenant-filtered read-only query returning queue counts,
+  oldest timestamps and expired leases. It explicitly reports
+  `consumerDeliveryVerified=false`: broker acknowledgment is not downstream
+  delivery evidence. Dead-lettered rows are retained; there is no automatic
+  requeue or purge. Recover them only after diagnosing the failure and reviewing
+  the original immutable message ID and consumer deduplication state.
+
+Delivery failures emit sanitized correlated JSON and attempt publication to
+`korenet-infrastructure-errors`. Error-routing failures are also logged and return
+a failing worker exit; exception messages and credentials are not exposed. The
+worker cannot guarantee alert delivery during a broker outage. Monitor its job
+failures and queue status independently. Teams receipt remains unverified.
+
+### Validation
+
+The combined NCD/shared-contract suite passed **444 tests**. The outbox suite
+passed **59 tests** against a disposable localhost-only PostgreSQL16 database,
+then passed again in a clean environment with only pytest and psycopg2-binary.
+The JUnit report independently confirmed zero failures, errors or skips. Tests
+cover atomic rollback, revision preservation, concurrent leasing, retry identity,
+lease loss, dead-letter exhaustion, tenant isolation, transactional consumer
+deduplication, sanitized alerts, non-submitting job rendering and read-only status.
+Broker calls are mocked; no production event or instrument was submitted.
+
+The portal requirements now explicitly include `azure-identity>=1.17.0,<2` for
+the relay's managed-identity adapter. Mocked-SDK tests cover acknowledgment,
+resource cleanup on success/failure, stable message IDs, allowlisted topics and
+rejection of malformed namespaces or envelope metadata before credentials are
+created. Dependency and Dockerfile changes trigger the focused CI workflow.
+
+A local-only validation image layered these candidate modules and requirements
+onto the previously verified NCD runtime. Its offline smoke check passed as
+UID1002 with networking disabled, read-only filesystem and dropped capabilities:
+Azure Identity 1.17.1 and Service Bus 7.14.3 imported, real SDK message construction
+worked, and suspended job rendering succeeded. No credentials were instantiated
+and the portal application was not started. This overlay is not a clean-source
+release build, was not pushed, and is not production deployment evidence.
+
+`.github/workflows/ncd-outbox-ci.yml` runs this suite with an isolated PostgreSQL
+service and rejects skipped tests. The workflow YAML was parsed and its boundaries
+validated locally; the workflow has not been published or run on GitHub yet.
+
+Still external/unverified: provider-backed funding and settlement artifacts,
+original-document terms and signatures, authenticated browser acceptance,
+downstream delivery receipts, live identity grants and migration/rollout. No
+claim of full OmegaFinal operational or financial readiness follows from these
+local tests.
+
 ## Focused Verification
 
 The latest side-effect-free local regression selection passed 106 tests covering

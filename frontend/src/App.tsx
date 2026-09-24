@@ -82,7 +82,6 @@ function AppContent() {
               <a href="/issuance-controls" className="nav-link">Issuance</a>
               <a href="/apex-operations" className="nav-link">Apex Operations</a>
               <a href="/payroll-readiness" className="nav-link">Payroll</a>
-              <a href="https://trading.korenet.cloud" className="nav-link">Trading Platform</a>
             </nav>
           </div>
         </header>
