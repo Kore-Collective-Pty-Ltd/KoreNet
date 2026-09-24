@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korecardgateway
-  tag: 77.7.7
+  tag: "77.7.7@sha256:ba4702230a9d168d8cc514e7ec8ffd0ac877187cdc85a9e785461834755e883c"
   pullPolicy: Always
 ingress:
   enabled: true

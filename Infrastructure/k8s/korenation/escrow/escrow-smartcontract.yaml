@@ -144,7 +144,7 @@ spec:
             topologyKey: kubernetes.io/hostname
       containers:
       - name: escrow
-        image: korenetsacr.azurecr.io/escrow:77.7.7
+        image: korenetsacr.azurecr.io/escrow:77.7.7@sha256:1c642495e16383d9040ccdb354cb29aedde7fca31e215b72ff8c778d394fb809
         imagePullPolicy: Always
         ports:
         - name: http
