@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "PROOF_OF_PAYMENT",
+  "documentId": "POP-7A4B6904",
+  "bankSide": "sender",
+  "uetr": "d3f6f0bf-5bdb-4321-b3f0-3111ae837ff9",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-500204",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "81402422818",
+  "beneficiaryAccountNumber": "81402422818",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "810090.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mazhar Iqbal",
+  "transactionRef": "EFT-EMP-500204-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:17:54Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-POP-7A4B6904",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "c997cd5e6b8c0df9b9ccddb6d07171fc11cebfd5de6b2da1fd09e90de27ca60a",
+    "lickVersion": "V6"
+  }
+}

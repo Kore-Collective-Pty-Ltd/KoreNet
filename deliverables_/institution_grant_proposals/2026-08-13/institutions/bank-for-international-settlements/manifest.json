@@ -1,0 +1,57 @@
+{
+  "schema": "korenet.institution-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "institution": "Bank for International Settlements",
+  "abbreviation": "BIS",
+  "registryType": "Central Bank Cooperation",
+  "registryHeadquarters": "Basel",
+  "currency": "CHF",
+  "configuredFxRate": "0.91",
+  "proposedGrantUsd": "500000000000.00",
+  "calculatedCurrencyEquivalent": "455000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Institutional Development Proposal Cover Letter",
+      "sha256": "e0e35118c94175bbcdae1b2436137148cf73ccc0560208e594a94b769a98d28e",
+      "sizeBytes": 3742
+    },
+    {
+      "filename": "01_Executive_Institution_Proposal.pdf",
+      "title": "Executive Institution Grant Proposal",
+      "sha256": "c9773c4fabdb48cdf998aeb1765ac00dcbe0c61d41cb4dc0015b21376af12cd3",
+      "sizeBytes": 4120
+    },
+    {
+      "filename": "02_Institution_and_Funding_Profile.pdf",
+      "title": "Institution and Funding Profile",
+      "sha256": "a751451d00c41f3aac4c1a41b054f514c75364c34c23256f2b2ac5dae8451f97",
+      "sizeBytes": 3720
+    },
+    {
+      "filename": "03_Technical_Integration_Overview.pdf",
+      "title": "Technical Integration Overview",
+      "sha256": "cb897863f81bb0925a0460c4a5d8c4d08263d17db404f5d8c7ab5ae179e5ccc8",
+      "sizeBytes": 3907
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "ff3a34899e7e8e2643f68c40ebd9b50ebe3fb15b1276b1931ab5f009aad5f9e1",
+      "sizeBytes": 3773
+    },
+    {
+      "filename": "05_Implementation_and_Engagement_Plan.pdf",
+      "title": "Implementation and Engagement Plan",
+      "sha256": "f428cb4211d7f2b50a3b54c839a26df25942adee3f375c7ed5c0820951468178",
+      "sizeBytes": 4956
+    }
+  ]
+}

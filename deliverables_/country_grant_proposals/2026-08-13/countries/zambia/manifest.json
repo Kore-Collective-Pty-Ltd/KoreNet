@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Zambia",
+  "iso2": "ZM",
+  "iso3": "ZMB",
+  "region": "Africa",
+  "capital": "Lusaka",
+  "centralBank": "Bank of Zambia",
+  "currency": "ZMW",
+  "configuredFxRate": "26.5",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "1325000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "b54367e1bb77d94f90706c89401984689a6000649836807b075f0b50745073ca",
+      "sizeBytes": 3757
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "5f9341c4f6ecf4b700a11242fb3f860d03957e08b3a2949608608aaaa74d2b9c",
+      "sizeBytes": 4106
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "365e0b2a0c7cbb1db0f6a0ba46c6e582e6363cf8757e615139f00a4159e7a2d3",
+      "sizeBytes": 3821
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "306c525c07fb68c79661e4cb391155d729e161f83218f03b27b6636e73f7ff29",
+      "sizeBytes": 3915
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "ecfb549adef0eddac27399815c07296c1572e6f74318801a62ada03f532b62c4",
+      "sizeBytes": 3803
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "2a04081d3a25d6e11d1870e9a6a4997c22934120790566ef8b1a310d366ac2be",
+      "sizeBytes": 4947
+    }
+  ]
+}

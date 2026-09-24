@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-829087",
+  "fullName": "Chen Wei",
+  "folder": "Chen_Wei_EMP-829087",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-9EFD2BDC662D",
+  "grossAmount": 49987.0,
+  "netPay": 38989.86,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-829087-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44838.34",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-829087-B1589EAA",
+    "bankReference": "BK-REF-19A0B7E0E446",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-829087-USD",
+    "creditLineTokens": [
+      "CLT-DISB-829087-5A74EA1F",
+      "CLT-STAT-829087-564C39A8"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-829087-5A74EA1F"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-829087-564C39A8"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-829087-CPR-202606",
+    "korechainAnchor": "17bd70fad4f314be70b9b67c210f753444ea33ed3ac8bef4c27bb33317b0e6e5",
+    "uetr": "9115c923-8995-c6b4-f55a-6d4cfd0567af",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-829087",
+    "amount": 38989.86,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-829087",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 49987.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-9EFD2BDC662D"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-5D11D688B45D",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "9115c923-8995-c6b4-f55a-6d4cfd0567af"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-829087",
+    "fullName": "Chen Wei",
+    "currency": "USD",
+    "grossAmount": 49987.0,
+    "netPay": 38989.86,
+    "settledAmount": 38989.86,
+    "availableM1": 38989.86,
+    "expectedM1": 38989.86,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 38989.86,
+      "beneficiaryBankCredit": 38989.86,
+      "outstandingBalance": 0.0,
+      "availableM1": 38989.86,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-829087",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-829087-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-829087-5A74EA1F",
+      "CLT-STAT-829087-564C39A8"
+    ],
+    "bankReference": "BK-REF-19A0B7E0E446",
+    "bankConfirmationId": "CLCONF-829087-B1589EAA",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-5D11D688B45D",
+    "uetr": "9115c923-8995-c6b4-f55a-6d4cfd0567af",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://korenet.cloud/schemas/genesis-replay-batch/v1",
+  "batchId": "REPLAY-BATCH-20251229-001",
+  "version": "1.0.0",
+  "createdAt": "2025-12-29T15:30:00Z",
+  "createdBy": "Benjii Ops Engineer",
+  "mode": "DRAFT_ONLY",
+  "status": "STAGED_NOT_SENT",
+  "humanAck": {
+    "required": true,
+    "mode": "SINGLE_STEP",
+    "allowedActors": ["bryan@korenet.cloud"],
+    "ackPhrase": "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+  },
+  "idempotencyConfig": {
+    "keyFormat": "SHA256(transactionId|actionType|preservedRef|version)",
+    "version": "v1",
+    "preserveReferences": true,
+    "noRecreditPolicy": true
+  },
+  "batchConfig": {
+    "maxBatchSize": 250,
+    "throttleMs": 100,
+    "retryPolicy": {
+      "maxRetries": 5,
+      "backoffMultiplier": 2,
+      "initialDelayMs": 1000
+    }
+  },
+  "transactions": [
+    {
+      "_comment": "TEMPLATE - Actual transactions will be populated during execution",
+      "transactionId": "PENDING_SCAN",
+      "idempotencyKey": "PENDING_COMPUTATION",
+      "correlationId": "PENDING_SCAN",
+      "ledgerId": "PENDING_SCAN",
+      "uetr": "PENDING_SCAN",
+      "amount": 0,
+      "currency": "PENDING_SCAN",
+      "beneficiaryRef": "PENDING_SCAN",
+      "channel": "PENDING_SCAN",
+      "actionType": "PENDING_CLASSIFICATION",
+      "preservedRef": "PENDING_SCAN",
+      "bankCode": "PENDING_SCAN",
+      "bankName": "PENDING_SCAN",
+      "status": "DRAFT_NOT_SENT",
+      "channelSpecificFields": {
+        "mt103": {
+          "senderBic": "PENDING_SCAN",
+          "receiverBic": "PENDING_SCAN",
+          "valueDate": "PENDING_SCAN",
+          "instructedAmount": "PENDING_SCAN",
+          "instructedCurrency": "PENDING_SCAN"
+        },
+        "rtgs": {
+          "settlementDate": "PENDING_SCAN",
+          "settlementMethod": "PENDING_SCAN"
+        },
+        "eft": {
+          "branchCode": "PENDING_SCAN",
+          "accountNumber": "PENDING_SCAN"
+        },
+        "blockchain": {
+          "chainId": "PENDING_SCAN",
+          "txHash": "PENDING_SCAN",
+          "blockNumber": "PENDING_SCAN"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "totalTransactions": "PENDING_SCAN",
+    "totalAmount": "PENDING_SCAN",
+    "byBank": {},
+    "byChannel": {},
+    "byCurrency": {},
+    "byActionType": {}
+  },
+  "auditTrail": {
+    "createdAt": "2025-12-29T15:30:00Z",
+    "createdBy": "Benjii Ops Engineer",
+    "batchHash": "PENDING_COMPUTATION",
+    "lickSignature": "PENDING_SIGNATURE"
+  }
+}

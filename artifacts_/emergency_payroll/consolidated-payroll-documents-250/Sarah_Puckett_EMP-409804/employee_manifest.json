@@ -1,0 +1,79 @@
+{
+  "employeeId": "EMP-409804",
+  "fullName": "Sarah Puckett",
+  "folder": "Sarah_Puckett_EMP-409804",
+  "populationStatus": "full",
+  "missingCategories": [],
+  "sourceFolders": [
+    "EPR-RB-20260619004730-3DB4C69A:Sarah_Puckett_EMP-409804",
+    "EPR-RB-20260619183644-52168D14:Sarah_Puckett_EMP-409804",
+    "EPR-RB-20260619191750-7D9F2C71:Sarah_Puckett_EMP-409804",
+    "EPR-RB-20260619193255-12AA1F36:Sarah_Puckett_EMP-409804",
+    "EPR-RB-20260619194703-A9738C86:Sarah_Puckett_EMP-409804",
+    "EPR-RB-20260619210550-FE9A2917:Sarah_Puckett_EMP-409804",
+    "payroll-audit-pack-full:Sarah_Puckett_EMP-409804"
+  ],
+  "documents": {
+    "full_pay_pack": {
+      "canonicalName": "full_pay_pack.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Sarah_Puckett_EMP-409804/Full_Pay_Pack_7.7.7.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "manifest": {
+      "canonicalName": "manifest.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/Sarah_Puckett_EMP-409804/manifest.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "mt910": {
+      "canonicalName": "mt910.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/Sarah_Puckett_EMP-409804/MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "mt950": {
+      "canonicalName": "mt950.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/Sarah_Puckett_EMP-409804/MT950_Payroll_Statement_STAMPED_SEALED.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "proof_of_payment": {
+      "canonicalName": "proof_of_payment.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/Sarah_Puckett_EMP-409804/Proof_of_Payment.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "payslip": {
+      "canonicalName": "payslip.pdf",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619210550-FE9A2917/payments/Sarah_Puckett_EMP-409804/Sarah_Puckett_EMP-409804_Payslip.pdf",
+      "sourceLabel": "EPR-RB-20260619210550-FE9A2917",
+      "linkMode": "symlink"
+    },
+    "employment_contract": {
+      "canonicalName": "employment_contract.pdf",
+      "sourcePath": "artifacts/payroll-audit-pack/20260618_payrun_202606_full/payments/Sarah_Puckett_EMP-409804/Sarah_Puckett_EMP-409804_Employment_Contract.pdf",
+      "sourceLabel": "payroll-audit-pack-full",
+      "linkMode": "symlink"
+    },
+    "transfer_slip": {
+      "canonicalName": "transfer_slip.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/Sarah_Puckett_EMP-409804/Transfer_Slip.json",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "welcome_letter": {
+      "canonicalName": "welcome_letter.txt",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619004730-3DB4C69A/payments/Sarah_Puckett_EMP-409804/Welcome_Letter.txt",
+      "sourceLabel": "EPR-RB-20260619004730-3DB4C69A",
+      "linkMode": "symlink"
+    },
+    "payment_record": {
+      "canonicalName": "payment_record.json",
+      "sourcePath": "evidence/customer-visible-go-live/emergency_payroll/EPR-RB-20260619210550-FE9A2917/payments/Sarah_Puckett_EMP-409804/payment_record.json",
+      "sourceLabel": "EPR-RB-20260619210550-FE9A2917",
+      "linkMode": "symlink"
+    }
+  },
+  "generatedAtUtc": "2026-06-20T13:13:41Z"
+}

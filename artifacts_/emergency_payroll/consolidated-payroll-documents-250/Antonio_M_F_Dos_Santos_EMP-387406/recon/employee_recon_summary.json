@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-387406",
+  "fullName": "Antonio M F Dos Santos",
+  "folder": "Antonio_M_F_Dos_Santos_EMP-387406",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 839500.0,
+  "netPay": 629625.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-387406-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "724068.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-387406-F0249BF1",
+    "bankReference": "BK-REF-07734B782AF7",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-387406-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-387406-3589E2C4",
+      "CLT-STAT-387406-F8F20B1D"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-387406-3589E2C4"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-387406-F8F20B1D"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-387406-CPR-202606",
+    "korechainAnchor": "8c5e18a9af407cf16d68ffaaec90a9244cc768f656ebca4ecc833d12708d49b6",
+    "uetr": "280b528b-d448-0bb3-6c2f-bea68c363cbf",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-387406",
+    "amount": 629625.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-387406",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 839500.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-2073971B40BA",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "280b528b-d448-0bb3-6c2f-bea68c363cbf"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-387406",
+    "fullName": "Antonio M F Dos Santos",
+    "currency": "ZAR",
+    "grossAmount": 839500.0,
+    "netPay": 629625.0,
+    "settledAmount": 629625.0,
+    "availableM1": 629625.0,
+    "expectedM1": 629625.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 629625.0,
+      "beneficiaryBankCredit": 629625.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 629625.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-387406",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-387406-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-387406-3589E2C4",
+      "CLT-STAT-387406-F8F20B1D"
+    ],
+    "bankReference": "BK-REF-07734B782AF7",
+    "bankConfirmationId": "CLCONF-387406-F0249BF1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-2073971B40BA",
+    "uetr": "280b528b-d448-0bb3-6c2f-bea68c363cbf",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

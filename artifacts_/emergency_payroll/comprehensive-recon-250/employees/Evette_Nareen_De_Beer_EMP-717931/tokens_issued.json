@@ -1,0 +1,13 @@
+{
+  "m1Token": "M1-EMP-717931-ZAR",
+  "creditLineTokens": [
+    "CLT-DISB-717931-35C5A2C0",
+    "CLT-STAT-717931-A903BD07"
+  ],
+  "disbursementTokens": [
+    "CLT-DISB-717931-35C5A2C0"
+  ],
+  "statutoryTokens": [
+    "CLT-STAT-717931-A903BD07"
+  ]
+}

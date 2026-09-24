@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-947D1498",
+  "bankSide": "sender",
+  "uetr": "263b5fef-2e03-4536-84ff-1ddd65809e6f",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-638081",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63202164955",
+  "beneficiaryAccountNumber": "63202164955",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "837533.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Asindile E Sipungu",
+  "transactionRef": "EFT-EMP-638081-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:18:26Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-947D1498",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "b51dc16054f4c86b2e6bbf8f836ac39e89fb3ac7606e93f65ff7349b400fed0a",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

@@ -1,0 +1,64 @@
+{
+  "description": "KoreNet Omega 20 — DR (Backup & DR Readiness Intelligence) Azure Service Bus (EventBus) message schemas. Event topic: sentinel-events. Error topic: korenet-infrastructure-errors. Every message carries correlationId + severity + source.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-dr-consumer",
+      "messages": [
+        {
+          "subject": "dr.report",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "LOW", "source": "omega20-dr-intelligence", "eventType": "dr.report" },
+          "body": {
+            "korenet_event": {
+              "eventType": "dr.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "timestamp": "ISO8601",
+              "source": "omega20-dr-intelligence",
+              "data": {
+                "resourceCount": "integer",
+                "allResourcesReady": "boolean",
+                "failingCount": "integer",
+                "gapCount": "integer",
+                "proposalCount": "integer"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). Subject is dr.error.<error_code> (lowercased).",
+      "messages": [
+        {
+          "subject": "dr.error.<error_code>",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "HIGH", "source": "omega20-dr-intelligence", "eventType": "dr.error.<error_code>" },
+          "body": {
+            "eventType": "dr.error.<error_code>",
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "timestamp": "ISO8601",
+            "source": "omega20-dr-intelligence",
+            "component": "omega20-dr-intelligence",
+            "errorCode": "string",
+            "error": { "code": "string", "message": "string" },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_UNREACHABLE",
+    "UPSTREAM_HTTP_ERROR"
+  ]
+}

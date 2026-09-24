@@ -1,0 +1,1650 @@
+WARNING: Unable to encode the output with cp1252 encoding. Unsupported characters are discarded.
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#teams('fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4')/installedApps(teamsAppDefinition())",
+  "@odata.count": 73,
+  "value": [
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMxNGQ2OTYyZC02ZWViLTRmNDgtODg5MC1kZTU1NDU0YmIxMzY=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Activity app bar entry.",
+        "displayName": "Activity",
+        "id": "MTRkNjk2MmQtNmVlYi00ZjQ4LTg4OTAtZGU1NTQ1NGJiMTM2IyMxLjAuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Activity app bar entry.",
+        "teamsAppId": "14d6962d-6eeb-4f48-8890-de55454bb136",
+        "version": "1.0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMxYzI1NmE2NS04M2E2LTRiNWMtOWNjZi03OGY4YWZiNmYxZTg=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "1c256a65-83a6-4b5c-9ccf-78f8afb6f1e8",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Organize your data in familiar spreadsheets and workbooks, with all changes saved automatically. Create modern visuals that turn numbers into valuable insights. Work together in real time with rich collaboration features that help you get work done with confidence.",
+        "displayName": "Excel",
+        "id": "MWMyNTZhNjUtODNhNi00YjVjLTljY2YtNzhmOGFmYjZmMWU4IyMxLjQuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Create powerful workbooks with data, use smart templates, and edit together.",
+        "teamsAppId": "1c256a65-83a6-4b5c-9ccf-78f8afb6f1e8",
+        "version": "1.4.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMyMGMzNDQwZC1jNjdlLTQ0MjAtOWY4MC0wZTUwYzM5NjkzZGY=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "db7de2b5-2149-435e-8043-e080dd50afae",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": [
+              {
+                "permissionType": "application",
+                "permissionValue": "TeamsActivity.Send.User"
+              }
+            ]
+          }
+        },
+        "createdBy": null,
+        "description": "Calling app bar entry.",
+        "displayName": "Calling",
+        "id": "MjBjMzQ0MGQtYzY3ZS00NDIwLTlmODAtMGU1MGMzOTY5M2RmIyMxLjAuMyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Calling app bar entry.",
+        "teamsAppId": "20c3440d-c67e-4420-9f80-0e50c39693df",
+        "version": "1.0.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMyYTg0OTE5Zi01OWQ4LTQ0NDEtYTk3NS0yYThjMjY0M2I3NDE=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "b55b276d-2b09-4ad2-8de5-f09cf24ffba9",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Teams app bar entry.",
+        "displayName": "Teams",
+        "id": "MmE4NDkxOWYtNTlkOC00NDQxLWE5NzUtMmE4YzI2NDNiNzQxIyMxLjAuNiMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Teams app bar entry.",
+        "teamsAppId": "2a84919f-59d8-4441-a975-2a8c2643b741",
+        "version": "1.0.6"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMzNGIwMTg1MS1jMTNkLTQ2MDQtYmIzYi01ZGUxZWNiZjAyODg=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Saved messages view.",
+        "displayName": "Saved",
+        "id": "MzRiMDE4NTEtYzEzZC00NjA0LWJiM2ItNWRlMWVjYmYwMjg4IyMxLjAuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Saved messages view.",
+        "teamsAppId": "34b01851-c13d-4604-bb3b-5de1ecbf0288",
+        "version": "1.0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMzYmYyZTI1NC1kNmM5LTRlMGMtYjI2OS0xYzgwYzEyMjBkYzQ=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "446f6ff1-f129-4dd2-930e-c5c620fb4121",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Listens as you speak in meetings and gives a summary report of how you did, and what you could work on.",
+        "displayName": "Speaker coach",
+        "id": "M2JmMmUyNTQtZDZjOS00ZTBjLWIyNjktMWM4MGMxMjIwZGM0IyMxLjAuMyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Control notifications when speaker coach has a summary report ready for review",
+        "teamsAppId": "3bf2e254-d6c9-4e0c-b269-1c80c1220dc4",
+        "version": "1.0.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMzZTBhNGZlYy00OTliLTQxMzgtOGU3Yy03MWE5ZDg4YTYyZWQ=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "3e0a4fec-499b-4138-8e7c-71a9d88a62ed",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Turn your ideas into compelling presentations using professional-looking templates. Use animations, transitions, photos, and online videos to tell one-of-a-kind stories. Coauthor team presentations at the same time, from anywhere.",
+        "displayName": "PowerPoint",
+        "id": "M2UwYTRmZWMtNDk5Yi00MTM4LThlN2MtNzFhOWQ4OGE2MmVkIyMxLjQuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Create compelling presentations, try out templates, and coauthor in real time.",
+        "teamsAppId": "3e0a4fec-499b-4138-8e7c-71a9d88a62ed",
+        "version": "1.4.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM3YTBjMWQ1My1mNjQ3LTRkNzYtYWIyYy1mYmMwZDczYzhiYjA=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "7557eb47-c689-4224-abcf-aef9bd7573df",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Broadcast QnA",
+        "displayName": "Broadcast QnA",
+        "id": "N2EwYzFkNTMtZjY0Ny00ZDc2LWFiMmMtZmJjMGQ3M2M4YmIwIyMwLjEuMyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Broadcast QnA",
+        "teamsAppId": "7a0c1d53-f647-4d76-ab2c-fbc0d73c8bb0",
+        "version": "0.1.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM4MWZlZjNhNi03MmFhLTQ2NDgtYTc2My1kZTgyNGFlYWZiN2Q=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "c9a559d2-7aab-4f13-a6ed-e7e9c52aec87",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Forms empower you to collect better data and make better decisions. Use Forms in Teams to:\n* Create effective forms with easy-to-use tools and clear design suggestions.\n* Get quick feedback or collect more detailed information with branching questions.\n* Instantly visualize response data and advanced analysis.\n* Stay connected from any browser on any deviceno matter where you are.\n* Assess student progress with quizzes and easily export answers to Excel.\n* Launch a poll in your meeting/chat to collect real-time feedbacks and better engage with participants.",
+        "displayName": "Forms",
+        "id": "ODFmZWYzYTYtNzJhYS00NjQ4LWE3NjMtZGU4MjRhZWFmYjdkIyMxLjEuOCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Easily create surveys, quizzes and polls.",
+        "teamsAppId": "81fef3a6-72aa-4648-a763-de824aeafb7d",
+        "version": "1.1.8"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM4MzZlY2M5ZS02ZGNhLTQ2OTYtYTJlOS0xNWUyNTJjZDNmMzE=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "03abeb20-8ed4-4331-bf1c-31e607ee4e50",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": [
+              {
+                "permissionType": "application",
+                "permissionValue": "ChannelMessage.Read.Group"
+              }
+            ]
+          }
+        },
+        "createdBy": null,
+        "description": "Ship code at the speed of conversation\n\nBring GitHub Copilots coding agent directly into Microsoft Teams. Just mention @GitHub in any conversation. It reads the thread for context, generates code, opens a pull request, and responds in the same chat. No context switching. Just code where your team already collaborates.\n\n How it works\n- Discuss: Talk about a bug, feature, or improvement in a Teams channel or group chat\n- Command: Mention @GitHub in the thread with your request\n- Review: See Copilots updates and responses directly in the chat\n- Create PR: Copilot creates a GitHub branch and pull request for you\n\n Key features\n- Turn Teams conversations into GitHub pull requests\n- View Copilots code suggestions and task progress in the thread\n- Easy setup for both installers and team members\n \n Built with trust and transparency\n- Your code, your control. Pull requests are created using your GitHub account via OAuth\n- Microsoft Teams-native privacy.  \n- GitHub terms apply. Authentication uses GitHub OAuth. Your use is subject to GitHubs Terms of Service and your Copilot subscription. This app is a secure interface to Copilots existing capabilities\n    \n Get started in 2 steps\n1. Install the Microsoft Teams GitHub app\n2. Mention @GitHub in any thread to create your first pull request",
+        "displayName": "GitHub",
+        "id": "ODM2ZWNjOWUtNmRjYS00Njk2LWEyZTktMTVlMjUyY2QzZjMxIyMxLjAuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "AI-driven code creation and PRs, directly in your Teams conversations",
+        "teamsAppId": "836ecc9e-6dca-4696-a2e9-15e252cd3f31",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM4NmZjZDQ5Yi02MWEyLTQ3MDEtYjc3MS01NDcyOGNkMjkxZmI=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Chat app bar entry.",
+        "displayName": "Chat",
+        "id": "ODZmY2Q0OWItNjFhMi00NzAxLWI3NzEtNTQ3MjhjZDI5MWZiIyMxLjAuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Chat app bar entry.",
+        "teamsAppId": "86fcd49b-61a2-4701-b771-54728cd291fb",
+        "version": "1.0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM5ZjFhNGFlMC02YWUyLTQ3NWQtOTczZC1jODk2ODdkMDM3NTM=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "1690c5aa-925a-4d0e-836b-722c795bd0d0",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Contains Groups related assistants logic",
+        "displayName": "GCP",
+        "id": "OWYxYTRhZTAtNmFlMi00NzVkLTk3M2QtYzg5Njg3ZDAzNzUzIyMxLjEuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Groups Configuration Processor",
+        "teamsAppId": "9f1a4ae0-6ae2-475d-973d-c89687d03753",
+        "version": "1.1.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNhMmRhODc2OC05NWQ1LTQxOWUtOTQ0MS0zYjUzOTg2NWIxMTg=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Search results view.",
+        "displayName": "Search",
+        "id": "YTJkYTg3NjgtOTVkNS00MTllLTk0NDEtM2I1Mzk4NjViMTE4IyMxLjAuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Search results view.",
+        "teamsAppId": "a2da8768-95d5-419e-9441-3b539865b118",
+        "version": "1.0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNhNjNmNzAxMi04Y2M5LTQyZDUtOTljMy1lMzVmNTI2ZmFiMTc=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Meet app (Native) allows you to manage your meetings, events and real time collaboration. Quickly create, schedule or join your meetings and much more.",
+        "displayName": "Meet",
+        "id": "YTYzZjcwMTItOGNjOS00MmQ1LTk5YzMtZTM1ZjUyNmZhYjE3IyMxLjIuNSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "(Native) Microsoft Teams meetings, events and more.",
+        "teamsAppId": "a63f7012-8cc9-42d5-99c3-e35f526fab17",
+        "version": "1.2.5"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNkNzk1OGFkZi1mNDE5LTQ2ZmEtOTQxYi0xYjk0NjQ5N2VmODQ=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "d7958adf-f419-46fa-941b-1b946497ef84",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Craft great-looking resumes, newsletters, and documents while inviting others to review and coauthor in real time. Plus, access free templates, formatting tools for APA, MLA, and Chicago style, and add functionality with free add-ins.",
+        "displayName": "Word",
+        "id": "ZDc5NThhZGYtZjQxOS00NmZhLTk0MWItMWI5NDY0OTdlZjg0IyMxLjQuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Create documents, try out templates, and collaborate with others in real time.",
+        "teamsAppId": "d7958adf-f419-46fa-941b-1b946497ef84",
+        "version": "1.4.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNkODMyYTMzZi0yOGMyLTQ5NjktOGFkMC00ZmVlNjgxZGM1YjQ=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "3c896ded-22c5-450f-91f6-3d1ef0848f6e",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Recognize your colleagues contributions using the praise messaging extension from Microsoft Viva Insights. Easily access the praise feature within Microsoft Teams, choose a celebratory badge, add an optional message, and share gratitude within the flow of work. Praise badges can be sent in a private chat or posted to Teams channels for wider visibility.",
+        "displayName": "Praise",
+        "id": "ZDgzMmEzM2YtMjhjMi00OTY5LThhZDAtNGZlZTY4MWRjNWI0IyMxLjIuMTMjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Show gratitude for your peers.",
+        "teamsAppId": "d832a33f-28c2-4969-8ad0-4fee681dc5b4",
+        "version": "1.2.13"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM1YWU4MGU0OS03YWRhLTQ2MWEtYTZiZC1jNWRmMmUwY2RiMDY=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "3138fe80-4087-4b04-80a6-8866c738028a",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Channel Pages brings collaborative Loop pages directly into Teams channels, offering a flexible, shareable space for teams to co-create content, organize ideas, and stay alignedall within the channel experience.",
+        "displayName": "Channel Pages",
+        "id": "NWFlODBlNDktN2FkYS00NjFhLWE2YmQtYzVkZjJlMGNkYjA2IyMxLjAuMTEjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Channel Pages",
+        "teamsAppId": "5ae80e49-7ada-461a-a6bd-c5df2e0cdb06",
+        "version": "1.0.11"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNlZjU2YzBkZS0zNmZjLTRlZjgtYjQxNy0zZDgyYmE5ZDA3M2M=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "c9224372-5534-42cb-a48b-8db4f4a3892e",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Meeting invites, updates and reminders.",
+        "displayName": "Calendar",
+        "id": "ZWY1NmMwZGUtMzZmYy00ZWY4LWI0MTctM2Q4MmJhOWQwNzNjIyMxLjIuMjUjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Meeting invites, updates and reminders.",
+        "teamsAppId": "ef56c0de-36fc-4ef8-b417-3d82ba9d073c",
+        "version": "1.2.25"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMwMDAwMTAxNi1kZTA1LTQ5MmUtOTEwNi00ODI4ZmM4YTg2ODc=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "7df0a125-d3be-4c96-aa54-591f83ff541c",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Automate time-consuming and repetitive tasks by integrating your favorite apps and services with Microsoft Power Automate.",
+        "displayName": "Power Automate Actions",
+        "id": "MDAwMDEwMTYtZGUwNS00OTJlLTkxMDYtNDgyOGZjOGE4Njg3IyMxLjMuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Be more productive with Microsoft Flow",
+        "teamsAppId": "00001016-de05-492e-9106-4828fc8a8687",
+        "version": "1.3.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMwNDA4ODBmNC0wYzY4LTRjMzgtODgyMS1kNWVmZDJiNmRkYmU=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "9362bc14-3e81-4ef9-8b77-f1c40afe68e0",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Plan, track, and prioritize team's work capacity across projects in a central place. See team status and work item updates to become aware of how's the work going today, and react with any needed actions. Easily manage several projects in the app to avoid switching platforms. App can be easily extended with Microsoft Power Platform to meet your org's need.",
+        "displayName": "Milestones",
+        "id": "MDQwODgwZjQtMGM2OC00YzM4LTg4MjEtZDVlZmQyYjZkZGJlIyMxLjAuMiMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Stay on top of your work with efficient tracking, team status, and activity log",
+        "teamsAppId": "040880f4-0c68-4c38-8821-d5efd2b6ddbe",
+        "version": "1.0.2"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMwYWUzNWIzNi0wZmQ3LTQyMmUtODA1Yi1kNTNhZjE1NzkwOTM=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "00000003-0000-0ff1-ce00-000000000000",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Add a SharePoint page from your associated team site by selecting a page from the pages list and clicking Save. Your team will be able to view the page, but not edit.",
+        "displayName": "SharePoint Pages",
+        "id": "MGFlMzViMzYtMGZkNy00MjJlLTgwNWItZDUzYWYxNTc5MDkzIyMxLjIuNSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Add a tab for a SharePoint news article or page.",
+        "teamsAppId": "0ae35b36-0fd7-422e-805b-d53af1579093",
+        "version": "1.2.5"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMwZDgyMGVjZC1kZWYyLTQyOTctYWRhZC03ODA1NmNkZTdjNzg=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "2d4d3d8e-2be3-4bef-9f87-7875a61c29de",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Microsoft OneNote is a versatile digital notebook designed to meet all your notetaking requirements.\nHere are some key features:\n- Free-form writing and drawing: Whether you prefer typing, writing, or drawing, OneNote provides a free-form experience akin to pen and paper.\n- Collaboration made easy: Share your notebooks with others, allowing simultaneous viewing and contribution. Collaborate seamlessly with colleagues, classmates, or friends.\n- Dictation for precision: Never overlook details with voice dictation. Capture your thoughts efficiently, focus on essential content, and revisit it later.\n- Cross-device accessibility: Access your notebooks from any devicewhether youre at work, home, school, or on the move.\nReady to organize your thoughts? Explore Microsoft OneNote and sign up [here](https://www.microsoft.com/en-us/microsoft-365/onenote/digital-note-taking-app).",
+        "displayName": "OneNote",
+        "id": "MGQ4MjBlY2QtZGVmMi00Mjk3LWFkYWQtNzgwNTZjZGU3Yzc4IyMyLjEuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "OneNote: Digital notes to help you be productive & collaborate with your team.",
+        "teamsAppId": "0d820ecd-def2-4297-adad-78056cde7c78",
+        "version": "2.1.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMxYzQzNDBkZS0yYTg1LTQwZTUtOGViMC00ZjI5NTM2ODk3OGI=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "00000009-0000-0000-c000-000000000000",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Make smart, data-based decisions at any level by bringing analysis and reporting into your conversations.\nShare Power BI reports, apps and dashboards with your teammates without leaving your chat or meeting, on Microsoft 365, Outlook and Microsoft Teams.\n\n[Get Started](https://go.microsoft.com/fwlink/?linkid=2191055) | [Get Help](https://go.microsoft.com/fwlink/?linkid=2191159) | [Contact Us](https://go.microsoft.com/fwlink/?linkid=2191057)",
+        "displayName": "Power BI",
+        "id": "MWM0MzQwZGUtMmE4NS00MGU1LThlYjAtNGYyOTUzNjg5NzhiIyMxLjIwLjAjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Collaborate better with your data.",
+        "teamsAppId": "1c4340de-2a85-40e5-8eb0-4f295368978b",
+        "version": "1.20.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMyNmJjMjg3My02MDIzLTQ4MGMtYTExYi03NmI2NjYwNWNlOGM=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "00000003-0000-0ff1-ce00-000000000000",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Create a new list from scratch, from templates, based on an existing list, or by importing data from Excel. Record data, have conversations about list items, organize process, and track status in an environment built for teamwork and collaboration.",
+        "displayName": "Lists",
+        "id": "MjZiYzI4NzMtNjAyMy00ODBjLWExMWItNzZiNjY2MDVjZThjIyMxLjUuMyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Bring Lists into your channel",
+        "teamsAppId": "26bc2873-6023-480c-a11b-76b66605ce8c",
+        "version": "1.5.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMyOGRiOTM5Zi1iMzlkLTRjODEtODg5OS02MjJmOTE3Y2IxYzY=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "9362bc14-3e81-4ef9-8b77-f1c40afe68e0",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Create customized checklist style inspections for areas and assets. Perform them digitally with the ability to take notes and pictures. Issues identified can have tasks created right from the app. Review long term trends on inspection results. Relevant in manufacturing, retail, healthcare, government, hospitality, transport etc. App can be easily extended with Microsoft Power Platform to meet your org's need.",
+        "displayName": "Inspection",
+        "id": "MjhkYjkzOWYtYjM5ZC00YzgxLTg4OTktNjIyZjkxN2NiMWM2IyMxLjAuNCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Digitize inspection process for areas and assets",
+        "teamsAppId": "28db939f-b39d-4c81-8899-622f917cb1c6",
+        "version": "1.0.4"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMyOWFlODdjZi02NTQ1LTRlNzktODA5My05MjVkOTFlNDE1MGU=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "9362bc14-3e81-4ef9-8b77-f1c40afe68e0",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Be in the know of all company communications, broadcasts, and announcements in an easy to consume experience in Microsoft Teams. Customize post categories or fit your needs and bookmark a post to revisit it later. View company wide important FAQ and links to get your answers quickly. App can be easily extended with Microsoft Power Platform to meet your org's need.",
+        "displayName": "Bulletins",
+        "id": "MjlhZTg3Y2YtNjU0NS00ZTc5LTgwOTMtOTI1ZDkxZTQxNTBlIyMxLjAuMiMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Read all company communication post in a central place",
+        "teamsAppId": "29ae87cf-6545-4e79-8093-925d91e4150e",
+        "version": "1.0.2"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMyYTUyNzcwMy0xZjZmLTQ1NTktYTMzMi1kOGE3ZDI4OGNkODg=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "00000003-0000-0ff1-ce00-000000000000",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Add a SharePoint page or list. Lists can be edited. Pages are read only in Teams.",
+        "displayName": "SharePoint",
+        "id": "MmE1Mjc3MDMtMWY2Zi00NTU5LWEzMzItZDhhN2QyODhjZDg4IyMxLjAuNCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "View pages and collaborate with lists.",
+        "teamsAppId": "2a527703-1f6f-4559-a332-d8a7d288cd88",
+        "version": "1.0.4"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMzZWQ1YjMzNy1jMmM5LTRkNWQtYjdiNC04NGZmMDlhOGZjMWM=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "00000003-0000-0ff1-ce00-000000000000",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "This app allows you to tab Teams channel files. ",
+        "displayName": "FileBrowser",
+        "id": "M2VkNWIzMzctYzJjOS00ZDVkLWI3YjQtODRmZjA5YThmYzFjIyMxLjAuNCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Add a tab for Teams Channel Files.",
+        "teamsAppId": "3ed5b337-c2c9-4d5d-b7b4-84ff09a8fc1c",
+        "version": "1.0.4"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM0MDUxNzQ4NS0yMjYyLTQxMzUtYjE3NC00MDFkYTRhYTZmMGY=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "40517485-2262-4135-b174-401da4aa6f0f",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Share to Outlook is a message action in which a user can share chat messages or channel conversations to Outlook without leaving Teams.",
+        "displayName": "Share conversation",
+        "id": "NDA1MTc0ODUtMjI2Mi00MTM1LWIxNzQtNDAxZGE0YWE2ZjBmIyMxLjEjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "A message action enabling users to share messages to Outlook.",
+        "teamsAppId": "40517485-2262-4135-b174-401da4aa6f0f",
+        "version": "1.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM0MWFmNWNmZC1jMjQ5LTQyNGItYTNlYS01YzRiMTE1YzNkYzY=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Share to Teams",
+        "displayName": "Share to Teams",
+        "id": "NDFhZjVjZmQtYzI0OS00MjRiLWEzZWEtNWM0YjExNWMzZGM2IyMxLjAuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Share to Teams",
+        "teamsAppId": "41af5cfd-c249-424b-a3ea-5c4b115c3dc6",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM0YTY1MjBkNi05NGE4LTQ3MzAtOTE4NC0yNDk5N2I5YjM0MDE=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "a187e399-0c36-4b98-8f04-1edc167a0996",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": [
+              {
+                "permissionType": "delegated",
+                "permissionValue": "MeetingStage.Write.Chat"
+              },
+              {
+                "permissionType": "delegated",
+                "permissionValue": "ChannelMeetingStage.Write.Group"
+              },
+              {
+                "permissionType": "delegated",
+                "permissionValue": "LiveShareSession.ReadWrite.Chat"
+              },
+              {
+                "permissionType": "delegated",
+                "permissionValue": "LiveShareSession.ReadWrite.Group"
+              },
+              {
+                "permissionType": "delegated",
+                "permissionValue": "OnlineMeetingParticipant.Read.Chat"
+              },
+              {
+                "permissionType": "delegated",
+                "permissionValue": "OnlineMeeting.ReadBasic.Chat"
+              }
+            ]
+          }
+        },
+        "createdBy": null,
+        "description": "Microsoft Loop is a transformative co-creation experience that brings together teams, content and tasks across your tools and devices. Loop combines a powerful and flexible canvas with portable components that move freely and stay in sync across applications  enabling teams to think, plan, and create together.",
+        "displayName": "Loop",
+        "id": "NGE2NTIwZDYtOTRhOC00NzMwLTkxODQtMjQ5OTdiOWIzNDAxIyMyLjQuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Think, plan and create together with Microsoft Loop",
+        "teamsAppId": "4a6520d6-94a8-4730-9184-24997b9b3401",
+        "version": "2.4.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM0YzBjMWY5Yi03NTAwLTRlYWMtOGQ0OC0zZmZmZTY5YjNiOTE=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Provides a rich attendance report experience to a Teams meeting organizer",
+        "displayName": "Meeting attendance report",
+        "id": "NGMwYzFmOWItNzUwMC00ZWFjLThkNDgtM2ZmZmU2OWIzYjkxIyMxLjEuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Allows access to the attendance report for a Teams meeting to the organizer",
+        "teamsAppId": "4c0c1f9b-7500-4eac-8d48-3fffe69b3b91",
+        "version": "1.1.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM1YWY2YTc2Yi00MGZjLTRiYTEtYWYyOS04ZjQ5YjA4ZTQ0ZmQ=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "3138fe80-4087-4b04-80a6-8866c738028a",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "This app helps discovering, accessing and sharing your files from your chats, channels or meetings in Teams. The app experience is also consistent and familiar with how files are stored, shared and accessed across Microsoft 365 and OneDrive. The app offers easy navigation to relevant files and offers following navigation functionality:\n Home: Get back to your recently accessed files.\n My files: Access your personal files saved in your OneDrive.\n Shared: Find files shared with you and files you have shared with others across Microsoft 365.\n Downloads: Locate files downloaded from Teams on your computer.\n Quick Access: Pin a Teams channel file tab or SharePoint document library to access quickly.",
+        "displayName": "OneDrive",
+        "id": "NWFmNmE3NmItNDBmYy00YmExLWFmMjktOGY0OWIwOGU0NGZkIyMxLjIuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "A hub for all your content",
+        "teamsAppId": "5af6a76b-40fc-4ba1-af29-8f49b08e44fd",
+        "version": "1.2.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM1ZGI1NmRkMC01MzRkLTQ2N2ItYWVkYS1kNjIyYmVlMjU3NGE=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "00000005-0000-0ff1-ce00-000000000000",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": [
+              {
+                "permissionType": "delegated",
+                "permissionValue": "OnlineMeeting.ReadBasic.Chat"
+              },
+              {
+                "permissionType": "delegated",
+                "permissionValue": "ChannelMeeting.ReadBasic.Group"
+              }
+            ]
+          }
+        },
+        "createdBy": null,
+        "description": "The Q&A app is a robust solution for structured scenarios that organizers can customize with just a few clicks. You can add open or moderated Q&A, mark the best answer for a question, filter responses, enable replies, and more. This Q&A experience is powered by Microsoft Yammer and customized for Microsoft Teams.",
+        "displayName": "Q&A",
+        "id": "NWRiNTZkZDAtNTM0ZC00NjdiLWFlZGEtZDYyMmJlZTI1NzRhIyMxLjEuMTYjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Questions and answers for structured meetings",
+        "teamsAppId": "5db56dd0-534d-467b-aeda-d622bee2574a",
+        "version": "1.1.16"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM3YTc4ZmRlOC03YzVjLTQ0NWQtOTQ1ZS05MzU0NjQ5Zjk1NjI=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Organizational Chart.",
+        "displayName": "Organization",
+        "id": "N2E3OGZkZTgtN2M1Yy00NDVkLTk0NWUtOTM1NDY0OWY5NTYyIyMwLjIuMTkjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Organizational Chart.",
+        "teamsAppId": "7a78fde8-7c5c-445d-945e-9354649f9562",
+        "version": "0.2.19"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM3ZDcxYzRhNS1kZDQ0LTQ1MjUtYjIxYi04NjdkN2IyZDZlOTQ=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "3138fe80-4087-4b04-80a6-8866c738028a",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Get notified when you're @mentioned in a Loop component.",
+        "displayName": "Loop notifications",
+        "id": "N2Q3MWM0YTUtZGQ0NC00NTI1LWIyMWItODY3ZDdiMmQ2ZTk0IyMxLjAuMyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Get notified when you're mentioned.",
+        "teamsAppId": "7d71c4a5-dd44-4525-b21b-867d7b2d6e94",
+        "version": "1.0.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM4NjU4ZmU3MC01NDBhLTQ5MzAtYjAyYi02NWFlMjUzMTkzZmY=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "e9d778bd-0cde-4e66-977e-3702cef954c0",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "This App notifies a meeting organizer with a recommendation from their organization to make an update to the sensitivity label of their meetings.",
+        "displayName": "Meeting Sensitivity Alert",
+        "id": "ODY1OGZlNzAtNTQwYS00OTMwLWIwMmItNjVhZTI1MzE5M2ZmIyMxLjAuMiMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Update meeting sensitivity label as recommended by your organization",
+        "teamsAppId": "8658fe70-540a-4930-b02b-65ae253193ff",
+        "version": "1.0.2"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM5NWRlNjMzYS0wODNlLTQyZjUtYjQ0NC1hNDI5NWQ4ZTkzMTQ=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "95de633a-083e-42f5-b444-a4295d8e9314",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": [
+              {
+                "permissionType": "delegated",
+                "permissionValue": "MeetingStage.Write.Chat"
+              }
+            ]
+          }
+        },
+        "createdBy": null,
+        "description": "The Microsoft Whiteboard app in Teams brings the power of digital whiteboards to supercharge visual collaboration in one seamless experience right within Teams.\n\n Use Whiteboard across your entire Teams workspace\n* Easily access all your whiteboards in one single place inside Teams\n* Prepare a whiteboard in advance for your next meeting to brainstorm, plan or co-create express ideas naturally with your team together in real time\n* Add a whiteboard as a tab to your favorite chat/channel to continue collaboration with your team asynchronously",
+        "displayName": "Whiteboard",
+        "id": "OTVkZTYzM2EtMDgzZS00MmY1LWI0NDQtYTQyOTVkOGU5MzE0IyMxLjMuMyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Brainstorm and collaborate on a shared canvas",
+        "teamsAppId": "95de633a-083e-42f5-b444-a4295d8e9314",
+        "version": "1.3.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM5NzgxYmM3ZC01YjJlLTRjZDctYTE3OS00NmRlOWE2ZjAyNDc=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "1996141e-2b07-4491-927a-5a024b335c78",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": [
+              {
+                "permissionType": "application",
+                "permissionValue": "TeamsActivity.Send.User"
+              }
+            ]
+          }
+        },
+        "createdBy": null,
+        "description": "Bookable desks give you an ability to book or check-into shared desks by plugging managed devices on an unassigned desk into Windows PC or Mac with active Teams client.",
+        "displayName": "Bookable desks ",
+        "id": "OTc4MWJjN2QtNWIyZS00Y2Q3LWExNzktNDZkZTlhNmYwMjQ3IyMxLjAuNSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Bookable desks is an app to help employees book shared desks in office",
+        "teamsAppId": "9781bc7d-5b2e-4cd7-a179-46de9a6f0247",
+        "version": "1.0.5"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM5OWU0NjMzNS01MjUwLTRhNjgtODQ5OS0zZTRmNTVlNmYzZjY=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "ea62c1c6-550b-4238-8ea7-c55a85d86be8",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Updates is a Microsoft app designed to help users effortlessly track their teams' work status and gain insights by collecting and reviewing work reports from team members. Whether you need to manage regular recurring processes or ad-hoc reports required at a moment's notice, the Updates app streamlines everything in one convenient place.",
+        "displayName": "Updates",
+        "id": "OTllNDYzMzUtNTI1MC00YTY4LTg0OTktM2U0ZjU1ZTZmM2Y2IyMzLjMuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Updates app helps users easily track team work status and gain insights.",
+        "teamsAppId": "99e46335-5250-4a68-8499-3e4f55e6f3f6",
+        "version": "3.3.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNhNmI2MzM2NS0zMWE0LTRmNDMtOTJlYy03MTBiNzE1NTdhZjk=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "9362bc14-3e81-4ef9-8b77-f1c40afe68e0",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Help your team work smarter by creating apps that connect to the data they use most. Add those apps to your channel so your team can quickly find them.",
+        "displayName": "Power Apps",
+        "id": "YTZiNjMzNjUtMzFhNC00ZjQzLTkyZWMtNzEwYjcxNTU3YWY5IyMxLjAuNSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Connect your team with the data they use most using Power Apps",
+        "teamsAppId": "a6b63365-31a4-4f43-92ec-710b71557af9",
+        "version": "1.0.5"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNhYTM5YjJmOC0zYzhkLTRjZTEtOGI4Yi03ZmUwMmM1OWFlM2U=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Webhooks are a great way for Teams to integrate with external apps. A webhook is essentially a POST request sent to a callback URL. In Teams, outgoing webhooks provide a simple way to allow users to send messages to your web service without having to go through the full process of creating bots via the Microsoft Bot Framework. Outgoing webhooks post data from Teams to any chosen service capable of accepting a JSON payload. Once an outgoing webhook is added to a team, it acts like bot, listening in channels for messages using @mention, sending notifications to external web services, and responding with rich messages that can include cards and images.",
+        "displayName": "Outgoing Webhook",
+        "id": "YWEzOWIyZjgtM2M4ZC00Y2UxLThiOGItN2ZlMDJjNTlhZTNlIyMxLjAjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Outgoing Webhooks help communicate with apps outside Microsoft Teams.",
+        "teamsAppId": "aa39b2f8-3c8d-4ce1-8b8b-7fe02c59ae3e",
+        "version": "1.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNiNmU1MjcwYy1mMzY3LTRhNGUtODhiMS0xMjk0NmMxMWE2MTY=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "3016d0ce-47cc-4005-b11d-5fcabb1b643d",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": [
+              {
+                "permissionType": "delegated",
+                "permissionValue": "ChannelMeeting.ReadBasic.Group"
+              },
+              {
+                "permissionType": "delegated",
+                "permissionValue": "OnlineMeeting.ReadBasic.Chat"
+              }
+            ]
+          }
+        },
+        "createdBy": null,
+        "description": "Enhance collaboration with immersive events in Teams! Create a new meeting and select the immersive event type. \nUsers interact with each other with personalized avatars in a virtual 3D space. Environments are customizable to make immersive events unique to your organization.\nImmersive events are currently available in the 2D Teams meeting experience or from Quest.",
+        "displayName": "Teams Immersive",
+        "id": "YjZlNTI3MGMtZjM2Ny00YTRlLTg4YjEtMTI5NDZjMTFhNjE2IyMxLjAuNyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Immersive events in Teams",
+        "teamsAppId": "b6e5270c-f367-4a4e-88b1-12946c11a616",
+        "version": "1.0.7"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNiN2ZhZDZjZS0yZTIzLTRhYmEtYjIwOS04NTlhNTljYTIzMGU=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "9362bc14-3e81-4ef9-8b77-f1c40afe68e0",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Easily review, manage, and vote upon team's ideas to increase team engagement and morale. Team managers can create idea campaigns to collect ideas from team members. While submitting an idea, team members can attach images, notes, and files to better communicate the ideas. Relevant for teams in manufacturing, retail, healthcare, government, hospitality, transport etc. App can be easily extended with Microsoft Power Platform to meet your org's need.",
+        "displayName": "Employee ideas",
+        "id": "YjdmYWQ2Y2UtMmUyMy00YWJhLWIyMDktODU5YTU5Y2EyMzBlIyMxLjAuMyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Enables team members to quickly generate and organize ideas by campaigns",
+        "teamsAppId": "b7fad6ce-2e23-4aba-b209-859a59ca230e",
+        "version": "1.0.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjMWExNzY0Yy02MjcyLTRkMDMtODQ5NS03ZGE5Njk4YWQ0MGE=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "9362bc14-3e81-4ef9-8b77-f1c40afe68e0",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Empower the front line worker to report issues they see on the ground. Easily collect issues submitted in Planner for effective case management within Microsoft Teams. Define issue templates with SLA for task closure, auto assign tickets to right person, and track open issues based on a customizable template. App can be easily extended with Microsoft Power Platform to meet your org's need.",
+        "displayName": "Issue reporting",
+        "id": "YzFhMTc2NGMtNjI3Mi00ZDAzLTg0OTUtN2RhOTY5OGFkNDBhIyMxLjAuMyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Identify + manage issues & incidents in your organization",
+        "teamsAppId": "c1a1764c-6272-4d03-8495-7da9698ad40a",
+        "version": "1.0.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjM2ExOTk2ZC1kYjBmLTQ4NTctYTZlYS03YWFiZjAyNjZiMDA=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "7df0a125-d3be-4c96-aa54-591f83ff541c",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Automate repetitive tasks with the Workflows app in Microsoft Teams. Build workflows in a few clicks, so you can focus on what matters most. Schedule messages, manage approvals, sync updates across apps, and more.\n\nWith AI-enhanced capabilities, create workflows using natural language and ready-to-use templates. Say goodbye to complex setups and stay in the flow of work while AI handles the busywork.",
+        "displayName": "Workflows",
+        "id": "YzNhMTk5NmQtZGIwZi00ODU3LWE2ZWEtN2FhYmYwMjY2YjAwIyMyLjYuMyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Quickly automate tasks using smart templates and AI",
+        "teamsAppId": "c3a1996d-db0f-4857-a6ea-7aabf0266b00",
+        "version": "2.6.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjYWUzYThhOC0xYmE5LTQ1MTctYTcwOC00ZTBhYjdmYWI3ZWU=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Allows meeting participants in the physical meeting room to control the meeting room devices using the app instead of the shared device",
+        "displayName": "Room Remote",
+        "id": "Y2FlM2E4YTgtMWJhOS00NTE3LWE3MDgtNGUwYWI3ZmFiN2VlIyMxLjAuMiMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Control the physical meeting room devices",
+        "teamsAppId": "cae3a8a8-1ba9-4517-a708-4e0ab7fab7ee",
+        "version": "1.0.2"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIuZmlsZS5zdGF0aWN2aWV3ZXIuZXhjZWw=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "files_pintab_excel_gallery_descriptionLong",
+        "displayName": "Excel",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLmZpbGUuc3RhdGljdmlld2VyLmV4Y2VsIyMwLjEjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "files_pintab_excel_gallery_description",
+        "teamsAppId": "com.microsoft.teamspace.tab.file.staticviewer.excel",
+        "version": "0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIuZmlsZS5zdGF0aWN2aWV3ZXIucGRm",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "files_pintab_pdf_gallery_descriptionLong",
+        "displayName": "PDF",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLmZpbGUuc3RhdGljdmlld2VyLnBkZiMjMC4wLjEjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "files_pintab_pdf_gallery_description",
+        "teamsAppId": "com.microsoft.teamspace.tab.file.staticviewer.pdf",
+        "version": "0.0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIuZmlsZS5zdGF0aWN2aWV3ZXIucG93ZXJwb2ludA==",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "files_pintab_powerpoint_gallery_descriptionLong",
+        "displayName": "PowerPoint",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLmZpbGUuc3RhdGljdmlld2VyLnBvd2VycG9pbnQjIzAuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "files_pintab_powerpoint_gallery_description",
+        "teamsAppId": "com.microsoft.teamspace.tab.file.staticviewer.powerpoint",
+        "version": "0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIuZmlsZS5zdGF0aWN2aWV3ZXIudmlzaW8=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "files_pintab_visio_gallery_descriptionLong",
+        "displayName": "Visio",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLmZpbGUuc3RhdGljdmlld2VyLnZpc2lvIyMwLjEjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "files_pintab_visio_gallery_description",
+        "teamsAppId": "com.microsoft.teamspace.tab.file.staticviewer.visio",
+        "version": "0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIuZmlsZS5zdGF0aWN2aWV3ZXIud29yZA==",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "files_pintab_word_gallery_descriptionLong",
+        "displayName": "Word",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLmZpbGUuc3RhdGljdmlld2VyLndvcmQjIzAuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "files_pintab_word_gallery_description",
+        "teamsAppId": "com.microsoft.teamspace.tab.file.staticviewer.word",
+        "version": "0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIuZmlsZXMuc2hhcmVwb2ludA==",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "extensioncatalog_tabFilesCustomSpoDescriptionLong",
+        "displayName": "Document Library",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLmZpbGVzLnNoYXJlcG9pbnQjIzAuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "extensioncatalog_tabFilesCustomSpoDescription",
+        "teamsAppId": "com.microsoft.teamspace.tab.files.sharepoint",
+        "version": "0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIubm90ZXM=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Use OneNote to collaborate on digital notes and notebooks and share them with your team.",
+        "displayName": "OneNote (Legacy)",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLm5vdGVzIyMwLjEjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Use OneNote to collaborate on digital notes and notebooks with your team.",
+        "teamsAppId": "com.microsoft.teamspace.tab.notes",
+        "version": "0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIucGxhbm5lcg==",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "75efb5bc-18a1-4e7b-8a66-2ad2503d79c6",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "The new Microsoft Planner brings together the best of To Do, Planner, and Project for the web with the added intelligence of Copilot.\n\n**Simple**\nEasily manage all your tasks, to-dos, lists, plans, and projects across Microsoft 365 apps.\n\n**Flexible**\nFrom individual task management to large team initiatives, Planner scales to meet your organization's changing needs. Use templates to quickly start a new plan and choose between views such as lists, boards, timelines, and goals.\n\n**Intelligent**\nAccelerate outcomes with AI. Copilot in Planner (preview) can help you and your team generate new plans, set goals, track status, and react to changes as projects evolve.",
+        "displayName": "Planner",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLnBsYW5uZXIjIzEuNy42IyNQdWJsaXNoZWQ=",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "A simple way to organize tasks and projects",
+        "teamsAppId": "com.microsoft.teamspace.tab.planner",
+        "version": "1.7.6"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIucG93ZXJiaQ==",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Add a Power BI report to your channel. You can even add multiple reports to the same tab.",
+        "displayName": "Power BI (Legacy)",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLnBvd2VyYmkjIzAuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Keep a Power BI report handy.",
+        "teamsAppId": "com.microsoft.teamspace.tab.powerbi",
+        "version": "0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIudnN0cw==",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Plan better, code together and ship faster using Azure DevOps. Search, find work, and collaborate better with your team.",
+        "displayName": "Azure DevOps",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLnZzdHMjIzEuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Monitor, plan, and collaborate on work with Azure DevOps.",
+        "teamsAppId": "com.microsoft.teamspace.tab.vsts",
+        "version": "1.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIud2Vi",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "The website tab lets you pin a secure website at the top of a channel or conversation so everyone has easy access to important sites.",
+        "displayName": "Website",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLndlYiMjMC4yLjAjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Add websites you need to get to in a hurry.",
+        "teamsAppId": "com.microsoft.teamspace.tab.web",
+        "version": "0.2.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0LnRlYW1zcGFjZS50YWIud2lraQ==",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "extensioncatalog_tabCanvasDescriptionLong",
+        "displayName": "Wiki",
+        "id": "Y29tLm1pY3Jvc29mdC50ZWFtc3BhY2UudGFiLndpa2kjIzEuMC4zIyNQdWJsaXNoZWQ=",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "extensioncatalog_tabCanvasDescription",
+        "teamsAppId": "com.microsoft.teamspace.tab.wiki",
+        "version": "1.0.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNjb20ubWljcm9zb2Z0c3RyZWFtLmVtYmVkLnNreXBldGVhbXN0YWI=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "4765445b-32c6-49b0-83e6-1d93765276ca",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Microsoft Clipchamp is a single video destination of creation, consumption, and discovery with intelligent AI powered copilot video consumption.",
+        "displayName": "Clipchamp",
+        "id": "Y29tLm1pY3Jvc29mdHN0cmVhbS5lbWJlZC5za3lwZXRlYW1zdGFiIyMyLjAuMTgjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Create and watch all videos in one place with Microsoft Clipchamp.",
+        "teamsAppId": "com.microsoftstream.embed.skypeteamstab",
+        "version": "2.0.18"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNkNTMwNTgwMS1kOWM0LTRkZDEtYWFkZi1kM2NkYjBkOWQ4OTM=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Camera",
+        "displayName": "Camera",
+        "id": "ZDUzMDU4MDEtZDljNC00ZGQxLWFhZGYtZDNjZGIwZDlkODkzIyMwLjAuMjEjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Camera",
+        "teamsAppId": "d5305801-d9c4-4dd1-aadf-d3cdb0d9d893",
+        "version": "0.0.21"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNkNzk1OGFkZi1mNDE5LTQ2ZmEtOTQxYi0xYjk0NjQ5N2VmOTU=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "d7958adf-f419-46fa-941b-1b946497ef95",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": [
+              {
+                "permissionType": "delegated",
+                "permissionValue": "OnlineMeeting.ReadBasic.Chat"
+              },
+              {
+                "permissionType": "delegated",
+                "permissionValue": "ChannelMeeting.ReadBasic.Group"
+              }
+            ]
+          }
+        },
+        "createdBy": null,
+        "description": "Create and collaborate on easy-to-understand visuals with confidence for effective decision making, data visualization, and process execution to help increase productivity across the business. Choose from dozens of premade templates, starter diagrams, and stencils. Visio is an innovative solution that helps you visualize business processes with flowcharts, team, hierarchy or reporting structures with Org charts, engineering systems with network, azure, UML diagrams and many more.",
+        "displayName": "Visio",
+        "id": "ZDc5NThhZGYtZjQxOS00NmZhLTk0MWItMWI5NDY0OTdlZjk1IyMxLjAuOCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Create and collaborate on professional looking diagrams.",
+        "teamsAppId": "d7958adf-f419-46fa-941b-1b946497ef95",
+        "version": "1.0.8"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNkOTQ4YmU1OC02YWNlLTRmNWEtYTMxYy0wZGY3Y2YxMDVhMjE=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "cc15fd57-2c6c-4117-a88c-83b1d56b4bbe",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Teams and Channels notifications for MiddleTier",
+        "displayName": "Teams and Channels",
+        "id": "ZDk0OGJlNTgtNmFjZS00ZjVhLWEzMWMtMGRmN2NmMTA1YTIxIyMxLjAuMyMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Teams and Channels notifications for MiddleTier",
+        "teamsAppId": "d948be58-6ace-4f5a-a31c-0df7cf105a21",
+        "version": "1.0.3"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNkZWY4NWFlZi1jODM4LTRmNmItYjc2ZS01MzI5MmFhYTQzZDk=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "bf61aded-9a54-4603-be22-84d20158607b",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Looking to make the most of Teams? Apps unlock endless possibilities for simplifying your workflows, sharing data, and improving collaboration. The Teams Store bot will occasionally send you app recommendations and useful tips and tricks. Keep your eye on the activity feed... we'll be sending some good ideas your way.",
+        "displayName": "Teams Store",
+        "id": "ZGVmODVhZWYtYzgzOC00ZjZiLWI3NmUtNTMyOTJhYWE0M2Q5IyMxLjAuMSMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Stay updated on new additions to the store and tips for using apps in Teams.",
+        "teamsAppId": "def85aef-c838-4f6b-b76e-53292aaa43d9",
+        "version": "1.0.1"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNlYjYyZDA4Mi0yYzBhLTQ2NzItOTI1Mi1lOGU0NTZmMTkyYjE=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "cc15fd57-2c6c-4117-a88c-83b1d56b4bbe",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Suggestions for you from Microsoft Teams",
+        "displayName": "Recommendations",
+        "id": "ZWI2MmQwODItMmMwYS00NjcyLTkyNTItZThlNDU2ZjE5MmIxIyMxLjAuOCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Suggestions for you from Microsoft Teams",
+        "teamsAppId": "eb62d082-2c0a-4672-9252-e8e456f192b1",
+        "version": "1.0.8"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyMyMDNhMWUyYy0yNmNjLTQ3Y2EtODNhZS1iZTk4Zjk2MGI2YjI=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "The Incoming Webhook connector enables external services to notify you about activities that you want to track.",
+        "displayName": "Incoming Webhook (to be retired)",
+        "id": "MjAzYTFlMmMtMjZjYy00N2NhLTgzYWUtYmU5OGY5NjBiNmIyIyMxLjAjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "The app will retire on Dec 31, 2025. Set up webhooks via the Workflows app. ",
+        "teamsAppId": "203a1e2c-26cc-47ca-83ae-be98f960b6b2",
+        "version": "1.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM0M2M1YWE3MC0yYWNlLTRhZTctOGM1OS04MWUzMTI3ODYyMTQ=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "26582876-0a37-4f43-84d5-2b46ebd753b7",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": [
+              {
+                "permissionType": "application",
+                "permissionValue": "Member.Read.Group"
+              },
+              {
+                "permissionType": "application",
+                "permissionValue": "TeamSettings.Read.Group"
+              },
+              {
+                "permissionType": "application",
+                "permissionValue": "ChatMember.Read.Chat"
+              },
+              {
+                "permissionType": "application",
+                "permissionValue": "ChatMessage.Read.Chat"
+              },
+              {
+                "permissionType": "application",
+                "permissionValue": "ChatMessage.Send.Chat"
+              },
+              {
+                "permissionType": "application",
+                "permissionValue": "ChatSettings.Read.Chat"
+              },
+              {
+                "permissionType": "application",
+                "permissionValue": "ChannelMessage.Read.Group"
+              },
+              {
+                "permissionType": "application",
+                "permissionValue": "ChannelMessage.Send.Group"
+              }
+            ]
+          }
+        },
+        "createdBy": null,
+        "description": "Tag @Devin in any channel or thread as soon as bugs, feature requests, and questions come in. Devin responds in-thread with updates and questions when its tagged.\n\nStart a Devin\nSummon a Devin to work on your task\n@Devin [your task description]\nExample: @Devin fix the login bug we discussed in this thread\n\nQuick Questions\nStart a message with @Devin !ask to get a quick codebase answer without starting a full agent\n\nKeywords\n* mute: prevents Devin from seeing further Teams messages in thread\n* unmute: reverses the above\n* (aside), !aside: causes Devin to ignore the message\n\nDevin may make mistakes. Please double-check responses.\n\nThis app requires an active account at devin.ai to use.\n\nLearn more at https://docs.devin.ai/integrations/microsoft-teams\n\nIf you need more information, come across any objectionable AI-generated content, or have any questions at all, please reach out to us at support@cognition.ai",
+        "displayName": "Devin AI",
+        "id": "NDNjNWFhNzAtMmFjZS00YWU3LThjNTktODFlMzEyNzg2MjE0IyMxLjIuMiMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Devin automates bug fixes, feature requests, and code Q&A in chat",
+        "teamsAppId": "43c5aa70-2ace-4ae7-8c59-81e312786214",
+        "version": "1.2.2"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM0YTM5YWVhOS04NTM3LTRjMmYtYjY2ZC1jYTM2NGViM2I4MGQ=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "f62b2a56-b977-420d-b764-bc3101b1da71",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "The Zoho Projects app for Microsoft 365 Copilot helps teams manage projects directly within Microsoft 365. Users can search, summarize, and take action on tasks, milestones, and reports using natural languagewithout switching tools.\n\nWith agents for Microsoft Copilot, you can get real-time updates, assign tasks, track progress, and generate status summaries through intuitive, conversational prompts. These agents streamline workflows and enhance collaboration within the Microsoft 365 environment. All references to agents follow Microsofts Copilot terminology guidelines.\n **Benefits**\n\n- With milestones, task lists, tasks, and subtasks, you can easily plan and track both simple and complex projects.\n- Collaborate with your team from anywhere in the world through the built-in chat, feeds, forums, and pages.\n- Get visual representations of your projects' progress through Gantt charts and customized reports.\n- Analyze your project metrics and get in-depth insights with advanced reports by integrating with Zoho Reports.\n- Manage your resources effectively with the help of planned hours and resource utilization charts.\n- Track billable and non-billable hours for employees with automated task timers and timesheets.\n- Plan project budgets, track expenses, and create invoices through the built-in Zoho Invoice integration.\n- Create and manage documents with our own online document management tool.\n- Log and track issues or bugs as they get tested and fixed with the Zoho IssueTracker add-on.\n- Make use of the various customizations available to tailor your projects specifically for your team.\n\n **Onboarding & Help Resources**\n\n- [Sign Up for Zoho Projects](https://www.zoho.com/projects/signup.html)\n- [Get Started Guide](https://www.zoho.com/projects/getting-started-zoho-projects.html)\n- [Zoho Projects Support](https://www.zoho.com/projects/support-plans.html)\n- [Help Documentation](https://www.zoho.com/projects)",
+        "displayName": "Zoho Projects",
+        "id": "NGEzOWFlYTktODUzNy00YzJmLWI2NmQtY2EzNjRlYjNiODBkIyM1LjAuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Create and manage projects effectively with the collaborative Zoho Projects",
+        "teamsAppId": "4a39aea9-8537-4c2f-b66d-ca364eb3b80d",
+        "version": "5.0.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNhMTk5ZDQ1Yy1hNjQ2LTRhZDMtYjRhOS1jYTI4ODA0NmJiMTc=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Connectors keep your team current by delivering content and updates from services you use directly into a channel. The Datadog connector sends notifications about alerts and downtime for your application.",
+        "displayName": "Datadog (Legacy)",
+        "id": "YTE5OWQ0NWMtYTY0Ni00YWQzLWI0YTktY2EyODgwNDZiYjE3IyMxLjAjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Monitoring and analytics",
+        "teamsAppId": "a199d45c-a646-4ad3-b4a9-ca288046bb17",
+        "version": "1.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNkZWM0YTA0Yi1mOGJjLTRiZTMtODIwNS00NjEzZmQxYjM5OTc=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "dec4a04b-f8bc-4be3-8205-4613fd1b3997",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "<p>Webhook Bot is designed to replace the deprecated Incoming Webhook connector in Microsoft Teams. This app enables secure and seamless integration with external systems, allowing you to post messages, alerts, and notifications directly into Teams channels via HTTP POST requests.</p>\n<p>With Webhook Bot, you can continue to automate your workflows, receive real-time updates from external applications, and stay informed without needing to leave your Teams workspace.</p>\n\n<b>Usage Instructions:</b>\n<ol>\n<li>Install the App: Add Webhook Bot to the desired Team and follow the on-screen setup prompts to configure initial permissions and access.</li>\n<li>Generate a Webhook URL: Once the app is installed, Webhook Bot will send a message on the default channel within the installed Team. Select \"Create\" to generate a unique, secure Webhook URL. You will use this to send data from your external system to Teams.</li>\n<li>Configure External System: In your external application or service, set up an HTTP POST request to the generated Webhook URL. Format your payload in JSON according to the provided sample when the Webhook URL was created.<br>\nExample JSON:<br>\n<code>\n{\n    \"text\": \"Your message here\"\n}\n</code>\n</li>\n</ol>\n\nLearn More:\n<a href=\"https://www.c-toss.com/webhook-bot\">Getting Started</a>\n<a href=\"mailto:contact@c-toss.com\">Contact Us</a>",
+        "displayName": "Webhook Bot",
+        "id": "ZGVjNGEwNGItZjhiYy00YmUzLTgyMDUtNDYxM2ZkMWIzOTk3IyMxLjAuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Send custom messages from external systems to Microsoft Teams via HTTP POST.",
+        "teamsAppId": "dec4a04b-f8bc-4be3-8205-4613fd1b3997",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNmYjI3OTZmYS0yNWY0LTRhZmMtOGU1NS02ODM2YWYyYzQ5MjE=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": null,
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "Asana helps you clarify who's doing what by when. Assign tasks and due dates to stay accountable to each other.",
+        "displayName": "Asana (Legacy)",
+        "id": "ZmIyNzk2ZmEtMjVmNC00YWZjLThlNTUtNjgzNmFmMmM0OTIxIyMxLjAjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "Track your team's tasks in an Asana project.",
+        "teamsAppId": "fb2796fa-25f4-4afc-8e55-6836af2c4921",
+        "version": "1.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyNlZmIyNzJhYy1iMWE1LTQ3ZjYtOGYwOC00NDk0NTE4MjIzN2M=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "806affba-91cf-427b-b5bd-2442e24b4961",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": [
+              {
+                "permissionType": "application",
+                "permissionValue": "ChannelMessage.Send.Group"
+              }
+            ]
+          }
+        },
+        "createdBy": null,
+        "description": "Installs the KoreNet Email Service application (Entra appId 806affba-91cf-427b-b5bd-2442e24b4961) into the KoreOps team so it can post operational alerts and Adaptive Cards to channels using application (app-only) Microsoft Graph calls, scoped by resource-specific consent to this team only.",
+        "displayName": "KoreOps Comms",
+        "id": "ZWZiMjcyYWMtYjFhNS00N2Y2LThmMDgtNDQ5NDUxODIyMzdjIyMxLjAuMCMjUHVibGlzaGVk",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "App-only KoreOps channel alerting via Microsoft Graph.",
+        "teamsAppId": "efb272ac-b1a5-47f6-8f08-44945182237c",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "consentedPermissionSet": null,
+      "id": "ZmQyNDk4YWMtYzI0MC00ZWM3LWIyYTYtYzU1M2ZjMmFiN2E0IyM0MDdmZGJkNS0wMzAzLTRiNGUtYTM3ZS1kNWI1Yzg1M2EzYTk=",
+      "teamsAppDefinition": {
+        "authorization": {
+          "clientAppId": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+          "requiredPermissionSet": {
+            "resourceSpecificPermissions": []
+          }
+        },
+        "createdBy": null,
+        "description": "KoreNet Teams Integration provides real-time operational alerts, dual-control approval workflows via Adaptive Cards, payment trace requests, case management, and bank escalation pipelines with evidence pack generation. Integrated with Sentinel, LICK authentication, and UV tracking for production-grade financial operations.",
+        "displayName": "KoreNet Teams Integration",
+        "id": "NDA3ZmRiZDUtMDMwMy00YjRlLWEzN2UtZDViNWM4NTNhM2E5IyM3Ny43LjcjI1B1Ymxpc2hlZA==",
+        "lastModifiedDateTime": null,
+        "publishingState": "published",
+        "shortDescription": "KoreNet Teams integration for alerts, approvals, and escalations",
+        "teamsAppId": "407fdbd5-0303-4b4e-a37e-d5b5c853a3a9",
+        "version": "77.7.7"
+      }
+    }
+  ]
+}

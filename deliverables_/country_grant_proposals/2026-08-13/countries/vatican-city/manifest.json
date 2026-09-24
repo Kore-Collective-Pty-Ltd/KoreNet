@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Vatican City",
+  "iso2": "VA",
+  "iso3": "VAT",
+  "region": "Europe",
+  "capital": "Vatican City",
+  "centralBank": "Institute for the Works of Religion",
+  "currency": "EUR",
+  "configuredFxRate": "0.93",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "46500000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "51e3fc6c27660e88a55eabf1723fa4fde417522a7a7b55568b66e6e00885757e",
+      "sizeBytes": 3786
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "6d17cab6b9040b835dcdf94b1a22d662983850fd68aac01f9300682c11a649cb",
+      "sizeBytes": 4132
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "6081a93c12fedba3eb3ef22a4ee8db6bd8c4239a898c333ceffbddecd74088ac",
+      "sizeBytes": 3845
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "b122b5b108f753b3eab00509e6a6d4d4c7974e938021113924b5dae697e1f1ba",
+      "sizeBytes": 3938
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "d1c377d28b98cc25a30e0d044d8dea6b5bc9c57bd1195136621193ac741ccc93",
+      "sizeBytes": 3826
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "408f87bdbfed07cb451133baa62d52010ebed9dafef74a966f23e87319fb75db",
+      "sizeBytes": 4984
+    }
+  ]
+}

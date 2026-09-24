@@ -1,0 +1,215 @@
+{
+  "operation_id": "beac0fdd-1e65-4245-91d8-686ee8dabf57",
+  "session_id": "1764167616",
+  "started_at": "2025-11-26T14:33:36.124201+00:00",
+  "trn": "PAY-20251126-929C",
+  "uetr": "1B6A29A4-0519-4422-A06C-B3D07DC3E4F7",
+  "kore_id": "26112513/67584bcf-840c-0a1b-03e8-63ccb7e9db30",
+  "status": "completed",
+  "steps": [
+    {
+      "step": "authentication",
+      "status": "completed",
+      "jwt_available": true,
+      "lick_available": true,
+      "timestamp": "2025-11-26T14:33:38.319197+00:00"
+    },
+    {
+      "step": "vault_reserve",
+      "status": "completed",
+      "treasury_hold_id": "HOLD-1764167616",
+      "lick_type": "SOVEREIGN",
+      "timestamp": "2025-11-26T14:33:38.610336+00:00"
+    },
+    {
+      "step": "swift_mt103_send",
+      "status": "completed",
+      "swift_message_id": "SWIFT-1764167616",
+      "trn": "PAY-20251126-929C",
+      "uetr": "1B6A29A4-0519-4422-A06C-B3D07DC3E4F7",
+      "lick_type": "UNIVERSAL",
+      "timestamp": "2025-11-26T14:33:38.871615+00:00"
+    },
+    {
+      "step": "escrow_release",
+      "status": "completed",
+      "release_id": "REL-1764167616",
+      "lick_type": "SOVEREIGN",
+      "timestamp": "2025-11-26T14:33:39.124469+00:00"
+    },
+    {
+      "step": "ull_broadcast",
+      "status": "completed",
+      "broadcast_id": "ULL-1764167616",
+      "lick_type": "UNIVERSAL",
+      "timestamp": "2025-11-26T14:33:39.547618+00:00"
+    },
+    {
+      "step": "t0_settlement",
+      "status": "completed",
+      "settlement_id": "SETTLE-1764167616",
+      "timestamp": "2025-11-26T14:33:39.785521+00:00"
+    }
+  ],
+  "vault_reserve": {
+    "vault_id": "VAULT-SPARTAN-GLOBAL-JPMORGAN-USD",
+    "treasury_hold_id": "HOLD-1764167616",
+    "amount": 9000000.0,
+    "currency": "USD",
+    "status": "reserved",
+    "lick_type": "SOVEREIGN"
+  },
+  "swift_send": {
+    "message_type": "MT103",
+    "trn": "PAY-20251126-929C",
+    "uetr": "1B6A29A4-0519-4422-A06C-B3D07DC3E4F7",
+    "kore_id": "26112513/67584bcf-840c-0a1b-03e8-63ccb7e9db30",
+    "swift_message_id": "SWIFT-1764167616",
+    "sender_bic": "CHASUS33",
+    "receiver_bic": "BOFAUS3N",
+    "amount": 9000000.0,
+    "currency": "USD",
+    "status": "dispatched",
+    "lick_type": "UNIVERSAL",
+    "gpi_tracking": "enabled",
+    "raw_mt103": "{1:F01CHASUS33XXXX0000000000}{2:I103BOFAUS3NXXXXN}{3:{108:1B6A29A4-0519-4422-A06C-B3D07DC3E4F7}}{4:\n:20:PAY-20251126-929C\n:23B:CRED\n:32A:260625USD9000000.00\n:33B:USD9000000.00\n:50K:/SPARTAN-GLOBAL-JPMORGAN\nSPARTAN GLOBAL\nSOVEREIGN PERPETUAL VAULT\n383 MADISON AVENUE\nNEW YORK NY 10179 USA\n:52A:CHASUS33\n:53A:CHASUS33\n:57A:BOFAUS3N\n:59:/138135116634\nMEDIA LAW GROUP IOLTA\n1875 Century Park East, Los Angeles, CA 90067\n:70:MEDIA LAW GROUP IOLTA SETTLEMENT\nKOREID: 26112513/67584bcf-840c-0a1b-03e8-63ccb7e9db30\nIOLTA TRUST ACCOUNT\n:71A:OUR\n:72:/ACC/IOLTA TRUST ACCOUNT\n/REC/MEDIA LAW GROUP IOLTA\n/ACK/REQUEST ACKNOWLEDGMENT\n:86:/KORE/PAY-20251126-929C/VAL/260625/CHGS/OUR/RMT/MEDIA LAW GROUP IOLTA SETTLEMENT\n-}{5:{MAC:00000000}{CHK:000000000000}}",
+    "raw_gpi_tracker": {
+      "uetr": "1B6A29A4-0519-4422-A06C-B3D07DC3E4F7",
+      "transaction_status": "ACSP",
+      "transaction_status_reason": "G000",
+      "initiation_time": "2025-11-26T14:33:36.124201+00:00",
+      "completion_time": null,
+      "last_update_time": "2025-11-26T14:33:36.124201+00:00",
+      "payment_event": [
+        {
+          "network_reference": "PAY-20251126-929C",
+          "message_name_identification": "103",
+          "business_service": "swift.cbprplus.02",
+          "tracker_event_type": "CTPT",
+          "valid": true,
+          "instruction_identification": "PAY-20251126-929C",
+          "transaction_status": "ACSP",
+          "transaction_status_reason": "G000",
+          "from": {
+            "bicfi": "CHASUS33"
+          },
+          "to": {
+            "bicfi": "BOFAUS3N"
+          },
+          "originator": {
+            "name": "Spartan Global",
+            "organisation_identification": {
+              "any_bic": "CHASUS33"
+            }
+          },
+          "serial_parties": {
+            "debtor_agent": {
+              "bicfi": "CHASUS33"
+            },
+            "creditor_agent": {
+              "bicfi": "BOFAUS3N"
+            },
+            "intermediary_agent1": {
+              "bicfi": "CHASUS33"
+            }
+          },
+          "instructed_amount": {
+            "amount": 9000000.0,
+            "currency": "USD"
+          },
+          "confirmed_amount": {
+            "amount": 9000000.0,
+            "currency": "USD"
+          },
+          "charge_bearer": "DEBT",
+          "charge_amount": [],
+          "foreign_exchange_details": null,
+          "payment_method": "RTGS",
+          "sender_acknowledgement_receipt": "2025-11-26T14:33:36.124201+00:00"
+        }
+      ],
+      "gpi_tracker_url": "https://gpi-tracker.swift.com/api/v1/payments/1B6A29A4-0519-4422-A06C-B3D07DC3E4F7",
+      "tracker_informations": {
+        "uetr": "1B6A29A4-0519-4422-A06C-B3D07DC3E4F7",
+        "service_level": "G001",
+        "settlement_method": "INDA",
+        "clearing_system": "FDW"
+      }
+    },
+    "ack_message": "{1:F21CHASUS33XXXX0000000000}{4:{177:2511261433}{451:0}}\nSWIFT ACK - MESSAGE ACCEPTED\nReference: PAY-20251126-929C\nUETR: 1B6A29A4-0519-4422-A06C-B3D07DC3E4F7\nStatus: ACCEPTED FOR PROCESSING\nNetwork: SWIFTNet FIN\nTimestamp: 2025-11-26T14:33:36.124201+00:00\nGPI Tracking: ENABLED"
+  },
+  "escrow_release": {
+    "release_id": "REL-1764167616",
+    "escrow_contract_id": "ESCROW-PAY-20251126-929C",
+    "release_amount": 9000000.0,
+    "status": "released",
+    "blockchain_anchor_hash": "fca9845b4c80f3c0ca1d631f35d0f6a47ede3b4dfd7df6310cda9775e96975c1",
+    "visibility": "visible",
+    "spendable": true,
+    "lick_type": "SOVEREIGN"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-1764167616",
+    "entity_id": "PAY-20251126-929C",
+    "recipients": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "KoreLedger",
+      "KoreCompliance",
+      "KoreOracle",
+      "KoreOrchestrator",
+      "MasterVault",
+      "UFG"
+    ],
+    "status": "broadcasted",
+    "universal_visibility": true,
+    "lick_type": "UNIVERSAL"
+  },
+  "settlement": {
+    "settlement_id": "SETTLE-1764167616",
+    "trn": "PAY-20251126-929C",
+    "uetr": "1B6A29A4-0519-4422-A06C-B3D07DC3E4F7",
+    "settlement_type": "T0",
+    "status": "completed",
+    "value_date": "2025-11-26"
+  },
+  "pdf_filename": "Media_Law_Group_9M_USD_Spartan_JPMorgan_MT103_GPI_Pack_20251126_143339.pdf",
+  "completed_at": "2025-11-26T14:33:39.824087+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.682149+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.087519+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.682149+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.682149+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.682149+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.682149+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

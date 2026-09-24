@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "documentType": "RTGS_SAMOS_CONFIRMATION",
+  "documentId": "EFT-7B629505",
+  "bankSide": "sender",
+  "uetr": "e4c97b98-4d69-4e2b-831d-1f71ac17b87b",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-885943",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63068325498",
+  "beneficiaryAccountNumber": "63068325498",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "812500.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Daniel Sekudu",
+  "transactionRef": "EFT-EMP-885943-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:35Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-EFT-7B629505",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "dc6d3c7e39719c8888563d58756740c0197a97190d9266d03758c7f3eaf32f45",
+    "lickVersion": "V6"
+  },
+  "messageType": "RTGS_SAMOS"
+}

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-282783",
+  "fullName": "Eugene Joubert",
+  "folder": "Eugene_Joubert_EMP-282783",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 822200.0,
+  "netPay": 616650.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-282783-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "709147.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-282783-0691CBBA",
+    "bankReference": "BK-REF-4808D841EC83",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-282783-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-282783-94EFD36C",
+      "CLT-STAT-282783-F2281B1F"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-282783-94EFD36C"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-282783-F2281B1F"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-282783-CPR-202606",
+    "korechainAnchor": "13ff73d32ddd80279fbc40cf83ab9fcabaa59015927cf17731956a2fe9c77f42",
+    "uetr": "3f928ac2-cb59-af62-770e-b6a17e278ad6",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-282783",
+    "amount": 616650.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-282783",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 822200.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-14A36A88B888",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "3f928ac2-cb59-af62-770e-b6a17e278ad6"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-282783",
+    "fullName": "Eugene Joubert",
+    "currency": "ZAR",
+    "grossAmount": 822200.0,
+    "netPay": 616650.0,
+    "settledAmount": 616650.0,
+    "availableM1": 616650.0,
+    "expectedM1": 616650.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 616650.0,
+      "beneficiaryBankCredit": 616650.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 616650.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-282783",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-282783-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-282783-94EFD36C",
+      "CLT-STAT-282783-F2281B1F"
+    ],
+    "bankReference": "BK-REF-4808D841EC83",
+    "bankConfirmationId": "CLCONF-282783-0691CBBA",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-14A36A88B888",
+    "uetr": "3f928ac2-cb59-af62-770e-b6a17e278ad6",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

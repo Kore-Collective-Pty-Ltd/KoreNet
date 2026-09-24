@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "documentType": "TRANSFER_SLIP",
+  "documentId": "SLIP-D0A4EE8A",
+  "bankSide": "sender",
+  "uetr": "515a4cc9-cb92-4b1f-9eb3-a629a72bf4bf",
+  "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-797228",
+  "senderAccount": "62792142095",
+  "senderAccountNumber": "62792142095",
+  "beneficiaryAccount": "63020572368",
+  "beneficiaryAccountNumber": "63020572368",
+  "issuedBy": "Kore Collective (Pty) Ltd",
+  "bankStamp": "Kore Collective - AUTHORIZED PAYROLL",
+  "bankConnector": "FNB-SA-ZA",
+  "amount": "821395.00",
+  "currency": "ZAR",
+  "beneficiaryName": "Mbuleo M Singaphi",
+  "transactionRef": "EFT-EMP-797228-202606",
+  "status": "PAYMENT CONFIRMED AND APPLIED",
+  "issuedAt": "2026-06-18T17:19:11Z",
+  "sovereignMode": true,
+  "sovereignSeal": {
+    "sealId": "SEAL-SLIP-D0A4EE8A",
+    "authority": "KoreNet Sovereign Authority",
+    "status": "STAMPED_AND_SEALED",
+    "sealHash": "0ed45320be874aecb36a44dcbb410f51e4d5949d20d8279be3481a109d46ee3f",
+    "lickVersion": "V6"
+  }
+}

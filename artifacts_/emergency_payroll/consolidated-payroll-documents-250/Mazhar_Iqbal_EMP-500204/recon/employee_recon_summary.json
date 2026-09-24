@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-500204",
+  "fullName": "Mazhar Iqbal",
+  "folder": "Mazhar_Iqbal_EMP-500204",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-3C9903D44AED",
+  "grossAmount": 810090.0,
+  "netPay": 607567.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-500204-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "698702.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-500204-D2ABDB94",
+    "bankReference": "BK-REF-E66B7FFC728D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-500204-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-500204-C8F645F2",
+      "CLT-STAT-500204-9B035391"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-500204-C8F645F2"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-500204-9B035391"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-500204-CPR-202606",
+    "korechainAnchor": "1b743967426fd14fdcf6cdeac78f2697528fa50f1e9b06fadff4325a58082635",
+    "uetr": "af636839-9491-c3c4-998d-cf5f6b693432",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-500204",
+    "amount": 607567.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-500204",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 810090.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-3C9903D44AED"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-7D7007BF78CB",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "af636839-9491-c3c4-998d-cf5f6b693432"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-500204",
+    "fullName": "Mazhar Iqbal",
+    "currency": "ZAR",
+    "grossAmount": 810090.0,
+    "netPay": 607567.5,
+    "settledAmount": 607567.5,
+    "availableM1": 607567.5,
+    "expectedM1": 607567.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 607567.5,
+      "beneficiaryBankCredit": 607567.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 607567.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-500204",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-500204-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-500204-C8F645F2",
+      "CLT-STAT-500204-9B035391"
+    ],
+    "bankReference": "BK-REF-E66B7FFC728D",
+    "bankConfirmationId": "CLCONF-500204-D2ABDB94",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-7D7007BF78CB",
+    "uetr": "af636839-9491-c3c4-998d-cf5f6b693432",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

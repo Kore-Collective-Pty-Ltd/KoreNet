@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-002",
+  "fullName": "David Andrew Ford",
+  "folder": "David_Andrew_Ford_EMP-002",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 5350770.0,
+  "netPay": 4013077.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-002-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "4615039.12",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-002-16B146E2",
+    "bankReference": "BK-REF-732B98C05415",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-002-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-MP-002-B9BB6534",
+      "CLT-STAT-MP-002-36A7AA59"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-MP-002-B9BB6534"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-MP-002-36A7AA59"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-002-CPR-202606",
+    "korechainAnchor": "a171d8cd767365c1119d6b2f14b56c2feaab667c8a1339851103fe4d4c23cb1a",
+    "uetr": "25cc3364-a786-9e41-9e43-5db8085c3c93",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-002",
+    "amount": 4013077.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-002",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 5350770.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-C9E7B27C9BC9",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "25cc3364-a786-9e41-9e43-5db8085c3c93"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-002",
+    "fullName": "David Andrew Ford",
+    "currency": "ZAR",
+    "grossAmount": 5350770.0,
+    "netPay": 4013077.5,
+    "settledAmount": 4013077.5,
+    "availableM1": 4013077.5,
+    "expectedM1": 4013077.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 4013077.5,
+      "beneficiaryBankCredit": 4013077.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 4013077.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-002",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-002-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-MP-002-B9BB6534",
+      "CLT-STAT-MP-002-36A7AA59"
+    ],
+    "bankReference": "BK-REF-732B98C05415",
+    "bankConfirmationId": "CLCONF-MP-002-16B146E2",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-C9E7B27C9BC9",
+    "uetr": "25cc3364-a786-9e41-9e43-5db8085c3c93",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

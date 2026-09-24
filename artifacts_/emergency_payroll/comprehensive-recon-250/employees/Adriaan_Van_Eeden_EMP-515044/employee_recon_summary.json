@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-515044",
+  "fullName": "Adriaan Van Eeden",
+  "folder": "Adriaan_Van_Eeden_EMP-515044",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": "CNF-D5B9226A02",
+  "grossAmount": 812200.0,
+  "netPay": 609150.0,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-515044-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "700522.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-515044-B4D08462",
+    "bankReference": "BK-REF-92C7C0F725B5",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-515044-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-515044-2BF92E08",
+      "CLT-STAT-515044-4B9F16A8"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-515044-2BF92E08"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-515044-4B9F16A8"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-515044-CPR-202606",
+    "korechainAnchor": "96fd4db025037590739b4af7fb8ebf06a35b309439af298b7ddd831d073b9d10",
+    "uetr": "7402fdfe-65c3-81ed-6594-22a95239d59c",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-515044",
+    "amount": 609150.0,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-515044",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 812200.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "CNF-D5B9226A02"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260619210550-FE9A2917"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-060C2964993E",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "7402fdfe-65c3-81ed-6594-22a95239d59c"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-515044",
+    "fullName": "Adriaan Van Eeden",
+    "currency": "ZAR",
+    "grossAmount": 812200.0,
+    "netPay": 609150.0,
+    "settledAmount": 609150.0,
+    "availableM1": 609150.0,
+    "expectedM1": 609150.0,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 609150.0,
+      "beneficiaryBankCredit": 609150.0,
+      "outstandingBalance": 0.0,
+      "availableM1": 609150.0,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-515044",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-515044-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-515044-2BF92E08",
+      "CLT-STAT-515044-4B9F16A8"
+    ],
+    "bankReference": "BK-REF-92C7C0F725B5",
+    "bankConfirmationId": "CLCONF-515044-B4D08462",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-060C2964993E",
+    "uetr": "7402fdfe-65c3-81ed-6594-22a95239d59c",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

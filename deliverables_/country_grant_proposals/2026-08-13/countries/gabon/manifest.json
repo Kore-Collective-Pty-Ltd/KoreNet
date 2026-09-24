@@ -1,0 +1,59 @@
+{
+  "schema": "korenet.country-grant-proposal-pack/v1",
+  "generatedDate": "2026-08-13",
+  "proposalStatus": "CONDITIONAL PROPOSAL - NO FUNDS COMMITTED OR DISBURSED",
+  "country": "Gabon",
+  "iso2": "GA",
+  "iso3": "GAB",
+  "region": "Africa",
+  "capital": "Libreville",
+  "centralBank": "BEAC (Gabon)",
+  "currency": "XAF",
+  "configuredFxRate": "605.0",
+  "proposedGrantUsd": "50000000000.00",
+  "calculatedLocalEquivalent": "30250000000000.00",
+  "registryPath": "korenet_infrastructure/sovereign/global_nations_registry.py",
+  "registrySha256": "8fdbba0e4e62cf2efbfbb0eed12bb20d0162ad9efa70875df0f77d12d32c986e",
+  "fundsCommitted": false,
+  "fundsDisbursed": false,
+  "credentialsIssued": false,
+  "bankInstructionCreated": false,
+  "documents": [
+    {
+      "filename": "00_Cover_Letter.pdf",
+      "title": "Sovereign Development Proposal Cover Letter",
+      "sha256": "dc05ec6b7fa0a220c98267f869f7172d00886ce0b59033472e3684608da46d6b",
+      "sizeBytes": 3768
+    },
+    {
+      "filename": "01_Executive_Grant_Proposal.pdf",
+      "title": "Executive Grant Proposal",
+      "sha256": "ad474e514cef2fb8cb4d9d4098da18dc38da1e19765d6bb263197706e7087b3e",
+      "sizeBytes": 4119
+    },
+    {
+      "filename": "02_Country_and_Funding_Profile.pdf",
+      "title": "Country and Funding Profile",
+      "sha256": "423f8f31082c0fae96e572478099ab3171955d38001ce48fc4f2c5840d010d01",
+      "sizeBytes": 3827
+    },
+    {
+      "filename": "03_Technical_and_Security_Overview.pdf",
+      "title": "Technical and Security Overview",
+      "sha256": "8117525f26d720ef050c8e096680de661af61e1472c4ad2e10e0e098a8eb8049",
+      "sizeBytes": 3925
+    },
+    {
+      "filename": "04_Governance_Due_Diligence_and_Controls.pdf",
+      "title": "Governance, Due Diligence and Controls",
+      "sha256": "dbd2dc9f7cfcac6343bff38a98998c9075e9c48537cb8b553cca7fe02ca5438f",
+      "sizeBytes": 3808
+    },
+    {
+      "filename": "05_Implementation_and_Onboarding_Plan.pdf",
+      "title": "Implementation and Onboarding Plan",
+      "sha256": "cda16489787f457517b7f64fd215f1e665ee84cf0481e57b89fe35b21e0ebae7",
+      "sizeBytes": 4959
+    }
+  ]
+}

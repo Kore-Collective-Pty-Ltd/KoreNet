@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.GenesisFinalization.Host</name>
+    </assembly>
+    <members>
+        <member name="M:KoreNet.GenesisFinalization.Host.Controllers.GenesisController.ExecuteFullGenesis(System.Nullable{System.Guid},System.String,System.Threading.CancellationToken)">
+            <summary>
+            POST /api/genesis/execute
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Host.Controllers.GenesisController.ExecutePartialGenesis(System.Nullable{System.Guid},System.String,System.Int32[],System.Threading.CancellationToken)">
+            <summary>
+            POST /api/genesis/execute/partial
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Host.Controllers.GenesisController.GetStatus(System.Threading.CancellationToken)">
+            <summary>
+            GET /api/genesis/status
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Host.Controllers.GenesisController.GetStatusByRunId(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            GET /api/genesis/status/{runId}
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Host.Controllers.GenesisController.GetReport(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            GET /api/genesis/report/{runId}
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Host.Controllers.GenesisController.GetAuditTrail(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            GET /api/genesis/audit/{runId}
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Host.Controllers.GenesisController.GetRuns(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            GET /api/genesis/runs
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Host.Controllers.GenesisController.GetInstitution(System.Threading.CancellationToken)">
+            <summary>
+            GET /api/genesis/institution
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Host.Controllers.GenesisController.GetTopology(System.Threading.CancellationToken)">
+            <summary>
+            GET /api/genesis/topology
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Host.DependencyInjection.AddGenesisFinalization(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Registers all Genesis Finalization services: Core, Application, Infrastructure, and Host layers.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Host.Workers.GenesisMonitorWorker">
+            <summary>
+            Background worker that monitors Genesis execution status and emits telemetry.
+            </summary>
+        </member>
+    </members>
+</doc>
