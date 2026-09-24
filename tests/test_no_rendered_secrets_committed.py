@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import hashlib
 import re
 import subprocess
 from pathlib import Path
@@ -171,15 +172,11 @@ def test_no_base64_credentials_in_tracked_manifests():
     )
 
 
-def test_no_raw_private_keys_in_tracked_manifests():
-    """Catch bare 64-hex private keys, which carry no PEM header to match on.
-
-    A committed KORECHAIN_SIGNER_KEY_OVERRIDE slipped past the other checks for
-    exactly this reason.
-    """
+def _raw_private_keys_in_manifests(in_scope) -> list[str]:
+    """``path:line`` for every 32-byte key literal under a private-key field."""
     findings: list[str] = []
     for rel in _tracked_files():
-        if not _is_scanned(rel):
+        if not in_scope(rel):
             continue
         path = REPO_ROOT / rel
         try:
@@ -203,10 +200,21 @@ def test_no_raw_private_keys_in_tracked_manifests():
                 continue
             if any(marker in context for marker in DIGEST_CONTEXT):
                 continue
-            # Report location and credential CLASS only, never the value.
-            findings.append(
-                f"{rel}:{index + 1} assigns a raw 32-byte key to a private-key field"
-            )
+            # Location only, never the value.
+            findings.append(f"{rel}:{index + 1}")
+    return sorted(set(findings))
+
+
+def test_no_raw_private_keys_in_tracked_manifests():
+    """Catch bare 64-hex private keys, which carry no PEM header to match on.
+
+    A committed KORECHAIN_SIGNER_KEY_OVERRIDE slipped past the other checks for
+    exactly this reason.
+    """
+    findings = [
+        f"{hit} assigns a raw 32-byte key to a private-key field"
+        for hit in _raw_private_keys_in_manifests(_is_scanned)
+    ]
 
     assert not findings, (
         "Raw private keys are committed in tracked manifests. Remove the value, "
@@ -440,3 +448,119 @@ def test_raw_key_baseline_has_no_stale_entries():
         "ratchet only holds if it shrinks:\n  " + "\n  ".join(stale)
     )
 
+
+# The manifest check above walks four directories. k8s-ledger-watcher-simple.yaml
+# sits at the repo root, and the kore_usdt_vault_creation_*.json exports beside it
+# carry twelve more "private_key" fields, so a Tron key that also signs pacs.008
+# messages was committed in plain text and never flagged.
+MANIFEST_SUFFIXES = {".yaml", ".yml", ".json"}
+
+
+def _is_unscanned_manifest(path: str) -> bool:
+    return Path(path).suffix.lower() in MANIFEST_SUFFIXES and not _is_scanned(path)
+
+
+ROOT_MANIFEST_KEY_BASELINE = Path(__file__).with_name("root_manifest_key_baseline.txt")
+
+
+def _read_baseline(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    return {
+        line.split("#", 1)[0].strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    } - {""}
+
+
+def test_no_new_raw_private_keys_in_manifests_outside_scanned_roots():
+    new = sorted(
+        set(_raw_private_keys_in_manifests(_is_unscanned_manifest))
+        - _read_baseline(ROOT_MANIFEST_KEY_BASELINE)
+    )
+    assert not new, (
+        f"{len(new)} new raw private key(s) in manifests outside the scanned roots. "
+        "Remove the value, rotate the key, and source it from Key Vault:\n  "
+        + "\n  ".join(new)
+    )
+
+
+def test_root_manifest_key_baseline_has_no_stale_entries():
+    stale = sorted(
+        _read_baseline(ROOT_MANIFEST_KEY_BASELINE)
+        - set(_raw_private_keys_in_manifests(_is_unscanned_manifest))
+    )
+    assert not stale, (
+        f"{len(stale)} baseline entr(ies) are fixed or gone. Remove them — the "
+        "ratchet only holds if it shrinks:\n  " + "\n  ".join(stale)
+    )
+
+
+# A Bitcoin private key in Wallet Import Format is base58, not hex, so no check
+# above can see it. Its embedded double-SHA256 checksum means a match is proof,
+# not a guess, which is why this one needs no identifier context at all.
+BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+WIF_CANDIDATE = re.compile(
+    r"(?<![1-9A-HJ-NP-Za-km-z])([5KLc9][1-9A-HJ-NP-Za-km-z]{50,51})(?![1-9A-HJ-NP-Za-km-z])"
+)
+
+
+def _base58_decode(text: str) -> bytes:
+    number = 0
+    for char in text:
+        number = number * 58 + BASE58_ALPHABET.index(char)
+    body = number.to_bytes((number.bit_length() + 7) // 8, "big")
+    return b"\x00" * (len(text) - len(text.lstrip("1"))) + body
+
+
+def _is_wif_private_key(text: str) -> bool:
+    try:
+        raw = _base58_decode(text)
+    except ValueError:
+        return False
+    if len(raw) not in (37, 38):
+        return False
+    body, checksum = raw[:-4], raw[-4:]
+    if hashlib.sha256(hashlib.sha256(body).digest()).digest()[:4] != checksum:
+        return False
+    # Version 0x80 mainnet / 0xEF testnet; 33 bytes, or 34 with the 0x01 compression flag.
+    return body[0] in (0x80, 0xEF) and (
+        len(body) == 33 or (len(body) == 34 and body[-1] == 1)
+    )
+
+
+def _wif_private_keys_in_tree() -> list[str]:
+    findings: list[str] = []
+    for rel in _tracked_files():
+        path = REPO_ROOT / rel
+        try:
+            if path.stat().st_size > 5_000_000:
+                continue
+            content = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for line_number, line in enumerate(content.splitlines(), start=1):
+            if any(_is_wif_private_key(m.group(1)) for m in WIF_CANDIDATE.finditer(line)):
+                # Location only, never the value.
+                findings.append(f"{rel}:{line_number}")
+    return sorted(set(findings))
+
+
+WIF_KEY_BASELINE = Path(__file__).with_name("wif_private_key_baseline.txt")
+
+
+def test_no_new_wif_private_keys_in_tree():
+    new = sorted(set(_wif_private_keys_in_tree()) - _read_baseline(WIF_KEY_BASELINE))
+    assert not new, (
+        f"{len(new)} new Bitcoin WIF private key(s) committed. Remove the value, "
+        "sweep the funds to a fresh key, and source it from Key Vault:\n  "
+        + "\n  ".join(new)
+    )
+
+
+def test_wif_key_baseline_has_no_stale_entries():
+    stale = sorted(_read_baseline(WIF_KEY_BASELINE) - set(_wif_private_keys_in_tree()))
+    assert not stale, (
+        f"{len(stale)} baseline entr(ies) are fixed or gone. Remove them — the "
+        "ratchet only holds if it shrinks:\n  " + "\n  ".join(stale)
+    )
