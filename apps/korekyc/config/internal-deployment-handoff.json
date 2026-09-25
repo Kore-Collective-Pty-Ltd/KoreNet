@@ -1,14 +1,14 @@
 {
   "schema": "korenet.kyc.internal-deployment-handoff/v1",
-  "status": "INTERNAL_ACCEPTANCE_DEPLOYMENT_IN_PROGRESS",
+  "status": "INTERNAL_ACCEPTANCE_DEPLOYED",
   "basePlatform": "KoreVaults",
   "workspace": "KoreKYC",
   "mode": "OMEGA_FULL",
   "profile": "OMEGAFINAL",
   "scope": "INTERNAL_ACCEPTANCE_SYNTHETIC_DATA_ONLY",
   "execute": false,
-  "deploymentPerformed": false,
-  "identityChangesAuthorized": false,
+  "deploymentPerformed": true,
+  "identityChangesAuthorized": true,
   "realCustomerDataAllowed": false,
   "destination": {
     "origin": "https://onboarding.korenet.cloud",
@@ -21,9 +21,9 @@
       "scope": "DESTINATION_SELECTION_ONLY"
     },
     "dnsVerified": true,
-    "tlsVerified": false,
+    "tlsVerified": true,
     "ingressOwnershipVerified": true,
-    "internalAccessVerified": false
+    "internalAccessVerified": true
   },
   "identityProvisioning": {
     "status": "EXECUTED_DIRECT_GRAPH_PROVISIONING",
@@ -118,7 +118,7 @@
   "unresolvedInputs": {
     "KYC_OIDC_ISSUER": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0",
     "KYC_OIDC_JWKS_URI": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/discovery/v2.0/keys",
-    "KYC_API_AUDIENCE": "api://b8e04612-b9b0-4ea8-b3a0-ab11606bcf0b",
+    "KYC_API_AUDIENCE": "b8e04612-b9b0-4ea8-b3a0-ab11606bcf0b",
     "KYC_TENANT_ID": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
     "KYC_PUBLIC_CLIENT_ID": "c63cc6b1-6996-4238-a570-85b31dc383f6",
     "KYC_OIDC_SCOPE": "api://b8e04612-b9b0-4ea8-b3a0-ab11606bcf0b/Kyc.Access openid profile email offline_access",
@@ -128,7 +128,7 @@
     "KYC_PRIVACY_NOTICE_VERSION": "2026-09-1",
     "KYC_RETENTION_DAYS": "365",
     "KYC_SERVICEBUS_NAMESPACE": "korenet-servicebus",
-    "immutableImageDigest": "PENDING_ACR_BUILD_df7gt_TAG_0.4.1",
+    "immutableImageDigest": "sha256:09a26e7e2377b59fe00790cdab72169252509efb3998bb700b4547f0296eb5b0",
     "deploymentTarget": "aks/akskoreneet ns=default deploy=korekyc",
     "internalAccessPolicyReference": "Entra OIDC delegated Kyc.Access + Kyc.Applicant/Kyc.Reviewer app roles; ingress TLS wildcardcloudcert-fullchain",
     "rollbackReference": "recreate strategy; prior image tag pin + PVC korekyc-data retained",
@@ -165,6 +165,7 @@
     "apps/korekyc/docs/release-checklist.md"
   ],
   "notes": [
-    "2026-09-25: Entra registrations executed via Microsoft Graph (az ad app update schema rejection bypassed). korenet-kyc-decisions topic + korebank-register subscription created for register-sync listener. realCustomerDataAllowed remains false; synthetic/operator cases only until gate flips."
+    "2026-09-25: Entra registrations executed via Microsoft Graph (az ad app update schema rejection bypassed). korenet-kyc-decisions topic + korebank-register subscription created for register-sync listener. realCustomerDataAllowed remains false; synthetic/operator cases only until gate flips.",
+    "2026-09-26: deployed korekyc@sha256:09a26e7e (built locally; ACR run df7gt timed out at 2 vCPU Node source compile). api.requestedAccessTokenVersion=2 set; KYC_API_AUDIENCE corrected to bare app GUID (v2 tokens emit GUID aud). E2E: synthetic ZA case 5807b666 (idNumber checksum-validated) create->evidence->submit->withdraw; decision event consumed by korekyc-register-sync -> korebank-kyc-register v1.1.0 PENDING for ownerUpn. Reviewer approve path untested live (self_review_forbidden with single identity)."
   ]
 }
