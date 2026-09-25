@@ -1,7 +1,7 @@
 #!/usr/bin/env py -3
 """
 Safe runner to fix korenetsacr mid-path tags.
-This script is a clean copy of the fixer but will skip anything under the `scripts/` folder
+This script is a clean copy of the fixer but will skip anything under the `Scripts/` folder
 to avoid self-modification. It creates .bak backups for changed files.
 """
 import argparse

@@ -45,7 +45,7 @@ This allows the script to load and run until it hits infrastructure calls (const
 
 ## Running Payment Scripts
 
-- Scripts are in the repo root or under domain folders such as `scripts/citibank/`.
+- Scripts are in the repo root or under domain folders such as `Scripts/citibank/`.
 - API endpoints (`api.korenet.cloud`, `4.236.240.87`) may be unreachable from dev/test environments.
 - To reduce execution time when APIs are unreachable, set `KORENET_API_MAX_RETRIES=1`:
   ```bash
@@ -62,7 +62,7 @@ Approval helper CLIs should be tested without initiating payment dispatch. Use d
 Before running a helper, verify the script exists on the branch under test. Some helper scripts may live only on an open feature PR until that PR merges:
 
 ```bash
-APPROVAL_HELPER="scripts/citibank/<actual-approval-helper-script>.py"
+APPROVAL_HELPER="Scripts/citibank/<actual-approval-helper-script>.py"
 test -f "$APPROVAL_HELPER"
 ```
 
@@ -70,7 +70,7 @@ Example for Citibank-style approval helpers when the branch includes a helper sc
 
 ```bash
 source .venv/bin/activate
-APPROVAL_HELPER="scripts/citibank/<actual-approval-helper-script>.py"
+APPROVAL_HELPER="Scripts/citibank/<actual-approval-helper-script>.py"
 test -f "$APPROVAL_HELPER"
 export CITIBANK_OPERATOR_APPROVAL_SECRET_NAME=CITIBANK-OPERATOR-APPROVAL-SECRET
 export ELAINE_D_PAPA_ATTORNEY_ACCOUNT=123456789
@@ -90,7 +90,7 @@ Expected assertions:
 Key Vault existence check:
 
 ```bash
-APPROVAL_HELPER="scripts/citibank/<actual-approval-helper-script>.py"
+APPROVAL_HELPER="Scripts/citibank/<actual-approval-helper-script>.py"
 test -f "$APPROVAL_HELPER"
 export CITIBANK_OPERATOR_APPROVAL_SECRET_NAME=CITIBANK-OPERATOR-APPROVAL-SECRET
 python "$APPROVAL_HELPER" --ensure-keyvault-secret
@@ -101,7 +101,7 @@ Expected: `Key Vault secret exists: <vault>/<secret>` or `Key Vault secret creat
 Fail-gate check:
 
 ```bash
-APPROVAL_HELPER="scripts/citibank/<actual-approval-helper-script>.py"
+APPROVAL_HELPER="Scripts/citibank/<actual-approval-helper-script>.py"
 test -f "$APPROVAL_HELPER"
 python "$APPROVAL_HELPER" \
   --kore-id KID-TXN-test \
@@ -163,7 +163,7 @@ For Citibank connector/helper PRs, run:
 ```bash
 source .venv/bin/activate
 python -m pytest tests/test_korenet_infrastructure.py -q -k 'CitibankConnector or RailDispatcher'
-CHANGED_FILES="korenet_infrastructure/banking_rails/citibank_connector.py scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py tests/test_korenet_infrastructure.py"
+CHANGED_FILES="korenet_infrastructure/banking_rails/citibank_connector.py Scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py tests/test_korenet_infrastructure.py"
 if [ -n "${APPROVAL_HELPER:-}" ] && [ -f "$APPROVAL_HELPER" ]; then
   CHANGED_FILES="$CHANGED_FILES $APPROVAL_HELPER"
 fi
@@ -192,7 +192,7 @@ import dataclasses
 print(f"PaymentRequest fields: {[f.name for f in dataclasses.fields(PaymentRequest)]}")
 ```
 
-Known correct patterns (reference: `scripts/execute_standard_bank_treasury_3k_zar_payshap_food_fnb_gfo777_t0.py`):
+Known correct patterns (reference: `Scripts/execute_standard_bank_treasury_3k_zar_payshap_food_fnb_gfo777_t0.py`):
 - `StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS)` — NOT `(api_base_url=..., auth_token=..., hmac_key=...)`
 - `RailDispatcher()` — no constructor args
 - `dispatcher.dispatch_payment(request)` — NOT `.dispatch(request)`

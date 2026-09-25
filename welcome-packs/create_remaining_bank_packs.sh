@@ -46,7 +46,7 @@ export JWT_SECRET="\${JWT_SECRET}"
 ### 2. Deploy Integration
 
 \`\`\`bash
-cd scripts/
+cd Scripts/
 chmod +x deploy_${BANK}_integration.sh
 ./deploy_${BANK}_integration.sh
 \`\`\`

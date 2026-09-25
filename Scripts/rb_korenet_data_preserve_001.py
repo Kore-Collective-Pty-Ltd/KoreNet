@@ -128,6 +128,10 @@ def connect_postgres(raw: str):
     return psycopg2.connect(**parsed)
 
 
+def _col0(row):
+    return next(iter(row.values())) if isinstance(row, dict) else row[0]
+
+
 def resolve_table(cursor, name: str):
     cursor.execute(
         "SELECT table_schema FROM information_schema.tables "
@@ -135,7 +139,7 @@ def resolve_table(cursor, name: str):
         "ORDER BY table_schema",
         (name,),
     )
-    schemas = [row[0] for row in cursor.fetchall()]
+    schemas = [_col0(row) for row in cursor.fetchall()]
     return [f'"{schema}"."{name}"' for schema in schemas]
 
 
@@ -146,7 +150,7 @@ def marker_columns(cursor, qualified: str) -> list[str]:
         "WHERE table_schema = %s AND table_name = %s",
         (schema, table.strip('"'),),
     )
-    return [row[0] for row in cursor.fetchall() if _MARKER_COLUMN.search(row[0])]
+    return [_col0(row) for row in cursor.fetchall() if _MARKER_COLUMN.search(_col0(row))]
 
 
 def scan_table(cursor, qualified: str):
@@ -160,7 +164,7 @@ def scan_table(cursor, qualified: str):
     cursor.execute(
         f"SELECT row_to_json(t) FROM {qualified} t WHERE {predicates}"
     )
-    rows = [row[0] for row in cursor.fetchall()]
+    rows = [_col0(row) for row in cursor.fetchall()]
     return {
         "status": "EXPORTED",
         "markerColumns": sorted(markers),
@@ -224,7 +228,7 @@ def main() -> None:
                     continue
                 for qualified in found:
                     cursor.execute(f"SELECT row_to_json(t) FROM {qualified} t")
-                    rows = [row[0] for row in cursor.fetchall()]
+                    rows = [_col0(row) for row in cursor.fetchall()]
                     document["fullExports"][qualified] = {
                         "rowCount": len(rows),
                         "rowsSha256": digest_rows(rows),
@@ -248,7 +252,7 @@ def main() -> None:
                     continue
                 for qualified in found:
                     cursor.execute(f"SELECT row_to_json(t) FROM {qualified} t")
-                    rows = [row[0] for row in cursor.fetchall()]
+                    rows = [_col0(row) for row in cursor.fetchall()]
                     document["integrityDigests"][qualified] = {
                         "rowCount": len(rows),
                         "rowsSha256": digest_rows(rows),
@@ -263,13 +267,13 @@ def main() -> None:
                 "AND table_name <> ALL(%s) ORDER BY table_name",
                 (list(CRM_INTERNAL_TABLES),),
             )
-            crm_tables = [row[0] for row in cursor.fetchall()]
+            crm_tables = [_col0(row) for row in cursor.fetchall()]
             for name in crm_tables:
                 qualified = f'korenet_crm.public."{name}"'
                 cursor.execute(
                     f'SELECT row_to_json(t) FROM public."{name}" t'
                 )
-                rows = [row[0] for row in cursor.fetchall()]
+                rows = [_col0(row) for row in cursor.fetchall()]
                 document["crmExports"][qualified] = {
                     "rowCount": len(rows),
                     "rowsSha256": digest_rows(rows),
@@ -281,7 +285,7 @@ def main() -> None:
                 "ORDER BY ordinal_position",
                 (CRM_EMPLOYEE_TABLE,),
             )
-            employee_columns = [row[0] for row in cursor.fetchall()]
+            employee_columns = [_col0(row) for row in cursor.fetchall()]
             employee_export = document["crmExports"].get(
                 f'korenet_crm.public."{CRM_EMPLOYEE_TABLE}"', {}
             )
