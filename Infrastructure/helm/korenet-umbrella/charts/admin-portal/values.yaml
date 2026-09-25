@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/admin-portal
   pullPolicy: Always
-  tag: "77.7.7@sha256:f9b6b31b8915d923da29e67ddb0f83c8bd89a710397a12d9d309c05a96293999"
+  tag: "77.7.7"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''

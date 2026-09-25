@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/koreai-integration
-  tag: "77.7.7@sha256:1f2d63954d5767fdc4bd0d542552f9a848b72c22d4137e5410a0e3e1d945127a"
+  tag: "77.7.7"
   pullPolicy: Always
 service:
   type: ClusterIP

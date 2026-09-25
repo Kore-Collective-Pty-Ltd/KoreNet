@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/kore-jpm-visibility-godmode
-  tag: "77.7.7@sha256:93c8fb41500acc65b30c82337718bb7fb2387690c7be39d93908b25bec56230a"
+  tag: "77.7.7"
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
