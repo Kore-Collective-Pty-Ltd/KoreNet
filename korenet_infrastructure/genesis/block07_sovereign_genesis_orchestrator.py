@@ -131,6 +131,8 @@ DEFAULT_SOVEREIGN_PROTOCOLS = (
 # ── ERC-20 transfer selector ─────────────────────────────────────────────────
 # keccak256("transfer(address,uint256)")[:4] = 0xa9059cbb
 ERC20_TRANSFER_SELECTOR = "a9059cbb"
+# keccak256("CONTROLLER_ROLE") — AccessControl role held by MonetaryLayerV2
+CONTROLLER_ROLE_HEX = "7b765e0e932d348852a6f810bfa1ab891e259123f02db8cdcde614c570223357"
 
 
 class Block07GenesisError(Exception):
@@ -304,11 +306,41 @@ class Block07SovereignGenesisOrchestrator:
         amount_padded = hex(amount)[2:].zfill(64)
         return "0x" + ERC20_TRANSFER_SELECTOR + addr_padded + amount_padded
 
+    def _erc20_balance_of(self, contract: str, account: str) -> int:
+        """eth_call balanceOf(address) — selector 0x70a08231."""
+        data = "0x70a08231" + account.lower().replace("0x", "").zfill(64)
+        result = self._rpc("eth_call", [{"to": contract, "data": data}, "latest"])
+        return int(result, 16) if isinstance(result, str) and result != "0x" else 0
+
+    @staticmethod
+    def _build_grant_role_data(role_hex: str, account: str) -> str:
+        """grantRole(bytes32,address) — selector 0x2f2ff15d."""
+        return (
+            "0x2f2ff15d"
+            + role_hex.replace("0x", "").zfill(64)
+            + account.lower().replace("0x", "").zfill(64)
+        )
+
+    @staticmethod
+    def _build_mint_data(to: str, amount: int, reason: str) -> str:
+        """mint(address,uint256,string) — selector 0xd3fc9864."""
+        encoded_reason = reason.encode("utf-8")
+        reason_padded = encoded_reason + b"\x00" * ((32 - len(encoded_reason) % 32) % 32)
+        return (
+            "0xd3fc9864"
+            + to.lower().replace("0x", "").zfill(64)
+            + hex(amount)[2:].zfill(64)
+            + "60".zfill(64)
+            + hex(len(encoded_reason))[2:].zfill(64)
+            + reason_padded.hex()
+        )
+
     def _sign_and_send(self, to: str, data: str, nonce: int, gas: int = 200_000) -> str:
         """Sign and send a raw transaction. Returns tx hash (0x-prefixed hex)."""
         tx = {
             "nonce": nonce,
-            "gasPrice": 1000,  # KoreChain Clique PoA — 1000 wei meets Besu 25.x default min-gas-price
+            # London baseFee on KoreChain is 1 gwei; gasPrice must meet it.
+            "gasPrice": self._gas_price(),
             "gas": gas,
             "to": to,
             "value": 0,
@@ -319,6 +351,29 @@ class Block07SovereignGenesisOrchestrator:
         raw_hex = "0x" + signed.raw_transaction.hex()
         tx_hash = self._rpc("eth_sendRawTransaction", [raw_hex])
         return tx_hash
+
+    def _gas_price(self) -> int:
+        """Resolve a gas price that meets the live baseFee (fail-safe 2 gwei)."""
+        try:
+            return max(int(self._rpc("eth_gasPrice", []), 16), 1_000_000_000)
+        except Exception:
+            return 1_000_000_000
+
+    def _submit_advancement_noop(self, nonce: int, target_block: int) -> Dict[str, Any]:
+        """Seal the next block with a zero-value self-transfer.
+
+        On a demand-sealed Clique chain (createemptyblocks=false) blocks only
+        exist when a transaction lands; this advances the head to the anchor
+        edge so the SARB leg seals inside Block 07 itself.
+        """
+        tx_hash = self._sign_and_send(
+            to=self._deployer.address, data="0x", nonce=nonce, gas=21_000
+        )
+        receipt = self._await_receipt(tx_hash)
+        self._require_success(receipt, "anchor advancement")
+        block_num = int(receipt["blockNumber"], 16)
+        logger.info("anchor advancement sealed block %d (tx %s)", block_num, tx_hash)
+        return {"tx_hash": tx_hash, "block_number": block_num}
 
     def _await_receipt(self, tx_hash: str, timeout_s: int = 120) -> Dict[str, Any]:
         """Poll until receipt is available or timeout."""
@@ -487,6 +542,33 @@ class Block07SovereignGenesisOrchestrator:
         decimals = self._get_token_decimals(self._m1_address)
         base_units = self._resolve_burn_base_units(decimals)
 
+        # A fresh-genesis M1 has zero supply: grant the deployer CONTROLLER_ROLE
+        # and mint the ceremonial quantity first so the burn is a real
+        # destruction of issued supply, not a reverted transfer. The prep txs
+        # land inside the anchor window on a demand-sealed chain.
+        balance = self._erc20_balance_of(self._m1_address, self._deployer.address)
+        if balance < base_units:
+            logger.info(
+                "M1 balance %d < burn %d — granting CONTROLLER_ROLE + minting",
+                balance, base_units,
+            )
+            grant_tx = self._sign_and_send(
+                to=self._m1_address,
+                data=self._build_grant_role_data(CONTROLLER_ROLE_HEX, self._deployer.address),
+                nonce=nonce, gas=120_000,
+            )
+            self._require_success(self._await_receipt(grant_tx), "CONTROLLER_ROLE grant")
+            nonce += 1
+            mint_tx = self._sign_and_send(
+                to=self._m1_address,
+                data=self._build_mint_data(
+                    self._deployer.address, base_units, "BLOCK07_SOVEREIGN_GENESIS"
+                ),
+                nonce=nonce, gas=150_000,
+            )
+            self._require_success(self._await_receipt(mint_tx), "M1 genesis mint")
+            nonce += 1
+
         calldata = self._build_erc20_transfer_data(DEAD_ADDRESS, base_units)
         tx_hash = self._sign_and_send(
             to=self._m1_address,
@@ -531,25 +613,36 @@ class Block07SovereignGenesisOrchestrator:
         current_block = self._get_block_number()
         logger.info("KoreChain current block: %d", current_block)
 
-        # Wait until we are at or past block 7 (sovereign anchor epoch)
+        # Advance the head to the anchor edge (block 6) so the SARB leg seals
+        # inside Block 07 itself. On demand-sealed chains (createemptyblocks=
+        # false) each submitted tx seals the next block; on empty-sealing
+        # chains the no-ops still land harmlessly inside the window.
         anchor_block = SOVEREIGN_ANCHOR_BLOCK
-        if current_block < anchor_block:
+        nonce = self._get_nonce(self._deployer.address)
+        advancements = []
+        if current_block < anchor_block - 1:
             logger.info(
-                "Waiting for block %d (currently at %d)...",
-                anchor_block,
+                "Advancing head %d to anchor edge %d with no-op seals...",
                 current_block,
+                anchor_block - 1,
             )
             deadline = time.time() + 300
-            while current_block < anchor_block and time.time() < deadline:
-                time.sleep(2)
+            while current_block < anchor_block - 1 and time.time() < deadline:
+                advancements.append(
+                    self._submit_advancement_noop(nonce, anchor_block - 1)
+                )
+                nonce += 1
                 current_block = self._get_block_number()
-            if current_block < anchor_block:
+            if current_block < anchor_block - 1:
                 raise Block07GenesisError(
-                    f"KoreChain did not reach block {anchor_block} within 300s "
+                    f"KoreChain did not reach anchor edge {anchor_block - 1} "
                     f"(currently at {current_block})"
                 )
-
-        nonce = self._get_nonce(self._deployer.address)
+        elif current_block >= anchor_block + 1:
+            raise Block07GenesisError(
+                f"chain already at block {current_block} — Block 07 seal "
+                "window already passed by"
+            )
         logger.info("Deployer nonce: %d", nonce)
 
         # 1. SARB attestation
