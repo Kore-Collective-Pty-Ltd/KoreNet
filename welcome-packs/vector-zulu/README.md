@@ -49,7 +49,7 @@ vector-zulu/
 ├── RUNBOOK.md                                       # Operational procedures and error reference
 ├── config/
 │   └── bank-config.yaml                             # Tenant + vault configuration
-├── scripts/
+├── Scripts/
 │   ├── pair_vector_zulu_vault.py                    # Vault creation and pairing
 │   ├── issue_vector_zulu_mtls_cert.ps1              # mTLS certificate issuance (KoreNet Issuing CA G1)
 │   └── provision_vector_zulu_secrets.ps1            # Client secret + JWT provisioning into Azure Key Vault
@@ -82,13 +82,13 @@ vector-zulu/
 source CREDENTIALS.env
 
 # PowerShell (Windows) — run provisioning script to populate AKV then set vars:
-# pwsh -File scripts/provision_vector_zulu_secrets.ps1
+# pwsh -File Scripts/provision_vector_zulu_secrets.ps1
 ```
 
 ### 2. Create and Pair Vaults
 
 ```bash
-cd scripts/
+cd Scripts/
 python3 pair_vector_zulu_vault.py
 ```
 

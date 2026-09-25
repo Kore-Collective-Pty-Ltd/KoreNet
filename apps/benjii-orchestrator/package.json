@@ -9,8 +9,8 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
-    "bundle:mcp": "node scripts/bundle-mcp.mjs",
-    "bundle:persona": "node scripts/copy-persona.mjs",
+    "bundle:mcp": "node Scripts/bundle-mcp.mjs",
+    "bundle:persona": "node Scripts/copy-persona.mjs",
     "build": "npm run bundle:mcp && npm run bundle:persona && tsc -p tsconfig.node.json && vite build && electron-builder --windows",
     "build:renderer": "vite build",
     "build:electron": "tsc -p tsconfig.node.json",

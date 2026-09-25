@@ -51,10 +51,10 @@ migrate: ## Run Alembic migrations
 	$(COMPOSE) run --rm api-gateway alembic -c /app/alembic.ini upgrade head
 
 lint: ## Run ruff linter on all Python code
-	ruff check shared/ services/ scripts/
+	ruff check shared/ services/ Scripts/
 
 format: ## Format all Python code
-	ruff format shared/ services/ scripts/
+	ruff format shared/ services/ Scripts/
 
 typecheck: ## Run mypy type checking
 	mypy shared/python/ services/*/app/ --ignore-missing-imports

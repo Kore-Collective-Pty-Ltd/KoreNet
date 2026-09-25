@@ -14,13 +14,13 @@ Recommended workflow:
 
 1. Place the real JSON file in a local-only folder (example: `.secrets/azure_sp.json`). Do NOT commit.
 
-2. Use `scripts\store_azure_sp_to_keyvault.ps1 -JsonPath ".\\.secrets\\azure_sp.json" -KeyVaultName <your-keyvault>` to copy the values into Key Vault as secrets.
+2. Use `Scripts\store_azure_sp_to_keyvault.ps1 -JsonPath ".\\.secrets\\azure_sp.json" -KeyVaultName <your-keyvault>` to copy the values into Key Vault as secrets.
 
    - The script stores each field as `azure-sp-<field>` (for example: `azure-sp-clientsecret`).
 
    - Run it from an authenticated session (az login) with an account that has `Key Vault > Set Secrets` access.
 
-3. Alternatively, generate a `.env` for local development using `scripts\azure_sp_to_env.ps1 -JsonPath ".\\.secrets\\azure_sp.json" -OutFile ".env.sp"`.
+3. Alternatively, generate a `.env` for local development using `Scripts\azure_sp_to_env.ps1 -JsonPath ".\\.secrets\\azure_sp.json" -OutFile ".env.sp"`.
 
    - Keep the generated `.env.sp` local and secure.
 

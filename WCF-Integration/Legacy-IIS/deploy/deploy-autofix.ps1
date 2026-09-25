@@ -81,7 +81,7 @@ $DeployLog.Steps += $Step2
 # Step 3: Deploy auto-fix script
 $Step3 = @{ Step = "Deploy Auto-Fix Script"; Status = ""; Details = "" }
 try {
-    $AutoFixScriptSource = Join-Path $PSScriptRoot "..\..\..\sentinel-ecosystem\scripts\wcf-service-autofix-enhanced.ps1"
+    $AutoFixScriptSource = Join-Path $PSScriptRoot "..\..\..\sentinel-ecosystem\Scripts\wcf-service-autofix-enhanced.ps1"
     $AutoFixScriptDest = Join-Path $DeploymentPath "wcf-service-autofix-enhanced.ps1"
     
     if (Test-Path $AutoFixScriptSource) {

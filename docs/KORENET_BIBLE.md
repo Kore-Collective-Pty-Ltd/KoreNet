@@ -239,7 +239,7 @@ KoreNet supports the following production rails:
 - **Endpoint:** `vale.korenet.cloud`.
 - **Brand / registered entity:** `#NotOnMyContinent (#NOMFC)` / The 4one7 Movement NPO.
 - **Initialisation lifecycle:** `enabled → initialized → synced → goLive`.
-- **Schemas:** see `scripts/initialize_global_mesh.py` for the example data and the GlobalMesh Dashboard for the rendering surface.
+- **Schemas:** see `Scripts/initialize_global_mesh.py` for the example data and the GlobalMesh Dashboard for the rendering surface.
 
 ---
 
@@ -425,7 +425,7 @@ KoreNet/
 │   ├── terraform/                  # Terraform modules (Azure + AWS)
 │   ├── koredoctor/                 # Go health-check CLI
 │   └── monitoring/                 # Prometheus / Grafana
-├── scripts/                        # Python tooling & reports
+├── Scripts/                        # Python tooling & reports
 ├── korenet_infrastructure/         # Python rail connectors & services
 ├── docs/                           # Architecture, runbooks, governance, this Bible
 ├── tests/                          # Python test suite (759+)

@@ -1,5 +1,5 @@
 # Load Phase 9 platform wiring + PNR ops auth for sovereign-liquidity-production-deploy-v1.
-# Sources (in order): existing process env, repo .env, scripts/.env.phase9, Azure Key Vault.
+# Sources (in order): existing process env, repo .env, Scripts/.env.phase9, Azure Key Vault.
 # Does not echo secret values.
 
 $ErrorActionPreference = "Stop"

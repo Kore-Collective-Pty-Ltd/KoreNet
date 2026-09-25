@@ -3,7 +3,7 @@
 bob_the_builder_orchestrator.py
 Reads ACR and KV inventories, then writes charts/korenet-umbrella/values.hydrated.yaml
 with the exact schema expected by strict_validation.py.
-Usage: python3 scripts/bob_the_builder_orchestrator.py [--dry-run]
+Usage: python3 Scripts/bob_the_builder_orchestrator.py [--dry-run]
 """
 
 import json

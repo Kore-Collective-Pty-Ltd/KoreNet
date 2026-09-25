@@ -36,7 +36,7 @@ export function allowedEntry(kind, name) {
       /^android\/app\/src\/main\/assets\/capacitor.*\.json$/.test(name)) return false;
   if (['package-inventory.json', 'sbom.cdx.json'].includes(name)) return true;
   if (kind === 'runtime') return ['package.json', 'package-lock.json', 'README.md', '.env.example',
-    'scripts/verify-package.mjs', 'docs/release-checklist.md', 'docs/verification-contract.md', 'docs/omega-integration.md'].includes(name) ||
+    'Scripts/verify-package.mjs', 'docs/release-checklist.md', 'docs/verification-contract.md', 'docs/omega-integration.md'].includes(name) ||
     runtimeServerFiles.some(file => name === `server/${file}`) ||
     (name.startsWith('dist/') && !/(^|\/)(tests?|fixtures?)(\/|\.)|\.map$/i.test(name));
   if (kind === 'web') return !/(^|\/)(server|scripts|tests?|fixtures?)(\/|\.)|\.map$/i.test(name);
@@ -164,12 +164,12 @@ export function validatePackage(bytes, expectedKind) {
     assertSafeContent(name, content);
   }
   const required = inventory.kind === 'web' ? ['index.html', 'sw.js'] :
-    ['package.json', 'package-lock.json', 'README.md', '.env.example', 'scripts/verify-package.mjs',
+    ['package.json', 'package-lock.json', 'README.md', '.env.example', 'Scripts/verify-package.mjs',
       ...runtimeServerFiles.filter(name => name !== 'verification.mjs').map(name => `server/${name}`)];
   if (inventory.kind === 'runtime') required.push('dist/index.html', 'dist/sw.js');
   if (inventory.kind === 'source') {
     required.push('index.html', 'tsconfig.json', 'vite.config.ts', 'capacitor.config.ts', 'playwright.config.ts',
-      'scripts/package.mjs', 'scripts/build-android.ps1', 'scripts/assets.mjs', 'server/package-contract.test.mjs',
+      'Scripts/package.mjs', 'Scripts/build-android.ps1', 'Scripts/assets.mjs', 'server/package-contract.test.mjs',
       'android/gradlew', 'android/gradlew.bat', 'android/gradle/wrapper/gradle-wrapper.jar',
       'android/gradle/wrapper/gradle-wrapper.properties', 'android/settings.gradle', 'android/build.gradle',
       'android/gradle.properties', 'android/app/build.gradle', 'android/app/src/main/AndroidManifest.xml');
@@ -207,7 +207,7 @@ export function validatePackage(bytes, expectedKind) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [archivePath, checksumsPath] = process.argv.slice(2);
-  assert.ok(archivePath, 'Usage: node scripts/verify-package.mjs <archive.zip> [checksums.json]');
+  assert.ok(archivePath, 'Usage: node Scripts/verify-package.mjs <archive.zip> [checksums.json]');
   const bytes = await readFile(archivePath);
   const result = validatePackage(bytes);
   if (checksumsPath) {
