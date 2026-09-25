@@ -13,7 +13,7 @@
 #
 # APPLY SEQUENCE (all steps gated — do NOT auto-apply):
 #   1. Deploy the new FastAPI image so `/africa-dashboard` is live:
-#        kubectl set image deploy/fastapi fastapi=korenetsacr.azurecr.io/fastapi:77.7.7 -n default
+#        kubectl set image deploy/fastapi fastapi=korenetsacr.azurecr.io/fastapi:77.7.7@sha256:09f2c479373dfb45d3837d5061e90b926be2c47a6c4c465afe03c7dd39c6ce7b -n default
 #        kubectl rollout status deploy/fastapi -n default
 #      (the `fastapi` deploy is NOT ArgoCD-managed, so this sticks — but it is
 #       still a gated production change.)

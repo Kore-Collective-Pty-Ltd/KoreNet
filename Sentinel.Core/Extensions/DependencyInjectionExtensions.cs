@@ -110,13 +110,16 @@ public static class DependencyInjectionExtensions
             var keyVaultUrl = configuration["KeyVault:Url"] ?? "https://koreconfigsa.vault.azure.net/";
             return new SecretClient(new Uri(keyVaultUrl), provider.GetRequiredService<TokenCredential>());
         });
-        services.AddHttpClient<IDatabaseCredentialRotationProvider, ManagedIdentityDatabaseCredentialRotationProvider>();
-        services.TryAddSingleton<AutomatedSecretRotationService>();
-        services.TryAddSingleton<IAutomatedSecretRotationService>(provider =>
-            provider.GetRequiredService<AutomatedSecretRotationService>());
+        // Rotation provider + service only resolve when DatabaseRotation is configured —
+        // the provider constructor validates Endpoint/Audience eagerly and would otherwise
+        // crash any host that resolves the service graph (typed HttpClient factory).
         if (!string.IsNullOrWhiteSpace(configuration["DatabaseRotation:Endpoint"]) &&
             !string.IsNullOrWhiteSpace(configuration["DatabaseRotation:Audience"]))
         {
+            services.AddHttpClient<IDatabaseCredentialRotationProvider, ManagedIdentityDatabaseCredentialRotationProvider>();
+            services.TryAddSingleton<AutomatedSecretRotationService>();
+            services.TryAddSingleton<IAutomatedSecretRotationService>(provider =>
+                provider.GetRequiredService<AutomatedSecretRotationService>());
             services.AddHostedService(provider => provider.GetRequiredService<AutomatedSecretRotationService>());
         }
         
