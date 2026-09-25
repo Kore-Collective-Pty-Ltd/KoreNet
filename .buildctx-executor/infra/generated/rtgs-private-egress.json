@@ -1,0 +1,559 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.43.8.12551",
+      "templateHash": "2500246513222599814"
+    }
+  },
+  "parameters": {
+    "location": {
+      "type": "string",
+      "metadata": {
+        "description": "Azure region shared by the AKS cluster, VNet, public IP, and NAT Gateway."
+      }
+    },
+    "clusterResourceGroupName": {
+      "type": "string",
+      "metadata": {
+        "description": "Resource group containing the AKS cluster."
+      }
+    },
+    "clusterName": {
+      "type": "string",
+      "metadata": {
+        "description": "Existing AKS cluster name."
+      }
+    },
+    "oidcIssuerUrl": {
+      "type": "string",
+      "metadata": {
+        "description": "AKS OIDC issuer URL used for the RTGS ServiceAccount federation."
+      }
+    },
+    "keyVaultName": {
+      "type": "string",
+      "metadata": {
+        "description": "Existing Key Vault containing the private RTGS peer secrets."
+      }
+    },
+    "workloadIdentityName": {
+      "type": "string",
+      "defaultValue": "uami-rtgs-connector-korenet-prod",
+      "metadata": {
+        "description": "Name of the dedicated RTGS user-assigned managed identity."
+      }
+    },
+    "networkResourceGroupName": {
+      "type": "string",
+      "metadata": {
+        "description": "Resource group containing the existing AKS virtual network."
+      }
+    },
+    "virtualNetworkName": {
+      "type": "string",
+      "metadata": {
+        "description": "Existing AKS virtual network name."
+      }
+    },
+    "rtgsSubnetPrefix": {
+      "type": "string",
+      "metadata": {
+        "description": "CIDR for the dedicated RTGS node subnet. It must not overlap existing VNet subnets."
+      }
+    },
+    "rtgsSubnetName": {
+      "type": "string",
+      "defaultValue": "snet-aks-rtgs-egress",
+      "metadata": {
+        "description": "Name of the dedicated RTGS node subnet."
+      }
+    },
+    "publicIpName": {
+      "type": "string",
+      "defaultValue": "pip-aks-rtgs-egress",
+      "metadata": {
+        "description": "Name of the dedicated RTGS static public IP."
+      }
+    },
+    "natGatewayName": {
+      "type": "string",
+      "defaultValue": "nat-aks-rtgs-egress",
+      "metadata": {
+        "description": "Name of the dedicated RTGS NAT Gateway."
+      }
+    },
+    "nodePoolName": {
+      "type": "string",
+      "defaultValue": "rtgsegress",
+      "metadata": {
+        "description": "Name of the tainted AKS user node pool. Maximum 12 lowercase alphanumeric characters."
+      }
+    },
+    "nodeVmSize": {
+      "type": "string",
+      "defaultValue": "Standard_D2s_v5",
+      "metadata": {
+        "description": "VM size for the dedicated RTGS node pool."
+      }
+    },
+    "nodeCount": {
+      "type": "int",
+      "defaultValue": 2,
+      "minValue": 1,
+      "maxValue": 10,
+      "metadata": {
+        "description": "Fixed node count for the dedicated RTGS node pool."
+      }
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {
+        "workload": "rtgs-connector",
+        "securityBoundary": "private-rtgs-egress",
+        "managedBy": "bicep"
+      },
+      "metadata": {
+        "description": "Resource tags applied to dedicated RTGS egress resources."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "rtgs-private-network",
+      "resourceGroup": "[parameters('networkResourceGroupName')]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "virtualNetworkName": {
+            "value": "[parameters('virtualNetworkName')]"
+          },
+          "rtgsSubnetPrefix": {
+            "value": "[parameters('rtgsSubnetPrefix')]"
+          },
+          "rtgsSubnetName": {
+            "value": "[parameters('rtgsSubnetName')]"
+          },
+          "publicIpName": {
+            "value": "[parameters('publicIpName')]"
+          },
+          "natGatewayName": {
+            "value": "[parameters('natGatewayName')]"
+          },
+          "tags": {
+            "value": "[parameters('tags')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.43.8.12551",
+              "templateHash": "17853135671067451168"
+            }
+          },
+          "parameters": {
+            "location": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure region for the RTGS egress resources."
+              }
+            },
+            "virtualNetworkName": {
+              "type": "string",
+              "metadata": {
+                "description": "Existing AKS virtual network name."
+              }
+            },
+            "rtgsSubnetPrefix": {
+              "type": "string",
+              "metadata": {
+                "description": "CIDR for the dedicated RTGS node subnet."
+              }
+            },
+            "rtgsSubnetName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the dedicated RTGS node subnet."
+              }
+            },
+            "publicIpName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the dedicated RTGS static public IP."
+              }
+            },
+            "natGatewayName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the dedicated RTGS NAT Gateway."
+              }
+            },
+            "tags": {
+              "type": "object",
+              "metadata": {
+                "description": "Resource tags applied to dedicated RTGS egress resources."
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Network/publicIPAddresses",
+              "apiVersion": "2024-05-01",
+              "name": "[parameters('publicIpName')]",
+              "location": "[parameters('location')]",
+              "sku": {
+                "name": "Standard",
+                "tier": "Regional"
+              },
+              "properties": {
+                "publicIPAddressVersion": "IPv4",
+                "publicIPAllocationMethod": "Static",
+                "idleTimeoutInMinutes": 30
+              },
+              "tags": "[parameters('tags')]"
+            },
+            {
+              "type": "Microsoft.Network/natGateways",
+              "apiVersion": "2024-05-01",
+              "name": "[parameters('natGatewayName')]",
+              "location": "[parameters('location')]",
+              "sku": {
+                "name": "Standard"
+              },
+              "properties": {
+                "idleTimeoutInMinutes": 30,
+                "publicIpAddresses": [
+                  {
+                    "id": "[resourceId('Microsoft.Network/publicIPAddresses', parameters('publicIpName'))]"
+                  }
+                ]
+              },
+              "tags": "[parameters('tags')]",
+              "dependsOn": [
+                "[resourceId('Microsoft.Network/publicIPAddresses', parameters('publicIpName'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Network/virtualNetworks/subnets",
+              "apiVersion": "2024-05-01",
+              "name": "[format('{0}/{1}', parameters('virtualNetworkName'), parameters('rtgsSubnetName'))]",
+              "properties": {
+                "addressPrefix": "[parameters('rtgsSubnetPrefix')]",
+                "defaultOutboundAccess": false,
+                "natGateway": {
+                  "id": "[resourceId('Microsoft.Network/natGateways', parameters('natGatewayName'))]"
+                }
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Network/natGateways', parameters('natGatewayName'))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "publicIpAddress": {
+              "type": "string",
+              "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', parameters('publicIpName')), '2024-05-01').ipAddress]"
+            },
+            "subnetResourceId": {
+              "type": "string",
+              "value": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('virtualNetworkName'), parameters('rtgsSubnetName'))]"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "rtgs-private-identity",
+      "resourceGroup": "[parameters('clusterResourceGroupName')]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "identityName": {
+            "value": "[parameters('workloadIdentityName')]"
+          },
+          "oidcIssuerUrl": {
+            "value": "[parameters('oidcIssuerUrl')]"
+          },
+          "keyVaultName": {
+            "value": "[parameters('keyVaultName')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.43.8.12551",
+              "templateHash": "4661264468735938234"
+            }
+          },
+          "parameters": {
+            "location": {
+              "type": "string",
+              "metadata": {
+                "description": "Azure region for the RTGS Workload Identity."
+              }
+            },
+            "identityName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the dedicated RTGS user-assigned managed identity."
+              }
+            },
+            "oidcIssuerUrl": {
+              "type": "string",
+              "metadata": {
+                "description": "AKS OIDC issuer URL."
+              }
+            },
+            "keyVaultName": {
+              "type": "string",
+              "metadata": {
+                "description": "Existing Key Vault containing the private RTGS peer secrets."
+              }
+            },
+            "serviceAccountNamespace": {
+              "type": "string",
+              "defaultValue": "default",
+              "metadata": {
+                "description": "Kubernetes namespace containing the RTGS ServiceAccount."
+              }
+            },
+            "serviceAccountName": {
+              "type": "string",
+              "defaultValue": "rtgs-connector-sa",
+              "metadata": {
+                "description": "Kubernetes ServiceAccount federated to this identity."
+              }
+            }
+          },
+          "variables": {
+            "keyVaultSecretsUserRoleId": "4633458b-17de-408a-b874-0445c86b69e6"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+              "apiVersion": "2023-01-31",
+              "name": "[parameters('identityName')]",
+              "location": "[parameters('location')]",
+              "tags": {
+                "workload": "rtgs-connector",
+                "securityBoundary": "private-rtgs-egress",
+                "managedBy": "bicep"
+              }
+            },
+            {
+              "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials",
+              "apiVersion": "2023-01-31",
+              "name": "[format('{0}/{1}', parameters('identityName'), 'aks-rtgs-connector')]",
+              "properties": {
+                "audiences": [
+                  "api://AzureADTokenExchange"
+                ],
+                "issuer": "[parameters('oidcIssuerUrl')]",
+                "subject": "[format('system:serviceaccount:{0}:{1}', parameters('serviceAccountNamespace'), parameters('serviceAccountName'))]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName'))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName'))]",
+              "name": "[guid(resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName')), variables('keyVaultSecretsUserRoleId'))]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName')), '2023-01-31').principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultSecretsUserRoleId'))]",
+                "description": "RTGS connector Workload Identity - Key Vault Secrets User on private peer secrets vault"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName'))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "identityResourceId": {
+              "type": "string",
+              "value": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName'))]"
+            },
+            "clientId": {
+              "type": "string",
+              "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName')), '2023-01-31').clientId]"
+            },
+            "principalId": {
+              "type": "string",
+              "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName')), '2023-01-31').principalId]"
+            },
+            "federatedCredentialName": {
+              "type": "string",
+              "value": "aks-rtgs-connector"
+            },
+            "keyVaultRoleAssignmentId": {
+              "type": "string",
+              "value": "[extensionResourceId(resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), 'Microsoft.Authorization/roleAssignments', guid(resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('identityName')), variables('keyVaultSecretsUserRoleId')))]"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "rtgs-private-nodepool",
+      "resourceGroup": "[parameters('clusterResourceGroupName')]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "clusterName": {
+            "value": "[parameters('clusterName')]"
+          },
+          "nodePoolName": {
+            "value": "[parameters('nodePoolName')]"
+          },
+          "nodeVmSize": {
+            "value": "[parameters('nodeVmSize')]"
+          },
+          "nodeCount": {
+            "value": "[parameters('nodeCount')]"
+          },
+          "subnetResourceId": {
+            "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('networkResourceGroupName')), 'Microsoft.Resources/deployments', 'rtgs-private-network'), '2025-04-01').outputs.subnetResourceId.value]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.43.8.12551",
+              "templateHash": "4726672568096068796"
+            }
+          },
+          "parameters": {
+            "clusterName": {
+              "type": "string",
+              "metadata": {
+                "description": "Existing AKS cluster name."
+              }
+            },
+            "nodePoolName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the dedicated RTGS user node pool."
+              }
+            },
+            "nodeVmSize": {
+              "type": "string",
+              "metadata": {
+                "description": "VM size for the dedicated RTGS node pool."
+              }
+            },
+            "nodeCount": {
+              "type": "int",
+              "metadata": {
+                "description": "Fixed node count for the dedicated RTGS node pool."
+              }
+            },
+            "subnetResourceId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the dedicated RTGS subnet with its NAT Gateway attached."
+              }
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.ContainerService/managedClusters/agentPools",
+              "apiVersion": "2024-02-01",
+              "name": "[format('{0}/{1}', parameters('clusterName'), parameters('nodePoolName'))]",
+              "properties": {
+                "count": "[parameters('nodeCount')]",
+                "vmSize": "[parameters('nodeVmSize')]",
+                "osType": "Linux",
+                "osSKU": "Ubuntu",
+                "mode": "User",
+                "type": "VirtualMachineScaleSets",
+                "vnetSubnetID": "[parameters('subnetResourceId')]",
+                "enableNodePublicIP": false,
+                "nodeLabels": {
+                  "korenet.io/egress": "rtgs"
+                },
+                "nodeTaints": [
+                  "korenet.io/egress=rtgs:NoSchedule"
+                ],
+                "upgradeSettings": {
+                  "maxSurge": "1",
+                  "drainTimeoutInMinutes": 30,
+                  "nodeSoakDurationInMinutes": 5
+                }
+              }
+            }
+          ],
+          "outputs": {
+            "nodePoolResourceId": {
+              "type": "string",
+              "value": "[resourceId('Microsoft.ContainerService/managedClusters/agentPools', parameters('clusterName'), parameters('nodePoolName'))]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('networkResourceGroupName')), 'Microsoft.Resources/deployments', 'rtgs-private-network')]"
+      ]
+    }
+  ],
+  "outputs": {
+    "rtgsOutboundPublicIpAddress": {
+      "type": "string",
+      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('networkResourceGroupName')), 'Microsoft.Resources/deployments', 'rtgs-private-network'), '2025-04-01').outputs.publicIpAddress.value]"
+    },
+    "rtgsSubnetResourceId": {
+      "type": "string",
+      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('networkResourceGroupName')), 'Microsoft.Resources/deployments', 'rtgs-private-network'), '2025-04-01').outputs.subnetResourceId.value]"
+    },
+    "rtgsNodePoolResourceId": {
+      "type": "string",
+      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('clusterResourceGroupName')), 'Microsoft.Resources/deployments', 'rtgs-private-nodepool'), '2025-04-01').outputs.nodePoolResourceId.value]"
+    },
+    "rtgsWorkloadIdentityClientId": {
+      "type": "string",
+      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('clusterResourceGroupName')), 'Microsoft.Resources/deployments', 'rtgs-private-identity'), '2025-04-01').outputs.clientId.value]"
+    },
+    "rtgsWorkloadIdentityPrincipalId": {
+      "type": "string",
+      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('clusterResourceGroupName')), 'Microsoft.Resources/deployments', 'rtgs-private-identity'), '2025-04-01').outputs.principalId.value]"
+    },
+    "rtgsKeyVaultRoleAssignmentId": {
+      "type": "string",
+      "value": "[reference(extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('clusterResourceGroupName')), 'Microsoft.Resources/deployments', 'rtgs-private-identity'), '2025-04-01').outputs.keyVaultRoleAssignmentId.value]"
+    }
+  }
+}

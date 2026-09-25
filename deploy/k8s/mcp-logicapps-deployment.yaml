@@ -43,7 +43,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-logicapps
-          image: "korenetsacr.azurecr.io/mcp/logicapps:77.7.7"
+          image: "korenetsacr.azurecr.io/mcp/logicapps:77.7.7@sha256:fd676f95ef98e67b6af17a6c88f4b616d46a993147f5c01fc165879e1d1243d5"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           env:

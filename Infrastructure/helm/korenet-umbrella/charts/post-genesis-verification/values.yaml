@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/post-genesis-verification
-  tag: 77.7.7
+  tag: "77.7.7@sha256:043956b85e4586a576c9abbc5eb073113ad0cac484e76bf7793c94acc390c72e"
   pullPolicy: Always
 serviceAccount:
   create: false
