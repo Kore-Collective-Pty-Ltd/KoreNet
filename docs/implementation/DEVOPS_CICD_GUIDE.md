@@ -450,7 +450,7 @@ services:
       POSTGRES_PASSWORD: dev_password
     volumes:
       - postgres_dev_data:/var/lib/postgresql/data
-      - ./scripts/init-dev-db.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./Scripts/init-dev-db.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - "5432:5432"
     healthcheck:

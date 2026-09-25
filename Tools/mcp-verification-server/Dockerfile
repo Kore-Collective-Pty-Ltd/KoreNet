@@ -1,7 +1,7 @@
 # KoreNet MCP verification server.
 #
 # This image is deliberately fatter than the other MCP servers: the server is a thin
-# MCP wrapper around scripts/Invoke-KoreNetVerificationSuite.ps1 (single source of
+# MCP wrapper around Scripts/Invoke-KoreNetVerificationSuite.ps1 (single source of
 # truth), which shells out to pwsh and calls kubectl / curl / az. Those binaries are
 # therefore genuine runtime dependencies, not conveniences.
 #

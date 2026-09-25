@@ -39,8 +39,8 @@ If `.env.private-pairs` exists in `KoreNet.Blockchain`, Hardhat and the private-
 For Windows shells that block `npx.ps1`, use `.cmd` entrypoints when running Hardhat directly:
 
 ```powershell
-npx.cmd hardhat run scripts/deploy-private-korestable-pairs.js --network hardhat
-npx.cmd hardhat run scripts/smoke-private-korestable-pairs.js --network hardhat
+npx.cmd hardhat run Scripts/deploy-private-korestable-pairs.js --network hardhat
+npx.cmd hardhat run Scripts/smoke-private-korestable-pairs.js --network hardhat
 ```
 
 ## Hardhat Local Flow

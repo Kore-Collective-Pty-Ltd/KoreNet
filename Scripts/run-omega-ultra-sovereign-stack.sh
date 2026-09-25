@@ -26,7 +26,7 @@ fi
 mkdir -p "$EVIDENCE_DIR"
 
 echo "==> Omega Ultra sovereign stack orchestration (parallel=${PARALLEL} repeat=${REPEAT})"
-python3 scripts/omega_ultra_sovereign_ecosystem_orchestrator.py \
+python3 Scripts/omega_ultra_sovereign_ecosystem_orchestrator.py \
   --parallel "$PARALLEL" \
   --repeat "$REPEAT" \
   --full-sovereign-stack \

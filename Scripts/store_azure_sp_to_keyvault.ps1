@@ -1,7 +1,7 @@
 <#
 stores an Azure service principal JSON into Azure Key Vault secrets.
 Usage:
-  pwsh -NoProfile -File scripts\store_azure_sp_to_keyvault.ps1 -JsonPath ".\secrets\azure_sp.json" -KeyVaultName koreconfigsa
+  pwsh -NoProfile -File Scripts\store_azure_sp_to_keyvault.ps1 -JsonPath ".\secrets\azure_sp.json" -KeyVaultName koreconfigsa
 
 Security notes:
 - This script does NOT log secret values. It requires the Azure CLI (`az`) and an authenticated session.

@@ -57,7 +57,7 @@ KoreOps.PNR.Module (`PnrSentinelAuthAttribute`) accepts:
 
 ```powershell
 cd C:\Code\KoreNetFinal\KoreNet
-. .\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
+. .\docs\treasury\sovereign-liquidity\Scripts\load_phase9_env.ps1
 @("SERVICE_BUS_CONNECTION_STRING","TEAMS_WEBHOOK_URL","SENTINEL_BEARER") | ForEach-Object { "{0}: {1}" -f $_, ($(if (Get-Item -Path "Env:$_" -ErrorAction SilentlyContinue) { "set" } else { "MISSING" })) }
 $env:KORENET_RUNBOOK_PARAMETERS = '{"armPnrLive":true,"skipAlieLive":true}'
 python Scripts/execute_sovereign_liquidity_production_deploy_v1.py --execute --arm-pnr-live --skip-alie-live --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: sovereign-liquidity-production-deploy-v1"
@@ -102,11 +102,11 @@ Azure resources (from fleet wiring): Service Bus namespace `korenet-servicebus` 
 
 ```powershell
 cd C:\Code\KoreNetFinal\KoreNet
-. .\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
+. .\docs\treasury\sovereign-liquidity\Scripts\load_phase9_env.ps1
 # loads Phase 9 + PNR auth (calls load_pnr_env.ps1)
 # Optional: copy example and fill locally (gitignored)
-Copy-Item docs\treasury\sovereign-liquidity\scripts\.env.phase9.example docs\treasury\sovereign-liquidity\scripts\.env.phase9
-. .\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
+Copy-Item docs\treasury\sovereign-liquidity\Scripts\.env.phase9.example docs\treasury\sovereign-liquidity\Scripts\.env.phase9
+. .\docs\treasury\sovereign-liquidity\Scripts\load_phase9_env.ps1
 ```
 
 **Option B - manual `az` fetch (current session only):**

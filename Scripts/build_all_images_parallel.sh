@@ -61,5 +61,5 @@ if [ $FAILURE_COUNT -gt 0 ]; then
 fi
 
 echo "=============================================================="
-echo "Next step: Push images with ./scripts/push_all_images_parallel.sh"
+echo "Next step: Push images with ./Scripts/push_all_images_parallel.sh"
 echo "=============================================================="

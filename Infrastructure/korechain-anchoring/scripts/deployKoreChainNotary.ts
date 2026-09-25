@@ -4,8 +4,8 @@
  * Deploys the KoreChainNotary contract to KoreChain (testnet or mainnet).
  * 
  * Usage:
- *   npx hardhat run scripts/deployKoreChainNotary.ts --network korechain
- *   npx hardhat run scripts/deployKoreChainNotary.ts --network korechain_testnet
+ *   npx hardhat run Scripts/deployKoreChainNotary.ts --network korechain
+ *   npx hardhat run Scripts/deployKoreChainNotary.ts --network korechain_testnet
  * 
  * Environment Variables Required:
  *   - KORECHAIN_RPC_URL: RPC endpoint for KoreChain
@@ -121,7 +121,7 @@ async function main(): Promise<DeploymentResult> {
   console.log(`\n1. Update your .env file with:`);
   console.log(`   KORECHAIN_NOTARY_ADDRESS=${result.contractAddress}`);
   console.log(`\n2. Run the anchoring script:`);
-  console.log(`   npx hardhat run scripts/anchorDocumentSet.ts --network ${networkName}`);
+  console.log(`   npx hardhat run Scripts/anchorDocumentSet.ts --network ${networkName}`);
 
   return result;
 }

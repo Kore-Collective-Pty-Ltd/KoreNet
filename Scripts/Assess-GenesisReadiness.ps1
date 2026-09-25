@@ -23,8 +23,8 @@
     Optional path to write a JSON report file.
 
 .EXAMPLE
-    pwsh -File scripts\Assess-GenesisReadiness.ps1
-    pwsh -File scripts\Assess-GenesisReadiness.ps1 -OutputJson C:\Temp\genesis-readiness.json
+    pwsh -File Scripts\Assess-GenesisReadiness.ps1
+    pwsh -File Scripts\Assess-GenesisReadiness.ps1 -OutputJson C:\Temp\genesis-readiness.json
 #>
 [CmdletBinding()]
 param(

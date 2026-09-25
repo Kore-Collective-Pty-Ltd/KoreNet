@@ -3020,7 +3020,7 @@
       "tool": "Deployment Receipts",
       "status": "PASS",
       "evidence": {
-        "receiptDir": "C:\\Code\\korenetnew\\scripts\\..\\receipts",
+        "receiptDir": "C:\\Code\\korenetnew\\Scripts\\..\\receipts",
         "receipts": [
           {
             "file": "korenation-payroll-build-f863cb84.parameters.json",

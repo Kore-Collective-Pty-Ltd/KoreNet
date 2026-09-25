@@ -61,7 +61,7 @@ All payment execution endpoints have been successfully detected, restored, and v
 - Release artifacts generated at: `KoreNet.API/bin/Release/net9.0/`
 
 ### Layer 4: Integrity Validation ✅
-- Created validation script: `scripts/validate_payment_endpoints.sh`
+- Created validation script: `Scripts/validate_payment_endpoints.sh`
 - Endpoint availability checks implemented
 - Health check verification
 - Controller verification logic
@@ -80,14 +80,14 @@ All payment execution endpoints have been successfully detected, restored, and v
 - Notifications: Email, webhook, all lifecycle events
 
 ### Layer 7: Security Locks ✅
-- Created security script: `scripts/apply_security_locks.sh`
+- Created security script: `Scripts/apply_security_locks.sh`
 - Immutable config flags (chattr +i)
 - Directory restrictions (chmod 550)
 - Audit rules (auditctl monitoring)
 - Checksum generation for tamper detection
 
 ### Layer 8: Observability & Alerts ✅
-- Created monitoring script: `scripts/payment_integrity_check.sh`
+- Created monitoring script: `Scripts/payment_integrity_check.sh`
 - Continuous health checking (10-minute intervals)
 - Automated alerting to webhook endpoints
 - Log aggregation at `/var/log/korenet/payment-integrity/`
