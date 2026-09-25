@@ -67,6 +67,6 @@ Authority:       Bank of Ghana
 ### To Deploy:
 1. Configure production environment variables in `.env`
 2. Fund deployment wallet with at least 0.5 ETH
-3. Run: `npx hardhat run scripts/deploy-central-bank-ghana-vault.js --network ethereum`
+3. Run: `npx hardhat run Scripts/deploy-central-bank-ghana-vault.js --network ethereum`
 
 **✅ All contracts compiled and tested successfully with the new split configuration!**

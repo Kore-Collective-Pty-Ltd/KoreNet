@@ -214,7 +214,7 @@ live impact, loss of contact or breached exercise scope.
 | Failed return criteria | Return is rejected and approved safe fallback retained | Repair control before adoption |
 
 Capture actual start/end timestamps, source time zones, recovery-point evidence,
-scripts/steps, witnesses and outputs. Recompute elapsed time in SQL/Python and have
+Scripts/steps, witnesses and outputs. Recompute elapsed time in SQL/Python and have
 an independent reviewer verify results. A declared backup schedule is not evidence
 of a successful restore. Record PASS, FAIL, UNKNOWN or NOT TESTED by criterion.
 

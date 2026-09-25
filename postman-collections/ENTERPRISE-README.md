@@ -530,7 +530,7 @@ steps:
 **Cause**: Invalid or expired bearer token
 **Solution**: 
 1. Verify `bearer_token` in environment variables
-2. Generate new JWT token using `scripts/generate_superadmin_jwt.py`
+2. Generate new JWT token using `Scripts/generate_superadmin_jwt.py`
 3. Ensure token includes required roles: `vault:create`, `transfer:execute`, `blockchain:production`
 
 #### 403 Forbidden (LICK Authentication Failed)

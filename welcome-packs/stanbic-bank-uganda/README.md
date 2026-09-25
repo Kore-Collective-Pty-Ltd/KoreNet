@@ -16,9 +16,9 @@ Welcome to the KoreNet and KoreNation integration pack for Stanbic Bank Uganda. 
 ## Package Contents
 
 - `config/bank-config.yaml` - Bank-specific configuration and rail settings
-- `scripts/pair_stanbic_bank_uganda_vault.py` - Vault pairing helper
-- `scripts/deploy_stanbic_bank_uganda_integration.sh` - Onboarding/deployment wrapper
-- `scripts/test_stanbic_bank_uganda_integration.sh` - Connectivity check and smoke test
+- `Scripts/pair_stanbic_bank_uganda_vault.py` - Vault pairing helper
+- `Scripts/deploy_stanbic_bank_uganda_integration.sh` - Onboarding/deployment wrapper
+- `Scripts/test_stanbic_bank_uganda_integration.sh` - Connectivity check and smoke test
 
 ## Quick Start
 
@@ -34,7 +34,7 @@ export JWT_SECRET="${JWT_SECRET}"
 ### 2. Pair the Vault
 
 ```bash
-cd scripts/
+cd Scripts/
 python3 pair_stanbic_bank_uganda_vault.py
 ```
 

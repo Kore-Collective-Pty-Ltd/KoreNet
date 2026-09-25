@@ -48,7 +48,7 @@ NETWORK=sepolia
 SEPOLIA_RPC_URL=https://sepolia.infura.io/v3/YOUR_INFURA_PROJECT_ID
 
 # Deploy to testnet
-npx hardhat run scripts/deploy.js --network sepolia
+npx hardhat run Scripts/deploy.js --network sepolia
 ```
 
 ## 🚀 Mainnet Deployment
@@ -63,13 +63,13 @@ ETHEREUM_RPC_URL=https://mainnet.infura.io/v3/YOUR_INFURA_PROJECT_ID
 ### Step 2: Deploy Contracts
 ```bash
 # Deploy all contracts to mainnet
-npx hardhat run scripts/deploy.js --network ethereum
+npx hardhat run Scripts/deploy.js --network ethereum
 ```
 
 ### Step 3: Verify Deployment
 ```bash
 # Run comprehensive tests
-npx hardhat run scripts/test-master-wallet.js --network ethereum
+npx hardhat run Scripts/test-master-wallet.js --network ethereum
 ```
 
 ### Step 4: Contract Verification

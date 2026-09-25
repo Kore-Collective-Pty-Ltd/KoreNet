@@ -1,11 +1,11 @@
 # KoreNet Security Automation
 
 ## Automated Dependency Upgrades
-- Run `scripts/upgrade_python_deps.ps1` to upgrade Python dependencies.
-- Run `scripts/upgrade_js_deps.ps1` to upgrade JavaScript dependencies.
+- Run `Scripts/upgrade_python_deps.ps1` to upgrade Python dependencies.
+- Run `Scripts/upgrade_js_deps.ps1` to upgrade JavaScript dependencies.
 
 ## Secret Scanning
-- Run `scripts/scan_secrets.ps1` to scan for secrets using TruffleHog.
+- Run `Scripts/scan_secrets.ps1` to scan for secrets using TruffleHog.
 
 ## Recommendations
 - Schedule these scripts to run regularly (e.g., via CI/CD or Windows Task Scheduler).

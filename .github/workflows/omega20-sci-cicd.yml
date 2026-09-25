@@ -129,7 +129,7 @@ jobs:
           SCI_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.SCI_WORKLOAD_IDENTITY_CLIENT_ID }}
         run: |
           rendered_manifest="${RUNNER_TEMP}/omega20-sci-k8s.yaml"
-          bash scripts/ci/render-k8s-manifest.sh \
+          bash Scripts/ci/render-k8s-manifest.sh \
             deploy/omega20/supplychain-intelligence/k8s.yaml "$rendered_manifest" \
             KEYVAULT_NAME AZURE_TENANT_ID SCI_WORKLOAD_IDENTITY_CLIENT_ID
           kubectl apply --dry-run=server -f "$rendered_manifest"

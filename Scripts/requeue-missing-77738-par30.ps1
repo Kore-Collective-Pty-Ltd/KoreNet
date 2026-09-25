@@ -2,7 +2,7 @@ Set-Location (Split-Path $PSScriptRoot)
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 
-$lines = Get-Content .\scripts\batch-build-77738.ps1
+$lines = Get-Content .\Scripts\batch-build-77738.ps1
 $mods = @()
 foreach ($ln in $lines) {
     if ($ln -match '@\{img="([^"]+)";\s*df="([^"]+)"\}') {

@@ -27,7 +27,7 @@ export JWT_SECRET="${JWT_SECRET}"
 ### 2. Deploy Integration
 
 ```bash
-cd scripts/
+cd Scripts/
 chmod +x deploy_investec_integration.sh
 ./deploy_investec_integration.sh
 ```

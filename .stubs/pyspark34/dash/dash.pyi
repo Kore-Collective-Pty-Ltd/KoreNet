@@ -243,7 +243,7 @@ class Dash:
                         </body>
                     </html>\'\'\'.format(app_entry=kwargs.get(\'app_entry\'),
                                       config=kwargs.get(\'config\'),
-                                      scripts=kwargs.get(\'scripts\'),
+                                      scripts=kwargs.get(\'Scripts\'),
                                       renderer=kwargs.get(\'renderer\'))
 
         :param metas: Collected & formatted meta tags.
