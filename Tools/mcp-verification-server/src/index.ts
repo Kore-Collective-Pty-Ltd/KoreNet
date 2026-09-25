@@ -3,7 +3,7 @@
  *
  * Exposes the **KoreNet Verification Suite** over MCP as read-only tools. It does NOT
  * re-implement the probes — it reuses the single source of truth
- * `scripts/Invoke-KoreNetVerificationSuite.ps1` (avoid-duplication), shelling out with
+ * `Scripts/Invoke-KoreNetVerificationSuite.ps1` (avoid-duplication), shelling out with
  * `-Only <keys>` and returning the emitted RCPT receipt (continue-the-chain).
  *
  * Contract (matches GO-TIME operating rules):

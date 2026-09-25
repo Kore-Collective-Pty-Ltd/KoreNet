@@ -51,7 +51,7 @@ Run once per environment or tenant rotation:
 
 ```powershell
 # Provisions client secret + JWT bearer token into koreconfigsa
-pwsh -File scripts/provision_vector_zulu_secrets.ps1
+pwsh -File Scripts/provision_vector_zulu_secrets.ps1
 ```
 
 ### Step 2 — Issue mTLS client certificate
@@ -61,7 +61,7 @@ Run once or on certificate expiry (annually):
 ```powershell
 # Signs a new 4096-bit RSA cert under KoreNet Issuing CA G1
 # Stores PFX passphrase in koreconfigsa and korenet-kv
-pwsh -File scripts/issue_vector_zulu_mtls_cert.ps1
+pwsh -File Scripts/issue_vector_zulu_mtls_cert.ps1
 ```
 
 Certificate files are written to `certificates/`.
@@ -86,7 +86,7 @@ $env:VECTOR_ZULU_LICK_KEY = az keyvault secret show --vault-name koreconfigsa --
 
 ```bash
 cd welcome-packs/vector-zulu/
-python scripts/pair_vector_zulu_vault.py
+python Scripts/pair_vector_zulu_vault.py
 ```
 
 This creates all three sovereign institutional vaults (USD 50B / USDT 25B / BTC 5,000)
@@ -476,7 +476,7 @@ openssl req -new -newkey rsa:4096 -sha256 \
   -out certificates/vector-zulu-client-new.csr
 
 # Or re-run the full provisioning script (preferred — handles AKV upload):
-pwsh -File scripts/issue_vector_zulu_mtls_cert.ps1
+pwsh -File Scripts/issue_vector_zulu_mtls_cert.ps1
 ```
 
 ---

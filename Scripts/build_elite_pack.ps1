@@ -3,7 +3,7 @@ Build a full welcome pack for client "elite".
 Creates a self-signed PFX protected with password 'K0re', adds sample API key, rails setup notes, .env sample, and zips into deliverables/welcome_packs/welcome_elite_full.zip
 
 Usage:
-  pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_elite_pack.ps1
+  pwsh -NoProfile -ExecutionPolicy Bypass -File Scripts\build_elite_pack.ps1
 
 This script is idempotent and safe to run locally. It does not contact external services.
 #>

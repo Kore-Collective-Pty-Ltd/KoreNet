@@ -51,6 +51,6 @@ class VimLexer(RegexLexer):
             \\bab(?:b(?:r(?:e(?:v(?:i(?:a(?:t(?:e)?)?)?)?)?)?)?)?\\b
 
         we match `\\b\\w+\\b` and then call is_in() on those tokens.  See
-        `scripts/get_vimkw.py` for how the lists are extracted.
+        `Scripts/get_vimkw.py` for how the lists are extracted.
         """
     def get_tokens_unprocessed(self, text) -> Generator[Incomplete, None, None]: ...

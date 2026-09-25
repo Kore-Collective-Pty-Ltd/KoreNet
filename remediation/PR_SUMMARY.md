@@ -13,7 +13,7 @@ Files edited and added (high-level):
 - Added files:
   - `.githooks/pre-commit`
   - `.githooks/pre-commit.ps1`
-  - `scripts/fix-merge-conflicts.ps1`
+  - `Scripts/fix-merge-conflicts.ps1`
   - `.github/workflows/ci-guard.yml`
   - `src/Common/Security/Jwt/JwksTokenValidator.cs`
   - `src/KoreNet.Fabric/Security/JwtValidationInterceptor.cs`
@@ -37,7 +37,7 @@ How to review and create a PR locally
 1. Run the merge-cleanup script (creates a backup branch and .merge_backups directory):
 
 ```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\fix-merge-conflicts.ps1
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\Scripts\fix-merge-conflicts.ps1
 ```
 
 2. Restore, build and run tests (requires .NET SDK 9.0.100 as pinned in `global.json`):
@@ -51,7 +51,7 @@ dotnet test --no-build
 3. Create the remediation branch and push (or use the helper script below):
 
 ```powershell
-.\scripts\create_pr_branch.ps1 -BranchName fix/remediations-$(Get-Date -Format yyyyMMdd-HHmm)
+.\Scripts\create_pr_branch.ps1 -BranchName fix/remediations-$(Get-Date -Format yyyyMMdd-HHmm)
 ```
 
 4. Open a PR from the new branch to `main` with this PR summary.

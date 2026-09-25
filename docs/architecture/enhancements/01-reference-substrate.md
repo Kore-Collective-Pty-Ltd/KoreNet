@@ -139,7 +139,7 @@ jobs:
       - name: Secret scan
         run: gitleaks detect --no-banner
       - name: Event schema compat check
-        run: ./scripts/schema-compat-check.sh   # see enhancement #84
+        run: ./Scripts/schema-compat-check.sh   # see enhancement #84
 ```
 
 ## 7. Standard error-routing map

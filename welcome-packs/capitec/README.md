@@ -7,7 +7,7 @@ Welcome to the KoreNation and KoreNet Universal Payment Gateway integration for 
 ## Package Contents
 
 - `config/` - Configuration files for Capitec integration
-- `scripts/` - Deployment and vault pairing scripts
+- `Scripts/` - Deployment and vault pairing scripts
 - `docs/` - API documentation and integration guides
 - `templates/` - Certificate and payment templates
 
@@ -50,7 +50,7 @@ az account set --subscription <your-subscription-id>
 
 ```bash
 # Navigate to scripts directory
-cd scripts/
+cd Scripts/
 
 # Make deployment script executable
 chmod +x deploy_capitec_integration.sh
@@ -289,7 +289,7 @@ Capitec USSD codes for KoreNet integration:
 
 ```bash
 # Activate cellphone banking
-./scripts/activate_capitec_mobile.sh \
+./Scripts/activate_capitec_mobile.sh \
   --phone-number "+27XXXXXXXXX" \
   --vault-id "CAPITEC-VAULT-001"
 ```
@@ -342,7 +342,7 @@ Capitec integration exposes:
 **Solution**: Verify Capitec account details and API credentials.
 
 ```bash
-./scripts/verify_capitec_account.sh
+./Scripts/verify_capitec_account.sh
 ```
 
 #### Issue: Card Issuance Delays
@@ -358,7 +358,7 @@ kubectl logs -n korenet deployment/cardprocessor -f
 **Solution**: Verify Capitec API endpoint connectivity.
 
 ```bash
-./scripts/test_capitec_api.sh
+./Scripts/test_capitec_api.sh
 ```
 
 ## Support

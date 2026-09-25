@@ -90,11 +90,11 @@ def _python_files(root: Path):
     ``rglob`` would descend into .git, node_modules and every scratch copy first
     and only then let a filter reject them, which is most of the runtime.
 
-    ``Scripts/x.py`` and ``scripts/x.py`` are both tracked for 571 paths, and on a
+    ``Scripts/x.py`` and ``Scripts/x.py`` are both tracked for 571 paths, and on a
     case-sensitive filesystem both materialise, so each finding is reported once
     per case. Twins are collapsed only when their content matches after newline
     normalisation: a divergent twin is different code and must still be reported,
-    which is how the unhardened scripts/morgan_stanley/ms_vale_proxy_server.py
+    which is how the unhardened Scripts/morgan_stanley/ms_vale_proxy_server.py
     stayed visible while its hardened uppercase twin passed.
     """
     groups: dict[str, list[Path]] = {}

@@ -53,12 +53,12 @@ Required variables:
 
 ```bash
 # Compute and verify hashes
-python3 scripts/compute_root_hash.py \
+python3 Scripts/compute_root_hash.py \
   --spec config/KoreNet_SigningPack_KoreChain_AnchorSpec.json \
   --documents-dir documents
 
 # Output results to JSON
-python3 scripts/compute_root_hash.py \
+python3 Scripts/compute_root_hash.py \
   --spec config/KoreNet_SigningPack_KoreChain_AnchorSpec.json \
   --documents-dir documents \
   --output-json computed_root_hash.json
@@ -133,13 +133,13 @@ npx hardhat compile
 ### Deploy to Testnet (Recommended First)
 
 ```bash
-npx hardhat run scripts/deployKoreChainNotary.ts --network korechain_testnet
+npx hardhat run Scripts/deployKoreChainNotary.ts --network korechain_testnet
 ```
 
 ### Deploy to Mainnet
 
 ```bash
-npx hardhat run scripts/deployKoreChainNotary.ts --network korechain
+npx hardhat run Scripts/deployKoreChainNotary.ts --network korechain
 ```
 
 ### Expected Output
@@ -190,10 +190,10 @@ KORECHAIN_NOTARY_ADDRESS=0x<deployed_address>
 
 ```bash
 # Using environment variables
-npx hardhat run scripts/anchorDocumentSet.ts --network korechain
+npx hardhat run Scripts/anchorDocumentSet.ts --network korechain
 
 # Or for testnet
-npx hardhat run scripts/anchorDocumentSet.ts --network korechain_testnet
+npx hardhat run Scripts/anchorDocumentSet.ts --network korechain_testnet
 ```
 
 ### Expected Output
@@ -342,7 +342,7 @@ Edit `config/KoreNet_SigningPack_KoreChain_AnchorSpec.json`:
 ### 3. Compute New Root Hash
 
 ```bash
-python3 scripts/compute_root_hash.py \
+python3 Scripts/compute_root_hash.py \
   --spec config/KoreNet_SigningPack_KoreChain_AnchorSpec.json \
   --documents-dir documents
 ```
@@ -352,7 +352,7 @@ python3 scripts/compute_root_hash.py \
 The same contract can anchor multiple document sets. Each anchoring updates `latestRootByRefId` for the given `refId`:
 
 ```bash
-npx hardhat run scripts/anchorDocumentSet.ts --network korechain
+npx hardhat run Scripts/anchorDocumentSet.ts --network korechain
 ```
 
 ### 5. Verify New Anchoring
@@ -389,7 +389,7 @@ If document hashes don't match the specification:
 Infrastructure/korechain-anchoring/
 ├── contracts/
 │   └── KoreChainNotary.sol          # Smart contract
-├── scripts/
+├── Scripts/
 │   ├── compute_root_hash.py         # Python hash computation
 │   ├── deployKoreChainNotary.ts     # Deployment script
 │   └── anchorDocumentSet.ts         # Anchoring script

@@ -37,12 +37,12 @@ The realignment system works with the following KoreNet database tables:
    - Creates realignment queue table
    - Marks transactions for processing with priority levels
 
-5. **API Trigger Script** (`scripts/trigger_realignment_api.py`)
+5. **API Trigger Script** (`Scripts/trigger_realignment_api.py`)
    - Python client for KoreNet realignment API
    - Batch processing with rate limiting
    - Supports dry-run and production modes
 
-6. **Orchestration Script** (`scripts/orchestrate_realignment.sh`)
+6. **Orchestration Script** (`Scripts/orchestrate_realignment.sh`)
    - Master workflow orchestration
    - Executes all steps in correct sequence
    - Comprehensive logging and error handling
@@ -97,12 +97,12 @@ export DB_PASSWORD="your-db-password"
 
 # 2. Run in dry-run mode first
 cd /path/to/KoreNet/Operations/TransactionRealignment
-./scripts/orchestrate_realignment.sh dry-run
+./Scripts/orchestrate_realignment.sh dry-run
 
 # 3. Review the logs and output
 
 # 4. Run in production mode
-./scripts/orchestrate_realignment.sh apply
+./Scripts/orchestrate_realignment.sh apply
 ```
 
 ### Step-by-Step Manual Execution
@@ -168,10 +168,10 @@ This will:
 
 ```bash
 # Dry-run mode
-python3 scripts/trigger_realignment_api.py
+python3 Scripts/trigger_realignment_api.py
 
 # Production mode
-python3 scripts/trigger_realignment_api.py apply
+python3 Scripts/trigger_realignment_api.py apply
 ```
 
 The script will:

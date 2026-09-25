@@ -114,7 +114,7 @@ Status legend: **IMPL** = module exists (harden/verify), **PART** = skeleton exi
 | 46 | E | Self-hosted runner governance kit | P1 | M | High | PART → posture + attest | `.github/runner-posture-exemptions.yml` |
 | 47 | E | MCP client SDK (pg + fabric) | P0 | M | Very High | IMPL → typed + correlated | `src/infrastructure/mcpClients.ts` |
 | 48 | E | Graph messaging abstraction | P1 | L | Med | IMPL → adaptive-card helper | `src/infrastructure/graph/graphMessageClient.ts` |
-| 49 | E | Developer portal / runbook scaffolding | P2 | M | Med | GAP → runbook generator | `docs/runbooks/` + `scripts/scaffold` (new) |
+| 49 | E | Developer portal / runbook scaffolding | P2 | M | Med | GAP → runbook generator | `docs/runbooks/` + `Scripts/scaffold` (new) |
 | 50 | E | Fleet simulation / test harness | P1 | H | High | IMPL → fault injection modes | `src/testing/fleetSimulationHarness.ts` |
 
 **Phase split:** Phase 0 (P0, build first): 1,2,3,4,11,18,21,22,23,29,31,32,33,34,36,37,38,40,41,44,47.
@@ -943,7 +943,7 @@ Each item lists the 17 required fields compactly. "Emits/Consumes" reference `Ev
 - Gap solved: tribal knowledge.
 - Dependencies: 1.
 - Complexity: M · Priority: P2.
-- Plan: `scripts/scaffold-runbook.ts` generates a runbook from a `CommandSpec` (steps, approval, rollback,
+- Plan: `Scripts/scaffold-runbook.ts` generates a runbook from a `CommandSpec` (steps, approval, rollback,
   audit checks); publish to docs.
 - Interfaces: generator CLI.
 - Events: n/a.
@@ -1106,7 +1106,7 @@ Tools/benjii-controlplane/
     unit/ integration/ contract/ e2e/                             [expand]
   deploy/{k8s.yaml, observability/workbook.json}                  [exists]
   docs/runbooks/                                                  [ADD #49]
-  scripts/scaffold-runbook.ts                                     [ADD #49]
+  Scripts/scaffold-runbook.ts                                     [ADD #49]
 ```
 
 ---
