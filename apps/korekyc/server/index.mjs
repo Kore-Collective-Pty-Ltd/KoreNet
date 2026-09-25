@@ -21,6 +21,7 @@ const config = {
   noticeVersion: env.KYC_PRIVACY_NOTICE_VERSION,
   privacyNotice: env.KYC_PRIVACY_NOTICE_FILE ? readFileSync(env.KYC_PRIVACY_NOTICE_FILE, 'utf8') : '',
   retentionDays: Number(env.KYC_RETENTION_DAYS), busNamespace: env.KYC_SERVICEBUS_NAMESPACE,
+  busConnectionString: env.KYC_SERVICEBUS_CONNECTION_STRING,
 };
 const httpsUrl = value => { try { return new URL(value).protocol === 'https:'; } catch { return false; } };
 config.ready = Boolean(httpsUrl(config.issuer) && httpsUrl(config.jwksUri) && config.audience && config.tenantId &&
@@ -36,8 +37,11 @@ if (config.ready) {
 const log = event => process.stdout.write(`${JSON.stringify(event)}\n`);
 const credential = new DefaultAzureCredential();
 const verificationProvider = runtimeVerification(env, store, credential);
-const bus = config.busNamespace && store ? new ServiceBusClient(config.busNamespace, credential,
-  { retryOptions: { maxRetries: 3, timeoutInMs: 10000 } }) : null;
+const bus = store && (config.busConnectionString || config.busNamespace)
+  ? (config.busConnectionString
+    ? new ServiceBusClient(config.busConnectionString, { retryOptions: { maxRetries: 3, timeoutInMs: 10000 } })
+    : new ServiceBusClient(config.busNamespace, credential, { retryOptions: { maxRetries: 3, timeoutInMs: 10000 } }))
+  : null;
 const senders = new Map();
 const operations = new Operations({ store, topics: fanOutTopics(env.KYC_FANOUT_TOPICS), log,
   publish: bus ? async ({ topic, ...message }) => {

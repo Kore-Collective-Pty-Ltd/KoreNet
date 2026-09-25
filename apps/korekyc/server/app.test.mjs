@@ -19,7 +19,7 @@ const token = (subject = 'applicant', roles = ['Kyc.Applicant'], claims = {}) =>
   new SignJWT({ tid: 'test-tenant', scp: 'Kyc.Access', roles, ...claims }).setProtectedHeader({ alg: 'RS256', kid: 'test-key' })
     .setSubject(subject).setIssuer(config.issuer).setAudience(config.audience).setIssuedAt().setExpirationTime('5m').sign(privateKey);
 const input = { profile: { fullName: 'Fictional Test Applicant', dateOfBirth: '1990-01-01', country: 'ZA',
-  address: 'Fictional address for automated tests', documentType: 'passport' },
+  address: 'Fictional address for automated tests', documentType: 'passport', idNumber: '9001015678088' },
 consent: true, biometricConsent: true, noticeVersion: 'test-v1' };
 const setup = () => {
   const store = new Store(':memory:', randomBytes(32), 30);
@@ -113,6 +113,24 @@ test('consent, origin and unexpected profile fields are validated', async () => 
     await request(app).post('/api/cases').auth(auth, { type: 'bearer' }).send({ ...input, noticeVersion: 'old' }).expect(409);
     await request(app).post('/api/cases').auth(auth, { type: 'bearer' }).set('Origin', 'https://evil.example.test').send(input).expect(403);
     await request(app).post('/api/cases').auth(auth, { type: 'bearer' }).send({ ...input, profile: { ...input.profile, biometricVerified: true } }).expect(422);
+  } finally { store.close(); }
+});
+
+test('identity number is required and validated per country', async () => {
+  const { app, store } = setup();
+  try {
+    const auth = await token();
+    await request(app).post('/api/cases').auth(auth, { type: 'bearer' })
+      .send({ ...input, profile: { ...input.profile, idNumber: undefined } }).expect(422);
+    await request(app).post('/api/cases').auth(auth, { type: 'bearer' })
+      .send({ ...input, profile: { ...input.profile, idNumber: '9001015678089' } }).expect(422); // bad Luhn
+    await request(app).post('/api/cases').auth(auth, { type: 'bearer' })
+      .send({ ...input, profile: { ...input.profile, idNumber: '9013015678088' } }).expect(422); // month 13
+    await request(app).post('/api/cases').auth(auth, { type: 'bearer' })
+      .send({ ...input, profile: { ...input.profile, idNumber: 'A04567X' } }).expect(422); // ZA must be digits
+    await request(app).post('/api/cases').auth(auth, { type: 'bearer' })
+      .set('Idempotency-Key', randomUUID())
+      .send({ ...input, profile: { ...input.profile, country: 'GB', idNumber: 'A04567X' } }).expect(201);
   } finally { store.close(); }
 });
 
