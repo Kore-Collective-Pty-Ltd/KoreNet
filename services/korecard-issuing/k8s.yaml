@@ -44,7 +44,7 @@ spec:
               app: korecard-issuing
       containers:
         - name: korecard-issuing
-          image: korenetsacr.azurecr.io/korecard-issuing:1.0.0
+          image: korenetsacr.azurecr.io/korecard-issuing@sha256:7fe2daa2abe23e16ca638897416fc9bd6c234c120cfb038ae0d051b4a378296b
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
