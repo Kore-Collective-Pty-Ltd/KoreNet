@@ -1,0 +1,60 @@
+runbookId: RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: Infrastructure Events Teams Dispatcher Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: restore-original-pod-template-and-remove-new-subscription
+
+fixedTarget:
+  resourceGroup: korenetprod
+  namespace: korenet-servicebus
+  topic: korenet-infrastructure-events
+  subscription: teams-dispatcher-live-v2
+  kubernetesNamespace: default
+  deployment: msteams-notification
+  container: msteams-notification
+
+requiredParameters:
+  - image
+  - botConfig
+  - executionIntentObject
+optionalParameters:
+  - execute
+
+executionIntent:
+  runbookId: RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001
+  requestedAction: ROLLOUT_INFRASTRUCTURE_EVENTS_TEAMS_DISPATCHER
+  movesMoney: false
+  setsCustomerVisible: true
+
+verification:
+  - immutableImageDigest
+  - futureOnlySubscriptionActive
+  - legacySubscriptionsUntouched
+  - historicalMessagesNotRead
+  - deploymentRolloutHealthy
+  - dispatcherConfigurationExact
+  - botConnectorCredentialAndCsiReady
+  - responsiveAdaptiveCardContract
+  - actionExecuteCallbackRoute
+  - securedInboundWebhookRoute
+
+prohibitions:
+  - no receive, complete, abandon, dead-letter, purge, or delete on legacy subscriptions
+  - no payment, settlement, ledger, vault, or bank mutation
+  - no mutable image tags
+  - no alternate topic, namespace, deployment, or subscription
+
+implementation:
+  executionPath: python-script
+  scriptPath: MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py

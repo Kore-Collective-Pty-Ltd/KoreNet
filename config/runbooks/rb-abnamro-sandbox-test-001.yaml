@@ -110,7 +110,7 @@ evidenceSnapshot:
       - ABN-AMRO-SANDBOX-API-KEY
       - ABN-AMRO-SANDBOX-TRANSPORT-CERTIFICATE
   deployment:
-    image: korenetsacr.azurecr.io/korenet-api:77.7.7
+    image: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
     imageDigest: sha256:fc74a5e009a693e53ee0804bd7cf1c7fe3d5d5ab1b24ad89d6b9187dd5b289fc
     correctedAdapterDeployed: false
 
