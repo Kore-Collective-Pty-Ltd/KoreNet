@@ -4,7 +4,7 @@ metadata:
   name: {{ include "universal-settlement.fullname" . }}
   labels:
     app.kubernetes.io/name: universal-settlement
-    app.kubernetes.io/version: {{ .Values.image.tag | quote }}
+    app.kubernetes.io/version: {{ .Values.image.tag | default "latest" | splitList "@" | first | trunc 63 | quote }}
     app.kubernetes.io/component: core-platform
     app.kubernetes.io/part-of: korenet
 spec:
@@ -23,7 +23,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: universal-settlement
-        app.kubernetes.io/version: {{ .Values.image.tag | quote }}
+        app.kubernetes.io/version: {{ .Values.image.tag | default "latest" | splitList "@" | first | trunc 63 | quote }}
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
