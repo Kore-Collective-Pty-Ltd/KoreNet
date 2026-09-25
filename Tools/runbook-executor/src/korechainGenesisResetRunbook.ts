@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const KORECHAIN_GENESIS_RESET_RUNBOOK_ID = 'RB-KORECHAIN-GENESIS-RESET-001';
@@ -25,6 +25,9 @@ const parametersSchema = z.object({
     context: z.string().min(1),
   }).strict(),
   pvcName: z.string().min(1),
+  pvcNames: z.array(z.string().min(1)).optional(),
+  replicas: z.number().int().min(1).max(10).default(1),
+  newSignerAddresses: z.array(address).min(1).optional(),
   correlationId: z.string().uuid(),
   execute: z.boolean().default(false),
   executionIntentObject: z.object({
@@ -87,19 +90,30 @@ function defaults(): GenesisResetPorts {
       return payload.result;
     },
     evidence: digest => {
-      const directory = process.env['KORENET_EVIDENCE_DIR'];
-      if (!directory || !/^[a-f0-9]{64}$/.test(digest)) throw new Error('KoreNet evidence directory is required');
-      const buffer = readFileSync(join(directory, `${digest}.json`));
-      if (buffer.length > 16 * 1024 * 1024) throw new Error('evidence exceeds limit');
+      const buffer = readFileSync(resolveEvidencePath(digest));
+      if (buffer.length > 512 * 1024 * 1024) throw new Error('evidence exceeds limit');
       return buffer;
     },
-    evidencePath: digest => {
-      const directory = process.env['KORENET_EVIDENCE_DIR'];
-      if (!directory || !/^[a-f0-9]{64}$/.test(digest)) throw new Error('KoreNet evidence directory is required');
-      return join(directory, `${digest}.json`);
-    },
+    evidencePath: digest => resolveEvidencePath(digest),
     now: Date.now,
   };
+}
+
+// Evidence files are written as `<label>-<digest16>.json` by stage runbooks;
+// accept either that layout or a literal `<digest>.json`.
+function resolveEvidencePath(digest: string): string {
+  const directory = process.env['KORENET_EVIDENCE_DIR'];
+  if (!directory || !/^[a-f0-9]{64}$/.test(digest)) throw new Error('KoreNet evidence directory is required');
+  const literal = join(directory, `${digest}.json`);
+  try {
+    readFileSync(literal);
+    return literal;
+  } catch {
+    const suffix = `-${digest.slice(0, 16)}.json`;
+    const match = readdirSync(directory).find(name => name.endsWith(suffix));
+    if (!match) throw new Error(`no evidence file found for digest ${digest.slice(0, 16)}`);
+    return join(directory, match);
+  }
 }
 
 function kubectl(ports: GenesisResetPorts, input: GenesisResetParameters, args: string[]): string {
@@ -172,12 +186,15 @@ export async function dispatchKorechainGenesisResetRunbook(
       };
     }
 
+    const pvcNames = input.pvcNames ?? [input.pvcName];
     kubectl(ports, input, ['scale', kindLower, workload.name, '--replicas=0']);
-    kubectl(ports, input, ['wait', '--for=delete', `pod`, '-l', `app.kubernetes.io/instance=${workload.name}`, '--timeout=300s']);
-    kubectl(ports, input, ['delete', 'pvc', input.pvcName, '--wait=true', '--timeout=120s']);
+    kubectl(ports, input, ['wait', '--for=delete', `pod`, '-l', `app.kubernetes.io/name=${workload.name}`, '--timeout=300s']);
+    for (const pvc of pvcNames) {
+      kubectl(ports, input, ['delete', 'pvc', pvc, '--wait=true', '--timeout=120s']);
+    }
     pvcDeleted = true;
     kubectl(ports, input, ['apply', '-f', ports.evidencePath(input.newGenesisConfigMapSha256)]);
-    kubectl(ports, input, ['scale', kindLower, workload.name, '--replicas=1']);
+    kubectl(ports, input, ['scale', kindLower, workload.name, `--replicas=${input.replicas}`]);
     kubectl(ports, input, ['rollout', 'status', `${kindLower}/${workload.name}`, '--timeout=600s']);
 
     const newGenesis = await ports.rpc('eth_getBlockByNumber', ['0x0', false]) as { hash?: string } | null;
@@ -190,9 +207,13 @@ export async function dispatchKorechainGenesisResetRunbook(
     if (head >= 7) {
       throw new Error(`chain reached block ${head} before the ceremony — sovereign window lost, do not proceed`);
     }
+    const expectedSigners = (input.newSignerAddresses ?? [input.newSignerAddress])
+      .map(signer => signer.toLowerCase())
+      .sort();
     const signers = await ports.rpc('clique_getSigners', ['latest']) as string[];
-    if (!Array.isArray(signers) || signers.length !== 1
-      || signers[0]!.toLowerCase() !== input.newSignerAddress.toLowerCase()) {
+    const actualSigners = (Array.isArray(signers) ? signers : []).map(signer => signer.toLowerCase()).sort();
+    if (actualSigners.length !== expectedSigners.length
+      || !expectedSigners.every((signer, index) => signer === actualSigners[index])) {
       throw new Error('post-reset Clique signer set does not match the declared signer authority');
     }
 
