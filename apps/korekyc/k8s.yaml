@@ -81,7 +81,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: korekyc
-          image: korenetsacr.azurecr.io/korekyc:0.4.1
+          image: korenetsacr.azurecr.io/korekyc@sha256:09a26e7e2377b59fe00790cdab72169252509efb3998bb700b4547f0296eb5b0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
