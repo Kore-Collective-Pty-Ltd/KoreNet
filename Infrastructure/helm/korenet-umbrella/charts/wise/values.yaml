@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/wise-portal
   pullPolicy: Always
-  tag: "77.7.7@sha256:9f4eea17aa5d9b2ed6d88eb4c6cdffba1c6c45d450a9db0d18fc4e9d0227acf2"
+  tag: "77.7.7"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
