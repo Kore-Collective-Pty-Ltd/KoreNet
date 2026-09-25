@@ -93,7 +93,7 @@ spec:
             - name: KYC_OIDC_JWKS_URI
               value: "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/discovery/v2.0/keys"
             - name: KYC_API_AUDIENCE
-              value: "api://b8e04612-b9b0-4ea8-b3a0-ab11606bcf0b"
+              value: "b8e04612-b9b0-4ea8-b3a0-ab11606bcf0b"
             - name: KYC_API_SCOPE
               value: "Kyc.Access"
             - name: KYC_TENANT_ID
