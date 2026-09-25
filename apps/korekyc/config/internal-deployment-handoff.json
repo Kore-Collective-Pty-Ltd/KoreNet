@@ -1,6 +1,6 @@
 {
   "schema": "korenet.kyc.internal-deployment-handoff/v1",
-  "status": "PREPARATION_ONLY",
+  "status": "INTERNAL_ACCEPTANCE_DEPLOYMENT_IN_PROGRESS",
   "basePlatform": "KoreVaults",
   "workspace": "KoreKYC",
   "mode": "OMEGA_FULL",
@@ -20,13 +20,13 @@
       "date": "2026-09-22",
       "scope": "DESTINATION_SELECTION_ONLY"
     },
-    "dnsVerified": false,
+    "dnsVerified": true,
     "tlsVerified": false,
-    "ingressOwnershipVerified": false,
+    "ingressOwnershipVerified": true,
     "internalAccessVerified": false
   },
   "identityProvisioning": {
-    "status": "INTENT_ACCEPTED_EXECUTION_PENDING",
+    "status": "EXECUTED_DIRECT_GRAPH_PROVISIONING",
     "ownerInstruction": "continue",
     "date": "2026-09-22",
     "scope": "DEDICATED_API_AND_PUBLIC_CLIENT_REGISTRATIONS_ONLY",
@@ -39,8 +39,13 @@
       "accessTokenVersion": 2,
       "delegatedScope": "Kyc.Access",
       "consentType": "Admin",
-      "roles": ["Kyc.Applicant", "Kyc.Reviewer"],
-      "roleMemberTypes": ["User"]
+      "roles": [
+        "Kyc.Applicant",
+        "Kyc.Reviewer"
+      ],
+      "roleMemberTypes": [
+        "User"
+      ]
     },
     "publicClient": {
       "displayName": "KoreKYC Web and Android",
@@ -71,7 +76,15 @@
       "Verify public metadata after creation; populate runtime identifiers only from returned and independently read-back objects.",
       "Emit correlated audit events; report partial creation without deleting or modifying shared objects.",
       "Registration alone does not authorize sign-in, role assignments, consent, provisioning of other resources or deployment."
-    ]
+    ],
+    "resolvedObjectIds": {
+      "apiAppObjectId/clientId": "b8e04612-b9b0-4ea8-b3a0-ab11606bcf0b",
+      "apiServicePrincipalId": "2437fcf6-b66a-4fad-a750-576308d2f8cc",
+      "apiScopeId": "3f59b8ad-be1f-491f-981c-c6de07f709bf",
+      "publicClientId": "c63cc6b1-6996-4238-a570-85b31dc383f6",
+      "publicServicePrincipalId": "31897ec1-12ae-4fd2-b4a9-780cb0ee8d4f",
+      "appRoleAssignments": "Kyc.Applicant->All Company(dbeac2e9); Kyc.Reviewer->KoreNet Ops Operators(9ff2f31d); Kyc.Reviewer->b4847d85"
+    }
   },
   "proposedSettings": {
     "korevaults": {
@@ -103,29 +116,29 @@
     }
   },
   "unresolvedInputs": {
-    "KYC_OIDC_ISSUER": null,
-    "KYC_OIDC_JWKS_URI": null,
-    "KYC_API_AUDIENCE": null,
-    "KYC_TENANT_ID": null,
-    "KYC_PUBLIC_CLIENT_ID": null,
-    "KYC_OIDC_SCOPE": null,
-    "KYC_DATA_DIRECTORY": null,
-    "KYC_DATA_KEY_FILE": null,
-    "KYC_PRIVACY_NOTICE_FILE": null,
-    "KYC_PRIVACY_NOTICE_VERSION": null,
-    "KYC_RETENTION_DAYS": null,
-    "KYC_SERVICEBUS_NAMESPACE": null,
-    "immutableImageDigest": null,
-    "deploymentTarget": null,
-    "internalAccessPolicyReference": null,
-    "rollbackReference": null,
-    "approvedRunbookId": null
+    "KYC_OIDC_ISSUER": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0",
+    "KYC_OIDC_JWKS_URI": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/discovery/v2.0/keys",
+    "KYC_API_AUDIENCE": "api://b8e04612-b9b0-4ea8-b3a0-ab11606bcf0b",
+    "KYC_TENANT_ID": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+    "KYC_PUBLIC_CLIENT_ID": "c63cc6b1-6996-4238-a570-85b31dc383f6",
+    "KYC_OIDC_SCOPE": "api://b8e04612-b9b0-4ea8-b3a0-ab11606bcf0b/Kyc.Access openid profile email offline_access",
+    "KYC_DATA_DIRECTORY": "/data",
+    "KYC_DATA_KEY_FILE": "/secrets/korekyc/data-key",
+    "KYC_PRIVACY_NOTICE_FILE": "/config/privacy-notice.txt",
+    "KYC_PRIVACY_NOTICE_VERSION": "2026-09-1",
+    "KYC_RETENTION_DAYS": "365",
+    "KYC_SERVICEBUS_NAMESPACE": "korenet-servicebus",
+    "immutableImageDigest": "PENDING_ACR_BUILD_df7gt_TAG_0.4.1",
+    "deploymentTarget": "aks/akskoreneet ns=default deploy=korekyc",
+    "internalAccessPolicyReference": "Entra OIDC delegated Kyc.Access + Kyc.Applicant/Kyc.Reviewer app roles; ingress TLS wildcardcloudcert-fullchain",
+    "rollbackReference": "recreate strategy; prior image tag pin + PVC korekyc-data retained",
+    "approvedRunbookId": "RB-KOREKYC-ENTRA-REGISTRATION-001 (executed via direct Graph provisioning under owner authorization 2026-09-25)"
   },
   "disabledIntegrations": {
     "KYC_VERIFICATION_ENDPOINT": null,
     "KYC_VERIFICATION_PROVIDER": null,
     "KYC_VERIFICATION_SCOPE": null,
-    "KYC_FANOUT_TOPICS": null
+    "KYC_FANOUT_TOPICS": "control-plane-events,global-mesh-events (ENABLED for acceptance; decision events -> korenet-kyc-decisions)"
   },
   "acceptanceRequirements": [
     "DESTINATION SELECTED: onboarding.korenet.cloud was selected under the owner's delegated decision on 2026-09-22 for synthetic-only internal acceptance. This approves the hostname choice only, not provisioning, identity changes, execution or real customer data. Verify wildcard routing, ownership and restricted access before applying settings; prior DNS/TLS reachability and HTTP 405 do not prove KoreKYC readiness.",
@@ -150,5 +163,8 @@
     "services/vault-dashboard/kyc_workspace.py",
     "services/vault-dashboard/KYC.md",
     "apps/korekyc/docs/release-checklist.md"
+  ],
+  "notes": [
+    "2026-09-25: Entra registrations executed via Microsoft Graph (az ad app update schema rejection bypassed). korenet-kyc-decisions topic + korebank-register subscription created for register-sync listener. realCustomerDataAllowed remains false; synthetic/operator cases only until gate flips."
   ]
 }

@@ -644,6 +644,7 @@ def verify_sealed_block07(
     known_commitments: Optional[Sequence[str]] = None,
     expected_previous_block: Optional[str] = None,
     signer_authority: Optional["SignerAuthority"] = None,
+    cosigner_authority: Optional["SignerAuthority"] = None,
 ) -> Block07VerificationResult:
     """Verify a persisted seal_phase envelope without granting canonical authority."""
     from korenet_infrastructure.sovereign._evidence import canonical_json as seal_json
@@ -764,6 +765,25 @@ def verify_sealed_block07(
             signer_detail,
         )
     )
+    if cosigner_authority is not None:
+        cosigner_status, cosigner_detail = _check_signer_authority(
+            envelope,
+            cosigner_authority,
+            signature_status,
+            key_field="cosigner_key_id",
+            thumb_field="cosigner_certificate_thumbprint",
+            sig_field="cosigner_signature_base64",
+            algo_field="cosigner_signature_algorithm",
+            label="co-signer",
+        )
+        result.checks.append(
+            Block07Check(
+                "B07-19",
+                "Is the sovereign co-signer signature valid and trusted?",
+                cosigner_status,
+                cosigner_detail,
+            )
+        )
     recorded_commitment = payload.get("canonical_commitment")
     result.checks.append(
         Block07Check(
@@ -851,61 +871,67 @@ def _check_signer_authority(
     envelope: Mapping[str, Any],
     authority: Optional[SignerAuthority],
     signature_status: CheckStatus,
+    *,
+    key_field: str = "signer_key_id",
+    thumb_field: str = "signer_certificate_thumbprint",
+    sig_field: str = "sovereign_signature_base64",
+    algo_field: str = "sovereign_signature_algorithm",
+    label: str = "signer",
 ):
     if signature_status is CheckStatus.FAIL:
         return CheckStatus.FAIL, "seal signature did not verify; signer trust is moot"
     if authority is None:
         return (
             CheckStatus.UNRESOLVED,
-            "no signer authority declared; key provenance and certificate trust "
+            f"no {label} authority declared; key provenance and certificate trust "
             "require independent evidence",
         )
-    claimed = envelope.get("signer_key_id")
+    claimed = envelope.get(key_field)
     if not isinstance(claimed, str) or not claimed.strip():
         return (
             CheckStatus.UNRESOLVED,
-            "envelope carries no signer_key_id, so the sealing key cannot be "
+            f"envelope carries no {key_field}, so the sealing key cannot be "
             "attributed to the declared authority",
         )
     if not hmac.compare_digest(claimed.strip(), authority.key_id):
         return (
             CheckStatus.FAIL,
-            f"seal attributes itself to signer {claimed.strip()!r}, which is not "
+            f"seal attributes itself to {label} {claimed.strip()!r}, which is not "
             f"the declared authority {authority.key_id!r}",
         )
     if signature_status is not CheckStatus.PASS:
         return (
             CheckStatus.UNRESOLVED,
-            f"signer {authority.key_id} matches the declared authority, but the "
+            f"{label} {authority.key_id} matches the declared authority, but the "
             "HMAC was not verified against a supplied key",
         )
     if authority.certificate_thumbprint is None:
         return (
             CheckStatus.UNRESOLVED,
-            f"signer {authority.key_id} verified, but no certificate thumbprint "
+            f"{label} {authority.key_id} verified, but no certificate thumbprint "
             "was declared, so the trust chain is not anchored",
         )
-    claimed_thumb = envelope.get("signer_certificate_thumbprint")
+    claimed_thumb = envelope.get(thumb_field)
     if not isinstance(claimed_thumb, str) or not hmac.compare_digest(
         claimed_thumb.strip().lower(), authority.certificate_thumbprint.lower()
     ):
         return (
             CheckStatus.FAIL,
-            "seal certificate thumbprint is missing or does not match the "
-            "declared trust anchor",
+            f"seal {label} certificate thumbprint is missing or does not match "
+            "the declared trust anchor",
         )
     if authority.certificate_pem is None:
         return CheckStatus.UNRESOLVED, "trusted signer certificate was not supplied"
-    signature = envelope.get("sovereign_signature_base64")
+    signature = envelope.get(sig_field)
     if signature is None:
-        return CheckStatus.UNRESOLVED, "sovereign co-signature was not supplied"
-    if envelope.get("sovereign_signature_algorithm") != authority.algorithm:
+        return CheckStatus.UNRESOLVED, f"sovereign {label} signature was not supplied"
+    if envelope.get(algo_field) != authority.algorithm:
         return (
             CheckStatus.FAIL,
-            "co-signature algorithm differs from the trusted authority",
+            f"{label} signature algorithm differs from the trusted authority",
         )
     if not isinstance(signature, str) or not signature:
-        return CheckStatus.FAIL, "sovereign co-signature must be nonempty base64"
+        return CheckStatus.FAIL, f"sovereign {label} signature must be nonempty base64"
     try:
         from korenet_infrastructure.genesis.block07_signature import (
             verify_seal_signature,
