@@ -5,5 +5,5 @@
 # chart default (korenet-api monolith, used by the ArgoCD umbrella for korenet ns).
 image:
   repository: korenetsacr.azurecr.io/cardprocessor
-  tag: "77.7.7@sha256:a987867ac01f5a98439397b1a5f033ddd539922babe8fc9a9630b2cdec10d6ca"
+  tag: "77.7.7"
   pullPolicy: Always
