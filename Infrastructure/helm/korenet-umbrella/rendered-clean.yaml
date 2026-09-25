@@ -17729,7 +17729,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-        image: "korenetsacr.azurecr.io/accounts-orchestrator:77.7.7"
+        image: "korenetsacr.azurecr.io/accounts-orchestrator:77.7.7@sha256:76df803e780fd3a184d5aab7484c485e8295b300591aa75b27d22dc05816927f"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -18182,7 +18182,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/acquisition-bond:77.7.7"
+        image: "korenetsacr.azurecr.io/acquisition-bond:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -18576,7 +18576,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 101
-        image: "korenetsacr.azurecr.io/admin-portal:77.7.7"
+        image: "korenetsacr.azurecr.io/admin-portal:77.7.7@sha256:f9b6b31b8915d923da29e67ddb0f83c8bd89a710397a12d9d309c05a96293999"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -18739,7 +18739,7 @@ spec:
     spec:
       containers:
         - name: afri-commodity-nexus
-          image: "korenetsacr.azurecr.io/afri-commodity-nexus:77.7.7"
+          image: "korenetsacr.azurecr.io/afri-commodity-nexus:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -19093,7 +19093,7 @@ spec:
     spec:
       containers:
         - name: afri-token
-          image: "korenetsacr.azurecr.io/afri-token:77.7.7"
+          image: "korenetsacr.azurecr.io/afri-token:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -19447,7 +19447,7 @@ spec:
     spec:
       containers:
         - name: africa-dashboard
-          image: "korenetsacr.azurecr.io/africa-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/africa-dashboard:77.7.7@sha256:c91b8fafb3956f2903bf2504348762b5191372ef39df2b722b79d6dd11abc800"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -19806,7 +19806,7 @@ spec:
     spec:
       containers:
       - name: alie
-        image: "korenetsacr.azurecr.io/alie:77.7.7"
+        image: "korenetsacr.azurecr.io/alie:77.7.7@sha256:d273e613552add8ee9b9686ed1ad64c8e064614b1b34363924e11fb7e3a64244"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -20192,7 +20192,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/apikoremesh:77.7.7"
+        image: "korenetsacr.azurecr.io/apikoremesh:77.7.7@sha256:295782e542e7cf74706e58b9b42b91cc44492de56542a939d051376dea3374a3"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -20558,7 +20558,7 @@ spec:
             secretProviderClass: korenet-umbrella-approvals-spc
       containers:
       - name: approvals
-        image: "korenetsacr.azurecr.io/korenet/approvals:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet/approvals:77.7.7@sha256:58c485837f41820cb194ce27396ef132fea00fdfcac336e4ee1b703b0b4cce85"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -20925,7 +20925,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -21094,7 +21094,7 @@ spec:
     spec:
       containers:
       - name: atomic-settlement
-        image: "korenetsacr.azurecr.io/atomic-swap:77.7.7"
+        image: "korenetsacr.azurecr.io/atomic-swap:77.7.7@sha256:16b7dab10031ec9972179d4d5ef38ec162995220f3e59fe44625e959947035ce"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -21320,7 +21320,7 @@ spec:
         - name: acr-secret
       containers:
         - name: auth
-          image: "korenetsacr.azurecr.io/auth:77.7.7"
+          image: "korenetsacr.azurecr.io/auth:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -21684,7 +21684,7 @@ spec:
     spec:
       containers:
         - name: autoheal-monitoring
-          image: "korenetsacr.azurecr.io/autoheal-monitoring:77.7.7"
+          image: "korenetsacr.azurecr.io/autoheal-monitoring:77.7.7@sha256:de73b9c0ce4ab5531313a454138dd2a8eef7b402c11f118e7f8bdf93e1ebe204"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -22039,7 +22039,7 @@ spec:
     spec:
       containers:
       - name: azureaifoundry
-        image: "korenetsacr.azurecr.io/azureaifoundry:77.7.7"
+        image: "korenetsacr.azurecr.io/azureaifoundry:77.7.7@sha256:aab0ae1657f764f9991789d78f9dbef1ddfc6dc7180973c65e20c6c7dd1db537"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -22199,7 +22199,7 @@ spec:
     spec:
       containers:
       - name: azureeventgrid-integration
-        image: "korenetsacr.azurecr.io/azureeventgrid-integration:77.7.7"
+        image: "korenetsacr.azurecr.io/azureeventgrid-integration:77.7.7@sha256:2f0561e7e06b5342c68e94db72ad460f2907429b4b551d825d85727605c40327"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -22549,7 +22549,7 @@ spec:
     spec:
       containers:
         - name: balkc-ledger
-          image: "korenetsacr.azurecr.io/balkc-ledger:77.7.7"
+          image: "korenetsacr.azurecr.io/balkc-ledger:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -22914,7 +22914,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: bank-dashboard
-          image: "korenetsacr.azurecr.io/korenet/bank-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/bank-dashboard:77.7.7@sha256:2b53d6585d94ff1084b67a01f95e60edc89ff3a99eaa8bfad0068ae90f8e064f"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -23072,7 +23072,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: bank-onboarding-enhanced
-          image: "korenetsacr.azurecr.io/bank-onboarding-enhanced:77.7.7"
+          image: "korenetsacr.azurecr.io/bank-onboarding-enhanced:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -23415,7 +23415,7 @@ spec:
     spec:
       containers:
         - name: bank-onboarding
-          image: "korenetsacr.azurecr.io/bank-onboarding:77.7.7"
+          image: "korenetsacr.azurecr.io/bank-onboarding:77.7.7@sha256:d8180591450a43d18bf753bd638f778cb4db444b628126836ac5190facaca5d8"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -23780,7 +23780,7 @@ spec:
         - name: acr-secret
       containers:
         - name: banking
-          image: "korenetsacr.azurecr.io/banking:77.7.7"
+          image: "korenetsacr.azurecr.io/banking:77.7.7@sha256:7f3eccc3a5204693fab1f4c42162659149eb623591ef00f3c85c5657f72ecc00"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -24146,7 +24146,7 @@ spec:
         - name: acr-secret
       containers:
         - name: banks
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -24369,7 +24369,7 @@ spec:
             secretProviderClass: korenet-umbrella-bankserv-sa-spc
       containers:
       - name: bankserv-sa
-        image: "korenetsacr.azurecr.io/korenet/bankserv-sa:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet/bankserv-sa:77.7.7@sha256:d0d1ebbf8e762f358f5c250212454433ab137c46f48c07ae292560d9487ff307"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -24738,7 +24738,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -24916,7 +24916,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -25081,7 +25081,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: benjii-dashboard
-          image: "korenetsacr.azurecr.io/korenet/benjii-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/benjii-dashboard:77.7.7@sha256:e3e45f832b2c0b4c78e4d4278a92d1e8c5be51360c9cf58b2c2af1d437ec85d4"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -25262,7 +25262,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 101
-          image: "korenetsacr.azurecr.io/korenet/benjii-frontend:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/benjii-frontend:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -25627,7 +25627,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -25796,7 +25796,7 @@ spec:
     spec:
       containers:
       - name: bitcoinservice
-        image: "korenetsacr.azurecr.io/bitcoinservice:77.7.7"
+        image: "korenetsacr.azurecr.io/bitcoinservice:77.7.7@sha256:7b65cfa8370aedb94657d8ae1c6463272649b34ac71d92611d5598903f9c6c10"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -26146,7 +26146,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
       - name: blockchain-monitor
-        image: "korenetsacr.azurecr.io/blockchain-monitor:77.7.7"
+        image: "korenetsacr.azurecr.io/blockchain-monitor:77.7.7@sha256:c4eb4c724a960f42c8cfa1b99af39bb80b010d77536aa3118cb78182c24a4aa0"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -26542,7 +26542,7 @@ spec:
     spec:
       containers:
       - name: blockchainmonitor
-        image: "korenetsacr.azurecr.io/blockchainmonitor:77.7.7"
+        image: "korenetsacr.azurecr.io/blockchainmonitor:77.7.7@sha256:3435e904e841d19e496bb7d3b37d09b732bfa69b5f7e83afb54ba530b5e8ecc6"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -26895,7 +26895,7 @@ spec:
         - name: acr-secret
       containers:
         - name: blockchainswiftbridge
-          image: "korenetsacr.azurecr.io/blockchainswiftbridge:77.7.7"
+          image: "korenetsacr.azurecr.io/blockchainswiftbridge:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -27241,7 +27241,7 @@ spec:
         - name: acr-secret
       containers:
         - name: bonds
-          image: "korenetsacr.azurecr.io/bonds:77.7.7"
+          image: "korenetsacr.azurecr.io/bonds:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -27585,7 +27585,7 @@ spec:
     spec:
       containers:
         - name: bridge-bsc-polygon
-          image: "korenetsacr.azurecr.io/bridge-bsc-polygon:77.7.7"
+          image: "korenetsacr.azurecr.io/bridge-bsc-polygon:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -27953,7 +27953,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -28117,7 +28117,7 @@ spec:
     spec:
       containers:
         - name: bridge-eth-btc
-          image: "korenetsacr.azurecr.io/bridge-eth-btc:77.7.7"
+          image: "korenetsacr.azurecr.io/bridge-eth-btc:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -28471,7 +28471,7 @@ spec:
     spec:
       containers:
         - name: bridge-tron-eth
-          image: "korenetsacr.azurecr.io/bridge-tron-eth:77.7.7"
+          image: "korenetsacr.azurecr.io/bridge-tron-eth:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -28825,7 +28825,7 @@ spec:
     spec:
       containers:
         - name: bullion-backed-carbon
-          image: "korenetsacr.azurecr.io/bullion-backed-carbon:77.7.7"
+          image: "korenetsacr.azurecr.io/bullion-backed-carbon:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -29179,7 +29179,7 @@ spec:
     spec:
       containers:
         - name: carbon-credits
-          image: "korenetsacr.azurecr.io/carbon-credits:77.7.7"
+          image: "korenetsacr.azurecr.io/carbon-credits:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -29550,7 +29550,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/korenet/card-pairing-portal:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet/card-pairing-portal:77.7.7@sha256:5975174eb117f6bc8dca5dee612ad313a3bc707409863e2f37d8e208fa6583c5"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -29630,7 +29630,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/cardportal:77.7.7"
+        image: "korenetsacr.azurecr.io/cardportal:77.7.7@sha256:d9e84e78b40fbd30f0737d4f8812e9b127688643a8788686965ba1914b3d1b66"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -30034,7 +30034,7 @@ spec:
     spec:
       containers:
       - name: cardprocessor
-        image: "korenetsacr.azurecr.io/cardprocessor:77.7.7"
+        image: "korenetsacr.azurecr.io/cardprocessor:77.7.7@sha256:a987867ac01f5a98439397b1a5f033ddd539922babe8fc9a9630b2cdec10d6ca"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -30218,7 +30218,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/korenet/cards-portal:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet/cards-portal:77.7.7@sha256:fb5a4c61b09680e2baa8d006804a657425ea6e37766dab06f9925d30ff2a1f15"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -30276,7 +30276,7 @@ spec:
     spec:
       containers:
       - name: cardtokenvault
-        image: "korenetsacr.azurecr.io/cardtokenvault:77.7.7"
+        image: "korenetsacr.azurecr.io/cardtokenvault:77.7.7@sha256:b2deb34889146b55f97649160bdccff101fb9c2f83fe038f6ea7a8fd952e2980"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -30434,7 +30434,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: korenet-umbrella-cases
-          image: "korenetsacr.azurecr.io/korenet/cases:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/cases:77.7.7@sha256:71e5c21d473976546188c21c64cd9be3b0df4c7613f8e7c75e1a5d0568289ea0"
           imagePullPolicy: Always
           ports:
             - containerPort: 8097
@@ -30800,7 +30800,7 @@ spec:
           securityContext:
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/celestial-quantum-orchestrator:77.7.7"
+          image: "korenetsacr.azurecr.io/celestial-quantum-orchestrator:77.7.7@sha256:7ce3835874a798022c27e49e7e92f0b922ec7bbc74e9d8144d80bba5b0a301aa"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -31191,7 +31191,7 @@ spec:
     spec:
       containers:
         - name: central-orchestration
-          image: "korenetsacr.azurecr.io/central-orchestration:77.7.7"
+          image: "korenetsacr.azurecr.io/central-orchestration:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -31536,7 +31536,7 @@ spec:
         - name: acr-secret
       containers:
         - name: certifications
-          image: "korenetsacr.azurecr.io/certifications:77.7.7"
+          image: "korenetsacr.azurecr.io/certifications:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -31893,7 +31893,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -32053,7 +32053,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: korenet-umbrella-channel-sa
-          image: "korenetsacr.azurecr.io/korenet/channel-sa:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/channel-sa:77.7.7@sha256:c07318f19e6c029a59efb8afcde787dd78d9eea0f413c083cb2cfe08755b589e"
           imagePullPolicy: Always
           ports:
             - containerPort: 8095
@@ -32400,7 +32400,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: korenet-umbrella-clearing-sa
-          image: "korenetsacr.azurecr.io/korenet/clearing-sa:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/clearing-sa:77.7.7@sha256:4746c32c5a514488236a8f1c5f2db89dbd7c22caec488a2bd0e99cdecdfa40c9"
           imagePullPolicy: Always
           ports:
             - containerPort: 8091
@@ -32749,7 +32749,7 @@ spec:
     spec:
       containers:
         - name: command-dashboard
-          image: "korenetsacr.azurecr.io/command-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/command-dashboard:77.7.7@sha256:77c1853381e511d12ed9d69eb5a0cbc1fba953e3f31f3ecd77f4a4babb2cd5e9"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -33092,7 +33092,7 @@ spec:
     spec:
       containers:
         - name: community-projects-tax
-          image: "korenetsacr.azurecr.io/community-projects-tax:77.7.7"
+          image: "korenetsacr.azurecr.io/community-projects-tax:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -33447,7 +33447,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: compliance-dashboard
-          image: "korenetsacr.azurecr.io/korenet/compliance-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/compliance-dashboard:77.7.7@sha256:6b3ba196a7d0daff5e105d33f1561895850326fb10337304ddb5133c3c814042"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -33597,7 +33597,7 @@ spec:
     spec:
       containers:
         - name: compliance-policy
-          image: "korenetsacr.azurecr.io/compliance-policy:77.7.7"
+          image: "korenetsacr.azurecr.io/compliance-policy:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -33956,7 +33956,7 @@ spec:
             secretProviderClass: korenet-umbrella-compliance-sa-spc
       containers:
       - name: compliance-sa
-        image: "korenetsacr.azurecr.io/korenet/compliance-sa:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet/compliance-sa:77.7.7@sha256:3fa5c8159c8c002df89a045990901731b21ce9a54034f8f6c631fed41aaee9f4"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -34310,7 +34310,7 @@ spec:
     spec:
       containers:
         - name: configmap-governance
-          image: "korenetsacr.azurecr.io/configmap-governance:77.7.7"
+          image: "korenetsacr.azurecr.io/configmap-governance:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -34671,7 +34671,7 @@ spec:
             runAsUser: 0
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/controlcenter-frontend:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/controlcenter-frontend:77.7.7@sha256:cd1dc13deede15b119b17d692e4d89da214e8cc5563c3a01bbab514d5253c1c7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -35032,7 +35032,7 @@ spec:
         - name: acr-secret
       containers:
         - name: corridor-management
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -35234,7 +35234,7 @@ spec:
     spec:
       containers:
         - name: credential-lifecycle
-          image: "korenetsacr.azurecr.io/credential-lifecycle:77.7.7"
+          image: "korenetsacr.azurecr.io/credential-lifecycle:77.7.7@sha256:345457777e99e3bb7cafadc684cbef7da1fe1f9f181197c0dd4fe89efb96a08f"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -35393,7 +35393,7 @@ spec:
         - name: acr-secret
       containers:
         - name: crypto
-          image: "korenetsacr.azurecr.io/crypto:77.7.7"
+          image: "korenetsacr.azurecr.io/crypto:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -35751,7 +35751,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1001
-        image: "korenetsacr.azurecr.io/cryptohost-service:77.7.7"
+        image: "korenetsacr.azurecr.io/cryptohost-service:77.7.7@sha256:5b072fc58aeb44547847a0ca50b69c5ae0c4b6d2c5dcbc81f06669afbd61035a"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -36148,7 +36148,7 @@ spec:
     spec:
       containers:
       - name: cryptohostservice-module
-        image: "korenetsacr.azurecr.io/cryptohostservice.module:77.7.7"
+        image: "korenetsacr.azurecr.io/cryptohostservice.module:77.7.7@sha256:5b072fc58aeb44547847a0ca50b69c5ae0c4b6d2c5dcbc81f06669afbd61035a"
         imagePullPolicy: Always
         ports:
         - containerPort: 80
@@ -36489,7 +36489,7 @@ spec:
     spec:
       containers:
       - name: cryptohostservice
-        image: "korenetsacr.azurecr.io/cryptohostservice:77.7.7"
+        image: "korenetsacr.azurecr.io/cryptohostservice:77.7.7@sha256:f1b25dc8fddd90d3b639316815325033d3a97891cc5754d7c83a0b46318512e8"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -36973,7 +36973,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/korenet/customer-portal:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/customer-portal:77.7.7@sha256:67f177fab57f1f69eb08abe0354512b6eb91b436628ff7b0ec942a0effb15fd9"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -37338,7 +37338,7 @@ spec:
     spec:
       containers:
         - name: deploy-job
-          image: "korenetsacr.azurecr.io/deploy-job:77.7.7"
+          image: "korenetsacr.azurecr.io/deploy-job:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -37697,7 +37697,7 @@ spec:
     spec:
       containers:
       - name: devinai-integration
-        image: "korenetsacr.azurecr.io/devinai-integration:77.7.7"
+        image: "korenetsacr.azurecr.io/devinai-integration:77.7.7@sha256:537fc3528a0bf74a11ae067a44a02ed293116c06cb27eb2dcf6e5f4a4f69caff"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -38048,7 +38048,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: dex-dashboard
-          image: "korenetsacr.azurecr.io/korenet/dex-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/dex-dashboard:77.7.7@sha256:378fa8c41d8778e258ccbfaa61ca01694d337f20aeb158ebe5a1f73a1a8196fe"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -38201,7 +38201,7 @@ spec:
     spec:
       containers:
         - name: diamond-certification
-          image: "korenetsacr.azurecr.io/diamond-certification:77.7.7"
+          image: "korenetsacr.azurecr.io/diamond-certification:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -38558,7 +38558,7 @@ spec:
         - name: acr-secret
       containers:
         - name: digitalbridge
-          image: "korenetsacr.azurecr.io/digitalbridge:77.7.7"
+          image: "korenetsacr.azurecr.io/digitalbridge:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -38917,7 +38917,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/elite-bank:77.7.7"
+          image: "korenetsacr.azurecr.io/elite-bank:77.7.7@sha256:da50c6e5a6315a6a4e7c424ec38df535bf921b10cf2c9e7d1d0293b567ff59e1"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -39279,7 +39279,7 @@ spec:
     spec:
       containers:
         - name: emirates-islamic-bank-module
-          image: "korenetsacr.azurecr.io/korenet/emirates-islamic-bank-module:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/emirates-islamic-bank-module:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -39622,7 +39622,7 @@ spec:
     spec:
       containers:
         - name: energy-credits
-          image: "korenetsacr.azurecr.io/energy-credits:77.7.7"
+          image: "korenetsacr.azurecr.io/energy-credits:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -39981,7 +39981,7 @@ spec:
     spec:
       containers:
       - name: enterprise-orchestration
-        image: "korenetsacr.azurecr.io/korenet/enterprise-orchestration:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet/enterprise-orchestration:77.7.7@sha256:ea1059dcec90c41cf8a680a884a996378426f36ca8a0030b777804698e72cbb3"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -40365,7 +40365,7 @@ spec:
     spec:
       containers:
       - name: escrow
-        image: "korenetsacr.azurecr.io/escrow:77.7.7"
+        image: "korenetsacr.azurecr.io/escrow:77.7.7@sha256:fa1b451d09fc832539421b589a37b1939e7012abbf7e4c610e868ecdad0d52c9"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -40715,7 +40715,7 @@ spec:
     spec:
       containers:
         - name: ethereum-node
-          image: "korenetsacr.azurecr.io/ethereum-node:77.7.7"
+          image: "korenetsacr.azurecr.io/ethereum-node:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -41070,7 +41070,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: exchange-dashboard
-          image: "korenetsacr.azurecr.io/korenet/exchange-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/exchange-dashboard:77.7.7@sha256:91c96816590aa4dd2b3235c389e98ef0d978ed241a1a5b1d11ffd5a6f98d58a5"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -41224,7 +41224,7 @@ spec:
     spec:
       containers:
       - name: extensions
-        image: "korenetsacr.azurecr.io/extensions:77.7.7"
+        image: "korenetsacr.azurecr.io/extensions:77.7.7@sha256:cb6fb481818c4f18b0cc855a4bca5cc511e3fc0a597f8be6d706223b93dc1e6e"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -41288,7 +41288,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/fabric-data:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/fabric-data:77.7.7@sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -41675,7 +41675,7 @@ spec:
         - name: acr-secret
       containers:
         - name: fiatbridge
-          image: "korenetsacr.azurecr.io/fiatbridge:77.7.7"
+          image: "korenetsacr.azurecr.io/fiatbridge:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -42032,7 +42032,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -42214,7 +42214,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/api:77.7.7"
+          image: "korenetsacr.azurecr.io/api:77.7.7@sha256:c257551ef496678631d65697b8c812d30b1c47dd46ebd1c33757899287d288f0"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -42569,7 +42569,7 @@ spec:
       serviceAccountName: forensic-pack
       containers:
         - name: forensic-pack
-          image: "korenetsacr.azurecr.io/forensic-pack:77.7.7"
+          image: "korenetsacr.azurecr.io/forensic-pack:77.7.7@sha256:fda13e62304d2d575782041b3ea80341f623a0ab8886e3cd30811fd9e932f8b9"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -42723,7 +42723,7 @@ spec:
     spec:
       containers:
         - name: form-43-101
-          image: "korenetsacr.azurecr.io/form-43-101:77.7.7"
+          image: "korenetsacr.azurecr.io/form-43-101:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -43072,7 +43072,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: "korenetsacr.azurecr.io/controlcenter-frontend:77.7.7"
+        image: "korenetsacr.azurecr.io/controlcenter-frontend:77.7.7@sha256:0a4f05b2921279d97c2f82427a682becbfba0af1b288fa9bbca203f02a45f788"
         imagePullPolicy: Always
         ports:
         - containerPort: 80
@@ -43210,7 +43210,7 @@ spec:
         - name: acr-secret
       containers:
         - name: frontliners
-          image: "korenetsacr.azurecr.io/frontliners:77.7.7"
+          image: "korenetsacr.azurecr.io/frontliners:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -43553,7 +43553,7 @@ spec:
     spec:
       containers:
         - name: fux-token
-          image: "korenetsacr.azurecr.io/fux-token:77.7.7"
+          image: "korenetsacr.azurecr.io/fux-token:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -43911,7 +43911,7 @@ spec:
     spec:
       containers:
       - name: fx
-        image: "korenetsacr.azurecr.io/fx:77.7.7"
+        image: "korenetsacr.azurecr.io/fx:77.7.7@sha256:465c65457acfc402bf9bc5128d42ee8e1e591d4ba377dabe1502167e3bc85de3"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -44266,7 +44266,7 @@ spec:
     spec:
       containers:
       - name: gbcc-transactionflow
-        image: "korenetsacr.azurecr.io/gbcc-transactionflow:77.7.7"
+        image: "korenetsacr.azurecr.io/gbcc-transactionflow:77.7.7@sha256:050a020bd91eba555d2ceb01205817a70f345bf0059bbd0e20b3520b34a1e06c"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -44634,7 +44634,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/gbcc:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/gbcc:77.7.7@sha256:b8ff404f31b676c1fc22832066a5ac44331234e7f3e6f58a930e37a55042fc48"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -45007,7 +45007,7 @@ spec:
         - name: korenetsacr-secret
       containers:
       - name: genesis-reconcile
-        image: "korenetsacr.azurecr.io/korenet/genesis-reconcile:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet/genesis-reconcile:77.7.7@sha256:2ef3597141947072fe973215ddd8841ba4315e47518a7d0a2ea3adbe27cc0127"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -45155,7 +45155,7 @@ spec:
     spec:
       containers:
         - name: gfv-tokens
-          image: "korenetsacr.azurecr.io/gfv-tokens:77.7.7"
+          image: "korenetsacr.azurecr.io/gfv-tokens:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -45505,7 +45505,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: korenet-umbrella-glcontrol-sa
-          image: "korenetsacr.azurecr.io/korenet/glcontrol-sa:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/glcontrol-sa:77.7.7@sha256:c8bbabbe4caa1393abd85fb122dd1672f8876be56317da9315cb8fcca42577f1"
           imagePullPolicy: Always
           ports:
             - containerPort: 8092
@@ -45861,7 +45861,7 @@ spec:
         - name: acr-secret
       containers:
         - name: globalmesh-dashboard
-          image: "korenetsacr.azurecr.io/globalmesh-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/globalmesh-dashboard:77.7.7@sha256:543db2674650ab77b095cb6b3858d5f8d403d502584bb650a9f85f895e879d0c"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -46221,7 +46221,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/globalmesh:77.7.7"
+        image: "korenetsacr.azurecr.io/globalmesh:77.7.7@sha256:451243ac0c0501816934022d36fd3dfbf2dccdd68f58a3f3810f95e728b08e07"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -46573,7 +46573,7 @@ spec:
         - name: acr-secret
       containers:
         - name: globalpassport
-          image: "korenetsacr.azurecr.io/globalpassport:77.7.7"
+          image: "korenetsacr.azurecr.io/globalpassport:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -46916,7 +46916,7 @@ spec:
     spec:
       containers:
         - name: gold-tourism
-          image: "korenetsacr.azurecr.io/gold-tourism:77.7.7"
+          image: "korenetsacr.azurecr.io/gold-tourism:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -47267,7 +47267,7 @@ spec:
     spec:
       containers:
         - name: governance-audit
-          image: "korenetsacr.azurecr.io/governance-audit:77.7.7"
+          image: "korenetsacr.azurecr.io/governance-audit:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -47611,7 +47611,7 @@ spec:
         - name: acr-secret
       containers:
         - name: governance-dashboard
-          image: "korenetsacr.azurecr.io/korenet/governance-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/governance-dashboard:77.7.7@sha256:c6a2162b36b47d37fc492d25ae36979345b44d83e5043eda4305b97b23a89775"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -47772,7 +47772,7 @@ spec:
         - name: acr-secret
       containers:
         - name: governance
-          image: "korenetsacr.azurecr.io/korenet/governance:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/governance:77.7.7@sha256:096b7d888af692c8ee7afd744b8ccc9ddae640541e2cc4c139bc98c04452c317"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -47924,7 +47924,7 @@ spec:
     spec:
       containers:
         - name: grafana-dashboard
-          image: "korenetsacr.azurecr.io/grafana-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/grafana-dashboard:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -48296,7 +48296,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/grandmaster:77.7.7"
+          image: "korenetsacr.azurecr.io/grandmaster:77.7.7@sha256:6d33fd3c074b40148dbf1672b454290922411468a85df7b5b9367b10547b2de6"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -48741,7 +48741,7 @@ spec:
     spec:
       containers:
         - name: green-bonds
-          image: "korenetsacr.azurecr.io/green-bonds:77.7.7"
+          image: "korenetsacr.azurecr.io/green-bonds:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -49100,7 +49100,7 @@ spec:
     spec:
       containers:
       - name: gssc
-        image: "korenetsacr.azurecr.io/gssc:77.7.7"
+        image: "korenetsacr.azurecr.io/gssc:77.7.7@sha256:2a6b763d5669369e6a9bde8bef50bdbbea5b02571a4ea47e1551a2a50356d8d9"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -49270,7 +49270,7 @@ spec:
     spec:
       containers:
         - name: help-token
-          image: "korenetsacr.azurecr.io/help-token:77.7.7"
+          image: "korenetsacr.azurecr.io/help-token:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -49640,7 +49640,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/hummingbird:77.7.7"
+        image: "korenetsacr.azurecr.io/hummingbird:77.7.7@sha256:38d27a09dce99259c5b6ed11cabde15efee6a8e7794bf1ecb73f1a92c9d9cdb6"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -49988,7 +49988,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
       - name: inspectorgadget
-        image: "korenetsacr.azurecr.io/inspectorgadget:77.7.7"
+        image: "korenetsacr.azurecr.io/inspectorgadget:77.7.7@sha256:101ba3861d28fce1fa571e1209a0a2bf7f4ec6cf2ded8f2a9b50088b48b4c1bc"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -50361,7 +50361,7 @@ spec:
     spec:
       containers:
       - name: integrations
-        image: "korenetsacr.azurecr.io/integrations:77.7.7"
+        image: "korenetsacr.azurecr.io/integrations:77.7.7@sha256:c236cab6899e598e27427c85b438ed3d271ecc2783fc97f1171ec9a2b4b85f68"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -50411,7 +50411,7 @@ spec:
         - name: korenetsacr-secret
       containers:
         - name: international-receptors
-          image: "korenetsacr.azurecr.io/international-receptors:77.7.7"
+          image: "korenetsacr.azurecr.io/international-receptors:77.7.7@sha256:d3e0adee6219491ed7e8d3369136598c0f908b46108b7835bce9144df21040e1"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -50570,7 +50570,7 @@ spec:
     spec:
       containers:
         - name: iot-rfid-tracking
-          image: "korenetsacr.azurecr.io/iot-rfid-tracking:77.7.7"
+          image: "korenetsacr.azurecr.io/iot-rfid-tracking:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -50920,7 +50920,7 @@ spec:
         - name: acr-secret
       containers:
       - name: itt-dashboard
-        image: "korenetsacr.azurecr.io/itt-dashboard:77.7.7"
+        image: "korenetsacr.azurecr.io/itt-dashboard:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -51068,7 +51068,7 @@ spec:
         - name: acr-secret
       containers:
         - name: itt
-          image: "korenetsacr.azurecr.io/itt:77.7.7"
+          image: "korenetsacr.azurecr.io/itt:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -51433,7 +51433,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/jpm-genesis:77.7.7"
+          image: "korenetsacr.azurecr.io/jpm-genesis:77.7.7@sha256:ce6744d1a63c451803a7f13bda11eb4dd147e0b42b89af95447a17b882b93bee"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -51850,7 +51850,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/jpm-primeval-source:77.7.7"
+          image: "korenetsacr.azurecr.io/jpm-primeval-source:77.7.7@sha256:4e5df977dfbadee764db3f78559122ca2e7891ae5c6e888145147724330f8ffa"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -52299,7 +52299,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/jpm:77.7.7"
+          image: "korenetsacr.azurecr.io/jpm:77.7.7@sha256:cf39c7d373938b943660c813b49165846ffc32e0cd54bce1eb0f488878353f13"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -52736,7 +52736,7 @@ spec:
         - name: acr-secret
       containers:
         - name: jurist
-          image: "korenetsacr.azurecr.io/jurist:77.7.7"
+          image: "korenetsacr.azurecr.io/jurist:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -53083,7 +53083,7 @@ spec:
     spec:
       containers:
       - name: kcsa
-        image: "korenetsacr.azurecr.io/kcsa:77.7.7"
+        image: "korenetsacr.azurecr.io/kcsa:77.7.7@sha256:4e3a77510c5efe1eee54d34b64ffd6d89f745d17cbb030e3785a378ee18084d5"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -53456,7 +53456,7 @@ spec:
         - name: acr-secret
       containers:
         - name: keymanagement
-          image: "korenetsacr.azurecr.io/keymanagement:77.7.7"
+          image: "korenetsacr.azurecr.io/keymanagement:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -53802,7 +53802,7 @@ spec:
         - name: acr-secret
       containers:
         - name: kip
-          image: "korenetsacr.azurecr.io/kip:77.7.7"
+          image: "korenetsacr.azurecr.io/kip:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -54163,7 +54163,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/kma:77.7.7"
+          image: "korenetsacr.azurecr.io/kma:77.7.7@sha256:c88931b475d44da7ca61591fab9d19e3cc283cf6f41a863fb2a6fd1c6d9d63b1"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -54560,7 +54560,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/kore-jpm-callback-unifier:77.7.7"
+          image: "korenetsacr.azurecr.io/kore-jpm-callback-unifier:77.7.7@sha256:30d9a5d4d3aa2cda1977e0aea1ded8a97dcb27763e69e60ff16d52cce2ddcce8"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -54961,7 +54961,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/kore-jpm-gateway-v2:77.7.7"
+          image: "korenetsacr.azurecr.io/kore-jpm-gateway-v2:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -55374,7 +55374,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/kore-jpm-ledger-oracle:77.7.7"
+          image: "korenetsacr.azurecr.io/kore-jpm-ledger-oracle:77.7.7@sha256:13f9b7a7f0561b38744a088446f7462c2c43eb8fadbf640ffbde9cc6290525f9"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -55781,7 +55781,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/kore-jpm-liquidity-turbine:77.7.7"
+          image: "korenetsacr.azurecr.io/kore-jpm-liquidity-turbine:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -56188,7 +56188,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/kore-jpm-regulator-hologram:77.7.7"
+          image: "korenetsacr.azurecr.io/kore-jpm-regulator-hologram:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -56589,7 +56589,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/kore-jpm-simulator-multiverse:77.7.7"
+          image: "korenetsacr.azurecr.io/kore-jpm-simulator-multiverse:77.7.7@sha256:6d33fd3c074b40148dbf1672b454290922411468a85df7b5b9367b10547b2de6"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -57002,7 +57002,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/kore-jpm-visibility-godmode:77.7.7"
+          image: "korenetsacr.azurecr.io/kore-jpm-visibility-godmode:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -57407,7 +57407,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: kore-orch
-          image: "korenetsacr.azurecr.io/kore-orch:77.7.7"
+          image: "korenetsacr.azurecr.io/kore-orch:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -57603,7 +57603,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/kore-reconcile:77.7.7"
+          image: "korenetsacr.azurecr.io/kore-reconcile:77.7.7@sha256:69b4ef9e138ea6260b34ac2e00c59ea54e2483c5bf9a092987f811b030a26498"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -58029,7 +58029,7 @@ spec:
     spec:
       containers:
       - name: koreai-integration
-        image: "korenetsacr.azurecr.io/koreai-integration:77.7.7"
+        image: "korenetsacr.azurecr.io/koreai-integration:77.7.7@sha256:1f2d63954d5767fdc4bd0d542552f9a848b72c22d4137e5410a0e3e1d945127a"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -58396,7 +58396,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: koreaudit
-          image: "korenetsacr.azurecr.io/koreaudit:77.7.7"
+          image: "korenetsacr.azurecr.io/koreaudit:77.7.7@sha256:6eb4e44e2f5ef0e8affb3af2e0e537b348142b981a07b1e352f7ab2307c280b2"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -58572,7 +58572,7 @@ spec:
     spec:
       containers:
       - name: korebridge
-        image: "korenetsacr.azurecr.io/korebridge:77.7.7"
+        image: "korenetsacr.azurecr.io/korebridge:77.7.7@sha256:5caf45dc21d660a755c52bb9ea8033835ea51efab1547939d4a56ce7b6fec7c3"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -58971,7 +58971,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/korecard:77.7.7"
+        image: "korenetsacr.azurecr.io/korecard:77.7.7@sha256:cc6888b562ffac4e861a9a67bd9bb8cca14e35cd92d7009ab2eb4b6a44d8c435"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -59167,7 +59167,7 @@ spec:
       - name: korecardorchestrator
         securityContext:
             {}
-        image: "korenetsacr.azurecr.io/korecardorchestrator:77.7.7"
+        image: "korenetsacr.azurecr.io/korecardorchestrator:77.7.7@sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -59372,7 +59372,7 @@ spec:
         - name: acr-secret
       containers:
       - name: korechain-api
-        image: "korenetsacr.azurecr.io/korechain-api:77.7.7"
+        image: "korenetsacr.azurecr.io/korechain-api:77.7.7@sha256:63749a5de9bd6945b7a15b9109de5a8812bc089876b097d79d5b940fa97b62bf"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -59710,7 +59710,7 @@ spec:
         - name: acr-secret
       containers:
       - name: korechain-listener
-        image: "korenetsacr.azurecr.io/korechain-listener:77.7.7"
+        image: "korenetsacr.azurecr.io/korechain-listener:77.7.7@sha256:93ba095827a341717943f5d4c96e5f05949594df3b9070d67d042c3f6e952fda"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -60065,7 +60065,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -60222,7 +60222,7 @@ spec:
     spec:
       containers:
       - name: korechain-validators
-        image: "korenetsacr.azurecr.io/korechain.validators:77.7.7"
+        image: "korenetsacr.azurecr.io/korechain.validators:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
         imagePullPolicy: Always
         ports:
         - containerPort: 80
@@ -60564,7 +60564,7 @@ spec:
         - name: acr-secret
       containers:
         - name: koredex
-          image: "korenetsacr.azurecr.io/koredex:77.7.7"
+          image: "korenetsacr.azurecr.io/koredex:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -60911,7 +60911,7 @@ spec:
     spec:
       containers:
       - name: koredoctor
-        image: "korenetsacr.azurecr.io/koredoctor:77.7.7"
+        image: "korenetsacr.azurecr.io/koredoctor:77.7.7@sha256:fb0aec3c6712fca9a021437ad1f4dbb9233e957936e595d0b2a9b4f6e615a73c"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -61262,7 +61262,7 @@ spec:
         - name: acr-secret
       containers:
         - name: koreexchange
-          image: "korenetsacr.azurecr.io/koreexchange:77.7.7"
+          image: "korenetsacr.azurecr.io/koreexchange:77.7.7@sha256:45fbd1727faeb7d5cf768b3fe30e781c7e727c642cafe49cb8ceca25705a82d5"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -61618,7 +61618,7 @@ spec:
         - name: acr-secret
       containers:
         - name: korefleet
-          image: "korenetsacr.azurecr.io/korefleet:77.7.7"
+          image: "korenetsacr.azurecr.io/korefleet:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -61978,7 +61978,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: koreglobal
-          image: "korenetsacr.azurecr.io/koreglobal:77.7.7"
+          image: "korenetsacr.azurecr.io/koreglobal:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -62155,7 +62155,7 @@ spec:
     spec:
       containers:
       - name: koreguard
-        image: "korenetsacr.azurecr.io/koreguard:77.7.7"
+        image: "korenetsacr.azurecr.io/koreguard:77.7.7@sha256:7809f2d2be3c8d3ddeb163a3304aea65975e648fe303498a672e022bd32050d6"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -62510,7 +62510,7 @@ spec:
     spec:
       containers:
       - name: koreid
-        image: "korenetsacr.azurecr.io/koreid:77.7.7"
+        image: "korenetsacr.azurecr.io/koreid:77.7.7@sha256:b809eb4516029ba8ffd679e09939eabbb8db7f79e35dd3baf6c6db1448801584"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -62889,7 +62889,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
       - name: koreiso20022
-        image: "korenetsacr.azurecr.io/koreiso20022-module:77.7.7"
+        image: "korenetsacr.azurecr.io/koreiso20022-module:77.7.7@sha256:418bed8b48294a0e57a4be36e19d18a9b4bbb6e7e3e7d72a6ded0289de2cd170"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -63261,7 +63261,7 @@ spec:
     spec:
       containers:
       - name: koremesh
-        image: "korenetsacr.azurecr.io/koremesh:77.7.7"
+        image: "korenetsacr.azurecr.io/koremesh:77.7.7@sha256:130f722452aef95e79a07f062ec1bfa94df96537fc3ddc02653568578b09380b"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -63627,7 +63627,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/korenation:77.7.7"
+        image: "korenetsacr.azurecr.io/korenation:77.7.7@sha256:0879329b61f4df788a8473a847552641d42f1b8f5b8641438ca38c055da240f9"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -63986,7 +63986,7 @@ spec:
     spec:
       containers:
         - name: korenet-api-client
-          image: "korenetsacr.azurecr.io/korenet-api-client:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api-client:77.7.7@sha256:e6755c0a335062edb00d3f569f9ce7c8ee2d3d5838b887b218c1d851faa72632"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -64369,7 +64369,7 @@ spec:
             runAsUser: 0
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -64587,7 +64587,7 @@ spec:
     spec:
       containers:
       - name: korenet-data
-        image: "korenetsacr.azurecr.io/korenet.data:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet.data:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
         imagePullPolicy: Always
         ports:
         - containerPort: 80
@@ -64937,7 +64937,7 @@ spec:
             runAsUser: 0
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet-msteams:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-msteams:77.7.7@sha256:0cab90b7cab4eea4e991bbfb1f320753cf836bf8ca1eed3a1bd645766fd3adf8"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -65061,7 +65061,7 @@ spec:
     spec:
       containers:
       - name: korenet
-        image: "korenetsacr.azurecr.io/korenet:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
         imagePullPolicy: Always
         ports:
         - containerPort: 80
@@ -65418,7 +65418,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 101
-          image: "korenetsacr.azurecr.io/korecard:77.7.7"
+          image: "korenetsacr.azurecr.io/korecard:77.7.7@sha256:cc6888b562ffac4e861a9a67bd9bb8cca14e35cd92d7009ab2eb4b6a44d8c435"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -65635,7 +65635,7 @@ spec:
     spec:
       containers:
       - name: koreoracle
-        image: "korenetsacr.azurecr.io/koreoracle:77.7.7"
+        image: "korenetsacr.azurecr.io/koreoracle:77.7.7@sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -66027,7 +66027,7 @@ spec:
         - name: acr-secret
       containers:
       - name: koreorchestrator
-        image: "korenetsacr.azurecr.io/koreorchestrator:77.7.7"
+        image: "korenetsacr.azurecr.io/koreorchestrator:77.7.7@sha256:9bd6054e87521fc68839049a11c47ab0066bece0e9a90ebcbe5654dd829c9251"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -66392,7 +66392,7 @@ spec:
     spec:
       containers:
       - name: korepay
-        image: "korenetsacr.azurecr.io/korepay:77.7.7"
+        image: "korenetsacr.azurecr.io/korepay:77.7.7@sha256:5b19348dc1d0f0a25039fbf995e450932cb4791b2d80d2a297de3e34d4a24af8"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -66745,7 +66745,7 @@ spec:
         - name: acr-secret
       containers:
         - name: korepayx
-          image: "korenetsacr.azurecr.io/korepayx:77.7.7"
+          image: "korenetsacr.azurecr.io/korepayx:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -67093,7 +67093,7 @@ spec:
     spec:
       containers:
       - name: korepulse
-        image: "korenetsacr.azurecr.io/korepulse:77.7.7"
+        image: "korenetsacr.azurecr.io/korepulse:77.7.7@sha256:8c411a6118f066e86ceabfb7712dd2fe1b7730bba55f30014fa1b4969e52c4af"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -67492,7 +67492,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: korequantum
-          image: "korenetsacr.azurecr.io/korequantum:77.7.7"
+          image: "korenetsacr.azurecr.io/korequantum:77.7.7@sha256:9465973b048d884aa9d01915c261edf4444dddd31f14a00dc51b8d42acc3a27c"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -67662,7 +67662,7 @@ spec:
     spec:
       containers:
       - name: korerouter
-        image: "korenetsacr.azurecr.io/korerouter:77.7.7"
+        image: "korenetsacr.azurecr.io/korerouter:77.7.7@sha256:2cb74ade827c31e5d9a8c7abb0e187197c9ce6c4b0bcb1bedce668c02d2df540"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -68064,7 +68064,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/kores2siban:77.7.7"
+        image: "korenetsacr.azurecr.io/kores2siban:77.7.7@sha256:bab32ffefbe80974e234a7cc5275c7bf114561dd42e2d07414b2e91ee770d0ce"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -68256,7 +68256,7 @@ spec:
     spec:
       containers:
       - name: koresettlement
-        image: "korenetsacr.azurecr.io/koresettlement:77.7.7"
+        image: "korenetsacr.azurecr.io/koresettlement:77.7.7@sha256:87417e8030b8048932a746a6f2f977a410846c474a4048d229797a1eda69cd95"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -68611,7 +68611,7 @@ spec:
     spec:
       containers:
       - name: koresshdelivery
-        image: "korenetsacr.azurecr.io/koresshdelivery:77.7.7"
+        image: "korenetsacr.azurecr.io/koresshdelivery:77.7.7@sha256:41897c7ad6a310afa3ea644ba7267afe2f1decbef844d6e009a2c2989fde8868"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -68974,7 +68974,7 @@ spec:
             runAsUser: 0
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/koreswiftnet:77.7.7"
+          image: "korenetsacr.azurecr.io/koreswiftnet:77.7.7@sha256:4e838e969f381f0bf17ac06648be18c0ccad699314ad0c4453d337b7546c3cd3"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -69440,7 +69440,7 @@ spec:
     spec:
       containers:
       - name: koretunnel
-        image: "korenetsacr.azurecr.io/koretunnel:77.7.7"
+        image: "korenetsacr.azurecr.io/koretunnel:77.7.7@sha256:b5d942d70d370694ea63aad78b70004240702698b5ca5da16a76fa0b1bea4bbb"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -69794,7 +69794,7 @@ spec:
     spec:
       containers:
       - name: korevalues
-        image: "korenetsacr.azurecr.io/korevalues:77.7.7"
+        image: "korenetsacr.azurecr.io/korevalues:77.7.7@sha256:016c6ccf72ba9ea8e66281af855899b9000810bca051b4315ae1044f959262d9"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -70149,7 +70149,7 @@ spec:
         fsGroup: 1000
       containers:
       - name: korevault-credit-reconciliation
-        image: "korenetsacr.azurecr.io/korevault-credit-reconciliation:77.7.7"
+        image: "korenetsacr.azurecr.io/korevault-credit-reconciliation:77.7.7@sha256:606fb440e48777f17862447b10d570c54250700b7635cefa5301c14f96d6d7b4"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -70628,7 +70628,7 @@ spec:
         - name: acr-secret
       containers:
       - name: korevault-ledger
-        image: "korenetsacr.azurecr.io/korevault-ledger:77.7.7"
+        image: "korenetsacr.azurecr.io/korevault-ledger:77.7.7@sha256:7f611a3a01124d6113d100011e237358356b1fd8f0181caca900eaec4eb3195d"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -70990,7 +70990,7 @@ spec:
     spec:
       containers:
       - name: korevaultdao
-        image: "korenetsacr.azurecr.io/korevaultdao:77.7.7"
+        image: "korenetsacr.azurecr.io/korevaultdao:77.7.7@sha256:58f47e08684f4d5809145d5f7b95d2f0bfb45095bbc02b21b3acfe6d49c7f39e"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -71345,7 +71345,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: kors-golive
-          image: "korenetsacr.azurecr.io/korenet/kors-golive:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/kors-golive:77.7.7@sha256:c10c74b4eab5771eb4418d995ee07ebfd7eb628007b121b359de4930f8da714e"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -71608,7 +71608,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -71785,7 +71785,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/ledger-core:77.7.7"
+          image: "korenetsacr.azurecr.io/ledger-core:77.7.7@sha256:bdac09fcbb0fcda675a4c8251ad3d7bad1d99d48afeca6841dbde29ae903eda0"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -72205,7 +72205,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: ledger-dashboard
-          image: "korenetsacr.azurecr.io/korenet/ledger-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/ledger-dashboard:77.7.7@sha256:5aa2aa1d2b8f0506ef567348a55e1e96f758a2ea9049ecd9ce1f227ca7e1294b"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -72371,7 +72371,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/ledger-layers:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/ledger-layers:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -72812,7 +72812,7 @@ spec:
       serviceAccountName: ledger-truth
       containers:
         - name: ledger-truth
-          image: "korenetsacr.azurecr.io/ledger-truth:77.7.7"
+          image: "korenetsacr.azurecr.io/ledger-truth:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -72970,7 +72970,7 @@ spec:
     spec:
       containers:
       - name: lick
-        image: "korenetsacr.azurecr.io/lick:77.7.7"
+        image: "korenetsacr.azurecr.io/lick:77.7.7@sha256:726df501f3c7beb768c04aa317259971665609819793b84a60a697bf40bf05c2"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -73333,7 +73333,7 @@ spec:
     spec:
       containers:
       - name: lickcli
-        image: "korenetsacr.azurecr.io/lickcli:77.7.7"
+        image: "korenetsacr.azurecr.io/lickcli:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
         imagePullPolicy: Always
         ports:
         - containerPort: 80
@@ -73686,7 +73686,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/licksovereign:77.7.7"
+        image: "korenetsacr.azurecr.io/licksovereign:77.7.7@sha256:2174bb9391bbcae3745bca07442b4b2fe108f23e8b9bc56352f1c1e2a4a6f8a4"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -73871,7 +73871,7 @@ spec:
     spec:
       containers:
       - name: liquiditycard
-        image: "korenetsacr.azurecr.io/liquiditycard:77.7.7"
+        image: "korenetsacr.azurecr.io/liquiditycard:77.7.7@sha256:1e45b61cb5bf3cffafb294584bc443e13958332039356d6a9509641322d45284"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -74036,7 +74036,7 @@ spec:
     spec:
       containers:
       - name: microsoftfabric-integration
-        image: "korenetsacr.azurecr.io/microsoftfabric-integration:77.7.7"
+        image: "korenetsacr.azurecr.io/microsoftfabric-integration:77.7.7@sha256:776184a01e7dd778698e85cc79bf140b4ea50f0aad779f0ddbf41e50850967cd"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -74386,7 +74386,7 @@ spec:
     spec:
       containers:
         - name: migration-runner
-          image: "korenetsacr.azurecr.io/migration-runner:77.7.7"
+          image: "korenetsacr.azurecr.io/migration-runner:77.7.7@sha256:26c0327e98ceb0772b94eef2b0c516cd6d3ca787bd6faa77723dbe776b67e850"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -74747,7 +74747,7 @@ spec:
         - name: mlg-anomaly-hunt
           securityContext:
             {}
-          image: "korenetsacr.azurecr.io/mlg-anomaly-hunt:77.7.7"
+          image: "korenetsacr.azurecr.io/mlg-anomaly-hunt:77.7.7@sha256:e049765a49a4766d2d0b1fe6b4f85dd3cf66bce213e68a46b5036cf224d7ef70"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -75112,7 +75112,7 @@ spec:
     spec:
       containers:
         - name: module-registry
-          image: "korenetsacr.azurecr.io/module-registry:77.7.7"
+          image: "korenetsacr.azurecr.io/module-registry:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -75461,7 +75461,7 @@ spec:
     spec:
       containers:
       - name: monitoring
-        image: "korenetsacr.azurecr.io/monitoring:77.7.7"
+        image: "korenetsacr.azurecr.io/monitoring:77.7.7@sha256:daed4867150a8d037a83e3e7a669beff3f79c5ece9e8769f572fe2dddcb56264"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -75511,7 +75511,7 @@ spec:
     spec:
       containers:
         - name: morrison
-          image: "korenetsacr.azurecr.io/morrison:77.7.7"
+          image: "korenetsacr.azurecr.io/morrison:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -75869,7 +75869,7 @@ spec:
     spec:
       containers:
       - name: network-token-service
-        image: "korenetsacr.azurecr.io/network-token-service:77.7.7"
+        image: "korenetsacr.azurecr.io/network-token-service:77.7.7@sha256:19e83feb3e10e56a5a245f5af52369aca18153f43b0683cf76730b9c15d99f4e"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -76099,7 +76099,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -76268,7 +76268,7 @@ spec:
         - name: acr-secret
       containers:
         - name: node-management
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -76474,7 +76474,7 @@ spec:
     spec:
       containers:
         - name: nomfc-community
-          image: "korenetsacr.azurecr.io/nomfc-community:77.7.7"
+          image: "korenetsacr.azurecr.io/nomfc-community:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -76833,7 +76833,7 @@ spec:
         - name: acr-secret
       containers:
         - name: nostro-management
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -77044,7 +77044,7 @@ spec:
     spec:
       containers:
       - name: nvidiaaifoundry-integration
-        image: "korenetsacr.azurecr.io/nvidiaaifoundry-integration:77.7.7"
+        image: "korenetsacr.azurecr.io/nvidiaaifoundry-integration:77.7.7@sha256:f68a4002959ca1e2bad6bd212ff77e7410d778d2cda2794096c56848931bce14"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -77408,7 +77408,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -77569,7 +77569,7 @@ spec:
     spec:
       containers:
         - name: omegaomega-korenet-portal
-          image: "korenetsacr.azurecr.io/omegaomega-korenet-portal:77.7.7"
+          image: "korenetsacr.azurecr.io/omegaomega-korenet-portal:77.7.7@sha256:8e9580a97d40be057ab49f404721518c128435f51b2dd6d5839d3b09808e488e"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -77710,7 +77710,7 @@ spec:
         - name: acr-secret
       containers:
         - name: omnibridge
-          image: "korenetsacr.azurecr.io/omnibridge:77.7.7"
+          image: "korenetsacr.azurecr.io/omnibridge:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -78056,7 +78056,7 @@ spec:
       serviceAccountName: korenet-umbrella-omnifinal-mx
       containers:
         - name: omnifinal-mx
-          image: "korenetsacr.azurecr.io/korenet-api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -78443,7 +78443,7 @@ spec:
               - ALL
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/omniview:77.7.7"
+          image: "korenetsacr.azurecr.io/omniview:77.7.7@sha256:241115a3e79e5c490f57b7a06ec1bae577a9b71614ce12f90ba54082b88d884e"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -78660,7 +78660,7 @@ spec:
     spec:
       containers:
         - name: onboarding-portal
-          image: "korenetsacr.azurecr.io/onboarding-portal:77.7.7"
+          image: "korenetsacr.azurecr.io/onboarding-portal:77.7.7@sha256:ed876287fde471895ba244d8529ecb9d73eb17df22dc46ebfad81f633d7cc89e"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -79006,7 +79006,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: one-dashboard
-          image: "korenetsacr.azurecr.io/korenet/one-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/one-dashboard:77.7.7@sha256:501bf86ff44b92c852f79d11427bafb74d5af2944ae7c221e73164772e464cf4"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -79175,7 +79175,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/one-korenet:77.7.7"
+        image: "korenetsacr.azurecr.io/one-korenet:77.7.7@sha256:e6e4f0102322988965835e694bce50289d1f1c7625d1954ce81537d034a7d5a5"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -79528,7 +79528,7 @@ spec:
     spec:
       containers:
       - name: onofframp
-        image: "korenetsacr.azurecr.io/onofframp:77.7.7"
+        image: "korenetsacr.azurecr.io/onofframp:77.7.7@sha256:6f86fbe8b1d782d3c34d1e0b1c7ec002e625a687093c15b7af10c83ac6d06e4a"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -79875,7 +79875,7 @@ spec:
     spec:
       containers:
         - name: optimization-engine
-          image: "korenetsacr.azurecr.io/optimization-engine:77.7.7"
+          image: "korenetsacr.azurecr.io/optimization-engine:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -80228,7 +80228,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-        image: "korenetsacr.azurecr.io/orchestration:77.7.7"
+        image: "korenetsacr.azurecr.io/orchestration:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -80589,7 +80589,7 @@ spec:
         - name: acr-secret
       containers:
         - name: payblockx
-          image: "korenetsacr.azurecr.io/payblockx:77.7.7"
+          image: "korenetsacr.azurecr.io/payblockx:77.7.7@sha256:e7873d2a52392fb255f01c9daf15876cd30faf7cabde8213254e7368af293a17"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -80934,7 +80934,7 @@ spec:
     spec:
       containers:
         - name: paylockx-monitor
-          image: "korenetsacr.azurecr.io/paylockx-frontend:77.7.7"
+          image: "korenetsacr.azurecr.io/paylockx-frontend:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -81075,7 +81075,7 @@ spec:
         - name: acr-secret
       containers:
       - name: payment-diagnostics
-        image: "korenetsacr.azurecr.io/payment-diagnostics:77.7.7"
+        image: "korenetsacr.azurecr.io/payment-diagnostics:77.7.7@sha256:1cd732ff67e1f591f46f9640f14fd313f4de5744b3029c6391fdfe44f94a1605"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -81432,7 +81432,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/payment-reconciliation:77.7.7"
+        image: "korenetsacr.azurecr.io/payment-reconciliation:77.7.7@sha256:f36a5cbca9ad76c0bb612d6608d604b22319081e7340038afc714e4c1b9f6e1c"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -81797,7 +81797,7 @@ spec:
     spec:
       containers:
       - name: paymentreconciliation
-        image: "korenetsacr.azurecr.io/paymentreconciliation:77.7.7"
+        image: "korenetsacr.azurecr.io/paymentreconciliation:77.7.7@sha256:5445d54450af370659bf2f61d31a3eb4cb1516c854931f0a37345cc09bfd1d5e"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -82165,7 +82165,7 @@ spec:
             secretProviderClass: korenet-umbrella-payments-sa-secrets
       containers:
       - name: payments-sa
-        image: "korenetsacr.azurecr.io/korenet/payments-sa:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet/payments-sa:77.7.7@sha256:248c0996547d046bb33f3ed8b5c75012132aebf7daa348d197ca6497dfb38ea0"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -82528,7 +82528,7 @@ spec:
         - name: acr-secret
       containers:
         - name: payments
-          image: "korenetsacr.azurecr.io/payments:77.7.7"
+          image: "korenetsacr.azurecr.io/payments:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -82874,7 +82874,7 @@ spec:
         - name: acr-secret
       containers:
         - name: paystack
-          image: "korenetsacr.azurecr.io/paystack:77.7.7"
+          image: "korenetsacr.azurecr.io/paystack:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -83217,7 +83217,7 @@ spec:
     spec:
       containers:
         - name: physical-storage-network
-          image: "korenetsacr.azurecr.io/physical-storage-network:77.7.7"
+          image: "korenetsacr.azurecr.io/physical-storage-network:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -83568,7 +83568,7 @@ spec:
     spec:
       containers:
         - name: playbook-service
-          image: "korenetsacr.azurecr.io/playbook-service:77.7.7"
+          image: "korenetsacr.azurecr.io/playbook-service:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -83910,7 +83910,7 @@ spec:
     spec:
       containers:
         - name: prometheus
-          image: "korenetsacr.azurecr.io/prometheus:77.7.7"
+          image: "korenetsacr.azurecr.io/prometheus:77.7.7@sha256:53a3a49d27affbef68e991266533f13cd15f299e32c374f7c26613027f64a9ba"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -84280,7 +84280,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/quantum-handshake:77.7.7"
+        image: "korenetsacr.azurecr.io/quantum-handshake:77.7.7@sha256:37fc8bac47a6319e4f38b65cf25d4d26704cdfa7477b30a2e861309223003aed"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -84643,7 +84643,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/api:77.7.7"
+          image: "korenetsacr.azurecr.io/api:77.7.7@sha256:c257551ef496678631d65697b8c812d30b1c47dd46ebd1c33757899287d288f0"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -85049,7 +85049,7 @@ spec:
     spec:
       containers:
         - name: rail-maturity-scoring
-          image: "korenetsacr.azurecr.io/rail-maturity-scoring:77.7.7"
+          image: "korenetsacr.azurecr.io/rail-maturity-scoring:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -85398,7 +85398,7 @@ spec:
     spec:
       containers:
         - name: rails-provisioning
-          image: "korenetsacr.azurecr.io/rails-provisioning:77.7.7"
+          image: "korenetsacr.azurecr.io/rails-provisioning:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -85751,7 +85751,7 @@ spec:
         - name: acr-secret
       containers:
         - name: rails
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -85960,7 +85960,7 @@ spec:
         - name: acr-secret
       containers:
       - name: reconciliation-cron
-        image: "korenetsacr.azurecr.io/reconciliation-cron:77.7.7"
+        image: "korenetsacr.azurecr.io/reconciliation-cron:77.7.7@sha256:e4db67eab8d1d019d051e63a589a2170a271b39243ae4e6aeab13cc5cd5457dd"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -86297,7 +86297,7 @@ spec:
     spec:
       containers:
         - name: regulatory-gateway
-          image: "korenetsacr.azurecr.io/korenet/regulatory-gateway:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/regulatory-gateway:77.7.7@sha256:903073f43bbad3fb3482fa932ac2d27c9d96462244c411fe3216b076957a4386"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -86637,7 +86637,7 @@ spec:
     spec:
       containers:
         - name: reliability-service
-          image: "korenetsacr.azurecr.io/reliability-service:77.7.7"
+          image: "korenetsacr.azurecr.io/reliability-service:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -86982,7 +86982,7 @@ spec:
         - name: acr-secret
       containers:
         - name: rememberme
-          image: "korenetsacr.azurecr.io/rememberme:77.7.7"
+          image: "korenetsacr.azurecr.io/rememberme:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -87326,7 +87326,7 @@ spec:
     spec:
       containers:
         - name: reporting-platform
-          image: "korenetsacr.azurecr.io/reporting-platform:77.7.7"
+          image: "korenetsacr.azurecr.io/reporting-platform:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -87677,7 +87677,7 @@ spec:
         - name: acr-secret
       containers:
         - name: revolut
-          image: "korenetsacr.azurecr.io/revolut:77.7.7"
+          image: "korenetsacr.azurecr.io/revolut:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -88017,7 +88017,7 @@ spec:
     spec:
       containers:
         - name: risk-engine
-          image: "korenetsacr.azurecr.io/risk-engine:77.7.7"
+          image: "korenetsacr.azurecr.io/risk-engine:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -88362,7 +88362,7 @@ spec:
         - name: acr-secret
       containers:
         - name: rrr
-          image: "korenetsacr.azurecr.io/rrr:77.7.7"
+          image: "korenetsacr.azurecr.io/rrr:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -88708,7 +88708,7 @@ spec:
       serviceAccountName: sa-payment-visibility
       containers:
         - name: sa-payment-visibility
-          image: "korenetsacr.azurecr.io/korenet/sa-payment-visibility:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/sa-payment-visibility:77.7.7@sha256:97dd22d85789903010038fde3ab22b578733b6b45eae7041b725943c5565b86c"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -89066,7 +89066,7 @@ spec:
         - name: acr-secret
       containers:
         - name: sahara
-          image: "korenetsacr.azurecr.io/sahara:77.7.7"
+          image: "korenetsacr.azurecr.io/sahara:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -89409,7 +89409,7 @@ spec:
     spec:
       containers:
         - name: satellite-feed
-          image: "korenetsacr.azurecr.io/satellite-feed:77.7.7"
+          image: "korenetsacr.azurecr.io/satellite-feed:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -89789,7 +89789,7 @@ spec:
     spec:
       containers:
         - name: satellite-verification
-          image: "korenetsacr.azurecr.io/satellite-verification:77.7.7"
+          image: "korenetsacr.azurecr.io/satellite-verification:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -90140,7 +90140,7 @@ spec:
     spec:
       containers:
         - name: security-enforcement
-          image: "korenetsacr.azurecr.io/security-enforcement:77.7.7"
+          image: "korenetsacr.azurecr.io/security-enforcement:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -90308,7 +90308,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/api:77.7.7"
+          image: "korenetsacr.azurecr.io/api:77.7.7@sha256:c257551ef496678631d65697b8c812d30b1c47dd46ebd1c33757899287d288f0"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -90658,7 +90658,7 @@ spec:
     spec:
       containers:
         - name: sentinel-chat
-          image: "korenetsacr.azurecr.io/sentinel-chat:77.7.7"
+          image: "korenetsacr.azurecr.io/sentinel-chat:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -91007,7 +91007,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: sentinel-dashboard
-          image: "korenetsacr.azurecr.io/korenet/sentinel-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/sentinel-dashboard:77.7.7@sha256:97f29e8413d08d1a79c67f6a9fc17771a9607e6627db01816d2cca2ae75922cb"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -91165,7 +91165,7 @@ spec:
       serviceAccountName: sentinel-enforce
       containers:
         - name: sentinel-enforce
-          image: "korenetsacr.azurecr.io/sentinel-enforce:77.7.7"
+          image: "korenetsacr.azurecr.io/sentinel-enforce:77.7.7@sha256:028ae76f34611c22cf739c4b323767539c0fcfc1d8d91d72fcf40dbc6059abde"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -91251,7 +91251,7 @@ spec:
       serviceAccountName: sentinel-forceclear
       containers:
         - name: sentinel-engine
-          image: "korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:77.7.7@sha256:1fd5d43398f8fceb6315b227d2cdf9d4c7027513281369be6c5ce25071c0aa83"
           imagePullPolicy: IfNotPresent
           env:
             - name: DOTNET_ENVIRONMENT
@@ -91317,7 +91317,7 @@ spec:
       serviceAccountName: sentinel-forceclear
       containers:
         - name: sentinel-service
-          image: "korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:77.7.7@sha256:c9ace81fe73c60065d438d74b6c3ce3fc23ecd1fecd3ff50152751ad51e675b3"
           imagePullPolicy: IfNotPresent
           ports:
             - name: grpc
@@ -91417,7 +91417,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/sentinel-inbound-worker:77.7.7"
+          image: "korenetsacr.azurecr.io/sentinel-inbound-worker:77.7.7@sha256:a33d1c1932dbfb7cfa7d61f41e945d699e17c03acede6449a7f4ab44377ec426"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -91851,7 +91851,7 @@ spec:
               - ALL
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/sentinel-krpt-api:77.7.7"
+          image: "korenetsacr.azurecr.io/sentinel-krpt-api:77.7.7@sha256:f1f3a507784f59d82bfa2a80fb27c58b3b17a8852477f175f3718970c90bbd2b"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -92046,7 +92046,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/sentinel-ledger-finality:77.7.7"
+          image: "korenetsacr.azurecr.io/sentinel-ledger-finality:77.7.7@sha256:d3b80c58e09803a28fca9ca6572f1665b914d83f2c1753a818bc19918cd48050"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -92475,7 +92475,7 @@ spec:
               - ALL
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/sentinel-live-monitor:77.7.7"
+          image: "korenetsacr.azurecr.io/sentinel-live-monitor:77.7.7@sha256:4f521e7deb29a978006e564fbfea2e16579313d9b03578b0ce0b0a5c8b7fbe0d"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -92900,7 +92900,7 @@ spec:
               - ALL
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/sentinel-omniview:77.7.7"
+          image: "korenetsacr.azurecr.io/sentinel-omniview:77.7.7@sha256:9d6a6cab12471e83d502b13c79c2665cdee36675b0c5d4e5ad59ccd7d91630cc"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -93072,7 +93072,7 @@ spec:
     spec:
       containers:
       - name: sentinel-persona
-        image: "korenetsacr.azurecr.io/korenet/sentinel-persona:77.7.7"
+        image: "korenetsacr.azurecr.io/korenet/sentinel-persona:77.7.7@sha256:4c7ca0cb813f2ac85cabb287fbb6b7b10cd7aff22e3235651af9d80127f2dc1a"
         imagePullPolicy: IfNotPresent
         ports:
         - name: http
@@ -93236,7 +93236,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/sentinel-worker:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/sentinel-worker:77.7.7@sha256:0e8ca9d0a595721c2bfade369b0b4ad60fa5d8d5ed743f85f1fbb35d96c90400"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -93658,7 +93658,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 101
-          image: "korenetsacr.azurecr.io/korenet/sentinel:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/sentinel:77.7.7@sha256:21d5ea6839d5af6f2b1dca0d6a613a7f8fdddddb32b0a5b743f2a5a756c04370"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -94003,7 +94003,7 @@ spec:
     spec:
       containers:
       - name: sentinelcli
-        image: "korenetsacr.azurecr.io/sentinelcli:77.7.7"
+        image: "korenetsacr.azurecr.io/sentinelcli:77.7.7@sha256:6767517962db7262f0b1f32842ee449ac7370f269182df9025b87a694aa97188"
         imagePullPolicy: Always
         ports:
         - containerPort: 80
@@ -94367,7 +94367,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 101
-          image: "korenetsacr.azurecr.io/korenet/settlement-authority:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/settlement-authority:77.7.7@sha256:ac29aba14e3f2c3bf4b7e33cc2f38870fc004c15d2bdad46db51d3d62a36b46e"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -94746,7 +94746,7 @@ spec:
         - name: acr-secret
       containers:
         - name: settlement-clearing
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -94959,7 +94959,7 @@ spec:
         runAsUser: 101
       containers:
         - name: settlement
-          image: "korenetsacr.azurecr.io/settlement:77.7.7"
+          image: "korenetsacr.azurecr.io/settlement:77.7.7@sha256:d83d18ea1d7321774f2289284c56701f2cc845b15529465f6a3654e04959416c"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -95106,7 +95106,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: settlements-dashboard
-          image: "korenetsacr.azurecr.io/korenet/settlements-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/settlements-dashboard:77.7.7@sha256:4c9a8e1d0e341dd37a37c9763216a36f350b4722ac8209b20d3c3ff351763a17"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -95259,7 +95259,7 @@ spec:
     spec:
       containers:
         - name: shadow-balancing
-          image: "korenetsacr.azurecr.io/shadow-balancing:77.7.7"
+          image: "korenetsacr.azurecr.io/shadow-balancing:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -95618,7 +95618,7 @@ spec:
     spec:
       containers:
       - name: signalr-integration
-        image: "korenetsacr.azurecr.io/signalr-integration:77.7.7"
+        image: "korenetsacr.azurecr.io/signalr-integration:77.7.7@sha256:8849b2b5da25f0c9df714cb5c38615d09008e5f8f375c0d9460105f88c794d4c"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -95968,7 +95968,7 @@ spec:
     spec:
       containers:
         - name: skr-issuance
-          image: "korenetsacr.azurecr.io/skr-issuance:77.7.7"
+          image: "korenetsacr.azurecr.io/skr-issuance:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -96336,7 +96336,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -96503,7 +96503,7 @@ spec:
         - name: acr-secret
       containers:
         - name: smartcity
-          image: "korenetsacr.azurecr.io/smartcity:77.7.7"
+          image: "korenetsacr.azurecr.io/smartcity:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -96861,7 +96861,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/api:77.7.7"
+          image: "korenetsacr.azurecr.io/api:77.7.7@sha256:c257551ef496678631d65697b8c812d30b1c47dd46ebd1c33757899287d288f0"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -97213,7 +97213,7 @@ spec:
     spec:
       containers:
       - name: smartcontracts
-        image: "korenetsacr.azurecr.io/smartcontracts:77.7.7"
+        image: "korenetsacr.azurecr.io/smartcontracts:77.7.7@sha256:b9b429a9d842e4545521787dc537f63f7ea2181b3f3990554bceb60dd2d00a59"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -97363,7 +97363,7 @@ spec:
     spec:
       containers:
       - name: sniffsniff
-        image: "korenetsacr.azurecr.io/sniffsniff:77.7.7"
+        image: "korenetsacr.azurecr.io/sniffsniff:77.7.7@sha256:88ec8c535f215f0b5d1f510bef930b686831fdd0daeadbde9d73c8fe220e0851"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -97728,7 +97728,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/sovereign-core:77.7.7"
+          image: "korenetsacr.azurecr.io/sovereign-core:77.7.7@sha256:7cacc07f685b1a56f7afe174baf01e6abd7e2f3cff4ada51e08846093a2588ef"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -98225,7 +98225,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -98392,7 +98392,7 @@ spec:
         - name: acr-secret
       containers:
         - name: sovereignbridge
-          image: "korenetsacr.azurecr.io/sovereignbridge:77.7.7"
+          image: "korenetsacr.azurecr.io/sovereignbridge:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -98735,7 +98735,7 @@ spec:
     spec:
       containers:
         - name: spot-commodity-exchange
-          image: "korenetsacr.azurecr.io/spot-commodity-exchange:77.7.7"
+          image: "korenetsacr.azurecr.io/spot-commodity-exchange:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -99090,7 +99090,7 @@ spec:
     spec:
       containers:
         - name: sre-monitoring
-          image: "korenetsacr.azurecr.io/sre-monitoring:77.7.7"
+          image: "korenetsacr.azurecr.io/sre-monitoring:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -99442,7 +99442,7 @@ spec:
     spec:
       containers:
       - name: stablecoin
-        image: "korenetsacr.azurecr.io/stablecoin:77.7.7"
+        image: "korenetsacr.azurecr.io/stablecoin:77.7.7@sha256:267feaa7f686d2570c1ab2ef25929ffe46e02cba01e18f0e2f28844208dc6ff8"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -99822,7 +99822,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/superadmin-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/superadmin-dashboard:77.7.7@sha256:4266769a0dd26c95233239caee91ee4cbf9bf21e2e2e29c570b126c3367342a9"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -100218,7 +100218,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -100382,7 +100382,7 @@ spec:
     spec:
       containers:
         - name: sustainable-gold
-          image: "korenetsacr.azurecr.io/sustainable-gold:77.7.7"
+          image: "korenetsacr.azurecr.io/sustainable-gold:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -100761,7 +100761,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 101
-          image: "korenetsacr.azurecr.io/korenet/teams-integration:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/teams-integration:77.7.7@sha256:e00b937bd19fda0dad6bffbf6532662cb37d90efa3ea4076528f1cbfbaa93db3"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -101375,7 +101375,7 @@ spec:
     spec:
       containers:
         - name: tenant-identity
-          image: "korenetsacr.azurecr.io/tenant-identity:77.7.7"
+          image: "korenetsacr.azurecr.io/tenant-identity:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -101724,7 +101724,7 @@ spec:
     spec:
       containers:
         - name: tenant-provisioning
-          image: "korenetsacr.azurecr.io/tenant-provisioning:77.7.7"
+          image: "korenetsacr.azurecr.io/tenant-provisioning:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -102069,7 +102069,7 @@ spec:
     spec:
       containers:
         - name: threat-defense
-          image: "korenetsacr.azurecr.io/threat-defense:77.7.7"
+          image: "korenetsacr.azurecr.io/threat-defense:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -102416,7 +102416,7 @@ spec:
         - name: acr-secret
       containers:
         - name: toggle-management
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -102636,7 +102636,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -102804,7 +102804,7 @@ spec:
     spec:
       containers:
       - name: tokenization
-        image: "korenetsacr.azurecr.io/tokenization:77.7.7"
+        image: "korenetsacr.azurecr.io/tokenization:77.7.7@sha256:eebf05ed20f38b6f0083536a7725cadd1aa2f4c11cc43f666d90b4409835a0a8"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -103164,7 +103164,7 @@ spec:
         - name: acr-secret
       containers:
         - name: topology
-          image: "korenetsacr.azurecr.io/korenet/topology:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/topology:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -103330,7 +103330,7 @@ spec:
         - name: acr-secret
       containers:
         - name: transaction-gate
-          image: "korenetsacr.azurecr.io/korenet/transaction-gate:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/transaction-gate:77.7.7@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -103497,7 +103497,7 @@ spec:
       serviceAccountName: treasury-assert
       containers:
         - name: treasury-assert
-          image: "korenetsacr.azurecr.io/treasury-assert:77.7.7"
+          image: "korenetsacr.azurecr.io/treasury-assert:77.7.7@sha256:a3f7813f217041913c5eda1f8d5b805b00ecbe9c86e3450ffcea6fb12fc6e968"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -103651,7 +103651,7 @@ spec:
     spec:
       containers:
         - name: treasury-dashboard-build
-          image: "korenetsacr.azurecr.io/treasury-dashboard-build:77.7.7"
+          image: "korenetsacr.azurecr.io/treasury-dashboard-build:77.7.7@sha256:0cebba7b625e756592f87af0feac3a538ccfa29673bdcbe236e986cc4728b4e4"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -104001,7 +104001,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: korenet-umbrella-treasury-sa
-          image: "korenetsacr.azurecr.io/korenet/treasury-sa:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/treasury-sa:77.7.7@sha256:0a25b634e133598dc6e2f45a84d65f46b02378c5dcd276f72bbc7a3807245c75"
           imagePullPolicy: Always
           ports:
             - containerPort: 8094
@@ -104353,7 +104353,7 @@ spec:
       serviceAccountName: korenet-umbrella-ual
       containers:
         - name: ual
-          image: "korenetsacr.azurecr.io/ual:77.7.7"
+          image: "korenetsacr.azurecr.io/ual:77.7.7@sha256:6c824d86d469abd938d249b0a340bbc2af5a8bd294742704586d18a95085d1f2"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -104542,7 +104542,7 @@ spec:
     spec:
       containers:
       - name: ucc
-        image: "korenetsacr.azurecr.io/ucc:77.7.7"
+        image: "korenetsacr.azurecr.io/ucc:77.7.7@sha256:549dda9c3b65dcd10b0f568a4b3b8cb17dbc810620c1103efec5037c31a2d8f2"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -104896,7 +104896,7 @@ spec:
     spec:
       containers:
       - name: ufg
-        image: "korenetsacr.azurecr.io/ufg:77.7.7"
+        image: "korenetsacr.azurecr.io/ufg:77.7.7@sha256:91600c95f864752acc52e010a5aa4998ba3c5a96bf59e2db50a23777756bd009"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -105250,7 +105250,7 @@ spec:
     spec:
       containers:
       - name: ull
-        image: "korenetsacr.azurecr.io/ull:77.7.7"
+        image: "korenetsacr.azurecr.io/ull:77.7.7@sha256:b436541c1b56322fb2abf9e629d5f7aac2169a64d149372ef66227e7b38fc093"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -105620,7 +105620,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 101
-          image: "korenetsacr.azurecr.io/uma:77.7.7"
+          image: "korenetsacr.azurecr.io/uma:77.7.7@sha256:94dc1b59a453d03bfde6e8ae325f10f8030d5bc49c01eb5d02fb42bdf6eb7442"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -105773,7 +105773,7 @@ spec:
         - name: acr-secret
       containers:
         - name: unified-account-view
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -105993,7 +105993,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/unify:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/unify:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -106343,7 +106343,7 @@ spec:
     spec:
       containers:
         - name: universal-settlement
-          image: "korenetsacr.azurecr.io/universal-settlement:77.7.7"
+          image: "korenetsacr.azurecr.io/universal-settlement:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -106705,7 +106705,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1000
-          image: "korenetsacr.azurecr.io/korenet/api:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/api:77.7.7@sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -106872,7 +106872,7 @@ spec:
         - name: acr-secret
       containers:
         - name: uv
-          image: "korenetsacr.azurecr.io/uv:77.7.7"
+          image: "korenetsacr.azurecr.io/uv:77.7.7@sha256:4ec0fb89538943aecafe38f7c2298f910e5f3be9bef2fe3c652df7c7e99ae412"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -107215,7 +107215,7 @@ spec:
     spec:
       containers:
         - name: vale
-          image: "korenetsacr.azurecr.io/vale:77.7.7"
+          image: "korenetsacr.azurecr.io/vale:77.7.7@sha256:3e5744475f669e3812671b63a8f367b8a0fff853b807037c2a0d1114d518f646"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -107636,7 +107636,7 @@ spec:
     spec:
       containers:
         - name: validation-gate
-          image: "korenetsacr.azurecr.io/validation-gate:77.7.7"
+          image: "korenetsacr.azurecr.io/validation-gate:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -107784,7 +107784,7 @@ spec:
     spec:
       containers:
       - name: validation
-        image: "korenetsacr.azurecr.io/validation:77.7.7"
+        image: "korenetsacr.azurecr.io/validation:77.7.7@sha256:3aab0328a948c63d4c45ca33640733e8790448ddfce3dc490ae9befb30e0b4b3"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -107935,7 +107935,7 @@ spec:
         runAsUser: 101
       containers:
         - name: verify
-          image: "korenetsacr.azurecr.io/verify:77.7.7"
+          image: "korenetsacr.azurecr.io/verify:77.7.7@sha256:9f7eb8d076315a5d62341bb4e625fa3e654bf21963728de86a7f14a695091f7d"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -108084,7 +108084,7 @@ spec:
       serviceAccountName: default
       containers:
       - name: vip-portal
-        image: "korenetsacr.azurecr.io/vip-portal-frontend:77.7.7"
+        image: "korenetsacr.azurecr.io/vip-portal-frontend:77.7.7@sha256:11d0b9f5e8ce2d5e2c08967578cec4164d9080bc64bc40b2d2084fe6ce10ef2c"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -108225,7 +108225,7 @@ spec:
       serviceAccountName: korenet-deploy
       containers:
         - name: korenet-umbrella-visibility-engine-sa
-          image: "korenetsacr.azurecr.io/korenet/visibility-engine-sa:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/visibility-engine-sa:77.7.7@sha256:dd867452931acdee21dfafef0c57b264cf8a6a9d3586c7fc3c463682a2c5a2e7"
           imagePullPolicy: Always
           ports:
             - containerPort: 8096
@@ -108594,7 +108594,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-        image: "korenetsacr.azurecr.io/watchdog:77.7.7"
+        image: "korenetsacr.azurecr.io/watchdog:77.7.7@sha256:92125ac9a108efca0798900c49044e02cfe45e5cf7887f2272951a309a4119ac"
         imagePullPolicy: Always
         ports:
         - name: http
@@ -108946,7 +108946,7 @@ spec:
         - name: acr-secret
       containers:
         - name: wise
-          image: "korenetsacr.azurecr.io/wise:77.7.7"
+          image: "korenetsacr.azurecr.io/wise:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -109289,7 +109289,7 @@ spec:
     spec:
       containers:
         - name: workflow-job
-          image: "korenetsacr.azurecr.io/workflow-job:77.7.7"
+          image: "korenetsacr.azurecr.io/workflow-job:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
           imagePullPolicy: Always
           ports:
             - name: http
@@ -109638,7 +109638,7 @@ spec:
     spec:
       containers:
         - name: globalmesh-dashboard
-          image: "korenetsacr.azurecr.io/korenet/globalmesh-dashboard:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/globalmesh-dashboard:77.7.7@sha256:b6d678dbc60c7b283a4c17763e3d4ec550d65c2e543591834f2e50c441fc7b24"
           imagePullPolicy: ""
           envFrom:
             - configMapRef:
@@ -113795,7 +113795,7 @@ spec:
             fsGroup: 1000
           containers:
           - name: ledger-monitor
-            image: "korenetsacr.azurecr.io/ledger-monitor:77.7.7"
+            image: "korenetsacr.azurecr.io/ledger-monitor:77.7.7@sha256:4731a1f739a9b9f82053c6d45dc5916975139d6ed50db028f1637c04f858a1cd"
             imagePullPolicy: Always
             command:
               - python
@@ -114105,7 +114105,7 @@ spec:
           restartPolicy: OnFailure
           containers:
           - name: autofix
-            image: korenetsacr.azurecr.io/lick-autofix:77.7.7
+            image: korenetsacr.azurecr.io/lick-autofix:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e
             imagePullPolicy: Always
             command:
             - /bin/bash
@@ -114461,7 +114461,7 @@ spec:
                 drop:
                 - ALL
               readOnlyRootFilesystem: false
-            image: "korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7"
+            image: "korenetsacr.azurecr.io/stripe-webhook-injector:77.7.7@sha256:c3312739997092a1610f86808963a97f4f410ac381051cc6e10625af86229338"
             imagePullPolicy: Always
             command:
               - python3
