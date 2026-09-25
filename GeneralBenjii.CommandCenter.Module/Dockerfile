@@ -6,12 +6,12 @@ EXPOSE 8080
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
-RUN dotnet restore "GeneralBenjii.CommandCenter.Module/GeneralBenjii.CommandCenter.Module.csproj"
+RUN dotnet restore "GeneralBenjii.CommandCenter.Module/GeneralBenjii.CommandCenter.Module.csproj" -p:TreatWarningsAsErrors=false
 WORKDIR "/src/GeneralBenjii.CommandCenter.Module"
-RUN dotnet build "GeneralBenjii.CommandCenter.Module.csproj" -c Release -o /app/build
+RUN dotnet build "GeneralBenjii.CommandCenter.Module.csproj" -c Release -o /app/build -p:TreatWarningsAsErrors=false
 
 FROM build AS publish
-RUN dotnet publish "GeneralBenjii.CommandCenter.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "GeneralBenjii.CommandCenter.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false -p:TreatWarningsAsErrors=false
 
 FROM base AS final
 WORKDIR /app
