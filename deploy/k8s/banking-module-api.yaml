@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: banking-module
-          image: korenetsacr.azurecr.io/banking-module:77.7.7
+          image: korenetsacr.azurecr.io/banking-module:77.7.7@sha256:519401a92cba057d64418f2b5aff8cdfc6d25f232159aa7c3be8b5b0752edaa6
           imagePullPolicy: Always
           ports:
             - name: http

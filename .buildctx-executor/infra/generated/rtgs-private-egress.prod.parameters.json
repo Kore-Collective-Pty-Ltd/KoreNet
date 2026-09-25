@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "eastus"
+    },
+    "clusterResourceGroupName": {
+      "value": "korenetprod"
+    },
+    "clusterName": {
+      "value": "akskoreneet"
+    },
+    "oidcIssuerUrl": {
+      "value": "https://eastus.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/8bed9bfc-568e-4ab7-b0f1-566e87288a6d/"
+    },
+    "keyVaultName": {
+      "value": "koreconfigsa"
+    },
+    "workloadIdentityName": {
+      "value": "uami-rtgs-connector-korenet-prod"
+    },
+    "networkResourceGroupName": {
+      "value": "MC_korenetprod_akskoreneet_eastus"
+    },
+    "virtualNetworkName": {
+      "value": "aks-vnet-39606280"
+    },
+    "rtgsSubnetPrefix": {
+      "value": "10.225.0.0/24"
+    },
+    "rtgsSubnetName": {
+      "value": "snet-aks-rtgs-egress"
+    },
+    "publicIpName": {
+      "value": "pip-aks-rtgs-egress"
+    },
+    "natGatewayName": {
+      "value": "nat-aks-rtgs-egress"
+    },
+    "nodePoolName": {
+      "value": "rtgsegress"
+    },
+    "nodeVmSize": {
+      "value": "Standard_D2s_v5"
+    },
+    "nodeCount": {
+      "value": 2
+    },
+    "tags": {
+      "value": {
+        "environment": "production",
+        "workload": "rtgs-connector",
+        "securityBoundary": "private-rtgs-egress",
+        "managedBy": "bicep"
+      }
+    }
+  }
+}
