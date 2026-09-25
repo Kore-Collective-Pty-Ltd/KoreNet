@@ -100,9 +100,9 @@ korenet_mtls_config.py::api.standardbank.co.za
 openbanking_sa_uk_treasuries_sync.py::api.standardbank.co.za
 optimized_bank_api_client.py::api.standardbank.co.za
 overlays/values-standard.yaml::api.standardbank.co.za
-scripts/execute_dashboard_bank_rails_orchestration_5x_parallel80.py::api.standardbank.co.za
-scripts/execute_payment_bank_rails_orchestration_5x_parallel80.py::api.standardbank.co.za
-scripts/execute_standard_bank_treasury_3k_zar_payshap_food_fnb_gfo777_t0.py::api.standardbank.co.za
+Scripts/execute_dashboard_bank_rails_orchestration_5x_parallel80.py::api.standardbank.co.za
+Scripts/execute_payment_bank_rails_orchestration_5x_parallel80.py::api.standardbank.co.za
+Scripts/execute_standard_bank_treasury_3k_zar_payshap_food_fnb_gfo777_t0.py::api.standardbank.co.za
 services/elite-bank/app.py::identity.standardbank.co.za
 standard_bank_payshap_bw_maiden_3k_golive_20260402_085219/payshap_execution_summary.json::identity.standardbank.co.za
 standard_bank_payshap_bw_maiden_3k_golive_20260405_204202/payshap_execution_summary.json::identity.standardbank.co.za

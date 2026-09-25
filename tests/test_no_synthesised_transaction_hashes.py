@@ -102,7 +102,7 @@ def _is_excluded_dir(name: str) -> bool:
 def _source_files(root: Path):
     """Walk the tree, collapsing case twins that are the same file.
 
-    ``Scripts/x.py`` and ``scripts/x.py`` are both tracked for hundreds of
+    ``Scripts/x.py`` and ``Scripts/x.py`` are both tracked for hundreds of
     paths, so on a case-sensitive runner both materialise and every finding is
     emitted once per case, while the baseline records only one form. Twins are
     collapsed only when their content matches after newline normalisation: a

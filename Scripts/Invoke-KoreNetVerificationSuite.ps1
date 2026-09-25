@@ -38,9 +38,9 @@
     Optional caller correlation UUID, preserved in results and the receipt.
 
 .EXAMPLE
-    pwsh -File scripts/Invoke-KoreNetVerificationSuite.ps1
+    pwsh -File Scripts/Invoke-KoreNetVerificationSuite.ps1
 .EXAMPLE
-    pwsh -File scripts/Invoke-KoreNetVerificationSuite.ps1 -Only kcm1-health,payroll-readiness -Query "leave balance"
+    pwsh -File Scripts/Invoke-KoreNetVerificationSuite.ps1 -Only kcm1-health,payroll-readiness -Query "leave balance"
 #>
 [CmdletBinding()]
 param(

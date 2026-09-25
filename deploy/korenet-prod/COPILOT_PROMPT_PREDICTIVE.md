@@ -110,7 +110,7 @@ All forecast and risk outputs must be emitted:
 - as GitOps annotations on the rollout resource where supported
 
 ### 8. Wire predictive layer into orchestrator
-Update `scripts/autonomous_controller.py` and `scripts/adaptive_controller.py` to:
+Update `Scripts/autonomous_controller.py` and `Scripts/adaptive_controller.py` to:
 - invoke signal history collection before each wave
 - invoke capacity forecasting before each wave
 - invoke rollout risk scoring before each wave
@@ -126,7 +126,7 @@ Predictive intelligence never relaxes existing hard constraints:
 - mutable image tags remain blocked regardless of risk score
 - unresolved secret refs remain blocked regardless of forecast
 - heavy workloads remain blocked on xs clusters unless explicitly overridden
-- policy preflight from `scripts/policy_preflight.py` runs unconditionally before every wave
+- policy preflight from `Scripts/policy_preflight.py` runs unconditionally before every wave
 - all predictive actions must emit audit events identifying which signal drove the decision
 
 ---

@@ -102,13 +102,13 @@ inside default quota, but global rollout will require quota increases for:
   to provision a server farm (or move the largest shards to GP_Standard_D8s_v3
   with 4 servers) since one server caps near ~5,000 databases for performance.
 
-The driver script (`scripts/deploy_global.sh`) iterates regions in size order
+The driver script (`Scripts/deploy_global.sh`) iterates regions in size order
 (smallest first) so the operator can observe quota / cost behaviour before
 hitting the high-volume regions.
 
 ## AGENTS.md confirmation gate
 
-`scripts/deploy_global.sh` refuses to call `terraform apply` unless the human
+`Scripts/deploy_global.sh` refuses to call `terraform apply` unless the human
 operator sets:
 
 ```

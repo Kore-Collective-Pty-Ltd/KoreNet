@@ -323,7 +323,7 @@ class KoreNetClient:
             print("[AUTH] Using token from environment")
             return token
         print("[AUTH] WARNING: No auth token found. Set KORENET_PROD_TOKEN or JWT_BEARER env var.")
-        print("[AUTH] Generate a token with: python scripts/generate_production_jwt.py")
+        print("[AUTH] Generate a token with: python Scripts/generate_production_jwt.py")
         return None
 
     def _get(self, url: str, params: Optional[Dict] = None, timeout: int = 30) -> Optional[Dict]:

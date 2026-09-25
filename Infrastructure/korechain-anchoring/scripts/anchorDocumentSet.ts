@@ -5,8 +5,8 @@
  * to anchor the KoreNet Signing Pack governance documents.
  * 
  * Usage:
- *   npx hardhat run scripts/anchorDocumentSet.ts --network korechain
- *   npx hardhat run scripts/anchorDocumentSet.ts --network korechain_testnet
+ *   npx hardhat run Scripts/anchorDocumentSet.ts --network korechain
+ *   npx hardhat run Scripts/anchorDocumentSet.ts --network korechain_testnet
  * 
  * Environment Variables Required:
  *   - KORECHAIN_RPC_URL: RPC endpoint for KoreChain

@@ -10,7 +10,7 @@ HMAC mode (preferred)
   - KORENET_API_URL=https://api.korenet.cloud/api/v1
   - KIP_OUT_DIR=kip_out_resync
 - Run:
-  PYTHONPATH=. python scripts/resync_all_payments_with_kip.py --page-size 1000 --layout slip --since 2025-01-01
+  PYTHONPATH=. python Scripts/resync_all_payments_with_kip.py --page-size 1000 --layout slip --since 2025-01-01
 
 Bearer mode
 - Env:
@@ -24,9 +24,9 @@ gRPC transport (default)
   - LICK_AUTH_MODE=hmac
   - LICK_HMAC_SECRET=<from Key Vault KORE-LICK-HMAC-KEY>
 - Run:
-  PYTHONPATH=. RESYNC_TRANSPORT=grpc FABRIC_GRPC_URL=fabric.korenet.cloud:443 python scripts/resync_all_payments_with_kip.py --page-size 1000 --layout slip --since 2025-01-01
+  PYTHONPATH=. RESYNC_TRANSPORT=grpc FABRIC_GRPC_URL=fabric.korenet.cloud:443 python Scripts/resync_all_payments_with_kip.py --page-size 1000 --layout slip --since 2025-01-01
 
-  PYTHONPATH=. python scripts/resync_all_payments_with_kip.py --force
+  PYTHONPATH=. python Scripts/resync_all_payments_with_kip.py --force
 
 Pagination, retries, idempotency
 - The resync uses gRPC Fabric by default for history with pagination, and can fall back to REST in auto mode. It retries on transient failures, and skips already generated packs unless --force is used.
@@ -45,7 +45,7 @@ Resync all historical payments with KIP (LICK authorized)
   - KIP_LAYOUT=slip|full (optional)
   - KIP_OFFLINE_PAYMENTS_JSON=/path/to/offline_payments.json (fallback)
 - Run:
-  python scripts/resync_all_payments_with_kip.py
+  python Scripts/resync_all_payments_with_kip.py
 - Output: Consolidated packs under KIP_OUT_DIR with an index json of generated packs.
 - Optional:
   - KIP_FORCE_OFFLINE=1 to always use KIP_OFFLINE_PAYMENTS_JSON

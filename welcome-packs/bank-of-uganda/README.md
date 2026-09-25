@@ -16,9 +16,9 @@ Welcome to the KoreNet and KoreNation integration pack for Bank of Uganda. This 
 ## Package Contents
 
 - `config/bank-config.yaml` - Bank-specific configuration and rail settings
-- `scripts/pair_bank_of_uganda_vault.py` - Vault pairing helper
-- `scripts/deploy_bank_of_uganda_integration.sh` - Onboarding/deployment wrapper
-- `scripts/test_bank_of_uganda_integration.sh` - Connectivity check and smoke test
+- `Scripts/pair_bank_of_uganda_vault.py` - Vault pairing helper
+- `Scripts/deploy_bank_of_uganda_integration.sh` - Onboarding/deployment wrapper
+- `Scripts/test_bank_of_uganda_integration.sh` - Connectivity check and smoke test
 
 ## Quick Start
 
@@ -34,7 +34,7 @@ export JWT_SECRET="${JWT_SECRET}"
 ### 2. Pair the Vault
 
 ```bash
-cd scripts/
+cd Scripts/
 python3 pair_bank_of_uganda_vault.py
 ```
 

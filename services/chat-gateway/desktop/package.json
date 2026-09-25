@@ -8,7 +8,7 @@
   "private": true,
   "main": "electron/main.js",
   "scripts": {
-    "copy:web": "node scripts/copy-web.mjs",
+    "copy:web": "node Scripts/copy-web.mjs",
     "start": "electron .",
     "package:win": "npm run copy:web && electron-builder --windows nsis"
   },
