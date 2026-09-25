@@ -1,0 +1,67 @@
+runbookId: RB-KORENET-OMEGAFINAL-MIGRATION-001
+title: OmegaFinal Ledger Structure Migration
+version: "1.0.0"
+status: IMPLEMENTED
+risk: HIGH
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: false
+  blockedReason: >-
+    Read-only against Postgres; writes a hash-addressed OmegaFinal migration
+    pack to the evidence volume. Gated on the stage-1 preservation digest —
+    migration may only run over a verified snapshot. After this stage Postgres
+    is demoted to evidence + read-replica; writes to PG ledger/vault tables
+    fail closed.
+implementation:
+  script: Scripts/rb_korenet_omegafinal_migration_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  dispatcherChangesApplied: true
+  runtimePrerequisites:
+    - KORENET_PG_CONNECTION_STRING mounted (read-only credential)
+    - KORENET_EVIDENCE_DIR on the mounted evidence volume
+    - config/blockchain/omegafinal-ledger-target.v1.json present in image
+    - preserveEvidenceFile + preserveEvidenceSha256 from RB-KORENET-DATA-PRESERVE-001
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: false
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: false
+  ingressMutation: false
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject, preserveEvidenceFile, preserveEvidenceSha256]
+  properties:
+    execute:
+      type: boolean
+      default: false
+    evidenceDir:
+      type: string
+    preserveEvidenceFile:
+      type: string
+      description: Path to the RB-KORENET-DATA-PRESERVE-001 evidence document
+    preserveEvidenceSha256:
+      type: string
+      description: Canonical sha256 of that document — must match or fail closed
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, verificationOnly, movesMoney]
+      properties:
+        runbookId:
+          const: RB-KORENET-OMEGAFINAL-MIGRATION-001
+        requestedAction:
+          const: MIGRATE_TO_OMEGAFINAL_STRUCTURES
+        verificationOnly:
+          const: false
+        movesMoney:
+          const: false
