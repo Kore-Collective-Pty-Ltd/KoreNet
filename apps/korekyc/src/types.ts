@@ -1,4 +1,4 @@
-export type Profile = { fullName: string; dateOfBirth: string; country: string; address: string; documentType: 'passport' | 'identity_card' };
+export type Profile = { fullName: string; dateOfBirth: string; country: string; address: string; documentType: 'passport' | 'identity_card'; idNumber: string };
 export type EvidenceKind = 'identity_front' | 'identity_back' | 'address' | 'selfie';
 export type Evidence = { id: string; kind: EvidenceKind; contentType: string; bytes: number; sha256: string; capturedAt: string };
 export type CaseRecord = {
