@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/korenet-api-client
-  tag: 77.7.7
+  tag: "77.7.7@sha256:33c3d3f35945e66b625da9273e00963900e08eedc0cb49112bd55d6c1c8447a8"
   pullPolicy: Always
 service:
   type: ClusterIP

@@ -100,7 +100,7 @@ spec:
     spec:
       containers:
       - name: koresafe
-        image: korenetsacr.azurecr.io/koresafe:77.7.7
+        image: korenetsacr.azurecr.io/koresafe:77.7.7@sha256:aad583eb2e7de8c732278191fe53f656af91a1cfc0e9eaae6c3361388d58eb3f
         ports:
         - containerPort: 8080
           name: http
@@ -187,7 +187,7 @@ spec:
     spec:
       containers:
       - name: vale
-        image: korenetsacr.azurecr.io/vale:77.7.7
+        image: korenetsacr.azurecr.io/vale:77.7.7@sha256:3e5744475f669e3812671b63a8f367b8a0fff853b807037c2a0d1114d518f646
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -260,7 +260,7 @@ spec:
     spec:
       containers:
       - name: bridge
-        image: korenetsacr.azurecr.io/korebridge:77.7.7
+        image: korenetsacr.azurecr.io/korebridge:77.7.7@sha256:5caf45dc21d660a755c52bb9ea8033835ea51efab1547939d4a56ce7b6fec7c3
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -320,7 +320,7 @@ spec:
     spec:
       containers:
       - name: bridge
-        image: korenetsacr.azurecr.io/korebridge:77.7.7
+        image: korenetsacr.azurecr.io/korebridge:77.7.7@sha256:5caf45dc21d660a755c52bb9ea8033835ea51efab1547939d4a56ce7b6fec7c3
         readinessProbe:
           httpGet:
             path: /health/ready
@@ -390,7 +390,7 @@ spec:
     spec:
       containers:
       - name: bridge
-        image: korenetsacr.azurecr.io/korebridge:77.7.7
+        image: korenetsacr.azurecr.io/korebridge:77.7.7@sha256:5caf45dc21d660a755c52bb9ea8033835ea51efab1547939d4a56ce7b6fec7c3
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -452,7 +452,7 @@ spec:
     spec:
       containers:
       - name: bridge
-        image: korenetsacr.azurecr.io/korebridge:77.7.7
+        image: korenetsacr.azurecr.io/korebridge:77.7.7@sha256:5caf45dc21d660a755c52bb9ea8033835ea51efab1547939d4a56ce7b6fec7c3
         ports:
         - containerPort: 8080
         - containerPort: 50051

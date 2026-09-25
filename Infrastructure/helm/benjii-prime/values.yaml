@@ -9,7 +9,7 @@ fullnameOverride: "benjii-prime"
 image:
   repository: korenetsacr.azurecr.io/benjii-prime
   # Overridden by the release pipeline (--set image.tag). Never "latest" in prod.
-  tag: 77.7.7
+  tag: "77.7.7@sha256:85aebf84ca5d7643cf8e2e0104b7c2429dc0d6158d2f072cb3d78aff3198c649"
   pullPolicy: Always
   pullSecrets: []
 
