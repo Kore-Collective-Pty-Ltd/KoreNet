@@ -4,7 +4,7 @@ metadata:
   name: {{ include "onboarding-portal.fullname" . }}
   labels:
     app.kubernetes.io/name: onboarding-portal
-    app.kubernetes.io/version: {{ .Values.image.tag | quote }}
+    app.kubernetes.io/version: {{ .Values.image.tag | default "latest" | splitList "@" | first | trunc 63 | quote }}
     app.kubernetes.io/component: onboarding
     app.kubernetes.io/part-of: korenet
 spec:
@@ -18,7 +18,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: onboarding-portal
-        app.kubernetes.io/version: {{ .Values.image.tag | quote }}
+        app.kubernetes.io/version: {{ .Values.image.tag | default "latest" | splitList "@" | first | trunc 63 | quote }}
     spec:
       containers:
         - name: onboarding-portal

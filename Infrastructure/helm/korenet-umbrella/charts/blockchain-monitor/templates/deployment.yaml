@@ -6,7 +6,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     app: blockchain-monitor
-    version: {{ .Values.image.tag | quote }}
+    version: {{ .Values.image.tag | default "latest" | splitList "@" | first | trunc 63 | quote }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -18,7 +18,7 @@ spec:
     metadata:
       labels:
         app: blockchain-monitor
-        version: {{ .Values.image.tag | quote }}
+        version: {{ .Values.image.tag | default "latest" | splitList "@" | first | trunc 63 | quote }}
     spec:
       {{- if .Values.imagePullSecrets }}
       imagePullSecrets:
