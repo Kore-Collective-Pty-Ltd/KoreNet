@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createCase } from './domain.mjs';
 
 const actor = { tenantId: 'test-tenant', subject: 'test-owner', roles: ['Kyc.Applicant'] };
-const make = () => createCase(actor, { fullName: 'FICTIONAL-ENCRYPTION-TEST' }, 'test-v1');
+const make = () => createCase(actor, { fullName: 'FICTIONAL-ENCRYPTION-TEST', idNumber: '9001015678088' }, 'test-v1');
 
 test('case and evidence survive reopening without plaintext at rest', () => {
   const folder = mkdtempSync(join(tmpdir(), 'korekyc-test-'));
@@ -247,4 +247,28 @@ test('legacy database migration indexes encrypted cases and strips cached PII', 
     const cache = store.db.prepare('SELECT payload FROM requests WHERE id = ?').get(requestId);
     assert.deepEqual(JSON.parse(store.open(cache.payload, requestId).toString()), { id: record.id, revision: 1 });
   } finally { store?.close(); codec.close(); if (legacy.isOpen) legacy.close(); rmSync(folder, { recursive: true }); }
+});
+test('idNumber migration pushes pre-field cases back to draft and audits it', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'korekyc-idnumber-'));
+  const key = randomBytes(32);
+  const path = join(folder, 'idnumber.db');
+  const legacy = { ...make(), status: 'submitted',
+    profile: { fullName: 'FICTIONAL-LEGACY-TEST' },
+    expiresAt: new Date(Date.now() + 86400000).toISOString() };
+  const current = { ...make(), status: 'submitted',
+    expiresAt: new Date(Date.now() + 86400000).toISOString() };
+  let store;
+  try {
+    const first = new Store(path, key, 30);
+    first.save(legacy, 'kyc.case.submitted', actor, 'test');
+    first.save(current, 'kyc.case.submitted', actor, 'test');
+    first.close();
+    store = new Store(path, key, 30);
+    assert.equal(store.get(legacy.id).status, 'draft');
+    assert.equal(store.get(legacy.id).revision, 2);
+    assert.equal(store.history(legacy.id).at(-1).eventType, 'kyc.migration.field_required');
+    assert.equal(store.get(current.id).status, 'submitted');
+    assert.equal(store.get(current.id).revision, 1);
+    assert.equal(store.history(current.id).at(-1).eventType, 'kyc.case.submitted');
+  } finally { store?.close(); rmSync(folder, { recursive: true }); }
 });

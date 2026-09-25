@@ -54,6 +54,7 @@ export function createCase(actor, profile, consentVersion, now = new Date()) {
   if (!consentVersion) throw new KycError(409, 'privacy_notice_not_configured');
   return {
     id: randomUUID(), tenantId: actor.tenantId, ownerId: actor.subject,
+    ownerUpn: actor.userPrincipal || null,
     profile: structuredClone(profile), status: 'draft', revision: 1, evidence: [],
     consent: { version: consentVersion, acceptedAt: now.toISOString() },
     biometric: { status: 'not_verified', provider: null },

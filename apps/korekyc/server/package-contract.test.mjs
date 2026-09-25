@@ -157,7 +157,14 @@ test('source package includes the container recipe and isolated verifier', async
   assert.equal(bases[4][1], 'scratch');
   assert.ok(!dockerfile.split('FROM scratch AS runtime')[1].includes('\nRUN '));
   assert.match(dockerfile.split('FROM scratch AS runtime')[1], /^COPY --from=native-build \/native\/node-v22\.23\.2\/LICENSE \/usr\/share\/korekyc\/node-LICENSE$/m);
-  assert.equal([...dockerfile.matchAll(/^ADD --checksum=sha256:[a-f0-9]{64} https:\/\//gm)].length, 3);
+  const remoteFetches = [...dockerfile.matchAll(/curl -fsSLo (\/native\/\S+) https:\/\//g)];
+  assert.equal(remoteFetches.length, 3);
+  for (const [_, fetched] of remoteFetches) {
+    assert.match(dockerfile, new RegExp(`[a-f0-9]{64}  ${fetched.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+      `missing pinned sha256 for ${fetched}`);
+  }
+  assert.match(dockerfile, /sha256sum -c -?/, 'fetched content must be checksum-verified');
+  assert.ok(!dockerfile.includes('ADD --checksum'), 'remote content must be fetched and verified via sha256sum');
   for (const file of ['scripts/build-zlib-runtime.sh', 'scripts/zlib-regression.c']) {
     assert.ok(files.has(file));
     assert.ok(ignore.includes(`!${file}`));

@@ -14,13 +14,37 @@ import { authorizeCase, caseStates, createCase, evidenceKinds, KycError, require
 
 sharp.block({ operation: ['VipsForeignLoadHeif'] });
 
+export function isValidSouthAfricanId(value) {
+  if (!/^\d{13}$/.test(value)) return false;
+  const month = Number(value.slice(2, 4));
+  const day = Number(value.slice(4, 6));
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const date = new Date(Date.UTC(2000 + Number(value.slice(0, 2)), month - 1, day));
+  const fallback = new Date(Date.UTC(1900 + Number(value.slice(0, 2)), month - 1, day));
+  const calendarValid = (date.getUTCMonth() === month - 1 && date.getUTCDate() === day) ||
+    (fallback.getUTCMonth() === month - 1 && fallback.getUTCDate() === day);
+  if (!calendarValid) return false;
+  let sum = 0;
+  for (let index = 0; index < 13; index += 1) {
+    let digit = Number(value[12 - index]);
+    if (index % 2 === 1) { digit *= 2; if (digit > 9) digit -= 9; }
+    sum += digit;
+  }
+  return sum % 10 === 0;
+}
+
 const profileSchema = z.object({
   fullName: z.string().trim().min(2).max(160),
   dateOfBirth: z.iso.date().refine(value => value < new Date().toISOString().slice(0, 10), 'invalid_birth_date'),
   country: z.string().regex(/^[A-Z]{2}$/),
   address: z.string().trim().min(10).max(500),
   documentType: z.enum(['passport', 'identity_card']),
-}).strict();
+  idNumber: z.string().trim().min(4).max(30).regex(/^[A-Za-z0-9][A-Za-z0-9 -]{3,29}$/, 'invalid_id_number'),
+}).strict().superRefine((profile, context) => {
+  if (profile.country === 'ZA' && !isValidSouthAfricanId(profile.idNumber)) {
+    context.addIssue({ code: 'custom', path: ['idNumber'], message: 'invalid_sa_id_number' });
+  }
+});
 const createSchema = z.object({ profile: profileSchema, consent: z.literal(true),
   biometricConsent: z.literal(true), noticeVersion: z.string().min(1).max(100) }).strict();
 
@@ -40,16 +64,20 @@ export function createVerifier(config, keySet = createRemoteJWKSet(new URL(confi
     const roles = Array.isArray(payload.roles)
       ? payload.roles.filter(role => ['Kyc.Applicant', 'Kyc.Reviewer'].includes(role)) : [];
     if (!roles.length) throw new KycError(403, 'role_required');
-    return { subject: payload.sub, tenantId: payload.tid, roles };
+    const userPrincipal = typeof payload.upn === 'string' && payload.upn ? payload.upn
+      : typeof payload.preferred_username === 'string' && payload.preferred_username ? payload.preferred_username
+        : typeof payload.email === 'string' ? payload.email : null;
+    return { subject: payload.sub, tenantId: payload.tid, roles, userPrincipal };
   };
 }
 
 function view(record, actor) {
-  const { tenantId, ownerId, decision, legalHold, ...safe } = record;
+  const { tenantId, ownerId, ownerUpn, decision, legalHold, ...safe } = record;
   const { binding, requestKeyHash, ...biometric } = record.biometric;
   const safeDecision = decision ? { outcome: decision.outcome, reason: decision.reason,
     reviewedAt: decision.reviewedAt, scope: decision.scope } : null;
   return { ...safe, biometric, decision: safeDecision,
+    ...(actor.roles.includes('Kyc.Reviewer') ? { ownerId, tenantId, ownerUpn: ownerUpn ?? null } : {}),
     legalHold: { active: Boolean(legalHold?.active), updatedAt: legalHold?.updatedAt ?? null },
     canReview: actor.roles.includes('Kyc.Reviewer') && ownerId !== actor.subject };
 }
@@ -239,8 +267,10 @@ export function createApp({ config, store, verifyToken, verificationProvider = n
     const expected = revision(req);
     const record = mutate(req, `review:${req.params.id}`, { input, expected }, () => {
       const current = store.get(req.params.id);
-      return store.save(reviewCase(current, req.actor, input.decision, input.reason),
+      const saved = store.save(reviewCase(current, req.actor, input.decision, input.reason),
         `kyc.review.${input.decision}`, req.actor, req.correlationId, expected);
+      store.emitDecision(saved, req.actor, req.correlationId);
+      return saved;
     });
     res.json(view(record, req.actor));
   });
@@ -251,7 +281,9 @@ export function createApp({ config, store, verifyToken, verificationProvider = n
     const record = mutate(req, `withdraw:${req.params.id}`, { input, expected }, () => {
       const withdrawn = withdrawCase(owned(req), req.actor);
       if (input.reason) withdrawn.consent.withdrawalReason = input.reason;
-      return store.save(withdrawn, 'kyc.case.withdrawn', req.actor, req.correlationId, expected);
+      const saved = store.save(withdrawn, 'kyc.case.withdrawn', req.actor, req.correlationId, expected);
+      store.emitDecision(saved, req.actor, req.correlationId);
+      return saved;
     });
     res.json(view(record, req.actor));
   });
