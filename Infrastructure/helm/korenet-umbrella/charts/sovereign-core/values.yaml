@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/sovereign-core
   pullPolicy: Always
-  tag: "77.7.7@sha256:7cacc07f685b1a56f7afe174baf01e6abd7e2f3cff4ada51e08846093a2588ef"
+  tag: "77.7.7"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:

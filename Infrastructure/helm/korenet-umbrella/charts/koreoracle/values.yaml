@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/koreoracle
   pullPolicy: Always
-  tag: "77.7.7@sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712"
+  tag: "77.7.7"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
