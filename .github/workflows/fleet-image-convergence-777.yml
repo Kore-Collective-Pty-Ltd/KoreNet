@@ -59,7 +59,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: fleet-image-convergence-777
+  group: fleet-image-convergence-777-${{ inputs.batch_offset }}
   cancel-in-progress: false
 
 env:
