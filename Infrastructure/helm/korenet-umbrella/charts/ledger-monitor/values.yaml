@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/ledger-monitor
-  tag: "77.7.7"
+  tag: "77.7.7@sha256:4731a1f739a9b9f82053c6d45dc5916975139d6ed50db028f1637c04f858a1cd"
   pullPolicy: Always
 serviceAccount:
   create: true
@@ -47,7 +47,7 @@ cronJob:
   restartPolicy: OnFailure
   image:
     repository: korenetsacr.azurecr.io/ledger-monitor
-    tag: "77.7.7"
+    tag: "77.7.7@sha256:4731a1f739a9b9f82053c6d45dc5916975139d6ed50db028f1637c04f858a1cd"
   resources:
     limits:
       cpu: 2000m

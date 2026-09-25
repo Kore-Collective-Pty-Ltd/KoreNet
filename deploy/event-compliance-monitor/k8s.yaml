@@ -91,7 +91,7 @@ spec:
               app: event-compliance-monitor
       containers:
         - name: eventcompliance
-          image: korenetsacr.azurecr.io/event-compliance-monitor:77.7.7
+          image: korenetsacr.azurecr.io/event-compliance-monitor:77.7.7@sha256:ebfb8d351482bac1f15e94b76b5e45bf65ea10d926b62a4b54dd063c346a2d4c
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

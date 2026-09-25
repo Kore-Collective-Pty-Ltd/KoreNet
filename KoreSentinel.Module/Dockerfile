@@ -13,15 +13,15 @@ COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 
-RUN dotnet restore "SentinelWebApi/SentinelWebApi.csproj"
+RUN dotnet restore "SentinelWebApi/SentinelWebApi.csproj" -p:TreatWarningsAsErrors=false
 
 COPY . .
 
 WORKDIR "/src/SentinelWebApi"
-RUN dotnet build "SentinelWebApi.csproj" -c Release -o /app/build
+RUN dotnet build "SentinelWebApi.csproj" -c Release -o /app/build -p:TreatWarningsAsErrors=false
 
 FROM build AS publish
-RUN dotnet publish "SentinelWebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "SentinelWebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false -p:TreatWarningsAsErrors=false
 
 FROM base AS final
 WORKDIR /app

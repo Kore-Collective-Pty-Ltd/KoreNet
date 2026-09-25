@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/sentinel-krpt-api
   pullPolicy: Always
-  tag: 77.7.7
+  tag: "77.7.7@sha256:f1f3a507784f59d82bfa2a80fb27c58b3b17a8852477f175f3718970c90bbd2b"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

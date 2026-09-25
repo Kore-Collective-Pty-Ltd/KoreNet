@@ -108,7 +108,7 @@ security:
   secretMutation: prohibited
 
 rollback:
-  image: korenetsacr.azurecr.io/korenet/pre-genesis-readiness:77.7.7
+  image: korenetsacr.azurecr.io/korenet/pre-genesis-readiness:77.7.7@sha256:fec026c7e74c0a8c9dac4302d85d41a2f1f5dea76acbc6c1891ea9fc776d4ee9
   note: >-
     Restoring the prior image restores the false ReadyForGenesis verdict. Prefer holding at
     zero replicas over rolling back to it.

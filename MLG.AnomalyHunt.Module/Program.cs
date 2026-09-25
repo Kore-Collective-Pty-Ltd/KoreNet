@@ -97,7 +97,7 @@ namespace MLG.AnomalyHunt.Module
 
                         var connectionString = configuration.GetConnectionString("MLGAnomalyHunt")
                             ?? Environment.GetEnvironmentVariable("MLG_DATABASE_CONNECTION_STRING")
-                            ?? "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=mlg_anomaly_hunt;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+                            ?? "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_mlg_anomaly;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
 
                         // Append password from environment variable if not already in connection string
                         var dbPassword = Environment.GetEnvironmentVariable("MLG_DATABASE_PASSWORD")

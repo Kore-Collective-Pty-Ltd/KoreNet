@@ -120,7 +120,7 @@ spec:
               app: omega10-treasury-os
       containers:
         - name: tos
-          image: korenetsacr.azurecr.io/omega10-treasury-os:77.7.7
+          image: korenetsacr.azurecr.io/omega10-treasury-os:77.7.7@sha256:2302b3db635a7921391d135f613196d05607decbfa09bb760921b7a8a34417dd
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -216,7 +216,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp
-          image: korenetsacr.azurecr.io/mcp-treasury-os-server:77.7.7
+          image: korenetsacr.azurecr.io/mcp-treasury-os-server:77.7.7@sha256:23ed341c6eeac19d8866913daaa3840e509bacf2663a193c0df26442aeaa05a8
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

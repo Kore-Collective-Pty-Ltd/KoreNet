@@ -1,0 +1,297 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { Pool, type PoolClient } from 'pg';
+import { z } from 'zod';
+import { executorPoolConfig } from './executorPersistence';
+import {
+  type ApprovalEnvelope, type ApprovalNonceStore, type TrustedAuthority,
+  hashApprovalParameters, verifyApprovalEnvelope,
+} from './approvalEnvelope';
+import type { ApprovalReceiptSigner } from './approvalAcceptanceReceipt';
+import { checkPnrPreflight, type PreflightConfig } from './pnrPreflight';
+import { enrollmentSchema, ownershipBindingSchema, validateMappingTransition, type OwnershipBinding } from './ledgerOwnershipMapping';
+import { prepareLedgerFreezeProposal } from './ledgerFreezeProposal';
+
+const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
+const revision = z.string().regex(/^[1-9][0-9]{0,17}$/);
+const operationBinding = z.object({ mappingId: z.string().uuid(), mappingRevision: revision }).strict();
+export type GateRequest = { runbookId: string; confirmationPhrase: string; envelope: ApprovalEnvelope };
+export interface LedgerOwnershipEvidenceVerifier {
+  verify(input: { binding: OwnershipBinding; authorityId: string; action: string;
+    parameters: Record<string, unknown>; client: PoolClient }): Promise<void>;
+  correction(input: { referenceSha256: string; binding: OwnershipBinding; authorityId: string;
+    client: PoolClient }): Promise<{ reference: string; sha256: string; contentUtf8: string }>;
+}
+export type FreezeDependencies = {
+  authorities: readonly TrustedAuthority[];
+  nonceStore: ApprovalNonceStore;
+  receiptSigner: ApprovalReceiptSigner;
+  preflight: PreflightConfig;
+  runbookIds: { enrollment: string; release: string; correction: string };
+  evidence: LedgerOwnershipEvidenceVerifier;
+  reportFailure(event: { correlationId: string; severity: 'HIGH'; source: string; timestampUtc: string;
+    eventType: string; phase: 'ROLLED_BACK' | 'UNKNOWN'; approvalAccepted: boolean }): Promise<void>;
+};
+
+export class LedgerFreezePersistence {
+  constructor(private readonly pool: Pool, private readonly dependencies: FreezeDependencies) {
+    if (!dependencies || !pool || typeof pool.connect !== 'function')
+      throw new Error('Ledger persistence dependencies are required');
+    const callbacks = [dependencies.evidence?.verify, dependencies.evidence?.correction,
+      dependencies.nonceStore?.consume, dependencies.nonceStore?.query, dependencies.nonceStore?.assertReady,
+      dependencies.receiptSigner?.signPayload, dependencies.reportFailure];
+    if (callbacks.some(callback => typeof callback !== 'function'))
+      throw new Error('Complete evidence, replay, receipt and failure-reporting adapters are required');
+    const ids = z.object({ enrollment: z.string().trim().min(1), release: z.string().trim().min(1),
+      correction: z.string().trim().min(1) }).strict().parse(dependencies.runbookIds);
+    if (new Set(Object.values(ids)).size !== 3)
+      throw new Error('Enrollment, release and correction require distinct runbook IDs');
+    if (!dependencies.preflight || !Array.isArray(dependencies.authorities)
+      || !dependencies.receiptSigner.keyId?.trim()) throw new Error('Approval and preflight configuration is required');
+  }
+
+  private async gate(request: GateRequest, kind: keyof FreezeDependencies['runbookIds']) {
+    const expected = this.dependencies.runbookIds[kind];
+    if (!expected || request.runbookId !== expected || request.confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${expected}`)
+      throw new Error('Exact configured runbook and confirmation required');
+    if (this.dependencies.preflight.pnrPreflightDisabled) throw new Error('PNR cannot be disabled for ledger controls');
+    const decision = await checkPnrPreflight(this.dependencies.preflight);
+    if (!decision.allowed) throw new Error('PNR preflight refused ledger operation');
+  }
+
+  private async transaction(
+    parameters: Record<string, unknown>, tenant: string, gate: GateRequest,
+    kind: keyof FreezeDependencies['runbookIds'],
+    work: (client: PoolClient, authorize: (binding: OwnershipBinding) => Promise<unknown>) => Promise<Record<string, unknown>>,
+  ): Promise<Record<string, unknown>> {
+    const tenantId = z.string().uuid().parse(tenant);
+    const correlationId = z.string().uuid().parse(parameters.correlationId);
+    const idempotency = sha256(z.string().min(1).parse(parameters.idempotencyKey));
+    const digest = hashApprovalParameters(parameters);
+    let client: PoolClient | undefined;
+    let committing = false;
+    let discardConnection = false;
+    let approvalAccepted = false;
+    try {
+      await this.gate(gate, kind);
+      client = await this.pool.connect();
+      await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+      await client.query("SET LOCAL lock_timeout = '5s'");
+      await client.query('SELECT pg_advisory_xact_lock(7140777, 1)');
+      const prior = await client.query(
+        'SELECT parameters_sha256, result FROM ledger_freeze.operations WHERE tenant_id=$1 AND idempotency_sha256=$2',
+        [tenantId, idempotency]);
+      if (prior.rows.length) {
+        if (prior.rows[0].parameters_sha256 !== digest) throw new Error('Idempotency key conflicts with recorded parameters');
+        const verification = await verifyApprovalEnvelope(gate.envelope, this.dependencies.authorities,
+          this.dependencies.nonceStore, { runbookId: gate.runbookId, correlationId, parameters },
+          this.dependencies.receiptSigner, { consumeNonce: false });
+        if (!verification.allowed) throw new Error('Approval refused result retrieval');
+        await client.query('ROLLBACK');
+        return prior.rows[0].result;
+      }
+      const activeClient = client;
+      const authorize = async (binding: OwnershipBinding) => {
+        if (binding.tenantId !== tenantId) throw new Error('Binding tenant mismatch');
+        await this.dependencies.evidence.verify({ binding, authorityId: gate.envelope.authorityId,
+          action: String(parameters.action ?? parameters.state), parameters, client: activeClient });
+        await this.gate(gate, kind);
+        const verified = await verifyApprovalEnvelope(gate.envelope, this.dependencies.authorities,
+          this.dependencies.nonceStore, { runbookId: gate.runbookId, correlationId, parameters },
+          this.dependencies.receiptSigner);
+        if (!verified.allowed) throw new Error(`Approval refused: ${verified.reason}`);
+        approvalAccepted = true;
+        return verified.acceptanceReceipt;
+      };
+      const result = await work(client, authorize);
+      await client.query(`INSERT INTO ledger_freeze.operations
+        (tenant_id,idempotency_sha256,parameters_sha256,correlation_id,action,result)
+        VALUES ($1,$2,$3,$4,$5,$6::jsonb)`,
+      [tenantId, idempotency, digest, correlationId, kind, JSON.stringify(result)]);
+      if (kind === 'release') {
+        await client.query(`INSERT INTO ledger_freeze.releases
+          (kore_id,freeze_version,mapping_id,mapping_revision,tenant_id,idempotency_sha256,operational_vault_id)
+          VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+        [parameters.koreId, result.freezeVersion, result.mappingId, result.mappingRevision, tenantId, idempotency, result.operationalVaultId]);
+      }
+      if (kind === 'correction') {
+        await client.query(`INSERT INTO ledger_freeze.corrections
+          (correction_id,tenant_id,idempotency_sha256,mapping_id,mapping_revision,before_records,correction_evidence)
+          VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb)`,
+        [result.correctionId, tenantId, idempotency, result.mappingId, result.mappingRevision,
+          JSON.stringify(result.beforeRecords), JSON.stringify(result.correctionEvidence)]);
+      }
+      await client.query(`INSERT INTO ledger_freeze.outbox
+        (event_id,tenant_id,correlation_id,causation_id,event_type,payload)
+        VALUES ($1,$2,$3,$3,$4,$5::jsonb)`,
+      [randomUUID(), tenantId, correlationId, `ledger.freeze.${kind}.completed`, JSON.stringify({
+        parametersSha256: digest, idempotencySha256: idempotency, outcome: 'COMMITTED',
+      })]);
+      committing = true;
+      await client.query('COMMIT');
+      return result;
+    } catch {
+      let rolledBack = false;
+      if (client && !committing) {
+        try { await client.query('ROLLBACK'); rolledBack = true; } catch { rolledBack = false; }
+      }
+      const phase = committing || (client && !rolledBack) ? 'UNKNOWN' : 'ROLLED_BACK';
+      discardConnection = phase === 'UNKNOWN';
+      await this.dependencies.reportFailure({ correlationId, severity: 'HIGH', source: 'ledger-freeze-persistence',
+        timestampUtc: new Date().toISOString(), eventType: 'ledger.freeze.operation.failed', phase, approvalAccepted });
+      throw new Error(`Ledger freeze operation ${phase}; reconcile by idempotency key; approvalAccepted=${approvalAccepted}`);
+    } finally {
+      client?.release(discardConnection ? true : undefined);
+    }
+  }
+
+  async enroll(input: unknown, gate: GateRequest) {
+    const request = enrollmentSchema.parse(input);
+    return this.transaction(request, request.binding.tenantId, gate, 'enrollment', async (client, authorize) => {
+      const result = await client.query('SELECT revision::text,state,binding FROM ledger_freeze.mappings WHERE mapping_id=$1 FOR UPDATE', [request.mappingId]);
+      const current = result.rows[0] ?? null;
+      validateMappingTransition(request, current, new Date());
+      const receipt = await authorize(request.binding);
+      validateMappingTransition(request, current, new Date());
+      const nextRevision = (BigInt(current?.revision ?? '0') + 1n).toString();
+      if (current) {
+        await client.query('UPDATE ledger_freeze.mappings SET revision=$2,state=$3 WHERE mapping_id=$1',
+          [request.mappingId, nextRevision, request.state]);
+      } else {
+        await client.query(`INSERT INTO ledger_freeze.mappings
+          (mapping_id,revision,state,tenant_id,operational_registry,operational_vault_id,action,binding,expires_at)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)`,
+        [request.mappingId, nextRevision, request.state, request.binding.tenantId, request.binding.operationalRegistry,
+          request.binding.operationalVaultId, request.binding.action, JSON.stringify(request.binding), request.binding.expiresAt]);
+      }
+      await client.query(`INSERT INTO ledger_freeze.mapping_history
+        (mapping_id,revision,state,binding,authority_id,acceptance_receipt,correlation_id,reason)
+        VALUES ($1,$2,$3,$4::jsonb,$5,$6::jsonb,$7,$8)`,
+      [request.mappingId, nextRevision, request.state, JSON.stringify(request.binding), gate.envelope.authorityId,
+        JSON.stringify(receipt), request.correlationId, request.reason]);
+      return { mappingId: request.mappingId, revision: nextRevision, state: request.state };
+    });
+  }
+
+  async operate(input: unknown, gate: GateRequest) {
+    const raw = z.object({ proposal: z.unknown(), mapping: operationBinding }).strict().parse(input);
+    const proposal = prepareLedgerFreezeProposal(raw.proposal).parameters;
+    const parameters = { ...proposal, version: 2, mapping: raw.mapping };
+    return this.transaction(parameters, proposal.tenantId, gate, proposal.action === 'RELEASE' ? 'release' : 'correction', async (client, authorize) => {
+      const selected = await client.query('SELECT revision::text,state,binding FROM ledger_freeze.mappings WHERE mapping_id=$1 FOR UPDATE', [raw.mapping.mappingId]);
+      const mapping = selected.rows[0];
+      const binding = ownershipBindingSchema.parse(mapping?.binding);
+      if (!mapping || mapping.revision !== raw.mapping.mappingRevision || mapping.state !== 'ACTIVE'
+        || binding.tenantId !== proposal.tenantId || binding.koreId !== proposal.koreId
+        || binding.action !== proposal.action || Date.parse(binding.expiresAt) <= Date.now()
+        || binding.ownershipEvidence.sha256 !== proposal.ownershipEvidenceSha256
+        || binding.delegationEvidence.sha256 !== proposal.authorityEvidenceSha256) throw new Error('Mapping is stale or outside operation scope');
+      const frozen = await client.query(`SELECT "FreezeVersion"::text AS version,
+        encode(sha256(convert_to(to_jsonb(frozen)::text,'UTF8')),'hex') AS digest
+        FROM public."LedgerFrozenKoreIds" frozen WHERE "KoreId"=$1 FOR UPDATE`, [proposal.koreId]);
+      const freeze = frozen.rows[0];
+      if (!freeze || freeze.version !== proposal.expectedFreeze.version || freeze.digest !== proposal.expectedFreeze.evidenceSha256)
+        throw new Error('Freeze evidence changed');
+      const released = await client.query('SELECT 1 FROM ledger_freeze.releases WHERE kore_id=$1 AND freeze_version=$2 AND operational_vault_id=$3',
+        [proposal.koreId, freeze.version, binding.operationalVaultId]);
+      if (released.rows.length) throw new Error('Freeze already released');
+      const beforeRecords = [];
+      for (const record of [...proposal.records].sort((left, right) => left.recordId.localeCompare(right.recordId))) {
+        const saved = await client.query(`SELECT "KoreId" AS kore_id,"VaultId" AS vault_id,"EntryHash" AS version,
+          encode(sha256(convert_to(to_jsonb(entry)::text,'UTF8')),'hex') AS digest,
+          to_jsonb(entry)::text AS snapshot FROM public."ShadowLedgerEntries" entry WHERE "EntryId"=$1 FOR UPDATE`, [record.recordId]);
+        const row = saved.rows[0];
+        if (!row || row.kore_id !== binding.koreId || row.vault_id !== binding.operationalVaultId
+          || row.version !== record.expectedVersion || row.digest !== record.beforeSha256) throw new Error('Ledger record changed or outside mapping');
+        beforeRecords.push({ recordId: record.recordId, snapshot: row.snapshot });
+      }
+      let correctionEvidence;
+      if (proposal.action === 'CORRECT') {
+        correctionEvidence = await this.dependencies.evidence.correction({ referenceSha256: proposal.correctionEvidenceSha256,
+          binding, authorityId: gate.envelope.authorityId, client });
+        if (correctionEvidence.sha256 !== proposal.correctionEvidenceSha256 || !correctionEvidence.reference
+          || typeof correctionEvidence.contentUtf8 !== 'string'
+          || Buffer.byteLength(correctionEvidence.contentUtf8, 'utf8') > 1024 * 1024
+          || sha256(correctionEvidence.contentUtf8) !== proposal.correctionEvidenceSha256)
+          throw new Error('Correction evidence digest mismatch');
+      }
+      const acceptanceReceipt = await authorize(binding);
+      if (Date.parse(binding.expiresAt) <= Date.now()) throw new Error('Mapping expired during approval');
+      return { action: proposal.action, mappingId: raw.mapping.mappingId, mappingRevision: raw.mapping.mappingRevision,
+        operationalVaultId: binding.operationalVaultId,
+        freezeVersion: freeze.version, ...(proposal.action === 'CORRECT' ? { correctionId: randomUUID(), correctionEvidence, beforeRecords } : {}),
+        acceptanceReceipt };
+    });
+  }
+
+  async reconcile(input: unknown, authorizeRead: (request: {
+    tenantId: string; idempotencyKey: string; parametersSha256: string; correlationId: string;
+  }) => Promise<void>) {
+    const request = z.object({
+      tenantId: z.string().uuid(), idempotencyKey: z.string().min(1).max(256),
+      parametersSha256: z.string().regex(/^[a-f0-9]{64}$/), correlationId: z.string().uuid(),
+    }).strict().parse(input);
+    await authorizeRead(request);
+    let client: PoolClient | undefined;
+    let discard = false;
+    try {
+      client = await this.pool.connect();
+      await client.query('BEGIN TRANSACTION READ ONLY');
+      const rows = await client.query(`SELECT parameters_sha256, result FROM ledger_freeze.operations
+        WHERE tenant_id=$1 AND idempotency_sha256=$2`, [request.tenantId, sha256(request.idempotencyKey)]);
+      if (rows.rows.length > 1) throw new Error('Ambiguous operation result');
+      const saved = rows.rows[0];
+      if (saved && saved.parameters_sha256 !== request.parametersSha256) throw new Error('Operation digest conflict');
+      await client.query('ROLLBACK');
+      return saved ? { status: 'COMMITTED' as const, result: saved.result }
+        : { status: 'UNKNOWN' as const, reason: 'No committed outcome is visible; do not infer rollback or retry execution' };
+    } catch {
+      try { await client?.query('ROLLBACK'); } catch { discard = true; }
+      await this.dependencies.reportFailure({ correlationId: request.correlationId, severity: 'HIGH',
+        source: 'ledger-freeze-reconciliation', timestampUtc: new Date().toISOString(),
+        eventType: 'ledger.freeze.reconciliation.failed', phase: 'UNKNOWN', approvalAccepted: false });
+      throw new Error('Ledger freeze reconciliation unavailable or conflicting; execution outcome remains unknown');
+    } finally { client?.release(discard ? true : undefined); }
+  }
+
+  async deliverOutbox(deliver: (destination: 'EVENTBUS' | 'TEAMS', event: Record<string, unknown>) => Promise<void>) {
+    let client: PoolClient | undefined;
+    let discard = false;
+    let committing = false;
+    let correlationId = randomUUID();
+    try {
+      client = await this.pool.connect();
+      await client.query('BEGIN');
+      const events = await client.query(`SELECT event.* FROM ledger_freeze.outbox event
+        WHERE (SELECT count(*) FROM ledger_freeze.outbox_delivery delivery WHERE delivery.event_id=event.event_id)<2
+        ORDER BY timestamp_utc,event_id LIMIT 20 FOR UPDATE SKIP LOCKED`);
+      for (const event of events.rows) {
+        correlationId = event.correlation_id;
+        for (const destination of ['EVENTBUS', 'TEAMS'] as const) {
+          const delivered = await client.query('SELECT 1 FROM ledger_freeze.outbox_delivery WHERE event_id=$1 AND destination=$2', [event.event_id, destination]);
+          if (delivered.rows.length) continue;
+          await deliver(destination, event);
+          await client.query('INSERT INTO ledger_freeze.outbox_delivery(event_id,destination) VALUES($1,$2) ON CONFLICT DO NOTHING', [event.event_id, destination]);
+        }
+      }
+      committing = true;
+      await client.query('COMMIT');
+    } catch {
+      discard = committing;
+      if (client && !committing) {
+        try { await client.query('ROLLBACK'); } catch { discard = true; }
+      }
+      await this.dependencies.reportFailure({ correlationId, severity: 'HIGH', source: 'ledger-freeze-outbox',
+        timestampUtc: new Date().toISOString(), eventType: 'ledger.freeze.outbox.failed', phase: 'UNKNOWN', approvalAccepted: false });
+      throw new Error('Outbox delivery incomplete; retry delivery only with event ID deduplication');
+    } finally { client?.release(discard ? true : undefined); }
+  }
+}
+
+export function ledgerFreezePoolConfig(env: NodeJS.ProcessEnv) {
+  const config = executorPoolConfig(env);
+  const expectedHost = env['LEDGER_FREEZE_PG_HOST'];
+  const expectedDatabase = env['LEDGER_FREEZE_PG_DATABASE'];
+  if (!expectedHost?.endsWith('.postgres.database.azure.com') || config.host !== expectedHost
+    || !expectedDatabase || config.database !== expectedDatabase) throw new Error('Explicit matching Azure PostgreSQL target required');
+  return config;
+}

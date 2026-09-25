@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/cards-portal
   pullPolicy: Always
-  tag: 77.7.7
+  tag: "77.7.7@sha256:fb5a4c61b09680e2baa8d006804a657425ea6e37766dab06f9925d30ff2a1f15"
 
 imagePullSecrets:
   - name: korenetsacr-secret
