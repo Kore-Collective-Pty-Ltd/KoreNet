@@ -50,6 +50,22 @@ export class Store {
         }
       }
       this.db.exec('CREATE INDEX IF NOT EXISTS request_case ON requests(case_id)');
+      // Payload migration: the identity number became a required profile field
+      // (idNumber). Cases persisted before the requirement are pushed back to
+      // draft so the applicant re-edits against the current schema — the field
+      // is never fabricated. Decided or closed cases are untouched.
+      for (const row of this.db.prepare('SELECT id, payload FROM cases').all()) {
+        const record = JSON.parse(this.open(row.payload, row.id).toString());
+        if (record.deleted || ['approved', 'rejected', 'withdrawn'].includes(record.status)) continue;
+        const idNumber = record.profile?.idNumber;
+        if (typeof idNumber === 'string' && idNumber.trim()) continue;
+        const migrated = { ...record, status: 'draft', revision: record.revision + 1,
+          updatedAt: new Date().toISOString() };
+        this.db.prepare('UPDATE cases SET payload = ?, revision = ?, status = ? WHERE id = ?')
+          .run(this.seal(Buffer.from(JSON.stringify(migrated)), row.id), migrated.revision,
+            this.hash('draft'), row.id);
+        this.audit('kyc.migration.field_required', null, randomUUID(), row.id);
+      }
     });
   }
 
@@ -221,7 +237,7 @@ export class Store {
     });
   }
 
-  audit(eventType, actor, correlationId, caseId = null, code = null, verification = null) {
+  audit(eventType, actor, correlationId, caseId = null, code = null, verification = null, extra = null) {
     const id = randomUUID();
     const event = { id, eventType, correlationId, causationId: correlationId,
       timestampUtc: new Date().toISOString(), timestamp: new Date().toISOString(),
@@ -231,12 +247,34 @@ export class Store {
       actorRef: actor ? this.hash(actor.subject) : null, code,
       ...(verification ? { sessionId: verification.sessionId, bindingHash: verification.bindingHash,
         causationId: verification.causationId } : {}),
-      topic: code === 'unauthorized' ? 'korenet-vault-errors'
+      ...(extra?.decision ? { decision: extra.decision } : {}),
+      topic: extra?.topic || (code === 'unauthorized' ? 'korenet-vault-errors'
         : code?.startsWith('verification_') ? 'korenet-compliance-errors'
-        : code ? 'korenet-infrastructure-errors' : 'korenet-kyc-events' };
+        : code ? 'korenet-infrastructure-errors' : 'korenet-kyc-events') };
     this.db.prepare('INSERT INTO events(id, case_id, payload) VALUES(?, ?, ?)')
       .run(id, caseId, this.seal(Buffer.from(JSON.stringify(event)), id));
     return event;
+  }
+
+  // Decided cases are republished on the dedicated decisions topic carrying a
+  // privacy-minimal register payload (no documents, no raw evidence bytes) so
+  // downstream consumers — the KoreBank pre-spend register listener — can act
+  // on the outcome without calling back into this API.
+  emitDecision(record, actor, correlationId) {
+    return this.audit(`kyc.register.${record.status}`, actor, correlationId, record.id, null, null, {
+      topic: 'korenet-kyc-decisions',
+      decision: {
+        caseId: record.id, status: record.status, revision: record.revision,
+        ownerId: record.ownerId, ownerUpn: record.ownerUpn ?? null, tenantId: record.tenantId,
+        documentType: record.profile?.documentType ?? null,
+        country: record.profile?.country ?? null,
+        evidenceKinds: (record.evidence || []).map(item => item.kind),
+        biometric: { status: record.biometric?.status ?? 'not_verified', provider: record.biometric?.provider ?? null },
+        decision: record.decision ? { outcome: record.decision.outcome, reviewedAt: record.decision.reviewedAt,
+          scope: record.decision.scope } : null,
+        updatedAt: record.updatedAt,
+      },
+    });
   }
 
   putEvidence(caseId, id, bytes) {
