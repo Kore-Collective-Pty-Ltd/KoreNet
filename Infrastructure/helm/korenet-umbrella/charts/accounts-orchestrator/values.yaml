@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/accounts-orchestrator
   pullPolicy: Always
-  tag: 77.7.7
+  tag: "77.7.7@sha256:76df803e780fd3a184d5aab7484c485e8295b300591aa75b27d22dc05816927f"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''

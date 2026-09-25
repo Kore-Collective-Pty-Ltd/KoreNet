@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/escrow
-  tag: 77.7.7
+  tag: "77.7.7@sha256:fa1b451d09fc832539421b589a37b1939e7012abbf7e4c610e868ecdad0d52c9"
   pullPolicy: Always
 service:
   type: ClusterIP

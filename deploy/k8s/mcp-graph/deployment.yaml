@@ -37,7 +37,7 @@ spec:
 
       containers:
         - name: mcp-graph
-          image: "korenetsacr.azurecr.io/mcp/graph:77.7.7"
+          image: "korenetsacr.azurecr.io/mcp/graph:77.7.7@sha256:a9d7e4b3458b692c04977545ae2783e106e89e0a644f94f9daaa8780cd9dffb7"
           imagePullPolicy: Always
 
           ports:
