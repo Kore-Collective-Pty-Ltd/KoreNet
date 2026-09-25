@@ -97,7 +97,7 @@ data:
           "symbol": "AFRI",
           "type": "ERC20",
           "decimals": 18,
-          "initialSupply": "2000000000",
+          "initialSupply": "10000000000000",
           "purpose": "Pan-African Economic Development",
           "chainDeployments": {
             "ethereum": {
@@ -113,6 +113,55 @@ data:
               "contractAddress": "TBD"
             },
             "avalanche": {
+              "enabled": true,
+              "contractAddress": "TBD"
+            }
+          },
+          "allocation": {
+            "entrepreneurship": 30,
+            "agriculture": 25,
+            "technology": 20,
+            "education": 15,
+            "governance": 10
+          },
+          "staking": {
+            "enabled": true,
+            "minStake": "1000",
+            "rewardRate": 8,
+            "lockPeriods": [30, 90, 180, 365]
+          },
+          "dao": {
+            "enabled": true,
+            "membershipRequired": true,
+            "votingWeight": "stake_based"
+          }
+        },
+        "AFRA": {
+          "name": "AFRA Coin",
+          "symbol": "AFRA",
+          "type": "ERC20",
+          "decimals": 18,
+          "initialSupply": "10000000000000",
+          "purpose": "African Financial Regulatory Authority",
+          "contractSource": "KoreNet.Blockchain/contracts_v2/AFRAToken.sol",
+          "chainDeployments": {
+            "ethereum": {
+              "enabled": true,
+              "contractAddress": "TBD"
+            },
+            "bsc": {
+              "enabled": true,
+              "contractAddress": "TBD"
+            },
+            "polygon": {
+              "enabled": true,
+              "contractAddress": "TBD"
+            },
+            "avalanche": {
+              "enabled": true,
+              "contractAddress": "TBD"
+            },
+            "korechain": {
               "enabled": true,
               "contractAddress": "TBD"
             }
@@ -206,7 +255,6 @@ data:
         }
       }
     }
-
   token-smart-contracts.sol: |
     // SPDX-License-Identifier: MIT
     pragma solidity ^0.8.20;
@@ -348,7 +396,7 @@ data:
     }
     
     contract AFRICoin is ERC20, Ownable, Pausable {
-        uint256 public constant INITIAL_SUPPLY = 2_000_000_000 * 10**18;
+        uint256 public constant INITIAL_SUPPLY = 10_000_000_000_000 * 10**18;
         
         mapping(address => StakeInfo) public stakes;
         mapping(uint256 => Proposal) public proposals;
@@ -416,6 +464,105 @@ data:
         
         function createProposal(string memory description) external returns (uint256) {
             require(stakes[msg.sender].amount >= 100_000 * 10**18, "Need 100K AFRI staked");
+            
+            proposalCount++;
+            Proposal storage proposal = proposals[proposalCount];
+            proposal.description = description;
+            proposal.endTime = block.timestamp + 7 days;
+            
+            emit ProposalCreated(proposalCount, description);
+            return proposalCount;
+        }
+        
+        function vote(uint256 proposalId, bool support) external {
+            Proposal storage proposal = proposals[proposalId];
+            require(block.timestamp < proposal.endTime, "Voting ended");
+            require(!proposal.hasVoted[msg.sender], "Already voted");
+            
+            uint256 weight = stakes[msg.sender].amount;
+            require(weight > 0, "Must have stake to vote");
+            
+            proposal.hasVoted[msg.sender] = true;
+            
+            if (support) {
+                proposal.forVotes += weight;
+            } else {
+                proposal.againstVotes += weight;
+            }
+            
+            emit Voted(proposalId, msg.sender, support, weight);
+        }
+    }
+    
+    contract AFRACoin is ERC20, Ownable, Pausable {
+        uint256 public constant INITIAL_SUPPLY = 10_000_000_000_000 * 10**18;
+        
+        mapping(address => StakeInfo) public stakes;
+        mapping(uint256 => Proposal) public proposals;
+        uint256 public proposalCount;
+        
+        struct StakeInfo {
+            uint256 amount;
+            uint256 lockEndTime;
+            uint256 rewardRate;
+        }
+        
+        struct Proposal {
+            string description;
+            uint256 forVotes;
+            uint256 againstVotes;
+            uint256 endTime;
+            bool executed;
+            mapping(address => bool) hasVoted;
+        }
+        
+        event Staked(address indexed user, uint256 amount, uint256 lockPeriod);
+        event Unstaked(address indexed user, uint256 amount, uint256 reward);
+        event ProposalCreated(uint256 indexed proposalId, string description);
+        event Voted(uint256 indexed proposalId, address voter, bool support, uint256 weight);
+        
+        constructor() ERC20("AFRA Coin", "AFRA") {
+            _mint(msg.sender, INITIAL_SUPPLY);
+        }
+        
+        function stake(uint256 amount, uint256 lockDays) external {
+            require(amount > 1000 * 10**18, "Minimum stake 1000 AFRA");
+            require(lockDays >= 30, "Minimum lock 30 days");
+            
+            transfer(address(this), amount);
+            
+            stakes[msg.sender] = StakeInfo({
+                amount: amount,
+                lockEndTime: block.timestamp + (lockDays * 1 days),
+                rewardRate: calculateRewardRate(lockDays)
+            });
+            
+            emit Staked(msg.sender, amount, lockDays);
+        }
+        
+        function unstake() external {
+            StakeInfo storage stakeInfo = stakes[msg.sender];
+            require(stakeInfo.amount > 0, "No stake");
+            require(block.timestamp >= stakeInfo.lockEndTime, "Still locked");
+            
+            uint256 reward = (stakeInfo.amount * stakeInfo.rewardRate) / 100;
+            uint256 total = stakeInfo.amount + reward;
+            
+            delete stakes[msg.sender];
+            _transfer(address(this), msg.sender, total);
+            
+            emit Unstaked(msg.sender, stakeInfo.amount, reward);
+        }
+        
+        function calculateRewardRate(uint256 lockDays) internal pure returns (uint256) {
+            if (lockDays >= 365) return 12;
+            if (lockDays >= 180) return 10;
+            if (lockDays >= 90) return 8;
+            return 6;
+        }
+        
+        function createProposal(string memory description) external returns (uint256) {
+            require(stakes[msg.sender].amount >= 100_000 * 10**18, "Need 100K AFRA staked");
             
             proposalCount++;
             Proposal storage proposal = proposals[proposalCount];

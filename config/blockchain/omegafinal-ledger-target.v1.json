@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "description": "OmegaFinal ledger target schema. During genesis the Postgres estate is preserved (RB-KORENET-DATA-PRESERVE-001), then every record is migrated INTO these final structures. Postgres is demoted to historical evidence + read replica - never system of record again. v1.1: the korenet_crm database (separate DB on the same server) is fully in scope - every crm table maps to a structure; party_record carries employee/CRM party state including the pre-genesis field refresh.",
+  "databases": {
+    "korenet_fabric": "env:KORENET_PG_CONNECTION_STRING - monetary/ledger/vault/instrument estate",
+    "korenet_crm": "env:KORENET_CRM_PG_CONNECTION_STRING - CRM + payroll employee estate (separate database, same server)"
+  },
+  "principle": "double-entry is only active when BOTH legs exist and reconcile; vault rows alone are NOT bank money and can never originate payment instructions",
+  "structures": {
+    "vault_pair": {
+      "fields": ["vaultPairId", "bankLegRef", "korenetVaultRef", "bankConfirmHash", "openingBalance", "currency", "status:ACTIVE|ORPHAN|DISPUTED"],
+      "sourceTables": ["Vaults", "vault_records", "vault_hydration_events"],
+      "rule": "one pair per bank-confirmed vault; a Postgres vault row without a bank-confirmed contra leg is ORPHAN - reconciled, never executed against"
+    },
+    "double_entry_journal": {
+      "fields": ["journalId", "debitAccount", "creditAccount", "amount", "currency", "correlationId", "evidenceSha256", "postedAt", "status"],
+      "sourceTables": ["ShadowLedgerEntries", "ledger_accounts"],
+      "rule": "every migrated entry must resolve to a balanced debit/credit pair; unpaired legacy rows migrate as status=MIGRATED_UNPAIRED and cannot post"
+    },
+    "bank_confirmation": {
+      "fields": ["bankConfirmationId", "vaultPairId", "bankRef", "confirmedBalance", "confirmedAt", "channel:EBICS|MT940|API|MANUAL_EVIDENCE"],
+      "sourceTables": ["account_records", "institution_records"],
+      "rule": "authoritative source of the bank leg; absence of a confirmation means the vault balance is provisional"
+    },
+    "instrument_binding": {
+      "fields": ["instrumentId", "contractAddress", "chainId", "deployTxHash", "deployBlockNumber", "status"],
+      "sourceTables": ["instrument_registry", "bond_records", "bond_issuances", "kore_asset_full", "kore_network_full", "crypto_wallets"],
+      "rule": "chain-coupled rows repoint to the NEW chainId 7777 + new contract addresses via RB-KORECHAIN-CONTRACT-REGISTRY-001, then freeze"
+    },
+    "authority_record": {
+      "fields": ["authorityId", "name", "m365Upn", "keyVaultKeyRef", "role", "signedAt"],
+      "sourceTables": ["signatory_records", "treasury_profiles"],
+      "rule": "migrated and merged with genesis-signers.v1.json ceremony authorities"
+    },
+    "corridor_route": {
+      "fields": ["corridorId", "sourceJurisdiction", "destJurisdiction", "rail", "liquidityRouteRef", "status"],
+      "sourceTables": ["corridor_records", "liquidity_routes"]
+    },
+    "evidence_anchor": {
+      "fields": ["anchorId", "evidenceSha256", "anchorType", "blockRef", "createdAt"],
+      "sourceTables": ["genesis_runs", "genesis_section_results", "genesis_anchors", "evidence_bundles", "forensic_events"],
+      "rule": "all preserved and rebound to the sealed Block 07 anchor"
+    },
+    "party_record": {
+      "fields": ["partyId", "partyType:EMPLOYEE|CONTACT|ACCOUNT|ENTITY|BENEFICIARY|M365_USER|PAYROLL_CASE|PAYROLL_RUN|PAYROLL_PAYMENT", "displayName", "email", "m365ObjectId", "koreId", "kycStatus", "sanctionsStatus", "pepStatus", "riskRating", "employment", "banking", "payload", "sourceTable", "sourceRowSha256", "status"],
+      "sourceTables": ["crm_payroll_employees", "crm_m365_users", "crm_employee_benefits", "crm_emergency_payroll_cases", "crm_payroll_runs", "crm_payroll_payments", "crm_payroll_settings", "crm_payroll_mt199_log", "crm_contacts", "crm_accounts", "crm_entities", "crm_beneficiaries", "crm_beneficiary_links", "crm_benefit_schemes", "crm_relationships", "crm_m365_sync_log"],
+      "rule": "korenet_crm employee + party estate; crm_payroll_employees carries the full field set including KYC/sanctions/PEP/risk/kin/tax columns - genesis MUST NOT proceed on a stale snapshot of this table"
+    },
+    "operational_record": {
+      "fields": ["operationalId", "sourceTable", "payload", "sourceRowSha256", "status"],
+      "sourceTables": ["* - catch-all for every remaining public table in korenet_crm (cards, pipeline, topology, notes, tags, toggles, pnr state, ncd registries, overdraft internals, scaffold, metadata)"],
+      "rule": "everything is OmegaFinal - no korenet_crm table is dropped; unmapped tables land here verbatim with row digests"
+    }
+  },
+  "crmSourceTables": {
+    "vault_pair": ["crm_vaults"],
+    "bank_confirmation": ["bank_accounts", "crm_banking_accounts", "crm_bank_entities", "crm_institutions", "crm_institution_branches", "crm_nostro_accounts", "crm_vostro_accounts"],
+    "instrument_binding": ["crm_instruments", "crm_wallets", "crm_crypto_transactions", "ncd_instrument_registry", "ncd_instruments", "ncd_global_isin_registry", "crm_enterprise_sovereign_ncd"],
+    "double_entry_journal": ["crm_payments", "crm_revenue_records", "crm_overdrafts", "crm_card_fund_settlements", "crm_card_loads", "crm_card_loads_archive_20260919", "overdraft_facilities", "overdraft_drawdowns", "overdraft_extensions", "overdraft_releases", "overdraft_courtesy_deposits"],
+    "corridor_route": ["crm_corridor_links", "crm_rails", "crm_liquidity_positions"],
+    "authority_record": ["crm_treasuries"],
+    "evidence_anchor": ["crm_audit_trail", "crm_cases", "crm_case_events", "ncd_audit_log", "overdraft_audit_log"]
+  },
+  "migrationRules": {
+    "divergenceHandling": "the documented 16-vault Postgres divergence migrates BOTH sides as MIGRATED_UNPAIRED entries + a reconciliation exception - the bank confirmation resolves it, never the Postgres row",
+    "postgresAfterMigration": "EVIDENCE_AND_READ_REPLICA - no writes to Postgres ledger/vault tables after cutover; any write fails closed",
+    "activationRunbook": "RB-BANK-VAULT-SEEDING-001 + RB-CSRB-DISBURSEMENT-001 create the bank legs that turn pairs ACTIVE"
+  }
+}

@@ -1358,6 +1358,7 @@ class AutonomyArmingControlPlane:
         self._autonomous_mode = _env_bool("AUTONOMOUS_MODE_ENABLED", default=True)
         self._operators: List[str] = [
             "bryan@korenet.cloud",
+            "zaheer@korenet.cloud",
             "guy@korenet.cloud",
         ]
 
@@ -1393,11 +1394,31 @@ class AutonomyArmingControlPlane:
     def toggle_kill_switch(self, armed: bool) -> Dict[str, Any]:
         old = self._kill_switch_armed
         self._kill_switch_armed = armed
+        result: Dict[str, Any] = {"kill_switch_armed": armed, "previous": old}
+        if armed:
+            # Owner directive: kill switch engagement deactivates autonomy too.
+            # Disarm every system and drop autonomous mode in the same act.
+            disarmed = {}
+            for system in ARMING_SYSTEMS:
+                old_state = self._arm_states[system]
+                self._arm_states[system] = "DISARMED"
+                disarmed[system] = old_state
+            self._autonomous_mode = False
+            result["systems_disarmed"] = disarmed
+            result["autonomous_mode"] = False
+            self._eventbus.publish(
+                "arming-events",
+                {
+                    "event_type": "KILL_SWITCH_AUTONOMY_CASCADE",
+                    "systems_disarmed": list(disarmed),
+                    "autonomous_mode": False,
+                },
+            )
         self._eventbus.publish(
             "arming-events",
             {"event_type": "KILL_SWITCH_TOGGLE", "old": old, "new": armed},
         )
-        return {"kill_switch_armed": armed, "previous": old}
+        return result
 
     def toggle_pnr(self, armed: bool) -> Dict[str, Any]:
         old = self._pnr_armed
