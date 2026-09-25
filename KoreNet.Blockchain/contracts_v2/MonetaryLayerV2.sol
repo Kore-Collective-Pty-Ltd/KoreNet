@@ -24,7 +24,7 @@ import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
  *   m0SovereignReserves by the same nominal amount, preserving the
  *   monetary-base identity:
  *
- *       M0_reserves(t+1) = M0_reserves(t) + burned_amount
+ *       M0_reserves(t+1) = M0_reserves(t) + burned_amount * burnCreditBps/10_000
  *       M1_circulating(t+1) = M1_circulating(t) - burned_amount
  *
  *   This models the standard OMO contraction: the central bank retires
@@ -81,6 +81,12 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
     ///         Default 10 000.  Lower values allow fractional expansion;
     ///         values above 10 000 impose super-reserve requirements.
     uint256 public reserveRatioBps;
+
+    /// @notice Fraction of each burn credited back to M0 reserves, in basis
+    ///         points. 5 000 = 0.5 : 1 — only half of a burned amount may be
+    ///         re-minted; the remainder is permanently retired.  This is the
+    ///         contract-enforced burn-mint policy, set at genesis.
+    uint256 public burnCreditBps;
 
     /// @notice Genesis seeding has been completed — immutable once set.
     bool public genesisSeedComplete;
@@ -165,6 +171,12 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
         address updatedBy
     );
 
+    event BurnCreditRatioUpdated(
+        uint256 oldBps,
+        uint256 newBps,
+        address updatedBy
+    );
+
     event M0ReservesAdjusted(
         uint256 oldReserves,
         uint256 newReserves,
@@ -182,6 +194,7 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
 
         m1Token        = IKoreStableV2(m1TokenAddress);
         reserveRatioBps = 10_000;   // 1 : 1 fully-backed at genesis
+        burnCreditBps   =  5_000;   // 0.5 : 1 mint-against-burn at genesis
 
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(POLICY_ADMIN_ROLE,  admin);
@@ -278,8 +291,8 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
 
     /**
      * @notice Execute a burn cycle: retire `amount` of M1 from `from` and
-     *         credit the equivalent nominal amount back to M0 sovereign
-     *         reserves (OMO contraction model).
+     *         credit `amount * burnCreditBps / 10_000` back to M0 sovereign
+     *         reserves (0.5 : 1 mint-against-burn policy; remainder retired).
      *
      *         M1 must already be approved or the caller must be the token
      *         controller — since this contract holds CONTROLLER_ROLE on
@@ -306,8 +319,12 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
 
         uint256 prevM0 = m0SovereignReserves;
 
+        // 0.5 : 1 policy — only burnCreditBps of the burn is credited to M0
+        // reserves; the remainder is permanently retired from the money base.
+        uint256 credit = (amount * burnCreditBps) / 10_000;
+
         m1TotalBurned       += amount;
-        m0SovereignReserves += amount;   // 1 : 1 M0 credit on retirement
+        m0SovereignReserves += credit;
 
         totalBurnCycles++;
         uint256 cycleId = totalBurnCycles;
@@ -317,7 +334,7 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
             initiator:           msg.sender,
             burnedFrom:          from,
             amountBurned:        amount,
-            m0CreditApplied:     amount,
+            m0CreditApplied:     credit,
             m0ReservesAfter:     m0SovereignReserves,
             m1CirculatingAfter:  m1Circulating(),
             blockNumber:         block.number,
@@ -357,6 +374,22 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
         uint256 old = reserveRatioBps;
         reserveRatioBps = newBps;
         emit ReserveRatioUpdated(old, newBps, msg.sender);
+    }
+
+    /**
+     * @notice Update the burn-credit ratio — the fraction of each burn that
+     *         may be re-minted via the M0 credit. 5 000 = 0.5 : 1.
+     * @param newBps  Must be ≤ 10 000 — a burn can never credit MORE than was
+     *                burned (that would be inflationary by construction).
+     */
+    function setBurnCreditRatio(uint256 newBps)
+        external
+        onlyRole(POLICY_ADMIN_ROLE)
+    {
+        require(newBps <= 10_000, "MPv2: burn credit >1:1 is inflationary");
+        uint256 old = burnCreditBps;
+        burnCreditBps = newBps;
+        emit BurnCreditRatioUpdated(old, newBps, msg.sender);
     }
 
     /**

@@ -280,6 +280,9 @@ import {
   dispatchGenesisMcpRolloutRunbook,
   MCP_GENESIS_ROLLOUT_RUNBOOK_ID,
 } from './genesisMcpRolloutRunbook';
+import { dispatchKorechainGenesisResetRunbook, KORECHAIN_GENESIS_RESET_RUNBOOK_ID } from './korechainGenesisResetRunbook';
+import { dispatchKorechainMonetaryRedeployRunbook, KORECHAIN_MONETARY_REDEPLOY_RUNBOOK_ID } from './korechainMonetaryRedeployRunbook';
+import { dispatchGenesisGapClosureRunbook, GENESIS_GAP_CLOSURE_RUNBOOK_ID } from './genesisGapClosureRunbook';
 import {
   dispatchSentinelRecoveryRunbook,
   SENTINEL_RECOVERY_RUNBOOK_ID,
@@ -4421,6 +4424,206 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Genesis-only image update; requires signed evidence, fresh owned-pod snapshot, verified source CI/runtime hash, TLS SDK probes without cookies, per-pod verification and compare-and-swap rollback. No Genesis activation or configuration changes.',
+  },
+  {
+    runbookId: 'RB-KORENET-DATA-PRESERVE-001',
+    title: 'Pre-Reset KoreNet Data Source Preservation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORENET_DATA_PRESERVE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-readonly-postgres-export',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'evidenceDir'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Read-only Postgres export of every chain-coupled record (contract addresses, chain ids, tx hashes, wallet pairings, anchors) plus integrity digests of vault/ledger tables. Emits a hash-addressed evidence document; never mutates the database. Must run before RB-KORECHAIN-GENESIS-RESET-001.',
+  },
+  {
+    runbookId: 'RB-KORENET-OMEGAFINAL-MIGRATION-001',
+    title: 'OmegaFinal Ledger Structure Migration',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORENET_OMEGAFINAL_MIGRATION', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-postgres-to-omegafinal-transform',
+    requiredParams: ['executionIntentObject', 'preserveEvidenceFile', 'preserveEvidenceSha256'],
+    optionalParams: ['execute', 'evidenceDir'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Read-only against Postgres; transforms every preserved record into the OmegaFinal structures (vault_pair, double_entry_journal, bank_confirmation, instrument_binding, authority_record, corridor_route, evidence_anchor) per config/blockchain/omegafinal-ledger-target.v1.json and emits a hash-addressed migration pack. Gated on the stage-1 preservation digest. After this stage Postgres is evidence + read-replica only.',
+  },
+  {
+    runbookId: 'RB-KORECHAIN-EVIDENCE-ARCHIVE-001',
+    title: 'KoreChain Pre-Reset Evidence Archive',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORECHAIN_EVIDENCE_ARCHIVE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-jsonrpc-readonly-archive',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'evidenceDir', 'transactionHashes', 'contractAddresses'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORECHAIN-EVIDENCE-ARCHIVE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Read-only JSON-RPC capture of genesis hash, chain tip, Clique signers, declared transaction receipts and contract bytecode for the retiring chain. Emits a hash-addressed evidence document; never sends a transaction. Its digest is a required input to RB-KORECHAIN-GENESIS-RESET-001.',
+  },
+  {
+    runbookId: KORECHAIN_GENESIS_RESET_RUNBOOK_ID,
+    title: 'KoreChain Genesis Reset (Destructive)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORECHAIN_GENESIS_RESET', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubectl-pvc-reset',
+    requiredParams: ['archiveEvidenceSha256', 'dataPreserveEvidenceSha256', 'newGenesisConfigMapSha256', 'previousGenesisHash', 'expectedNewGenesisHash', 'newSignerAddress', 'expectedChainId', 'workload', 'pvcName', 'correlationId', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-KORECHAIN-GENESIS-RESET-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DESTRUCTIVE chain replacement: scales the Besu workload to zero, deletes the data PVC, applies a hash-bound genesis ConfigMap, and verifies the new genesis hash, chainId 7777, head < 7 and the declared Clique signer. Refuses without verified archive + preservation evidence bound to the live genesis hash. Irreversible: the retiring history becomes unverifiable on-chain.',
+  },
+  {
+    runbookId: KORECHAIN_MONETARY_REDEPLOY_RUNBOOK_ID,
+    title: 'KoreChain Monetary Layer Redeploy',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORECHAIN_MONETARY_REDEPLOY', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-monetary-verify-or-deploy-job',
+    requiredParams: ['mode', 'm1Address', 'expectedRuntimeCodeSha256', 'expectedDecimals', 'adminAddress', 'supplyScheduleSha256', 'context', 'namespace', 'correlationId', 'executionIntentObject'],
+    optionalParams: ['execute', 'estateContracts', 'windowCritical', 'deployJobManifestSha256', 'deployJobName', 'evidenceConfigMapName'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-KORECHAIN-MONETARY-REDEPLOY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Restores the M1 (KoreStableV2) monetary layer plus the full token estate (KUSD legacy, KSOVv2, AFRI, AFRA, and any declared estateContracts). M1 window-critical run: verifies a genesis-predeployed contract or runs a hash-bound in-cluster deploy Job in blocks 1-5, fail-closed if the chain reaches block 7. Post-ceremony estate run: windowCritical=false, same verification without window gates. Verifies runtime code hash, decimals and admin role; emits the KORECHAIN_M1_ADDRESS binding.',
+  },
+  {
+    runbookId: 'RB-BLOCK07-SOVEREIGN-CEREMONY-001',
+    title: 'Block 07 Sovereign Genesis Ceremony',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BLOCK07_CEREMONY', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-orchestrator-ceremony',
+    requiredParams: ['expectedChainId', 'signer', 'executionIntentObject'],
+    optionalParams: ['execute', 'cosigner', 'm1Address', 'evidenceDir'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-BLOCK07-SOVEREIGN-CEREMONY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Fires the sovereign trinity (SARB + Investec attestations + M1 burn) inside window [7,14] via Block07SovereignGenesisOrchestrator, then emits an AWAITING_SIGNATURE envelope with one signing request per declared authority. Refuses to run on a chain already at block >=7. Permanent token destruction.',
+  },
+  {
+    runbookId: 'RB-BLOCK07-CANONICAL-VERIFY-001',
+    title: 'Block 07 Canonical Verification + Anchor',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BLOCK07_VERIFY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-canonical-verify',
+    requiredParams: ['signer', 'executionIntentObject'],
+    optionalParams: ['execute', 'cosigner', 'evidencePackFile', 'evidencePackSha256', 'expectedCommitment', 'knownCommitmentsFile', 'expectedPreviousBlock', 'verificationKeyEnv', 'anchorOnCanonical', 'evidenceDir'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-BLOCK07-CANONICAL-VERIFY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Runs B07-01..B07-19 against a sealed pack with declared signer + co-signer authorities. Canonical only when every check is PASS. anchorOnCanonical + execute records the pack in ledger.genesis_anchors.',
+  },
+  {
+    runbookId: 'RB-KORECHAIN-CONTRACT-REGISTRY-001',
+    title: 'Post-Reset Contract Registry Repoint',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORECHAIN_CONTRACT_REGISTRY', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-registry-compare-and-swap',
+    requiredParams: ['registrations', 'executionIntentObject'],
+    optionalParams: ['execute', 'evidenceDir'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORECHAIN-CONTRACT-REGISTRY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Compare-and-swap repoint of allowlisted registry columns (contract addresses, chain ids, deploy tx/block) to post-reset values. Each registration binds an expectedRows count; any mismatch rolls back the whole transaction. Emits before/after evidence.',
+  },
+  {
+    runbookId: 'RB-CSRB-DISBURSEMENT-001',
+    title: 'CSRB Allocation Register Disbursement',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CSRB_DISBURSEMENT', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'genesisAnchor', 'evidenceDir'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Executes the sealed CSRB allocation register (sha256-pinned, fail-closed on mismatch). Emits vault-credit + paired-wallet instructions per allocation; unresolved entries (computed/merged/percentage) are skipped with reasons, never guessed. Post-ceremony only — binds to the sealed Block 07 anchor.',
+  },
+  {
+    runbookId: GENESIS_GAP_CLOSURE_RUNBOOK_ID,
+    title: 'Genesis Bridge Arena Gap-Closure Stage Evidence',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GENESIS_GAP_CLOSURE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-stage-evidence-tracker',
+    requiredParams: ['stage', 'evidenceSha256', 'stageApprovalSha256', 'correlationId', 'executionIntentObject'],
+    optionalParams: ['execute', 'priorStageReceiptSha256'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-GENESIS-BRIDGE-ARENA-GAP-CLOSURE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records stage-by-stage closure evidence for S01-S10: hash-verifies each evidence digest, binds the stage approval document, and enforces stage ordering via prior-stage receipts. Emits a hash-addressed stage receipt used as the next stage\'s prerequisite. Never executes financial or chain work.',
   },
   {
     runbookId: SENTINEL_RECOVERY_RUNBOOK_ID,
@@ -10651,6 +10854,86 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}; rollback=${dispatched.rollback}`);
+      }
+    } else if (runbookId === 'RB-KORENET-DATA-PRESERVE-001'
+      || runbookId === 'RB-KORECHAIN-EVIDENCE-ARCHIVE-001'
+      || runbookId === 'RB-BLOCK07-CANONICAL-VERIFY-001'
+      || runbookId === 'RB-KORECHAIN-CONTRACT-REGISTRY-001'
+      || runbookId === 'RB-BLOCK07-SOVEREIGN-CEREMONY-001'
+      || runbookId === 'RB-CSRB-DISBURSEMENT-001'
+      || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001') {
+      const scriptByRunbook: Record<string, string> = {
+        'RB-KORENET-DATA-PRESERVE-001': 'Scripts/rb_korenet_data_preserve_001.py',
+        'RB-KORENET-OMEGAFINAL-MIGRATION-001': 'Scripts/rb_korenet_omegafinal_migration_001.py',
+        'RB-KORECHAIN-EVIDENCE-ARCHIVE-001': 'Scripts/rb_korechain_evidence_archive_001.py',
+        'RB-BLOCK07-CANONICAL-VERIFY-001': 'Scripts/rb_block07_canonical_verify_001.py',
+        'RB-KORECHAIN-CONTRACT-REGISTRY-001': 'Scripts/rb_korechain_contract_registry_001.py',
+        'RB-BLOCK07-SOVEREIGN-CEREMONY-001': 'Scripts/rb_block07_sovereign_ceremony_001.py',
+        'RB-CSRB-DISBURSEMENT-001': 'Scripts/rb_csrb_disbursement_001.py',
+      };
+      const dispatched = dispatchSimplePythonRunbook(scriptByRunbook[runbookId]!, corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        const moving = runbookId === 'RB-BLOCK07-SOVEREIGN-CEREMONY-001' || runbookId === 'RB-CSRB-DISBURSEMENT-001';
+        await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+      }
+    } else if (runbookId === KORECHAIN_GENESIS_RESET_RUNBOOK_ID) {
+      const dispatched = await dispatchKorechainGenesisResetRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}; pvcDeleted=${dispatched.stdoutTail.includes('"pvcDeleted":true')}`);
+      }
+    } else if (runbookId === KORECHAIN_MONETARY_REDEPLOY_RUNBOOK_ID) {
+      const dispatched = await dispatchKorechainMonetaryRedeployRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-settlement-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+      }
+    } else if (runbookId === GENESIS_GAP_CLOSURE_RUNBOOK_ID) {
+      const dispatched = await dispatchGenesisGapClosureRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
       }
     } else if (runbookId === SENTINEL_RECOVERY_RUNBOOK_ID) {
       const dispatched = await dispatchSentinelRecoveryRunbook(corrId, runbookId, parameters);
