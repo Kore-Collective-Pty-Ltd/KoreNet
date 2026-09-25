@@ -39,34 +39,47 @@ spec:
             - values-prod-endpoints.yaml
             - values-{{region}}.yaml
           parameters:
-            # Recover the four services stuck in ImagePullBackOff on the pinned
-            # revision's :7.7.7 (which was never pushed to ACR). :77.7.39 is verified
-            # present in ACR for all four repos.
+            # :77.7.7 verified present in ACR for all four repos.
             - name: kore-aegis.image.tag
-              value: "77.7.39"
+              value: "77.7.7"
             - name: kore-praetor.image.tag
-              value: "77.7.39"
+              value: "77.7.7"
             - name: kore-veritas.image.tag
-              value: "77.7.39"
+              value: "77.7.7"
             - name: kore-diplomat.image.tag
-              value: "77.7.39"
+              value: "77.7.7"
             - name: sentinel-enforce.service.http.targetPort
               value: "80"
             - name: microsoftfabric-integration.serviceAccount.workloadIdentityClientId
               value: "153559a8-cfd1-4b80-b370-44b03a2ba721"
       ignoreDifferences:
+        # Secrets are operator-managed (Key Vault / CSI / kubectl injection) —
+        # the chart renders empty placeholders; never let a sync overwrite them.
         - group: ""
           kind: Secret
-          name: korenet-secrets
-          namespace: korenet
           jsonPointers:
             - /data
+        # Runtime tuning (env, probes, schedulability) is applied to the live
+        # fleet out-of-band; keep GitOps rollouts to image/spec changes so a
+        # sync cannot revert validated operational fixes.
         - group: apps
           kind: Deployment
-          name: korenet-akskoreneet-diplomat
-          namespace: korenet-umbrella
           jqPathExpressions:
-            - .spec.template.spec.containers[] | select(.name == "diplomat").env
+            - .spec.template.spec.containers[].env
+            - .spec.template.spec.containers[].envFrom
+            - .spec.template.spec.containers[].livenessProbe
+            - .spec.template.spec.containers[].readinessProbe
+            - .spec.template.spec.nodeSelector
+        - group: apps
+          kind: StatefulSet
+          jqPathExpressions:
+            - .spec.template.spec.containers[].env
+            - .spec.template.spec.containers[].envFrom
+            - .spec.template.spec.nodeSelector
+        - group: batch
+          kind: CronJob
+          jqPathExpressions:
+            - .spec.jobTemplate.spec.template.spec.nodeSelector
       syncPolicy:
         automated:
           prune: false
