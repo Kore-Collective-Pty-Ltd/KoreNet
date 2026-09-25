@@ -71,7 +71,7 @@ spec:
     spec:
       containers:
       - name: korenet-api
-        image: korenetsacr.azurecr.io/korenet/korenet-api:77.7.7
+        image: korenetsacr.azurecr.io/korenet/korenet-api:77.7.7@sha256:ba57235f2592cff47e065ad8a02922eaca6ce9741c96bd3834710fa608c332c0
         ports:
         - containerPort: 8080
           name: http

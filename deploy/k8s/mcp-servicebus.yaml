@@ -19,7 +19,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp
-          image: korenetsacr.azurecr.io/mcp/servicebus:77.7.7
+          image: korenetsacr.azurecr.io/mcp/servicebus:77.7.7@sha256:32259645d14dcf43ec74aebe3c9527160503b727a2ee4cfd8bfa81f3a23edcce
           imagePullPolicy: IfNotPresent
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           env:
