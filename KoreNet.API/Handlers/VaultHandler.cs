@@ -1579,7 +1579,7 @@ namespace KoreNet.API.Handlers
                     );
                     swiftMT103Reference = reference;
 
-                    var txtFile = $"SWIFT_MT103_CONFIRMATION_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
+                    var txtFile = $"MT103_INTERNAL_DRAFT_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
                     await System.IO.File.WriteAllTextAsync(txtFile, mt103);
 
                     pdfPath = await _pdf.GenerateMt103PdfAsync(doc, reference, utcNow);
@@ -3209,8 +3209,8 @@ namespace KoreNet.API.Handlers
             var proofOfReservesId = $"POR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var releaseCode = $"REL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var settlementId = $"SETTLE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var settlementId = $"KORE-INT-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var blockchainAnchor = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var kycAmlCertId = $"KYC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var drawdownId = $"DD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";

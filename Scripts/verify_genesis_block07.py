@@ -77,6 +77,29 @@ def main(argv=None) -> int:
         type=Path,
         help="Externally trusted public PEM certificate for co-signature verification.",
     )
+    parser.add_argument(
+        "--cosigner-key-id",
+        help="Key Vault key NAME of the declared sovereign co-signer.",
+    )
+    parser.add_argument(
+        "--cosigner-vault-ref",
+        help="Full Key Vault key identifier (kid) URI for the declared co-signer.",
+    )
+    parser.add_argument(
+        "--cosigner-thumbprint",
+        help="Hex thumbprint of the certificate anchoring the co-signer's trust chain.",
+    )
+    parser.add_argument(
+        "--cosigner-algorithm",
+        choices=("RS256", "ES256"),
+        default="RS256",
+        help="Algorithm of the externally trusted co-signer key.",
+    )
+    parser.add_argument(
+        "--cosigner-certificate",
+        type=Path,
+        help="Externally trusted public PEM certificate for co-signer verification.",
+    )
     args = parser.parse_args(argv)
     signer = None
     if (
@@ -92,6 +115,19 @@ def main(argv=None) -> int:
             )
         if args.signer_certificate and not args.signer_thumbprint:
             parser.error("--signer-certificate requires --signer-thumbprint")
+    cosigner = None
+    if (
+        args.cosigner_key_id
+        or args.cosigner_vault_ref
+        or args.cosigner_thumbprint
+        or args.cosigner_certificate
+    ):
+        if not (args.cosigner_key_id and args.cosigner_vault_ref):
+            parser.error(
+                "--cosigner-key-id and --cosigner-vault-ref must be given together"
+            )
+        if args.cosigner_certificate and not args.cosigner_thumbprint:
+            parser.error("--cosigner-certificate requires --cosigner-thumbprint")
     if args.prepare_signing_envelope and not (
         args.signer_key_id
         and args.signer_vault_ref
@@ -116,6 +152,18 @@ def main(argv=None) -> int:
                     else None
                 ),
             )
+        if args.cosigner_key_id and args.cosigner_vault_ref:
+            cosigner = SignerAuthority(
+                key_id=args.cosigner_key_id,
+                key_vault_ref=args.cosigner_vault_ref,
+                algorithm=args.cosigner_algorithm,
+                certificate_thumbprint=args.cosigner_thumbprint,
+                certificate_pem=(
+                    args.cosigner_certificate.read_bytes()
+                    if args.cosigner_certificate
+                    else None
+                ),
+            )
         envelope = _load_json(args.evidence_pack)
         known = _load_json(args.known_commitments) if args.known_commitments else None
         if known is not None and (
@@ -129,9 +177,12 @@ def main(argv=None) -> int:
             else None
         )
         if args.prepare_signing_envelope:
-            if (
-                not isinstance(envelope, dict)
-                or "sovereign_signature_base64" in envelope
+            if not isinstance(envelope, dict) or any(
+                field in envelope
+                for field in (
+                    "sovereign_signature_base64",
+                    "cosigner_signature_base64",
+                )
             ):
                 raise ValueError(
                     "Signing preparation requires an unsigned evidence envelope"
@@ -144,6 +195,13 @@ def main(argv=None) -> int:
                 "signer_certificate_thumbprint": signer.certificate_thumbprint,
                 "sovereign_signature_algorithm": signer.algorithm,
             }
+            if cosigner is not None:
+                envelope = {
+                    **envelope,
+                    "cosigner_key_id": cosigner.key_id,
+                    "cosigner_certificate_thumbprint": cosigner.certificate_thumbprint,
+                    "cosigner_signature_algorithm": cosigner.algorithm,
+                }
         result = verify_sealed_block07(
             envelope,
             verification_key=key,
@@ -151,6 +209,7 @@ def main(argv=None) -> int:
             known_commitments=known,
             expected_previous_block=args.expected_previous_block,
             signer_authority=signer,
+            cosigner_authority=cosigner,
         )
         if args.prepare_signing_envelope:
             required_checks = {"B07-15", "B07-16", "B07-17", "B07-18"}
@@ -168,24 +227,49 @@ def main(argv=None) -> int:
             load_trusted_signer_key(
                 signer.certificate_pem, signer.certificate_thumbprint, signer.algorithm
             )
-            signing_bytes = seal_signing_bytes(envelope, signer)
+            signing_requests = []
+            for authority, destination in (
+                (signer, "sovereign_signature_base64"),
+                (cosigner, "cosigner_signature_base64"),
+            ):
+                if authority is None:
+                    continue
+                if authority.certificate_pem is not None:
+                    load_trusted_signer_key(
+                        authority.certificate_pem,
+                        authority.certificate_thumbprint,
+                        authority.algorithm,
+                    )
+                request_bytes = seal_signing_bytes(envelope, authority)
+                signing_requests.append(
+                    {
+                        "algorithm": authority.algorithm,
+                        "keyId": authority.key_vault_ref,
+                        "signerKeyId": authority.key_id,
+                        "payloadBase64": base64.b64encode(request_bytes).decode(
+                            "ascii"
+                        ),
+                        "digestBase64": base64.b64encode(
+                            hashlib.sha256(request_bytes).digest()
+                        ).decode("ascii"),
+                        "signatureDestination": destination,
+                    }
+                )
+            primary = signing_requests[0]
             print(
                 json.dumps(
                     {
                         "status": "AWAITING_SIGNATURE",
                         "purpose": "BLOCK07_EVIDENCE_ATTESTATION",
-                        "algorithm": signer.algorithm,
-                        "keyId": signer.key_vault_ref,
-                        "signerKeyId": signer.key_id,
+                        "algorithm": primary["algorithm"],
+                        "keyId": primary["keyId"],
+                        "signerKeyId": primary["signerKeyId"],
                         "executionAuthorized": False,
                         "canonical": False,
-                        "payloadBase64": base64.b64encode(signing_bytes).decode(
-                            "ascii"
-                        ),
-                        "digestBase64": base64.b64encode(
-                            hashlib.sha256(signing_bytes).digest()
-                        ).decode("ascii"),
-                        "signatureDestination": "sovereign_signature_base64",
+                        "payloadBase64": primary["payloadBase64"],
+                        "digestBase64": primary["digestBase64"],
+                        "signatureDestination": primary["signatureDestination"],
+                        "signingRequests": signing_requests,
                         "envelope": envelope,
                         "verification": result.to_dict(),
                     },

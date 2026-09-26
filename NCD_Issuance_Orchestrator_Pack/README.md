@@ -32,7 +32,7 @@ NCD_Issuance_Orchestrator_Pack/
 │   ├── ncd-immediately-callable.json  # Template for immediately callable NCDs (0% interest, holder call right)
 │   ├── ncd-coupon-bearing.json        # Template for coupon-bearing NCDs (with interest rate and term sheet)
 │   └── ncd-zero-coupon.json           # Template for zero-coupon NCDs (0% interest, bullet payment)
-├── scripts/
+├── Scripts/
 │   ├── deploy-azure.ps1     # Azure deployment (App Config + policy)
 │   ├── deploy-aks.ps1       # AKS deployment (ConfigMap)
 │   └── call-ncd-orchestrator.ps1  # Caller script for Logic App
@@ -78,7 +78,7 @@ Deploy the NCD policy as a ConfigMap for Sentinel runtime validation:
 cd NCD_Issuance_Orchestrator_Pack
 
 # Run the AKS deployment script
-pwsh scripts/deploy-aks.ps1 -Namespace korenet
+pwsh Scripts/deploy-aks.ps1 -Namespace korenet
 ```
 
 This will create the `ncd-policy` ConfigMap in the `korenet` namespace. Then patch the Sentinel deployment to mount the policy:
@@ -99,7 +99,7 @@ Deploy the policy to Azure App Configuration for Logic App runtime validation:
 $env:AZ_SUBSCRIPTION_ID = "your-subscription-id"
 
 # Run the Azure deployment script
-pwsh scripts/deploy-azure.ps1 `
+pwsh Scripts/deploy-azure.ps1 `
   -SubscriptionId $env:AZ_SUBSCRIPTION_ID `
   -Location "southafricanorth" `
   -Env "prod" `
@@ -130,7 +130,7 @@ Invoke the Logic App directly using the caller script:
 
 ```powershell
 # Production orchestration run (uses config/production.json endpoint by default)
-pwsh scripts/call-ncd-orchestrator.ps1 `
+pwsh Scripts/call-ncd-orchestrator.ps1 `
   -Environment "production" `
   -PayloadFile "examples/payloads/example1.json" `
   -OutFile "response-example1.json"
@@ -139,7 +139,7 @@ pwsh scripts/call-ncd-orchestrator.ps1 `
 Or pass endpoint explicitly:
 
 ```powershell
-pwsh scripts/call-ncd-orchestrator.ps1 `
+pwsh Scripts/call-ncd-orchestrator.ps1 `
   -Endpoint "https://prod-90.eastus.logic.azure.com:443/workflows/4307cf29ad58464d8edf5f72b6760995/triggers/manual/paths/invoke?api-version=2019-05-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=mrFVJ_9QQoPri9N0N-_m9YoIMTsE_q_PdVepiLuq56g" `
   -PayloadFile "examples/payloads/example1.json" `
   -OutFile "response-example1.json"

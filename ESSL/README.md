@@ -103,7 +103,7 @@ ESSL/
 │   └── scoring-service/      # Criticality/fragility scoring
 ├── ui/                       # React + TypeScript dashboard
 ├── shared/python/essl_common/ # Shared Python libraries
-├── scripts/                  # seed.py, run_sample.py
+├── Scripts/                  # seed.py, run_sample.py
 ├── infra/
 │   ├── terraform/            # Azure IaC
 │   └── helm/                 # Kubernetes Helm charts

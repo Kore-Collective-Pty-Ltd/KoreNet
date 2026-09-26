@@ -333,7 +333,7 @@ namespace KoreNet.API.Services
             };
 
             var mt103 = await GenerateSWIFTMT103WithACKAsync(result);
-            pack.SWIFTMT103Path = await SaveDocumentAsync($"MT103_{result.TransferId}.txt", mt103);
+            pack.SWIFTMT103Path = await SaveDocumentAsync($"MT103_INTERNAL_DRAFT_{result.TransferId}.txt", mt103);
 
             var proofSlip = await GenerateProofSlipAsync(result);
             pack.ProofSlipPath = await SaveDocumentAsync($"ProofSlip_{result.TransferId}.json", proofSlip);

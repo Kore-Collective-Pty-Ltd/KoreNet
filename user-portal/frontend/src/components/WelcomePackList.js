@@ -227,7 +227,7 @@ function WelcomePackList({ user, onLogout }) {
           <ul>
             <li>README.md - Comprehensive integration guide</li>
             <li>config/ - Bank-specific configuration files</li>
-            <li>scripts/ - Deployment and pairing scripts</li>
+            <li>Scripts/ - Deployment and pairing scripts</li>
             <li>docs/ - API documentation and examples</li>
             <li>templates/ - Certificate and compliance templates</li>
           </ul>

@@ -60,7 +60,7 @@ Invoke-WebRequest -Uri 'https://api.korenet.cloud/api/ping' -Headers @{ Authoriz
 ```
 
 Troubleshooting
-- If you see connection timeouts to api.korenet.cloud, do the network triage documented in repository `scripts/diagnostics.md` (DNS, TCP 443, traceroute, proxy). Example steps are included in the repo `scripts/`.
+- If you see connection timeouts to api.korenet.cloud, do the network triage documented in repository `Scripts/diagnostics.md` (DNS, TCP 443, traceroute, proxy). Example steps are included in the repo `Scripts/`.
 - If Key Vault access fails, ensure the running principal has `get` secret permission in the Key Vault's access policies or via Azure RBAC.
 
 Security and rotation

@@ -24,10 +24,10 @@ Write-Host "Using Python: $PythonExe"
 
 Write-Host "Installing test dependencies (grpcio, PyJWT, PyPDF2)"
 & $PythonExe -m pip install --upgrade pip | Out-Null
-& $PythonExe -m pip install grpcio PyJWT PyPDF2 | Tee-Object -FilePath .\scripts\pip_install.log
+& $PythonExe -m pip install grpcio PyJWT PyPDF2 | Tee-Object -FilePath .\Scripts\pip_install.log
 
 Write-Host "Running conflict scanner..."
-& $PythonExe .\scripts\list_conflicts.py | Tee-Object -FilePath .\scripts\conflicts_found.txt
+& $PythonExe .\Scripts\list_conflicts.py | Tee-Object -FilePath .\Scripts\conflicts_found.txt
 
 Write-Host "Running pytest (unit tests under 'tests/' only)"
 & $PythonExe -m pytest tests/ -q 2>&1 | Tee-Object -FilePath .\pytest_unit_log.txt

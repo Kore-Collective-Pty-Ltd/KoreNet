@@ -41,7 +41,7 @@ contract AFRIToken is
     bytes32 public constant TREASURER_ROLE   = keccak256("TREASURER_ROLE");
     bytes32 public constant COMPLIANCE_ROLE  = keccak256("COMPLIANCE_ROLE");
 
-    uint256 public constant INITIAL_SUPPLY = 2_000_000_000 * 1e18;
+    uint256 public constant INITIAL_SUPPLY = 10_000_000_000_000 * 1e18;
     uint256 public constant MIN_STAKE      = 1_000 * 1e18;
     uint256 public constant MIN_LOCK_DAYS  = 30;
     uint256 public constant MAX_LOCK_DAYS  = 365 * 4; // 4-year cap

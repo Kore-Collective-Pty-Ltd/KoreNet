@@ -39,7 +39,7 @@ namespace KoreNet.API.Services
             var baseDir = AppContext.BaseDirectory;
             var outDir = Path.Combine(baseDir, "payment_confirmations");
             Directory.CreateDirectory(outDir);
-            var fileName = $"SWIFT_MT103_CONFIRMATION_{refId}_{utcNow:yyyyMMdd_HHmmss}.pdf";
+            var fileName = $"MT103_INTERNAL_DRAFT_{refId}_{utcNow:yyyyMMdd_HHmmss}.pdf";
             var filePath = Path.Combine(outDir, fileName);
 
             var amountStr = doc.Amount.ToString("N2", CultureInfo.InvariantCulture);
@@ -173,7 +173,7 @@ namespace KoreNet.API.Services
             var outDir = Path.Combine(baseDir, "payment_confirmations");
             if (Directory.Exists(outDir))
             {
-                var files = Directory.GetFiles(outDir, $"SWIFT_MT103_CONFIRMATION_{transferId}_*.pdf")
+                var files = Directory.GetFiles(outDir, $"MT103_INTERNAL_DRAFT_{transferId}_*.pdf")
                                      .OrderByDescending(f => f)
                                      .ToArray();
                 if (files.Length > 0)

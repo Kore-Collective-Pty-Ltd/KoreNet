@@ -11,7 +11,7 @@ azure-postgresql-migration/
 │   ├── main.tf                      # Azure resource provisioning
 │   ├── variables.tf                 # Terraform variables
 │   └── outputs.tf                   # Terraform outputs
-├── scripts/
+├── Scripts/
 │   ├── provision_azure.sh           # Azure CLI provisioning
 │   ├── create_dms_task.json         # DMS task template
 │   ├── migrate_pg_dump.sh           # pg_dump/pg_restore migration
@@ -116,7 +116,7 @@ export ADMIN_PW="YourSecurePassword123!"
 export LOCATION="eastus"
 
 # Run provisioning script
-./scripts/provision_azure.sh
+./Scripts/provision_azure.sh
 ```
 
 ### Step 2: Configure Migration
@@ -158,7 +158,7 @@ Best for:
 
 ```bash
 # Run migration
-./scripts/migrate_pg_dump.sh --config config/migration.env
+./Scripts/migrate_pg_dump.sh --config config/migration.env
 ```
 
 **Option B: Azure DMS (Near-Zero Downtime)**
@@ -175,9 +175,9 @@ export DMS_SERVICE="korenet-dms"
 export DMS_PROJECT="pg-migration"
 
 # Create and start migration task
-./scripts/migrate_dms.sh --action create --config config/dms.env
-./scripts/migrate_dms.sh --action start
-./scripts/migrate_dms.sh --action monitor
+./Scripts/migrate_dms.sh --action create --config config/dms.env
+./Scripts/migrate_dms.sh --action start
+./Scripts/migrate_dms.sh --action monitor
 ```
 
 ### Step 4: Validate Migration
@@ -185,11 +185,11 @@ export DMS_PROJECT="pg-migration"
 ```bash
 # Run validation on source
 PGPASSWORD=$SRC_PW psql -h $SRC_HOST -U $SRC_USER -d $SRC_DB \
-  -f scripts/validation_checks.sql > source_validation.txt
+  -f Scripts/validation_checks.sql > source_validation.txt
 
 # Run validation on target
 PGPASSWORD=$TGT_PW psql -h $TGT_HOST -U $TGT_USER -d $TGT_DB \
-  -f scripts/validation_checks.sql > target_validation.txt
+  -f Scripts/validation_checks.sql > target_validation.txt
 
 # Compare results
 diff source_validation.txt target_validation.txt
@@ -202,14 +202,14 @@ diff source_validation.txt target_validation.txt
 cat runbook/checklists.md
 
 # Execute cutover
-./scripts/cutover.sh --config config/cutover.env
+./Scripts/cutover.sh --config config/cutover.env
 ```
 
 ### Step 6: Post-Migration Tasks
 
 ```bash
 # Rotate secrets (recommended)
-./scripts/rotate_secrets.sh --config config/secrets.env
+./Scripts/rotate_secrets.sh --config config/secrets.env
 
 # Monitor for 72 hours
 # Then decommission source database
@@ -282,10 +282,10 @@ If issues occur after cutover:
 
 ```bash
 # Execute rollback
-./scripts/rollback.sh --config config/cutover.env
+./Scripts/rollback.sh --config config/cutover.env
 
 # For forced rollback (skip confirmations)
-./scripts/rollback.sh --config config/cutover.env --force
+./Scripts/rollback.sh --config config/cutover.env --force
 ```
 
 **Rollback Triggers:**

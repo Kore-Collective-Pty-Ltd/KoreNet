@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 
 RUNBOOK_ID = "RB-EMP001-JAN-PAYROLL-VERIFY-001"
 RECON_MODULE_CANDIDATES = [
-    "scripts/generate_emp001_honest_reconciliation.py",
+    "Scripts/generate_emp001_honest_reconciliation.py",
     "Scripts/generate_emp001_honest_reconciliation.py",
 ]
 OUT = "artifacts/reconciliation/emp001_january_verification_result.json"

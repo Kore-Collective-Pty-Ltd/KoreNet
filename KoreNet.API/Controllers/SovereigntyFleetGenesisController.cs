@@ -431,7 +431,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("[UETR] Repair: Permanent={Permanent}", request.Permanent);
 
-            var repairId = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var repairId = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var timestamp = DateTime.UtcNow;
 
             IActionResult result = Ok(new
