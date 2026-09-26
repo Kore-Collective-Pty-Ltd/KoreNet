@@ -34,6 +34,30 @@ vaults:
       - EFT
       - SWIFT
 
+  # KCSA-MASTER-TO-INVESTEC-NOSTRO-20260926 - owner instruction 2026-09-26:
+  # KCSA master vault moved from Standard Bank custodian to the Investec
+  # "Marjorie" nostro (50023258486 = Marjorie Bingham sweep nostro).
+  - vault_id: kcsa_vault
+    vault_name: KCSA Institutional Vault (KCSA Master Vault)
+    currency: ZAR
+    role: master_vault_nostro
+    state: PAIRED
+    ssi_ref: KORE-INV-SETTLEMENT-ZAR-001
+    swift_bic: IVESZAJJ
+    bank_name: Investec Bank Limited
+    account_ref: "50023258486"
+    treasury_account_id: SOV-IVESZAJJ-50023258486
+    nostro_ref: INVESTEC-NOSTRO-50023258486
+    pairing_row_id: PAIR-KCSA-INVESTEC-NOSTRO-58486
+    linked_account_id: lba-bryan-kcsa-institutional
+    railsync_node: korenet.bank-rail.investec.production.southafricanorth
+    movedFrom: Standard Bank
+    correlationId: KCSA-MASTER-TO-INVESTEC-NOSTRO-20260926
+    rails:
+      - RTGS
+      - EFT
+      - SWIFT
+
 hubToCorridor:
   pairing_id: INVESTEC-VAULT-PAIRING-001
   from_vault_id: FNB_ZAR_NOMFC_PRIMARY
