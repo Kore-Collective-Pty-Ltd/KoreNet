@@ -22,7 +22,7 @@ if repo_root not in sys.path:
     sys.path.insert(0, repo_root)
 
 # pywin32 ships a `scripts` namespace package under win32/scripts that shadows
-# our local scripts/ package (which is a regular package with __init__.py).
+# our local Scripts/ package (which is a regular package with __init__.py).
 # Boot-strap local packages that are shadowed by namespace packages
 # (pywin32 ships a `scripts` namespace at win32/scripts; we do the same
 # for `tools` as a precaution).

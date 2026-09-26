@@ -14,7 +14,7 @@ import { Capture } from './Capture';
 import type { AuditEvent, CaseRecord, Configuration, EvidenceKind, OperationsStatus, Profile } from './types';
 import './style.css';
 
-const emptyProfile: Profile = { fullName: '', dateOfBirth: '', country: '', address: '', documentType: 'passport' };
+const emptyProfile: Profile = { fullName: '', dateOfBirth: '', country: '', address: '', documentType: 'passport', idNumber: '' };
 const steps = ['Your details', 'Identity documents', 'Selfie', 'Submit'];
 const statusLabel = (value: string) => value === 'approved' ? 'Documentary review approved' : value.replaceAll('_', ' ');
 interface InstallEvent extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }>; }
@@ -228,7 +228,7 @@ function KoreKYC() {
           {roles.includes('Kyc.Reviewer') && <button className={tab === 'review' ? 'nav-item active' : 'nav-item'} aria-current={tab === 'review' ? 'page' : undefined} disabled={busy} onClick={() => navigate('review')}><ClipboardCheck size={19} />Review queue</button>}
           {roles.includes('Kyc.Reviewer') && <button className={tab === 'operations' ? 'nav-item active' : 'nav-item'} aria-current={tab === 'operations' ? 'page' : undefined} disabled={busy} onClick={() => navigate('operations')}><Activity size={19} />Operations</button>}
         </nav>
-        <div className="sidebar-bottom"><ShieldCheck size={23} /><strong>Identity. With evidence.</strong><span>KoreNation Sovereign Grade</span><small>KoreKYC / 0.3.0</small></div>
+        <div className="sidebar-bottom"><ShieldCheck size={23} /><strong>Identity. With evidence.</strong><span>KoreNation Sovereign Grade</span><small>KoreKYC / 77.7.7 · OMEGA_FULL</small></div>
       </aside>
       <main id="workspace-main" tabIndex={-1} aria-busy={busy}>
         {!online && <div className="banner warning" role="status"><WifiOff size={18} />Offline. New photos are unsent and remain in memory until this screen closes.</div>}
@@ -282,6 +282,12 @@ function KoreKYC() {
                   <label className="wide">Full legal name<input autoComplete="name" name="fullName" maxLength={160} required minLength={2} value={profile.fullName} onChange={event => setProfile({ ...profile, fullName: event.target.value })} /></label>
                   <label>Date of birth<input type="date" autoComplete="bday" required max={new Date(Date.now() - 86400000).toISOString().slice(0, 10)} value={profile.dateOfBirth} onChange={event => setProfile({ ...profile, dateOfBirth: event.target.value })} /></label>
                   <label>Country code<input autoComplete="country" required pattern="[A-Z]{2}" maxLength={2} placeholder="ZA" value={profile.country} onChange={event => setProfile({ ...profile, country: event.target.value.toUpperCase() })} /></label>
+                  <label className="wide">Identity number<input autoComplete="off" required minLength={4} maxLength={30} inputMode="numeric"
+                    pattern={profile.country === 'ZA' ? '\\d{13}' : '[A-Za-z0-9][A-Za-z0-9 -]{3,29}'}
+                    title={profile.country === 'ZA' ? 'South African ID: 13 digits (YYMMDDSSSSCAZ)' : 'Passport or national identity number'}
+                    placeholder={profile.country === 'ZA' ? '13-digit ID number' : 'Identity number'}
+                    value={profile.idNumber} onChange={event => setProfile({ ...profile, idNumber: event.target.value })} />
+                    <small className="field-hint">{profile.country === 'ZA' ? 'The 13-digit number on your green barcoded ID or smart ID card.' : 'The number on your passport or national identity document.'}</small></label>
                   <label className="wide">Residential address<textarea autoComplete="street-address" required minLength={10} maxLength={500} rows={3} value={profile.address} onChange={event => setProfile({ ...profile, address: event.target.value })} /></label>
                   <label className="wide">Identity document<select value={profile.documentType} onChange={event => setProfile({ ...profile, documentType: event.target.value as Profile['documentType'] })}><option value="passport">Passport</option><option value="identity_card">Identity card</option></select></label>
                 </div>
@@ -316,7 +322,7 @@ function KoreKYC() {
           </section>}
           {step === 3 && editable && tab === 'application' && <section className="form-section">
             <div className="section-heading"><h2>Review your application</h2><ClipboardCheck size={21} /></div>
-            <dl className="summary-grid"><div><dt>Applicant</dt><dd>{profile.fullName}</dd></div><div><dt>Document</dt><dd>{profile.documentType === 'passport' ? 'Passport' : 'Identity card'}</dd></div><div><dt>Evidence received</dt><dd>{record?.evidence.length || 0} files</dd></div><div><dt>Biometric verification</dt><dd>Not verified</dd></div></dl>
+            <dl className="summary-grid"><div><dt>Applicant</dt><dd>{profile.fullName}</dd></div><div><dt>Identity number</dt><dd>{profile.idNumber ? `••••${profile.idNumber.slice(-4)}` : 'Not captured'}</dd></div><div><dt>Document</dt><dd>{profile.documentType === 'passport' ? 'Passport' : 'Identity card'}</dd></div><div><dt>Evidence received</dt><dd>{record?.evidence.length || 0} files</dd></div><div><dt>Biometric verification</dt><dd>Not verified</dd></div></dl>
             <label className="checkbox-label"><input type="checkbox" checked={acknowledged} onChange={event => setAcknowledged(event.target.checked)} />I confirm these details and images are mine and are accurate.</label>
             <div className="form-footer"><button className="secondary" disabled={busy} onClick={() => moveStep(2)}><ArrowLeft size={17} />Back</button><button className="primary" disabled={!allowed || busy || !acknowledged || !documentsReady || !evidenceReady('selfie')} onClick={() => void act(async current => { const result = await kyc.submit(record!); if (!current()) return; setRecord(result); setAcknowledged(false); setNotice('Application submitted for human review.'); })}><Check size={17} />{busy ? 'Submitting' : 'Submit application'}</button></div>
           </section>}

@@ -430,7 +430,7 @@ test('recovery through encrypted SQLite survives closing and reopening the store
   let store = new Store(path, key, 30);
   const actor = { tenantId: 'test-tenant', subject: 'test-owner', roles: ['Kyc.Applicant'] };
   try {
-    const record = createCase(actor, {}, 'test-v1');
+    const record = createCase(actor, { fullName: 'FICTIONAL-RECOVERY', idNumber: '9001015678088' }, 'test-v1');
     const trusted = { ...binding(), caseId: record.id };
     record.status = 'submitted';
     record.biometric.binding = trusted;

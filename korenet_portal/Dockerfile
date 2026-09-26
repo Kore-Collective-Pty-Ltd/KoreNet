@@ -24,7 +24,7 @@ WORKDIR /app
 #
 #   docker build -f korenet_portal/Dockerfile -t korenet-portal:7.7.12 .
 #
-# We need access to ``welcome-packs/`` and ``scripts/build_welcome_packs.py``
+# We need access to ``welcome-packs/`` and ``Scripts/build_welcome_packs.py``
 # at build time so the per-tenant welcome-pack ZIPs can be assembled INSIDE
 # the container (rather than relying on a pre-build step that may not have
 # been run).

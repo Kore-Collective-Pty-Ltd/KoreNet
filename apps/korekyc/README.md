@@ -77,7 +77,7 @@ the chosen Node runtime before deployment.
 ```powershell
 Set-Location apps/korekyc
 npm ci
-node scripts/assets.mjs
+node Scripts/assets.mjs
 npm test
 npm run build
 npm run server
@@ -176,7 +176,7 @@ and isolated container verifier. From the module directory:
 
 ```powershell
 docker build -t korenet-local/korekyc:0.3.0-internal .
-node scripts/verify-container.mjs korenet-local/korekyc:0.3.0-internal
+node Scripts/verify-container.mjs korenet-local/korekyc:0.3.0-internal
 ```
 
 The final image runs as `node` (UID 1000) and includes the compiled PWA, production
@@ -205,7 +205,7 @@ Requires JDK 21, Android SDK, accepted SDK licenses and a supported build-tools 
 The build may download the required Android 35 platform through Gradle.
 
 ```powershell
-./scripts/build-android.ps1
+./Scripts/build-android.ps1
 ```
 
 Override `-JavaHome` and `-AndroidHome` for other installations. This script generates

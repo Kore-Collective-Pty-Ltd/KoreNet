@@ -1,20 +1,30 @@
 runbookId: RB-GENESIS-BRIDGE-ARENA-GAP-CLOSURE-001
 title: Genesis to Continental Bridge and Arena Evidence-Gated Gap Closure
 version: "1.0.0"
-status: PROPOSED_NOT_EXECUTABLE
+status: IMPLEMENTED
 risk: CRITICAL
 registration:
-  registered: false
-  executable: false
-  disabledForExecution: true
-  directExecutionSupported: false
-  implementationStatus: PLAN_ONLY_NO_DISPATCHER
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: STAGE_EVIDENCE_TRACKER
   preparationApproved: true
   executionApproved: false
   blockedReason: >-
-    This is a staged gap-closure proposal, not a master financial executor.
-    No aggregate approval can substitute for stage-specific approvals,
-    external evidence or separately registered state-changing runbooks.
+    Registered as a stage-evidence tracker only: it hash-verifies declared
+    evidence, binds stage approvals and enforces stage ordering S01..S10,
+    emitting a hash-addressed receipt per stage. It never executes financial
+    or chain work — stage-specific approvals and separately registered
+    state-changing runbooks remain required.
+implementation:
+  adapter: Tools/runbook-executor/src/genesisGapClosureRunbook.ts
+  dispatcher: Tools/runbook-executor/src/index.ts
+  adapterChangesApplied: true
+  dispatcherChangesApplied: true
+  runtimePrerequisites:
+    - KORENET_EVIDENCE_DIR (or GENESIS_ROLLOUT_EVIDENCE_DIR) on the mounted evidence volume
+    - a stage-approval document per stage binding {stage, evidenceSha256, approverKeyId, status: APPROVED}
 scope:
   repository: Kore-Collective-Pty-Ltd/KoreNet
   sourceBrief: Owner's Continental Bridge, Arena and canonical Genesis Block 07 request, sections 0-35.

@@ -7,8 +7,8 @@ Wires FullChainMasterOrchestrator for sovereign go-live:
   - Phase 4 AUTONOMY_VERIFY: re-reads GET /governance/state
 
 Usage (from workspace root, after loading env):
-    . .\\scripts\\load_fcmo_env.ps1
-    .venv\\Scripts\\python.exe scripts\\run_fcmo_full.py
+    . .\\Scripts\\load_fcmo_env.ps1
+    .venv\\Scripts\\python.exe Scripts\\run_fcmo_full.py
 
 Expected success output:
     {

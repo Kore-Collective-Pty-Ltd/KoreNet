@@ -50,7 +50,7 @@ SKIP_FILE_PATTERNS = {
     "PRODUCTION_STUB_AUDIT_REPORT.md",
     "production_compliance_audit.py",
     "comprehensive_topology_validation.py",
-    "scripts/generate_triage_csv.py",
+    "Scripts/generate_triage_csv.py",
     "tests/test_fail_gate_enforcer.py",
     "tests/test_sovereign_engines.py",
 }

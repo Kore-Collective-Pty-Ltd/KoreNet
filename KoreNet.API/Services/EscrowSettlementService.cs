@@ -95,7 +95,7 @@ namespace KoreNet.API.Services
             EscrowSettlementRequest request, 
             CancellationToken ct = default)
         {
-            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var result = new EscrowSettlementResult
             {
                 InitiatedAt = DateTime.UtcNow,

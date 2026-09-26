@@ -79,7 +79,7 @@ $env:VECTOR_ZULU_PFX_PASS = "<from CREDENTIALS.env>"
 Pairing script (ops-side, already run or available on request):
 
 ```bash
-python scripts/pair_vector_zulu_vault.py
+python Scripts/pair_vector_zulu_vault.py
 ```
 
 ---

@@ -46,7 +46,7 @@ dispatches funds:
 ```bash
 source .venv/bin/activate
 export STDBANK_OPERATOR_APPROVAL_SCOPE=STDBANK_PACS008_USD_1B_ELAINE_PAPA_T0
-python scripts/standard_bank/preflight_standard_bank_pacs008_1b_elaine_papa.py --fail-on-red
+python Scripts/standard_bank/preflight_standard_bank_pacs008_1b_elaine_papa.py --fail-on-red
 ```
 
 The report is written under `artifacts/standard_bank_pacs008/` and contains
@@ -59,7 +59,7 @@ Vault:
 
 ```bash
 export STDBANK_OPERATOR_APPROVAL_KEYVAULT_NAME=koreconfigsa
-python scripts/standard_bank/approve_standard_bank_pacs008_1b_elaine_papa.py \
+python Scripts/standard_bank/approve_standard_bank_pacs008_1b_elaine_papa.py \
   --ensure-keyvault-secret
 ```
 
@@ -69,7 +69,7 @@ Only the authorized signer may run this step:
 
 ```bash
 export STDBANK_OPERATOR_APPROVAL_SECRET_NAME=STDBANK-OPERATOR-APPROVAL-SECRET
-python scripts/standard_bank/approve_standard_bank_pacs008_1b_elaine_papa.py \
+python Scripts/standard_bank/approve_standard_bank_pacs008_1b_elaine_papa.py \
   --actor bryan@korenet.cloud \
   --approval-scope STDBANK_PACS008_USD_1B_ELAINE_PAPA_T0 \
   --valid-for-minutes 15
@@ -93,7 +93,7 @@ Execute only after the green preflight and authorized approval exports are in th
 same shell:
 
 ```bash
-python scripts/standard_bank/execute_standard_bank_pacs008_1b_elaine_papa.py
+python Scripts/standard_bank/execute_standard_bank_pacs008_1b_elaine_papa.py
 ```
 
 The executor fails closed unless:
@@ -110,7 +110,7 @@ The executor fails closed unless:
 After confirmed settlement, retrieve all bank-issued documents:
 
 ```bash
-python scripts/standard_bank/retrieve_standard_bank_1b_payment_documents.py
+python Scripts/standard_bank/retrieve_standard_bank_1b_payment_documents.py
 ```
 
 This retrieves from Standard Bank API:

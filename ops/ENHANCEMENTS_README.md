@@ -21,7 +21,7 @@ This enhanced version adds comprehensive integration orchestration, real-time mo
 
 ```
 /home/ubuntu/repos/KoreNet/ops/
-├── scripts/
+├── Scripts/
 │   ├── diag-api-autoheal.sh              # Core auto-healing script
 │   ├── rollback-api.sh                   # Rollback & recovery
 │   ├── integration-orchestrator.py       # 🆕 Main orchestration engine
@@ -275,13 +275,13 @@ sudo python3 /home/ubuntu/repos/KoreNet/ops/scripts/validation-suite.py
 cd /home/ubuntu/repos/KoreNet/ops
 
 # Make all scripts executable
-chmod +x scripts/*.sh scripts/*.py
+chmod +x Scripts/*.sh Scripts/*.py
 
 # Install Python dependencies
 pip3 install flask requests
 
 # Install systemd services
-sudo ./scripts/install-services.sh
+sudo ./Scripts/install-services.sh
 
 # Verify installation
 sudo systemctl status korenet-dashboard

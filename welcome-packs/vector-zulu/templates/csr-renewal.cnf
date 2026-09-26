@@ -12,7 +12,7 @@
 #     -out certificates/vector-zulu-client-new.csr
 #
 #   Then submit the CSR to the KoreNet CA for signing:
-#     pwsh -File scripts/issue_vector_zulu_mtls_cert.ps1
+#     pwsh -File Scripts/issue_vector_zulu_mtls_cert.ps1
 #   (the script handles signing with the KoreNet Issuing CA G1 automatically)
 #
 # Key requirements:
@@ -69,7 +69,7 @@ email.2            = vector-zulu-admin@korenet.cloud
 #
 # Step 2 — Submit CSR for signing (full automated path):
 #
-#   pwsh -File scripts/issue_vector_zulu_mtls_cert.ps1
+#   pwsh -File Scripts/issue_vector_zulu_mtls_cert.ps1
 #
 #   The script will:
 #   - Sign with the KoreNet Issuing CA G1 private key

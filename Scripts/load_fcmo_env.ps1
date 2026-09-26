@@ -3,12 +3,12 @@
     Load all FCMO sovereign go-live env vars from Azure Key Vault koreconfigsa.
 
 .DESCRIPTION
-    PowerShell equivalent of scripts/fcmo_env.sh.
+    PowerShell equivalent of Scripts/fcmo_env.sh.
     Python equivalent: Scripts/load_fcmo_env.py
     Dot-source this script to load env vars into the current shell:
 
-        . .\scripts\load_fcmo_env.ps1
-        .venv\Scripts\python.exe scripts\run_fcmo_full.py
+        . .\Scripts\load_fcmo_env.ps1
+        .venv\Scripts\python.exe Scripts\run_fcmo_full.py
 
     Requires: az CLI authenticated to the KoreNet subscription.
     All secrets come from Azure Key Vault — never hardcoded.

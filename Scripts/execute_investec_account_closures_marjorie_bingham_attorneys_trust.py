@@ -268,7 +268,7 @@ CLOSURE_TARGETS: List[Dict[str, str]] = [
 
 
 # -----------------------------------------------------------------------------
-# Authentication helpers (JWT + LICK) — mirrors scripts/execute_investec_*.py
+# Authentication helpers (JWT + LICK) — mirrors Scripts/execute_investec_*.py
 # -----------------------------------------------------------------------------
 
 
