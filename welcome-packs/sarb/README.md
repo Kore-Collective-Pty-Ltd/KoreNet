@@ -7,7 +7,7 @@ Welcome to the KoreNet Universal Payment Gateway integration for the South Afric
 ## Package Contents
 
 - `config/` - Configuration files for SARB integration
-- `scripts/` - Deployment and integration scripts
+- `Scripts/` - Deployment and integration scripts
 - `docs/` - API documentation and integration guides
 - `templates/` - Certificate and compliance templates
 
@@ -40,7 +40,7 @@ az account set --subscription <your-subscription-id>
 
 ```bash
 # Navigate to scripts directory
-cd scripts/
+cd Scripts/
 
 # Make deployment script executable
 chmod +x deploy_sarb_integration.sh
@@ -234,7 +234,7 @@ Configure alerts for:
 **Solution**: Verify SARB credentials and ensure regulatory database connectivity.
 
 ```bash
-./scripts/test_sarb_connectivity.sh
+./Scripts/test_sarb_connectivity.sh
 ```
 
 #### Issue: Settlement Timeouts
@@ -250,7 +250,7 @@ kubectl logs -n korenet deployment/koresettlement -f
 **Solution**: Refresh TLS certificates from Azure Key Vault.
 
 ```bash
-./scripts/refresh_sarb_certificates.sh
+./Scripts/refresh_sarb_certificates.sh
 ```
 
 ## Support

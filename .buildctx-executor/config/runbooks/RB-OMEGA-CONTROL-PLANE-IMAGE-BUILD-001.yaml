@@ -1,0 +1,41 @@
+runbookId: RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001
+version: "1.0.0"
+status: ACTIVE
+title: OMEGA Control Plane Images Build Only
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  deploymentPerformed: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  exactCurrentMainRequired: true
+  governedDispatcherActor: korenet-mcp-github[bot]
+  immutableActionCommitPinsRequired: true
+  immutableDigestReceiptRequired: true
+  spdxSbomRequired: true
+  githubBuildProvenanceRequired: true
+  cryptographicProvenanceVerificationRequired: true
+
+requiredParameters:
+  - sourceSha
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+images:
+  - repository: korenetsacr.azurecr.io/koreorchestrator
+    dockerfile: KoreOrchestrator.Module/Dockerfile
+  - repository: korenetsacr.azurecr.io/koreaudit
+    dockerfile: KoreAudit.Module/Dockerfile
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_omega_control_plane_image_build_001.py
+  workflow: .github/workflows/omega-control-plane-image-build.yml

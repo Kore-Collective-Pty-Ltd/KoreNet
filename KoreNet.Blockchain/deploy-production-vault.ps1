@@ -44,7 +44,7 @@ Write-Host "🚀 Starting production deployment..." -ForegroundColor Green
 Write-Host ""
 
 # Deploy Central Bank Ghana Vault to Ethereum Mainnet
-$deployResult = & npx hardhat run scripts/deploy-central-bank-ghana-vault.js --network ethereum
+$deployResult = & npx hardhat run Scripts/deploy-central-bank-ghana-vault.js --network ethereum
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host ""

@@ -149,3 +149,11 @@ kn-purge/
 
 # Local environment and operational state; never commit.
 .env
+.buildctx-executor/
+run-artifacts/
+
+# Case-collision guard: lowercase scripts/ was a duplicate of Scripts/ (removed)
+/scripts/
+
+# Nested scratch clone of this repo (not a real submodule) - untracked
+korenet-fresh/

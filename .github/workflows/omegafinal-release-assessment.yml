@@ -8,7 +8,7 @@ on:
       - 'tests/test_omegafinal_release_assessment.py'
       - 'tests/test_omegafinal_software_inventory.py'
       - 'Scripts/Invoke-KoreNetVerificationSuite.ps1'
-      - 'scripts/Invoke-KoreNetVerificationSuite.ps1'
+      - 'Scripts/Invoke-KoreNetVerificationSuite.ps1'
       - 'Tools/mcp-verification-server/**'
       - 'tests/test_verification_suite_skip_cluster.py'
       - 'docs/omegafinal-release-assessment.md'

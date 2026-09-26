@@ -3,9 +3,9 @@
 Resolve Git conflict markers in Python files by preferring the HEAD (main) block.
 
 Usage:
-  python scripts/resolve_conflicts_prefer_main.py         # dry-run, lists conflicts
-  python scripts/resolve_conflicts_prefer_main.py --apply # apply edits in-place
-  python scripts/resolve_conflicts_prefer_main.py --apply --commit # apply and git commit
+  python Scripts/resolve_conflicts_prefer_main.py         # dry-run, lists conflicts
+  python Scripts/resolve_conflicts_prefer_main.py --apply # apply edits in-place
+  python Scripts/resolve_conflicts_prefer_main.py --apply --commit # apply and git commit
 
 The script is conservative: by default it only reports files and conflict counts.
 When `--apply` is used it replaces the conflict markers and keeps the top block (HEAD/main).

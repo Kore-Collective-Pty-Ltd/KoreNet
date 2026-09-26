@@ -7,7 +7,7 @@ Module:
 
 Container build:
 - `DeploymentOrchestrator.Module/Dockerfile`
-- `scripts/build-deployment-orchestrator-image.ps1`
+- `Scripts/build-deployment-orchestrator-image.ps1`
 
 Endpoints:
 - `POST /api/v1/deployment-orchestrator/deploy-all`
@@ -98,7 +98,7 @@ Unresolved fields still need operator values:
 
 See:
 - `docs/deployment-orchestrator-preset.sample.json`
-- `scripts/invoke-deployment-orchestrator.ps1`
+- `Scripts/invoke-deployment-orchestrator.ps1`
 - `docs/deployment-orchestrator-client.swift`
 
 ## Swift Client
@@ -121,7 +121,7 @@ Local Docker build:
 - `docker build -f DeploymentOrchestrator.Module/Dockerfile -t deploymentorchestrator:7.7.7 .`
 
 If local Docker is unavailable, use ACR build instead:
-- `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-deployment-orchestrator-image.ps1`
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\Scripts\build-deployment-orchestrator-image.ps1`
 
 ## Notes
 

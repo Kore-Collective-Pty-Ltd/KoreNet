@@ -10,7 +10,7 @@
  *                         Example: DAILY_MINT_LIMIT=50000000 means 50M KoreStable/day.
  *
  * Usage:
- *   npx hardhat run --network korechain scripts/deploy-kore-payment-mirror.js
+ *   npx hardhat run --network korechain Scripts/deploy-kore-payment-mirror.js
  */
 const hre = require("hardhat");
 const { ethers } = hre;
