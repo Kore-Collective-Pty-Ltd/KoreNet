@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\..\..\docs\treasury\sovereign-liquidity\scripts\load_pnr_env.ps1" | Out-Null
+. "$PSScriptRoot\..\..\docs\treasury\sovereign-liquidity\Scripts\load_pnr_env.ps1" | Out-Null
 $url = 'https://pnr.korenet.cloud/api/v1/pnr/go-live/status'
 
 function Test-PnrAuth([string]$Label, [hashtable]$Headers) {

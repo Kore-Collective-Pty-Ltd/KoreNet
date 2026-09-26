@@ -152,7 +152,7 @@ check_tls_certificates() {
 create_tls_from_keyvault() {
     log_msg "[INFO] Creating TLS secrets from Azure Key Vault"
 
-    local SCRIPT_PATH="./scripts/create-tls-secrets-from-keyvault.sh"
+    local SCRIPT_PATH="./Scripts/create-tls-secrets-from-keyvault.sh"
     if [ -f "$SCRIPT_PATH" ]; then
         bash "$SCRIPT_PATH" "$AZURE_KEYVAULT" "$WILDCARD_CLOUD_CERT" "$WILDCARD_VIP_CERT" "${TLS_PFX_PASSWORD:-}" "$NAMESPACE" "$TLS_SECRET_NAME" "$PAYLOCKX_TLS_SECRET" || {
             log_msg "[WARNING] Failed to create TLS secrets from Key Vault"

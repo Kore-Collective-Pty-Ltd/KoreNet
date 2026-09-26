@@ -48,7 +48,7 @@ echo "🚀 Starting production deployment..."
 echo ""
 
 # Deploy Central Bank Ghana Vault to Ethereum Mainnet
-npx hardhat run scripts/deploy-central-bank-ghana-vault.js --network ethereum
+npx hardhat run Scripts/deploy-central-bank-ghana-vault.js --network ethereum
 
 if [ $? -eq 0 ]; then
     echo ""

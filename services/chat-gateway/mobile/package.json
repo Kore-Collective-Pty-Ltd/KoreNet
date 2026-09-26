@@ -7,8 +7,8 @@
   "scripts": {
     "add:android": "cap add android",
     "sync": "cap sync android",
-    "signing:apply": "node scripts/apply-release-signing.mjs",
-    "version:apply": "node scripts/apply-version.mjs",
+    "signing:apply": "node Scripts/apply-release-signing.mjs",
+    "version:apply": "node Scripts/apply-version.mjs",
     "prebuild:apk": "npm run version:apply && npm run signing:apply",
     "prebuild:aab": "npm run version:apply && npm run signing:apply",
     "build:apk": "cd android && cmd /c \"gradlew.bat :app:assembleRelease --no-daemon -x lint\"",

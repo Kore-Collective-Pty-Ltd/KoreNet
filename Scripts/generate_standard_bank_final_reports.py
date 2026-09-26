@@ -10,7 +10,7 @@ KoreNet evidence (no live API calls, no fabricated values):
      embedded in a PDF.
 
 Source data:
-  * scripts/_sb_report_collector.py  -> SB transactions across the 47 committed
+  * Scripts/_sb_report_collector.py  -> SB transactions across the 47 committed
     standard_bank_* / stdbank_* evidence directories.
   * SA_Master_Vault_Proof_of_Funds_20260326.json -> country master-vault dataset
     (vaults, nostro accounts, bank ledgers, credit lines, liquidity providers).

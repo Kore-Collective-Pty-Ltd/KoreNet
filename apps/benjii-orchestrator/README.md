@@ -92,7 +92,7 @@ electron/
     crm.ts                CRM case + incident client (read-only list/get; gated writes)
     tools.ts              Host tools (fs/terminal/git + custom commands) + MCP proxy
     orchestrator.ts       Benjii Prime + Devin autonomous plan→act→observe engine
-scripts/
+Scripts/
   bundle-mcp.mjs          Bundles the 12 MCP servers into resources/mcp-servers/
   copy-persona.mjs        Copies the persona md into config/ for the packaged app
 src/                      React renderer (chat, fleet, desks, mesh, tools, workspaces)

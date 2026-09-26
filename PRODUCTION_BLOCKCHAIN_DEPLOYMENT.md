@@ -83,7 +83,7 @@ az deployment group create \
 ### 2. Smart Contract Deployment
 ```bash
 # Deploy to Ethereum mainnet
-npx hardhat run scripts/deploy.js --network ethereum
+npx hardhat run Scripts/deploy.js --network ethereum
 
 # Expected addresses (will be different in actual deployment):
 # KoreStable: 0x[contract-address]

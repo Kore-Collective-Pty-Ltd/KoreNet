@@ -34,7 +34,7 @@ async function fixturePackage(files, kind = 'web', mutate = () => {}) {
 }
 
 test('entry policy separates complete source from runtime fixtures and private inputs', () => {
-  for (const name of ['Dockerfile', '.dockerignore', 'src/App.tsx', 'tests/fixture.mjs', 'server/app.test.mjs', 'scripts/assets.mjs',
+  for (const name of ['Dockerfile', '.dockerignore', 'src/App.tsx', 'tests/fixture.mjs', 'server/app.test.mjs', 'Scripts/assets.mjs',
     'config/example.json', 'android/app/src/main/java/cloud/korenet/MainActivity.java',
     'android/gradle/wrapper/gradle-wrapper.jar']) assert.equal(allowedEntry('source', name), true, name);
   for (const kind of ['source', 'runtime', 'web']) {
@@ -44,7 +44,7 @@ test('entry policy separates complete source from runtime fixtures and private i
       'tests/fixtures/passport.png', 'node_modules/test/index.js', '../escape', '/absolute', 'C:/path', 'path\\file'])
       assert.equal(allowedEntry(kind, name), false, `${kind}: ${name}`);
   }
-  for (const name of ['server/verification.mjs', 'server/verification-cases.mjs', 'dist/index.html', 'scripts/verify-package.mjs']) assert.equal(allowedEntry('runtime', name), true);
+  for (const name of ['server/verification.mjs', 'server/verification-cases.mjs', 'dist/index.html', 'Scripts/verify-package.mjs']) assert.equal(allowedEntry('runtime', name), true);
   for (const name of ['server/app.test.mjs', 'server/fixture.mjs', 'tests/fixture.mjs', 'src/App.tsx', 'dist/tests/fixture.mjs', 'dist/app.js.map'])
     assert.equal(allowedEntry('runtime', name), false, name);
 });
@@ -115,7 +115,7 @@ test('rejects duplicated ZIP names, corruption, local/central mismatch and malfo
 });
 
 test('packaging implementation itself contains no embedded private-key material', async () => {
-  for (const name of ['package.mjs', 'verify-package.mjs']) assertSafeContent(`scripts/${name}`,
+  for (const name of ['package.mjs', 'verify-package.mjs']) assertSafeContent(`Scripts/${name}`,
     await readFile(new URL(`../scripts/${name}`, import.meta.url)));
 });
 
@@ -137,8 +137,8 @@ test('runtime selection includes all relative server imports and README links', 
 test('source package includes the container recipe and isolated verifier', async () => {
   const { fileURLToPath } = await import('node:url');
   const files = await collectPackageFiles(fileURLToPath(new URL('..', import.meta.url)), 'source');
-  for (const name of ['Dockerfile', '.dockerignore', 'scripts/container-smoke.mjs', 'scripts/verify-container.mjs',
-    'scripts/zlib-ng-regression.c', 'scripts/zlib-ng-check.Dockerfile']) {
+  for (const name of ['Dockerfile', '.dockerignore', 'Scripts/container-smoke.mjs', 'Scripts/verify-container.mjs',
+    'Scripts/zlib-ng-regression.c', 'Scripts/zlib-ng-check.Dockerfile']) {
     assert.ok(files.has(name), `Missing container source: ${name}`);
   }
   const ignore = files.get('.dockerignore').toString();
@@ -157,13 +157,20 @@ test('source package includes the container recipe and isolated verifier', async
   assert.equal(bases[4][1], 'scratch');
   assert.ok(!dockerfile.split('FROM scratch AS runtime')[1].includes('\nRUN '));
   assert.match(dockerfile.split('FROM scratch AS runtime')[1], /^COPY --from=native-build \/native\/node-v22\.23\.2\/LICENSE \/usr\/share\/korekyc\/node-LICENSE$/m);
-  assert.equal([...dockerfile.matchAll(/^ADD --checksum=sha256:[a-f0-9]{64} https:\/\//gm)].length, 3);
-  for (const file of ['scripts/build-zlib-runtime.sh', 'scripts/zlib-regression.c']) {
+  const remoteFetches = [...dockerfile.matchAll(/curl -fsSLo (\/native\/\S+) https:\/\//g)];
+  assert.equal(remoteFetches.length, 3);
+  for (const [_, fetched] of remoteFetches) {
+    assert.match(dockerfile, new RegExp(`[a-f0-9]{64}  ${fetched.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+      `missing pinned sha256 for ${fetched}`);
+  }
+  assert.match(dockerfile, /sha256sum -c -?/, 'fetched content must be checksum-verified');
+  assert.ok(!dockerfile.includes('ADD --checksum'), 'remote content must be fetched and verified via sha256sum');
+  for (const file of ['Scripts/build-zlib-runtime.sh', 'Scripts/zlib-regression.c']) {
     assert.ok(files.has(file));
     assert.ok(ignore.includes(`!${file}`));
   }
-  const nativeArchive = 'scripts/native/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz';
-  const nativeProvenance = 'scripts/native/sharp-zlib-ng-provenance.json';
+  const nativeArchive = 'Scripts/native/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz';
+  const nativeProvenance = 'Scripts/native/sharp-zlib-ng-provenance.json';
   for (const file of [nativeArchive, nativeProvenance]) {
     assert.ok(files.has(file));
     assert.ok(ignore.includes(`!${file}`));
@@ -175,7 +182,7 @@ test('source package includes the container recipe and isolated verifier', async
   assert.ok(dockerfile.includes(provenance.librarySha256));
   assert.ok(dockerfile.includes(provenance.versionsSha256));
   assert.equal(provenance.libheifVersion, '1.23.4');
-  const preparation = files.get('scripts/prepare-sharp-backport.ps1').toString();
+  const preparation = files.get('Scripts/prepare-sharp-backport.ps1').toString();
   assert.ok(preparation.includes(provenance.libheifSource));
   assert.ok(preparation.includes(provenance.libheifSourceSha256));
   assert.ok(dockerfile.includes('lib/libvips-cpp.so.8.18.6 versions.json THIRD-PARTY-NOTICES.md'));

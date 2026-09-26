@@ -10,8 +10,8 @@
 
 .NOTES
     Run after:
-      pwsh -File scripts/provision_vector_zulu_secrets.ps1
-      pwsh -File scripts/issue_vector_zulu_mtls_cert.ps1
+      pwsh -File Scripts/provision_vector_zulu_secrets.ps1
+      pwsh -File Scripts/issue_vector_zulu_mtls_cert.ps1
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'

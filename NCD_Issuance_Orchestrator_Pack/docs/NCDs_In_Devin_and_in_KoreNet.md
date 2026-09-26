@@ -145,7 +145,7 @@ https://prod-90.eastus.logic.azure.com/workflows/...
 ### Step 3: Execute Immediate Call (for Immediately Callable NCDs)
 ```bash
 # Run with all LICK tiers
-python3 scripts/execute_ncd_call_with_lick.py --ncd-file <path> --all-tiers
+python3 Scripts/execute_ncd_call_with_lick.py --ncd-file <path> --all-tiers
 ```
 
 ### Step 4: Run GFO Visibility
@@ -162,7 +162,7 @@ python3 scripts/execute_ncd_call_with_lick.py --ncd-file <path> --all-tiers
 
 ### Step 6: Generate Documentation Pack
 ```bash
-python3 scripts/generate_comprehensive_ncd_pack.py
+python3 Scripts/generate_comprehensive_ncd_pack.py
 ```
 
 ---
