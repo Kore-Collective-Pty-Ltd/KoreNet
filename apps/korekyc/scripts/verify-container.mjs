@@ -16,7 +16,7 @@ assert.equal(metadata.Config.User, '65532:65532');
 assert.deepEqual(metadata.Config.Cmd, ['node', 'server/index.mjs']);
 const result = docker(['run', '--rm', '--pull=never', '--network', 'none', '--read-only', '--cap-drop', 'ALL',
   '--security-opt', 'no-new-privileges', '--tmpfs', '/tmp:rw,noexec,nosuid,size=64m',
-  '--mount', `type=bind,source=${resolve(root, 'scripts/container-smoke.mjs')},target=/checks/container-smoke.mjs,readonly`,
+  '--mount', `type=bind,source=${resolve(root, 'Scripts/container-smoke.mjs')},target=/checks/container-smoke.mjs,readonly`,
   '--entrypoint', 'node', metadata.Id, '/checks/container-smoke.mjs']);
 const smoke = JSON.parse(result.trim());
 assert.equal(smoke.status, 'PASS');
@@ -51,7 +51,7 @@ try {
       '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--memory', '256m', '--pids-limit', '32',
       '--mount', `type=volume,source=${restored ? restoreVolume : volume},target=/data`,
       ...(phase === 'restore' ? ['--mount', `type=volume,source=${volume},target=/backup,readonly,volume-nocopy`] : []),
-      '--mount', `type=bind,source=${resolve(root, 'scripts/container-smoke.mjs')},target=/checks/container-smoke.mjs,readonly`,
+      '--mount', `type=bind,source=${resolve(root, 'Scripts/container-smoke.mjs')},target=/checks/container-smoke.mjs,readonly`,
       '--entrypoint', 'node', metadata.Id, '/checks/container-smoke.mjs', 'persistent-storage'],
     JSON.stringify({ phase, backupHash, key: (phase === 'reject-key' ? wrongKey : key).toString('hex') }));
     const result = JSON.parse(output.trim());

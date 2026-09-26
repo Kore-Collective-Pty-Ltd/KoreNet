@@ -41,13 +41,13 @@ npx hardhat compile
 ### Deploy Dual Master Wallets
 ```bash
 # Deploy both master wallets
-npx hardhat run scripts/deploy-dual-master-wallets.js --network <network>
+npx hardhat run Scripts/deploy-dual-master-wallets.js --network <network>
 
 # Example for local development
-npx hardhat run scripts/deploy-dual-master-wallets.js --network localhost
+npx hardhat run Scripts/deploy-dual-master-wallets.js --network localhost
 
 # Example for mainnet
-npx hardhat run scripts/deploy-dual-master-wallets.js --network mainnet
+npx hardhat run Scripts/deploy-dual-master-wallets.js --network mainnet
 ```
 
 ### Tron Mainnet Deployment
@@ -78,7 +78,7 @@ The deployment script will:
 
 ### Initialize Manager
 ```javascript
-const { DualMasterWalletManager } = require('./scripts/manage-dual-master-wallets');
+const { DualMasterWalletManager } = require('./Scripts/manage-dual-master-wallets');
 
 const manager = new DualMasterWalletManager();
 await manager.init(wallet1Address, wallet2Address);
@@ -113,7 +113,7 @@ await manager.batchMintOnWallet(2, recipientAddress, metadataArray);
 ### Run Comprehensive Tests
 ```bash
 # Run full test suite
-npx hardhat run scripts/test-dual-master-wallets.js --network <network>
+npx hardhat run Scripts/test-dual-master-wallets.js --network <network>
 ```
 
 ### Test Coverage
@@ -291,7 +291,7 @@ TRON_DEPLOYMENT_STATUS=completed
 KoreNet.Blockchain/
 ├── contracts/
 │   └── MasterWallet.sol                    # Main contract
-├── scripts/
+├── Scripts/
 │   ├── deploy-dual-master-wallets.js       # Deployment script
 │   ├── deploy-dual-master-wallets-tron.js  # Tron hardhat deployment
 │   ├── deploy-dual-master-wallets-tron-api.js # Tron API deployment

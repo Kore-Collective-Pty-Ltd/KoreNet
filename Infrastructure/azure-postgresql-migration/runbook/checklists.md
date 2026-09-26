@@ -338,7 +338,7 @@ Initiate rollback if ANY of the following occur:
    # Stop application traffic to target
    
    # Execute rollback script
-   ./scripts/rollback.sh --config ../config/cutover.env
+   ./Scripts/rollback.sh --config ../config/cutover.env
    ```
 
 2. **Verification**

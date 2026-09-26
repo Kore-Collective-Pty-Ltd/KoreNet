@@ -1,7 +1,7 @@
 <#
 Usage:
   # From the repository root in a PowerShell terminal (ensure you're not in the Python REPL)
-  .\scripts\push_feature_branch.ps1
+  .\Scripts\push_feature_branch.ps1
 
 This script will create or switch to `feature/enhanced-reports`, stage all changes,
 commit (if there are staged changes), and push the branch to `origin`.

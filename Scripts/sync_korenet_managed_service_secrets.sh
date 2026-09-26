@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/sync_korenet_managed_service_secrets.sh
+# Scripts/sync_korenet_managed_service_secrets.sh
 #
 # Pull every KoreNet managed-service connection string / access key out of
 # Azure Key Vault (koreconfigsa) and patch the in-cluster `korenet-secrets`
@@ -12,9 +12,9 @@
 # canonical way to refresh those secrets after a Key Vault key rotation.
 #
 # Usage:
-#   ./scripts/sync_korenet_managed_service_secrets.sh
+#   ./Scripts/sync_korenet_managed_service_secrets.sh
 #   AZURE_KEYVAULT=koreconfigsa NAMESPACES="korenet korenet-umbrella" \
-#       ./scripts/sync_korenet_managed_service_secrets.sh
+#       ./Scripts/sync_korenet_managed_service_secrets.sh
 #
 # Environment variables:
 #   AZURE_KEYVAULT  Key Vault name (default: koreconfigsa)

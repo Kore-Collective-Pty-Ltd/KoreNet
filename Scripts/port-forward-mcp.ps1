@@ -3,7 +3,7 @@
 # Forward all 4 MCP server services to localhost so VS Code mcp.json can reach them.
 #
 # Usage:
-#   .\scripts\port-forward-mcp.ps1
+#   .\Scripts\port-forward-mcp.ps1
 #
 # Local ports mapped:
 #   korenet-mcp    -> localhost:9091  (svc/mcp-korenet-svc)

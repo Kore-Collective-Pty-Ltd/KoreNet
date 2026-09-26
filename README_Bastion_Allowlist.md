@@ -39,5 +39,5 @@ External grpcurl tests (after allowlist):
 
 Next:
 - Enumerate Payments service to locate USD wire RPC.
-- Run scripts under scripts/fabric_ops/ for execution, status polling, release/KIP/resync and reconciliation.
+- Run scripts under Scripts/fabric_ops/ for execution, status polling, release/KIP/resync and reconciliation.
 - Generate consolidated PDF via postpaymentreport using UETR/PID.

@@ -1,0 +1,65 @@
+runbookId: RB-FNB-THORIUM-ACTIVATION-001
+version: 1
+title: Fixed Thorium Executor Configuration Activation
+risk: CRITICAL
+implementationStatus: IMPLEMENTED_NOT_DEPLOYED
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-THORIUM-ACTIVATION-001"
+runtime:
+  handler: Tools/runbook-executor/src/fnbThoriumActivation.ts
+  tests: Tools/runbook-executor/src/fnbThoriumActivation.test.ts
+  entryPoint: runbooks_execute
+  executionPath: fixed-scope-thorium-activation-job
+  registrationDisableVariable: RUNBOOK_DISABLE_FNB_THORIUM_ACTIVATION
+target:
+  context: akskoreneet
+  namespace: korenet-copilot
+  deployment: mcp-runbook-executor
+  container: mcp-runbook-executor
+  serviceAccount: mcp-runbook-executor-sa
+  imageChangeAllowed: false
+  credentialChangeAllowed: false
+  environmentChanges:
+    RUNBOOK_DISABLE_FNB_THORIUM_EFT: "false"
+    FNB_THORIUM_ALLOW_SEND: "true"
+request:
+  required:
+    - image
+    - expectedDeploymentUid
+    - expectedResourceVersion
+    - expectedClusterUid
+    - emptyEvidenceBundle
+    - exportCorrelationId
+    - bundleSha256
+    - recoveryCopyVerified
+    - executionQuiesced
+    - executionIntentObject
+  optional: [execute]
+  executionIntentObject:
+    runbookId: RB-FNB-THORIUM-ACTIVATION-001
+    requestedAction: ACTIVATE_FNB_THORIUM_CONFIGURATION
+    financialExecution: false
+contract:
+  movesMoney: false
+  enablesSeparatelyApprovedPaymentHandler: true
+  signedApprovalRequired: true
+  exactConfirmationRequired: true
+  pnrPreflightRequired: true
+  workerRechecksApprovalAndPnr: true
+  executeDefault: false
+  automaticRetries: 0
+  sourceEvidenceMustBeVerifiedEmpty: true
+  sourceEvidenceMustMatchCurrentPods: true
+  recoveryAndQuiescenceAttestationsRequired: true
+  secretReads: false
+  rbacChanges: false
+  argoManagedTargetAllowed: false
+  rollback: restore-only-original-env-with-full-spec-compare-and-swap
+  noPaymentApprovalGranted: true
+prerequisites:
+  - Reviewed image containing this handler already running on the executor.
+  - Existing canonical QA Secret references and fixed executor tenant identity.
+  - Fresh verified-empty operator export from every current executor pod.
+  - Independently verified approved durable recovery copy; maintain quiescence.
+  - Existing executor identity permissions for fixed-target patch and detached Job.
+  - Trusted authority registry, PNR token, Service Bus and Teams audit configuration.
+  - No concurrent deployment; snapshot mismatch fails closed without retry.

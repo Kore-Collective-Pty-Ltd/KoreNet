@@ -133,12 +133,12 @@ readiness is closed; never expose a bypass or weaken authentication to pass it.
 
 1. `npm test`: domain, persistence, API, provider and package contracts.
 2. `npm run test:e2e`: production UI with test OIDC, desktop and mobile scenarios.
-3. `./scripts/build-android.ps1`: run Android JVM tests, then compile debug and unsigned release APKs and verify the debug signature. Failed tests prevent copying APKs into the release directory.
+3. `./Scripts/build-android.ps1`: run Android JVM tests, then compile debug and unsigned release APKs and verify the debug signature. Failed tests prevent copying APKs into the release directory.
 4. `npm run package`: source/runtime/web ZIPs with entry inventories and SBOMs.
-5. `node scripts/verify-package.mjs release/KoreKYC-0.3.0-module.zip`: independently validate runtime ZIP.
+5. `node Scripts/verify-package.mjs release/KoreKYC-0.3.0-module.zip`: independently validate runtime ZIP.
 6. `npm run validate:omega`: exactly ten source-bound, isolated backend validation passes with a receipt. No production submission or deployment occurs.
 7. `docker build -t korenet-local/korekyc:0.3.0-internal .` followed by
-  `node scripts/verify-container.mjs`: build and smoke-test the local container with
+  `node Scripts/verify-container.mjs`: build and smoke-test the local container with
   networking disabled, non-root execution and a read-only root filesystem. Receipt:
   `release/container-verification.json`. A local image ID is not a published registry
   digest. The base-image digest is pinned in all stages. Vulnerability review, registry publication,
@@ -203,7 +203,7 @@ not an interactive shell inside this image. Rebuild images for updates.
 
 ### Sharp Backport Rebuild
 
-The source ZIP includes a checksum-pinned native input archive under scripts/native,
+The source ZIP includes a checksum-pinned native input archive under Scripts/native,
 its explicit unsigned provenance, and the preparation and regression sources.
 The Docker build checks archive, installed-library and version-metadata hashes,
 installs only the runtime library, version metadata and notices, and fails on a
@@ -219,7 +219,7 @@ Dockerfile for the verified container recipe. No APK or web asset change is need
 From the module source directory, prepare an isolated vendor tree:
 
 ```powershell
-$prepared = & ./scripts/prepare-sharp-backport.ps1 -UpgradeLibheif | ConvertFrom-Json
+$prepared = & ./Scripts/prepare-sharp-backport.ps1 -UpgradeLibheif | ConvertFrom-Json
 $vendor = $prepared.vendorDirectory
 docker build --tag korenet-local/korekyc-libvips-builder:1.3.3-backport "$vendor/platforms/linux-x64"
 docker run --rm --cpus 8 --memory 24g --pids-limit 512 --security-opt no-new-privileges --mount "type=bind,source=$vendor,target=/packaging" --entrypoint /bin/bash korenet-local/korekyc-libvips-builder:1.3.3-backport /packaging/build/posix.sh

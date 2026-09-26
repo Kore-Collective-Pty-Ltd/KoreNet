@@ -153,7 +153,7 @@ def collect_preexisting_citibank_records() -> List[Dict[str, Any]]:
 
     Looks for:
       - JSON / YAML payloads referencing 'CITIUS33' under
-        scripts/out_*, KoreNet.API/data, Fabric.Data/seed.
+        Scripts/out_*, KoreNet.API/data, Fabric.Data/seed.
       - Any persisted Citibank deposit reference under ledger blobs.
 
     Returns a list of record descriptors suitable for the backfill ledger.
@@ -163,7 +163,7 @@ def collect_preexisting_citibank_records() -> List[Dict[str, Any]]:
     """
     records: List[Dict[str, Any]] = []
     candidate_globs = [
-        "scripts/out_*",
+        "Scripts/out_*",
         "ledger_artifacts",
         "Fabric.Data/seed",
         "KoreNet.API/data",

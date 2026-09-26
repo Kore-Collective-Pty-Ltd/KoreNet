@@ -645,7 +645,7 @@ raise RuntimeError(
 
 # result = subprocess.run([
 # sys.executable,
-# "scripts/resync_all_payments_with_kip.py",
+# "Scripts/resync_all_payments_with_kip.py",
 # "--out-dir", self.output_dir,
 # "--layout", "full",
 # "--force",

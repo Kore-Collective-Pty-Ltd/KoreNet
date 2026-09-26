@@ -1,6 +1,6 @@
 # DEPLOY_JOB payload for RB-KORECHAIN-MONETARY-REDEPLOY-001.
 #
-# Runs scripts/deploy-m1-genesis.js inside the genesis block window
+# Runs Scripts/deploy-m1-genesis.js inside the genesis block window
 # (must complete before block 7). The script deploys KoreStableV2,
 # KoreSovereignV2 and MonetaryLayerV2 from contracts_v2, wires
 # CONTROLLER_ROLE, and publishes evidence to the ConfigMap named by
@@ -68,7 +68,7 @@ spec:
         - name: deployer
           image: korenetsacr.azurecr.io/korechain-deployer:7.7.7
           imagePullPolicy: IfNotPresent
-          command: ["npx", "hardhat", "run", "scripts/deploy-m1-genesis.js", "--config", "hardhat-v2.config.js", "--network", "korechain"]
+          command: ["npx", "hardhat", "run", "Scripts/deploy-m1-genesis.js", "--config", "hardhat-v2.config.js", "--network", "korechain"]
           env:
             - name: KORECHAIN_RPC_URL
               valueFrom:

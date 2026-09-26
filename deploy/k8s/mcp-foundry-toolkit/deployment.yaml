@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp-foundry-toolkit
-          image: "korenetsacr.azurecr.io/mcp/foundry-toolkit:77.7.7"
+          image: "korenetsacr.azurecr.io/mcp/foundry-toolkit:77.7.7@sha256:0ce7e8feeef221e21e52aca41bdac95da7fc73c885427e2f1f2e803f84de336c"
           imagePullPolicy: Always
           ports:
             - name: health
