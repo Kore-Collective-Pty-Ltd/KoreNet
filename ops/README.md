@@ -68,7 +68,7 @@ The KoreNet AutoHeal system provides automated SSL/x509 certificate repair, Root
 
 ```
 /home/ubuntu/repos/KoreNet/ops/
-├── scripts/
+├── Scripts/
 │   ├── diag-api-autoheal.sh     # Main auto-healing script
 │   └── rollback-api.sh           # Rollback & recovery script
 ├── docker-compose.yml            # Service orchestration

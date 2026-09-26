@@ -5,7 +5,7 @@ serviceAccount:
   name: korenet-deploy
 image:
   repository: korenetsacr.azurecr.io/korecardorchestrator
-  tag: 77.7.7
+  tag: "77.7.7"
   pullPolicy: Always
 service:
   type: ClusterIP

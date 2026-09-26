@@ -7,8 +7,8 @@
     "node": ">=22.14.0"
   },
   "scripts": {
-    "sync:contracts": "node scripts/sync-contracts.mjs",
-    "validate:omega": "node scripts/validate-omega.mjs",
+    "sync:contracts": "node Scripts/sync-contracts.mjs",
+    "validate:omega": "node Scripts/validate-omega.mjs",
     "dev": "vite --host 127.0.0.1 --port 5186 --strictPort",
     "server": "node server/index.mjs",
     "build": "tsc --noEmit && vite build",
@@ -17,7 +17,7 @@
     "test:e2e": "playwright test",
     "android:add": "cap add android",
     "android:sync": "npm run build && cap sync android",
-    "package": "node scripts/package.mjs"
+    "package": "node Scripts/package.mjs"
   },
   "dependencies": {
     "@azure/identity": "^4.13.3",

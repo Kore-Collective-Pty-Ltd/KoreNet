@@ -573,35 +573,35 @@
       "errorType": "UnicodeDecodeError"
     },
     {
-      "path": "scripts/Deploy-FullFleetSovereignStack.ps1",
+      "path": "Scripts/Deploy-FullFleetSovereignStack.ps1",
       "errorType": "UnicodeDecodeError"
     },
     {
-      "path": "scripts/Provision-EventBusTeamsChannels.ps1",
+      "path": "Scripts/Provision-EventBusTeamsChannels.ps1",
       "errorType": "UnicodeDecodeError"
     },
     {
-      "path": "scripts/Publish-AndEnable-FleetInTeams.ps1",
+      "path": "Scripts/Publish-AndEnable-FleetInTeams.ps1",
       "errorType": "UnicodeDecodeError"
     },
     {
-      "path": "scripts/Update-FullFleetAgents.ps1",
+      "path": "Scripts/Update-FullFleetAgents.ps1",
       "errorType": "UnicodeDecodeError"
     },
     {
-      "path": "scripts/git_conflicts.txt",
+      "path": "Scripts/git_conflicts.txt",
       "errorType": "UnicodeDecodeError"
     },
     {
-      "path": "scripts/git_root.txt",
+      "path": "Scripts/git_root.txt",
       "errorType": "UnicodeDecodeError"
     },
     {
-      "path": "scripts/register_zero_trust_ip.ps1",
+      "path": "Scripts/register_zero_trust_ip.ps1",
       "errorType": "UnicodeDecodeError"
     },
     {
-      "path": "scripts/run-omega-ultra-sovereign-stack.sh",
+      "path": "Scripts/run-omega-ultra-sovereign-stack.sh",
       "errorType": "UnicodeDecodeError"
     },
     {
@@ -9601,601 +9601,601 @@
       "category": "code_or_configuration_review"
     },
     {
-      "path": "scripts/configure-secrets.ps1",
+      "path": "Scripts/configure-secrets.ps1",
       "line": 38,
       "rule": "sqlserver_endpoint",
       "category": "code_or_configuration_review"
     },
     {
-      "path": "scripts/configure-secrets.sh",
+      "path": "Scripts/configure-secrets.sh",
       "line": 28,
       "rule": "sqlserver_endpoint",
       "category": "code_or_configuration_review"
     },
     {
-      "path": "scripts/force_global_payment_processing.py",
+      "path": "Scripts/force_global_payment_processing.py",
       "line": 1646,
       "rule": "sqlserver_endpoint",
       "category": "code_or_configuration_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 10,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 15,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 16,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 17,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 18,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 19,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 20,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 21,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 22,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 23,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 24,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 27,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 32,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 37,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 38,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 39,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 40,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 41,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 42,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 43,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 44,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 45,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 46,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 47,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 48,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 49,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 50,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 51,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 52,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 53,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 54,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 55,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 58,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 65,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 69,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 70,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 71,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 72,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 73,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 74,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 75,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 76,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 77,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 78,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 79,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 82,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 86,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 87,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 88,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 89,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 90,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 92,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 93,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 97,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 98,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 99,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 100,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 101,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 102,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 103,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 104,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 105,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 109,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 117,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 121,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 122,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 123,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 128,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 132,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 136,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 137,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 138,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 139,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 143,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 144,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 147,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 151,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 152,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 153,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 154,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 155,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 156,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 159,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 160,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 161,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 162,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 163,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 166,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 182,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 193,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 204,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 215,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 218,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 221,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 222,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 225,
       "rule": "tsql_dialect",
       "category": "migration_history_review"
     },
     {
-      "path": "scripts/migrations/init-database.sql",
+      "path": "Scripts/migrations/init-database.sql",
       "line": 229,
       "rule": "tsql_dialect",
       "category": "migration_history_review"

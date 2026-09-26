@@ -1,0 +1,30 @@
+enabled: true
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-watchdog
+replicaCount: 2
+autoscaling:
+  enabled: false
+image:
+  repository: korenetsacr.azurecr.io/watchdog
+  pullPolicy: IfNotPresent
+  digest: ''
+podSecurityContext:
+  runAsNonRoot: true
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  name: http
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: HOME
+    value: /tmp

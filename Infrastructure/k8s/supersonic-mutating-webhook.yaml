@@ -76,7 +76,7 @@ spec:
       serviceAccountName: supersonic-injector
       containers:
       - name: injector
-        image: korenetsacr.azurecr.io/supersonic-injector:77.7.7
+        image: korenetsacr.azurecr.io/supersonic-injector:77.7.7@sha256:df37c28d4d38cf3c55b45d631aead54a050a5a956e0aac206424119f23d20d2c
         imagePullPolicy: Always
         ports:
         - containerPort: 8443

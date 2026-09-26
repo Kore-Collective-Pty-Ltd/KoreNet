@@ -13,7 +13,7 @@ replicaCount: 1
 
 image:
   repository: hyperledger/besu
-  tag: 77.7.7
+  tag: 25.5.0
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []

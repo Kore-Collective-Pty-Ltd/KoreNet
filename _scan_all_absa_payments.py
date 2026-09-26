@@ -1,4 +1,4 @@
-"""Comprehensive scan of ALL scripts/JSONs for payments and instruments terminating at ABSA."""
+"""Comprehensive scan of ALL Scripts/JSONs for payments and instruments terminating at ABSA."""
 import os, re, json
 
 BASE = r"C:\Code\KoreNetFinal\KoreNet"

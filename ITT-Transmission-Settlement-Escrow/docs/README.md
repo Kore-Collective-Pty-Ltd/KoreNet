@@ -52,7 +52,7 @@ This system implements a comprehensive International Trade Transmission (ITT) pr
 - **Contract Deployment**: Automated contract deployment to KoreChain
 - **Configuration Management**: Environment setup and validation
 
-### 5. Automation Scripts (`scripts/`)
+### 5. Automation Scripts (`Scripts/`)
 - **Devin Integration**: AI automation prompts for operational tasks
 - **Monitoring**: Automated monitoring and reporting
 
