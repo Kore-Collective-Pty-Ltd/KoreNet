@@ -33,44 +33,44 @@ cp config/network_config.example.json config/network_config.json
 ### Phase 1: Preparation & Validation
 ```bash
 # 1.1 Verify compliance pre-requisites
-python3 scripts/compliance_validator.py settlement_instruction.json
+python3 Scripts/compliance_validator.py settlement_instruction.json
 
 # 1.2 Validate settlement parameters
-python3 scripts/validate_settlement.py --file settlement_instruction.json --strict
+python3 Scripts/validate_settlement.py --file settlement_instruction.json --strict
 ```
 
 ### Phase 2: Clearing Process
 ```bash
 # 2.1 Initiate settlement signing
 export SETTLEMENT_INITIATOR_KEY="your_secure_key_reference"
-python3 scripts/settlement_process.py
+python3 Scripts/settlement_process.py
 
 # 2.2 Verify digital signature
-node scripts/verify_signature.js settlement_signed.json
+node Scripts/verify_signature.js settlement_signed.json
 
 # 2.3 High-value approval (if amount > €5M)
 export SETTLEMENT_APPROVER_KEY="your_secure_approver_key"
-python3 scripts/approve_settlement.py settlement_signed.json
+python3 Scripts/approve_settlement.py settlement_signed.json
 ```
 
 ### Phase 3: Blockchain Anchoring
 ```bash
 # 3.1 Anchor settlement hash on Ethereum
 export ANCHOR_KEY="your_anchor_key"
-node scripts/anchor_hash.js settlement_signed.json
+node Scripts/anchor_hash.js settlement_signed.json
 
 # 3.2 Verify anchor transaction
-node scripts/verify_anchor.js --tx <transaction_hash>
+node Scripts/verify_anchor.js --tx <transaction_hash>
 ```
 
 ### Phase 4: Settlement Execution
 ```bash
 # 4.1 Execute ETH transfer
 export SETTLEMENT_OPERATOR_KEY="your_operator_key"
-node scripts/send_eth.js settlement_signed.json
+node Scripts/send_eth.js settlement_signed.json
 
 # 4.2 Verify settlement transaction
-node scripts/verify_settlement.js --tx <settlement_tx_hash>
+node Scripts/verify_settlement.js --tx <settlement_tx_hash>
 ```
 
 ### Phase 5: Accounting & Reconciliation
@@ -79,10 +79,10 @@ node scripts/verify_settlement.js --tx <settlement_tx_hash>
 psql -h korenet-db -d settlements -f sql/ledger_insert.sql --set settlement_id="SETT-KCSA-20251001-0001"
 
 # 5.2 Generate audit bundle
-python3 scripts/audit_bundle.py settlement_signed.json
+python3 Scripts/audit_bundle.py settlement_signed.json
 
 # 5.3 Archive settlement package
-python3 scripts/archive_settlement.py --bundle settlement_bundle.zip --vault korevault-prod
+python3 Scripts/archive_settlement.py --bundle settlement_bundle.zip --vault korevault-prod
 ```
 
 ## 🚨 Emergency Procedures
@@ -90,10 +90,10 @@ python3 scripts/archive_settlement.py --bundle settlement_bundle.zip --vault kor
 ### Transaction Failure
 ```bash
 # 1. Check transaction status
-node scripts/check_transaction.js --tx <transaction_hash>
+node Scripts/check_transaction.js --tx <transaction_hash>
 
 # 2. Execute contingency settlement
-python3 scripts/contingency_settlement.py --original settlement_signed.json --retry
+python3 Scripts/contingency_settlement.py --original settlement_signed.json --retry
 
 # 3. Update ledger status
 psql -h korenet-db -d settlements -c "UPDATE ledger_entries SET status='FAILED' WHERE settlement_id='SETT-KCSA-20251001-0001'"
@@ -102,13 +102,13 @@ psql -h korenet-db -d settlements -c "UPDATE ledger_entries SET status='FAILED' 
 ### Compliance Breach
 ```bash
 # 1. Immediate settlement freeze
-python3 scripts/freeze_settlement.py --id SETT-KCSA-20251001-0001 --reason "compliance_breach"
+python3 Scripts/freeze_settlement.py --id SETT-KCSA-20251001-0001 --reason "compliance_breach"
 
 # 2. Notify compliance officer
-python3 scripts/alert_compliance.py --severity HIGH --settlement SETT-KCSA-20251001-0001
+python3 Scripts/alert_compliance.py --severity HIGH --settlement SETT-KCSA-20251001-0001
 
 # 3. Initiate investigation workflow
-python3 scripts/create_incident.py --type COMPLIANCE --settlement SETT-KCSA-20251001-0001
+python3 Scripts/create_incident.py --type COMPLIANCE --settlement SETT-KCSA-20251001-0001
 ```
 
 ## 📊 Monitoring & Reporting
@@ -116,19 +116,19 @@ python3 scripts/create_incident.py --type COMPLIANCE --settlement SETT-KCSA-2025
 ### Real-time Monitoring
 ```bash
 # Monitor settlement pipeline
-python3 scripts/monitor_settlements.py --status PENDING,CLEARING,SETTLING
+python3 Scripts/monitor_settlements.py --status PENDING,CLEARING,SETTLING
 
 # Dashboard generation
-python3 scripts/generate_dashboard.py --output settlement_dashboard.html
+python3 Scripts/generate_dashboard.py --output settlement_dashboard.html
 ```
 
 ### Daily Reconciliation
 ```bash
 # End-of-day settlement reconciliation
-python3 scripts/daily_reconciliation.py --date 2025-10-01
+python3 Scripts/daily_reconciliation.py --date 2025-10-01
 
 # Regulatory reporting
-python3 scripts/generate_mica_report.py --period DAILY --date 2025-10-01
+python3 Scripts/generate_mica_report.py --period DAILY --date 2025-10-01
 ```
 
 ## 🔐 Compliance Sign-off
@@ -137,10 +137,10 @@ Each settlement requires documented approval:
 
 ```bash
 # Generate compliance certificate
-python3 scripts/generate_certificate.py --settlement SETT-KCSA-20251001-0001 --officer bryan.kore@korenet.cloud
+python3 Scripts/generate_certificate.py --settlement SETT-KCSA-20251001-0001 --officer bryan.kore@korenet.cloud
 
 # Archive compliance evidence
-python3 scripts/archive_compliance.py --settlement SETT-KCSA-20251001-0001 --bucket korenet-compliance-eu
+python3 Scripts/archive_compliance.py --settlement SETT-KCSA-20251001-0001 --bucket korenet-compliance-eu
 ```
 
 ## 📞 Escalation Contacts
@@ -179,19 +179,19 @@ python3 scripts/archive_compliance.py --settlement SETT-KCSA-20251001-0001 --buc
 **Issue: Signature verification fails**
 ```bash
 # Solution: Verify hash consistency
-python3 scripts/verify_hash_consistency.py settlement_signed.json
+python3 Scripts/verify_hash_consistency.py settlement_signed.json
 ```
 
 **Issue: Insufficient gas for transaction**
 ```bash
 # Solution: Adjust gas limits in network config
-node scripts/estimate_gas.js --settlement settlement_signed.json
+node Scripts/estimate_gas.js --settlement settlement_signed.json
 ```
 
 **Issue: Compliance validation errors**
 ```bash
 # Solution: Review compliance rules
-python3 scripts/compliance_validator.py --verbose settlement_instruction.json
+python3 Scripts/compliance_validator.py --verbose settlement_instruction.json
 ```
 
 ## 📚 Additional Resources

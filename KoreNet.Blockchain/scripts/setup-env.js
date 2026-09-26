@@ -92,7 +92,7 @@ async function updateEnvironment() {
 
     console.log("\n🚀 Ready for mainnet deployment!");
     console.log("Run the following command to deploy:");
-    console.log("   node scripts/deploy-mainnet.js");
+    console.log("   node Scripts/deploy-mainnet.js");
 
     rl.close();
 }
@@ -110,4 +110,4 @@ if (require.main === module) {
 }
 
 module.exports = updateEnvironment;</content>
-<parameter name="filePath">C:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KoreNet.Blockchain\scripts\setup-env.js
+<parameter name="filePath">C:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KoreNet.Blockchain\Scripts\setup-env.js

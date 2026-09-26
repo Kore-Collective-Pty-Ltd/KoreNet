@@ -331,4 +331,4 @@ if (require.main === module) {
 }
 
 module.exports = main;</content>
-<parameter name="filePath">C:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KoreNet.Blockchain\scripts\deploy-mainnet.js
+<parameter name="filePath">C:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KoreNet.Blockchain\Scripts\deploy-mainnet.js

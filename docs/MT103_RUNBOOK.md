@@ -22,12 +22,12 @@ BEN_CITY="Boksburg" \
 BEN_POSTAL="1459" \
 BEN_COUNTRY="ZA" \
 CAPITEC_ACCOUNT="1560706447" \
-bash scripts/run_capitec_mt103.sh
+bash Scripts/run_capitec_mt103.sh
 
 Manual override example
 TOKEN="&lt;vault-transfer-jwt&gt;" \
 API_BASE="https://api.korenet.cloud" \
-bash scripts/run_capitec_mt103.sh
+bash Scripts/run_capitec_mt103.sh
 
 Verify
 - Response includes MT103 details; Field 70 contains KoreID and purpose text

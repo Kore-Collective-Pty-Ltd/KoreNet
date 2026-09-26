@@ -1,6 +1,6 @@
 #!/bin/bash
 # deploy-prod.sh — deploy korenet-umbrella Helm chart to all 41 production AKS clusters
-# Usage: bash scripts/deploy-prod.sh [--dry-run]
+# Usage: bash Scripts/deploy-prod.sh [--dry-run]
 set -euo pipefail
 
 RESOURCE_GROUP="korenetprod"

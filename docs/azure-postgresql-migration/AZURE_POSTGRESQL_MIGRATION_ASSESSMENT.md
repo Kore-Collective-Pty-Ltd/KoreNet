@@ -705,7 +705,7 @@ output "postgresql_id" {
 ```bash
 #!/bin/bash
 # Azure PostgreSQL Flexible Server Provisioning Script
-# File: scripts/provision-azure-postgresql.sh
+# File: Scripts/provision-azure-postgresql.sh
 
 set -e
 
@@ -790,7 +790,7 @@ echo "Host=$SERVER_NAME.postgres.database.azure.com;Database=$DATABASE_NAME;User
 ```bash
 #!/bin/bash
 # Schema and Data Export Script
-# File: scripts/export-source-database.sh
+# File: Scripts/export-source-database.sh
 
 set -e
 
@@ -853,7 +853,7 @@ ls -la $BACKUP_DIR
 ```bash
 #!/bin/bash
 # Database Restore Script
-# File: scripts/restore-target-database.sh
+# File: Scripts/restore-target-database.sh
 
 set -e
 
@@ -1003,7 +1003,7 @@ az dms project create \
 
 ```sql
 -- Pre-Migration Validation Script
--- File: scripts/pre-migration-validation.sql
+-- File: Scripts/pre-migration-validation.sql
 
 -- 1. Check for NULL primary keys
 SELECT 'Vaults' as table_name, COUNT(*) as null_pk_count 
@@ -1058,7 +1058,7 @@ ORDER BY idx_scan DESC;
 
 ```sql
 -- Post-Migration Validation Script
--- File: scripts/post-migration-validation.sql
+-- File: Scripts/post-migration-validation.sql
 
 -- 1. Row count comparison
 CREATE TEMP TABLE row_counts AS
@@ -1129,7 +1129,7 @@ WHERE schemaname = 'public';
 
 ```sql
 -- Data Integrity Verification Script
--- File: scripts/integrity-checks.sql
+-- File: Scripts/integrity-checks.sql
 
 -- 1. Checksum verification for critical tables
 SELECT 
@@ -1208,7 +1208,7 @@ FROM "settlement_transactions";
 ```bash
 #!/bin/bash
 # Freeze source database writes
-# File: scripts/cutover-step1-freeze.sh
+# File: Scripts/cutover-step1-freeze.sh
 
 set -e
 
@@ -1240,7 +1240,7 @@ echo "$(date): Source database is now read-only"
 ```bash
 #!/bin/bash
 # Verify replication lag is zero
-# File: scripts/cutover-step2-verify-sync.sh
+# File: Scripts/cutover-step2-verify-sync.sh
 
 set -e
 
@@ -1288,7 +1288,7 @@ fi
 ```bash
 #!/bin/bash
 # Update connection strings in Azure Key Vault and Kubernetes
-# File: scripts/cutover-step3-update-connections.sh
+# File: Scripts/cutover-step3-update-connections.sh
 
 set -e
 
@@ -1315,7 +1315,7 @@ echo "$(date): Connection strings updated"
 ```bash
 #!/bin/bash
 # Rolling restart of application pods
-# File: scripts/cutover-step4-switch-traffic.sh
+# File: Scripts/cutover-step4-switch-traffic.sh
 
 set -e
 
@@ -1345,7 +1345,7 @@ echo "$(date): All application pods restarted with new connection strings"
 ```bash
 #!/bin/bash
 # Validate database connectivity
-# File: scripts/cutover-step5-validate-access.sh
+# File: Scripts/cutover-step5-validate-access.sh
 
 set -e
 
@@ -1370,7 +1370,7 @@ echo "$(date): Database connectivity validated"
 ```bash
 #!/bin/bash
 # Decommission source database (after validation period)
-# File: scripts/cutover-step6-decommission.sh
+# File: Scripts/cutover-step6-decommission.sh
 
 set -e
 
@@ -1462,7 +1462,7 @@ ORDER BY table_name;
 
 ```sql
 -- Checksum Validation for Critical Tables
--- File: scripts/checksum-validation.sql
+-- File: Scripts/checksum-validation.sql
 
 -- Vaults checksum
 SELECT 
@@ -1542,7 +1542,7 @@ ORDER BY tc.table_name, tc.constraint_name;
 
 ```sql
 -- Foreign Key Integrity Check
--- File: scripts/fk-integrity-validation.sql
+-- File: Scripts/fk-integrity-validation.sql
 
 -- BankAccountPairings -> Vaults
 SELECT 'BankAccountPairings->Vaults' as relationship, COUNT(*) as orphan_count
@@ -1587,7 +1587,7 @@ WHERE u."VaultId" IS NOT NULL AND v."Id" IS NULL;
 
 ```sql
 -- Query Plan Analysis
--- File: scripts/performance-validation.sql
+-- File: Scripts/performance-validation.sql
 
 -- Test critical query: Vault lookup by ID
 EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
@@ -1637,7 +1637,7 @@ LIMIT 10;
 ```bash
 #!/bin/bash
 # Application Connectivity Tests
-# File: scripts/connectivity-validation.sh
+# File: Scripts/connectivity-validation.sh
 
 set -e
 
@@ -1674,7 +1674,7 @@ kubectl exec -it deployment/koresettlement -n $NAMESPACE -- \
 ```bash
 #!/bin/bash
 # Backup and HA Validation
-# File: scripts/backup-ha-validation.sh
+# File: Scripts/backup-ha-validation.sh
 
 set -e
 
@@ -1774,7 +1774,7 @@ az postgres flexible-server show \
 ```bash
 #!/bin/bash
 # Rollback Step 1: Repoint to source database
-# File: scripts/rollback-step1-repoint.sh
+# File: Scripts/rollback-step1-repoint.sh
 
 set -e
 
@@ -1800,7 +1800,7 @@ echo "$(date): Connection strings reverted to source database"
 
 ```sql
 -- Rollback Step 2: Restore sequences
--- File: scripts/rollback-step2-sequences.sql
+-- File: Scripts/rollback-step2-sequences.sql
 
 -- Reset sequences to match source values
 -- (Execute after getting current values from source)
@@ -1827,7 +1827,7 @@ WHERE schemaname = 'public';
 ```bash
 #!/bin/bash
 # Rollback Step 3: Revert DNS
-# File: scripts/rollback-step3-dns.sh
+# File: Scripts/rollback-step3-dns.sh
 
 set -e
 
@@ -1854,7 +1854,7 @@ echo "$(date): All applications reverted to source database"
 
 ```sql
 -- Rollback Step 4: Data reconciliation
--- File: scripts/rollback-step4-reconciliation.sql
+-- File: Scripts/rollback-step4-reconciliation.sql
 
 -- Identify records created during migration window
 -- that may need to be synced back to source
@@ -1943,7 +1943,7 @@ Updates will be provided every 15 minutes until resolution.
 
 ```sql
 -- Omega Prime Schema Alignment Verification
--- File: scripts/omega-schema-alignment.sql
+-- File: Scripts/omega-schema-alignment.sql
 
 -- Verify all 40+ tables exist
 SELECT COUNT(*) as table_count
@@ -1975,7 +1975,7 @@ ORDER BY table_name;
 
 ```sql
 -- Omega Prime Trigger Verification
--- File: scripts/omega-trigger-check.sql
+-- File: Scripts/omega-trigger-check.sql
 
 -- List all triggers (should be minimal/none for EF Core)
 SELECT 
@@ -2010,7 +2010,7 @@ WHERE trigger_schema = 'public';
 
 ```sql
 -- Omega Prime Sequence Verification
--- File: scripts/omega-sequence-check.sql
+-- File: Scripts/omega-sequence-check.sql
 
 -- Verify identity columns
 SELECT 

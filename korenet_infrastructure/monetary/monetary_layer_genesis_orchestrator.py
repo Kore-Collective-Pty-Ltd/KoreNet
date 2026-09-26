@@ -31,7 +31,7 @@ Execution phases (every phase fails closed):
        key from the environment / Azure Key Vault injected secrets.
     2. Verify the RPC is reachable, chainId matches, genesis block 0 is
        present, and the deployer is funded.
-    3. Invoke Hardhat (`scripts/deploy-monetary-layer-v2.js`) against the
+    3. Invoke Hardhat (`Scripts/deploy-monetary-layer-v2.js`) against the
        target network, capture the deployment registry, and assert all four
        contract addresses carry non-empty bytecode on-chain.
     4. Verify the role wiring: MonetaryLayerV2 holds CONTROLLER_ROLE on M1
@@ -532,7 +532,7 @@ class MonetaryLayerGenesisOrchestrator:
         JSON. Fails closed if the subprocess exits non-zero or the expected
         output file is missing.
         """
-        script = "scripts/deploy-monetary-layer-v2.js"
+        script = "Scripts/deploy-monetary-layer-v2.js"
         network = self._hardhat_network()
         cmd = ["npx", "hardhat", "run", script, "--network", network]
         env = os.environ.copy()

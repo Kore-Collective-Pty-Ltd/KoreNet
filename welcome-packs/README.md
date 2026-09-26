@@ -34,7 +34,7 @@ Each welcome pack follows a standardized structure:
 ├── config/                      # Configuration files
 │   ├── bank-config.yaml        # Bank-specific configuration
 │   └── compliance-config.yaml  # Compliance settings (SARB only)
-├── scripts/                     # Deployment and integration scripts
+├── Scripts/                     # Deployment and integration scripts
 │   ├── deploy_<bank>_integration.sh
 │   ├── pair_<bank>_vault.py
 │   ├── configure_<bank>_*.sh

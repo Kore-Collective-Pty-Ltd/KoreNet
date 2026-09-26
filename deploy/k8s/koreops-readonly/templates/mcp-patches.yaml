@@ -12,7 +12,7 @@ spec:
           image: {{ .Values.mcp.image | quote }}
           env:
             - name: KOREOPS_API_URL
-              value: http://koreops-readonly.korenet-copilot.svc.cluster.local:8080
+              value: http://korenet-comms-koreops.default.svc.cluster.local
               valueFrom: null
             - name: HTTP_TIMEOUT_MS
               value: '10000'

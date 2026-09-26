@@ -17,7 +17,7 @@ try {
     $env:ANDROID_SDK_ROOT = $AndroidHome
     $env:PATH = "$JavaHome\bin;$AndroidHome\platform-tools;$originalPath"
     Push-Location $moduleRoot
-    node scripts/assets.mjs
+    node Scripts/assets.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Asset generation failed.' }
     npm run android:sync
     if ($LASTEXITCODE -ne 0) { throw 'Android synchronization failed.' }

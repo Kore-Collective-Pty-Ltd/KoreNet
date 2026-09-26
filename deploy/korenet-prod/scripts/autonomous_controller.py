@@ -10,10 +10,10 @@ def run(cmd):
 print('=== AUTONOMOUS MODE START ===')
 
 # 1. ingest
-run('python3 scripts/live_ingestion_azure.py')
+run('python3 Scripts/live_ingestion_azure.py')
 
 # 2. hydrate + preflight
-run('python3 scripts/bob_the_builder_orchestrator.py --dry-run')
+run('python3 Scripts/bob_the_builder_orchestrator.py --dry-run')
 rc = run('python3 deploy/korenet-prod/policy/preflight/strict_validation.py')
 if rc != 0:
     print('Policy failed, aborting')
@@ -21,14 +21,14 @@ if rc != 0:
 
 # 3. canary wave
 print('Running canary wave...')
-rc = run('bash scripts/deploy-prod.sh --dry-run')
+rc = run('bash Scripts/deploy-prod.sh --dry-run')
 if rc != 0:
     print('Canary failed, stopping')
     sys.exit(1)
 
 # 4. full rollout
 print('Promoting rollout...')
-rc = run('bash scripts/deploy-prod.sh')
+rc = run('bash Scripts/deploy-prod.sh')
 if rc != 0:
     print('Rollout failed, rollback recommended')
     sys.exit(1)

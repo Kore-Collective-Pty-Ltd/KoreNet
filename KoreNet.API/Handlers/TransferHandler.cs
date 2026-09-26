@@ -2941,7 +2941,7 @@ namespace KoreNet.API.Handlers
                     );
                     swiftMT103Reference = reference;
 
-                    var txtFile = $"SWIFT_MT103_CONFIRMATION_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
+                    var txtFile = $"MT103_INTERNAL_DRAFT_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
                     await System.IO.File.WriteAllTextAsync(txtFile, mt103);
 
                     var pdfService = _serviceProvider.GetService<KoreNet.API.Services.IPdfConfirmationService>();

@@ -41,7 +41,7 @@ agent-transcripts
 !korenet_infrastructure/**
 !korenet_infrastructure/**/*.py
 !korenet_mtls_config.py
-!scripts/pay_pack_v7_7_7_locked_template.py
+!Scripts/pay_pack_v7_7_7_locked_template.py
 !Scripts/
 !Scripts/**
 !tests/
@@ -77,6 +77,9 @@ korenet-cli*
 infra/
 !infra/agent-registry/
 !infra/agent-registry/agents.yaml
+!infra/generated/
+!infra/generated/rtgs-private-egress.json
+!infra/generated/rtgs-private-egress.prod.parameters.json
 k8s/
 Infrastructure/
 deploy/
@@ -135,9 +138,9 @@ evidence/
 !MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v90014.0.0.zip
 !infra/agent-registry/
 !infra/agent-registry/agents.yaml
-!scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
-!scripts/execute_emergency_payroll_dispatch.py
-!scripts/execute_korenet_go_live_prod_001.py
+!Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
+!Scripts/execute_emergency_payroll_dispatch.py
+!Scripts/execute_korenet_go_live_prod_001.py
 !symbolic/core/
 !symbolic/core/koreid_display_service.py
 !Infrastructure/
@@ -249,3 +252,38 @@ artifacts/virtual_card_readiness/2026-05/*
 !artifacts/
 artifacts/*
 !artifacts/isin_registration_proof_20260424T121636Z.json
+
+# --- runbook-executor build context: remaining COPY'd sources (last-match-wins) ---
+# Tools/runbook-executor/Dockerfile COPYs these paths; without the re-includes
+# below a repo-root build fails on missing context files.
+!Infrastructure/helm/
+!Infrastructure/helm/korenet-umbrella/
+!Infrastructure/helm/korenet-umbrella/charts/
+!Infrastructure/helm/korenet-umbrella/charts/korepulse/
+!Infrastructure/helm/korenet-umbrella/charts/korepulse/**
+!Infrastructure/helm/korenet-umbrella/charts/watchdog/
+!Infrastructure/helm/korenet-umbrella/charts/watchdog/**
+!Infrastructure/helm/releases/
+!Infrastructure/helm/releases/watchdog.yaml
+!Infrastructure/k8s/abnamro-ingress.yaml
+!Infrastructure/k8s/korenet-portal/
+!Infrastructure/k8s/korenet-portal/ingress.yaml
+!deploy/k8s/korenet-platform.yaml
+!deploy/k8s/korenet-vip-cloud-ingress.yaml
+!deploy/k8s/mcp-koreoracle/
+!deploy/k8s/mcp-koreoracle/**
+!deploy/k8s/mcp-korevaults/
+!deploy/k8s/mcp-korevaults/**
+!deploy/k8s/mcp-runbook-executor/
+!deploy/k8s/mcp-runbook-executor/**
+!deploy/k8s/standardbank-edge.yaml
+!deploy/k8s/tier-one-trading/
+!deploy/k8s/tier-one-trading/deployment.yaml
+!deploy/k8s/tygenpay-tenant.yaml
+!infra/microsoft-fabric-integration/
+!infra/microsoft-fabric-integration/**
+!docs/
+!docs/runbooks/
+!docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
+!docs/runbooks/registration/
+!docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json
