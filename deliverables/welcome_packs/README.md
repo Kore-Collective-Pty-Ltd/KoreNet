@@ -51,7 +51,7 @@ openssl pkcs12 -export -inkey <client>.key.pem -in <client>.signed.crt -out <cli
 Or use the included script (prefers OpenSSL):
 
 ```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File ..\..\scripts\create_pfx_from_ca_signed.ps1 -KeyPath .\<client>.key.pem -CertPath .\<client>.signed.crt -OutPfx .\<client>-client-cert.pfx -Password 'K0re'
+pwsh -NoProfile -ExecutionPolicy Bypass -File ..\..\Scripts\create_pfx_from_ca_signed.ps1 -KeyPath .\<client>.key.pem -CertPath .\<client>.signed.crt -OutPfx .\<client>-client-cert.pfx -Password 'K0re'
 ```
 
 If you do not have OpenSSL, you can upload the CA-signed certificate here and I'll assemble the final PFX for you (requires explicit consent).

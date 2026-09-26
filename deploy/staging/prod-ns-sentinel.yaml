@@ -70,7 +70,7 @@ items:
           envFrom:
           - secretRef:
               name: korenet-akskoreneet-sentinel-forceclear-secrets
-          image: korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:77.7.7
+          image: korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:77.7.7@sha256:1fd5d43398f8fceb6315b227d2cdf9d4c7027513281369be6c5ce25071c0aa83
           imagePullPolicy: IfNotPresent
           name: sentinel-engine
           resources:
@@ -197,7 +197,7 @@ items:
           envFrom:
           - secretRef:
               name: korenet-akskoreneet-sentinel-forceclear-secrets
-          image: korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:77.7.7
+          image: korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:77.7.7@sha256:c9ace81fe73c60065d438d74b6c3ce3fc23ecd1fecd3ff50152751ad51e675b3
           imagePullPolicy: IfNotPresent
           name: sentinel-service
           ports:

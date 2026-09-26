@@ -35,7 +35,7 @@ App unless GBCC explicitly opens the gate.
 | [`config/investec-100b-eur-kore-collective.yaml`](../config/investec-100b-eur-kore-collective.yaml)                                  | Canonical term-sheet record (human + machine readable).             |
 | [`examples/payloads/example-investec-100b-eur-kore-collective.json`](../examples/payloads/example-investec-100b-eur-kore-collective.json) | Logic App instruction payload template.                             |
 | [`examples/krpt/trigger-investec-100b-eur-kore-collective.json`](../examples/krpt/trigger-investec-100b-eur-kore-collective.json)    | KRPT trigger wrapper (two-person approval + GBCC gate).             |
-| [`scripts/execute_investec_100b_eur_ncd_issuance_kore_collective.py`](../scripts/execute_investec_100b_eur_ncd_issuance_kore_collective.py) | Guarded orchestrator (dry-run by default, GBCC-gated for live).     |
+| [`Scripts/execute_investec_100b_eur_ncd_issuance_kore_collective.py`](../scripts/execute_investec_100b_eur_ncd_issuance_kore_collective.py) | Guarded orchestrator (dry-run by default, GBCC-gated for live).     |
 
 ## GBCC gate
 

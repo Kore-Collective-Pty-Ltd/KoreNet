@@ -171,7 +171,7 @@ Write-Host @"
     ./Scripts/korenet-portal/prepare-packs.sh vector-zulu
 
   Next step — issue mTLS client certificate:
-    pwsh -File welcome-packs\vector-zulu\scripts\issue_vector_zulu_mtls_cert.ps1
+    pwsh -File welcome-packs\vector-zulu\Scripts\issue_vector_zulu_mtls_cert.ps1
     (stores portal-vector-zulu-pfx-passphrase in koreconfigsa + korenet-kv)
 
   Environment variable exports:

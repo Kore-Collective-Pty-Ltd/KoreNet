@@ -1187,8 +1187,8 @@ $(if validate_resolutions &>/dev/null; then echo "✅ All dependency validation 
 ### Files Modified
 - Directory.Build.props (central package management)
 - .gitignore (dependency patterns)
-- scripts/update-dependencies.sh (automation)
-- scripts/check-compatibility.sh (validation)
+- Scripts/update-dependencies.sh (automation)
+- Scripts/check-compatibility.sh (validation)
 - Various .csproj files (framework updates)
 - Various package.json files (Node.js updates)
 - Various Dockerfile files (image updates)
@@ -1210,8 +1210,8 @@ $(if validate_resolutions &>/dev/null; then echo "✅ All dependency validation 
 
 ## Automation Scripts
 
-- **Update Dependencies**: \`scripts/update-dependencies.sh\`
-- **Check Compatibility**: \`scripts/check-compatibility.sh\`
+- **Update Dependencies**: \`Scripts/update-dependencies.sh\`
+- **Check Compatibility**: \`Scripts/check-compatibility.sh\`
 
 ## Cleanup
 
@@ -1297,7 +1297,7 @@ main() {
     log ""
     log "Backup available at: $BACKUP_DIR"
     log "Resolution log: $RESOLUTION_LOG"
-    log "Automation scripts created in: scripts/"
+    log "Automation scripts created in: Scripts/"
 }
 
 # Execute main function

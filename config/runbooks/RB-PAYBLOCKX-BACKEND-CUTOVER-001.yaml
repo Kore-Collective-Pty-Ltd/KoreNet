@@ -31,7 +31,7 @@ currentState:
   host: payblockx.korenet.cloud
   ingress: korenet/korenet-akskoreneet-payblockx
   deployment: korenet/korenet-akskoreneet-payblockx
-  runningImage: korenetsacr.azurecr.io/korenet-api:77.7.7
+  runningImage: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
   ready: 1/1
   serviceEndpoints: 10.224.17.250      # selector matches; not an endpoint gap
   servedApplication: shared-korenet-fastapi
@@ -137,7 +137,7 @@ verification:
 rollback:
   trigger: anyRolloutOrVerificationFailure
   action: setDeploymentImageBackTo
-  target: korenetsacr.azurecr.io/korenet-api:77.7.7
+  target: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
   note: >-
     Restores the current state: the host answers 200 again, served by the shared
     KoreNet FastAPI. That restores availability but NOT correctness - the

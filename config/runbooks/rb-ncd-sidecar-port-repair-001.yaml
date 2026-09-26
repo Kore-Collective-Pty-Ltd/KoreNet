@@ -34,7 +34,7 @@ parameters:
 execution:
   requiredReplicas: 2
   requiredStrategy: RollingUpdate with partition absent or zero
-  expectedSidecarImage: korenetsacr.azurecr.io/korenet/african-ai-engine:77.7.7
+  expectedSidecarImage: korenetsacr.azurecr.io/korenet/african-ai-engine:77.7.7@sha256:6dab73a11c81d97f25d0363bd0da11aab29a29c11f1258aa99d05063f138a54e
   requiredNamedPort: african-ai:8090
   allowedFields: [command, args, readinessProbe]
   command: [gunicorn]

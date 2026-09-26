@@ -42,28 +42,28 @@ Artifact-level digests inside the pack should remain `sha256` so external files 
 
 ```powershell
 $env:DISSOLUTION_PACK="..\docs\dissolution_operations\dissolution_claim_evidence_pack.example.json"
-npx hardhat run scripts/derive-dissolution-pack.js --network localhost
+npx hardhat run Scripts/derive-dissolution-pack.js --network localhost
 ```
 
 5. Run one of the operational scripts:
 
 ```powershell
 $env:DISSOLUTION_PACK="..\docs\dissolution_operations\dissolution_claim_evidence_pack.example.json"
-npx hardhat run scripts/dissolve-claim-to-korestable.js --network localhost
+npx hardhat run Scripts/dissolve-claim-to-korestable.js --network localhost
 ```
 
 Or let the wrapper choose from `claim.targetAsset`:
 
 ```powershell
 $env:DISSOLUTION_PACK="..\docs\dissolution_operations\dissolution_claim_evidence_pack.example.json"
-npx hardhat run scripts/dissolve-claim.js --network localhost
+npx hardhat run Scripts/dissolve-claim.js --network localhost
 ```
 
 The packaged example JSON files are configured for this generic path in `execution.script`.
 
 ```powershell
 $env:DISSOLUTION_PACK="..\docs\dissolution_operations\dissolution_claim_evidence_pack.m0.example.json"
-npx hardhat run scripts/dissolve-claim-to-m0.js --network localhost
+npx hardhat run Scripts/dissolve-claim-to-m0.js --network localhost
 ```
 
 6. Capture the printed JSON summary with the claim state, consume reference, tx hashes, and resulting counters for the audit trail.

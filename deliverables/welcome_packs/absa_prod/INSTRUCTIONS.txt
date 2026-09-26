@@ -8,6 +8,6 @@ Files in this folder:
 
 Next steps to get a production cert:
 1. Submit absa.csr.pem to your CA (internal or external) and request a client authentication certificate (EKU: clientAuth).
-2. When CA returns the signed certificate file (e.g., absa.signed.crt), run scripts\create_pfx_from_ca_signed.ps1 -KeyPath "absa.key.pem" -CertPath "<CA-signed-cert-path>" -OutPfx "absa-client-cert.pfx" -Password 'K0re'
+2. When CA returns the signed certificate file (e.g., absa.signed.crt), run Scripts\create_pfx_from_ca_signed.ps1 -KeyPath "absa.key.pem" -CertPath "<CA-signed-cert-path>" -OutPfx "absa-client-cert.pfx" -Password 'K0re'
 
 Security: move private keys into a secure HSM or Key Vault after obtaining the CA-signed certificate. Do NOT commit these files to Git.

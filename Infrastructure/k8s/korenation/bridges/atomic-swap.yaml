@@ -59,7 +59,7 @@ spec:
       serviceAccountName: atomic-swap-sa
       containers:
       - name: atomic-swap
-        image: korenetsacr.azurecr.io/atomic-swap:77.7.7
+        image: korenetsacr.azurecr.io/atomic-swap:77.7.7@sha256:16b7dab10031ec9972179d4d5ef38ec162995220f3e59fe44625e959947035ce
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
