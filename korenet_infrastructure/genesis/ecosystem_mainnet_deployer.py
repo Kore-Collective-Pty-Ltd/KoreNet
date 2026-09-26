@@ -179,7 +179,7 @@ class EcosystemMainnetDeployer:
             "--network",
             chain.hardhat_network,
             "run",
-            "scripts/deploy-ecosystem-multichain.js",
+            "Scripts/deploy-ecosystem-multichain.js",
         ]
         logger.info(
             "▶ deploy %s (chainId=%d) via hardhat",

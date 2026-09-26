@@ -94,13 +94,13 @@ COPY generate_superadmin_jwt_token.py ./generate_superadmin_jwt_token.py
 COPY Scripts/rb_control_planes_rollout_001.py ./Scripts/rb_control_planes_rollout_001.py
 COPY deploy/k8s/korenet-platform.yaml ./deploy/k8s/korenet-platform.yaml
 COPY Infrastructure/helm/releases/watchdog.yaml ./Infrastructure/helm/releases/watchdog.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/Chart.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/Chart.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/values.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/values.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/_helpers.tpl ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/_helpers.tpl
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/deployment.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/deployment.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/ingress.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/ingress.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/Chart.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/Chart.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/values.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/values.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/_helpers.tpl ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/_helpers.tpl
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/deployment.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/deployment.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/ingress.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/ingress.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/service.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/service.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/serviceaccount.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/serviceaccount.yaml
 COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml ./docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 COPY Scripts/rb_korebank_site_rollout_001.py ./Scripts/rb_korebank_site_rollout_001.py
 COPY Scripts/rb_korekyc_entra_registration_001.py ./Scripts/rb_korekyc_entra_registration_001.py
@@ -148,7 +148,7 @@ COPY config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml ./config/runbooks/RB-
 COPY deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml ./deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml
 COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml ./deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
+COPY Infrastructure/helm/KoreNet-umbrella/charts/korepulse ./Infrastructure/helm/KoreNet-umbrella/charts/korepulse
 COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
 COPY config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml ./config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml
 COPY Scripts/rb_verify_ingress_duplicate_cleanup_001.py ./Scripts/rb_verify_ingress_duplicate_cleanup_001.py
@@ -287,6 +287,21 @@ COPY Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py ./Scripts/rb_fnb_bw_maiden
 COPY Scripts/rb_fnb_duplicate_pairing_retire_001.py ./Scripts/rb_fnb_duplicate_pairing_retire_001.py
 COPY Scripts/rb_fnb_account_onboard_001.py ./Scripts/rb_fnb_account_onboard_001.py
 COPY Scripts/rb_bank_pairing_nostro_classify_001.py ./Scripts/rb_bank_pairing_nostro_classify_001.py
+COPY korenet_infrastructure/genesis/__init__.py ./korenet_infrastructure/genesis/__init__.py
+COPY korenet_infrastructure/genesis/block07_canonical.py ./korenet_infrastructure/genesis/block07_canonical.py
+COPY korenet_infrastructure/genesis/block07_sovereign_genesis_orchestrator.py ./korenet_infrastructure/genesis/block07_sovereign_genesis_orchestrator.py
+COPY korenet_infrastructure/genesis/block07_signature.py ./korenet_infrastructure/genesis/block07_signature.py
+COPY Scripts/rb_korenet_data_preserve_001.py ./Scripts/rb_korenet_data_preserve_001.py
+COPY Scripts/rb_korechain_evidence_archive_001.py ./Scripts/rb_korechain_evidence_archive_001.py
+COPY Scripts/rb_block07_sovereign_ceremony_001.py ./Scripts/rb_block07_sovereign_ceremony_001.py
+COPY Scripts/rb_block07_canonical_verify_001.py ./Scripts/rb_block07_canonical_verify_001.py
+COPY Scripts/rb_korechain_contract_registry_001.py ./Scripts/rb_korechain_contract_registry_001.py
+COPY Scripts/rb_csrb_disbursement_001.py ./Scripts/rb_csrb_disbursement_001.py
+COPY Scripts/rb_korenet_omegafinal_migration_001.py ./Scripts/rb_korenet_omegafinal_migration_001.py
+COPY config/blockchain/omegafinal-ledger-target.v1.json ./config/blockchain/omegafinal-ledger-target.v1.json
+COPY Scripts/verify_genesis_block07.py ./Scripts/verify_genesis_block07.py
+COPY config/blockchain/csrb-allocation-register.v1.json ./config/blockchain/csrb-allocation-register.v1.json
+COPY config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml ./config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml
 # RB-FABRICDB-AMOUNT-MIGRATE-001 pins this artifact by SHA-256, so the image copy
 # cannot silently diverge from Fabric.Data without the handler refusing to run it.
 COPY Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql ./fabric-amount-migration.sql
@@ -313,7 +328,7 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml psycopg2-binary
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml psycopg2-binary eth-account==0.13.7
 
 RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 

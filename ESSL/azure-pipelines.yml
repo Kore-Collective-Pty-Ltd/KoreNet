@@ -52,7 +52,7 @@ stages:
 
           - script: |
               cd ESSL
-              ruff check services/ shared/ scripts/
+              ruff check services/ shared/ Scripts/
             displayName: 'Ruff lint'
 
           - script: |

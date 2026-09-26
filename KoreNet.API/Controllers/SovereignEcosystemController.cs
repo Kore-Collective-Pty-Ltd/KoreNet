@@ -15,10 +15,10 @@ public sealed class SovereignEcosystemController : ControllerBase
     [SkipProductionOperationalGuard]
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => LiveHealthResponses.HealthyStub("SovereignEcosystem");
+    public IActionResult Health() => LiveHealthResponses.Health(this);
 
     [SkipProductionOperationalGuard]
     [HttpGet("readiness")]
     [AllowAnonymous]
-    public IActionResult Readiness() => LiveHealthResponses.HealthyStub("SovereignEcosystem");
+    public IActionResult Readiness() => LiveHealthResponses.Readiness(this);
 }

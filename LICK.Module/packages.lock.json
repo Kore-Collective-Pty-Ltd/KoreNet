@@ -227,8 +227,8 @@
       },
       "Grpc.Core.Api": {
         "type": "Transitive",
-        "resolved": "2.83.0",
-        "contentHash": "xU8BT2bCw4Ct+/qIFJhhjkDEilKUbBOfp4US7l3Xa3hnlkN9l2LgISCbOw4PFYpW5jJFcK7FUAyWOFIQ94Hiqg=="
+        "resolved": "2.84.0",
+        "contentHash": "p2SOMl6q/GZ4/5MLkgboC/z55g4zKUEruRn/g46QgppjQBVnsLZVBU/9VO7n60ll38G3Eo8Zu9b7x+W01GKFVg=="
       },
       "Grpc.Net.Client": {
         "type": "Transitive",
@@ -777,6 +777,7 @@
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
+          "Fabric.Data": "[1.0.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Core": "[2.*, )",
           "Grpc.Core.Api": "[2.*, )",
@@ -818,7 +819,7 @@
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
-          "RailSync.Module": "[1.0.0, )"
+          "RailSync.Contracts": "[7.7.7, )"
         }
       },
       "korenet.common": {
@@ -837,17 +838,10 @@
           "StackExchange.Redis": "[2.7.33, )"
         }
       },
-      "railsync.module": {
+      "railsync.contracts": {
         "type": "Project",
         "dependencies": {
-          "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "KoreNet.Messaging": "[7.7.7, )",
-          "Microsoft.AspNetCore.OpenApi": "[10.0.11, )",
-          "Microsoft.EntityFrameworkCore": "[10.0.3, )",
-          "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
-          "Microsoft.OpenApi": "[2.7.5, )",
-          "Npgsql": "[10.0.0, )",
-          "StackExchange.Redis": "[2.8.16, )"
+          "Microsoft.EntityFrameworkCore": "[10.0.3, )"
         }
       }
     }

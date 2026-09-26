@@ -19,7 +19,7 @@ Execution phases (every phase fails closed — no partial success):
     5. Verify genesis block (block 0) exists and encodes the expected signer
        in extraData.
     6. Verify deployer account is funded per genesis alloc.
-    7. Invoke Hardhat deploy (`npx hardhat run scripts/deploy-ecosystem-tokens.js
+    7. Invoke Hardhat deploy (`npx hardhat run Scripts/deploy-ecosystem-tokens.js
        --network korechain`) and capture the 11 contract addresses from the
        registry it writes.
     8. Confirm each contract has non-empty bytecode on-chain (`eth_getCode`).
@@ -387,7 +387,7 @@ class RealEvmGenesisOrchestrator:
     # -- hardhat deploy -------------------------------------------------------
     def run_hardhat_deploy(self) -> Dict[str, Dict[str, Any]]:
         """
-        Shells out to Hardhat (`npx hardhat run scripts/deploy-ecosystem-tokens.js
+        Shells out to Hardhat (`npx hardhat run Scripts/deploy-ecosystem-tokens.js
         --network korechain`). Reads back the registry file it writes and returns
         the contract map. Fails closed if Hardhat exits non-zero or if the registry
         file is missing / incomplete.
@@ -408,7 +408,7 @@ class RealEvmGenesisOrchestrator:
             "--yes",
             "hardhat",
             "run",
-            "scripts/deploy-ecosystem-tokens.js",
+            "Scripts/deploy-ecosystem-tokens.js",
             "--network",
             "korechain",
         ]

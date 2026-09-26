@@ -12,10 +12,10 @@
 #   "CONFIRM RUNBOOK EXECUTION: korenet-global-aks-bootstrap-v1"
 #
 # Usage:
-#   scripts/deploy_global.sh plan   southafricanorth        # plan a region
-#   scripts/deploy_global.sh apply  southafricanorth        # apply (gated)
-#   scripts/deploy_global.sh plan   all                     # plan every region
-#   scripts/deploy_global.sh apply  all                     # apply every region (gated)
+#   Scripts/deploy_global.sh plan   southafricanorth        # plan a region
+#   Scripts/deploy_global.sh apply  southafricanorth        # apply (gated)
+#   Scripts/deploy_global.sh plan   all                     # plan every region
+#   Scripts/deploy_global.sh apply  all                     # apply every region (gated)
 
 set -euo pipefail
 

@@ -13,7 +13,7 @@ The repo has several PDF generation scripts:
 - `generate_bidvest_bca_vault_pdfs.py` — Generates consolidated PDFs for Bidvest Bank and BCA
 - `generate_global_central_bank_vault_pdfs.py` — Generates PDFs for 123 central banks worldwide, packaged into a ZIP
 - `generate_jukruti_account_confirmations_sovereign.py` — Generates ABSA-branded account confirmation PDFs with full sovereign stack
-- `scripts/generate_institutional_wallet_custody_pack.py` — Generates a redacted institutional wallet custody PDF with public deposit addresses and API access metadata
+- `Scripts/generate_institutional_wallet_custody_pack.py` — Generates a redacted institutional wallet custody PDF with public deposit addresses and API access metadata
 - Other `generate_*` or `execute_*` scripts may produce PDF outputs
 
 Both vault scripts produce Kore Nation branded PDFs with header/footer, crest, seal, watermark, and the real Kore Collective stamp on every page. Sovereign stack scripts produce bank-branded PDFs (e.g., ABSA branding for ABSA accounts). The institutional wallet custody pack produces KoreNet-branded public custody documentation and must never expose private keys, seed phrases, encrypted ciphertext, API secrets, or bearer tokens in the public PDF/manifest.
@@ -44,7 +44,7 @@ pip install PyMuPDF
 
 ## Testing Procedure — Institutional Wallet Custody Pack
 
-Use this when validating `scripts/generate_institutional_wallet_custody_pack.py` or `korenet_infrastructure/koresafe/wallet_provisioner.py` changes.
+Use this when validating `Scripts/generate_institutional_wallet_custody_pack.py` or `korenet_infrastructure/koresafe/wallet_provisioner.py` changes.
 
 ### 1. Generate the custody pack
 
@@ -63,7 +63,7 @@ export KORENET_JWT_SUPERADMIN_SUBJECT="sovereign-principal@example.invalid"
 export KORENET_JWT_SUPERADMIN_ALLOWLIST="sovereign-principal@example.invalid"
 export KORENET_QUANTUM_HANDSHAKE_NONCE="nonproduction-test-nonce-32-chars-minimum"
 export KORENET_SOVEREIGN_EVIDENCE_DIR="$OUT_DIR/evidence"
-.venv/bin/python scripts/generate_institutional_wallet_custody_pack.py --force --output-dir "$OUT_DIR" | tee "$OUT_DIR.stdout.json"
+.venv/bin/python Scripts/generate_institutional_wallet_custody_pack.py --force --output-dir "$OUT_DIR" | tee "$OUT_DIR.stdout.json"
 ```
 
 Verify stdout JSON contains `pdf_path`, `manifest_path`, `wallet_manifest_path`, `wallet_count`, and `pack_id`, and `wallet_count` is exactly `4`.

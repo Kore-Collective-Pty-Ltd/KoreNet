@@ -152,7 +152,7 @@ services:
       POSTGRES_PASSWORD: password
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./Scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - koregateway-network
     restart: unless-stopped

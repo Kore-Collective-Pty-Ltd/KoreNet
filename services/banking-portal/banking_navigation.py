@@ -71,6 +71,7 @@ CONTEXT_DESTINATIONS = (
     Destination("Cards", "Card management", "/cards/management", "card_management"),
     Destination("Accounts", "Transactions", "/transactions", "transactions"),
     Destination("Accounts", "Linked wallets", "/wallets", "wallets_page"),
+    Destination("Profile", "Identity verification", "/kyc", "kyc_page"),
     Destination("Profile", "Security", "/security", "security_page"),
 )
 ENDPOINT_MODULES = {

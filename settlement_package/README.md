@@ -23,7 +23,7 @@ settlement_package/
 ├── config/
 │   ├── network_config.json        # Network endpoints & contracts
 │   └── compliance_rules.json      # Automated compliance checks
-├── scripts/
+├── Scripts/
 │   ├── settlement_process.py      # Core settlement processing
 │   ├── compliance_validator.py    # Compliance validation
 │   ├── anchor_hash.js             # Blockchain anchoring
@@ -70,27 +70,27 @@ export AZURE_KEYVAULT_URL="https://korenet-keys.vault.azure.net/"
 
 1. **Validate Compliance**
 ```bash
-python3 scripts/compliance_validator.py settlement_instruction.json
+python3 Scripts/compliance_validator.py settlement_instruction.json
 ```
 
 2. **Sign Settlement**
 ```bash
-python3 scripts/settlement_process.py
+python3 Scripts/settlement_process.py
 ```
 
 3. **Verify Signature**
 ```bash
-node scripts/verify_signature.js settlement_signed.json
+node Scripts/verify_signature.js settlement_signed.json
 ```
 
 4. **Anchor Hash**
 ```bash
-node scripts/anchor_hash.js settlement_signed.json
+node Scripts/anchor_hash.js settlement_signed.json
 ```
 
 5. **Execute Settlement**
 ```bash
-node scripts/send_eth.js settlement_signed.json
+node Scripts/send_eth.js settlement_signed.json
 ```
 
 ## Security Best Practices

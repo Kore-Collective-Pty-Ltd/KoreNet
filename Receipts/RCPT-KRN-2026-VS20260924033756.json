@@ -2531,7 +2531,7 @@
       "status": "PASS",
       "evidence": {
         "match": "(?i)deployment|rollout|release",
-        "receiptDir": "C:\\Code\\korenetnew\\scripts\\..\\receipts",
+        "receiptDir": "C:\\Code\\korenetnew\\Scripts\\..\\receipts",
         "receipts": [
           {
             "file": "RCPT-KRN-2026-VS20260922211708.json",

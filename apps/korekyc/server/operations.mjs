@@ -17,12 +17,14 @@ export const integrationContract = Object.freeze({
   downstreamConsumers: ['teams', 'fabric', 'koremesh', 'm365-copilot', 'github-copilot', 'chat.korenet.cloud'],
 });
 const permittedTopics = ['operations-events', 'control-plane-events', 'global-mesh-events',
-  'korenet-compliance-errors', 'korenet-infrastructure-errors', 'korenet-vault-errors'];
+  'korenet-compliance-errors', 'korenet-infrastructure-errors', 'korenet-vault-errors',
+  'korenet-kyc-decisions'];
 const eventInput = z.object({ id: z.uuid(), eventType: z.string().min(3).max(128),
   correlationId: z.string().min(1).max(64), causationId: z.string().max(64).nullable().optional(),
   timestamp: z.iso.datetime(), severity: z.enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO']),
   topic: z.string(), tenantId: z.string().max(128).nullable().optional(),
   caseId: z.string().nullable().optional(), code: z.string().nullable().optional(),
+  decision: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 
 export function fanOutTopics(value = '') {
@@ -35,14 +37,20 @@ export function eventMessages(event, topics, referenceHash) {
   const primary = source.topic === 'korenet-kyc-events' ? 'operations-events' : z.enum(permittedTopics).parse(source.topic);
   const eventType = source.eventType.replaceAll('_', '-');
   if (!/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(eventType)) throw new Error('invalid_event_type');
-  return [...new Set([primary, ...fanOutTopics(topics.join(','))])].map(topic => ({
+  // Decision payloads carry reviewer-bound register records (owner identity,
+  // outcome, evidence references). They are published to the decisions topic
+  // only — never fanned out to the mesh or control plane.
+  const targets = source.topic === 'korenet-kyc-decisions'
+    ? [primary] : [...new Set([primary, ...fanOutTopics(topics.join(','))])];
+  return targets.map(topic => ({
     topic, messageId: `${source.id}:${topic}`, correlationId: source.correlationId, subject: eventType,
     body: { schemaVersion: 1, eventType, correlationId: source.correlationId,
       causationId: source.causationId || source.correlationId, severity: source.severity,
       source: 'korekyc', timestamp: source.timestamp, topic, tenantId: source.tenantId || null,
       data: { eventId: source.id, mode: operatingMode, profile: 'OMEGAFINAL',
         caseRef: source.caseId ? referenceHash(source.caseId) : null, code: source.code || null,
-        execution: 'audit-only' } },
+        execution: 'audit-only',
+        ...(source.decision ? { decision: source.decision } : {}) } },
   }));
 }
 

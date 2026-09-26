@@ -1240,6 +1240,57 @@ SECURITY_TEMPLATE = """<!DOCTYPE html>
   </div>
 </div></body></html>"""
 
+KYC_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank — Identity verification</title><style>""" + _BASE_CSS + """
+.kyc-cta{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:6px;
+  background:#26734f;color:#fff;font-weight:700;text-decoration:none}
+.kyc-cta:hover{filter:brightness(1.1)}
+.kyc-evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.kyc-evidence .stat-card .num{font-size:14px;overflow-wrap:anywhere}
+</style></head><body>
+""" + _TOPBAR + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Identity verification (KYC)</div>
+  <div class="page-subtitle">Pre-spend verification required before payments, transfers and card spending.</div>
+  {% if decision.spendingAllowed %}
+  <div class="alert alert-ok">Your identity is verified — spending functions are enabled.</div>
+  {% else %}
+  <div class="alert alert-error">Identity verification is <strong>{{ decision.state }}</strong>.
+    Spending, transfers and card use stay blocked until verification is approved.</div>
+  {% endif %}
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num" style="font-size:18px">{{ decision.state }}</div><div class="lbl">Verification state</div></div>
+    <div class="stat-card"><div class="num" style="font-size:18px">{{ 'ENABLED' if decision.spendingAllowed else 'BLOCKED' }}</div><div class="lbl">Spending</div></div>
+    <div class="stat-card"><div class="num" style="font-size:18px">{{ decision.reasonCode or '—' }}</div><div class="lbl">Reason</div></div>
+  </div>
+  {% if not decision.spendingAllowed %}
+  <div class="card"><div class="card-title">Complete your verification</div>
+    <p>Verify your identity in the KoreKYC onboarding app. You will sign in with your
+      KoreNet account, enter your details and national identity number, and capture your
+      identity document, proof of address and a selfie.</p>
+    {% if kyc_portal_url %}
+    <a class="kyc-cta" href="{{ kyc_portal_url }}" rel="noreferrer noopener">Open KoreKYC onboarding</a>
+    {% else %}
+    <div class="alert alert-error">The onboarding application is not yet linked. Contact support.</div>
+    {% endif %}
+    {% if decision.blockers %}
+    <p class="muted" style="margin-top:14px">Outstanding requirements:</p>
+    <table class="tbl"><tbody>
+      {% for item in decision.blockers %}<tr><td style="overflow-wrap:anywhere">{{ item }}</td></tr>{% endfor %}
+    </tbody></table>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="card"><div class="card-title">Evidence on record</div>
+    <table class="tbl"><tbody>
+      <tr><th>Verification reference</th><td style="overflow-wrap:anywhere">{{ decision.evidence.get('kycVerificationId') or 'None recorded' }}</td></tr>
+      <tr><th>Verified at (UTC)</th><td>{{ decision.evidence.get('verifiedAtUtc') or 'Not verified' }}</td></tr>
+      <tr><th>Correlation</th><td style="overflow-wrap:anywhere">{{ correlation_id }}</td></tr>
+    </tbody></table>
+  </div>
+</div></body></html>"""
+
 CONTINUITY_TEMPLATE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>KoreBank — Continuity</title><style>""" + _BASE_CSS + """</style></head><body>
@@ -2518,6 +2569,21 @@ def _kyc_decision_for_session() -> dict:
     _kyc_record(request.user_email, g.get("correlation_id", "")),  # type: ignore[attr-defined]
     employee_email=request.user_email,  # type: ignore[attr-defined]
   )
+
+
+@app.route("/kyc")
+@require_auth
+def kyc_page():
+    """Employee-facing KYC posture page linking to the KoreKYC onboarding app."""
+    return render_template_string(
+        KYC_TEMPLATE,
+        active="kyc",
+        user_email=request.user_email,  # type: ignore[attr-defined]
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        decision=_kyc_decision_for_session(),
+        kyc_portal_url=os.getenv("KOREBANK_KYC_PORTAL_URL", "https://onboarding.korenet.cloud").strip(),
+        correlation_id=g.get("correlation_id", ""),
+    )
 
 
 @app.route("/api/v1/kyc/status")

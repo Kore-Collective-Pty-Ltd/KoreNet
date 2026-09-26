@@ -265,7 +265,7 @@ def execute_kip_resync():
         result = subprocess.run(
             [
                 sys.executable,
-                "scripts/resync_all_payments_with_kip.py",
+                "Scripts/resync_all_payments_with_kip.py",
                 "--out-dir",
                 OUT_DIR,
                 "--layout",

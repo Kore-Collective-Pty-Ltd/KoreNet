@@ -1,6 +1,6 @@
 # KoreNet MCP verification server — read-only platform verification suite.
 #
-# Thin MCP wrapper around scripts/Invoke-KoreNetVerificationSuite.ps1, which shells
+# Thin MCP wrapper around Scripts/Invoke-KoreNetVerificationSuite.ps1, which shells
 # out to pwsh and calls kubectl / curl / az. Because it genuinely needs cluster read
 # access, it gets its OWN ServiceAccount and a get/list/watch-only ClusterRole rather
 # than reusing a shared SA - the suite contains no mutating verbs, so nothing more is

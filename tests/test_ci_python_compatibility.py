@@ -87,7 +87,7 @@ ROOT = Path(__file__).resolve().parents[1]
         "generate_kip_report_pack_othile_50m_usd.py",
         "generate_mt910_after_beneficiary_ledger_update.py",
         "generate_paypack_pdf_777_and_raw_txt.py",
-        "scripts/provision_mcp_bus_wireup.py",
+        "Scripts/provision_mcp_bus_wireup.py",
         "send_via_swift_network.py",
     ],
 )
