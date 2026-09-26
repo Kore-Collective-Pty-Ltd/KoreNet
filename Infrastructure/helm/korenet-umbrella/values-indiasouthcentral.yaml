@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "indiasouthcentral"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-indiasouthcentral.korenet.cloud"
+    command: "command-indiasouthcentral.korenet.cloud"
+    treasury: "treasury-indiasouthcentral.korenet.cloud"
+    vault: "vault-indiasouthcentral.korenet.cloud"
+    settlement: "settlement-indiasouthcentral.korenet.cloud"
+    openbanking: "openbanking-indiasouthcentral.korenet.cloud"
+    bond: "bond-indiasouthcentral.korenet.cloud"
+    crypto: "crypto-indiasouthcentral.korenet.cloud"
+    one: "one-indiasouthcentral.korenet.cloud"
+    globalmesh: "globalmesh-indiasouthcentral.korenet.cloud"
+    governance: "governance-indiasouthcentral.korenet.cloud"
+    compliance: "compliance-indiasouthcentral.korenet.cloud"
+    security: "security-indiasouthcentral.korenet.cloud"
