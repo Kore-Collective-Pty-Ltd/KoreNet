@@ -391,6 +391,11 @@ env:
     value: flash-20250830-230121
   - name: GrpcServices__FabricData
     value: http://fabric-data.default.svc.cluster.local:50051
+  # FabricGateway client self-calls must stay in-cluster — the public ingress
+  # (api.korenet.cloud) is externally gated and the internal calls carry a
+  # service JWT minted by FabricGatewayServiceAuthHandler.
+  - name: FabricGateway__BaseUrl
+    value: http://korenet-api.default.svc.cluster.local
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
