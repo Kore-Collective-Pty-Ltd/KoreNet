@@ -1,7 +1,7 @@
 <#
 Runs environment setup, tests, and report generation.
 Usage: Run this from a normal PowerShell prompt (not a Python REPL):
-  .\scripts\run_all.ps1
+  .\Scripts\run_all.ps1
 #>
 
 param(
@@ -21,7 +21,7 @@ $pytestExit = $LASTEXITCODE
 Write-Host "pytest exit code: $pytestExit"
 
 Write-Host "Generating reports to $OutputDir formats=$Formats..."
-python .\scripts\generate_kip_reports.py -o $OutputDir -f $Formats --overwrite
+python .\Scripts\generate_kip_reports.py -o $OutputDir -f $Formats --overwrite
 $genExit = $LASTEXITCODE
 Write-Host "generate_kip_reports exit code: $genExit"
 

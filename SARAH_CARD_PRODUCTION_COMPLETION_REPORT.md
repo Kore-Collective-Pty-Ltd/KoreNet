@@ -13,11 +13,11 @@ Successfully updated all configuration files with SARAH BETH THOMPSON's complete
 - **Represents**: Infinite Power Systems, LLC
 
 ### 2. Configuration Files Updated
-- ✅ `scripts/configure_bsuki_wise_primary_funding.py`
-- ✅ `scripts/complete_bsuki_wise_infinity_card_pairing.py`
-- ✅ `scripts/load_cards_and_generate_bsuki_wise_registration.py`
-- ✅ `scripts/finalize_bsuki_wise_card_setup.py`
-- ✅ `scripts/process_media_law_group_stripe_transactions.py`
+- ✅ `Scripts/configure_bsuki_wise_primary_funding.py`
+- ✅ `Scripts/complete_bsuki_wise_infinity_card_pairing.py`
+- ✅ `Scripts/load_cards_and_generate_bsuki_wise_registration.py`
+- ✅ `Scripts/finalize_bsuki_wise_card_setup.py`
+- ✅ `Scripts/process_media_law_group_stripe_transactions.py`
 
 ### 3. Production Configuration Verified
 - ✅ Vault funding: BSUKI_WISE_VAULT (Primary)

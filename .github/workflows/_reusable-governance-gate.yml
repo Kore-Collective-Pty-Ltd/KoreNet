@@ -103,8 +103,8 @@ jobs:
       - name: Event schema compatibility check
         if: ${{ inputs.run-schema-check }}
         run: |
-          if [ -x ./scripts/schema-compat-check.sh ]; then
-            ./scripts/schema-compat-check.sh
+          if [ -x ./Scripts/schema-compat-check.sh ]; then
+            ./Scripts/schema-compat-check.sh
           else
-            echo "::warning::scripts/schema-compat-check.sh not present yet (enhancement #84 Phase 1)"
+            echo "::warning::Scripts/schema-compat-check.sh not present yet (enhancement #84 Phase 1)"
           fi

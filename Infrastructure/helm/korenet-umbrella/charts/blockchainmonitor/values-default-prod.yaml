@@ -13,4 +13,4 @@
 # from the korenet-secrets secret.
 image:
   repository: korenetsacr.azurecr.io/blockchainmonitor
-  tag: 77.7.7
+  tag: "77.7.7"

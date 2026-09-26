@@ -694,7 +694,7 @@ This Grandmaster Package contains the complete JPM PRIMEVAL SOURCE Codex impleme
 │   ├── acb/
 │   └── bis/
 ├── omniview_assets/            # OmniView dashboard assets
-├── scripts/                    # Deployment scripts
+├── Scripts/                    # Deployment scripts
 │   ├── deploy_primeval.sh
 │   └── generate_volumes.py
 ├── README.md

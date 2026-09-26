@@ -239,7 +239,7 @@ See `example_settlement.json` for a complete reference. Key fields:
    ```bash
    # Generate superadmin JWT token
    cd /home/ubuntu/repos/KoreNet
-   python3 scripts/generate_superadmin_jwt.py
+   python3 Scripts/generate_superadmin_jwt.py
    
    # Export token
    export KORENET_PROD_TOKEN="<generated-token>"

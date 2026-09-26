@@ -7,7 +7,7 @@
 # IMPORTANT: this file is a human- and machine-readable record of the
 # instrument terms. It does NOT trigger any funds movement or bank rail.
 # Activation happens only via the GBCC-gated orchestrator script
-# `scripts/execute_investec_100b_eur_ncd_issuance_kore_collective.py`,
+# `Scripts/execute_investec_100b_eur_ncd_issuance_kore_collective.py`,
 # which is dry-run by default and requires both an explicit feature flag
 # and a GBCC authorization token to dispatch live instructions.
 

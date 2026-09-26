@@ -79,7 +79,7 @@ deployment-orchestrator:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/deploymentorchestrator
-    tag: 77.7.7
+    tag: "77.7.7"
   ingress:
     enabled: true
     hosts:
@@ -469,7 +469,7 @@ inspectorgadget:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/inspectorgadget
-    tag: 77.7.7
+    tag: "77.7.7"
 koretunnel:
   enabled: true
 korevault-master:
@@ -515,7 +515,7 @@ lickcli:
   # (SOV-FIX-IMGTAG-20260624)
   image:
     repository: korenetsacr.azurecr.io/lickcli
-    tag: 77.7.7
+    tag: "77.7.7"
 onofframp:
   enabled: true
 ucc:
@@ -530,7 +530,7 @@ ull:
   fullnameOverride: ull
   image:
     repository: korenetsacr.azurecr.io/ull-module
-    tag: 77.7.7
+    tag: "77.7.7"
     pullPolicy: Always
   autoscaling:
     enabled: true
@@ -548,14 +548,14 @@ korenation:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenation-module
-    tag: 77.7.7
+    tag: "77.7.7"
 banking:
   enabled: true
 koreiso20022-module:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/koreiso20022-module
-    tag: 77.7.7
+    tag: "77.7.7"
 fleet-persona-modules:
   enabled: true
 watchdog:
@@ -625,7 +625,7 @@ sentinel:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -689,7 +689,7 @@ sentinel-krpt-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-krpt-api
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 80
@@ -740,7 +740,7 @@ elite-bank:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/elite-bank
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 80
@@ -771,7 +771,7 @@ customer-portal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/customer-portal
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 80
@@ -800,7 +800,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: 77.7.7
+    tag: "77.7.7"
   autoscaling:
     enabled: false
   service:
@@ -860,7 +860,7 @@ benjii-frontend:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/benjii-frontend
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 80
@@ -895,7 +895,7 @@ monitoring:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/monitoring
-    tag: 77.7.7
+    tag: "77.7.7"
 benjii:
   enabled: true
 cardportal:
@@ -920,43 +920,43 @@ koreorchestrator:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: 77.7.7
+    tag: "77.7.7"
 extensions:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/extensions
-    tag: 77.7.7
+    tag: "77.7.7"
 integrations:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/integrations
-    tag: 77.7.7
+    tag: "77.7.7"
 validation:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/validation
-    tag: 77.7.7
+    tag: "77.7.7"
 smartcontracts:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/smartcontracts
-    tag: 77.7.7
+    tag: "77.7.7"
 azureaifoundry:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/azureaifoundry
-    tag: 77.7.7
+    tag: "77.7.7"
 enterprise-orchestration:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
-    tag: 77.7.7
+    tag: "77.7.7"
 korecardgateway:
   enabled: true
 korevirtualcardmanager:
@@ -979,7 +979,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/globalmesh-dashboard
-    tag: 77.7.7
+    tag: "77.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1006,7 +1006,7 @@ kores2siban:
   image:
     registry: korenetsacr.azurecr.io
     repository: kores2siban
-    tag: 77.7.7
+    tag: "77.7.7"
   ingress:
     enabled: true
     host: s2siban.korenet.cloud
@@ -1038,13 +1038,13 @@ admin-portal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/admin-portal
-    tag: 77.7.7
+    tag: "77.7.7"
 omniview:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/omniview
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     httpPort: 80
@@ -1100,7 +1100,7 @@ sentinel-omniview:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
-    tag: 77.7.7
+    tag: "77.7.7"
     digest: "sha256:ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a"
   service:
     type: ClusterIP
@@ -1142,7 +1142,7 @@ korequantum:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korequantum
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -1200,7 +1200,7 @@ koreglobal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreglobal
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -1260,7 +1260,7 @@ koreaudit:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreaudit
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -1324,7 +1324,7 @@ kore-orch:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/kore-orch
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -1395,7 +1395,7 @@ ual:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/ual
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -1485,7 +1485,7 @@ uma:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/uma
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     httpPort: 8080
@@ -1558,7 +1558,7 @@ sentinel-worker:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel-worker
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     httpPort: 8080
@@ -2315,7 +2315,7 @@ omnifinal-mx:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -2362,7 +2362,7 @@ global-restriction-revocation:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -2596,7 +2596,7 @@ bank-onboarding:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bank-onboarding
-    tag: 77.7.7
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -2807,7 +2807,7 @@ prometheus:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/prometheus
-    tag: 77.7.7
+    tag: "77.7.7"
 
 autoheal-monitoring:
   enabled: true
@@ -2918,7 +2918,7 @@ africa-dashboard:
   image:
     repository: korenetsacr.azurecr.io/africa-dashboard
     # Real dashboard (HTML + read-only /api/africa-dashboard/*); 77.7.7 was a placeholder.
-    tag: 77.7.7
+    tag: "77.7.7"
 
 spot-commodity-exchange:
   enabled: true
@@ -3321,7 +3321,7 @@ kore-praetor:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: 77.7.7
+    tag: "77.7.7"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3361,7 +3361,7 @@ kore-aegis:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: 77.7.7
+    tag: "77.7.7"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3401,7 +3401,7 @@ kore-diplomat:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: 77.7.7
+    tag: "77.7.7"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3441,7 +3441,7 @@ kore-veritas:
   image:
     registry: korenetsacr.azurecr.io
     pullPolicy: Always
-    tag: 77.7.7
+    tag: "77.7.7"
   serviceAccount:
     create: false
     name: "korenet-deploy"
@@ -3483,7 +3483,7 @@ teams-approval-integration:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
     # Receipt-verified source b18b74948a69a57220f60f7492168e4f2df4c31a, run 32948891677.
     digest: "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
-    tag: 77.7.7
+    tag: "77.7.7"
     pullPolicy: Always
   serviceAccount:
     create: false

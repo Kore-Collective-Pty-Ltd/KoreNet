@@ -131,7 +131,7 @@ INVESTEC_OPS_TO = [
 INVESTEC_OPS_CC = ["bryan@korenet.cloud", "acbops@korenet.cloud"]
 SETTLEMENT_IDENTITY = "bryan@korenet.cloud"
 
-# LICK / UV / auth stack (matches scripts/execute_investec_700k_zar_tymebank_*.py).
+# LICK / UV / auth stack (matches Scripts/execute_investec_700k_zar_tymebank_*.py).
 LICK_VARIANTS = [
     "universal",
     "sovereign",

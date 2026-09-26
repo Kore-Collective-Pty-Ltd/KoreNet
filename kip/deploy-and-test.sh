@@ -1154,10 +1154,10 @@ kubectl logs -n ${NAMESPACE_PREFIX}-<module> deployment/<module>
 ./kip/remediation/resolve-dependencies.sh
 
 # Update dependencies
-./scripts/update-dependencies.sh
+./Scripts/update-dependencies.sh
 
 # Check compatibility
-./scripts/check-compatibility.sh
+./Scripts/check-compatibility.sh
 \`\`\`
 
 ---

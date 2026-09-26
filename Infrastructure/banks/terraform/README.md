@@ -50,7 +50,7 @@ Infrastructure/banks/terraform/
 │   ├── country_region_map.json
 │   ├── summary.json
 │   └── banks-by-region/<region>/{manifest.json,shard-NNNN.json}
-└── scripts/
+└── Scripts/
     └── deploy_global.sh      # Driver: iterates regions + shards
 ```
 
@@ -91,7 +91,7 @@ Existing `korenettfstate` storage account in RG `korenet-terraform-state`
    terraform apply plan.bin
    ```
 
-4. **Drive global rollout** via `scripts/deploy_global.sh` once the pilot region
+4. **Drive global rollout** via `Scripts/deploy_global.sh` once the pilot region
    is healthy.
 
 ## AGENTS.md gate
@@ -104,7 +104,7 @@ phrase:
 CONFIRM RUNBOOK EXECUTION: korenet-global-aks-bootstrap-v1
 ```
 
-The driver script `scripts/deploy_global.sh` enforces this gate by requiring
+The driver script `Scripts/deploy_global.sh` enforces this gate by requiring
 `KORENET_CONFIRM_RUNBOOK_PHRASE` to match before invoking `terraform apply`.
 
 ## Cost note

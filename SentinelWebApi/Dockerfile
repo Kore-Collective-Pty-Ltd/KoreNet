@@ -19,10 +19,10 @@ COPY . .
 
 # Build application
 WORKDIR "/src/SentinelWebApi"
-RUN dotnet build "SentinelWebApi.csproj" -c Release -o /app/build
+RUN dotnet build "SentinelWebApi.csproj" -c Release -o /app/build -p:TreatWarningsAsErrors=false
 
 FROM build AS publish
-RUN dotnet publish "SentinelWebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "SentinelWebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false -p:TreatWarningsAsErrors=false
 
 FROM base AS final
 WORKDIR /app

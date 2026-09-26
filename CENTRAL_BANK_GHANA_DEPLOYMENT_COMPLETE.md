@@ -117,7 +117,7 @@ ETHERSCAN_API_KEY=YOUR_ETHERSCAN_API_KEY
 
 #### Deployment Command:
 ```powershell
-npx hardhat run scripts/deploy-central-bank-ghana-vault.js --network ethereum
+npx hardhat run Scripts/deploy-central-bank-ghana-vault.js --network ethereum
 ```
 
 ---

@@ -9,8 +9,8 @@
 #   - The operator's identity must have "Key Vault Secrets Officer" on koreconfigsa
 #
 # Usage:
-#   .\scripts\setup-akv-secrets.ps1
-#   .\scripts\setup-akv-secrets.ps1 -VaultName "koreconfigsa-uat"  # override vault
+#   .\Scripts\setup-akv-secrets.ps1
+#   .\Scripts\setup-akv-secrets.ps1 -VaultName "koreconfigsa-uat"  # override vault
 # =============================================================================
 
 param(

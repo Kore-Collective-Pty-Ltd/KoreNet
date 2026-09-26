@@ -14,7 +14,7 @@
     "sourceMap": true
   },
   "include": [
-    "./scripts/**/*.ts",
+    "./Scripts/**/*.ts",
     "./test/**/*.ts",
     "./hardhat.config.ts"
   ],

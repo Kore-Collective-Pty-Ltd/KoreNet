@@ -80,7 +80,7 @@ AUTO_SCALING=true
 - **contracts/security/KoreVault.sol**: Security enhancement contract
 - **contracts/performance/KoreNow.sol**: Performance optimization contract
 - **contracts/KoreNetIntegrated.sol**: Unified integration contract
-- **scripts/deploy-korevault-korenow.js**: Complete deployment script
+- **Scripts/deploy-korevault-korenow.js**: Complete deployment script
 
 ## 📊 Service Endpoints - OPERATIONAL
 
