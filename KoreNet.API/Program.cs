@@ -567,6 +567,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.FabricGatewayAccountCatalog>(
 builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantProvisioningService, KoreNet.API.Services.CorePlatform.TenantProvisioningService>();
+builder.Services.AddTransient<KoreNet.API.Auth.FabricGatewayServiceAuthHandler>();
 builder.Services.AddHttpClient("FabricGateway", (sp, client) =>
 {
     var configuration = sp.GetRequiredService<IConfiguration>();
@@ -575,7 +576,7 @@ builder.Services.AddHttpClient("FabricGateway", (sp, client) =>
         ?? "https://api.korenet.cloud";
     client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(30);
-});
+}).AddHttpMessageHandler<KoreNet.API.Auth.FabricGatewayServiceAuthHandler>();
 builder.Services.AddHttpClient("GlobalAccountUnifiedViewOrchestrator", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(60);
