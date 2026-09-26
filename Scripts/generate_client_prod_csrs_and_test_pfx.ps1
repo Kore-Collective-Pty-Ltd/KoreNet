@@ -4,7 +4,7 @@ Generate production-ready client CSRs and a test self-signed PFX for each client
 - Prefers OpenSSL if available; falls back to PowerShell's New-SelfSignedCertificate.
 
 Usage:
-  pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\generate_client_prod_csrs_and_test_pfx.ps1
+  pwsh -NoProfile -ExecutionPolicy Bypass -File Scripts\generate_client_prod_csrs_and_test_pfx.ps1
 
 Security: the script writes private keys to disk in deliverables; ensure you move them to a secure store after CA signing and do not commit them.
 #>
@@ -116,7 +116,7 @@ Files in this folder:
 
 Next steps to get a production cert:
 1. Submit ${client}.csr.pem to your CA (internal or external) and request a client authentication certificate (EKU: clientAuth).
-2. When CA returns the signed certificate file (e.g., ${client}.signed.crt), run scripts\create_pfx_from_ca_signed.ps1 -KeyPath "${client}.key.pem" -CertPath "<CA-signed-cert-path>" -OutPfx "${client}-client-cert.pfx" -Password 'K0re'
+2. When CA returns the signed certificate file (e.g., ${client}.signed.crt), run Scripts\create_pfx_from_ca_signed.ps1 -KeyPath "${client}.key.pem" -CertPath "<CA-signed-cert-path>" -OutPfx "${client}-client-cert.pfx" -Password 'K0re'
 
 Security: move private keys into a secure HSM or Key Vault after obtaining the CA-signed certificate. Do NOT commit these files to Git.
 "@

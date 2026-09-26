@@ -93,7 +93,7 @@ python -c "from src.models import init_db; init_db()"
 ### Generate Superadmin Token
 
 ```bash
-python scripts/generate_universal_settlement_token.py
+python Scripts/generate_universal_settlement_token.py
 ```
 
 This generates a JWT token with universal settlement permissions for all 14 banks.
@@ -125,13 +125,13 @@ docker run -p 5000:5000 \
 Run periodic reconciliation for all providers:
 
 ```bash
-python scripts/scheduled_reconciliation.py
+python Scripts/scheduled_reconciliation.py
 ```
 
 Or via cron:
 
 ```bash
-*/15 * * * * cd /app && python scripts/scheduled_reconciliation.py >> logs/cron.log 2>&1
+*/15 * * * * cd /app && python Scripts/scheduled_reconciliation.py >> logs/cron.log 2>&1
 ```
 
 ## Reconciliation Logic

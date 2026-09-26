@@ -1,5 +1,5 @@
 # Batch build script — 119 modules at 77.7.38 + latest
-# Run from repo root: .\scripts\batch-build-77738.ps1
+# Run from repo root: .\Scripts\batch-build-77738.ps1
 Set-Location (Split-Path $PSScriptRoot)
 
 $modules = @(

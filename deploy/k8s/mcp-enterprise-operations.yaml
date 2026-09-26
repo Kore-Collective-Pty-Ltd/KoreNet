@@ -16,7 +16,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp
-          image: korenetsacr.azurecr.io/mcp/enterprise-operations:77.7.7
+          image: korenetsacr.azurecr.io/mcp/enterprise-operations:77.7.7@sha256:1de12ea811cc09ebed5fd246462ab7afceb3c240bf1dd39ad3b58a40f23174c3
           ports: [{ name: health, containerPort: 8080 }]
           env:
             - { name: MCP_HTTP_ENABLED, value: "true" }

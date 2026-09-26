@@ -119,7 +119,7 @@ Recorded for the record. No file below was renamed, edited, moved or deleted.
 | `issue_koreone_black_cards_production.py` | 1 |
 | `kore_collective_kyc_comprehensive.json` | 1 |
 | `pacs008_SPG-JPM-1764771179_1764771179.xml` | 1 |
-| `scripts/full_resync_force_post_gfo.py` | 1 |
+| `Scripts/full_resync_force_post_gfo.py` | 1 |
 | `tests/hardcoded_credential_baseline.txt` | 1 |
 
 **Total parked files:** 88, **total occurrences:** 517.

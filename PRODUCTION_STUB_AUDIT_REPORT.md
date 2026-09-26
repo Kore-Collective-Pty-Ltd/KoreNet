@@ -162,7 +162,7 @@ These files simulate success when API endpoints are unavailable, masking product
 ## Category 8: Placeholder Volume Generation (MEDIUM)
 
 ### Files:
-1. `scripts/create_primeval_grandmaster_package.py` - Creates `volume_XXX_placeholder.txt` files instead of real PDFs
+1. `Scripts/create_primeval_grandmaster_package.py` - Creates `volume_XXX_placeholder.txt` files instead of real PDFs
 
 **Fix:** Implement real PDF generation via PrimevalBinderService.
 

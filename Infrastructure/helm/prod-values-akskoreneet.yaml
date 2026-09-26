@@ -410,7 +410,7 @@ licksovereign:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/licksovereign
-    tag: 77.7.7
+    tag: "77.7.7@sha256:2174bb9391bbcae3745bca07442b4b2fe108f23e8b9bc56352f1c1e2a4a6f8a4"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -498,8 +498,8 @@ paylockx-monitor:
         hosts:
           - monitor.korenet.cloud
   image:
-    repository: korenetsacr.azurecr.io/paylockx-frontend:77.7.7
-    tag: 77.7.7
+    repository: korenetsacr.azurecr.io/paylockx-frontend:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e
+    tag: "77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e"
     pullPolicy: Always
 
 controlcenter:
@@ -520,7 +520,7 @@ kbtcnode:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korebtc-node
-    tag: 77.7.7
+    tag: "77.7.7@sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
   network: signet
   rpcCredentialsSecret: kbtcnode-rpc-credentials
   rpcUserKey: KOREBTC_RPC_USER
@@ -688,8 +688,8 @@ cryptohost-service:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/cryptohost-service:77.7.7
-    tag: 77.7.7
+    repository: korenetsacr.azurecr.io/cryptohost-service:77.7.7@sha256:5b072fc58aeb44547847a0ca50b69c5ae0c4b6d2c5dcbc81f06669afbd61035a
+    tag: "77.7.7@sha256:5b072fc58aeb44547847a0ca50b69c5ae0c4b6d2c5dcbc81f06669afbd61035a"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -742,7 +742,7 @@ kores2siban:
   image:
     registry: korenetsacr.azurecr.io
     repository: kores2siban
-    tag: 77.7.7
+    tag: "77.7.7@sha256:bab32ffefbe80974e234a7cc5275c7bf114561dd42e2d07414b2e91ee770d0ce"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -806,7 +806,7 @@ korecard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korecard
-    tag: 77.7.7
+    tag: "77.7.7@sha256:cc6888b562ffac4e861a9a67bd9bb8cca14e35cd92d7009ab2eb4b6a44d8c435"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -868,7 +868,7 @@ korecardgateway:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korecardgateway
-    tag: 77.7.7
+    tag: "77.7.7@sha256:c8c21c75d83497a0d20a95aea8adda02b559f785513b31deb00684db5be2a226"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -906,7 +906,7 @@ korecardorchestrator:
   fullnameOverride: korecardorchestrator
   image:
     repository: korenetsacr.azurecr.io/korecardorchestrator
-    tag: 77.7.7
+    tag: "77.7.7@sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1"
     pullPolicy: Always
   env:
     - name: LICK__HmacKey
@@ -968,7 +968,7 @@ cardprocessor:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/cardprocessor
-    tag: 77.7.7
+    tag: "77.7.7@sha256:a987867ac01f5a98439397b1a5f033ddd539922babe8fc9a9630b2cdec10d6ca"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -1002,7 +1002,7 @@ cardtokenvault:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/cardtokenvault
-    tag: 77.7.7
+    tag: "77.7.7@sha256:b2deb34889146b55f97649160bdccff101fb9c2f83fe038f6ea7a8fd952e2980"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -1031,7 +1031,7 @@ cardcorrespondence:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/cardcorrespondence
-    tag: 77.7.7
+    tag: "77.7.7@sha256:78176c1f123c8152ad196d3edbe8cc14fc078dd11b5343d22bc747dd78a90fe5"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -1051,7 +1051,7 @@ cardportal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/cardportal
-    tag: 77.7.7
+    tag: "77.7.7@sha256:d9e84e78b40fbd30f0737d4f8812e9b127688643a8788686965ba1914b3d1b66"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -1103,7 +1103,7 @@ liquiditycard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/liquiditycard
-    tag: 77.7.7
+    tag: "77.7.7@sha256:1e45b61cb5bf3cffafb294584bc443e13958332039356d6a9509641322d45284"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -1125,7 +1125,7 @@ korevirtualcardmanager:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korevirtualcardmanager
-    tag: 77.7.7
+    tag: "77.7.7@sha256:4421bd62cd4ced8b5aeb1299de2c6385aa3225f9dc7c42654abd123ae6440bcc"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -1147,7 +1147,7 @@ koreone-card-issuance:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korecard
-    tag: 77.7.7
+    tag: "77.7.7@sha256:cc6888b562ffac4e861a9a67bd9bb8cca14e35cd92d7009ab2eb4b6a44d8c435"
     pullPolicy: Always
   env:
     ASPNETCORE_ENVIRONMENT: Production
@@ -1172,7 +1172,7 @@ credential-lifecycle:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/credential-lifecycle
-    tag: 77.7.7
+    tag: "77.7.7@sha256:345457777e99e3bb7cafadc684cbef7da1fe1f9f181197c0dd4fe89efb96a08f"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -1205,7 +1205,7 @@ validation:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/validation
-    tag: 77.7.7
+    tag: "77.7.7@sha256:3aab0328a948c63d4c45ca33640733e8790448ddfce3dc490ae9befb30e0b4b3"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -1240,7 +1240,7 @@ validation-gate:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/validation-gate
-    tag: 77.7.7
+    tag: "77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -1260,7 +1260,7 @@ security-enforcement:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/security-enforcement
-    tag: 77.7.7
+    tag: "77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -1284,7 +1284,7 @@ kcm1-launch:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/kcm1-launch
-    tag: 77.7.7
+    tag: "77.7.7@sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292"
     pullPolicy: IfNotPresent
   imagePullSecrets:
     - name: korenetsacr-secret
