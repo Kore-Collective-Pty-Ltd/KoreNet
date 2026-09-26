@@ -86,6 +86,7 @@ export function createApp({ config, store, verifyToken, verificationProvider = n
   const app = express();
   const verification = verificationProvider && store ? new CaseVerification(store, verificationProvider) : null;
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(helmet({ contentSecurityPolicy: { directives: {
     'img-src': ["'self'", 'blob:', 'data:'], 'media-src': ["'self'", 'blob:'],
     'connect-src': ["'self'", ...(config.issuer ? [new URL(config.issuer).origin] : [])],
