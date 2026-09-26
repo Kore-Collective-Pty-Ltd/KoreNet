@@ -4,7 +4,7 @@
 -- database + role. Produces a tamper-evident, append-only ledger using a
 -- hash-chain on each row, plus a trigger that refuses UPDATE / DELETE.
 --
--- Invoked by scripts/deploy_global.sh after `terraform apply` of a shard.
+-- Invoked by Scripts/deploy_global.sh after `terraform apply` of a shard.
 
 \set ON_ERROR_STOP on
 

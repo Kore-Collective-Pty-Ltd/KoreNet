@@ -410,7 +410,7 @@ def test_data_reports_unparseable(tmp_path):
 def test_operations_detects_planted_masked_build_step(tmp_path):
     write(
         tmp_path,
-        "scripts/build.sh",
+        "Scripts/build.sh",
         "#!/bin/sh\ndotnet restore KoreNet.sln || true\ndotnet build KoreNet.sln || true\n",
     )
     found = rules(operations_drift.scan(tmp_path), "MASKED_BUILD_STEP")
@@ -433,7 +433,7 @@ def test_operations_detects_continue_on_error_on_a_build(tmp_path):
 
 
 def test_operations_allows_an_unmasked_build(tmp_path):
-    write(tmp_path, "scripts/build.sh", "#!/bin/sh\nset -e\ndotnet build KoreNet.sln\n")
+    write(tmp_path, "Scripts/build.sh", "#!/bin/sh\nset -e\ndotnet build KoreNet.sln\n")
     assert not rules(operations_drift.scan(tmp_path), "MASKED_BUILD_STEP")
 
 
@@ -640,7 +640,7 @@ def test_run_all_exposes_every_detector():
 
 def test_run_all_reports_drift_on_a_planted_positive(tmp_path, capsys):
     """End-to-end: the scheduled entry point exits 2, not 0, on a real defect."""
-    write(tmp_path, "scripts/build.sh", "dotnet build All.sln || true\n")
+    write(tmp_path, "Scripts/build.sh", "dotnet build All.sln || true\n")
     code = run_all.main(
         [
             "--root",
@@ -912,7 +912,7 @@ def test_scan_completeness_cannot_be_baselined_clean(
 
 @pytest.mark.parametrize("entrypoint", ["single", "all"])
 def test_scan_completeness_clean_control(tmp_path, monkeypatch, entrypoint):
-    write(tmp_path, "scripts/build.sh", "dotnet build All.sln\n")
+    write(tmp_path, "Scripts/build.sh", "dotnet build All.sln\n")
     monkeypatch.setattr(common, "read_baseline", lambda detector: set())
     monkeypatch.setattr(run_all, "read_baseline", lambda detector: set())
     args = ["--root", str(tmp_path)]

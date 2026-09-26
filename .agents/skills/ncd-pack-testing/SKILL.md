@@ -37,7 +37,7 @@ NCD generators follow a copy-and-adapt pattern from the base Caisse Financial Gr
 **Euroclear BIC**: Always use `MGTCBEBEECL` (Euroclear Bank SA/NV, Belgium). Never use `MABORBEAXXX` (old French intermediary).
 
 ## Pay Pack Generation
-Pay Pack v77777.7.7 generators use the locked template from `scripts/pay_pack_v7_7_7_locked_template.py`. Create a new file `generate_pay_pack_v777_<amount>_<currency>_<beneficiary>.py` with transaction config dict.
+Pay Pack v77777.7.7 generators use the locked template from `Scripts/pay_pack_v7_7_7_locked_template.py`. Create a new file `generate_pay_pack_v777_<amount>_<currency>_<beneficiary>.py` with transaction config dict.
 
 ## Running Generators
 ```bash

@@ -14,8 +14,10 @@ for (let row = 0; row < size; row++) {
     const diagonal = row >= 120 && row <= 392 && column >= 180 && column <= 370 &&
       Math.abs(column - (205 + Math.abs(row - 256) * 0.98)) < 26;
     const accent = column >= 330 && column <= 386 && row >= 353 && row <= 395;
-    const color = vertical || diagonal ? [249, 252, 250] : accent ? [211, 176, 85] : [22, 99, 79];
-    pixels[offset] = color[0]; pixels[offset + 1] = color[1]; pixels[offset + 2] = color[2]; pixels[offset + 3] = 255;
+    // OMEGA_FULL crest: transparent field — the monogram floats on whatever
+    // surface renders it (topbar, splash, launcher) instead of a filled tile.
+    const color = vertical || diagonal ? [22, 99, 79, 255] : accent ? [211, 176, 85, 255] : [22, 99, 79, 0];
+    pixels[offset] = color[0]; pixels[offset + 1] = color[1]; pixels[offset + 2] = color[2]; pixels[offset + 3] = color[3];
   }
 }
 await mkdir(resolve(root, 'public'), { recursive: true });

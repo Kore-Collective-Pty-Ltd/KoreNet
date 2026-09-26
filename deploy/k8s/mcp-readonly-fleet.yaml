@@ -272,7 +272,7 @@ spec:
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-readonly-config } }]
           env:
-            - { name: KOREOPS_API_URL, value: "http://koreops-readonly.korenet-copilot.svc.cluster.local:8080" }
+            - { name: KOREOPS_API_URL, value: "http://korenet-comms-koreops.default.svc.cluster.local" }
             - { name: HTTP_TIMEOUT_MS, value: "10000" }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "50m", memory: "96Mi" }, limits: { cpu: "300m", memory: "256Mi" } }

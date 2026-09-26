@@ -86,14 +86,20 @@ namespace KoreNet.API.Helpers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
 
-        /// <summary>Liveness fallback when dependency probes throw — returns HTTP 200 for deploy health gates.</summary>
-        public static OkObjectResult HealthyStub(string serviceName) =>
+        /// <summary>
+        /// Process-alive liveness for services with no dependency surface (e.g. Rails, Ull).
+        /// Returns HTTP 200 so k8s/deploy liveness gates see the process, but the payload
+        /// asserts process liveness only — it never claims dependency health.
+        /// </summary>
+        public static OkObjectResult ProcessAlive(string serviceName) =>
             new(new
             {
                 success = true,
                 service = serviceName,
-                status = "healthy",
+                status = "alive",
+                livenessOnly = true,
                 mode = "dotnet-primary",
+                note = "process liveness only — dependency health is not asserted on this endpoint",
                 timestamp = DateTime.UtcNow
             });
 
@@ -132,7 +138,7 @@ namespace KoreNet.API.Helpers
         {
             var resolvedName = serviceName ?? ServiceName(controller);
             if (!readiness && ProcessOnlyLivenessServices.Contains(resolvedName))
-                return HealthyStub(resolvedName);
+                return ProcessAlive(resolvedName);
 
             var probe = controller.HttpContext.RequestServices.GetService<ILiveDependencyHealthService>();
             if (probe == null)

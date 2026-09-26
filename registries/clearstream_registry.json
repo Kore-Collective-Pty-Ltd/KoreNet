@@ -2,7 +2,7 @@
   "metadata": {
     "last_updated": "2026-04-22T19:23:27.992459+00:00",
     "total_registrations": 140,
-    "source": "scripts/backfill_clearstream_registry.py"
+    "source": "Scripts/backfill_clearstream_registry.py"
   },
   "registrations": [
     {

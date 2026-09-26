@@ -1,0 +1,17 @@
+# KoreChain genesis deployer image - runs Hardhat deploy scripts inside
+# the block-1..5 window. Used by Infrastructure/k8s/m1-genesis-deploy-job.yaml.
+#
+# Build:
+#   docker build -f Dockerfile.deployer -t korenetsacr.azurecr.io/korechain-deployer:7.7.7 .
+FROM node:20-bookworm-slim
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev || npm install --omit=dev
+COPY hardhat-v2.config.js hardhat.config.js ./
+COPY contracts ./contracts
+COPY contracts_v2 ./contracts_v2
+COPY scripts ./scripts
+
+ENV NODE_ENV=production
+ENTRYPOINT ["npx", "hardhat"]

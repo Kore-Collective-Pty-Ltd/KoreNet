@@ -1,7 +1,7 @@
 <#
 Create a PKCS#12 (.pfx) from an existing private key and a CA-signed certificate chain.
 Usage:
-  pwsh -NoProfile -File scripts\create_pfx_from_ca_signed.ps1 -KeyPath path\to\client.key.pem -CertPath path\to\client.crt -OutPfx out.pfx -Password 'K0re'
+  pwsh -NoProfile -File Scripts\create_pfx_from_ca_signed.ps1 -KeyPath path\to\client.key.pem -CertPath path\to\client.crt -OutPfx out.pfx -Password 'K0re'
 
 This script prefers OpenSSL if available; otherwise it creates a PFX using PowerShell (.NET APIs).
 #>

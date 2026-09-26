@@ -12,11 +12,13 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import threading
 from datetime import datetime, timezone
 from typing import Callable, Dict, List, Optional, TypeVar
 
+import domain as _domain
 from domain import CardError, DomainEvent
 
 _log = logging.getLogger("korecard-issuing")
@@ -25,6 +27,43 @@ if not _log.handlers:
 
 SERVICE = "korecard-issuing"
 T = TypeVar("T")
+
+_BASE_EVENT_FIELDS = {"aggregate_id", "correlation_id", "event_id", "occurred_at"}
+_EVENT_TYPE_RE = re.compile(r"korenet\.card\.([a-z_]+)\.v1")
+
+
+def event_from_envelope(env: Dict) -> Optional[DomainEvent]:
+    """Rebuild a DomainEvent from a persisted canonical envelope.
+
+    Maps ``korenet.card.<snake>.v1`` to the ``<Snake>`` dataclass in domain.py and
+    fills only declared fields — unknown payload keys are ignored. Returns None
+    for envelopes that do not match the card schema, so a foreign or corrupt row
+    can never hydrate into state.
+    """
+    match = _EVENT_TYPE_RE.fullmatch(str(env.get("eventType", "")))
+    if not match:
+        return None
+    cls_name = "".join(part.capitalize() for part in match.group(1).split("_"))
+    cls = getattr(_domain, cls_name, None)
+    if not isinstance(cls, type) or not issubclass(cls, DomainEvent):
+        return None
+    payload = env.get("payload")
+    fields = getattr(cls, "__dataclass_fields__", {})
+    kwargs = {
+        key: value for key, value in (payload.items() if isinstance(payload, dict) else [])
+        if key in fields and key not in _BASE_EVENT_FIELDS
+    }
+    try:
+        occurred = datetime.fromisoformat(str(env.get("occurredAt", "")))
+    except ValueError:
+        occurred = datetime.now(timezone.utc)
+    return cls(
+        aggregate_id=str(env.get("aggregateId", "")),
+        correlation_id=str(env.get("correlationId", "")),
+        event_id=str(env.get("eventId", "")),
+        occurred_at=occurred,
+        **kwargs,
+    )
 
 
 class ConcurrencyError(CardError):
@@ -62,18 +101,58 @@ class EventStore:
         if not events:
             return
         with self._lock:
-            stream = self._streams.setdefault(aggregate_id, [])
-            if len(stream) != expected_version:
+            if self._pg_ready:
+                current = len(self._load_pg(aggregate_id))
+            else:
+                current = len(self._streams.get(aggregate_id, []))
+            if current != expected_version:
                 raise ConcurrencyError(
                     f"stale version for {aggregate_id}: expected {expected_version}, "
-                    f"store has {len(stream)}")
-            stream.extend(events)
+                    f"store has {current}")
+            # Persist first: an event that cannot reach the log never happened.
             if self._pg_ready:
                 self._persist_pg(aggregate_id, expected_version, events)
+            stream = self._streams.setdefault(aggregate_id, [])
+            stream.extend(events)
 
     def load(self, aggregate_id: str) -> List[DomainEvent]:
         with self._lock:
+            # With PostgreSQL configured it is the source of truth: every load
+            # rehydrates from the event log so multi-worker and multi-replica
+            # deployments observe one shared stream. Memory is write-through
+            # only; without PG the in-memory stream is all there is.
+            if self._pg_ready:
+                events = self._load_pg(aggregate_id)
+                self._streams[aggregate_id] = list(events)
+                return events
             return list(self._streams.get(aggregate_id, []))
+
+    def _load_pg(self, aggregate_id: str) -> List[DomainEvent]:
+        if not self._pg_ready:
+            return []
+        try:
+            import psycopg  # type: ignore
+
+            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
+                rows = conn.execute(
+                    """SELECT envelope FROM card_events
+                       WHERE aggregate_id = %s ORDER BY version""",
+                    (aggregate_id,)).fetchall()
+        except Exception as exc:  # pragma: no cover - infra dependent
+            emit_error("infrastructure", "PG_LOAD_FAILED", str(exc),
+                       correlation_id="load")
+            return []
+        events: List[DomainEvent] = []
+        for (envelope,) in rows:
+            if isinstance(envelope, str):
+                try:
+                    envelope = json.loads(envelope)
+                except ValueError:
+                    continue
+            evt = event_from_envelope(envelope) if isinstance(envelope, dict) else None
+            if evt is not None:
+                events.append(evt)
+        return events
 
     def all_ids(self) -> List[str]:
         with self._lock:
@@ -96,6 +175,9 @@ class EventStore:
         except Exception as exc:  # pragma: no cover - infra dependent
             emit_error("infrastructure", "PG_APPEND_FAILED", str(exc),
                        correlation_id=events[0].correlation_id)
+            # Fail closed: an event that did not persist must not be treated as
+            # applied — surface it so the caller reports failure, not success.
+            raise CardError(f"event persist failed: {exc}") from exc
 
 
 class Repository:

@@ -3,8 +3,8 @@ Interactive runner for storing Azure service principal JSON into Key Vault.
 Prompts for JSON path and Key Vault name, shows a masked preview, asks for confirmation, and calls the store script.
 
 Usage:
-  pwsh -NoProfile -File scripts\run_store_azure_sp_interactive.ps1
-  pwsh -NoProfile -File scripts\run_store_azure_sp_interactive.ps1 -JsonPath ".\.secrets\\azure_sp.json" -KeyVaultName koreconfigsa -DryRun
+  pwsh -NoProfile -File Scripts\run_store_azure_sp_interactive.ps1
+  pwsh -NoProfile -File Scripts\run_store_azure_sp_interactive.ps1 -JsonPath ".\.secrets\\azure_sp.json" -KeyVaultName koreconfigsa -DryRun
 
 This script never prints the clientSecret in cleartext; it masks it in the preview.
 #>

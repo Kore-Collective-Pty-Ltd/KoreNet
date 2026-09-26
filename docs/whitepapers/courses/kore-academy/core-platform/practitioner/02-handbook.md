@@ -464,12 +464,12 @@ ERROR_REQUIRES_HUMAN
 
 **Runbooks.**
 
-- `scripts/runbooks/gateway/ingress-health.md` — fifteen-step ingress
+- `Scripts/runbooks/gateway/ingress-health.md` — fifteen-step ingress
   health check.
-- `scripts/runbooks/gateway/handover.md` — regional handover runbook.
-- `scripts/runbooks/gateway/replay-defence.md` — replay defence
+- `Scripts/runbooks/gateway/handover.md` — regional handover runbook.
+- `Scripts/runbooks/gateway/replay-defence.md` — replay defence
   procedure.
-- `scripts/runbooks/gateway/evidence-rebuild.md` — evidence pack
+- `Scripts/runbooks/gateway/evidence-rebuild.md` — evidence pack
   rebuild procedure.
 
 **Observability.** The gateway emits into the `kore-otel-collector` with
@@ -607,9 +607,9 @@ Regulatory anchors: ISO 20022 (transaction status reporting), BIS PFMI
 | Saga close latency (P99) | 800 ms (rail-dependent) |
 | Compensation latency (P99) | 400 ms |
 
-**Runbooks.** `scripts/runbooks/orchestrator/timeout.md`,
-`scripts/runbooks/orchestrator/quarantine.md`,
-`scripts/runbooks/orchestrator/replay.md`.
+**Runbooks.** `Scripts/runbooks/orchestrator/timeout.md`,
+`Scripts/runbooks/orchestrator/quarantine.md`,
+`Scripts/runbooks/orchestrator/replay.md`.
 
 ### 4.3 KoreVault — institutional custody with APO spendability pipeline
 
@@ -970,8 +970,8 @@ Regulatory anchors: NIST SP 800-131A (HMAC-SHA256 accepted), ISO
 | Rotate latency (P99) | 500 ms |
 | Revocation propagation | 2 seconds |
 
-**Runbooks.** `scripts/runbooks/lick/rotate.md`,
-`scripts/runbooks/lick/revoke.md`, `scripts/runbooks/lick/incident.md`.
+**Runbooks.** `Scripts/runbooks/lick/rotate.md`,
+`Scripts/runbooks/lick/revoke.md`, `Scripts/runbooks/lick/incident.md`.
 
 ## 5. Cross-Module Flows
 

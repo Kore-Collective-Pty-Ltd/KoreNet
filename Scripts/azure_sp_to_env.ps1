@@ -1,7 +1,7 @@
 <#
 Generates a .env file from an Azure service principal JSON file.
 Usage:
-  pwsh -NoProfile -File scripts\azure_sp_to_env.ps1 -JsonPath ".\secrets\azure_sp.json" -OutFile ".env.sp"
+  pwsh -NoProfile -File Scripts\azure_sp_to_env.ps1 -JsonPath ".\secrets\azure_sp.json" -OutFile ".env.sp"
 
 Security notes: Do not commit the generated .env to git. Store it securely or populate environment variables in your CI/CD secret store.
 #>

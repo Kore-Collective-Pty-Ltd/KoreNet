@@ -99,7 +99,7 @@
       "controller": "KorePaymentMirror",
       "purpose": "On-chain ERC-20 mirror of off-chain payment tranches. Per-UETR accounting (minted / burned / outstanding) tracks every pacs.008 settlement; totalSupply is invariant-bound to the sum of live outstanding across all UETRs. Mint / burn are gated on MIRROR_CONTROLLER_ROLE held by the KorePaymentMirror controller; pauseable + blacklist compliance on all transfers.",
       "sourceFile": "KoreNet.Blockchain/contracts/tokens/PaymentMirrorToken.sol",
-      "deployScript": "scripts/deploy-ecosystem-tokens.js",
+      "deployScript": "Scripts/deploy-ecosystem-tokens.js",
       "registrationStatus": "REGISTERED",
       "endpoints": {
         "api": "https://api.korenet.cloud/api/paymentmirror"
@@ -425,7 +425,7 @@
         "KORE-MW",
         "KBOL"
       ],
-      "privatePairFactoryScript": "scripts/deploy-private-korestable-pairs.js",
+      "privatePairFactoryScript": "Scripts/deploy-private-korestable-pairs.js",
       "privatePairs": [
         "KBOND/DC",
         "KUBI/DC",
@@ -454,8 +454,8 @@
     "rpcUrl": "env:KORECHAIN_RPC_URL || https://rpc.korenet.cloud",
     "chainId": 7777,
     "gasPrice": "auto",
-    "deploymentScript": "scripts/deploy-all-korechain.js",
-    "command": "npx hardhat run scripts/deploy-all-korechain.js --network korechain"
+    "deploymentScript": "Scripts/deploy-all-korechain.js",
+    "command": "npx hardhat run Scripts/deploy-all-korechain.js --network korechain"
   },
   "registrationSummary": {
     "totalContracts": 18,

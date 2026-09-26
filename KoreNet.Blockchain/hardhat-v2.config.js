@@ -39,4 +39,18 @@ module.exports = {
       },
     ],
   },
+  networks: {
+    korechain: {
+      url: process.env.KORECHAIN_RPC_URL || "https://rpc.korenet.cloud",
+      accounts: process.env.KORECHAIN_DEPLOYER_KEY
+        ? [process.env.KORECHAIN_DEPLOYER_KEY]
+        : [],
+    },
+    korechain_testnet: {
+      url: process.env.KORECHAIN_TESTNET_RPC_URL || "https://testnet-rpc.korenet.cloud",
+      accounts: process.env.KORECHAIN_DEPLOYER_KEY
+        ? [process.env.KORECHAIN_DEPLOYER_KEY]
+        : [],
+    },
+  },
 };

@@ -67,7 +67,7 @@ correlation, timestamps, counts and output hashes in `release/omega-validation.j
 Any failure or source change stops the run. Repetition measures local repeatability,
 not ten successful deployments, ten biometric submissions or production certification.
 
-`node scripts/validate-omega.mjs --repeat 20 --parallel 40` requests twenty passes and a
+`node Scripts/validate-omega.mjs --repeat 20 --parallel 40` requests twenty passes and a
 maximum of forty concurrent Node test-file processes. The receipt records both the
 ceiling and the actual number of available test files; this is not forty fleet agents.
 The vault-base tests run separately in `services/vault-dashboard/tests/test_kyc_workspace.py`.

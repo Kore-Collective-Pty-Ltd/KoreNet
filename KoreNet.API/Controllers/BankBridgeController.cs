@@ -656,7 +656,7 @@ namespace KoreNet.API.Controllers
                 return SettlementNotVerified(request.Uetr, request.KoreId);
             }
 
-            var docId = $"MT103-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var docId = $"KORE-DOC-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             var bank = ResolveBankFromBic(settlement.BankSwift);
             var body = new
             {
@@ -1894,7 +1894,7 @@ namespace KoreNet.API.Controllers
         public void ApplyDocumentDefaults()
         {
             if (string.IsNullOrWhiteSpace(Uetr))
-                Uetr = $"UETR-{Guid.NewGuid():N}";
+                Uetr = $"KORE-INT-UETR-{Guid.NewGuid():N}";
             if (string.IsNullOrWhiteSpace(KoreId))
                 KoreId = "SOVEREIGN_GLOBAL";
             if (string.IsNullOrWhiteSpace(TransactionRef))
