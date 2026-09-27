@@ -36,16 +36,21 @@ instruction to the enrollment request below.
 | Probe evidence | `api.citi.com` reachable; OAuth attempt returned Akamai 504 ref `97.eb3b2f17.1790546456.30f64b38` — credentials arrive but are not enrolled |
 | Callback channel pack | `deployments/bank-onboarding/citi-callback-enrollment-pack.md` |
 
-### Account Enrollment Request — `CITIUS33-ACCOUNT-ENROLLMENT-20260927`
+### Account Enrollment Request — `CITIUS33-ACCOUNT-ENROLLMENT-20260927-v3`
 
 **Requested by:** Bryan Maiden — Owner, KoreNet / Kore Collective (account signatory)
 
+Complete KoreNet Citibank account set (all holders/classes):
+
 | Account | Number | Ccy | Class | Requested enrollment |
 |---|---|---|---|---|
-| CITIUS33-TREASURY-OPERATIONAL | `1095827401` | USD | Treasury | CitiConnect API, Fedwire, ACH, book transfer, statements |
-| CITIUS33-SETTLEMENT | `1095827402` | USD | Settlement | CitiConnect API, book transfer, statements |
-| CITI-NOSTRO-SOVEREIGN-20260521 | `10958274` | USD | Nostro | Statements |
-| CITI-NOSTRO-AT-INVESTEC | `50023258486` | ZAR | Citi nostro held at Investec (`IVESZAJJ`) | Statements, nostro position reporting |
+| Sovereign treasury / liquidity pool | `10958274` | USD | Sovereign treasury · `POOL-CITIUS33` · credit line | CitiConnect API, statements, credit line reporting |
+| USD treasury operational | `1095827401` | USD | Treasury | CitiConnect API, Fedwire, ACH, book transfer, statements |
+| USD settlement | `1095827402` | USD | Settlement | CitiConnect API, book transfer, statements |
+| ZAR corridor nostro | `1095827501` | ZAR | Corridor nostro | Statements |
+| EUR corridor nostro | `1095827502` | EUR | Corridor nostro | Statements |
+| GBP corridor nostro | `1095827503` | GBP | Corridor nostro | Statements |
+| Citi nostro at Investec | `50023258486` | ZAR | Citi-owned, held at `IVESZAJJ` | Statements, nostro position reporting |
 
 ### Topology (what Citi would be enrolling into)
 
