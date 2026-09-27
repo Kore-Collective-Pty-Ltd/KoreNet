@@ -36,21 +36,36 @@ instruction to the enrollment request below.
 | Probe evidence | `api.citi.com` reachable; OAuth attempt returned Akamai 504 ref `97.eb3b2f17.1790546456.30f64b38` — credentials arrive but are not enrolled |
 | Callback channel pack | `deployments/bank-onboarding/citi-callback-enrollment-pack.md` |
 
-### Account Enrollment Request — `CITIUS33-ACCOUNT-ENROLLMENT-20260927-v3`
+### Account Enrollment Request — `CITIUS33-ACCOUNT-ENROLLMENT-20260927-v4`
 
 **Requested by:** Bryan Maiden — Owner, KoreNet / Kore Collective (account signatory)
 
-Complete KoreNet Citibank account set (all holders/classes):
+Complete KoreNet Citibank account set — 18 accounts, all holders/classes:
 
-| Account | Number | Ccy | Class | Requested enrollment |
-|---|---|---|---|---|
-| Sovereign treasury / liquidity pool | `10958274` | USD | Sovereign treasury · `POOL-CITIUS33` · credit line | CitiConnect API, statements, credit line reporting |
-| USD treasury operational | `1095827401` | USD | Treasury | CitiConnect API, Fedwire, ACH, book transfer, statements |
-| USD settlement | `1095827402` | USD | Settlement | CitiConnect API, book transfer, statements |
-| ZAR corridor nostro | `1095827501` | ZAR | Corridor nostro | Statements |
-| EUR corridor nostro | `1095827502` | EUR | Corridor nostro | Statements |
-| GBP corridor nostro | `1095827503` | GBP | Corridor nostro | Statements |
-| Citi nostro at Investec | `50023258486` | ZAR | Citi-owned, held at `IVESZAJJ` | Statements, nostro position reporting |
+| Account | Ccy | Class | Requested enrollment |
+|---|---|---|---|
+| `3601012345` | USD | Kore Treasury | CitiConnect API, statements |
+| `10958274` | USD | Sovereign treasury · `POOL-CITIUS33` hub · credit line | CitiConnect API, statements, credit line reporting |
+| `1095827401` | USD | Treasury operational | CitiConnect API, Fedwire, ACH, book transfer, statements |
+| `1095827402` | USD | Settlement | CitiConnect API, book transfer, statements |
+| `1095827501` | ZAR | Corridor nostro | Statements |
+| `1095827502` | EUR | Corridor nostro | Statements |
+| `1095827503` | GBP | Corridor nostro | Statements |
+| `50023258486` | ZAR | Citi nostro held at Investec (`IVESZAJJ`) | Statements, nostro position reporting |
+| `CITI-CORR-HUB-USD-001` | USD | Correspondent hub | Statements |
+| `CITI-EUR-NOSTRO-001` | EUR | Nostro | Statements |
+| `CITI-POSTQ-USD-001` | USD | Posting queue | Statements |
+| `CITI-SETTLE-FEDWIRE-001` | USD | Fedwire settlement | Fedwire, statements |
+| `CITI-SPV-45B-USD-001` | USD | SPV — sovereign perpetual vault | Statements, position reporting |
+| `CITI-SUSPENSE-USD-001` | USD | Suspense | Statements |
+| `CITI-TREAS-USD-COLLATERAL` | USD | Collateral | Statements |
+| `CITI-TREAS-USD-FX` | USD | FX | Statements |
+| `CITI-TREAS-USD-RESERVE` | USD | Reserve | Statements |
+| `CITI-VOSTRO-USD-001` | USD | Vostro | Statements |
+
+**No NEM entity accounts exist at Citi** — repo and `public.nostro_accounts` (408 rows)
+searched: NEM is Morgan Stanley (`9401238850`, `9401238801`) live and JP Morgan
+KYC-pending only.
 
 ### Topology (what Citi would be enrolling into)
 
