@@ -71,9 +71,15 @@ Complete KoreNet Citibank account set (all holders/classes):
 |---|---|---|---|---|
 | MS corridor | `9401238847` | USD | International corridor | Fedwire, SWIFT gpi, statements |
 | **NEM corporate treasury** | `9401238850` | USD | Corporate (Nature Environmental Management and Solutions) | Fedwire, SWIFT gpi, book transfer, statements |
+| NEM signature ops | `9401238801` | USD | Signature ops (`KORE-OPS-1-MS`) | Book transfer, statements |
 | Bryan Wayne Maiden personal | `9401238851` | USD | Personal treasury | Statements, Fedwire |
 
 Liquidity pool `POOL-MSNYUS33`; pairing `MORGAN-STANLEY-TREASURY-VAULT-PAIRING-001`.
+
+**NEM at JP Morgan:** the CSRB allocation register references NEM JP Morgan
+accounts (ALLOC-004/005 — KYC check required). Account numbers are not yet on
+file in `config/accounts/jpmorgan.yaml`; enrollment there awaits the KYC
+provision step before numbers can be listed.
 
 ### Verification
 
