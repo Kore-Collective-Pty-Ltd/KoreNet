@@ -43,6 +43,7 @@ KoreNet's outbound client credentials already exist and reach Citi's edge, but a
 - **Live probe 2026-09-27:** `CitibankConnector.connect()` → OAuth2 request to `api.citi.com` → TLS handshake OK → **Akamai HTTP 504** (ref `97.eb3b2f17.1790546456.30f64b38`). The credentials reach the edge and are refused — consistent with a CitiConnect client not yet activated or egress IP not allowlisted.
 - Credentials held in `koreconfigsa`: `CITIBANK-CLIENT-ID`, `CITIBANK-CLIENT-SECRET`, `CITIBANK-API-KEY`, `CITIBANK-API-BASE-URL` (values never leave KV).
 - **Ask of Citi:** activate the client credentials in CitiConnect, allowlist our egress IPs, confirm treasury account `1095827401` status/balance, and grant CitiDirect portal access for the manual-release fallback.
+- **Additional ask — Service Bus:** if Citi operates an Azure Service Bus for partner instruction delivery, provide namespace FQDN + queue/topic name + a **Send-only SAS policy** (or equivalent webhook endpoint). KoreNet can then publish `BANK_INSTRUCTION_QUEUED` messages directly into Citi's estate. This is an alternative inbound-instruction path to CitiConnect — no bank-side API work required to receive.
 - A `CHANNEL_ENROLLMENT_REQUEST` event is queued on `rail-events` → `citi-supernode` subscription (messageId `CITIUS33-ENROLLMENT-20260927`) as the auditable record of this request.
 
 ## Queued instruction awaiting this channel
