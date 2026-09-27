@@ -36,6 +36,28 @@ instruction to the enrollment request below.
 | Probe evidence | `api.citi.com` reachable; OAuth attempt returned Akamai 504 ref `97.eb3b2f17.1790546456.30f64b38` — credentials arrive but are not enrolled |
 | Callback channel pack | `deployments/bank-onboarding/citi-callback-enrollment-pack.md` |
 
+### Account Enrollment Request — `CITIUS33-ACCOUNT-ENROLLMENT-20260927`
+
+**Requested by:** Bryan Maiden — Owner, KoreNet / Kore Collective (account signatory)
+
+| Account | Number | Ccy | Class | Requested enrollment |
+|---|---|---|---|---|
+| CITIUS33-TREASURY-OPERATIONAL | `1095827401` | USD | Treasury | CitiConnect API, Fedwire, ACH, book transfer, statements |
+| CITIUS33-SETTLEMENT | `1095827402` | USD | Settlement | CitiConnect API, book transfer, statements |
+| CITI-NOSTRO-SOVEREIGN-20260521 | `10958274` | USD | Nostro | Statements |
+| CITI-NOSTRO-AT-INVESTEC | `50023258486` | ZAR | Citi nostro held at Investec (`IVESZAJJ`) | Statements, nostro position reporting |
+
+### Topology (what Citi would be enrolling into)
+
+| Layer | Component |
+|---|---|
+| Edge | `edge-citibank-ny-eastus` — verified-TLS proxy to `api.korenet.cloud` |
+| Inbound | `bank-node` — `POST /api/v1/banks/citius33/callback`, HMAC-SHA256 |
+| Outbound | `citibank_connector` → `api.citi.com/citiconnect/v1` (OAuth2) |
+| Event bus | `korenet-servicebus` → `rail-events` → `citi-supernode` subscription |
+| Instruction ledger | `railsync.bank_shadow_ledger` / `citi-supernode-inbox` — append-only |
+| Registry | `bankface.citibank.production.southafricanorth` — `production_enabled=false` until enrollment |
+
 ### Verification
 
 Any KoreNet operator can reproduce the canonical payload and confirm the SHA-256
