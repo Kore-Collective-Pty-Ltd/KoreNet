@@ -36,6 +36,23 @@ request body using a shared secret. This pack is what Citi needs to enroll.
 - Until the **first correctly-signed callback** arrives, the channel reports unverified — the secret's existence proves nothing about Citi's participation
 - railsync supernode: `bankface.citibank.production.southafricanorth`, endpoint `bank-node.korenet.svc.cluster.local:8080`, `production_enabled=false`
 
+## Outbound enrollment — CitiConnect Programme
+
+KoreNet's outbound client credentials already exist and reach Citi's edge, but are **not enrolled**:
+
+- **Live probe 2026-09-27:** `CitibankConnector.connect()` → OAuth2 request to `api.citi.com` → TLS handshake OK → **Akamai HTTP 504** (ref `97.eb3b2f17.1790546456.30f64b38`). The credentials reach the edge and are refused — consistent with a CitiConnect client not yet activated or egress IP not allowlisted.
+- Credentials held in `koreconfigsa`: `CITIBANK-CLIENT-ID`, `CITIBANK-CLIENT-SECRET`, `CITIBANK-API-KEY`, `CITIBANK-API-BASE-URL` (values never leave KV).
+- **Ask of Citi:** activate the client credentials in CitiConnect, allowlist our egress IPs, confirm treasury account `1095827401` status/balance, and grant CitiDirect portal access for the manual-release fallback.
+- A `CHANNEL_ENROLLMENT_REQUEST` event is queued on `rail-events` → `citi-supernode` subscription (messageId `CITIUS33-ENROLLMENT-20260927`) as the auditable record of this request.
+
+## Queued instruction awaiting this channel
+
+`railsync.bank_shadow_ledger` stream `citi-supernode-inbox`, seq 1:
+`FEDWIRE_OUTBOUND` USD 7,777,777.77 → Wells Fargo IOLTA `2861998850` —
+`bank_state=PENDING_BANK_CHANNEL`, `ledger_state=OBSERVED`, idempotency key
+`RB-CITI-WF-MLG-IOLTA-FEDWIRE-USD7777777-001`. It submits automatically once the
+channel is live; it is not a completed payment.
+
 ## Operator action required
 
 1. Deliver this pack + secret to Citi via CitiDirect or relationship manager
