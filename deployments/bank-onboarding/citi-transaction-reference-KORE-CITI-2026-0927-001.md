@@ -32,7 +32,7 @@ instruction to the enrollment request below.
 | Field | Value |
 |---|---|
 | Request | `CITIUS33-ENROLLMENT-20260927` on `rail-events` → `citi-supernode` |
-| Asks | Activate CitiConnect client credentials; allowlist KoreNet egress IPs; confirm account `1095827401`; enable HMAC callback channel |
+| Asks | Activate CitiConnect client credentials; allowlist KoreNet egress IPs; confirm account `1095827401`; enable HMAC callback channel; **provide Service Bus send channel** — namespace FQDN + entity + Send-only SAS (or equivalent webhook) so KoreNet can publish instructions directly into Citi's estate |
 | Probe evidence | `api.citi.com` reachable; OAuth attempt returned Akamai 504 ref `97.eb3b2f17.1790546456.30f64b38` — credentials arrive but are not enrolled |
 | Callback channel pack | `deployments/bank-onboarding/citi-callback-enrollment-pack.md` |
 
