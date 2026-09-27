@@ -58,6 +58,18 @@ instruction to the enrollment request below.
 | Instruction ledger | `railsync.bank_shadow_ledger` / `citi-supernode-inbox` — append-only |
 | Registry | `bankface.citibank.production.southafricanorth` — `production_enabled=false` until enrollment |
 
+### Companion request — Morgan Stanley `MSNYUS33-ACCOUNT-ENROLLMENT-20260927`
+
+**Requested by:** Bryan Maiden (signatory) · ref `KORE-MS-2026-0927-001`
+
+| Account | Number | Ccy | Class | Requested enrollment |
+|---|---|---|---|---|
+| MS corridor | `9401238847` | USD | International corridor | Fedwire, SWIFT gpi, statements |
+| **NEM corporate treasury** | `9401238850` | USD | Corporate (Nature Environmental Management and Solutions) | Fedwire, SWIFT gpi, book transfer, statements |
+| Bryan Wayne Maiden personal | `9401238851` | USD | Personal treasury | Statements, Fedwire |
+
+Liquidity pool `POOL-MSNYUS33`; pairing `MORGAN-STANLEY-TREASURY-VAULT-PAIRING-001`.
+
 ### Verification
 
 Any KoreNet operator can reproduce the canonical payload and confirm the SHA-256
