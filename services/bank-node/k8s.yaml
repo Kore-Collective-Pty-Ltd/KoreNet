@@ -84,7 +84,7 @@ spec:
         - name: bank-node
           # Pinned by digest at rollout. A tag would let the running image drift
           # from the one that was reviewed.
-          image: korenetsacr.azurecr.io/bank-node:PLACEHOLDER_SET_DIGEST_AT_ROLLOUT
+          image: korenetsacr.azurecr.io/bank-node:20260923-c56f94cfb613
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
