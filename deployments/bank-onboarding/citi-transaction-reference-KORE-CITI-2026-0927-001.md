@@ -76,6 +76,36 @@ script `execute_nature_env_treasury_account_registration.py`) — they are KoreN
 record of the accounts, not Citi-issued confirmations. The account numbers require
 verification by Citi during enrollment; do not treat as bank-evidenced.
 
+### NY Registry Addendum — `CITIUS33-ACCOUNT-ENROLLMENT-NYREGISTRY-20260927`
+
+Additional 31 accounts from `_bank_accounts_citibank_ny.py` (the NY registry —
+missed in the YAML sweep). All require Citi verification.
+
+**NEM family** (entity + sub-accounts + private):
+
+| Account | Holder | Class |
+|---|---|---|
+| `85225248491` | NEMSL | Corresponding |
+| `85225357602` | NEMSL | Settlement |
+| `85225466713` | NEMSL | Nostro USD |
+| `85225575824` | NEMSL | Vostro USD |
+| `85225684935` | NEMSL | Operational |
+| `85225794046` | NEMSL | Posting |
+| `85225803157` | NEMSL | Suspense |
+| `8522591268` | NEM Pvt Ltd | Corporate |
+| **`8522502379`** | **Nisar Ahmad Abdulrehman Manchekar** | **Personal (private)** |
+
+**Kore Collective family** (12): `233832985000` treasury, `589682125140` corresponding,
+`386823417238` settlement, `633180463858` nostro USD, `270675932555` nostro EUR,
+`425344419714` vostro, `418767302989` operational, `328697178697` posting,
+`626293906819` suspense, `262749517074` escrow, `453999894794` corporate,
+`494895538072` BWM personal.
+
+**Bryan Maiden family** (10): `4521770165` treasury, `4521661254` corresponding,
+`4521552343` settlement, `4521443432` nostro, `4521334521` vostro, `4521225610`
+operational, `4521116709` posting, `4521007898` suspense, `4521998087` corporate,
+`4521889076` personal.
+
 ### Topology (what Citi would be enrolling into)
 
 | Layer | Component |
