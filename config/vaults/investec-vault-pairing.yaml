@@ -24,19 +24,32 @@ vaults:
     ssi_ref: KORE-INV-SETTLEMENT-ZAR-001
     swift_bic: IVESZAJJ
     bank_name: Investec Bank Limited
+    account_owner_bic: CITIUS33
+    account_held_at_bic: IVESZAJJ
     account_ref: "50023258486"
     treasury_account_id: SOV-IVESZAJJ-50023258486
-    nostro_ref: NOSTRO-INV-ZAR-001
+    nostro_ref: NOSTRO-CITI-AT-INV-ZAR-001
     liquidity_pool_id: POOL-IVESZAJJ
     overdraft_limit_zar: 50000000
-    rails:
+    # Instruction rails are via Citi (CITIUS33): Fedwire, ACH, Citi book
+    # transfers. ZAR domestic clearing executes downstream as
+    # Citi -> Investec nostro -> SAMOS on Citi's instruction; KoreNet holds
+    # no direct SAMOS/RTGS access through this account.
+    instruction_rails:
+      - FEDWIRE
+      - ACH
+      - CITI_BOOK_TRANSFER
+      - SWIFT
+    venue_rails:  # rails of the account-holding bank (Investec), used downstream by Citi
       - RTGS
       - EFT
-      - SWIFT
 
   # KCSA-MASTER-TO-INVESTEC-NOSTRO-20260926 - owner instruction 2026-09-26:
-  # KCSA master vault moved from Standard Bank custodian to the Investec
-  # "Marjorie" nostro (50023258486 = Marjorie Bingham sweep nostro).
+  # KCSA master vault moved from Standard Bank custodian to account
+  # 50023258486 (Marjorie Bingham sweep nostro).
+  # OWNERSHIP CORRECTION (2026-09-27, owner instruction): account 50023258486
+  # is a CITIBANK nostro held AT Investec (owner CITIUS33, venue IVESZAJJ),
+  # not an Investec-owned KoreNet nostro. Label renamed accordingly.
   - vault_id: kcsa_vault
     vault_name: KCSA Institutional Vault (KCSA Master Vault)
     currency: ZAR
@@ -45,18 +58,25 @@ vaults:
     ssi_ref: KORE-INV-SETTLEMENT-ZAR-001
     swift_bic: IVESZAJJ
     bank_name: Investec Bank Limited
+    account_owner_bic: CITIUS33
+    account_owner_name: Citibank N.A.
+    account_held_at_bic: IVESZAJJ
     account_ref: "50023258486"
     treasury_account_id: SOV-IVESZAJJ-50023258486
-    nostro_ref: INVESTEC-NOSTRO-50023258486
+    nostro_ref: CITI-NOSTRO-AT-INVESTEC-50023258486
     pairing_row_id: PAIR-KCSA-INVESTEC-NOSTRO-58486
     linked_account_id: lba-bryan-kcsa-institutional
     railsync_node: korenet.bank-rail.investec.production.southafricanorth
     movedFrom: Standard Bank
     correlationId: KCSA-MASTER-TO-INVESTEC-NOSTRO-20260926
-    rails:
+    instruction_rails:
+      - FEDWIRE
+      - ACH
+      - CITI_BOOK_TRANSFER
+      - SWIFT
+    venue_rails:
       - RTGS
       - EFT
-      - SWIFT
 
 hubToCorridor:
   pairing_id: INVESTEC-VAULT-PAIRING-001
