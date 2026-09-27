@@ -35,13 +35,14 @@ services:
     restart: unless-stopped
 
   edge-citibank-ny-us:
-    image: korenetsacr.azurecr.io/edge-gateway-citibank-ny:77.7.40
+    image: korenetsacr.azurecr.io/korenet-edge-gateway:7.7.8-c303bad0b741
     container_name: korenet-edge-citibank-ny-us
     ports:
       - "18090:8080"
     volumes:
       - ./config/edge-routing/nginx-edge-citibank-ny-us.conf:/etc/nginx/nginx.conf:ro
-      - ./infra/agent-identity/mtls-cache/godaddy-korenetcloud-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+      - ./.certs/godaddy/korenet-cloud-godaddy-fullchain.pem:/etc/nginx/godaddy-fullchain.pem:ro
+      - ./.certs/edge-upstream-ca-bundle.pem:/etc/nginx/edge-upstream-ca-bundle.pem:ro
     environment:
       - KORENET_EDGE_NODE_ID=edge-citibank-ny-eastus
     restart: unless-stopped

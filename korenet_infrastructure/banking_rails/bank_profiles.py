@@ -67,6 +67,20 @@ STANDARD_BANK_PROFILE = BankProfile(
     vault_id="STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
 )
 
+#: Citibank N.A. — nostro-master ("supernode"). The KoreNet-facing ZAR nostro
+#: (50023258486) is a Citi account held at Investec: ownership CITIUS33, venue
+#: IVESZAJJ. Instruction rails via Citi are Fedwire/ACH/book transfer/SWIFT;
+#: ZAR domestic clearing executes downstream as Citi -> Investec -> SAMOS.
+#: currency is ZAR because the profiled statements are the nostro's, which is
+#: denominated in ZAR even though the owner is a US bank.
+CITIBANK_PROFILE = BankProfile(
+    bic="CITIUS33",
+    bank_name="Citibank N.A.",
+    country_iso2="US",
+    currency="ZAR",
+    vault_id="kcsa_vault",
+)
+
 #: Sohar International Bank, Oman. No account exists yet - the bank has not
 #: answered whether one does (Form F-6), so account_identifier stays empty and
 #: nothing can post until a statement arrives bearing a resolved account.
@@ -88,6 +102,7 @@ _PROFILES: Dict[str, BankProfile] = {
     p.bic: p
     for p in (
         CSOB_SK_PROFILE,
+        CITIBANK_PROFILE,
         FNB_PROFILE,
         STANDARD_BANK_PROFILE,
         SOHAR_OM_PROFILE,
