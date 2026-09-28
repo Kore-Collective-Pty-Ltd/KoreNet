@@ -189,6 +189,16 @@ def effective_allocations(reg_v1: dict, reg_v11: dict,
     return allocs
 
 
+def register_amendment_suffix(register: dict) -> str:
+    """Amendment chain suffix for citations, e.g. 'v1.1 + v1.7'.
+
+    Populated from register['amendLayers'] (short tags such as 'v1.7');
+    falls back to 'v1.1' for callers that do not attach layer info.
+    """
+    layers = register.get("amendLayers") or ["v1.1"]
+    return " + ".join(str(x) for x in layers)
+
+
 # ---------------------------------------------------------------------------
 # Letterhead binder with a parameterised footer/status line
 # ---------------------------------------------------------------------------
@@ -433,6 +443,8 @@ GRANTS = [
         "conditions": [
             "The award is recorded as a KoreGrant instrument in the register and is routed via the South "
             "African Reserve Bank.",
+            "Denomination corrected to EUR by sealed amendment v1.7; receiving vault "
+            "CSRB-EUR-ALLOC-033, paired wallet ABNANL2A-PAIRED-ALLOC-033 (ABN AMRO Bank N.V., BIC ABNANL2A).",
         ],
     },
     {
@@ -498,7 +510,8 @@ def build_grant_letter(register: dict, grant: dict) -> Path:
               footer=f"CONFIDENTIAL / AWARD {refs} / PROVISIONED - NOT YET DISBURSED")
 
     top = doc.text(f"To {grant['recipient']},", 48, 195, 15, NAVY, "Georgia") + 10
-    top = doc.text(f"Award reference: {refs}   |   Registers: CSRB Allocation Register v1.0 (SEALED) as amended by v1.1 (SEALED)",
+    top = doc.text(f"Award reference: {refs}   |   Registers: CSRB Allocation Register v1.0 (SEALED) "
+                   f"as amended by {register_amendment_suffix(register)} (SEALED)",
                    48, top + 6, 10, FOREST, "Arial-Bold") + 20
 
     if grant.get("multi"):
@@ -506,7 +519,7 @@ def build_grant_letter(register: dict, grant: dict) -> Path:
         body = [
             f"The Commonwealth Sovereign Reserve Bank (CSRB), under Kore Society, is pleased to confirm that grant awards have been "
             f"provisioned in favour of {letter_name}, for the purpose of {grant['subject']}: {awards}.",
-            "These awards are recorded in the sealed CSRB Allocation Register v1.0, as amended by sealed Register v1.1, under the references shown above, drawn on the "
+            f"These awards are recorded in the sealed CSRB Allocation Register v1.0, as amended by sealed Register {register_amendment_suffix(register)}, under the references shown above, drawn on the "
             "KCSA Master Vault (Omega777 Sovereign class, custodian bank: Standard Bank). The awards are provisioned: they are "
             "declared and sealed, and are not yet disbursed.",
         ]
@@ -514,7 +527,7 @@ def build_grant_letter(register: dict, grant: dict) -> Path:
         body = [
             f"The Commonwealth Sovereign Reserve Bank (CSRB), under Kore Society, is pleased to confirm that a grant award of {amount_words(alloc)} "
             f"({format_amount(alloc)}) has been provisioned in favour of {letter_name}, for the purpose of {grant['subject']}.",
-            "This award is recorded in the sealed CSRB Allocation Register v1.0, as amended by sealed Register v1.1, under the reference shown above, drawn on the KCSA Master "
+            f"This award is recorded in the sealed CSRB Allocation Register v1.0, as amended by sealed Register {register_amendment_suffix(register)}, under the reference shown above, drawn on the KCSA Master "
             "Vault (Omega777 Sovereign class, custodian bank: Standard Bank). The award is provisioned: it is declared and sealed, and is "
             "not yet disbursed.",
         ]
@@ -537,7 +550,7 @@ def build_grant_letter(register: dict, grant: dict) -> Path:
              "KoreNation Sovereign Banking / Commonwealth Sovereign Reserve Bank\n"
              "For authorised signatory review; no signature is represented here.",
              48, top, 12, FOREST)
-    certificate_page(doc, allocs, refs, letter_name)
+    certificate_page(doc, allocs, refs, letter_name, register)
     doc.canvas.save()
     return path
 
@@ -569,7 +582,8 @@ def _cline(canvas, value: str, top: float, size: float, color: str, font: str) -
     return _cline(canvas, value[split + 1:], _cline(canvas, value[:split], top, size, color, font), size, color, font)
 
 
-def certificate_page(doc: "LetterBinder", allocs: list[dict], refs: str, letter_name: str | None = None) -> None:
+def certificate_page(doc: "LetterBinder", allocs: list[dict], refs: str,
+                     letter_name: str | None = None, register: dict | None = None) -> None:
     alloc = allocs[0]
     cert_name = letter_name or str(alloc["beneficiary"])
     c = doc.canvas
@@ -610,7 +624,7 @@ def certificate_page(doc: "LetterBinder", allocs: list[dict], refs: str, letter_
     top = _cline(c, format_amount(alloc), top + 2, 13, INK, "Arial-Bold")
     top += 16
     top = _cline(c, f"Award reference: {refs}", top, 11, FOREST, "Arial-Bold")
-    top = _cline(c, "Recorded in the sealed CSRB Allocation Register v1.0 as amended by sealed Register v1.1,", top + 4, 10.5, INK, "Arial")
+    top = _cline(c, f"Recorded in the sealed CSRB Allocation Register v1.0 as amended by sealed Register {register_amendment_suffix(register or {})},", top + 4, 10.5, INK, "Arial")
     top = _cline(c, "drawn on the KCSA Master Vault (Omega777 Sovereign class, custodian bank: Standard Bank).", top + 2, 10.5, INK, "Arial")
     top = _cline(c, "Provisioned - not yet disbursed. Payable on binding of receiving identifier, source pool,", top + 10, 9.5, FOREST, "Arial")
     top = _cline(c, "KYC evidence where applicable and owner signature; provision via RB-CSRB-DISBURSEMENT-001.", top + 1, 9.5, FOREST, "Arial")
@@ -632,7 +646,7 @@ def certificate_page(doc: "LetterBinder", allocs: list[dict], refs: str, letter_
     # serial + initials + seal (bottom band)
     c.setFont("Arial", 8.5); c.setFillColor(HexColor(FOREST))
     c.drawString(48, 128, f"Certificate no: CERT-{refs.replace(' + ', '-')}")
-    c.drawString(48, 116, f"Issued {DOC_DATE} under sealed registers v1.0 + v1.1")
+    c.drawString(48, 116, f"Issued {DOC_DATE} under sealed register chain v1.0 + {register_amendment_suffix(register or {})}")
     _sig_image(c, SIG_INITIALS, 240, HEIGHT - 110, 46)
     doc.mark("seal", WIDTH - 118, HEIGHT - 128, 64, 64)
 
@@ -676,7 +690,7 @@ def auto_conditions(alloc: dict, unresolved: list[str]) -> list[str]:
         )
     elif str(alloc.get("amendedBy", "")):
         conds.append(
-            f"This entry was amended by sealed register v1.1 ({alloc['amendedBy']}); the denomination "
+            f"This entry was amended by sealed register layer {alloc['amendedBy']}; the denomination "
             "shown is the amended value."
         )
     if not amount.replace(",", "").isdigit():
