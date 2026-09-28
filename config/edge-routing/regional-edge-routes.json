@@ -14,7 +14,7 @@
   ],
   "apacCorrespondentBankCount": 13,
   "usCorrespondentBankCount": 7,
-  "southAfricaBankCount": 18,
+  "southAfricaBankCount": 19,
   "nodes": [
     {
       "edgeId": "edge-usa-eastus",
@@ -1010,6 +1010,22 @@
       "branchCode": "250655",
       "koreNetBankSlug": "rmb",
       "bankKey": "RMB"
+    },
+    {
+      "edgeId": "edge-sarb-southafricanorth",
+      "region": "south_africa",
+      "azureRegion": "southafricanorth",
+      "cluster": "akskoreneet",
+      "localEndpoint": "http://127.0.0.1:18099",
+      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
+      "currency": "ZAR",
+      "rtgs": "SAMOS",
+      "routingPriority": 60,
+      "corridorBank": "South African Reserve Bank",
+      "bic": "SARBZAJP",
+      "koreNetBankSlug": "sarb",
+      "bankKey": "SARB",
+      "note": "Central bank settlement node; onboarding pending SARB/PASA (see sarb_pasa_certification checklist)"
     }
   ],
   "routes": [
