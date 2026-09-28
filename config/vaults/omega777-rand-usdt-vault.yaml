@@ -59,11 +59,13 @@ vaults:
     currency: "ZAR"
     balance: 500000000
     bank_name: "Kore Collective"
+    seedVaultBalanceRow: true
   - vault_id: "OMEGA777-RAND-USDT-500M"
     vault_name: "OMEGA777 Rand Vault — USDT 500M (multi-mainnet)"
     currency: "USDT"
     balance: 500000000
     bank_name: "Kore Collective"
+    seedVaultBalanceRow: true
 
 state:
   hydrationState: "PENDING_KEYGEN"
