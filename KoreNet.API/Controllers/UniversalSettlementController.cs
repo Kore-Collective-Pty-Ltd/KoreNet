@@ -125,7 +125,7 @@ namespace KoreNet.API.Controllers
                             TotalAmount = request.Amount,
                             Currency = request.Currency,
                             SettlementType = request.Workflow ?? "T+0",
-                            RequireAtomicSettlement = false,
+                            RequireAtomicSettlement = true,
                             TransactionReferences = new List<string> { escrowId },
                             RunReconciliation = true,
                             GenerateReports = true,
