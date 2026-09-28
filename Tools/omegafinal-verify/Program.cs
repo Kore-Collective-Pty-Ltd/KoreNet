@@ -47,6 +47,7 @@ var result = new Dictionary<string, object?>
     ["journal_status"] = await Q("SELECT status, COUNT(*) AS cnt FROM omegafinal.double_entry_journal GROUP BY status"),
     ["manifest"] = await Q("SELECT packSha, correlationId, runbookId, preserveEvidenceSha256, targetSpecSha256 FROM omegafinal.migration_manifest"),
     ["operational_record_sources"] = await Q("SELECT sourceTable, COUNT(*) AS cnt FROM omegafinal.operational_record GROUP BY sourceTable ORDER BY cnt DESC"),
+    ["db_principals"] = await Q("SELECT p.name, p.type_desc, ISNULL(r.name,'') AS role FROM sys.database_principals p LEFT JOIN sys.database_role_members m ON p.principal_id=m.member_principal_id LEFT JOIN sys.database_principals r ON m.role_principal_id=r.principal_id WHERE p.type IN ('E','X') ORDER BY p.name"),
 };
 
 Console.WriteLine(JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
