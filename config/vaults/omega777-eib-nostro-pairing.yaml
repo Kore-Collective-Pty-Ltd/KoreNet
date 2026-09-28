@@ -48,6 +48,32 @@ vaults:
     evidence_state: UNVERIFIED_AT_BANK
     posting_scope: OBSERVE_ONLY
 
+  - vault_id: OMEGA777-NOSTRO-MEBLAEAD-AED
+    vault_name: Omega777 Nostro Vault — Emirates Islamic AED
+    currency: AED
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: REGISTERED
+    declared_balance_aed: 500000000      # owner-declared; not bank-confirmed
+    hydrated_balance_aed: null           # no bank statement captured yet
+    hydration_source: OWNER_DECLARED_500M_AED (pending EI account issue)
+
+    # AED settlement leg — EI-side UAEFTS window
+    settlement_nostro_ref: NOSTRO-EIB-AED-001
+    settlement_swift_bic: MEBLAEAD
+    settlement_window: UAEFTS
+    railsync_node: korenet.bank-rail.emiratesislamic.production.uaenorth
+
+    beneficiary_bank: Emirates Islamic Bank PJSC
+    beneficiary_swift_bic: MEBLAEAD
+    beneficiary_nostro_ref: NOSTRO-EIB-AED-001
+    beneficiary_country: AE
+
+    pairings:
+      - PAIR-OMG777-EIB-NOSTRO-002
+    evidence_state: UNVERIFIED_AT_BANK
+    posting_scope: OBSERVE_ONLY
+
 authorisers:
   ceo: Bryan Maiden
   cfo_primary: Zaheer Sheikh
