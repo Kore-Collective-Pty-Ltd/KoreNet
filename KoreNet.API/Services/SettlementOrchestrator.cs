@@ -334,23 +334,39 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Running reconciliation for settlement: {SettlementId}", request.SettlementId);
 
-            var actualTotal = result.LedgerResults
+            // Fan-out model: every target ledger posts the full settlement amount on its own
+            // books, so reconcile per-ledger (each completed ledger must equal TotalAmount)
+            // rather than summing postings across ledgers.
+            var completedLedgers = result.LedgerResults
                 .Where(l => l.Status == "completed")
-                .Sum(l => l.TotalPosted);
+                .ToList();
+            var actualTotal = completedLedgers.Sum(l => l.TotalPosted);
+            var expectedTotal = request.TotalAmount * completedLedgers.Count;
 
-            var variance = request.TotalAmount - actualTotal;
-            var reconciled = Math.Abs(variance) < 0.01m;
+            var variance = expectedTotal - actualTotal;
+            var reconciled = completedLedgers.Count > 0 && Math.Abs(variance) < 0.01m;
 
             var reconciliation = new ReconciliationResultModel
             {
                 Reconciled = reconciled,
-                ExpectedTotal = request.TotalAmount,
+                ExpectedTotal = expectedTotal,
                 ActualTotal = actualTotal,
                 Variance = variance,
                 Discrepancies = new List<string>()
             };
 
-            if (!reconciled)
+            foreach (var ledger in completedLedgers.Where(l => Math.Abs(l.TotalPosted - request.TotalAmount) >= 0.01m))
+            {
+                reconciliation.Discrepancies.Add(
+                    $"Ledger {ledger.LedgerName} posted {ledger.TotalPosted} {request.Currency}; expected {request.TotalAmount}");
+            }
+
+            if (completedLedgers.Count == 0)
+            {
+                reconciliation.Discrepancies.Add("No ledger completed a posting.");
+            }
+
+            if (!reconciled && completedLedgers.Count > 0 && reconciliation.Discrepancies.Count == 0)
             {
                 reconciliation.Discrepancies.Add($"Total variance: {variance} {request.Currency}");
             }
