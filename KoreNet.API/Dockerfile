@@ -61,6 +61,11 @@ COPY --from=build /src/assets/branding/korenation_branding_full_transparent.png 
 COPY --from=build /src/config /app/config
 RUN rm -rf /app/MSTeamsNotification.Module && mkdir -p /app/MSTeamsNotification.Module
 COPY --from=build /src/MSTeamsNotification.Module/TeamsAgentManifests/ /app/MSTeamsNotification.Module/TeamsAgentManifests/
+# Writable artifact dirs — services generate PDFs/packs under AppContext.BaseDirectory,
+# which is root-owned after COPY; pre-create them owned by the runtime uid.
+RUN mkdir -p /app/escrow_packs /app/payment_confirmations /app/bond_certificates \
+    /app/nostro_documents /app/docs /app/guides /app/playbooks /app/portal \
+    /app/registries /app/krpt && chown -R 10001:0 /app
 # Drop to non-root user before process starts
 USER 10001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
