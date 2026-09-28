@@ -1,0 +1,51 @@
+# Binance ERC20 withdrawal destination — Bryan Maiden personal Binance wallet
+#
+# DECLARATION ONLY. Bound by owner instruction 2026-09-26 ("WITHDRAW 10M USDT
+# ERC20 FROM KCSA USDT VAULT TO BINANCE BRYANVILLAGE45@GMAIL.COM MY WALLET
+# ADDRESS ENDING 5D0" + full address supplied in session). Trust is conferred
+# only by a completed gated onboarding — this record alone authorises nothing.
+version: "1.0.0"
+status: PROPOSED
+mode: FAIL_CLOSED
+
+beneficiary:
+  beneficiaryId: BINANCE-BW-MAIDEN-ERC20-5D0
+  legalName: BRYAN WAYNE MAIDEN
+  role: OWNER
+  koreId: KORE-BW-MAIDEN-001
+  identifier: bryanvillage45@gmail.com   # Binance account identifier (owner-supplied)
+  trustStatus: OWNER_VERIFIED_ADDRESS_SUPPLIED
+  screeningStatus: OWNER_SELF   # owner withdrawal to own custody — screening N/A per owner directive
+  trustStatusNote: Owner-supplied destination; verification = the address string itself.
+
+destination:
+  chain: ethereum-mainnet
+  standard: ERC20
+  asset: USDT
+  contract: "0xdAC17F958D2ee523a2206206994597C13D831ec7"   # canonical USDT ERC20
+  address: "0x189e68461cde198755291c35933a2191ac7915d0"   # owner-supplied, ends ...915d0
+  addressChecksumVerified: false   # EIP-55 mixed-case form supplied; treat as lowercase-normalised
+  venue: BINANCE
+
+source:
+  vaultId: KORESAFE-KC-USDT-VAULT-001
+  vaultSpec: config/vaults/koresafe-kore-collective-usdt-vault.yaml
+  registerEntry: ALLOC-170   # csrb-allocation-register.v1.1 (seal bdb07d2f…)
+  fundingEntity: CSRB via KCSA Master Vault (m00 liqroot, Omega777 Sovereign, Standard Bank custodian)
+  erc20LegAmountUSDT: 25000000
+  # Source leg declared 25M USDT — a 10M withdrawal fits within the declared leg.
+
+requested:
+  amountUSDT: 10000000
+  requestedBy: "owner instruction 2026-09-26"
+  runbook: RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001
+
+guardrails:
+  kycStatus: PENDING         # elevated to PASS only inside the withdrawal runbook's evidence pack
+  fundsAvailable: false      # vault ERC20 address not yet keygen-bound; no on-chain balance
+  liveExecutionBlockedUntil:
+    - ALLOC-170 ERC20 deposit address generated via keygen -> Key Vault and owner-sealed
+    - on-chain USDT balance at that address >= 10,000,000
+    - signed approval envelope + confirmation phrase on the withdrawal runbook
+  moneyCreationEnabled: false
+  defaultDryRun: true
