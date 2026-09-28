@@ -13,7 +13,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8000
+    targetPort: 8080
 ingress:
   enabled: true
   className: nginx
@@ -43,7 +43,7 @@ cronJob:
   command:
   - /bin/sh
   - -c
-  - "curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/api/v1/health -o /dev/null"
+  - "curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/health/live -o /dev/null"
   resources:
     limits:
       cpu: 2000m
