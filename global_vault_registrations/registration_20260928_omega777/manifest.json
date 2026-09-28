@@ -1,0 +1,59 @@
+{
+  "registrationId": "REG-OMEGA777-20260928",
+  "generatedAt": "2026-09-28T00:09:57.062482+00:00",
+  "vaultClass": "OMEGA777",
+  "registeredBy": "Bryan Maiden (owner instruction)",
+  "orchestrationRun": "orch-omega777-20260928",
+  "vaults": [
+    {
+      "id": "OMEGA777-NOSTRO-IVESZAJJ-ZAR",
+      "bank": "Investec Bank Limited",
+      "bic": "IVESZAJJ",
+      "acct": "50023258486",
+      "init": 10000000000,
+      "node": "korenet.bank-rail.investec.production.southafricanorth",
+      "nostro": "NOSTRO-OMEGA777-CITI-AT-INV-ZAR",
+      "note": "CITIUS33-owned nostro held at Investec",
+      "vaultBalance": 10000000000.0,
+      "availBalance": 10000000000.0,
+      "pairings": 1,
+      "bindings": 1,
+      "nodeEndpoint": "bank-node.korenet.svc.cluster.local:8080",
+      "deployed": true
+    },
+    {
+      "id": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
+      "bank": "First National Bank (FNB)",
+      "bic": "FIRNZAJJ",
+      "acct": "6250012345",
+      "init": 98500000,
+      "node": "korenet.bank-rail.fnb.production.southafricanorth",
+      "nostro": "NOSTRO-FNB-ZAR-001",
+      "note": "cross-paired to SBSA nostro 0010012345",
+      "vaultBalance": 98500000.0,
+      "availBalance": 98500000.0,
+      "pairings": 2,
+      "bindings": 1,
+      "nodeEndpoint": "bank-node.korenet.svc.cluster.local:8080",
+      "deployed": true
+    },
+    {
+      "id": "OMEGA777-NOSTRO-SBZAZAJJ-ZAR",
+      "bank": "Standard Bank of South Africa",
+      "bic": "SBZAZAJJ",
+      "acct": "0010012345",
+      "init": 215750000,
+      "node": "korenet.bank-rail.standardbank.production.southafricanorth",
+      "nostro": "NOSTRO-SBSA-ZAR-001",
+      "note": "cross-paired to FNB nostro 6250012345",
+      "vaultBalance": 215750000.0,
+      "availBalance": 215750000.0,
+      "pairings": 2,
+      "bindings": 1,
+      "nodeEndpoint": "bank-node.korenet.svc.cluster.local:8080",
+      "deployed": true
+    }
+  ],
+  "evidenceState": "UNVERIFIED_AT_BANK \u2014 internal ledger sync, bank statements pending",
+  "integrityHash": "04e97b0ddcc6bd2fe1dcd27b7be7d9f55f95cfa9ba821377cfaf45bfdcfcba02"
+}

@@ -1,0 +1,13 @@
+{
+  "vaultId": "OMEGA777-NOSTRO-SBZAZAJJ-ZAR",
+  "vaultClass": "OMEGA777",
+  "bank": "Standard Bank of South Africa",
+  "bic": "SBZAZAJJ",
+  "account": "0010012345",
+  "node": "korenet.bank-rail.standardbank.production.southafricanorth",
+  "nostroRef": "NOSTRO-SBSA-ZAR-001",
+  "initialBalanceZAR": 215750000,
+  "deployed": true,
+  "registeredAt": "2026-09-28T00:09:57.062482+00:00",
+  "note": "cross-paired to FNB nostro 6250012345"
+}
