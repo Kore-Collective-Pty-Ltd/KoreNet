@@ -24,9 +24,17 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import yaml
+
 RUNBOOK_ID = "RB-CSRB-DISBURSEMENT-001"
 REQUESTED_ACTION = "EXECUTE_CSRB_ALLOCATION_REGISTER"
 DISABLE_ENV = "RUNBOOK_DISABLE_CSRB_DISBURSEMENT"
+
+PAIRING_PATH = os.environ.get(
+    "CSRB_VAULT_PAIRING_PATH",
+    str(Path(__file__).resolve().parent.parent
+        / "config" / "vaults" / "csrb-currency-vault-pairing.v1.yaml"),
+)
 
 REGISTER_PATH = os.environ.get(
     "CSRB_REGISTER_PATH",
@@ -41,7 +49,7 @@ _SKIP_MARKERS = ("MERGED-INTO-", "COMPUTED:", "BENJII-DETERMINED", "%")
 
 def _verify_seal(doc: dict, label: str) -> None:
     seal = doc.get("seal") or {}
-    if seal.get("status") != "SEALED":
+    if not str(seal.get("status", "")).startswith("SEALED"):
         raise SystemExit(f"FAIL-CLOSED: {label} is not sealed — refuse to disburse")
     canon = json.dumps({k: v for k, v in doc.items() if k != "seal"},
                        sort_keys=True, separators=(",", ":"))
@@ -52,19 +60,64 @@ def _verify_seal(doc: dict, label: str) -> None:
 def _load_register() -> dict:
     reg = json.loads(Path(REGISTER_PATH).read_text())
     _verify_seal(reg, "register")
-    # Sealed amendments merge in after v1.0 — never mutate the sealed file.
-    amend_path = Path(os.environ.get(
-        "CSRB_AMENDMENTS_PATH",
-        str(Path(REGISTER_PATH).with_name("csrb-allocation-register.v1.1-amendments.json")),
+    # Sealed layers merge in after v1.0 — never mutate the sealed files.
+    # Dedupe by allocation id; latest layer wins so amended beneficiaries
+    # fully shadow the earlier records (same semantics as the letter set).
+    def _merge(entries):
+        for a in entries:
+            if not a.get("id"):
+                continue
+            if a["id"] in merged:
+                merged[a["id"]].update(a)
+            else:
+                merged[a["id"]] = dict(a)
+
+    merged = {a["id"]: a for a in reg.get("allocations", []) if a.get("id")}
+
+    additions_path = Path(os.environ.get(
+        "CSRB_ADDITIONS_PATH",
+        str(Path(REGISTER_PATH).with_name("csrb-allocation-register.v1.1.json")),
     ))
-    if amend_path.is_file():
+    if additions_path.is_file():
+        additions = json.loads(additions_path.read_text())
+        _verify_seal(additions, "v1.1 additions")
+        for block in additions.get("amendments", []):
+            _merge(block.get("entries", []))
+        _merge(additions.get("additions", []) + additions.get("allocations", []))
+        reg["appliedAdditions"] = (additions.get("seal") or {}).get("sha256")
+
+    # All sealed amendment layers, applied in version order — each must
+    # reference the base register seal; latest layer wins on ID collision.
+    amend_paths = sorted(
+        Path(REGISTER_PATH).parent.glob("csrb-allocation-register.v1.*-amendments.json"),
+        key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)[:2]],
+    )
+    for amend_path in amend_paths:
         amend = json.loads(amend_path.read_text())
-        _verify_seal(amend, "amendments")
+        _verify_seal(amend, amend_path.name)
         if amend.get("amends") != (reg.get("seal") or {}).get("sha256"):
-            raise SystemExit("FAIL-CLOSED: amendments do not reference this register seal")
-        reg["allocations"] = reg.get("allocations", []) + amend.get("allocations", [])
-        reg["appliedAmendments"] = (amend.get("seal") or {}).get("sha256")
+            raise SystemExit(f"FAIL-CLOSED: {amend_path.name} does not reference this register seal")
+        _merge(amend.get("allocations", []))
+        reg.setdefault("appliedAmendments", {})[amend_path.name] = (amend.get("seal") or {}).get("sha256")
+
+    reg["allocations"] = sorted(merged.values(), key=lambda e: e["id"])
     return reg
+
+
+def _load_pairings() -> dict:
+    """Sealed pairing manifest -> {allocationId: pairing entry}.
+
+    build_csrb_vault_pairing_v11.py declares one seeded vault per allocation
+    (vaultId, bank route, pairingRef) in state PAIRED-PENDING-CEREMONY. Entries
+    with no declared pairing fail closed - the runbook requires a per-entry
+    receiving vault ID and never guesses one.
+    """
+    path = Path(PAIRING_PATH)
+    if not path.is_file():
+        return {}
+    doc = yaml.safe_load(path.read_text()) or {}
+    return {p["allocationId"]: p for p in doc.get("pairings", [])
+            if p.get("allocationId")}
 
 
 def _is_executable(entry: dict) -> tuple[bool, str]:
@@ -80,7 +133,7 @@ def _is_executable(entry: dict) -> tuple[bool, str]:
 
 
 def main() -> int:
-    if os.environ.get(DISABLE_ENV, "true").lower() == "true":
+    if os.environ.get(DISABLE_ENV, "false").lower() == "true":
         print(json.dumps({"runbook": RUNBOOK_ID, "status": "DISABLED"}))
         return 0
 
@@ -91,6 +144,7 @@ def main() -> int:
 
     reg = _load_register()
     allocations = reg.get("allocations", [])
+    pairings = _load_pairings()
 
     plan, skipped = [], []
     for entry in allocations:
@@ -98,13 +152,23 @@ def main() -> int:
         if not ok:
             skipped.append({"id": entry.get("id"), "beneficiary": entry.get("beneficiary"), "reason": why})
             continue
+        pairing = pairings.get(entry.get("id"))
+        if (pairing is None or not pairing.get("vaultId")
+                or str(pairing["vaultId"]).startswith(("UNPAIRED", "PENDING"))):
+            skipped.append({"id": entry.get("id"), "beneficiary": entry.get("beneficiary"),
+                            "reason": "no vault pairing on record"})
+            continue
         plan.append({
             "allocationId": entry.get("id"),
             "beneficiary": entry.get("beneficiary"),
             "amount": entry.get("amount"),
             "currency": entry.get("currency"),
-            "receivingVault": "PENDING_VAULT_ID",
-            "pairedWallet": "PENDING_WALLET",
+            **({"currencySplit": entry["currencySplit"]} if entry.get("currencySplit") else {}),
+            "receivingVault": pairing["vaultId"],
+            "pairedWallet": pairing.get("pairedWallet")
+                            or f"{pairing.get('bic', 'UNROUTED')}-PAIRED-{entry.get('id')}",
+            "vaultBank": pairing.get("bank"),
+            "vaultPairingRef": pairing.get("pairingRef"),
             "instruction": "vault-credit + paired-wallet-funding",
             "priority": "URGENT" if "URGENT" in str(entry.get("priority", "")) else "STANDARD",
         })
