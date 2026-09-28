@@ -253,6 +253,16 @@ artifacts/virtual_card_readiness/2026-05/*
 artifacts/*
 !artifacts/isin_registration_proof_20260424T121636Z.json
 
+# --- Duplicate/scratch source trees (last-match-wins) ---
+# korenet-fresh/ is a ~10GB stale copy of the entire repo and no Dockerfile
+# COPYs from it; .gpctx/ and .buildctx-executor/ are generated build scratch.
+korenet-fresh
+korenet-fresh/**
+.gpctx
+.gpctx/**
+.buildctx-executor
+.buildctx-executor/**
+
 # --- runbook-executor build context: remaining COPY'd sources (last-match-wins) ---
 # Tools/runbook-executor/Dockerfile COPYs these paths; without the re-includes
 # below a repo-root build fails on missing context files.
