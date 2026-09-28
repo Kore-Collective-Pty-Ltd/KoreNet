@@ -35,6 +35,10 @@ COPY config/vaults/csrb-currency-vault-pairing.v1.yaml ./config/vaults/csrb-curr
 
 # Source-tree scripts registered in dist but absent from the base image.
 COPY Scripts/seed_all_vaults.py ./Scripts/seed_all_vaults.py
+# Vault definitions the seeder ingests: OMEGA777/CSRB/SA-nostro registrations
+# and every bank pairing spec (vaults: + pairings:/allocations: shapes).
+COPY global_vault_registrations/ ./global_vault_registrations/
+COPY config/vaults/ ./config/vaults/
 # Base image ships a stale copy that KeyErrors on RealDictCursor rows.
 COPY Scripts/rb_korenet_data_preserve_001.py ./Scripts/rb_korenet_data_preserve_001.py
 COPY Scripts/master_vault_hydrate_topology.py ./Scripts/master_vault_hydrate_topology.py
