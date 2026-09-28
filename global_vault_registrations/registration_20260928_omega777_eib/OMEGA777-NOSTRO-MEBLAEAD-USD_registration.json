@@ -1,0 +1,29 @@
+{
+    "vaultId": "OMEGA777-NOSTRO-MEBLAEAD-USD",
+    "vaultClass": "OMEGA777",
+    "bank": "Emirates Islamic Bank PJSC",
+    "bic": "MEBLAEAD",
+    "country": "AE",
+    "currency": "USD",
+    "declaredBalanceUSD": 500000000,
+    "account": null,
+    "accountStatus": "AWAITING_BANK_EVIDENCE",
+    "node": "korenet.bank-rail.emiratesislamic.production.uaenorth",
+    "nostroRef": "NOSTRO-EIB-USD-001",
+    "settlementNostro": {
+        "ref": "NOSTRO-CITI-USD-001",
+        "corridor": "CITIUS33_CORRIDOR",
+        "bic": "CITIUS33",
+        "window": "FEDWIRE",
+        "status": "ACTIVE",
+        "hostAccount": "1095827401"
+    },
+    "initialBalanceUSD": null,
+    "hydrationState": "PENDING_BANK_CONFIRMATION",
+    "deployed": false,
+    "registeredAt": "2026-09-28T00:00:00+00:00",
+    "evidenceState": "UNVERIFIED_AT_BANK",
+    "postingScope": "OBSERVE_ONLY",
+    "crossCurrency": false,
+    "note": "OMEGA777 pairing — owner-declared 500M USD vault bound to the EIB nostro at Emirates Islamic; USD settlement legs route through the active Citibank corridor (CITIUS33/FEDWIRE). EI-side account details pending bank issue; activation requires confirmation."
+}
