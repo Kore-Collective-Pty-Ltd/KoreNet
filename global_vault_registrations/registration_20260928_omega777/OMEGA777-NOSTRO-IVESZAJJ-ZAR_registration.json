@@ -1,0 +1,13 @@
+{
+  "vaultId": "OMEGA777-NOSTRO-IVESZAJJ-ZAR",
+  "vaultClass": "OMEGA777",
+  "bank": "Investec Bank Limited",
+  "bic": "IVESZAJJ",
+  "account": "50023258486",
+  "node": "korenet.bank-rail.investec.production.southafricanorth",
+  "nostroRef": "NOSTRO-OMEGA777-CITI-AT-INV-ZAR",
+  "initialBalanceZAR": 10000000000,
+  "deployed": true,
+  "registeredAt": "2026-09-28T00:09:57.062482+00:00",
+  "note": "CITIUS33-owned nostro held at Investec"
+}
