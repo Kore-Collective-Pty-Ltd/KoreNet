@@ -19,6 +19,7 @@ public class InternalFabricController : ControllerBase
     private readonly IFabricTransactionStoreQueryService _queryService;
     private readonly Npgsql.NpgsqlDataSource _dataSource;
     private readonly string? _omegaFinalSqlCs;
+    private readonly IConfiguration _configuration;
 
     public InternalFabricController(
         ILogger<InternalFabricController> logger,
@@ -32,6 +33,7 @@ public class InternalFabricController : ControllerBase
         _queryService = queryService;
         _dataSource = dataSource;
         _omegaFinalSqlCs = configuration.GetConnectionString("OmegaFinalSql");
+        _configuration = configuration;
     }
 
     [HttpPost("uv/transition")]
@@ -326,11 +328,15 @@ public class InternalFabricController : ControllerBase
             "party" => (
                 "SELECT partyId, partyType, displayName, email, kycStatus, sanctionsStatus, status FROM omegafinal.party_record WHERE partyId=@p0",
                 new[] { "partyId" }),
+            "vault_shadow" => (null, null), // handled below — dual-store read
             _ => (null, null)
         };
 
+        if (request.Query == "vault_shadow")
+            return await VaultPairShadow(request, correlationId);
+
         if (sql is null)
-            return BadRequest(new { success = false, error = "unknown_query", correlationId, allowed = new[] { "migration_status", "vault_pair", "journal", "party" } });
+            return BadRequest(new { success = false, error = "unknown_query", correlationId, allowed = new[] { "migration_status", "vault_pair", "journal", "party", "vault_shadow" } });
 
         var pvals = paramNames!.Select(n =>
         {
@@ -383,6 +389,112 @@ public class InternalFabricController : ControllerBase
             _logger.LogError(ex, "[InternalFabric] omegafinal.read FAILED query={Query} correlation={CorrelationId}", request.Query, correlationId);
             return StatusCode(500, new { success = false, error = "omegafinal_read_failed", detail = ex.Message, correlationId });
         }
+    }
+
+    /// <summary>
+    /// Shadow-read for vault_pair: fetches the migrated row from omegafinal.*
+    /// AND re-reads the live Postgres source row, comparing mapped fields.
+    /// Drift signal for the Postgres→OmegaFinal cutover. Read-only.
+    /// </summary>
+    private async Task<IActionResult> VaultPairShadow(OmegaFinalReadRequest request, string correlationId)
+    {
+        if (string.IsNullOrWhiteSpace(_omegaFinalSqlCs))
+            return StatusCode(503, new { success = false, error = "omegafinal_sql_not_configured", correlationId });
+        if (request.Parameters is null || !request.Parameters.TryGetValue("vaultPairId", out var idEl) || string.IsNullOrWhiteSpace(idEl.GetString()))
+            return BadRequest(new { success = false, error = "missing_vaultPairId", correlationId });
+        var vaultPairId = idEl.GetString()!;
+
+        // 1. migrated row (OmegaFinal / SQL Server)
+        Dictionary<string, object?>? migrated = null;
+        await using (var sconn = new Microsoft.Data.SqlClient.SqlConnection(_omegaFinalSqlCs))
+        {
+            await sconn.OpenAsync();
+            await using var sc = sconn.CreateCommand();
+            sc.CommandText = "SELECT vaultPairId, korenetVaultRef, bankLegRef, currency, openingBalance, status, sourceRowSha256 FROM omegafinal.vault_pair WHERE vaultPairId=@p0";
+            sc.Parameters.AddWithValue("@p0", vaultPairId);
+            await using var sr = await sc.ExecuteReaderAsync();
+            if (await sr.ReadAsync())
+            {
+                migrated = new Dictionary<string, object?>();
+                for (var i = 0; i < sr.FieldCount; i++) migrated[sr.GetName(i)] = sr.IsDBNull(i) ? null : sr.GetValue(i);
+            }
+        }
+        if (migrated is null)
+            return NotFound(new { success = false, error = "vault_pair_not_found", vaultPairId, correlationId });
+
+        var sourceTable = migrated["korenetVaultRef"]?.ToString() ?? "";
+        // Whitelisted qualified source tables (matches rb_korenet_omegafinal_migration_001.py resolve_table)
+        var srcMap = sourceTable switch
+        {
+            "\"public\".\"Vaults\"" => ("korenet_fabric", "public", "Vaults", new[] { "\"Id\"" }, false),
+            "\"genesis_finalization\".\"vault_records\"" => ("korenet_fabric", "genesis_finalization", "vault_records", new[] { "id" }, false),
+            "\"genesis_finalization\".\"vault_hydration_events\"" => ("korenet_fabric", "genesis_finalization", "vault_hydration_events", new[] { "id", "vault_id" }, false),
+            "korenet_crm.public.\"crm_vaults\"" => ("korenet_crm", "public", "crm_vaults", new[] { "id", "vault_id" }, true),
+            _ => ((string?)null, (string?)null, (string?)null, (string[]?)null, false)
+        };
+        if (srcMap.Item4 is null)
+            return Ok(new { success = true, query = "vault_shadow", vaultPairId, migrated, verdict = "UNKNOWN_SOURCE_TABLE", sourceTable, correlationId, timestamp = DateTime.UtcNow.ToString("O") });
+        var (_, srcSchema, srcTable, keyCols, isCrm) = srcMap;
+
+        // 2. live source row (Postgres)
+        var crmCs = isCrm ? _configuration["KORENET_CRM_PG_CONNECTION_STRING"] : null;
+        Dictionary<string, object?>? sourceRow = null;
+        string? sourceError = null;
+        try
+        {
+            await using var pconn = crmCs is not null
+                ? new Npgsql.NpgsqlConnection(crmCs)
+                : await _dataSource.OpenConnectionAsync();
+            if (crmCs is not null) await pconn.OpenAsync();
+            foreach (var kc in keyCols!)
+            {
+                await using var pc = pconn.CreateCommand();
+                pc.CommandText = $"SELECT * FROM \"{srcSchema}\".\"{srcTable}\" WHERE CAST({kc} AS text) = @p0";
+                pc.Parameters.AddWithValue("p0", vaultPairId);
+                try
+                {
+                    await using var pr = await pc.ExecuteReaderAsync();
+                    if (await pr.ReadAsync())
+                    {
+                        sourceRow = new Dictionary<string, object?>();
+                        for (var i = 0; i < pr.FieldCount; i++) sourceRow[pr.GetName(i)] = pr.IsDBNull(i) ? null : pr.GetValue(i);
+                    }
+                    break;
+                }
+                catch (Npgsql.PostgresException) { /* column variant absent — try next key col */ }
+            }
+        }
+        catch (Exception ex) { sourceError = ex.Message; }
+
+        // 3. field comparison (same mapping precedence as the transform)
+        object? FirstKey(string[] keys) => keys.Select(k => sourceRow?.TryGetValue(k, out var v) == true ? v : null).FirstOrDefault(v => v is not null);
+        var comparisons = new List<object>();
+        var allMatch = true;
+        if (sourceRow is not null)
+        {
+            foreach (var (field, keys) in new (string, string[])[] {
+                ("bankLegRef", new[] { "bank_ref", "bankRef", "account_ref" }),
+                ("currency", new[] { "currency", "ccy" }),
+                ("openingBalance", new[] { "balance", "amount" }) })
+            {
+                var src = FirstKey(keys);
+                var mig = migrated[field];
+                var match = string.Equals(mig?.ToString(), src?.ToString(), StringComparison.Ordinal);
+                allMatch &= match;
+                comparisons.Add(new { field, migrated = mig, sourceNow = src, match });
+            }
+        }
+        var bankLegNow = sourceRow?.Any(kv =>
+            System.Text.RegularExpressions.Regex.IsMatch(kv.Key, "(bank|confirm|statement|mt940|ebics|nostro|bic|swift|institution)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            && kv.Value is not null && kv.Value.ToString() != "" && kv.Value.ToString() != "0") == true;
+        var expectedStatus = sourceRow is null ? null : (bankLegNow ? "ACTIVE" : "ORPHAN");
+        var verdict = sourceRow is null
+            ? (sourceError is not null ? "SOURCE_READ_ERROR" : "SOURCE_DELETED")
+            : allMatch && expectedStatus == migrated["status"]?.ToString()
+                ? "MATCH" : "DRIFT";
+
+        _logger.LogInformation("[InternalFabric] vault_shadow id={Id} verdict={Verdict} correlation={CorrelationId}", vaultPairId, verdict, correlationId);
+        return Ok(new { success = true, query = "vault_shadow", vaultPairId, migrated, sourceTable, sourceRowPresent = sourceRow is not null, sourceError, comparisons, expectedStatusNow = expectedStatus, verdict, correlationId, timestamp = DateTime.UtcNow.ToString("O") });
     }
 
     private static object? JsonParameterToValue(System.Text.Json.JsonElement el) => el.ValueKind switch
