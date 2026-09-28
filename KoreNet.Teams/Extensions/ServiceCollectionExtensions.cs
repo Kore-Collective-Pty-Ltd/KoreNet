@@ -70,6 +70,12 @@ public static class ServiceCollectionExtensions
     {
         services.AddDbContext<TeamsApprovalDbContext>(options => ConfigureApprovalDatabase(options, configuration));
         AddApprovalNotifications(services, ApprovalPersistenceIsConfigured(configuration));
+        if (ApprovalNotificationSinkIsConfigured(configuration))
+        {
+            services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
+            services.AddScoped<TeamsApprovalOutboxDispatcher>();
+            services.AddHostedService<TeamsApprovalOutboxWorker>();
+        }
     }
 
     // Registration is the switch: approval persistence that was never configured must not gate
@@ -93,11 +99,27 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ITeamsCardNonceStore, PostgresCardNonceStore>();
         services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-        services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
-        services.AddScoped<TeamsApprovalOutboxDispatcher>();
-        services.AddHostedService<TeamsApprovalOutboxWorker>();
         if (persistenceConfigured)
             services.AddHealthChecks().AddCheck<TeamsApprovalPersistenceHealthCheck>("teams-approval-persistence", tags: new[] { "ready" });
+    }
+
+    /// <summary>
+    /// Registers the outbox dispatcher + worker only when a notification sink is
+    /// fully configured (Service Bus namespace FQDN AND an HTTPS Teams webhook).
+    /// Registered-but-unconfigured crashed the worker loop every poll with
+    /// InvalidOperationException from the sink constructor. With no sink the
+    /// entries stay pending in teams.teams_approval_outbox — fail-closed, they
+    /// dispatch once the sink is configured.
+    /// </summary>
+    internal static bool ApprovalNotificationSinkIsConfigured(IConfiguration configuration)
+    {
+        var ns = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
+            ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"];
+        var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"]
+            ?? configuration["TEAMS_WEBHOOK_URL"];
+        return !string.IsNullOrWhiteSpace(ns)
+            && Uri.TryCreate(webhook, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps;
     }
 
     private static void ConfigureApprovalDatabase(DbContextOptionsBuilder options, IConfiguration configuration)
@@ -126,6 +148,9 @@ public static class ServiceCollectionExtensions
             ConfigureApprovalDatabase(options, provider.GetRequiredService<IConfiguration>()));
         // This overload carries no configuration to inspect, so keep the stricter gate.
         AddApprovalNotifications(services, persistenceConfigured: true);
+        services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
+        services.AddScoped<TeamsApprovalOutboxDispatcher>();
+        services.AddHostedService<TeamsApprovalOutboxWorker>();
 
         // Register HTTP clients
         services.AddHttpClient("GraphTeams", client =>
