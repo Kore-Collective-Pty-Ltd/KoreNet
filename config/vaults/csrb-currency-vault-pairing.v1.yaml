@@ -358,11 +358,11 @@ pairings:
 - allocationId: ALLOC-033
   beneficiary: National Treasury via SARB
   amount: '215000000000'
-  currency: ZAR
-  vaultId: CSRB-ZAR-ALLOC-033
-  bank: Investec Bank Limited
-  bic: IVESZAJJ
-  pairingRef: config/vaults/investec-vault-pairing.yaml
+  currency: EUR
+  vaultId: CSRB-EUR-ALLOC-033
+  bank: ABN AMRO Bank N.V.
+  bic: ABNANL2A
+  pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
   state: PAIRED-PENDING-CEREMONY
 - allocationId: ALLOC-034
   beneficiary: USA
