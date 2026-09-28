@@ -14,6 +14,7 @@
     "registeredAt": "2026-09-28T00:00:00+00:00",
     "evidenceState": "OWNER_DECLARED",
     "postingScope": "OBSERVE_ONLY",
+    "seedVaultBalanceRow": true,
     "pairedVault": "OMEGA777-RAND-USDT-500M",
     "pairingSpec": "config/vaults/omega777-rand-usdt-vault.yaml",
     "note": "ZAR 500M fiat leg of the OMEGA777 Rand-USDT custody vault. Owner-declared; observe-only until independently evidenced."
