@@ -179,7 +179,14 @@ def _write_anchor(parameters, envelope, result, target: Path):
         "anchor_type": "block07-genesis",
         "anchor_hash": result.commitment,
         "payload_hash": envelope.get("canonical_sha256"),
+        "payload_type": "block07-sovereign-genesis-evidence",
+        "payload_json": json.dumps(envelope, sort_keys=True, default=str),
         "previous_anchor_hash": payload.get("previous_block_hash"),
+        "genesis_block": int(payload.get("anchor_block") or 0),
+        "signature_algorithm": envelope.get("sovereign_signature_algorithm", "RS256"),
+        "signature": envelope.get("sovereign_signature_base64")
+        or envelope.get("lick_signature_hex"),
+        "signer_identity": envelope.get("signer_key_id"),
         "blockchain_network": "korechain",
         "blockchain_block_number": payload.get("anchor_block"),
         "blockchain_tx_hash": burn.get("tx_hash"),
@@ -218,6 +225,12 @@ def _write_anchor(parameters, envelope, result, target: Path):
                 "WHERE table_schema = 'ledger' AND table_name = 'genesis_anchors'"
             )
             available = {row[0] for row in cursor.fetchall()}
+            if "genesis_sequence" in available:
+                cursor.execute(
+                    "SELECT COALESCE(MAX(genesis_sequence), 0) + 1 "
+                    "FROM ledger.genesis_anchors"
+                )
+                fields["genesis_sequence"] = int(cursor.fetchone()[0])
             bound = {k: v for k, v in fields.items() if k in available and v is not None}
             if not bound:
                 fail("ledger.genesis_anchors exposes none of the expected columns")

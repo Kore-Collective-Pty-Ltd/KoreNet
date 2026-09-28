@@ -41,8 +41,17 @@ from .sa_rail_connector import SAST, SARailConnector
 logger = logging.getLogger("KoreNet.BankingRails.StandardBank")
 
 # Standard Bank API configuration
-SB_API_BASE = "https://api.standardbank.co.za/open-banking/v3.1"
-SB_AUTH_URL = "https://identity.standardbank.co.za/oauth2/token"
+# NOTE: the default hosts below do not resolve in public DNS (verified
+# 2026-09-22 from two networks; see tests/test_no_unreachable_bank_endpoints.py).
+# The real endpoints come from Key Vault (STANDARD-BANK-API-BASE-URL /
+# STANDARD-BANK-H2H-API-BASE-URL) via the STANDARD_BANK_* env wiring; the
+# hardcoded values are fallback defaults only, not working endpoints.
+SB_API_BASE = os.environ.get(
+    "STANDARD_BANK_API_BASE_URL", "https://api.standardbank.co.za/open-banking/v3.1"
+)
+SB_AUTH_URL = os.environ.get(
+    "STANDARD_BANK_AUTH_URL", "https://identity.standardbank.co.za/oauth2/token"
+)
 SB_BIC = "SBZAZAJJ"
 SB_BRANCH = "051001"
 SB_SWIFT = "SBZAZAJJ"

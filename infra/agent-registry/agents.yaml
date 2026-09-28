@@ -253,10 +253,10 @@ agents:
     azureBotService: true
 - slug: benjii-prime
   tier: production
-  botId: 0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35
-  # Teams app id (manifest.id) is the phantom-free installed app id above.
-  # The real registered Bot Service AAD app (has an AAD app + messaging endpoint)
-  # is distinct; without it bots[0].botId points at a phantom -> CreateThreadS2SRequest.
+  botId: 8d24ea6f-a117-424c-88e9-1cbf04b67cd3
+  # botId now points at the real registered Bot Service AAD app
+  # ("Benjii Prime - KoreNet Sovereign Fleet", SP acd11f81-3ddc-482f-9571-9d647058c23e).
+  # Prior value 0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35 was a phantom with no Entra app.
   teamsBotRegistrationId: 8d24ea6f-a117-424c-88e9-1cbf04b67cd3
   displayName: Benjii Prime
   accentColor: '#0B1E3B'
