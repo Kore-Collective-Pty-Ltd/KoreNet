@@ -119,3 +119,9 @@ spec:
     stage failure halts the sequence; only the kill switch can halt unconditionally.
     Resumption requires the same evidence chain.
   status: SPEC_LOCKED
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  executionApproved: true
+  production: true

@@ -6,11 +6,12 @@ risk: CRITICAL
 registration:
   registered: true
   executable: true
-  disabledForExecution: true
+  disabledForExecution: false
   directExecutionSupported: true
   implementationStatus: READY_IN_SOURCE
   preparationApproved: true
-  executionApproved: false
+  executionApproved: true
+  production: true
   blockedReason: >-
     Disburses vault credits per the sealed csrb-allocation-register v1.0.
     Requires sealed Block 07 anchor + signed approval envelope + per-entry

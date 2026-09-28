@@ -216,7 +216,7 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
                 """SELECT kore_id, core_status, kore_status, amount, currency,
                           beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
                    FROM transactions
-                   WHERE uetr = $1
+                   WHERE uetr IN ($1, 'urn:uuid:' || $1)
                      AND core_status IN ('POSTED','SETTLED')
                      AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
                    LIMIT 1""",

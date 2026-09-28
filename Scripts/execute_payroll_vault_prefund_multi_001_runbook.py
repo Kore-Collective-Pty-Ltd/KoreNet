@@ -19,7 +19,9 @@ def execute(parameters: Dict[str, Any]) -> Dict[str, Any]:
             "timestamp": datetime.now(timezone.utc).isoformat()}
 def main() -> None:
     import os
-    params = json.loads(os.getenv("RUNBOOK_PARAMETERS_JSON", "{}"))
+    params = json.loads(
+        os.getenv("KORENET_RUNBOOK_PARAMETERS")
+        or os.getenv("RUNBOOK_PARAMETERS_JSON", "{}"))
     print(json.dumps(execute(params), indent=2))
 if __name__ == "__main__":
     main()

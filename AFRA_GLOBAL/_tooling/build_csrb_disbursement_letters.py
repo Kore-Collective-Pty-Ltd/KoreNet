@@ -29,18 +29,24 @@ import re
 from pathlib import Path
 
 from reportlab.lib.colors import HexColor
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
+from reportlab.pdfbase.pdfmetrics import stringWidth
 
 import brand
 import build_investec_jv_binder as inv
 
 REPO = inv.REPO
-OUT = REPO / "deliverables/csrb-allocations/2026-09-24"
+OUT = REPO / "deliverables/csrb-allocations/2026-09-26-v1.4"
 WIDTH, HEIGHT, MARGIN = inv.WIDTH, inv.HEIGHT, inv.MARGIN
 NAVY, GREEN, FOREST, GOLD, INK, WHITE, PAPER = inv.NAVY, inv.GREEN, inv.FOREST, inv.GOLD, inv.INK, inv.WHITE, inv.PAPER
 
 REGISTER = REPO / "config/blockchain/csrb-allocation-register.v1.json"
-DOC_DATE = "24 SEP 2026"
+REGISTER_V11 = REPO / "config/blockchain/csrb-allocation-register.v1.1.json"
+SIG_DIR = REPO / "assets/signatures"
+SIG_GOVERNOR = SIG_DIR / "bw_maiden_signature.png"
+SIG_INITIALS = SIG_DIR / "bw_initials.png"
+DOC_DATE = "26 SEP 2026"
 
 
 # ---------------------------------------------------------------------------
@@ -69,6 +75,118 @@ def load_register() -> dict:
             )
         return {"register": register, "seal_ok": "file"}
     return {"register": register, "seal_ok": "content"}
+
+
+def load_register_v11() -> dict:
+    """Sealed v1.1 amendment register - same canonical seal rule as v1.0."""
+    reg = json.loads(REGISTER_V11.read_bytes())
+    seal = reg.get("seal", {})
+    expected = seal.get("sha256")
+    if not expected or expected == "PENDING_COMPUTE":
+        raise RuntimeError("v1.1 amendment register is not sealed - refusing to issue letters")
+    unsigned = {k: v for k, v in reg.items() if k != "seal"}
+    actual = hashlib.sha256(
+        json.dumps(unsigned, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    if actual != expected:
+        raise RuntimeError(
+            f"v1.1 seal mismatch: declared {expected[:16]}…, content {actual[:16]}… — refusing to issue letters"
+        )
+    return reg
+
+
+def _verify_layer_seal(doc: dict, name: str) -> str:
+    """Canonical seal check for a sealed register/amendment layer."""
+    seal = doc.get("seal", {})
+    expected = seal.get("sha256")
+    if not expected or expected == "PENDING_COMPUTE":
+        raise RuntimeError(f"{name} is not sealed - refusing to issue letters")
+    unsigned = {k: v for k, v in doc.items() if k != "seal"}
+    actual = hashlib.sha256(
+        json.dumps(unsigned, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    if actual != expected:
+        raise RuntimeError(
+            f"{name} seal mismatch: declared {expected[:16]}…, content {actual[:16]}… — refusing to issue letters"
+        )
+    return expected
+
+
+def load_amendment_layers(base_seal: str) -> list[dict]:
+    """All sealed csrb-allocation-register.v1.*-amendments.json layers in version
+    order - same merge contract as Scripts/rb_csrb_disbursement_001.py: each layer
+    must reference the base register seal via `amends`."""
+    layers = []
+    paths = sorted(
+        REGISTER.parent.glob("csrb-allocation-register.v1.*-amendments.json"),
+        key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)[:2]],
+    )
+    for p in paths:
+        doc = json.loads(p.read_bytes())
+        _verify_layer_seal(doc, p.name)
+        if doc.get("amends") != base_seal:
+            raise RuntimeError(
+                f"{p.name} does not reference the base register seal — refusing to issue letters"
+            )
+        doc["_layerName"] = p.name
+        layers.append(doc)
+    return layers
+
+
+def effective_allocations(reg_v1: dict, reg_v11: dict,
+                          amend_layers: list[dict] | None = None) -> list[dict]:
+    """v1.0 allocations with v1.1 amendments/additions and all sealed
+    v1.*-amendments layers applied (latest layer wins on ID collision)."""
+    allocs = [dict(a) for a in reg_v1["allocations"]]
+    by_id = {a["id"]: a for a in allocs}
+    for rule in reg_v11.get("amendments", []):
+        tag = "v1.1 " + str(rule.get("rule", "")).split(" - ")[0]
+        for e in rule.get("entries", []):
+            a = by_id.get(e.get("id"))
+            if a is None:
+                continue
+            if e.get("currency"):
+                a["currency"] = e["currency"]
+            if isinstance(e.get("amount"), (int, float)):
+                a["amount"] = str(int(e["amount"]))
+            if e.get("amountEach") is not None:
+                a["amount"] = str(int(e["amountEach"]))
+                # Owner ruling: the stated amount goes to EACH person - issue one
+                # letter per named individual instead of a joint letter.
+                names = [n.strip() for n in re.split(r"\s+and\s+|\s*&\s*", str(a["beneficiary"])) if n.strip()]
+                if len(names) > 1 and len(names[0].split()) == 1 and len(names[-1].split()) > 1:
+                    names[0] = f"{names[0]} {names[-1].split()[-1]}"  # shared surname
+                a["letterNames"] = names
+            a["amendedBy"] = tag
+    for add in reg_v11.get("additions", []):
+        a = dict(add)
+        if isinstance(a.get("amount"), (int, float)):
+            a["amount"] = str(int(a["amount"]))
+        elif not a.get("amount") and a.get("totalEffectiveUSDT"):
+            a["amount"] = str(int(a["totalEffectiveUSDT"]))
+            a["currency"] = "USDT"
+        a["purpose"] = a.get("purpose") or a.get("notes") or "v1.1 owner addition"
+        a["v11Addition"] = True
+        allocs.append(a)
+    by_id = {a["id"]: a for a in allocs}
+    for layer in amend_layers or []:
+        tag = str(layer.get("amendmentVersion") or layer.get("_layerName"))
+        for e in layer.get("allocations", []):
+            if not e.get("id"):
+                continue
+            a = by_id.get(e["id"])
+            entry = dict(e)
+            if isinstance(entry.get("amount"), (int, float)):
+                entry["amount"] = str(int(entry["amount"]))
+            if a is None:
+                entry["purpose"] = entry.get("purpose") or entry.get("notes") or f"{tag} owner addition"
+                entry["v11Addition"] = True
+                allocs.append(entry)
+                by_id[entry["id"]] = entry
+            else:
+                a.update(entry)
+                a["amendedBy"] = tag
+    return allocs
 
 
 # ---------------------------------------------------------------------------
@@ -146,6 +264,15 @@ def format_amount(allocation: dict) -> str:
         return f"{pretty} (currency pending)"
     if currency in ("n/a", "PORTFOLIO", ""):
         return pretty
+    m = re.match(r"USD declared, paid (\w+) as koregrants", currency)
+    if m:
+        return f"USD {pretty} (paid {m.group(1)} as koregrants)"
+    if currency == "USD declared, paid USD":
+        return f"USD {pretty} (koregrants)"
+    if currency == "USD declared, paid local as koregrants":
+        return f"USD {pretty} (paid local currency as koregrants)"
+    if len(currency) > 30:  # prose currencies (SPLIT splits, settled-leg notes)
+        return pretty if "USDT" not in currency else currency
     return f"{currency} {pretty}"
 
 
@@ -161,8 +288,14 @@ def amount_words(allocation: dict) -> str:
     currency = str(allocation.get("currency", ""))
     if not amount.replace(",", "").isdigit():
         return f"{amount} {currency}".strip()
-    numeric = int(amount)
+    numeric = int(amount.replace(",", ""))
     words = _scaled_words(numeric) or f"{numeric:,}"
+    if currency.startswith("USD declared"):
+        currency = "USD"
+    if currency.startswith("SPLIT"):
+        return currency
+    if len(currency) > 30:
+        return f"{words} Units (see register for denomination)"
     return f"{words} {_CURRENCY_WORDS.get(currency, currency)}"
 
 
@@ -181,16 +314,15 @@ def build_schedule(register: dict, seal_mode: str) -> Path:
 
     # --- Cover letter page -------------------------------------------------
     doc.start("Provisioned allocations -\ndisbursement schedule",
-              category="CSRB Master Vault / Sealed Register v1.0",
+              category="CSRB Master Vault / Sealed Registers v1.0 + v1.1",
               footer="CONFIDENTIAL / SCHEDULE OF PROVISIONED ALLOCATIONS / NOT BANK-ISSUED")
     top = doc.text("To all receiving beneficiaries,", 48, 200, 15, NAVY, "Georgia") + 22
     intro = [
         "This letter records the provisioned allocations declared under the Commonwealth Sovereign Reserve Bank (CSRB), under Kore Society, drawn on the KCSA Master Vault (Omega777 Sovereign class, custodian bank: Standard Bank). The complete schedule of provisioned allocations follows on the subsequent pages.",
-        "The schedule reproduces the sealed CSRB Allocation Register v1.0 in full - "
-        f"{len(allocations)} allocations - exactly as declared. The register seal is SHA-256 "
-        f"{seal['sha256'][:32]}… ({seal['status']}). Amendments are made only through a v1.1 amendment register.",
+        "The schedule reproduces the effective register view: sealed v1.0 with sealed v1.1 owner amendments and additions applied - "
+        f"{len(allocations)} allocations. Seals SHA-256 {seal['sha256']} ({seal['status']}).",
         "These allocations are provisioned: they are declared and sealed, and are not yet disbursed. Under the register's governance terms, no allocation becomes payable until its currency, source pool, receiving vault or wallet pairing, KYC evidence where applicable, and the owner's signature are bound. Provisioning executes post-ceremony through the governed disbursement runbook (RB-CSRB-DISBURSEMENT-001).",
-        "Entries shown as PENDING carry a declared amount with currency to be confirmed at finalization. EUR-denominated entries marked 'ZAR-settled' pay out in Rand at the declared FX basis. KoreGrant awards are declared in USD and settled in the recipient country's local currency per the register's currency rules.",
+        "Entries shown as PENDING carry a declared amount with currency to be confirmed at finalization. Under v1.1 owner rules: countries and kingdoms are declared in USD and paid in the recipient's local currency as koregrants; AFRA/ACB/UAK/KoreNation are EUR-denominated; individuals default to ZAR unless owner-named; multi-beneficiary awards pay per person; EUR-denominated entries marked 'ZAR-settled' pay out in Rand at the declared FX basis.",
     ]
     for paragraph in intro:
         top = doc.text(paragraph, 48, top, 12.5) + 16
@@ -216,7 +348,7 @@ def build_schedule(register: dict, seal_mode: str) -> Path:
     for alloc in allocations:
         if top is None or top + row_h > bottom_limit:
             doc.start("Provisioned allocations - schedule (continued)",
-                      category="CSRB Master Vault / Sealed Register v1.0",
+                      category="CSRB Master Vault / Sealed Registers v1.0 + v1.1",
                       footer="CONFIDENTIAL / SCHEDULE OF PROVISIONED ALLOCATIONS / NOT BANK-ISSUED")
             top = schedule_header()
         fill = WHITE if row_index % 2 == 0 else PAPER
@@ -233,7 +365,7 @@ def build_schedule(register: dict, seal_mode: str) -> Path:
 
     # --- Closing page: unresolved items from the register -----------------
     doc.start("Conditions and open items",
-              category="CSRB Master Vault / Sealed Register v1.0",
+              category="CSRB Master Vault / Sealed Registers v1.0 + v1.1",
               footer="CONFIDENTIAL / SCHEDULE OF PROVISIONED ALLOCATIONS / NOT BANK-ISSUED")
     top = doc.text("The register records the following open items, which must be resolved before the affected "
                    "allocations become payable:", 48, 160, 12.5) + 14
@@ -266,7 +398,7 @@ GRANTS = [
             "The ALLOC-001 award is expressed as 15% of the declared asset portfolio; the amount is computed "
             "when the portfolio reference and its valuation are bound to the register.",
             "The ALLOC-002 award is provisioned into a separate dedicated Omega777 Sovereign vault for ACE "
-            "Global; its currency is recorded as pending in the register and binds at finalization.",
+            "Global; the owner has ruled its denomination EUR under register v1.1.",
             "ACE Global is recorded under Kore Society in the register's entity classifications.",
         ],
     },
@@ -288,8 +420,8 @@ GRANTS = [
         "recipient": "The Board, Maldives Development Bank",
         "subject": "Development-bank grant",
         "conditions": [
-            "KoreGrant rule per the register: the award is declared in USD and stored/settled in the "
-            "recipient country's local currency (MVR).",
+            "Owner ruling under register v1.1: Maldives Development Bank is treated as a bank entity "
+            "(institution) - the award is denominated USD, not the country-koregrants pattern.",
         ],
     },
     {
@@ -320,7 +452,10 @@ GRANTS = [
         "title": "Grant award notification -\nKwaZulu-Natal",
         "recipient": "The Provincial Government of KwaZulu-Natal",
         "subject": "Provincial grant - KZN",
-        "conditions": [],
+        "conditions": [
+            "Owner ruling under register v1.1: the award is declared in USD and paid in the local "
+            "currency (ZAR) as koregrants.",
+        ],
     },
     {
         "alloc_id": "ALLOC-070",
@@ -352,6 +487,7 @@ def build_grant_letter(register: dict, grant: dict) -> Path:
         allocs = [next(a for a in register["allocations"] if a["id"] == grant["alloc_id"])]
     alloc = allocs[0]
     refs = " + ".join(a["id"] for a in allocs)
+    letter_name = grant.get("letterBeneficiary") or alloc["beneficiary"]
     path = OUT / grant["file"]
 
     doc = LetterBinder(path)
@@ -362,23 +498,23 @@ def build_grant_letter(register: dict, grant: dict) -> Path:
               footer=f"CONFIDENTIAL / AWARD {refs} / PROVISIONED - NOT YET DISBURSED")
 
     top = doc.text(f"To {grant['recipient']},", 48, 195, 15, NAVY, "Georgia") + 10
-    top = doc.text(f"Award reference: {refs}   |   Register: CSRB Allocation Register v1.0 (SEALED)",
+    top = doc.text(f"Award reference: {refs}   |   Registers: CSRB Allocation Register v1.0 (SEALED) as amended by v1.1 (SEALED)",
                    48, top + 6, 10, FOREST, "Arial-Bold") + 20
 
     if grant.get("multi"):
         awards = "; ".join(f"{a['id']}: {format_amount(a)}" for a in allocs)
         body = [
             f"The Commonwealth Sovereign Reserve Bank (CSRB), under Kore Society, is pleased to confirm that grant awards have been "
-            f"provisioned in favour of {alloc['beneficiary']}, for the purpose of {grant['subject']}: {awards}.",
-            "These awards are recorded in the sealed CSRB Allocation Register v1.0 under the references shown above, drawn on the "
+            f"provisioned in favour of {letter_name}, for the purpose of {grant['subject']}: {awards}.",
+            "These awards are recorded in the sealed CSRB Allocation Register v1.0, as amended by sealed Register v1.1, under the references shown above, drawn on the "
             "KCSA Master Vault (Omega777 Sovereign class, custodian bank: Standard Bank). The awards are provisioned: they are "
             "declared and sealed, and are not yet disbursed.",
         ]
     else:
         body = [
             f"The Commonwealth Sovereign Reserve Bank (CSRB), under Kore Society, is pleased to confirm that a grant award of {amount_words(alloc)} "
-            f"({format_amount(alloc)}) has been provisioned in favour of {alloc['beneficiary']}, for the purpose of {grant['subject']}.",
-            "This award is recorded in the sealed CSRB Allocation Register v1.0 under the reference shown above, drawn on the KCSA Master "
+            f"({format_amount(alloc)}) has been provisioned in favour of {letter_name}, for the purpose of {grant['subject']}.",
+            "This award is recorded in the sealed CSRB Allocation Register v1.0, as amended by sealed Register v1.1, under the reference shown above, drawn on the KCSA Master "
             "Vault (Omega777 Sovereign class, custodian bank: Standard Bank). The award is provisioned: it is declared and sealed, and is "
             "not yet disbursed.",
         ]
@@ -401,8 +537,104 @@ def build_grant_letter(register: dict, grant: dict) -> Path:
              "KoreNation Sovereign Banking / Commonwealth Sovereign Reserve Bank\n"
              "For authorised signatory review; no signature is represented here.",
              48, top, 12, FOREST)
+    certificate_page(doc, allocs, refs, letter_name)
     doc.canvas.save()
     return path
+
+
+# ---------------------------------------------------------------------------
+# Sovereign Certificate of Grant (designer level) - appended to every letter
+# ---------------------------------------------------------------------------
+
+def _sig_image(canvas, path: Path, cx: float, top: float, width: float) -> None:
+    if not path.is_file():
+        return
+    from PIL import Image
+    with Image.open(path) as im:
+        h = width * (im.height / im.width)
+    canvas.drawImage(ImageReader(str(path)), cx - width / 2, HEIGHT - top - h,
+                     width, h, mask="auto")
+
+
+def _cline(canvas, value: str, top: float, size: float, color: str, font: str) -> float:
+    """Centred line; shrinks/wraps if the value exceeds the frame."""
+    w = stringWidth(value, font, size)
+    if w <= 700:
+        canvas.setFont(font, size)
+        canvas.setFillColor(HexColor(color))
+        canvas.drawCentredString(WIDTH / 2, HEIGHT - top, value)
+        return top + size * 1.35
+    mid = len(value) // 2
+    split = value.rfind(" ", 0, mid + 20)
+    return _cline(canvas, value[split + 1:], _cline(canvas, value[:split], top, size, color, font), size, color, font)
+
+
+def certificate_page(doc: "LetterBinder", allocs: list[dict], refs: str, letter_name: str | None = None) -> None:
+    alloc = allocs[0]
+    cert_name = letter_name or str(alloc["beneficiary"])
+    c = doc.canvas
+    if doc.page:
+        c.showPage()
+    doc.page += 1
+    doc.contents.append((doc.page, f"Certificate of Grant - {refs}"))
+
+    c.setFillColor(HexColor(PAPER))
+    c.rect(0, 0, WIDTH, HEIGHT, fill=1, stroke=0)
+    c.setStrokeColor(HexColor(GOLD)); c.setLineWidth(4)
+    c.rect(22, 22, WIDTH - 44, HEIGHT - 44, fill=0, stroke=1)
+    c.setStrokeColor(HexColor(NAVY)); c.setLineWidth(1.5)
+    c.rect(32, 32, WIDTH - 64, HEIGHT - 64, fill=0, stroke=1)
+    # corner diamonds
+    c.setFillColor(HexColor(GOLD))
+    for cx, cy in ((32, 32), (WIDTH - 32, 32), (32, HEIGHT - 32), (WIDTH - 32, HEIGHT - 32)):
+        c.saveState(); c.translate(cx, cy); c.rotate(45)
+        c.rect(-5, -5, 10, 10, fill=1, stroke=0); c.restoreState()
+
+    doc.mark("crest", WIDTH / 2 - 45, 55, 90, 90)
+    top = 165
+    top = _cline(c, "KORENATION", top, 13, FOREST, "Georgia")
+    top = _cline(c, "COMMONWEALTH SOVEREIGN RESERVE BANK  ·  KORE SOCIETY", top + 2, 10, FOREST, "Arial-Bold")
+    top += 24
+    top = _cline(c, "CERTIFICATE OF GRANT", top, 36, NAVY, "Georgia")
+    top = _cline(c, "S O V E R E I G N   G R A N T   ·   D E S I G N E R   L E V E L   I S S U E", top + 4, 9, GOLD, "Arial-Bold")
+    c.setStrokeColor(HexColor(GOLD)); c.setLineWidth(1)
+    c.line(180, HEIGHT - (top + 8), WIDTH - 180, HEIGHT - (top + 8))
+    top += 34
+
+    top = _cline(c, "This is to certify that a grant award has been provisioned in favour of", top, 12.5, INK, "Georgia")
+    top += 8
+    top = _cline(c, cert_name, top, 26, NAVY, "Georgia")
+    top += 6
+    top = _cline(c, "in the amount of", top, 12, INK, "Georgia")
+    top = _cline(c, amount_words(alloc).upper(), top + 2, 17, FOREST, "Georgia")
+    top = _cline(c, format_amount(alloc), top + 2, 13, INK, "Arial-Bold")
+    top += 16
+    top = _cline(c, f"Award reference: {refs}", top, 11, FOREST, "Arial-Bold")
+    top = _cline(c, "Recorded in the sealed CSRB Allocation Register v1.0 as amended by sealed Register v1.1,", top + 4, 10.5, INK, "Arial")
+    top = _cline(c, "drawn on the KCSA Master Vault (Omega777 Sovereign class, custodian bank: Standard Bank).", top + 2, 10.5, INK, "Arial")
+    top = _cline(c, "Provisioned - not yet disbursed. Payable on binding of receiving identifier, source pool,", top + 10, 9.5, FOREST, "Arial")
+    top = _cline(c, "KYC evidence where applicable and owner signature; provision via RB-CSRB-DISBURSEMENT-001.", top + 1, 9.5, FOREST, "Arial")
+
+    # signature block: Governor (owner signature) + attestation (Benjii signature)
+    sig_y = 200  # bottom-up coordinate -> ~650pt from top
+    _sig_image(c, SIG_GOVERNOR, 230, HEIGHT - sig_y - 62, 190)
+    _sig_image(c, SIG_DIR / "general_benjii_signature.png", 620, HEIGHT - sig_y - 62, 170)
+    c.setStrokeColor(HexColor(INK)); c.setLineWidth(0.8)
+    c.line(110, sig_y, 350, sig_y)
+    c.line(500, sig_y, 740, sig_y)
+    c.setFont("Arial-Bold", 10); c.setFillColor(HexColor(NAVY))
+    c.drawCentredString(230, sig_y - 14, "Bryan Wayne Maiden")
+    c.drawCentredString(620, sig_y - 14, "General Benjii")
+    c.setFont("Arial", 9); c.setFillColor(HexColor(FOREST))
+    c.drawCentredString(230, sig_y - 27, "Governor of the Treasury - Primary Authorizer")
+    c.drawCentredString(620, sig_y - 27, "Attesting Officer - Kore Society")
+
+    # serial + initials + seal (bottom band)
+    c.setFont("Arial", 8.5); c.setFillColor(HexColor(FOREST))
+    c.drawString(48, 128, f"Certificate no: CERT-{refs.replace(' + ', '-')}")
+    c.drawString(48, 116, f"Issued {DOC_DATE} under sealed registers v1.0 + v1.1")
+    _sig_image(c, SIG_INITIALS, 240, HEIGHT - 110, 46)
+    doc.mark("seal", WIDTH - 118, HEIGHT - 128, 64, 64)
 
 
 # ---------------------------------------------------------------------------
@@ -429,12 +661,23 @@ def auto_conditions(alloc: dict, unresolved: list[str]) -> list[str]:
     if currency == "PENDING":
         conds.append(
             "The currency for this award is recorded as pending in the register and resolves at finalization "
-            "under the register's currency rules (default EUR unless stated; US companies USD; Canadian CAD; "
-            "KoreGrants are declared in USD and settle in the recipient country's local currency)."
+            "under the register's v1.1 currency rules (individuals ZAR; named individuals per owner direction; "
+            "countries/kingdoms USD-declared paid local as koregrants; other entities USD unless named; "
+            "US companies USD; Canadian CAD)."
         )
     elif currency == "EUR paid as ZAR":
         conds.append(
             "The award is EUR-denominated and settles in South African Rand at the declared FX basis."
+        )
+    elif currency.startswith("USD declared, paid"):
+        conds.append(
+            f"Owner ruling under register v1.1: the award is declared in USD and paid in the recipient's "
+            f"local currency as koregrants ({currency})."
+        )
+    elif str(alloc.get("amendedBy", "")):
+        conds.append(
+            f"This entry was amended by sealed register v1.1 ({alloc['amendedBy']}); the denomination "
+            "shown is the amended value."
         )
     if not amount.replace(",", "").isdigit():
         conds.append(
@@ -445,8 +688,23 @@ def auto_conditions(alloc: dict, unresolved: list[str]) -> list[str]:
         conds.append(f"KYC requirement recorded in the register: {alloc['kyc']}.")
     if alloc.get("vault"):
         conds.append(f"The register provisions this award into a dedicated vault: {alloc['vault']}.")
+    if alloc.get("structure"):
+        conds.append(f"Structure per the register: {alloc['structure']}.")
+    if alloc.get("programme"):
+        conds.append(f"Programme designation per the register: {alloc['programme']}.")
+    if alloc.get("settleModel"):
+        conds.append(f"Settlement model per the register: {alloc['settleModel']}.")
+    if alloc.get("settleLocal"):
+        conds.append(f"The award is declared as shown and settles in {alloc['settleLocal']} locally.")
     if alloc.get("destinationBank"):
         conds.append(f"Destination bank recorded in the register: {alloc['destinationBank']}.")
+    if alloc.get("vaultLegs"):
+        legs = "; ".join(
+            f"{leg['chain']}: {leg.get('amount') and format_amount({'amount': str(leg['amount']), 'currency': leg.get('currency','')}) or 'address only'}"
+            for leg in alloc["vaultLegs"])
+        conds.append(f"Multi-chain vault legs per register v1.1: {legs}. "
+                     f"Wallet spec: {alloc.get('walletSpec', 'on file')} ({alloc.get('walletId', '')}). "
+                     "Addresses bind at keygen -> Key Vault before execution.")
     for item in unresolved:
         if alloc["id"] in item:
             conds.append(f"Register open item: {item}")
@@ -467,16 +725,18 @@ def build_remaining_letters(register: dict) -> list[Path]:
         if MERGED_RE.match(str(alloc.get("amount", ""))):
             continue  # eliminated duplicate - the surviving allocation holds the award
         beneficiary = str(alloc["beneficiary"])
-        short = beneficiary if len(beneficiary) <= 45 else beneficiary[:42] + "..."
-        grant = {
-            "alloc_id": alloc["id"],
-            "file": f"grant-letters/GRANT_AWARD_LETTER_{alloc['id']}_{_slug(beneficiary)}.pdf",
-            "title": f"Grant award notification -\n{short}",
-            "recipient": f"the beneficiary of record - {beneficiary}",
-            "subject": str(alloc.get("purpose") or "provisioned allocation under the CSRB register"),
-            "conditions": auto_conditions(alloc, unresolved),
-        }
-        paths.append(build_grant_letter(register, grant))
+        for name in alloc.get("letterNames") or [beneficiary]:
+            short = name if len(name) <= 45 else name[:42] + "..."
+            grant = {
+                "alloc_id": alloc["id"],
+                "file": f"grant-letters/GRANT_AWARD_LETTER_{alloc['id']}_{_slug(name)}.pdf",
+                "title": f"Grant award notification -\n{short}",
+                "recipient": f"the beneficiary of record - {name}",
+                "subject": str(alloc.get("purpose") or "provisioned allocation under the CSRB register"),
+                "conditions": auto_conditions(alloc, unresolved),
+                "letterBeneficiary": name,
+            }
+            paths.append(build_grant_letter(register, grant))
     return paths
 
 
@@ -498,7 +758,7 @@ PAYROLL_MANIFEST = REPO / "config/sovereign/payroll-employee-treaty-manifest.jso
 PAYROLL_SCHEDULE = REPO / "artifacts/payroll-onboarding/2026-06_full_payrun/full_payrun_schedule.json"
 PAYSLIP_MANIFEST_0926 = REPO / "artifacts/payroll_payslips/2026-09/manifest.json"
 PAYROLL_ROSTER_ENRICHED = REPO / "artifacts/payroll_payslips/2026-09/roster-enriched.json"
-PAYROLL_OUT = REPO / "deliverables/payroll-alloc-108/2026-09-24"
+PAYROLL_OUT = REPO / "deliverables/payroll-alloc-108/2026-09-26-v1.4"
 
 
 def load_payroll_roster() -> list[dict]:
@@ -512,7 +772,14 @@ def load_payroll_roster() -> list[dict]:
                 json.loads(PAYROLL_SCHEDULE.read_text(encoding="utf-8"))["employees"]}
     sept = {e["employee_id"]: e for e in
             json.loads(PAYSLIP_MANIFEST_0926.read_text(encoding="utf-8"))["generated"]}
-    enriched = json.loads(PAYROLL_ROSTER_ENRICHED.read_text(encoding="utf-8"))["employees"]
+    if PAYROLL_ROSTER_ENRICHED.is_file():
+        enriched = json.loads(PAYROLL_ROSTER_ENRICHED.read_text(encoding="utf-8"))["employees"]
+    else:
+        # CRM enriched export not present - fall back to the 2026-09 payslip
+        # manifest (id, name, amounts) with take-on fields left blank.
+        enriched = [{"employee_id": e["employee_id"], "full_name": e["full_name"],
+                     "currency": (e.get("gross") or "").split()[-1] if e.get("gross") else None}
+                    for e in sept.values()] or list(sept.values())
     roster = []
     for crm in enriched:
         eid = crm["employee_id"]
@@ -699,6 +966,142 @@ def build_payslip_capture_docx() -> Path:
 
 
 # ---------------------------------------------------------------------------
+# Combined grants + payslips summary (single PDF)
+# ---------------------------------------------------------------------------
+
+def _currency_bucket(currency: str) -> str:
+    c = str(currency)
+    if c.startswith("USD"):
+        return "USD"
+    if c.startswith("EUR"):
+        return "EUR"
+    if c in ("ZAR", "GBP", "CAD", "KUSDv2", "USDT"):
+        return c
+    if c.startswith("SPLIT"):
+        return "SPLIT (USD+USDT)"
+    if c in ("PENDING", "PORTFOLIO", "n/a", ""):
+        return "PENDING/non-numeric"
+    return "OTHER"
+
+
+def build_combined_summary(register: dict, reg_v11: dict, roster: list[dict],
+                           amend_layers: list[dict] | None = None) -> Path:
+    """One PDF: grants summary (totals, amendments, additions) + payslip roster."""
+    path = OUT / "GRANTS_AND_PAYSLIPS_SUMMARY.pdf"
+    allocs = register["allocations"]
+    amend_layers = amend_layers or []
+    layer_label = "v1.0 + v1.1" + "".join(
+        f" + {l.get('amendmentVersion', l.get('_layerName'))}" for l in amend_layers)
+
+    doc = LetterBinder(path)
+    doc.canvas.setTitle(f"KoreNation | Grants & Payslips - Combined Summary (registers {layer_label})")
+    doc.canvas.setAuthor("KoreNation / Commonwealth Sovereign Reserve Bank - combined summary")
+
+    # Cover + totals
+    doc.start("Grants and payslips -\ncombined summary",
+              category=f"CSRB Master Vault / Sealed Registers {layer_label}",
+              footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED")
+    top = doc.text(f"Effective register view - sealed v1.0 as amended by sealed {layer_label} ({DOC_DATE})", 48, 195, 15, NAVY, "Georgia") + 20
+
+    totals: dict[str, int] = {}
+    non_numeric = 0
+    for a in allocs:
+        amt = str(a.get("amount", ""))
+        if amt.replace(",", "").isdigit():
+            b = _currency_bucket(str(a.get("currency", "")))
+            totals[b] = totals.get(b, 0) + int(amt.replace(",", ""))
+        else:
+            non_numeric += 1
+
+    amend_adds = sum(len(l.get("allocations", [])) for l in amend_layers)
+    top = doc.text(f"Allocations: {len(allocs)} effective ({len(reg_v11.get('additions', []))} added by v1.1, "
+                   f"{sum(len(r.get('entries', [])) for r in reg_v11.get('amendments', []))} amended, "
+                   f"{amend_adds} entries across {len(amend_layers)} sealed amendment layers). "
+                   f"Payroll roster: {len(roster)} employees under ALLOC-108.", 48, top, 12.5) + 16
+
+    top = doc.text("Declared totals by currency bucket (provisioned, not disbursed)", 48, top, 13, FOREST, "Arial-Bold") + 8
+    for bucket in sorted(totals):
+        doc.canvas.setFillColor(HexColor(PAPER if (top // 26) % 2 else WHITE))
+        doc.canvas.rect(48, HEIGHT - top - 22, 754, 22, fill=1, stroke=0)
+        doc.text(bucket, 60, top + 6, 10.5, NAVY, "Arial-Bold", 200)
+        doc.text(f"{totals[bucket]:,}", 300, top + 6, 10.5, INK, "Arial", 300)
+        top += 26
+    top = doc.text(f"Non-numeric/composite amounts (portfolio %, splits, pending): {non_numeric} entries - "
+                   "see register for terms. Per-person awards are summed at the per-person figure.",
+                   48, top + 8, 10, FOREST) + 14
+
+    # v1.1 additions table
+    doc.start("v1.1 additions", category="Combined summary",
+              footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED")
+    top = doc.text("New beneficiaries and vaults added by sealed register v1.1:", 48, 160, 12.5) + 14
+    for a in reg_v11.get("additions", []):
+        line = f"{a['id']}  -  {a['beneficiary']}  -  {format_amount(a)}"
+        top = doc.text(line, 60, top, 11) + 8
+        if top > HEIGHT - 80:
+            doc.start("v1.1 additions (continued)", category="Combined summary",
+                      footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED")
+            top = 160
+    top += 8
+    for layer in amend_layers:
+        lname = str(layer.get("amendmentVersion") or layer.get("_layerName"))
+        for a in layer.get("allocations", []):
+            line = f"{a['id']}  -  {a.get('beneficiary')}  -  {format_amount(a)}  [{lname}]"
+            top = doc.text(line, 60, top, 11) + 8
+            if top > HEIGHT - 80:
+                doc.start(f"{lname} entries (continued)", category="Combined summary",
+                          footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED")
+                top = 160
+        top = doc.text(f"Layer note: {layer.get('note', '')}", 60, top, 9, FOREST) + 10
+    for item in reg_v11.get("unresolved", []):
+        top = doc.text(f"Open: {item}", 60, top, 9.5, FOREST) + 6
+        if top > HEIGHT - 80:
+            doc.start("Open items (continued)", category="Combined summary",
+                      footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED")
+            top = 160
+
+    # Payslip roster table
+    header_h, row_h = 26, 20
+    cols = [(48, "Employee ID"), (180, "Legal name"), (470, "Jurisdiction"), (620, "Recorded net ref")]
+    top = None
+    doc.start("ALLOC-108 payroll roster - pro-forma payslips",
+              category="Payroll summary / pro-forma",
+              footer="CONFIDENTIAL / PRO-FORMA PAYSLIPS / PROVISIONED - NOT PAID")
+    top = 150
+    doc.canvas.setFillColor(HexColor(NAVY))
+    doc.canvas.rect(48, HEIGHT - top - header_h, 754, header_h, fill=1, stroke=0)
+    for left, label in cols:
+        doc.text(label.upper(), left + 4, top + 8, 8, WHITE, "Arial-Bold")
+    top += header_h + 2
+    for i, emp in enumerate(roster):
+        if top + row_h > HEIGHT - 60:
+            doc.start("ALLOC-108 payroll roster (continued)", category="Payroll summary / pro-forma",
+                      footer="CONFIDENTIAL / PRO-FORMA PAYSLIPS / PROVISIONED - NOT PAID")
+            top = 150
+            doc.canvas.setFillColor(HexColor(NAVY))
+            doc.canvas.rect(48, HEIGHT - top - header_h, 754, header_h, fill=1, stroke=0)
+            for left, label in cols:
+                doc.text(label.upper(), left + 4, top + 8, 8, WHITE, "Arial-Bold")
+            top += header_h + 2
+        doc.canvas.setFillColor(HexColor(WHITE if i % 2 == 0 else PAPER))
+        doc.canvas.rect(48, HEIGHT - top - row_h, 754, row_h, fill=1, stroke=0)
+        doc.text(emp["employeeId"], 52, top + 5, 8.5, FOREST, "Arial-Bold", 124)
+        doc.text(emp["legalName"][:40], 184, top + 5, 8.5, INK, "Arial", 280)
+        doc.text(str(emp["jurisdiction"]), 474, top + 5, 8.5, INK, "Arial", 140)
+        ref = emp.get("septNetPay") or (f"{emp.get('currency','')} {emp['nett']:,.2f}" if emp.get("nett") is not None else "PENDING")
+        doc.text(str(ref), 624, top + 5, 8, FOREST, "Arial", 170)
+        top += row_h
+
+    doc.start("Status", category="Combined summary",
+              footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED")
+    doc.text("All entries are provisioned declarations, not disbursements. Grant letters carry a sovereign "
+             "Certificate of Grant; payroll pages are pro-forma pending the CRM extract. Nothing here "
+             "represents that funds or pay have moved.",
+             48, 160, 12, FOREST)
+    doc.canvas.save()
+    return path
+
+
+# ---------------------------------------------------------------------------
 # Editorial markdown copies
 # ---------------------------------------------------------------------------
 
@@ -707,8 +1110,8 @@ def write_editorial(register: dict, paths: list[Path]) -> Path:
     lines = [
         "# CSRB provisioned allocations - letter set",
         "",
-        f"Date: {DOC_DATE} | Register: config/blockchain/csrb-allocation-register.v1.json",
-        f"Seal: SHA-256 `{register['seal']['sha256']}` ({register['seal']['status']})",
+        f"Date: {DOC_DATE} | Registers: config/blockchain/csrb-allocation-register.v1.json + .v1.1.json (effective view)",
+        f"Seal: {register['seal']['sha256']} ({register['seal']['status']})",
         "",
         "Generated documents:",
         "",
@@ -729,7 +1132,26 @@ def build():
     brand.register_fonts()
     OUT.mkdir(parents=True, exist_ok=True)
     loaded = load_register()
-    register = loaded["register"]
+    reg_v11 = load_register_v11()
+    reg_v1 = loaded["register"]
+
+    # Sealed amendment layers (v1.1-amendments … v1.N-amendments), each
+    # verified against the base register seal.
+    amend_layers = load_amendment_layers(reg_v1["seal"]["sha256"])
+
+    # Effective register: v1.0 allocations + v1.1 amendments/additions +
+    # all sealed amendment layers applied (latest layer wins).
+    eff_allocs = effective_allocations(reg_v1, reg_v11, amend_layers)
+    s1 = reg_v1["seal"]["sha256"][:16]
+    s2 = reg_v11["seal"]["sha256"][:16]
+    layer_seals = " / ".join(
+        f"{l.get('amendmentVersion', l['_layerName'])} {l['seal']['sha256'][:12]}…"
+        for l in amend_layers)
+    register = dict(reg_v1)
+    register["allocations"] = eff_allocs
+    register["unresolved"] = reg_v1.get("unresolved", []) + reg_v11.get("unresolved", [])
+    register["seal"] = {"sha256": f"v1.0 {s1}… / v1.1 {s2}… / {layer_seals}",
+                        "status": f"SEALED v1.0 + SEALED v1.1 + {len(amend_layers)} amendment layers"}
 
     paths = [build_schedule(register, loaded["seal_ok"])]
     for grant in GRANTS:
@@ -737,7 +1159,9 @@ def build():
     paths += build_remaining_letters(register)
 
     PAYROLL_OUT.mkdir(parents=True, exist_ok=True)
+    roster = load_payroll_roster()
     payroll_paths = build_payslips(register) + [build_payslip_capture_docx()]
+    paths.append(build_combined_summary(register, reg_v11, roster, amend_layers))
     pay_md = PAYROLL_OUT / "ALLOC108_PAYROLL_PACK.md"
     pay_md.write_text(
         "# ALLOC-108 payroll - pro-forma payslip pack\n\n"

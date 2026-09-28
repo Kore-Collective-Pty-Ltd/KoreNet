@@ -989,7 +989,7 @@
       "get": {
         "operationId": "listMcpServers",
         "summary": "List all MCP servers in the mesh",
-        "description": "Returns every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one.",
+        "description": "Returns every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, bank, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one.",
         "responses": { "200": { "description": "MCP catalog.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },

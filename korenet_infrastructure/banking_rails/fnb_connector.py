@@ -370,22 +370,37 @@ class FNBConnector(BankingRailConnector):
             )
         return statement_from_api(account, result.get("body"), default_currency="ZAR")
 
+    _RAIL_TO_METHOD = {
+        BankingRailType.PAYSHAP: "PAYSHAP",
+        BankingRailType.RTC: "RTC",
+        BankingRailType.PASA_EFT_SAMEDAY: "SDCL",
+        BankingRailType.SAMOS_RTGS: "RTGS",
+    }
+
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """Initiate payment via FNB API."""
         self._authenticate()
         rail_payment_id = f"FNB-{uuid.uuid4().hex.upper()[:16]}"
+        rail = request.rail_type or self._rail_type
 
         payment_payload = {
             "sovereign_version": VERSION,
             "rail_payment_id": rail_payment_id,
             "amount": float(request.amount),
             "currency": request.currency,
-            "debtor_account": request.debtor_account,
-            "debtor_branch": FNB_BRANCH,
-            "creditor_account": request.creditor_account,
-            "creditor_bic": request.creditor_bic or FNB_BIC,
-            "reference": request.reference,
-            "payment_method": "RTGS" if float(request.amount) >= 1_000_000 else "EFT",
+            "debtor_account": request.sender_account,
+            "debtor_branch": request.sender_branch or FNB_BRANCH,
+            "creditor_account": request.beneficiary_account,
+            "creditor_bic": request.beneficiary_bic or FNB_BIC,
+            "creditor_bank": request.beneficiary_bank,
+            "creditor_name": request.beneficiary_name,
+            "reference": request.payment_reference,
+            "remittance_info": request.remittance_info,
+            "payment_method": self._RAIL_TO_METHOD.get(
+                rail, "RTGS" if float(request.amount) >= 1_000_000 else "EFT"
+            ),
+            "idempotency_key": request.idempotency_key,
+            "uetr": request.uetr,
             "initiated_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -396,13 +411,15 @@ class FNBConnector(BankingRailConnector):
         )
 
         response = PaymentResponse(
-            payment_id=request.payment_id,
+            kore_id=request.kore_id,
+            uetr=request.uetr,
             rail_payment_id=rail_payment_id,
             status=PaymentStatus.SUBMITTED if result["ok"] else PaymentStatus.FAILED,
-            rail_type=self._rail_type,
-            bank_name=self.bank_name,
-            initiated_at=datetime.now(timezone.utc),
-            raw_response=result["body"],
+            rail_type=rail,
+            submitted_at=datetime.now(timezone.utc).isoformat(),
+            raw_response=result["body"] if isinstance(result["body"], dict) else {},
+            error_code="" if result["ok"] else f"HTTP {result['status_code']}",
+            error_message="" if result["ok"] else json.dumps(result["body"])[:400],
         )
 
         _eb_publish(

@@ -51,6 +51,26 @@ families:
     owner: crypto
     currencies: [BTC, ETH, USDT, USDC, BNB, SOL, XRP, ADA, DOT, AVAX, MATIC, LINK]
 
+  csrb_provisioned:
+    configRef: config/vaults/csrb-currency-vault-pairing.v1.yaml
+    fleetAgent: lord-vader
+    state: INITIALISED-PAIRED-PENDING-CEREMONY
+    registerRefs:
+      - config/blockchain/csrb-allocation-register.v1.json
+      - config/blockchain/csrb-allocation-register.v1.1.json
+      - config/blockchain/csrb-allocation-register.v1.1-amendments.json
+      - config/blockchain/csrb-allocation-register.v1.2-amendments.json
+      - config/blockchain/csrb-allocation-register.v1.3-amendments.json
+      - config/blockchain/csrb-allocation-register.v1.4-amendments.json
+    currencyRouting:
+      ZAR: investec-vault-pairing.yaml
+      USD: jpmorgan-treasury-vault-pairing.yaml
+      GBP: barclays-treasury-vault-pairing.yaml
+      EUR: abn-amro-treasury-vault-pairing.yaml
+      USDT: koresafe-kore-collective-usdt-vault.yaml
+      KUSDv2: korechain.escrowVault
+    mandates: [AllocationPairing, VaultInit, CorridorSync]
+
 crossIntegrationTargets:
   - KoreChain
   - KoreBridge

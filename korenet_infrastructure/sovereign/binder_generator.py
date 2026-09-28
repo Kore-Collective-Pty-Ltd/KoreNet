@@ -49,6 +49,9 @@ try:
 except ImportError:
     python_barcode = None  # type: ignore[assignment]
 
+from korenet_infrastructure.sovereign.kore_signatures import (
+    GOVERNOR_SIGNATURE, BENJII_SIGNATURE, GOVERNOR_INITIALS,
+)
 from korenet_infrastructure.sovereign.treasury_vault import (
     SovereignTreasuryVault, TreasuryVaultManager, AFRICA_NATIONS, GRANT_USD,
 )
@@ -58,6 +61,26 @@ from korenet_infrastructure.sovereign.ncd_registry import (
 from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker, UETRRecord
 from korenet_infrastructure.sovereign.ledger_sync import GlobalLedgerSync, LedgerEntry
 from korenet_infrastructure.sovereign.broadcast_engine import BroadcastEngine, BroadcastMessage
+
+
+def _page_footer_initials(canv, doc) -> None:
+    """Stamp the governor initials mark into the footer of every page."""
+    if not os.path.isfile(GOVERNOR_INITIALS):
+        return
+    canv.saveState()
+    w, h = canv._pagesize
+    img_h = 0.28 * inch
+    img_w = img_h * (800 / 534)  # preserve bw_initials.png aspect ratio
+    canv.drawImage(
+        GOVERNOR_INITIALS,
+        w - 0.5 * inch - img_w,
+        0.18 * inch,
+        width=img_w,
+        height=img_h,
+        mask="auto",
+        preserveAspectRatio=True,
+    )
+    canv.restoreState()
 
 
 def _utcnow() -> str:
@@ -1298,7 +1321,11 @@ class SovereignBinderGenerator:
         # === 22. MANIFESTO ===
         elements.append(Paragraph("KORENATION MANIFESTO", styles["heading"]))
         manifesto = MANIFESTO_TEXT.format(date=datetime.now(timezone.utc).strftime("%d %B %Y"))
-        for para in manifesto.split("\n\n"):
+        manifesto_paras = manifesto.split("\n\n")
+        for i, para in enumerate(manifesto_paras):
+            if i == len(manifesto_paras) - 1 and os.path.isfile(GOVERNOR_SIGNATURE):
+                elements.append(Image(GOVERNOR_SIGNATURE, width=1.9 * inch, height=0.63 * inch))
+                elements.append(Spacer(1, 4))
             elements.append(Paragraph(para.replace("\n", "<br/>"), styles["body"]))
             elements.append(Spacer(1, 6))
         elements.append(PageBreak())
@@ -1311,7 +1338,11 @@ class SovereignBinderGenerator:
                 elements.append(Spacer(1, 10))
             except Exception as _img_exc:
                 logger.warning("PDF logo image load failed (%s): %s", self.logo_path, _img_exc)
-        for para in KORENATION_LETTER.split("\n\n"):
+        letter_paras = KORENATION_LETTER.split("\n\n")
+        for i, para in enumerate(letter_paras):
+            if i == len(letter_paras) - 1 and os.path.isfile(GOVERNOR_SIGNATURE):
+                elements.append(Image(GOVERNOR_SIGNATURE, width=1.9 * inch, height=0.63 * inch))
+                elements.append(Spacer(1, 4))
             elements.append(Paragraph(para.replace("\n", "<br/>"), styles["body"]))
             elements.append(Spacer(1, 6))
         elements.append(PageBreak())
@@ -1358,8 +1389,12 @@ class SovereignBinderGenerator:
         ))
         self._add_seal(elements, vault.seal_hash, styles)
 
-        # Build the PDF
-        doc.build(elements)
+        # Build the PDF — initials stamped in the footer of every page
+        doc.build(
+            elements,
+            onFirstPage=_page_footer_initials,
+            onLaterPages=_page_footer_initials,
+        )
         self._generated_files.append(filepath)
         return filepath
 
