@@ -17,15 +17,18 @@ public class InternalFabricController : ControllerBase
     private readonly ILogger<InternalFabricController> _logger;
     private readonly IFabricFleetRouteStore _routeStore;
     private readonly IFabricTransactionStoreQueryService _queryService;
+    private readonly Npgsql.NpgsqlDataSource _dataSource;
 
     public InternalFabricController(
         ILogger<InternalFabricController> logger,
         IFabricFleetRouteStore routeStore,
-        IFabricTransactionStoreQueryService queryService)
+        IFabricTransactionStoreQueryService queryService,
+        Npgsql.NpgsqlDataSource dataSource)
     {
         _logger = logger;
         _routeStore = routeStore;
         _queryService = queryService;
+        _dataSource = dataSource;
     }
 
     [HttpPost("uv/transition")]
@@ -106,7 +109,7 @@ public class InternalFabricController : ControllerBase
     }
 
     [HttpPost("fabric/execute")]
-    public IActionResult FabricExecute([FromBody] FabricExecuteRequest? request)
+    public async Task<IActionResult> FabricExecute([FromBody] FabricExecuteRequest? request)
     {
         if (request == null || string.IsNullOrWhiteSpace(request.Operation) || string.IsNullOrWhiteSpace(request.EntityId))
             return BadRequest(new { success = false, error = "missing_operation_or_entity" });
@@ -120,6 +123,9 @@ public class InternalFabricController : ControllerBase
             request.EntityId,
             request.AgentId,
             correlationId);
+
+        if (request.Operation == "postgres.execute")
+            return await ExecutePostgres(request, correlationId, executionId);
 
         return Accepted(new
         {
@@ -136,6 +142,86 @@ public class InternalFabricController : ControllerBase
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
+
+    /// <summary>
+    /// Real apply path for operation "postgres.execute" (used by mcp-fabric-proxy
+    /// fabric.postgresExecute). Runs the parameterized statement against the
+    /// managed Postgres data source in-process. Write-only: read statements are
+    /// refused. Callers arrive here only after the proxy's PNR preflight passes.
+    /// </summary>
+    private async Task<IActionResult> ExecutePostgres(FabricExecuteRequest request, string correlationId, string executionId)
+    {
+        if (request.Payload is null
+            || !request.Payload.TryGetValue("sql", out var sqlEl)
+            || sqlEl.ValueKind != System.Text.Json.JsonValueKind.String
+            || string.IsNullOrWhiteSpace(sqlEl.GetString()))
+        {
+            return BadRequest(new { success = false, error = "missing_sql", correlationId });
+        }
+
+        var sql = sqlEl.GetString()!.Trim();
+        var head = sql.Split(new[] { ' ', '\t', '\n', '\r', '(' }, StringSplitOptions.RemoveEmptyEntries)[0].ToUpperInvariant();
+        if (head is "SELECT" or "WITH" or "SHOW" or "EXPLAIN" or "TABLE" or "VALUES" or "COPY")
+            return BadRequest(new { success = false, error = "read_statement_blocked", note = "postgres.execute is write-only", correlationId });
+
+        var parameters = new List<object?>();
+        if (request.Payload.TryGetValue("parameters", out var paramsEl) && paramsEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            foreach (var p in paramsEl.EnumerateArray())
+                parameters.Add(JsonParameterToValue(p));
+        }
+
+        try
+        {
+            await using var conn = await _dataSource.OpenConnectionAsync();
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.CommandTimeout = 60;
+            foreach (var p in parameters)
+                cmd.Parameters.Add(new Npgsql.NpgsqlParameter { Value = p ?? DBNull.Value });
+
+            var rowsAffected = await cmd.ExecuteNonQueryAsync();
+
+            _logger.LogInformation(
+                "[InternalFabric] postgres.execute applied agent={AgentId} correlation={CorrelationId} exec={ExecutionId} rowsAffected={RowsAffected} sqlSha256={SqlSha256}",
+                request.AgentId, correlationId, executionId, rowsAffected,
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(sql)))[..16]);
+
+            return Ok(new
+            {
+                success = true,
+                failGated = true,
+                accepted = true,
+                applied = true,
+                executionId,
+                operation = request.Operation,
+                entityId = request.EntityId,
+                agentId = request.AgentId,
+                correlationId,
+                rowsAffected,
+                routedVia = "fabric-gateway",
+                note = "Statement applied synchronously to the managed Postgres estate.",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "[InternalFabric] postgres.execute FAILED agent={AgentId} correlation={CorrelationId} exec={ExecutionId}",
+                request.AgentId, correlationId, executionId);
+            return StatusCode(500, new { success = false, applied = false, error = "postgres_execute_failed", detail = ex.Message, correlationId, executionId });
+        }
+    }
+
+    private static object? JsonParameterToValue(System.Text.Json.JsonElement el) => el.ValueKind switch
+    {
+        System.Text.Json.JsonValueKind.String => el.GetString(),
+        System.Text.Json.JsonValueKind.Number => el.TryGetInt64(out var l) ? l : el.GetDouble(),
+        System.Text.Json.JsonValueKind.True => true,
+        System.Text.Json.JsonValueKind.False => false,
+        System.Text.Json.JsonValueKind.Null => null,
+        _ => el.GetRawText()
+    };
 }
 
 public sealed class UvTransitionRequest
