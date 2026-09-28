@@ -174,6 +174,8 @@ spec:
               optional: true
         - name: CITIBANK_MTLS_REQUIRED
           value: "1"
+        - name: KORENET_BANK_API_URL
+          value: "http://korenet-api.korenet.svc.cluster.local:8080"
         - name: KORENET_SOVEREIGN_EVIDENCE_DIR
           value: /tmp/sovereign-evidence
         resources:
