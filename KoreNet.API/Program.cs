@@ -1570,7 +1570,20 @@ builder.Services.AddHttpClient("github", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
-builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+// Fleet heartbeat store: Redis-backed when a managed Redis connection is
+// available so liveness is identical across replicas (heartbeat POSTs are
+// connection-pinned per pod; an in-memory store diverges between replicas
+// by design). Falls back to the in-memory store when Redis is absent.
+if (!string.IsNullOrWhiteSpace(redisCs))
+{
+    builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(
+        sp => StackExchange.Redis.ConnectionMultiplexer.Connect(redisCs));
+    builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore>();
+}
+else
+{
+    builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+}
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Gateway.IFabricTransactionStoreQueryService, KoreNet.API.Services.Gateway.FabricTransactionStoreQueryService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
