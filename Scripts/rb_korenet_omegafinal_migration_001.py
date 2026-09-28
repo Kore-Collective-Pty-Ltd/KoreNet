@@ -181,6 +181,16 @@ def row_has_bank_leg(row) -> bool:
     )
 
 
+def cget(row: dict, *names):
+    """Case-insensitive dict get — source tables mix Id/id, Balance/balance."""
+    lowered = {str(k).lower(): v for k, v in row.items()}
+    for n in names:
+        v = lowered.get(n.lower())
+        if v not in (None, ""):
+            return v
+    return None
+
+
 def transform_vault_pair(rows_by_table: dict):
     pairs = []
     for table, rows in rows_by_table.items():
@@ -188,11 +198,11 @@ def transform_vault_pair(rows_by_table: dict):
             if not isinstance(row, dict):
                 continue
             pairs.append({
-                "vaultPairId": row.get("id") or row.get("vault_id") or row.get("vaultId"),
+                "vaultPairId": cget(row, "id", "vault_id", "vaultId"),
                 "korenetVaultRef": table,
-                "bankLegRef": row.get("bank_ref") or row.get("bankRef") or row.get("account_ref"),
-                "currency": row.get("currency") or row.get("ccy"),
-                "openingBalance": row.get("balance") or row.get("amount"),
+                "bankLegRef": cget(row, "bank_ref", "bankRef", "account_ref"),
+                "currency": cget(row, "currency", "ccy"),
+                "openingBalance": cget(row, "balance", "amount", "openingBalance"),
                 "status": "ACTIVE" if row_has_bank_leg(row) else "ORPHAN",
                 "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
             })
