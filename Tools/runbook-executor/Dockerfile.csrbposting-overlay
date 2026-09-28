@@ -1,0 +1,33 @@
+# Overlay build for mcp/runbook-executor — CSRB instruction posting.
+#
+# Layers a freshly compiled dist/ onto the exact image currently running in
+# production (tag 7.7.7-genesis.22 — confirmed live via kubectl on
+# korenet-copilot/mcp-runbook-executor; deployment.yaml's digest is stale)
+# plus the new gated posting runbook RB-CSRB-INSTRUCTION-POSTING-001
+# (script + spec), the shared instruction-row mapper, the UTF-8-fixed CSRB
+# emitter, the certified v1.7 amendment (ALLOC-033 -> EUR) and the current
+# pairing manifest.
+#
+# Build context: repo root.
+#   docker build -f Tools/runbook-executor/Dockerfile.csrbposting-overlay .
+
+FROM korenetsacr.azurecr.io/mcp/runbook-executor:7.7.7-genesis.22
+USER root
+WORKDIR /app
+
+# Freshly compiled executor (registers + dispatches RB-CSRB-INSTRUCTION-POSTING-001).
+COPY Tools/runbook-executor/dist/ ./dist/
+
+# New runbook handler + spec + shared row mapper.
+COPY Scripts/rb_csrb_instruction_posting_001.py ./Scripts/rb_csrb_instruction_posting_001.py
+COPY Scripts/post_csrb_disbursement_instructions.py ./Scripts/post_csrb_disbursement_instructions.py
+COPY config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml ./config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml
+
+# Current CSRB stack — UTF-8-seal-verified emitter, certified v1.7 amendment
+# (ALLOC-033 ZAR->EUR) and the pairing manifest routing it to ABN AMRO.
+COPY Scripts/rb_csrb_disbursement_001.py ./Scripts/rb_csrb_disbursement_001.py
+COPY config/blockchain/csrb-allocation-register.v1.7-amendments.json ./config/blockchain/csrb-allocation-register.v1.7-amendments.json
+COPY config/vaults/csrb-currency-vault-pairing.v1.yaml ./config/vaults/csrb-currency-vault-pairing.v1.yaml
+
+RUN chown -R mcpuser:mcpgroup /app/dist /app/Scripts /app/config 2>/dev/null || true
+USER mcpuser
