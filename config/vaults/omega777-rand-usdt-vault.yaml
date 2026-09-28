@@ -32,25 +32,25 @@ crypto:
       standard: "ERC20"
       asset: "USDT"
       deposit: "PENDING_KEYGEN"
-      allocatedUSDT: 250000000
+      allocatedUSDT: 200000000
     tron:
       chain: "tron-mainnet"
       standard: "TRC20"
       asset: "USDT"
       deposit: "PENDING_KEYGEN"
-      allocatedUSDT: 125000000
+      allocatedUSDT: 100000000
     bsc:
       chain: "bsc-mainnet"
       standard: "BEP20"
       asset: "USDT"
       deposit: "PENDING_KEYGEN"
-      allocatedUSDT: 125000000
+      allocatedUSDT: 100000000
     korechainMainnet:
       chain: "korechain-mainnet"
       chainId: 7777
-      asset: "KUSDv2/native"
+      asset: "USDT"
       deposit: "PENDING_KEYGEN"
-      allocatedUSDT: null
+      allocatedUSDT: 100000000
 
 # Seeder materialization — one row per asset (vaults.currency is single-valued).
 vaults:
