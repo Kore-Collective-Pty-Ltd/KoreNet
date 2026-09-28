@@ -19,7 +19,9 @@ COPY Tools/runbook-executor/dist/ ./dist/
 
 # New runbook handler + spec.
 COPY Scripts/rb_vault_seed_journal_backfill_001.py ./Scripts/rb_vault_seed_journal_backfill_001.py
+COPY Scripts/rb_journal_repair_master_vault_001.py ./Scripts/rb_journal_repair_master_vault_001.py
 COPY config/runbooks/RB-VAULT-SEED-JOURNAL-BACKFILL-001.yaml ./config/runbooks/RB-VAULT-SEED-JOURNAL-BACKFILL-001.yaml
+COPY config/runbooks/RB-JOURNAL-REPAIR-MASTER-VAULT-001.yaml ./config/runbooks/RB-JOURNAL-REPAIR-MASTER-VAULT-001.yaml
 
 # Corrected CSRB stack — merge-by-id engine, certified amendment chain,
 # 234-entry pairing spec (supersedes the PVC subPath mount).
