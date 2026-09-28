@@ -617,7 +617,7 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             };
 
             _logger.LogInformation("Escrow: Funds {Status} at contract {Contract}, tx {Tx}, escrowId {EscrowId}",
-                response.Status, escrowAddress, transactionHash, contractEscrowId);
+                response.Status, response.ContractAddress, transactionHash, contractEscrowId);
 
             return response;
         }

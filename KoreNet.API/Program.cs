@@ -1419,6 +1419,16 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     return new KoreChainHttpClient(http, opts);
 });
 
+builder.Services.AddSingleton(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var opts = new KoreChainOptions();
+    cfg.GetSection("KoreChain").Bind(opts);
+    return opts;
+});
+builder.Services.AddHttpClient<global::KoreNet.API.Services.KoreChain.IKoreChainLedgerClient,
+    global::KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
+
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
