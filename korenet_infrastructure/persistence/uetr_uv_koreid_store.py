@@ -272,7 +272,7 @@ async def search_uetr_with_failover(uetr: str, source: str = "store") -> SearchR
                        u.current_state AS uv_state
                 FROM transactions t
                 LEFT JOIN uv_sync_ledger u ON u.uetr = t.uetr
-                WHERE t.uetr = $1
+                WHERE t.uetr IN ($1, 'urn:uuid:' || $1)
                 ORDER BY u.updated_at DESC NULLS LAST
                 LIMIT 1
                 """,
@@ -368,7 +368,7 @@ async def search_uv_by_uetr(uetr: str, source: str = "store") -> SearchResult:
                 """
                 SELECT current_state, service_name, updated_at
                 FROM uv_sync_ledger
-                WHERE uetr = $1
+                WHERE uetr IN ($1, 'urn:uuid:' || $1)
                 ORDER BY updated_at DESC
                 LIMIT 1
                 """,
