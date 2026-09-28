@@ -466,8 +466,10 @@ public class InternalFabricController : ControllerBase
         }
         catch (Exception ex) { sourceError = ex.Message; }
 
-        // 3. field comparison (same mapping precedence as the transform)
-        object? FirstKey(string[] keys) => keys.Select(k => sourceRow?.TryGetValue(k, out var v) == true ? v : null).FirstOrDefault(v => v is not null);
+        // 3. field comparison (same mapping precedence as the transform; case-insensitive — sources mix PascalCase/snake_case)
+        object? FirstKey(string[] keys) => sourceRow is null ? null
+            : keys.Select(k => sourceRow.FirstOrDefault(kv => string.Equals(kv.Key, k, StringComparison.OrdinalIgnoreCase)).Value)
+                  .FirstOrDefault(v => v is not null);
         var comparisons = new List<object>();
         var allMatch = true;
         if (sourceRow is not null)
