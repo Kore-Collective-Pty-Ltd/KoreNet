@@ -89,6 +89,7 @@ def _load_external_vault_defs(seen_ids):
                     "balance": balance,
                     "type": 1,
                     "owner": (reg.get("bank") or "korenet-registered").lower().replace(" ", "-"),
+                    "seed_balance_row": reg.get("seedVaultBalanceRow") is True,
                 }
             )
         except Exception as e:
@@ -124,6 +125,8 @@ def _load_external_vault_defs(seen_ids):
                             "balance": balance,
                             "type": 1,
                             "owner": (entry.get("bank_name") or "korenet-paired").lower().replace(" ", "-"),
+                            "seed_balance_row": entry.get("seedVaultBalanceRow") is True
+                            or entry.get("seed_balance_row") is True,
                         }
                     )
                 # Shape B: pairings:/allocations: [{vaultId, currency, amount, bank}]
@@ -1310,6 +1313,7 @@ def seed_vaults():
     now = datetime.now(timezone.utc).isoformat()
     inserted_ef = 0
     inserted_py = 0
+    inserted_bal = 0
 
     for v in all_vaults:
         # ── EF Core table ("Vaults") ─────────────────────────────────────
@@ -1388,13 +1392,34 @@ def seed_vaults():
         except Exception as e:
             logger.warning("PY table skip %s: %s", v["id"], e)
 
+        # ── Declared-balance row ("VaultBalances") — opt-in per vault ─────
+        # Only vaults flagged seedVaultBalanceRow get a declared-balance row;
+        # the seed journal backfill runbook sources pairs from this table.
+        if v.get("seed_balance_row"):
+            try:
+                cur.execute(
+                    """
+                    INSERT INTO "VaultBalances" ("VaultId", "Currency",
+                        "AvailableBalance", "ReservedBalance", "UpdatedAt")
+                    VALUES (%s, %s, %s, 0, %s)
+                    ON CONFLICT ("VaultId") DO UPDATE SET
+                        "AvailableBalance" = EXCLUDED."AvailableBalance",
+                        "UpdatedAt" = EXCLUDED."UpdatedAt"
+                """,
+                    (v["id"], v["currency"], v["balance"], now),
+                )
+                inserted_bal += 1
+            except Exception as e:
+                logger.warning("VaultBalances skip %s: %s", v["id"], e)
+
     cur.close()
     conn.close()
 
     logger.info(
-        "Seeded %d vaults into EF Core table, %d into Python table",
+        "Seeded %d vaults into EF Core table, %d into Python table, %d VaultBalances rows",
         inserted_ef,
         inserted_py,
+        inserted_bal,
     )
     logger.info("Total vault definitions: %d", len(all_vaults))
     return inserted_ef, inserted_py, len(all_vaults)
