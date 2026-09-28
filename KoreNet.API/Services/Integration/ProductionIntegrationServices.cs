@@ -460,6 +460,7 @@ public class EscrowSmartContractService : IEscrowSmartContractService
     private readonly IProductionBlockchainGateway _blockchainGateway;
     private readonly IProductionBlockchainService _blockchainService;
     private readonly IKoreChainClient _koreChainClient;
+    private readonly IKoreChainEscrowContractClient _escrowContractClient;
     private readonly IConfiguration _configuration;
 
     public EscrowSmartContractService(
@@ -467,12 +468,14 @@ public class EscrowSmartContractService : IEscrowSmartContractService
         IProductionBlockchainGateway blockchainGateway,
         IProductionBlockchainService blockchainService,
         IKoreChainClient koreChainClient,
+        IKoreChainEscrowContractClient escrowContractClient,
         IConfiguration configuration)
     {
         _logger = logger;
         _blockchainGateway = blockchainGateway;
         _blockchainService = blockchainService;
         _koreChainClient = koreChainClient;
+        _escrowContractClient = escrowContractClient;
         _configuration = configuration;
     }
 
@@ -505,29 +508,72 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             _logger.LogInformation("Escrow: UseKoreChainAnchoring={UseKoreChain}", useKoreChain);
             
             string transactionHash;
-            
+            string contractEscrowId = null;
+            string blockchain = request.Blockchain;
+
             if (useKoreChain)
             {
-                // Use KoreChain HTTP client for anchoring - avoids Ethereum RPC eth_estimateGas errors
+                // Real on-chain escrow lock: OmniversalEscrow.createEscrow on KoreChain,
+                // verified via mined receipt + EscrowCreated event + getEscrow read-back.
                 if (string.IsNullOrWhiteSpace(request.CorrelationId) || string.IsNullOrWhiteSpace(request.KoreId))
                     return new EscrowLockResponse { Status = "INVALID_REFERENCE", ErrorMessage = "CorrelationId and KoreId are required." };
-                var uetr = request.CorrelationId;
-                var pid = request.KoreId;
-                var koreId = request.KoreId;
-                
+
+                // The KoreChain lock contract is distinct from the per-chain payout escrow
+                // address — fiat-denominated locks use the KoreChain escrow (OmniversalEscrow ABI).
+                var koreChainEscrowAddress = _configuration["Blockchain:korechain:EscrowContractAddress"];
+                if (string.IsNullOrWhiteSpace(koreChainEscrowAddress))
+                    return new EscrowLockResponse
+                    {
+                        Status = "CONTRACT_NOT_CONFIGURED",
+                        Blockchain = "KORECHAIN",
+                        ErrorMessage = "KoreChain escrow contract address must be configured (Blockchain:korechain:EscrowContractAddress)."
+                    };
+
+                var lockResult = await _escrowContractClient.CreateFiatEscrowLockAsync(
+                    request.KoreId,
+                    request.BeneficiaryId,
+                    request.Amount,
+                    request.Currency,
+                    koreChainEscrowAddress,
+                    ct);
+
+                if (!lockResult.Success)
+                {
+                    _logger.LogError("Escrow: KoreChain lock FAILED for {KoreId}: {Error}", request.KoreId, lockResult.ErrorMessage);
+                    return new EscrowLockResponse
+                    {
+                        Status = "ESCROW_LOCK_FAILED",
+                        ContractAddress = koreChainEscrowAddress,
+                        Blockchain = "KORECHAIN",
+                        ErrorMessage = lockResult.ErrorMessage
+                    };
+                }
+
+                transactionHash = lockResult.TransactionHash;
+                contractEscrowId = lockResult.EscrowId;
+                blockchain = "KORECHAIN";
+
+                // Anchor the verified lock artifacts to KoreChain tamper-lock as auxiliary evidence
                 var artifacts = new List<(string Type, string Uri, string Hash)>
                 {
-                    ("escrow_lock", $"escrow://{request.Blockchain}/{escrowAddress}", GenerateArtifactHash($"lock-{escrowAddress}")),
+                    ("escrow_lock_tx", $"korechain://tx/{transactionHash}", GenerateArtifactHash(transactionHash)),
+                    ("escrow_id", $"korechain://escrow/{contractEscrowId}", GenerateArtifactHash(contractEscrowId)),
                     ("amount", $"amount://{request.Amount}/{request.Currency}", GenerateArtifactHash($"{request.Amount}-{request.Currency}")),
                     ("beneficiary", $"beneficiary://{request.BeneficiaryId}", GenerateArtifactHash(request.BeneficiaryId ?? "unknown"))
                 };
-                
-                var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
-                var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-                
-                transactionHash = anchorResult.TxId;
-                _logger.LogInformation("Escrow: KoreChain anchoring successful - TxId={TxId}, AnchorHash={AnchorHash}, Network={Network}",
-                    anchorResult.TxId, anchorResult.AnchorHash, anchorResult.Network);
+
+                try
+                {
+                    var anchorRequest = new AnchorRequest(request.CorrelationId, request.KoreId, request.KoreId, artifacts);
+                    var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+                    _logger.LogInformation("Escrow: lock anchored - AnchorTx={TxId}, AnchorHash={AnchorHash}",
+                        anchorResult.TxId, anchorResult.AnchorHash);
+                }
+                catch (Exception anchorEx)
+                {
+                    // Lock is already proven on-chain; anchor failure degrades evidence only.
+                    _logger.LogWarning(anchorEx, "Escrow: tamper-lock anchoring failed for verified lock {Tx}", transactionHash);
+                }
             }
             else
             {
@@ -559,17 +605,19 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             
             var response = new EscrowLockResponse
             {
-                Status = useKoreChain ? "ANCHORED_ONLY" : "TRANSFER_CONFIRMED",
-                ContractAddress = escrowAddress,
+                Status = useKoreChain ? "LOCKED" : "TRANSFER_CONFIRMED",
+                ContractAddress = useKoreChain ? _configuration["Blockchain:korechain:EscrowContractAddress"] : escrowAddress,
                 TransactionHash = transactionHash,
-                Blockchain = useKoreChain ? "KORECHAIN" : request.Blockchain,
+                Blockchain = blockchain,
+                EscrowId = contractEscrowId,
+                LockTimestamp = useKoreChain ? DateTime.UtcNow : null,
                 ErrorMessage = useKoreChain
-                    ? "Metadata anchoring does not prove funds are locked or an escrow contract is deployed."
+                    ? null
                     : "A confirmed transfer does not attest escrow contract lock state."
             };
 
-            _logger.LogInformation("Escrow: Funds {Status} at contract {Contract}, tx {Tx}",
-                response.Status, escrowAddress, transactionHash);
+            _logger.LogInformation("Escrow: Funds {Status} at contract {Contract}, tx {Tx}, escrowId {EscrowId}",
+                response.Status, escrowAddress, transactionHash, contractEscrowId);
 
             return response;
         }
