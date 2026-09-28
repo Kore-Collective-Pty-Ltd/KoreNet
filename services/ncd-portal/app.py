@@ -8716,6 +8716,19 @@ _SOVEREIGN_SIGNING_KEY = os.environ.get(
     "SOVEREIGN_SIGNING_KEY", "kore-sovereign-omega777"
 )
 _CRM_PORTAL_URL = os.environ.get("CRM_PORTAL_URL", "http://crm-portal:8080")
+_CRM_SERVICE_KEY = (
+    os.environ.get("CRM_API_KEY")
+    or os.environ.get("KORENET_SERVICE_SECRET")
+    or os.environ.get("KORENET_SERVICE_KEY")
+    or os.environ.get("CRM_SERVICE_SECRET")
+    or ""
+)
+
+
+def _crm_auth_headers() -> dict:
+    if not _CRM_SERVICE_KEY:
+        return {}
+    return {"X-API-Key": _CRM_SERVICE_KEY, "X-KoreNet-Service-Key": _CRM_SERVICE_KEY}
 
 # ── Omega777 Identity Stamp ────────────────────────────────────────────────
 
@@ -8850,7 +8863,9 @@ def _crm_api_get(path: str, timeout: int = 6) -> dict:
     try:
         import requests as _req
 
-        r = _req.get(f"{_CRM_PORTAL_URL}{path}", timeout=timeout)
+        r = _req.get(
+            f"{_CRM_PORTAL_URL}{path}", headers=_crm_auth_headers(), timeout=timeout
+        )
         if r.ok:
             return r.json()
     except Exception:
