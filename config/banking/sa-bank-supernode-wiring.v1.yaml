@@ -35,8 +35,11 @@ nodes:
     subscription: citi-supernode
     ledgerAccounts: [LEDGER-CITI-NOSTRO-IVESZAJJ-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
+    crossPairs: [OMEGA777-NOSTRO-IVESZAJJ-ZAR, OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR, VAULT-KORE-TREASURY-USD]
     status: CONNECTED_INTERNAL / BANK_CHANNEL_PENDING
   investec:
+    ownNostroVault: OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR (175M ZAR, acct 1000112345)
+    nodes: [bankface.investec-own, edge.investec-own added]
     bic: IVESZAJJ
     connector: investec_connector.py (fetch_statement wired; openapi.investec.com HTTP 401 â€” creds not authorized)
     subscription: investec-supernode
@@ -44,6 +47,7 @@ nodes:
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
     vault: OMEGA777-NOSTRO-IVESZAJJ-ZAR (10B ZAR registry-hydrated, UNVERIFIED_AT_BANK)
   fnb:
+    nodes: [bankface.fnb, edge.fnb added — wait no]
     bic: FIRNZAJJ
     connector: fnb_connector.py (statement connector registered; auth HTTP 0 â€” connection refused at bank edge)
     subscription: fnb-supernode
@@ -58,46 +62,73 @@ nodes:
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
     vault: OMEGA777-NOSTRO-SBZAZAJJ-ZAR (215.75M ZAR, cross-paired FIRNZAJJ)
   absa:
+    vault: OMEGA777-NOSTRO-ABSAZAJJ-ZAR (125M ZAR registry-hydrated)
+    nodes: [korenet.bank-rail.absa, bankface.absa, edge.absa]
+    ledgerAccount: LEDGER-ABSAZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: ABSAZAJJ
     connector: MISSING â€” pending integration (KV placeholders ABSA-* created, PENDING)
     subscription: absa-supernode
     status: PENDING_INTEGRATION
   nedbank:
+    vault: OMEGA777-NOSTRO-NEDSZAJJ-ZAR (87.25M ZAR registry-hydrated)
+    nodes: [korenet.bank-rail.nedbank, bankface.nedbank, edge.nedbank]
+    ledgerAccount: LEDGER-NEDSZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: NEDSZAJJ
     connector: MISSING â€” pending integration (KV placeholders NEDBANK-* created, PENDING)
     subscription: nedbank-supernode
     status: PENDING_INTEGRATION
   capitec:
+    vault: OMEGA777-NOSTRO-CABLZAJJ-ZAR (1B ZAR registry-hydrated)
+    nodes: [korenet.bank-rail.capitec, bankface.capitec, edge.capitec]
+    ledgerAccount: LEDGER-CABLZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: CABLZAJJ
     connector: capitec_connector.py (registered; pull reports not-implemented)
     subscription: capitec-supernode
     status: CONNECTOR_PARTIAL
   capitec_business:
+    vault: OMEGA777-NOSTRO-CABLZAJJ-BIZ-ZAR (acct 4700051203134905, no balance on file)
+    nodes: shared capitec infra
+    ledgerAccount: LEDGER-CABLZAJJ-BIZ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: CABLZAJJ
     connector: reuses capitec connector; no dedicated fetch (not-implemented)
     subscription: capitec-business-supernode
     status: CONNECTOR_PARTIAL
   african_bank:
+    vault: OMEGA777-NOSTRO-AFRCZAJJ-ZAR (1B ZAR registry-hydrated)
+    nodes: [korenet.bank-rail.africanbank, bankface.africanbank, edge.africanbank]
+    ledgerAccount: LEDGER-AFRCZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: AFRCZAJJ
     connector: MISSING (KV placeholders AFRICAN-BANK-* created, PENDING)
     subscription: africanbank-supernode
     status: PENDING_INTEGRATION
   bidvest:
+    vault: OMEGA777-NOSTRO-BIDBZAJJ-ZAR (1B ZAR registry-hydrated)
+    nodes: [korenet.bank-rail.bidvest, bankface.bidvest, edge.bidvest]
+    ledgerAccount: LEDGER-BIDBZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: BIDBZAJJ
     connector: MISSING (KV placeholders BIDVEST-* created, PENDING)
     subscription: bidvest-supernode
     status: PENDING_INTEGRATION
   ithala:
+    vault: OMEGA777-NOSTRO-ITHLZAJJ-ZAR (1B ZAR registry-hydrated)
+    nodes: [korenet.bank-rail.ithala, bankface.ithala, edge.ithala]
+    ledgerAccount: LEDGER-ITHLZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: ITHLZAJJ
     connector: MISSING (KV placeholders ITHALA-* created, PENDING)
     subscription: ithala-supernode
     status: PENDING_INTEGRATION
   tyme_bank:
+    vault: OMEGA777-NOSTRO-TYMEZAJJ-ZAR (no account on file — PENDING)
+    nodes: [korenet.bank-rail.tymebank, bankface.tymebank, edge.tymebank]
+    ledgerAccount: LEDGER-TYMEZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: TYMEZAJJ
     connector: MISSING (KV placeholders TYME-BANK-* created, PENDING)
     subscription: tymebank-supernode
     status: PENDING_INTEGRATION
   bank_zero:
+    vault: OMEGA777-NOSTRO-ZERBZAJJ-ZAR (no account on file — PENDING)
+    nodes: [korenet.bank-rail.bankzero, bankface.bankzero, edge.bankzero]
+    ledgerAccount: LEDGER-ZERBZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: ZERBZAJJ
     connector: MISSING (KV placeholders BANK-ZERO-* created, PENDING)
     subscription: bankzero-supernode
