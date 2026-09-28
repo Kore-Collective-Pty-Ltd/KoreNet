@@ -3996,6 +3996,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'Idempotent upsert of all vault definitions into korenet_fabric Vaults + vaults tables. Receiving side for RB-CSRB-DISBURSEMENT-001 instructions; currency legs resolve through csrb-currency-vault-pairing.v1.yaml. Armed by default per owner directive 2026-09-26.',
     },
     {
+        runbookId: 'RB-CSRB-INSTRUCTION-POSTING-001',
+        title: 'CSRB Instruction Posting (vault_forced_credits, PENDING)',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CSRB_INSTRUCTION_POSTING', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script-sealed-register-disbursement',
+        requiredParams: ['executionIntentObject', 'sourceCorrelationId'],
+        optionalParams: ['execute', 'genesisAnchor', 'evidenceDir'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Re-emits the sealed CSRB plan fail-closed and inserts each instruction into public.vault_forced_credits as PENDING, is_spendable=false, classification=CSRB_DISBURSEMENT. correlation_id=<sourceCorrelationId>:<allocationId> makes replay a no-op. Ledger records only — no bank transmission, no spendable balance.',
+    },
+    {
         runbookId: 'RB-MASTER-VAULT-SYNC-001',
         title: 'Master Vault Sync + Topology Hydration Orchestrator',
         registered: true,
@@ -10140,6 +10160,7 @@ function createMcpServer() {
                 || runbookId === 'RB-KORECHAIN-CONTRACT-REGISTRY-001'
                 || runbookId === 'RB-BLOCK07-SOVEREIGN-CEREMONY-001'
                 || runbookId === 'RB-CSRB-DISBURSEMENT-001'
+                || runbookId === 'RB-CSRB-INSTRUCTION-POSTING-001'
                 || runbookId === 'RB-BANK-VAULT-SEEDING-001'
                 || runbookId === 'RB-MASTER-VAULT-SYNC-001'
                 || runbookId === 'RB-PAYROLL-VAULT-PREFUND-MULTI-001'
@@ -10158,6 +10179,7 @@ function createMcpServer() {
                     'RB-KORECHAIN-CONTRACT-REGISTRY-001': 'Scripts/rb_korechain_contract_registry_001.py',
                     'RB-BLOCK07-SOVEREIGN-CEREMONY-001': 'Scripts/rb_block07_sovereign_ceremony_001.py',
                     'RB-CSRB-DISBURSEMENT-001': 'Scripts/rb_csrb_disbursement_001.py',
+                    'RB-CSRB-INSTRUCTION-POSTING-001': 'Scripts/rb_csrb_instruction_posting_001.py',
                     'RB-BANK-VAULT-SEEDING-001': 'Scripts/seed_all_vaults.py',
                     'RB-MASTER-VAULT-SYNC-001': 'Scripts/master_vault_hydrate_topology.py',
                     'RB-PAYROLL-VAULT-PREFUND-MULTI-001': 'Scripts/execute_payroll_vault_prefund_multi_001_runbook.py',
@@ -10178,7 +10200,9 @@ function createMcpServer() {
                     script: dispatched,
                 };
                 if (dispatched.status !== 'COMPLETED') {
-                    const moving = runbookId === 'RB-BLOCK07-SOVEREIGN-CEREMONY-001' || runbookId === 'RB-CSRB-DISBURSEMENT-001';
+                    const moving = runbookId === 'RB-BLOCK07-SOVEREIGN-CEREMONY-001'
+                        || runbookId === 'RB-CSRB-DISBURSEMENT-001'
+                        || runbookId === 'RB-CSRB-INSTRUCTION-POSTING-001';
                     await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
                         event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
                     });
