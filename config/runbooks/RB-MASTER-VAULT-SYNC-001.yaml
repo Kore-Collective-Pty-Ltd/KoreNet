@@ -1,0 +1,72 @@
+runbookId: RB-MASTER-VAULT-SYNC-001
+title: Master Vault Sync + Topology Hydration Orchestrator
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: true
+  production: true
+  blockedReason: ""
+implementation:
+  script: Scripts/master_vault_hydrate_topology.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  dispatcherChangesApplied: true
+  runtimePrerequisites:
+    - TopologyDiscoveryService (PostgreSQL) live-graph readable
+    - Blueprint KoreNet.Topology/Blueprints/life-topology.blueprint.json present
+    - Helm release/namespace reachable for the deploy phase
+    - Master vault KV-MASTER-EUR-500B seeded by RB-BANK-VAULT-SEEDING-001
+effects:
+  imageOnly: false
+  deploys: true
+  movesMoney: true
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: true
+  ingressMutation: false
+parametersSchema:
+  type: object
+  additionalProperties: false
+  properties:
+    correlationId:
+      type: string
+    skipSovereign:
+      type: boolean
+      default: false
+    skipApi:
+      type: boolean
+      default: false
+    skipDeploy:
+      type: boolean
+      default: false
+    helmRelease:
+      type: string
+      default: korenet
+    helmNamespace:
+      type: string
+      default: korenet
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, movesMoney]
+      properties:
+        runbookId:
+          const: RB-MASTER-VAULT-SYNC-001
+        requestedAction:
+          const: EXECUTE_MASTER_VAULT_SYNC
+        movesMoney:
+          const: true
+notes: >-
+  Orchestrates master-vault sync and full topology hydration for production:
+  reads the live topology graph, hydrates regional deploy model, performs the
+  Helm upgrade for the korevault-master chart, and writes evidence under
+  deployments/sovereign_evidence/topology/<correlationId>/. Fail-closed;
+  correlationId on every HTTP call; overallPassed gate on the report.
