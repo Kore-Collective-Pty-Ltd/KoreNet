@@ -58,7 +58,7 @@ def _verify_seal(doc: dict, label: str) -> None:
 
 
 def _load_register() -> dict:
-    reg = json.loads(Path(REGISTER_PATH).read_text())
+    reg = json.loads(Path(REGISTER_PATH).read_text(encoding="utf-8"))
     _verify_seal(reg, "register")
     # Sealed layers merge in after v1.0 — never mutate the sealed files.
     # Dedupe by allocation id; latest layer wins so amended beneficiaries
@@ -79,7 +79,7 @@ def _load_register() -> dict:
         str(Path(REGISTER_PATH).with_name("csrb-allocation-register.v1.1.json")),
     ))
     if additions_path.is_file():
-        additions = json.loads(additions_path.read_text())
+        additions = json.loads(additions_path.read_text(encoding="utf-8"))
         _verify_seal(additions, "v1.1 additions")
         for block in additions.get("amendments", []):
             _merge(block.get("entries", []))
@@ -93,7 +93,7 @@ def _load_register() -> dict:
         key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)[:2]],
     )
     for amend_path in amend_paths:
-        amend = json.loads(amend_path.read_text())
+        amend = json.loads(amend_path.read_text(encoding="utf-8"))
         _verify_seal(amend, amend_path.name)
         if amend.get("amends") != (reg.get("seal") or {}).get("sha256"):
             raise SystemExit(f"FAIL-CLOSED: {amend_path.name} does not reference this register seal")
@@ -115,7 +115,7 @@ def _load_pairings() -> dict:
     path = Path(PAIRING_PATH)
     if not path.is_file():
         return {}
-    doc = yaml.safe_load(path.read_text()) or {}
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     return {p["allocationId"]: p for p in doc.get("pairings", [])
             if p.get("allocationId")}
 
@@ -176,7 +176,7 @@ def main() -> int:
     # payroll roster-derived amount
     payroll = [a for a in allocations if "COMPUTED" in str(a.get("amount"))]
     if payroll and PAYROLL_EXTRACT and Path(PAYROLL_EXTRACT).exists():
-        roster = json.loads(Path(PAYROLL_EXTRACT).read_text())
+        roster = json.loads(Path(PAYROLL_EXTRACT).read_text(encoding="utf-8"))
         plan.append({"allocationId": payroll[0]["id"], "computedFrom": "CRM roster",
                      "headcount": len(roster) if isinstance(roster, list) else "unknown",
                      "priority": "URGENT"})
@@ -200,7 +200,7 @@ def main() -> int:
     if execute:
         EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
         digest = hashlib.sha256(out.encode()).hexdigest()
-        (EVIDENCE_DIR / f"{digest}.json").write_text(out)
+        (EVIDENCE_DIR / f"{digest}.json").write_text(out, encoding="utf-8")
         print(f"[evidence] {digest}", file=sys.stderr)
     return 0
 
