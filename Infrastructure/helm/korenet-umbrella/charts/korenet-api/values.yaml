@@ -892,6 +892,14 @@ sentinel:
   enabled: true
   useEmptyDir: true
   storageSize: 1Gi
+# Durable PNR GO-LIVE latch — PNR_GOLIVE_STATE_PATH. Must be RWX: both API
+# replicas share the armed/kill-switch snapshot; file replace is atomic.
+pnrGoLiveState:
+  enabled: true
+  mountPath: /var/lib/korenet/pnr
+  storageClass: azurefile-csi-premium
+  accessMode: ReadWriteMany
+  size: 1Gi
 metrics:
   enabled: true
   path: /metrics

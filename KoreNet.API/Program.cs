@@ -411,6 +411,7 @@ builder.Services.AddScoped<global::Common.Fabric.Logging.IStructuredLogger, glob
 // the plain Service Bus MessageBus or the EventHubMirroringMessageBus decorator
 // depending on KoreNet:EventHub:Enabled. Pre-registering IMessageBus here caused
 // AddCommonFabric's TryAddScoped to silently no-op and skip the decorator (PR #4462).
+builder.Services.TryAddSingleton<global::Common.Fabric.Audit.IAuditPersistence, global::Common.Fabric.Audit.NpgsqlAuditPersistence>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdService, global::Common.Fabric.Services.KoreIdService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdDisplayGenerator, global::Common.Fabric.Services.KoreIdDisplayGenerator>();
@@ -3459,6 +3460,16 @@ app.Use(async (context, next) =>
             context.Request.Path);
         ApplyInternalTreasuryPrincipal(context);
         context.Items["LICKBypassed"] = true;
+        await next();
+        return;
+    }
+
+    // The zero-trust gate-probe path is the nginx auth_request subrequest URL —
+    // ingress forwards the ORIGINAL caller's headers, so any LICK headers here
+    // were signed for a different path/body and can never validate. The endpoint
+    // enforces its own probe/trusted-CIDR semantics; skip LICK for it entirely.
+    if (context.Request.Path.Equals("/api/v1/fleet/zero-trust/validate", StringComparison.OrdinalIgnoreCase))
+    {
         await next();
         return;
     }
