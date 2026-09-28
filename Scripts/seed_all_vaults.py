@@ -10,18 +10,142 @@ Uses ON CONFLICT to upsert — safe to re-run.
 Kore Collective (Pty) Ltd · 2020/118214/07
 """
 
+import glob
 import json
 import logging
 import os
+import re
 import sys
 from datetime import datetime, timezone
 
 import psycopg2
 
+try:
+    import yaml
+except ImportError:  # pragma: no cover — pairing-spec ingestion degraded
+    yaml = None
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s  %(levelname)-8s  %(message)s"
 )
 logger = logging.getLogger(__name__)
+
+REGISTRATIONS_DIR = os.getenv(
+    "VAULT_SEED_REGISTRATIONS_DIR", "/app/global_vault_registrations"
+)
+PAIRING_SPECS_DIR = os.getenv("VAULT_SEED_PAIRING_SPECS_DIR", "/app/config/vaults")
+
+
+def _num(value):
+    """Parse a numeric balance field; returns 0 for non-numeric strings."""
+    if value is None:
+        return 0
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _load_external_vault_defs(seen_ids):
+    """Ingest vault definitions from global_vault_registrations (JSON) and
+    config/vaults pairing specs (YAML). Fail-closed per file — a bad file
+    logs a warning and is skipped, never aborts the seed."""
+    extra = []
+
+    # ── Registration JSONs ──────────────────────────────────────────────
+    for path in sorted(
+        glob.glob(os.path.join(REGISTRATIONS_DIR, "**", "*_registration.json"), recursive=True)
+    ):
+        try:
+            with open(path) as fh:
+                reg = json.load(fh)
+            vid = reg.get("vaultId")
+            if not vid or vid in seen_ids:
+                continue
+            seen_ids.add(vid)
+            balance = _num(
+                reg.get("initialBalanceUSD")
+                or reg.get("declaredBalanceUSD")
+                or reg.get("initialBalance")
+                or reg.get("initialBalanceZAR")
+            )
+            nostro_ref = reg.get("nostroRef") or ""
+            nostro_parts = nostro_ref.split("-")
+            nostro_ccy = nostro_parts[-2] if len(nostro_parts) >= 3 else None
+            currency = (
+                reg.get("currency")
+                or nostro_ccy
+                or vid.rsplit("-", 1)[-1]
+            )
+            extra.append(
+                {
+                    "id": vid,
+                    "name": reg.get("vaultName") or f"{vid} — {reg.get('bank', '')}",
+                    "currency": currency,
+                    "balance": balance,
+                    "type": 1,
+                    "owner": (reg.get("bank") or "korenet-registered").lower().replace(" ", "-"),
+                }
+            )
+        except Exception as e:
+            logger.warning("Registration file skipped %s: %s", path, e)
+
+    # ── Pairing spec YAMLs ───────────────────────────────────────────────
+    if yaml is None:
+        logger.warning("PyYAML unavailable — pairing-spec ingestion skipped")
+    else:
+        for path in sorted(glob.glob(os.path.join(PAIRING_SPECS_DIR, "*.yaml"))):
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    doc = yaml.safe_load(fh)
+                if not isinstance(doc, dict):
+                    continue
+                # Shape A: vaults: [{vault_id, vault_name, currency, ...}]
+                for entry in doc.get("vaults") or []:
+                    vid = entry.get("vault_id") or entry.get("vaultId")
+                    if not vid or vid in seen_ids:
+                        continue
+                    seen_ids.add(vid)
+                    balance = _num(
+                        entry.get("declared_balance_usd")
+                        or entry.get("hydrated_balance_usd")
+                        or entry.get("hydrated_balance_zar")
+                        or entry.get("balance")
+                    )
+                    extra.append(
+                        {
+                            "id": vid,
+                            "name": entry.get("vault_name") or vid,
+                            "currency": entry.get("currency", "USD"),
+                            "balance": balance,
+                            "type": 1,
+                            "owner": (entry.get("bank_name") or "korenet-paired").lower().replace(" ", "-"),
+                        }
+                    )
+                # Shape B: pairings:/allocations: [{vaultId, currency, amount, bank}]
+                for entry in (doc.get("pairings") or []) + (doc.get("allocations") or []):
+                    if not isinstance(entry, dict):
+                        continue
+                    vid = entry.get("vaultId")
+                    if not vid or vid in seen_ids:
+                        continue
+                    seen_ids.add(vid)
+                    raw_ccy = str(entry.get("currency", "USD"))
+                    ccy_match = re.match(r"([A-Za-z]{3})\b", raw_ccy)
+                    extra.append(
+                        {
+                            "id": vid,
+                            "name": f"{vid} — {entry.get('beneficiary', 'paired')}",
+                            "currency": ccy_match.group(1).upper() if ccy_match else "USD",
+                            "balance": _num(entry.get("amount")),
+                            "type": 1,
+                            "owner": (entry.get("bank") or "korenet-paired").lower().replace(" ", "-"),
+                        }
+                    )
+            except Exception as e:
+                logger.warning("Pairing spec skipped %s: %s", path, e)
+
+    return extra
 
 DB_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
 DB_NAME = os.getenv("KORENET_PG_DB", "korenet_fabric")
@@ -1154,13 +1278,27 @@ VAULTS = [
 
 def seed_vaults():
     """Seed all vaults into both Vaults and vaults tables."""
-    conn = psycopg2.connect(
-        host=DB_HOST,
-        dbname=DB_NAME,
-        user=DB_USER,
-        password=DB_PASS,
-        port=DB_PORT,
-        sslmode="require",
+    seen_ids = {v["id"] for v in VAULTS}
+    external = _load_external_vault_defs(seen_ids)
+    all_vaults = VAULTS + external
+    logger.info(
+        "Vault definitions: %d hardcoded + %d from registrations/pairing specs",
+        len(VAULTS),
+        len(external),
+    )
+
+    dsn = os.getenv("KORENET_PG_CONNECTION_STRING", "")
+    conn = (
+        psycopg2.connect(dsn)
+        if dsn
+        else psycopg2.connect(
+            host=DB_HOST,
+            dbname=DB_NAME,
+            user=DB_USER,
+            password=DB_PASS,
+            port=DB_PORT,
+            sslmode="require",
+        )
     )
     conn.autocommit = True
     cur = conn.cursor()
@@ -1169,7 +1307,7 @@ def seed_vaults():
     inserted_ef = 0
     inserted_py = 0
 
-    for v in VAULTS:
+    for v in all_vaults:
         # ── EF Core table ("Vaults") ─────────────────────────────────────
         try:
             cur.execute(
@@ -1254,22 +1392,22 @@ def seed_vaults():
         inserted_ef,
         inserted_py,
     )
-    logger.info("Total vault definitions: %d", len(VAULTS))
-    return inserted_ef, inserted_py
+    logger.info("Total vault definitions: %d", len(all_vaults))
+    return inserted_ef, inserted_py, len(all_vaults)
 
 
 if __name__ == "__main__":
-    if not DB_PASS:
+    if not (DB_PASS or os.getenv("KORENET_PG_CONNECTION_STRING")):
         logger.error("KORENET_PG_PASS not set. Use: export KORENET_PG_PASS='...'")
         sys.exit(1)
-    ef, py = seed_vaults()
+    ef, py, total = seed_vaults()
     print(
         json.dumps(
             {
                 "status": "complete",
                 "ef_core_vaults": ef,
                 "python_vaults": py,
-                "total_definitions": len(VAULTS),
+                "total_definitions": total,
             },
             indent=2,
         )
