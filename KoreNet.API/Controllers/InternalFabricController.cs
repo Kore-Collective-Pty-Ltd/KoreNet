@@ -499,14 +499,19 @@ public class InternalFabricController : ControllerBase
         return Ok(new { success = true, query = "vault_shadow", vaultPairId, migrated, sourceTable, sourceRowPresent = sourceRow is not null, sourceError, comparisons, expectedStatusNow = expectedStatus, verdict, correlationId, timestamp = DateTime.UtcNow.ToString("O") });
     }
 
-    /// <summary>Accepts postgres(ql):// URIs (env style) and returns key=value form for Npgsql.</summary>
+    /// <summary>Accepts postgres(ql):// URIs (env style) and returns key=value form for Npgsql.
+    /// Malformed values pass through unchanged so the caller's guarded Npgsql path reports the error.</summary>
     private static string? NormalizePgConnectionString(string? cs)
     {
         if (string.IsNullOrWhiteSpace(cs)) return cs;
         if (!cs.StartsWith("postgres", StringComparison.OrdinalIgnoreCase)) return cs;
-        var uri = new Uri(cs);
+        Uri uri;
+        try { uri = new Uri(cs); }
+        catch (UriFormatException) { return cs; }
         var userPass = uri.UserInfo.Split(':', 2);
-        return $"Host={uri.Host};Port={(uri.Port > 0 ? uri.Port : 5432)};Database={uri.AbsolutePath.TrimStart('/')};Username={Uri.UnescapeDataString(userPass[0])};Password={(userPass.Length > 1 ? Uri.UnescapeDataString(userPass[1]) : "")};Ssl Mode=Require;Trust Server Certificate=true";
+        var db = uri.AbsolutePath.TrimStart('/');
+        if (string.IsNullOrEmpty(db)) return cs;
+        return $"Host={uri.Host};Port={(uri.Port > 0 ? uri.Port : 5432)};Database={db};Username={Uri.UnescapeDataString(userPass[0])};Password={(userPass.Length > 1 ? Uri.UnescapeDataString(userPass[1]) : "")};Ssl Mode=Require;Trust Server Certificate=true";
     }
 
     private static object? JsonParameterToValue(System.Text.Json.JsonElement el) => el.ValueKind switch
