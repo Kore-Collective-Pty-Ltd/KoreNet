@@ -18,17 +18,20 @@ public class InternalFabricController : ControllerBase
     private readonly IFabricFleetRouteStore _routeStore;
     private readonly IFabricTransactionStoreQueryService _queryService;
     private readonly Npgsql.NpgsqlDataSource _dataSource;
+    private readonly string? _omegaFinalSqlCs;
 
     public InternalFabricController(
         ILogger<InternalFabricController> logger,
         IFabricFleetRouteStore routeStore,
         IFabricTransactionStoreQueryService queryService,
-        Npgsql.NpgsqlDataSource dataSource)
+        Npgsql.NpgsqlDataSource dataSource,
+        IConfiguration configuration)
     {
         _logger = logger;
         _routeStore = routeStore;
         _queryService = queryService;
         _dataSource = dataSource;
+        _omegaFinalSqlCs = configuration.GetConnectionString("OmegaFinalSql");
     }
 
     [HttpPost("uv/transition")]
@@ -127,6 +130,9 @@ public class InternalFabricController : ControllerBase
         if (request.Operation == "postgres.execute")
             return await ExecutePostgres(request, correlationId, executionId);
 
+        if (request.Operation == "sqlserver.execute")
+            return await ExecuteSqlServer(request, correlationId, executionId);
+
         return Accepted(new
         {
             success = true,
@@ -210,6 +216,77 @@ public class InternalFabricController : ControllerBase
                 "[InternalFabric] postgres.execute FAILED agent={AgentId} correlation={CorrelationId} exec={ExecutionId}",
                 request.AgentId, correlationId, executionId);
             return StatusCode(500, new { success = false, applied = false, error = "postgres_execute_failed", detail = ex.Message, correlationId, executionId });
+        }
+    }
+
+    /// <summary>
+    /// Real apply path for operation "sqlserver.execute" — the OmegaFinal target
+    /// store (Azure SQL / KoreNetLedgerDb). Write-only, parameterized, same
+    /// fail-closed posture as postgres.execute. Auth is workload identity via
+    /// Authentication=Active Directory Default on ConnectionStrings:OmegaFinalSql.
+    /// </summary>
+    private async Task<IActionResult> ExecuteSqlServer(FabricExecuteRequest request, string correlationId, string executionId)
+    {
+        if (string.IsNullOrWhiteSpace(_omegaFinalSqlCs))
+            return StatusCode(503, new { success = false, applied = false, error = "omegafinal_sql_not_configured", correlationId, executionId });
+
+        if (request.Payload is null
+            || !request.Payload.TryGetValue("sql", out var sqlEl)
+            || sqlEl.ValueKind != System.Text.Json.JsonValueKind.String
+            || string.IsNullOrWhiteSpace(sqlEl.GetString()))
+        {
+            return BadRequest(new { success = false, error = "missing_sql", correlationId });
+        }
+
+        var sql = sqlEl.GetString()!.Trim();
+        var head = sql.Split(new[] { ' ', '\t', '\n', '\r', '(' }, StringSplitOptions.RemoveEmptyEntries)[0].ToUpperInvariant();
+        if (head is "SELECT" or "WITH" or "SHOW" or "EXPLAIN" or "TABLE" or "VALUES")
+            return BadRequest(new { success = false, error = "read_statement_blocked", note = "sqlserver.execute is write-only", correlationId });
+
+        try
+        {
+            await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_omegaFinalSqlCs);
+            await conn.OpenAsync();
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.CommandTimeout = 60;
+            if (request.Payload.TryGetValue("parameters", out var paramsEl) && paramsEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                var i = 0;
+                foreach (var p in paramsEl.EnumerateArray())
+                    cmd.Parameters.AddWithValue($"@p{i++}", JsonParameterToValue(p) ?? DBNull.Value);
+            }
+
+            var rowsAffected = await cmd.ExecuteNonQueryAsync();
+
+            _logger.LogInformation(
+                "[InternalFabric] sqlserver.execute applied agent={AgentId} correlation={CorrelationId} exec={ExecutionId} rowsAffected={RowsAffected} sqlSha256={SqlSha256}",
+                request.AgentId, correlationId, executionId, rowsAffected,
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(sql)))[..16]);
+
+            return Ok(new
+            {
+                success = true,
+                failGated = true,
+                accepted = true,
+                applied = true,
+                executionId,
+                operation = request.Operation,
+                entityId = request.EntityId,
+                agentId = request.AgentId,
+                correlationId,
+                rowsAffected,
+                routedVia = "fabric-gateway",
+                note = "Statement applied synchronously to the OmegaFinal ledger store (Azure SQL).",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "[InternalFabric] sqlserver.execute FAILED agent={AgentId} correlation={CorrelationId} exec={ExecutionId}",
+                request.AgentId, correlationId, executionId);
+            return StatusCode(500, new { success = false, applied = false, error = "sqlserver_execute_failed", detail = ex.Message, correlationId, executionId });
         }
     }
 
