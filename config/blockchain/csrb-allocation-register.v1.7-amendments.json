@@ -1,0 +1,22 @@
+{
+  "amendmentVersion": "1.7.0",
+  "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+  "note": "v1.7: ALLOC-033 currency corrected ZAR -> EUR per owner directive (EUR authoritative); vault lane re-routes to ABN AMRO EUR",
+  "allocations": [
+    {
+      "id": "ALLOC-033",
+      "beneficiary": "National Treasury via SARB",
+      "amount": "215000000000",
+      "currency": "EUR",
+      "source": "CSRB",
+      "instrument": "KoreGrant",
+      "notes": "currency corrected to EUR per owner directive 2026-09-28; supersedes v1.2 ZAR entry"
+    }
+  ],
+  "seal": {
+    "version": "v1.7",
+    "status": "SEALED",
+    "note": "sealed per owner directive",
+    "sha256": "ff233fd48c8d644a0c29afa55c582c34464b7aca786ae392feaaa3a16bd50249"
+  }
+}
