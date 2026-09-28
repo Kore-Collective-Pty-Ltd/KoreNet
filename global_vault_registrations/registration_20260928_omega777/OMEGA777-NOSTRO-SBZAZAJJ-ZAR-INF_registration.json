@@ -1,0 +1,16 @@
+{
+  "vaultId": "OMEGA777-NOSTRO-SBZAZAJJ-ZAR-INF",
+  "vaultClass": "OMEGA777",
+  "bank": "Standard Bank of South Africa",
+  "bic": "SBZAZAJJ",
+  "account": null,
+  "accountStatus": "AWAITING_BANK_EVIDENCE",
+  "node": "korenet.bank-rail.standardbank.production.southafricanorth",
+  "nostroRef": "NOSTRO-STD-ZAR-002",
+  "initialBalanceZAR": null,
+  "hydrationState": "PENDING_BANK_CONFIRMATION",
+  "deployed": false,
+  "registeredAt": "2026-09-28T01:45:57.106405+00:00",
+  "evidenceState": "UNVERIFIED_AT_BANK",
+  "note": "Infinity second-account nostro; same-rail as primary SBSA vault"
+}
