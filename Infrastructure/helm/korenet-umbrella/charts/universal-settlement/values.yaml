@@ -33,6 +33,12 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  # Atomic-settlement canonical request LICK signature (AtomicSettlementService).
+  - name: KORE_LICK_HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: KORE_LICK_HMAC_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   # Escrow lock/anchor wiring — /api/universal/settlement fails closed without these.
@@ -44,6 +50,13 @@ env:
     value: http://korechain-rpc.korechain-mainnet.svc:8545
   - name: KoreChain__ChainId
     value: "7777"
+  # Canonical atomic settlement envelope API — served by KoreNet.API itself
+  # (KoreChainController /api/v1/korechain/settlement/*, anchors on KoreChain).
+  - name: KORECHAIN_API_ENDPOINT
+    value: http://universal-settlement.korenet.svc:8080/api/v1/korechain
+  # Entity persistence mirror for settlement records (EntitiesController).
+  - name: FABRIC_DATA_API_ENDPOINT
+    value: http://universal-settlement.korenet.svc:8080/api/v1
   - name: KoreChain__SignerKey
     valueFrom:
       secretKeyRef:
