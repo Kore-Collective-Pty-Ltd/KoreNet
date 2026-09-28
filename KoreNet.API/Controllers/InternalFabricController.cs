@@ -479,7 +479,9 @@ public class InternalFabricController : ControllerBase
             {
                 var src = FirstKey(keys);
                 var mig = migrated[field];
-                var match = string.Equals(mig?.ToString(), src?.ToString(), StringComparison.Ordinal);
+                // numeric-normalized compare: "1000000000.0" == 1000000000.0
+                var match = (decimal.TryParse(mig?.ToString(), out var md) && decimal.TryParse(src?.ToString(), out var sd) && md == sd)
+                    || string.Equals(mig?.ToString(), src?.ToString(), StringComparison.Ordinal);
                 allMatch &= match;
                 comparisons.Add(new { field, migrated = mig, sourceNow = src, match });
             }
