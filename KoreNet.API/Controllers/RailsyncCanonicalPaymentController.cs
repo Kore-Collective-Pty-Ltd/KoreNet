@@ -223,7 +223,7 @@ public class RailsyncCanonicalPaymentController : ControllerBase
             receivingAccount = r.IsDBNull(4) ? "" : r.GetString(4);
             finality = r.GetString(5);
             reconStatus = r.GetString(6);
-            riskFlags = r.IsDBNull(7) ? Array.Empty<string>() : (string[])r.GetValue(7);
+            riskFlags = ParseRiskFlags(r.IsDBNull(7) ? null : r.GetValue(7)?.ToString());
             nostroPosted = r.GetBoolean(8);
             glPosted = r.GetBoolean(9);
             subledgerPosted = r.GetBoolean(10);
@@ -394,4 +394,16 @@ public class RailsyncCanonicalPaymentController : ControllerBase
 
     private static string? NullIfEmpty(string? s)
         => string.IsNullOrWhiteSpace(s) ? null : s;
+
+    // risk_flags is varchar storing a Postgres array literal, e.g.
+    // "{DUAL_APPROVAL_REQUIRED,BENEFICIARY_COLLISION_UNRESOLVED}".
+    private static string[] ParseRiskFlags(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+            return Array.Empty<string>();
+        var s = raw.Trim();
+        if (s.StartsWith('{') && s.EndsWith('}'))
+            s = s[1..^1];
+        return s.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
 }
