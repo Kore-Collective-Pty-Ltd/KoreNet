@@ -123,6 +123,10 @@ spec:
               value: "http://0.0.0.0:8080"
             - name: ZeroTrust__Enabled
               value: {{ .Values.zeroTrust.enabled | quote }}
+            {{- if .Values.pnrGoLiveState.enabled }}
+            - name: PNR_GOLIVE_STATE_PATH
+              value: {{ .Values.pnrGoLiveState.mountPath }}/golive-state.json
+            {{- end }}
             - name: Fleet__ManifestsRoot
               value: "/app/MSTeamsNotification.Module/TeamsAgentManifests"
             - name: KORE_LICK_HMAC_KEY
@@ -135,6 +139,8 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+            - name: ConnectionStrings__OmegaFinalSql
+              value: "Server=tcp:koresql0001.database.windows.net,1433;Database=KoreNetLedgerDb;Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False;Connection Timeout=60"
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
@@ -700,6 +706,10 @@ spec:
               mountPath: /tmp
             - name: var-log
               mountPath: /var/log
+            {{- if .Values.pnrGoLiveState.enabled }}
+            - name: pnr-golive-state
+              mountPath: {{ .Values.pnrGoLiveState.mountPath }}
+            {{- end }}
             {{- if .Values.sentinel.enabled }}
             - name: sentinel-apk-storage
               mountPath: /app/wwwroot/mobile
@@ -760,6 +770,11 @@ spec:
           emptyDir: {}
         - name: var-log
           emptyDir: {}
+        {{- if .Values.pnrGoLiveState.enabled }}
+        - name: pnr-golive-state
+          persistentVolumeClaim:
+            claimName: {{ include "korenet-api.fullname" . }}-pnr-state
+        {{- end }}
         {{- if .Values.sentinel.enabled }}
         - name: sentinel-apk-storage
           {{- if .Values.sentinel.useEmptyDir }}
