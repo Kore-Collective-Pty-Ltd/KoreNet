@@ -297,3 +297,16 @@ korenet-fresh/**
 !docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 !docs/runbooks/registration/
 !docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json
+
+# --- CryptoHostService: never exclude (owner directive). Re-include the module
+# source tree and its helm chart so any repo-root build context carries them. ---
+!CryptoHostService.Module/
+!CryptoHostService.Module/**
+!CryptoHostService.Module/**/*.md
+!CryptoHostService.Module/**/*.json
+!charts/cryptohost-service/
+!charts/cryptohost-service/**
+!charts/cryptohostservice/
+!charts/cryptohostservice/**
+!charts/cryptohostservice-module/
+!charts/cryptohostservice-module/**
