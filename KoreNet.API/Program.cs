@@ -703,6 +703,12 @@ if (managedDbCs is null)
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
     options.UseNpgsql(managedDbCs));
 
+// Shared Npgsql data source for the internal fabric execute path
+// (/internal/fabric/execute -> operation "postgres.execute"). The fabric
+// gateway is the fleet's governed write front door; the apply handler needs
+// real DB access to stop writes from evaporating at a stub endpoint.
+builder.Services.AddSingleton(_ => Npgsql.NpgsqlDataSource.Create(managedDbCs));
+
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IGyroRebalancer, LICK.Module.Services.GyroRebalancer>();
