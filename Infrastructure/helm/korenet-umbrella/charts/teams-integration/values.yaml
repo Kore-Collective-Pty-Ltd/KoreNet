@@ -163,6 +163,18 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-akskoreneet-korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_JWT_SECRET
+        optional: true
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-akskoreneet-korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_LICK_KEY
+        optional: true
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: TEAMS_INTEGRATION_ENABLED

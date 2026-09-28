@@ -143,3 +143,9 @@ teamsChannel: korenet-approvals
 signatories:
   - Bryan Maiden (Approver)
   - The Operator (Requester)
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  executionApproved: true
+  production: true

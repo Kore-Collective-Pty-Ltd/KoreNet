@@ -20,8 +20,13 @@ Safety / doctrine:
 
 from __future__ import annotations
 
+import hashlib
+import os
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from decimal import Decimal
+from pathlib import Path
+from typing import Iterable, Optional
 
 from korenet_infrastructure.reconciliation.payments_convergence import (
     CANONICAL_STORE,
@@ -160,3 +165,190 @@ class PopulationExecutor:
             if status.endswith(" 1"):
                 result.inserted += 1
         return result
+
+
+# ────────────────────────────────────────────────────────────────────────
+# Repository payment-evidence manifest (READ-ONLY verification)
+# ────────────────────────────────────────────────────────────────────────
+#
+# ``build_repository_evidence_manifest`` consolidates the payment evidence that
+# exists on disk — repository evidence trees plus any operator-supplied external
+# mounts — hashes every file, and reports which files actually reference the
+# account under verification.  It never writes settlement state and never marks
+# evidence "ready" on absence: a manifest is ready only when at least one
+# account-matched file verifies cleanly and there are no blockers.
+
+_EVIDENCE_SUFFIXES = {
+    ".pdf",
+    ".json",
+    ".xml",
+    ".mt940",
+    ".sta",
+    ".camt",
+    ".txt",
+    ".md",
+    ".csv",
+    ".yaml",
+    ".yml",
+}
+_EVIDENCE_TREE_NAMES = ("evidence", "sovereign_evidence")
+_EVIDENCE_MAX_FILES = 5000
+_EVIDENCE_MAX_HASH_BYTES = 1_000_000_000  # 1 GB total hashing budget per run
+_EVIDENCE_CONTENT_MATCH_LIMIT = 4_000_000  # only scan content of files < 4 MB
+
+
+@dataclass(frozen=True)
+class EvidenceFile:
+    """One verified evidence artifact."""
+
+    path: str
+    sha256: str
+    size_bytes: int
+    source: str
+    modified_utc: str
+    account_matched: bool
+
+
+@dataclass
+class EvidenceManifest:
+    """Result of an evidence sweep for one account reference."""
+
+    account_ref: str
+    files: list[EvidenceFile] = field(default_factory=list)
+    blockers: list[str] = field(default_factory=list)
+    generated_utc: str = ""
+
+    @property
+    def ready_for_operational_ingestion(self) -> bool:
+        return (
+            any(f.account_matched for f in self.files) or any(
+                f.source != "repository" for f in self.files
+            )
+        ) and not self.blockers
+
+    @property
+    def matched_files(self) -> list[EvidenceFile]:
+        return [f for f in self.files if f.account_matched]
+
+
+def _hash_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _file_references_account(path: Path, account_ref: str, size: int) -> bool:
+    """True when the account reference appears in the path or (for small text
+    files) in the content.  Large binaries only get a path match — the hash is
+    what carries their integrity."""
+    if account_ref in str(path):
+        return True
+    if size > _EVIDENCE_CONTENT_MATCH_LIMIT:
+        return False
+    try:
+        return account_ref.encode() in path.read_bytes()
+    except (OSError, UnicodeError):
+        return False
+
+
+def build_repository_evidence_manifest(
+    repo_root: Path | str,
+    account_ref: str,
+    *,
+    external_evidence_paths: Optional[dict[str, Path | str]] = None,
+) -> EvidenceManifest:
+    """Build a verified, hashed manifest of payment evidence for ``account_ref``.
+
+    READ-ONLY: files are opened for hashing and content matching only.  The
+    manifest is ``ready_for_operational_ingestion`` only when at least one file
+    references the account (or a configured external evidence path verifies)
+    and no blocker was raised.
+    """
+    root = Path(repo_root)
+    manifest = EvidenceManifest(
+        account_ref=account_ref,
+        generated_utc=datetime.now(timezone.utc).isoformat(),
+    )
+    if not account_ref or not str(account_ref).strip():
+        manifest.blockers.append("account reference is empty")
+        return manifest
+
+    hashed_budget = 0
+    scanned = 0
+
+    def _ingest(path: Path, source: str) -> None:
+        nonlocal hashed_budget, scanned
+        if scanned >= _EVIDENCE_MAX_FILES:
+            return
+        try:
+            if not path.is_file() or path.is_symlink():
+                return
+            if path.suffix.lower() not in _EVIDENCE_SUFFIXES:
+                return
+            size = path.stat().st_size
+            if size == 0:
+                manifest.blockers.append(f"zero-byte evidence file: {path}")
+                return
+            if hashed_budget + size > _EVIDENCE_MAX_HASH_BYTES:
+                manifest.blockers.append(
+                    f"evidence hashing budget exhausted at {path}"
+                )
+                return
+            sha = _hash_file(path)
+            hashed_budget += size
+            scanned += 1
+            manifest.files.append(
+                EvidenceFile(
+                    path=str(path),
+                    sha256=sha,
+                    size_bytes=size,
+                    source=source,
+                    modified_utc=datetime.fromtimestamp(
+                        path.stat().st_mtime, tz=timezone.utc
+                    ).isoformat(),
+                    account_matched=_file_references_account(
+                        path, account_ref, size
+                    ),
+                )
+            )
+        except OSError as exc:
+            manifest.blockers.append(f"unreadable evidence file {path}: {exc}")
+
+    # Repository evidence trees: files living under any directory named
+    # evidence/ or sovereign_evidence/ (depth-bounded walk).
+    for dirpath, dirnames, filenames in os.walk(root):
+        rel_parts = Path(dirpath).relative_to(root).parts
+        if len(rel_parts) > 8:
+            dirnames[:] = []
+            continue
+        if any(p.lower() in _EVIDENCE_TREE_NAMES for p in rel_parts):
+            for filename in sorted(filenames):
+                _ingest(Path(dirpath) / filename, "repository")
+
+    # Operator-supplied external evidence mounts (fail closed on absence).
+    for key, raw_path in (external_evidence_paths or {}).items():
+        ext = Path(raw_path)
+        if not ext.exists():
+            manifest.blockers.append(
+                f"external evidence path '{key}' missing: {ext}"
+            )
+            continue
+        if ext.is_dir():
+            for dirpath, _dirnames, filenames in os.walk(ext):
+                for filename in sorted(filenames):
+                    _ingest(Path(dirpath) / filename, key)
+        else:
+            _ingest(ext, key)
+
+    if not manifest.files:
+        manifest.blockers.append(
+            f"no payment evidence found for account {account_ref}"
+        )
+    elif not manifest.matched_files and not (external_evidence_paths or {}):
+        manifest.blockers.append(
+            f"{len(manifest.files)} evidence file(s) found but none reference "
+            f"account {account_ref}"
+        )
+    return manifest

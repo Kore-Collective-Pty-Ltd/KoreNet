@@ -88,12 +88,18 @@ IS_REAL_IMPLEMENTATION: bool = True  # fail-closed — never set False
 STATUS_PENDING = "PENDING"
 STATUS_POSTED = "POSTED"
 STATUS_SETTLED = "SETTLED"
+# Source answered definitively that it holds no record of the UETR (HTTP
+# 404 or ``success: false``).  Not a lifecycle state — it ranks below
+# PENDING so an untracked source classifies as behind, never as an
+# infrastructure error.
+STATUS_UNTRACKED = "UNTRACKED"
 
 VALID_STATUSES: Tuple[str, ...] = (STATUS_PENDING, STATUS_POSTED, STATUS_SETTLED)
 
 # Ordered by increasing lifecycle depth — comparing two statuses with
 # ``_RANK`` lets us say whether one source has advanced past another.
 _STATUS_RANK: Dict[str, int] = {
+    STATUS_UNTRACKED: -1,
     STATUS_PENDING: 0,
     STATUS_POSTED: 1,
     STATUS_SETTLED: 2,
@@ -272,6 +278,10 @@ def _classify_drift(
     statuses = (rails_status, uv_status, ledger_status)
     if any(s is None for s in statuses):
         return DRIFT_ERROR
+    if all(s == STATUS_UNTRACKED for s in statuses):
+        # No observation surface tracks this UETR at all — the canonical
+        # store is the only record; that's divergence, not agreement.
+        return DRIFT_DIVERGED
     if rails_status == uv_status == ledger_status:
         return DRIFT_AGREED
     ranks = {
@@ -631,8 +641,15 @@ class GlobalLedgerSyncOrchestrator:
         obs = SourceObservation(source=source, endpoint=url)
         try:
             body = self._http(url, {"Accept": "application/json"}, self._http_timeout)
+        except GlobalLedgerSyncError as exc:
+            # A 404 from a reachable source means "this source has no record
+            # of this UETR" — real divergence, not an infrastructure error.
+            if str(exc).startswith("HTTP 404"):
+                obs.status = "UNTRACKED"
+                return obs
+            obs.error = f"{type(exc).__name__}: {exc}"
+            return obs
         except (
-            GlobalLedgerSyncError,
             urllib.error.URLError,
             ValueError,
             TypeError,
@@ -643,10 +660,32 @@ class GlobalLedgerSyncOrchestrator:
             obs.error = f"{type(exc).__name__}: {exc}"
             return obs
         obs.raw = body
+        if isinstance(body, dict) and body.get("success") is False:
+            # The source answered deterministically that it has no record —
+            # e.g. FastAPI ``search/{uetr}`` returns ``success: false`` with
+            # null status fields for UETRs it does not track.
+            obs.status = "UNTRACKED"
+            return obs
         status_raw: Any = None
         if isinstance(body, dict):
-            # Accept several common field names; first non-empty wins.
-            for key in ("status", "state", "Status", "State"):
+            # Accept the real field names emitted by the deployed KoreNet
+            # surfaces; first non-empty wins.  ``status``/``state`` are the
+            # generic contract (e.g. SWIFT gpi tracker), ``uvState`` is the
+            # UV ladder (``/api/v1/uetr/uv/search/{uetr}``), ``koreStatus``
+            # is the kore-ledger sync state and ``coreStatus`` the core
+            # banking state (``/api/v1/uetr/search/{uetr}``), ``gpiStatus`` /
+            # ``apoState`` are rail-side fallbacks.
+            for key in (
+                "status",
+                "state",
+                "Status",
+                "State",
+                "uvState",
+                "koreStatus",
+                "coreStatus",
+                "gpiStatus",
+                "apoState",
+            ):
                 if key in body and body[key] is not None:
                     status_raw = body[key]
                     break

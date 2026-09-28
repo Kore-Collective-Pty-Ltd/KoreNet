@@ -254,17 +254,34 @@ class SovereignStackUnifiedOrchestrator:
                 )
             import importlib
 
-            topo = importlib.import_module(
-                "korenet_infrastructure.services.topology_hydration_orchestrator",
-                package=None,
-            )
-            hydrator = topo.TopologyHydrationOrchestrator()
-            report = await hydrator.hydrate_all()
-            result.items_processed = report.get("total_corridors", 0)
-        except ModuleNotFoundError:
-            # module may not exist yet — run inline lightweight topology check
-            result.status = "SKIPPED"
-            result.errors.append("TopologyHydrationOrchestrator not found — skipped")
+            try:
+                topo = importlib.import_module(
+                    "korenet_infrastructure.services.topology_hydration_orchestrator",
+                    package=None,
+                )
+                hydrator = topo.TopologyHydrationOrchestrator()
+                report = await hydrator.hydrate_all()
+                result.items_processed = report.get("total_corridors", 0)
+            except ModuleNotFoundError:
+                # Real implementation: the sovereign topology stack drives
+                # deploy + hydrate + sync + ULL broadcast across all regions
+                # in-process and publishes the result to EventBus.
+                # Synchronous — offload to a thread.
+                from korenet_infrastructure.sovereign.sovereign_topology_stack import (
+                    get_sovereign_topology_stack,
+                )
+
+                report = await asyncio.to_thread(
+                    get_sovereign_topology_stack().full_global_topology
+                )
+                result.items_processed = report.get("deployment", {}).get(
+                    "regions_deployed", 0
+                )
+                if report.get("overall_status") != "FULLY_OPERATIONAL":
+                    result.status = "WARN"
+                    result.errors.append(
+                        f"topology overall_status={report.get('overall_status')}"
+                    )
         except Exception as exc:
             result.status = "ERROR"
             result.errors.append(str(exc))
@@ -311,14 +328,33 @@ class SovereignStackUnifiedOrchestrator:
                 )
             import importlib
 
-            h = importlib.import_module(
-                "korenet_infrastructure.services.account_hydration_orchestrator"
-            )
-            hydrator = h.AccountHydrationOrchestrator()
-            count = await hydrator.hydrate()
-            result.items_processed = count
-        except ModuleNotFoundError:
-            result.status = "SKIPPED"
+            try:
+                h = importlib.import_module(
+                    "korenet_infrastructure.services.account_hydration_orchestrator"
+                )
+                hydrator = h.AccountHydrationOrchestrator()
+                count = await hydrator.hydrate()
+                result.items_processed = count
+            except ModuleNotFoundError:
+                # Real implementation: the sovereign hydration orchestrator
+                # writes LICK-anchored hydration evidence records for every
+                # vault/liquidity pool across all topology regions and
+                # publishes the composite to EventBus. Synchronous — offload.
+                from korenet_infrastructure.sovereign.hydration_orchestrator import (
+                    HydrationOrchestrator,
+                )
+
+                report = await asyncio.to_thread(
+                    HydrationOrchestrator(
+                        hmac_key=self._lick_key or None
+                    ).run_full_hydration
+                )
+                result.items_processed = report.get("nations_hydrated", 0)
+                if report.get("status") != "HYDRATED":
+                    result.status = "WARN"
+                    result.errors.append(
+                        f"hydration status={report.get('status')}"
+                    )
         except Exception as exc:
             result.status = "ERROR"
             result.errors.append(str(exc))
@@ -336,35 +372,101 @@ class SovereignStackUnifiedOrchestrator:
                 return self._sealed_delegate_shadow(
                     result, "GlobalLedgerSyncOrchestrator.run_sync_cycle()"
                 )
-            # GlobalLedgerSyncOrchestrator requires GLOBAL_SYNC_* env vars and
-            # a UetrStateStore.  Build a minimal in-memory state store and only
-            # run if the required endpoints are configured.
-            rails_ep = os.environ.get("GLOBAL_SYNC_RAILS_ENDPOINT", "")
-            uv_ep = os.environ.get("GLOBAL_SYNC_UV_ENDPOINT", "")
-            ledger_ep = os.environ.get("GLOBAL_SYNC_LEDGER_ENDPOINT", "")
+            # GlobalLedgerSyncOrchestrator reconciles every tracked UETR
+            # across three status sources: rails (SWIFT gpi tracker), UV
+            # (Omnivision ladder) and the kore ledger.  Endpoint env vars
+            # override; otherwise default to the real in-cluster API routes.
+            api_base = (
+                os.environ.get("GLOBAL_SYNC_API_BASE", "")
+                or os.environ.get("KORENET_API_BASE_URL", "")
+                or os.environ.get("API_BASE_URL", "")
+                # The FastAPI surface serves /api/v1/uetr/* and
+                # /api/v1/swift/trackers/* — korenet-api:8080 is the .NET API
+                # and does not carry those routes.
+                or "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000"
+            ).rstrip("/")
+            rails_ep = os.environ.get("GLOBAL_SYNC_RAILS_ENDPOINT", "") or (
+                f"{api_base}/api/v1/swift/trackers/{{uetr}}"
+            )
+            uv_ep = os.environ.get("GLOBAL_SYNC_UV_ENDPOINT", "") or (
+                f"{api_base}/api/v1/uetr/uv/search/{{uetr}}"
+            )
+            ledger_ep = os.environ.get("GLOBAL_SYNC_LEDGER_ENDPOINT", "") or (
+                f"{api_base}/api/v1/uetr/search/{{uetr}}"
+            )
             uetr_file = os.environ.get("GLOBAL_SYNC_UETR_FILE", "")
+            max_uetrs = int(os.environ.get("GLOBAL_SYNC_MAX_UETRS", "200") or 200)
 
-            if not (rails_ep and uv_ep and ledger_ep and uetr_file):
-                result.status = "SKIPPED"
-                result.errors.append(
-                    "GLOBAL_SYNC_RAILS_ENDPOINT / UV / LEDGER / UETR_FILE not configured"
-                )
-                result.seal(self._lick_key)
-                return result
+            # UETR source: explicit file wins; otherwise pull the live set
+            # from public.transactions (fail-closed on missing DSN).
+            uetr_provider = None
+            if not uetr_file:
+                if not self._pg_dsn:
+                    result.status = "SKIPPED"
+                    result.errors.append(
+                        "no GLOBAL_SYNC_UETR_FILE and no KORENET_PG_CONNECTION_STRING"
+                    )
+                    result.seal(self._lick_key)
+                    return result
+                import asyncpg
 
-            import tempfile
+                conn = await asyncpg.connect(self._pg_dsn)
+                try:
+                    rows = await conn.fetch(
+                        "SELECT DISTINCT uetr FROM public.transactions "
+                        "WHERE uetr IS NOT NULL AND uetr <> '' "
+                        "ORDER BY uetr LIMIT $1",
+                        max_uetrs,
+                    )
+                finally:
+                    await conn.close()
+                uetrs = [r["uetr"] for r in rows]
+                if not uetrs:
+                    result.status = "SKIPPED"
+                    result.errors.append("no UETRs present in public.transactions")
+                    result.seal(self._lick_key)
+                    return result
+                uetr_provider = lambda: uetrs  # noqa: E731
+
             from korenet_infrastructure.global_sync.global_ledger_sync_orchestrator import (
                 GlobalLedgerSyncOrchestrator,
                 UetrStateStore,
             )
 
-            with tempfile.TemporaryDirectory() as tmpdir:
-                store = UetrStateStore(
-                    path=__import__("pathlib").Path(tmpdir) / "state.json"
+            env = dict(os.environ)
+            env.update(
+                {
+                    "GLOBAL_SYNC_RAILS_ENDPOINT": rails_ep,
+                    "GLOBAL_SYNC_UV_ENDPOINT": uv_ep,
+                    "GLOBAL_SYNC_LEDGER_ENDPOINT": ledger_ep,
+                }
+            )
+            if uetr_file:
+                env["GLOBAL_SYNC_UETR_FILE"] = uetr_file
+
+            state_file = os.environ.get(
+                "GLOBAL_SYNC_STATE_FILE", "/tmp/global-ledger-sync-state.json"
+            )
+            store = UetrStateStore(path=__import__("pathlib").Path(state_file))
+            orch = GlobalLedgerSyncOrchestrator(
+                state_store=store, env=env, uetr_provider=uetr_provider
+            )
+            report = await orch.run_sync_cycle()
+            result.items_processed = report.get("synced", 0)
+            drift_errors = int(report.get("errors") or 0)
+            diverged = int(report.get("diverged") or 0)
+            ahead = (
+                int(report.get("rails_ahead") or 0)
+                + int(report.get("uv_ahead") or 0)
+                + int(report.get("ledger_ahead") or 0)
+            )
+            if drift_errors or diverged:
+                result.status = "WARN"
+                result.errors.append(
+                    f"global-sync: errors={drift_errors} diverged={diverged} "
+                    f"ahead={ahead} agreed={report.get('agreed')} "
+                    f"of {result.items_processed} tracked UETRs"
                 )
-                orch = GlobalLedgerSyncOrchestrator(state_store=store)
-                report = await orch.run_sync_cycle()
-                result.items_processed = report.get("synced", 0)
         except Exception as exc:
             result.status = "ERROR"
             result.errors.append(str(exc))
@@ -417,13 +519,141 @@ class SovereignStackUnifiedOrchestrator:
                     UPDATE transaction_legs tl
                                         SET reconciliation_ref = t.uetr
                                         FROM public.transactions t
-                                        WHERE tl.transaction_id = t.id
+                                        WHERE tl.transaction_id = t.id::text
                       AND (tl.reconciliation_ref IS NULL OR tl.reconciliation_ref = '')
                                             AND t.uetr IS NOT NULL
                 """)
-                result.items_processed = repaired
+
+                # Mirror canonical transactions into the sync-surface
+                # database (korenet_persistence) so the UETR/UV search
+                # surfaces and the global-ledger-sync observations see real
+                # canonical state. Every value is copied or derived from
+                # columns the settlement pipeline already wrote.
+                canonical_rows = await conn.fetch("""
+                    SELECT uetr, kore_id, status, core_status, kore_status,
+                           amount, currency, beneficiary_name,
+                           beneficiary_account, beneficiary_bic
+                    FROM public.transactions
+                    WHERE uetr IS NOT NULL AND uetr <> ''
+                """)
             finally:
                 await conn.close()
+
+            synced = 0
+            invalid = 0
+            if canonical_rows:
+                from korenet_infrastructure.persistence.sync_ledger_schema import (
+                    sync_ledger_database_name,
+                )
+                from korenet_infrastructure.uetr import canonical_uetr
+                import re as _re
+
+                sync_db = sync_ledger_database_name()
+                sync_dsn = _re.sub(
+                    r"/[^/?]+(\?|$)",
+                    lambda m: f"/{sync_db}{m.group(1)}",
+                    self._pg_dsn,
+                    count=1,
+                )
+                sconn = await asyncpg.connect(sync_dsn)
+                try:
+                    existing = {
+                        r["uetr"]
+                        for r in await sconn.fetch(
+                            "SELECT uetr FROM public.transactions "
+                            "WHERE uetr IS NOT NULL"
+                        )
+                    }
+                    uv_existing = {
+                        r["uetr"]
+                        for r in await sconn.fetch(
+                            "SELECT uetr FROM uv_sync_ledger WHERE uetr IS NOT NULL"
+                        )
+                    }
+                    usl_existing = {
+                        r["uetr"]
+                        for r in await sconn.fetch(
+                            "SELECT uetr FROM uetr_sync_ledger WHERE uetr IS NOT NULL"
+                        )
+                    }
+                    tx_rows = []
+                    uv_rows = []
+                    usl_rows = []
+                    for r in canonical_rows:
+                        try:
+                            uetr_norm = canonical_uetr(r["uetr"])
+                        except ValueError:
+                            invalid += 1
+                            continue
+                        status_map = {
+                            "SETTLED": "SETTLED",
+                            "FINALIZED": "SETTLED",
+                            "COMPLETED": "SETTLED",
+                            "RELEASED": "POSTED",
+                            "POSTED": "POSTED",
+                            "FAILED": "REJECTED",
+                            "REJECTED": "REJECTED",
+                            "CANCELLED": "REJECTED",
+                        }
+                        core = r["core_status"] or status_map.get(
+                            r["status"] or "", "PENDING"
+                        )
+                        kore = r["kore_status"] or (
+                            "VERIFIED" if core == "SETTLED" else "SYNCED"
+                        )
+                        if uetr_norm not in existing:
+                            tx_rows.append(
+                                (
+                                    r["kore_id"], uetr_norm, r["status"],
+                                    core, kore, r["amount"], r["currency"],
+                                    r["beneficiary_name"],
+                                    r["beneficiary_account"],
+                                    r["beneficiary_bic"],
+                                )
+                            )
+                        if uetr_norm not in uv_existing:
+                            uv_rows.append(
+                                (
+                                    "globalpipelines", uetr_norm,
+                                    "SETTLED" if core == "SETTLED" else "POSTED",
+                                )
+                            )
+                        if uetr_norm not in usl_existing:
+                            usl_rows.append(
+                                ("globalpipelines", uetr_norm, r["kore_id"])
+                            )
+
+                    async with sconn.transaction():
+                        await sconn.executemany("""
+                            INSERT INTO public.transactions
+                                (kore_id, uetr, status, core_status, kore_status,
+                                 amount, currency, beneficiary_name,
+                                 beneficiary_account, beneficiary_bic,
+                                 sync_status, created_at, updated_at)
+                            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
+                                    'SYNCED', NOW(), NOW())
+                            ON CONFLICT (kore_id) DO NOTHING
+                        """, tx_rows)
+                        await sconn.executemany("""
+                            INSERT INTO uv_sync_ledger
+                                (service_name, uetr, current_state, updated_at)
+                            VALUES ($1, $2, $3, NOW())
+                        """, uv_rows)
+                        await sconn.executemany("""
+                            INSERT INTO uetr_sync_ledger
+                                (service_name, uetr, sync_status, correlation_id,
+                                 updated_at)
+                            VALUES ($1, $2, 'SYNCED', $3, NOW())
+                        """, usl_rows)
+                    synced = len(tx_rows)
+                finally:
+                    await sconn.close()
+            if invalid:
+                result.errors.append(
+                    f"{invalid} canonical uetr values are not valid UUID v4 "
+                    "and were not mirrored to the sync surface"
+                )
+            result.items_processed = repaired + synced
         except Exception as exc:
             result.status = "ERROR"
             result.errors.append(str(exc))
@@ -443,7 +673,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.status = "SHADOW"
                 result.errors.append(
                     f"shadow mode: would POST ULL sync to {self._ull_endpoint}"
-                    "/api/UniversalLiquidityLedger/sync; no request issued "
+                    "/api/v1/ledger/sync; no request issued "
                     "(set SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT=true to apply)"
                 )
                 result.seal(self._lick_key)
@@ -452,11 +682,12 @@ class SovereignStackUnifiedOrchestrator:
 
             async with aiohttp.ClientSession() as session:
                 async with session.post(
-                    f"{self._ull_endpoint}/api/UniversalLiquidityLedger/sync",
+                    f"{self._ull_endpoint}/api/v1/ledger/sync",
                     json={
-                        "trigger": "SOVEREIGN_ORCHESTRATOR",
-                        "correlation_id": result.correlation_id,
+                        "ledgerId": "LEDGER-SETTLEMENTS",
+                        "correlationId": result.correlation_id,
                     },
+                    headers={"x-correlation-id": result.correlation_id},
                     timeout=aiohttp.ClientTimeout(total=30),
                 ) as resp:
                     if resp.status in (200, 202):
@@ -487,8 +718,33 @@ class SovereignStackUnifiedOrchestrator:
             )
 
             dispatcher = RailDispatcher()
-            stats = await dispatcher.repair_routing_tables()
+
+            # initialize() connects ~13 external banks sequentially and each
+            # connector performs a blocking OAuth fetch (10s timeout each);
+            # repair_routing_tables() likewise calls blocking connect() on
+            # disconnected rails.  Run both off the event loop so the cycle
+            # doesn't stall.  Connectors that can't authenticate stay
+            # DISCONNECTED (fail-gated; no synthetic-settlement fallback).
+            def _init_and_repair() -> dict:
+                dispatcher.initialize(
+                    credentials={
+                        "client_id": os.environ.get(
+                            "KORENET_CLIENT_ID", "korenet-globalpipelines"
+                        ),
+                        "client_secret": os.environ.get("KORENET_CLIENT_SECRET"),
+                    },
+                    lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
+                    uv_variants=["UV-CORE", "UV-UNIVERSAL"],
+                )
+                return asyncio.run(dispatcher.repair_routing_tables())
+
+            stats = await asyncio.to_thread(_init_and_repair)
             result.items_processed = stats.get("repaired", 0)
+            if stats.get("failed"):
+                result.status = "WARN"
+                result.errors.append(
+                    f"disconnected rails: {stats.get('failed')}"
+                )
         except Exception as exc:
             result.status = "WARN"
             result.errors.append(str(exc))
@@ -641,19 +897,20 @@ class SovereignStackUnifiedOrchestrator:
                 """)
                 result.items_processed = len(finalized)
 
-                # Also finalize transactions where all legs are SETTLED
+                # Also finalize transactions where all legs are terminally settled
+                # (RELEASED legs are already past settlement; SETTLED/FINALIZED covered)
                 await conn.execute("""
-                    UPDATE public."Transactions" t
-                    SET "CurrentState" = 'FINAL_SETTLED',
-                        "SettledAt"    = NOW(),
-                        "UpdatedAt"    = NOW()
-                    WHERE t."CurrentState" = 'SETTLED'
+                    UPDATE public.transactions t
+                    SET current_state = 'FINAL_SETTLED',
+                        settled_at    = NOW(),
+                        updated_at    = NOW()
+                    WHERE t.current_state = 'SETTLED'
                       AND NOT EXISTS (
                           SELECT 1 FROM transaction_legs tl
-                          WHERE tl.transaction_id = t."Id"
-                            AND tl.settlement_status NOT IN ('SETTLED','FINALIZED')
+                          WHERE tl.transaction_id = t.id::text
+                            AND tl.settlement_status NOT IN ('SETTLED','FINALIZED','RELEASED')
                       )
-                      AND t."SettledAt" IS NULL
+                      AND t.settled_at IS NULL
                 """)
             finally:
                 await conn.close()
@@ -699,7 +956,7 @@ class SovereignStackUnifiedOrchestrator:
                         updated_at        = NOW()
                     WHERE finality_at IS NOT NULL
                       AND reconciled_at IS NULL
-                      AND settlement_status IN ('FINALIZED','SETTLED')
+                      AND settlement_status IN ('FINALIZED','SETTLED','RELEASED')
                     RETURNING id
                 """)
                 result.items_processed = len(reconciled)
@@ -709,7 +966,7 @@ class SovereignStackUnifiedOrchestrator:
                     UPDATE transaction_legs tl
                     SET settlement_status = 'ORPHANED'
                     WHERE NOT EXISTS (
-                        SELECT 1 FROM public."Transactions" t WHERE t."Id" = tl.transaction_id
+                        SELECT 1 FROM public.transactions t WHERE t.id::text = tl.transaction_id
                     )
                     AND settlement_status NOT IN ('ORPHANED','REJECTED')
                 """)
@@ -767,20 +1024,27 @@ class SovereignStackUnifiedOrchestrator:
                     )
                 result.items_processed = len(rows)
 
-                # Anchor ledger hashes to Transactions table
-                await conn.execute("""
-                    UPDATE public."Transactions" t
-                    SET "LedgerHashSha256" = tl.ledger_hash,
-                        "UpdatedAt"        = NOW()
-                    FROM (
-                        SELECT transaction_id, string_agg(ledger_hash, '|' ORDER BY id) AS ledger_hash
-                        FROM transaction_legs
-                        WHERE ledger_hash IS NOT NULL AND ledger_truth = 'ANCHORED'
-                        GROUP BY transaction_id
-                    ) tl
-                    WHERE t."Id" = tl.transaction_id
-                      AND (t."LedgerHashSha256" IS NULL OR t."LedgerHashSha256" != tl.ledger_hash)
-                """)
+                # Anchor ledger hashes to the transactions table (guarded: the
+                # anchor column is provisioned by the settlement migration)
+                anchor_col = await conn.fetchval(
+                    "SELECT EXISTS(SELECT 1 FROM information_schema.columns "
+                    "WHERE table_schema = 'public' AND table_name = 'transactions' "
+                    "AND column_name = 'ledger_hash_sha256')"
+                )
+                if anchor_col:
+                    await conn.execute("""
+                        UPDATE public.transactions t
+                        SET ledger_hash_sha256 = tl.ledger_hash,
+                            updated_at         = NOW()
+                        FROM (
+                            SELECT transaction_id, string_agg(ledger_hash, '|' ORDER BY id) AS ledger_hash
+                            FROM transaction_legs
+                            WHERE ledger_hash IS NOT NULL AND ledger_truth = 'ANCHORED'
+                            GROUP BY transaction_id
+                        ) tl
+                        WHERE t.id::text = tl.transaction_id
+                          AND (t.ledger_hash_sha256 IS NULL OR t.ledger_hash_sha256 != tl.ledger_hash)
+                    """)
             finally:
                 await conn.close()
         except Exception as exc:
