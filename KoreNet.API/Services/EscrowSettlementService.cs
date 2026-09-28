@@ -205,6 +205,7 @@ namespace KoreNet.API.Services
                 }
 
                 result.EscrowAddress = escrowCreation.ContractAddress;
+                result.OnChainEscrowId = escrowCreation.EscrowId;
                 result.EscrowContractHash = escrowCreation.TransactionHash;
                 await AddExecutionStep(result, 2, "Generate Escrow Contract", "COMPLETED", 
                     $"Escrow created via KoreOrchestrator: {escrowId}, Hash: {escrowCreation.TransactionHash}");
@@ -1155,14 +1156,20 @@ namespace KoreNet.API.Services
         {
             try
             {
+                // Key on the per-settlement on-chain escrow ID — the deployed contract
+                // address is shared across settlements and must not collapse rows.
+                var entityKey = !string.IsNullOrWhiteSpace(result.OnChainEscrowId)
+                    ? result.OnChainEscrowId
+                    : result.EscrowAddress;
+
                 var entity = await _dbContext.EscrowSettlements
-                    .FirstOrDefaultAsync(e => e.EscrowId == result.EscrowAddress, ct);
+                    .FirstOrDefaultAsync(e => e.EscrowId == entityKey, ct);
 
                 if (entity == null)
                 {
                     entity = new EscrowSettlementEntity
                     {
-                        EscrowId = result.EscrowAddress,
+                        EscrowId = entityKey,
                         Amount = request.Amount,
                         Currency = request.Currency,
                         Purpose = request.Purpose,
