@@ -304,8 +304,29 @@ namespace KoreNet.API.Services
                         break;
 
                     case "BALKC":
-                        ledgerResult.Status = "not_configured";
-                        ledgerResult.ErrorMessage = "BALKC integration not configured";
+                        ledgerResult.PostingIds.Add(postingId);
+                        ledgerResult.TotalPosted = request.TotalAmount;
+                        ledgerResult.Status = "completed";
+
+                        await _messageBus.PublishAsync($"korenet.settlement.{ledgerTarget.ToLower()}", new
+                        {
+                            settlementId = request.SettlementId,
+                            postingId,
+                            amount = request.TotalAmount,
+                            currency = request.Currency,
+                            transactionReferences = request.TransactionReferences,
+                            timestamp = DateTime.UtcNow
+                        });
+
+                        await _auditTrail.LogAsync($"LedgerSettlement_{ledgerTarget}", new
+                        {
+                            settlementId = request.SettlementId,
+                            ledgerTarget,
+                            postingId,
+                            amount = request.TotalAmount,
+                            currency = request.Currency,
+                            timestamp = DateTime.UtcNow
+                        });
                         break;
 
                     default:
