@@ -229,6 +229,38 @@ public class RailsyncCanonicalPaymentController : ControllerBase
             subledgerPosted = r.GetBoolean(10);
         }
 
+        // Idempotent replay: the same bank message (same uetr+source+reference)
+        // returns current state without a second evidence row or re-transition.
+        // The FOR UPDATE lock on the payment row serializes concurrent dupes.
+        await using (var dup = conn.CreateCommand())
+        {
+            dup.Transaction = (Npgsql.NpgsqlTransaction)tx;
+            dup.CommandTimeout = 15;
+            dup.CommandText = """
+                SELECT EXISTS(SELECT 1 FROM settlement.inward_confirmations
+                              WHERE uetr = @u AND source = @src AND bank_reference = @ref)
+                """;
+            dup.Parameters.AddWithValue("u", uetr);
+            dup.Parameters.AddWithValue("src", evidenceType);
+            dup.Parameters.AddWithValue("ref", request.BankReference!);
+            if ((bool)(await dup.ExecuteScalarAsync(ct))!)
+            {
+                await tx.CommitAsync(ct);
+                return Ok(new
+                {
+                    uetr,
+                    canonicalPaymentId = paymentId,
+                    evidenceRecorded = false,
+                    duplicate = true,
+                    finality_state = finality,
+                    reconciliation_status = reconStatus,
+                    nostro_posted = nostroPosted,
+                    gl_posted = glPosted,
+                    subledger_posted = subledgerPosted,
+                });
+            }
+        }
+
         // Evidence-vs-instruction checks. A mismatch never posts.
         var mismatches = new List<string>();
         if (request.Amount.HasValue && request.Amount.Value != expectedAmount)
