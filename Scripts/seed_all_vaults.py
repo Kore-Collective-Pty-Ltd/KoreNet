@@ -63,12 +63,11 @@ def _load_external_vault_defs(seen_ids):
             if not vid or vid in seen_ids:
                 continue
             seen_ids.add(vid)
-            balance = _num(
-                reg.get("initialBalanceUSD")
-                or reg.get("declaredBalanceUSD")
-                or reg.get("initialBalance")
-                or reg.get("initialBalanceZAR")
-            )
+            balance = 0
+            for key, value in reg.items():
+                if key.startswith(("declaredBalance", "initialBalance")) and value is not None:
+                    balance = _num(value)
+                    break
             nostro_ref = reg.get("nostroRef") or ""
             nostro_parts = nostro_ref.split("-")
             nostro_ccy = nostro_parts[-2] if len(nostro_parts) >= 3 else None
