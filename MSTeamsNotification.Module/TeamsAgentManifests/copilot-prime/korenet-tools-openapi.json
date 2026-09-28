@@ -989,7 +989,7 @@
       "get": {
         "operationId": "listMcpServers",
         "summary": "List all MCP servers in the mesh",
-        "description": "Returns every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one.",
+        "description": "Returns every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, bank, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one.",
         "responses": { "200": { "description": "MCP catalog.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },
@@ -1019,6 +1019,17 @@
         "summary": "Get treasury liquidity coverage",
         "description": "Treasury liquidity-coverage snapshot (LCR / coverage ratios) from the treasury-os service. Read-only.",
         "responses": { "200": { "description": "Liquidity coverage snapshot.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/pipeline-project": {
+      "get": {
+        "operationId": "getPipelineProject",
+        "summary": "Get PipelineProject scope and verification state",
+        "description": "Return the operator-supplied PipelineProject domain map, authority boundary, orchestrator routing, and evidence/verification states. Read-only. Preserve VERIFIED, NOT_VERIFIED, false, and verificationRequired exactly; do not infer readiness or authority. Include correlationId when tracing.",
+        "parameters": [
+          { "name": "correlationId", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Correlation id for tracing." }
+        ],
+        "responses": { "200": { "description": "PipelineProject grounding payload.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },
     "/api/v1/fabric/query": {

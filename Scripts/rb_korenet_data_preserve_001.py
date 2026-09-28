@@ -258,44 +258,61 @@ def main() -> None:
                         "rowsSha256": digest_rows(rows),
                     }
 
-    with connect_postgres(crm_connection) as connection:
-        connection.set_session(readonly=True)
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT table_name FROM information_schema.tables "
-                "WHERE table_schema = 'public' "
-                "AND table_name <> ALL(%s) ORDER BY table_name",
-                (list(CRM_INTERNAL_TABLES),),
-            )
-            crm_tables = [_col0(row) for row in cursor.fetchall()]
-            for name in crm_tables:
-                qualified = f'korenet_crm.public."{name}"'
-                cursor.execute(
-                    f'SELECT row_to_json(t) FROM public."{name}" t'
-                )
-                rows = [_col0(row) for row in cursor.fetchall()]
-                document["crmExports"][qualified] = {
-                    "rowCount": len(rows),
-                    "rowsSha256": digest_rows(rows),
-                    "rows": rows,
-                }
-            cursor.execute(
-                "SELECT column_name FROM information_schema.columns "
-                "WHERE table_schema = 'public' AND table_name = %s "
-                "ORDER BY ordinal_position",
-                (CRM_EMPLOYEE_TABLE,),
-            )
-            employee_columns = [_col0(row) for row in cursor.fetchall()]
-            employee_export = document["crmExports"].get(
-                f'korenet_crm.public."{CRM_EMPLOYEE_TABLE}"', {}
-            )
-            document["crmEmployeeSnapshot"] = {
-                "table": CRM_EMPLOYEE_TABLE,
-                "rowCount": employee_export.get("rowCount", 0),
-                "columnCount": len(employee_columns),
-                "columnsSha256": digest_rows(employee_columns),
-                "columns": employee_columns,
-            }
+    # A live migrator periodically takes AccessExclusiveLock on crm_* tables;
+    # the single readonly txn deadlocks against it. Retry the whole CRM export
+    # (pgcode 40P01) — a short ALTER window eventually leaves a gap.
+    crm_done = False
+    for crm_attempt in range(1, 8):
+        try:
+            with connect_postgres(crm_connection) as connection:
+                connection.set_session(readonly=True)
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "SELECT table_name FROM information_schema.tables "
+                        "WHERE table_schema = 'public' "
+                        "AND table_name <> ALL(%s) ORDER BY table_name",
+                        (list(CRM_INTERNAL_TABLES),),
+                    )
+                    crm_tables = [_col0(row) for row in cursor.fetchall()]
+                    for name in crm_tables:
+                        qualified = f'korenet_crm.public."{name}"'
+                        cursor.execute(
+                            f'SELECT row_to_json(t) FROM public."{name}" t'
+                        )
+                        rows = [_col0(row) for row in cursor.fetchall()]
+                        document["crmExports"][qualified] = {
+                            "rowCount": len(rows),
+                            "rowsSha256": digest_rows(rows),
+                            "rows": rows,
+                        }
+                    cursor.execute(
+                        "SELECT column_name FROM information_schema.columns "
+                        "WHERE table_schema = 'public' AND table_name = %s "
+                        "ORDER BY ordinal_position",
+                        (CRM_EMPLOYEE_TABLE,),
+                    )
+                    employee_columns = [_col0(row) for row in cursor.fetchall()]
+                    employee_export = document["crmExports"].get(
+                        f'korenet_crm.public."{CRM_EMPLOYEE_TABLE}"', {}
+                    )
+                    document["crmEmployeeSnapshot"] = {
+                        "table": CRM_EMPLOYEE_TABLE,
+                        "rowCount": employee_export.get("rowCount", 0),
+                        "columnCount": len(employee_columns),
+                        "columnsSha256": digest_rows(employee_columns),
+                        "columns": employee_columns,
+                    }
+            crm_done = True
+            break
+        except psycopg2.Error as exc:
+            if getattr(exc, "pgcode", None) == "40P01" and crm_attempt < 7:
+                import time as _time
+
+                _time.sleep(min(2 ** crm_attempt, 30))
+                continue
+            raise
+    if not crm_done:
+        fail("crm export exhausted retries against deadlock")
 
     digest = hashlib.sha256(canonical(document)).hexdigest()
     summary = {
