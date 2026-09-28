@@ -35,8 +35,36 @@ COPY config/vaults/csrb-currency-vault-pairing.v1.yaml ./config/vaults/csrb-curr
 
 # Source-tree scripts registered in dist but absent from the base image.
 COPY Scripts/seed_all_vaults.py ./Scripts/seed_all_vaults.py
+# Base image ships a stale copy that KeyErrors on RealDictCursor rows.
+COPY Scripts/rb_korenet_data_preserve_001.py ./Scripts/rb_korenet_data_preserve_001.py
 COPY Scripts/master_vault_hydrate_topology.py ./Scripts/master_vault_hydrate_topology.py
 COPY Scripts/korenet_lick_client.py ./Scripts/korenet_lick_client.py
 
 RUN chown -R mcpuser:mcpgroup /app/dist /app/Scripts /app/config 2>/dev/null || true
+USER mcpuser
+
+# Master-vault sync deps absent from the base image: the sovereign sync +
+# topology orchestrator modules and the umbrella chart root (Chart.yaml /
+# values.yaml — the image previously shipped only charts/).
+COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
+COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py
+COPY korenet_infrastructure/sovereign/_evidence.py ./korenet_infrastructure/sovereign/_evidence.py
+COPY korenet_infrastructure/sovereign/master_vault_sync.py ./korenet_infrastructure/sovereign/master_vault_sync.py
+COPY korenet_infrastructure/sovereign/topology_orchestrator.py ./korenet_infrastructure/sovereign/topology_orchestrator.py
+COPY Infrastructure/helm/KoreNet-umbrella/Chart.yaml ./Infrastructure/helm/KoreNet-umbrella/Chart.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/values.yaml ./Infrastructure/helm/KoreNet-umbrella/values.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/ ./Infrastructure/helm/KoreNet-umbrella/charts/
+
+RUN chown -R mcpuser:mcpgroup /app/korenet_infrastructure /app/Infrastructure 2>/dev/null || true
+
+# EventBus singleton deps required by master_vault_sync (fail-closed publisher).
+COPY korenet_infrastructure/middleware/__init__.py ./korenet_infrastructure/middleware/__init__.py
+COPY korenet_infrastructure/middleware/auth_middleware.py ./korenet_infrastructure/middleware/auth_middleware.py
+COPY korenet_infrastructure/middleware/event_bus_connector.py ./korenet_infrastructure/middleware/event_bus_connector.py
+COPY korenet_infrastructure/middleware/event_bus_singleton.py ./korenet_infrastructure/middleware/event_bus_singleton.py
+COPY korenet_infrastructure/sovereign/teams_graph_integration.py ./korenet_infrastructure/sovereign/teams_graph_integration.py
+
+USER root
+RUN python -m pip install --no-cache-dir --break-system-packages "azure-eventhub==5.15.1" "fastapi==0.115.6"
+RUN chown -R mcpuser:mcpgroup /app/korenet_infrastructure 2>/dev/null || true
 USER mcpuser

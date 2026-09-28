@@ -674,6 +674,27 @@ async def agent_plugin_auth_dependency(
     return await middleware.require_agent_plugin_auth(request, credentials)
 
 
+async def bearer_auth_dependency(
+    request: Request,
+    credentials: Optional[HTTPAuthorizationCredentials] = Security(_bearer_scheme),
+) -> Dict[str, Any]:
+    """Resolve the app-scoped standard auth dependency.
+
+    Module-level endpoints (outside ``create_app``) cannot capture the
+    ``auth_mw`` closure, so this resolves it from ``app.state`` the same way
+    ``agent_plugin_auth_dependency`` does.
+    """
+    middleware = getattr(request.app.state, "auth_middleware", None)
+    if not isinstance(middleware, AuthMiddleware):
+        logger.error(
+            "Auth middleware is unavailable: path=%s", request.url.path
+        )
+        raise HTTPException(
+            status_code=503, detail="Authentication service unavailable"
+        )
+    return await middleware.require_auth(request, credentials)
+
+
 def require_auth(auth_engine: Any) -> AuthMiddleware:
     """Factory to create an AuthMiddleware instance."""
     return AuthMiddleware(auth_engine)

@@ -20,6 +20,7 @@ WORKDIR /app
 COPY --from=dependencies /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=dependencies /usr/local/bin /usr/local/bin
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
+COPY korenet_mtls_config.py /app/korenet_mtls_config.py
 COPY config/pipeline-project-domain-map.yaml /app/config/pipeline-project-domain-map.yaml
 COPY config/pipeline-project-m365.json /app/config/pipeline-project-m365.json
 COPY config/releases/korebank-uma-kma-korechain-payroll.v1.yaml /app/config/releases/korebank-uma-kma-korechain-payroll.v1.yaml

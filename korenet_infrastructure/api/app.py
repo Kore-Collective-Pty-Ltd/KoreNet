@@ -64,6 +64,7 @@ from ..middleware.auth_middleware import (
     PUBLIC_PATHS,
     AuthMiddleware,
     agent_plugin_auth_dependency,
+    bearer_auth_dependency,
 )
 from ..onboarding import BankOnboardingManager
 from ..persistence import get_database
@@ -2490,6 +2491,10 @@ def create_app(
     # Feature 1: Auth middleware enforcement
     auth_mw = AuthMiddleware(auth_engine=auth_engine)
     app.state.auth_middleware = auth_mw
+    # Real payment pipeline for module-level endpoints (PayShap/PASA/SAMOS
+    # surfaces live outside create_app and resolve these via app.state).
+    app.state.rail_dispatcher = rail_dispatcher
+    app.state.payment_interceptor = interceptor
 
     # ── Sovereign Engines Router ─────────────────────────────────
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
@@ -69859,8 +69864,175 @@ async def teams_deploy_dashboard():
 
 
 # ═══════════════════════════════════════════════════════════════════
+# Real Rail Submission — shared helper
+#
+# The PayShap/PASA engines below are presentation-layer record keepers.
+# Money movement ALWAYS goes through the real pipeline:
+#   KorePaymentInterceptor (15-stage) → RailDispatcher → rail connector
+# FAIL CLOSED: if the interceptor or rail is unavailable the endpoints
+# return the real failure state — never a fabricated COMPLETED.
+# ═══════════════════════════════════════════════════════════════════
+_PASA_RAIL_MAP: Dict[str, Any] = {
+    "EFT_CREDIT": BankingRailType.PASA_EFT,
+    "EFT_DEBIT": BankingRailType.DEBICHECK,
+    "AC_CREDIT": BankingRailType.PASA_EFT,
+    "RTC": BankingRailType.RTC,
+    "RTGS_SAMOS": BankingRailType.SAMOS_RTGS,
+    "PAYSHAP": BankingRailType.PAYSHAP,
+    "AEDO": BankingRailType.DEBICHECK,
+    "NAEDO": BankingRailType.DEBICHECK,
+    "CARD_PRESENT": BankingRailType.PASA_EFT,
+    "CARD_NOT_PRESENT": BankingRailType.PASA_EFT,
+    # Runbook rail labels → engine rail codes are resolved in _pasa_rail_code
+}
+
+_PASA_RAIL_LABEL_MAP: Dict[str, str] = {
+    "PASA": "EFT_CREDIT",
+    "PASA_EFT": "EFT_CREDIT",
+    "PASA_EFT_SAMEDAY": "EFT_CREDIT",
+    "SAMOS": "RTGS_SAMOS",
+    "SAMOS_RTGS": "RTGS_SAMOS",
+    "PAYSHAP": "PAYSHAP",
+    "RTC": "RTC",
+}
+
+
+def _get_payment_interceptor():
+    """App-scoped KorePaymentInterceptor (15-stage pipeline → RailDispatcher)."""
+    return getattr(app.state, "payment_interceptor", None)
+
+
+def _submit_via_real_rail(
+    *,
+    rail: BankingRailType,
+    sender_bank: str,
+    sender_bic: str,
+    sender_account: str,
+    receiver_bank: str,
+    receiver_bic: str,
+    receiver_account: str,
+    amount: float,
+    currency: str = "ZAR",
+    reference: str = "",
+    urgency: str = "normal",
+    receiver_branch: str = "",
+) -> Dict[str, Any]:
+    """Submit a payment through the real KoreNet rail pipeline.
+
+    FAIL CLOSED: returns the real pipeline state. If the interceptor or the
+    external rail is unavailable the caller sees FAILED/REJECTED — a rail
+    status is never fabricated.
+    """
+    interceptor = _get_payment_interceptor()
+    if interceptor is None:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "Real rail pipeline unavailable",
+                "hint": "KorePaymentInterceptor not initialised — payment not submitted",
+            },
+        )
+    txn = interceptor.process_payment(
+        amount=float(amount),
+        currency=currency,
+        sender_name=sender_bank,
+        sender_bic=sender_bic,
+        sender_account=sender_account,
+        receiver_bic=receiver_bic,
+        beneficiary_name=receiver_bank,
+        beneficiary_account=receiver_account,
+        beneficiary_bank=receiver_bank,
+        beneficiary_branch=receiver_branch,
+        payment_type=rail.value,
+        urgency=urgency,
+        banking_rail=rail,
+    )
+    rd = (txn.metadata or {}).get("rail_dispatch") or {}
+    return {
+        "status": txn.state.value,
+        "kore_id": txn.kore_id,
+        "uetr": txn.uetr,
+        "amount": float(amount),
+        "currency": currency,
+        "rail": rail.value,
+        "external_rail": bool(rd),
+        "rail_payment_id": rd.get("rail_payment_id", ""),
+        "rail_status": rd.get("rail_status", ""),
+        "settlement_reference": rd.get("settlement_reference", ""),
+        "settlement_date": rd.get("settlement_date", ""),
+        "sarb_reference": rd.get("sarb_reference", ""),
+        "confirmation_number": rd.get("confirmation_number", ""),
+        "error_code": rd.get("error_code", ""),
+        "error_message": rd.get("error_message", ""),
+        "reference": reference,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def _rail_submit_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalise runbook/connector submit payloads to engine field names."""
+    beneficiary = payload.get("beneficiary") or {}
+    sender = payload.get("sender") or {}
+    return {
+        "sender_bank": payload.get("sender_bank")
+        or sender.get("bank")
+        or payload.get("sourceVault", ""),
+        "sender_bic": payload.get("sender_bic")
+        or payload.get("senderBic")
+        or sender.get("swiftBic")
+        or sender.get("bic", ""),
+        "sender_account": payload.get("sender_account")
+        or sender.get("account")
+        or payload.get("sourceVault", ""),
+        "sender_branch": payload.get("sender_branch") or sender.get("branch", ""),
+        "receiver_bank": payload.get("receiver_bank") or beneficiary.get("bank", ""),
+        "receiver_bic": payload.get("receiver_bic")
+        or beneficiary.get("swiftBic")
+        or beneficiary.get("bic", ""),
+        "receiver_account": payload.get("receiver_account")
+        or beneficiary.get("account", ""),
+        "receiver_branch": payload.get("receiver_branch")
+        or payload.get("beneficiary_branch")
+        or payload.get("beneficiaryBranch")
+        or beneficiary.get("branch")
+        or beneficiary.get("branchCode")
+        or payload.get("destinationBranch", ""),
+        "receiver_proxy": payload.get("receiver_proxy")
+        or beneficiary.get("proxy")
+        or payload.get("proxyId", ""),
+        "proxy_type": payload.get("proxy_type")
+        or payload.get("proxyType")
+        or beneficiary.get("proxyType", "MOBILE"),
+        "amount": payload.get("amount", 0.0),
+        "currency": payload.get("currency", "ZAR"),
+        "reference": payload.get("reference", ""),
+        "mandate_id": payload.get("mandate_id", ""),
+    }
+
+
+# ═══════════════════════════════════════════════════════════════════
 # PayShap Endpoints — Instant Payments (SA)
 # ═══════════════════════════════════════════════════════════════════
+def _payshap_real_submit(**kwargs: Any) -> Dict[str, Any]:
+    """PayShap submissions → real rail pipeline."""
+    return _submit_via_real_rail(
+        rail=BankingRailType.PAYSHAP, urgency="express", **kwargs
+    )
+
+
+def _pasa_real_submit(**kwargs: Any) -> Dict[str, Any]:
+    """PASA crossings → real rail pipeline (maps engine rail codes)."""
+    rail_code = kwargs.pop("rail_code", "")
+    rail_enum = _PASA_RAIL_MAP.get(rail_code, BankingRailType.PASA_EFT)
+    return _submit_via_real_rail(
+        rail=rail_enum,
+        urgency=(
+            "urgent" if rail_enum == BankingRailType.SAMOS_RTGS else "normal"
+        ),
+        **kwargs,
+    )
+
+
 _payshap = None
 
 
@@ -69869,7 +70041,7 @@ def _get_payshap():
     if _payshap is None:
         from korenet_infrastructure.sovereign.payshap_endpoints import PayShapEngine
 
-        _payshap = PayShapEngine()
+        _payshap = PayShapEngine(real_submitter=_payshap_real_submit)
         _payshap.initialize()
     return _payshap
 
@@ -69882,16 +70054,21 @@ async def payshap_dashboard():
 
 @app.post("/api/v1/payshap/send")
 async def payshap_send(payload: dict = {}):
-    """Send a PayShap instant payment."""
-    return _get_payshap().send_instant_payment(
-        sender_bank=payload.get("sender_bank", ""),
-        sender_bic=payload.get("sender_bic", ""),
-        sender_account=payload.get("sender_account", ""),
-        receiver_bank=payload.get("receiver_bank", ""),
-        receiver_bic=payload.get("receiver_bic", ""),
-        receiver_account=payload.get("receiver_account", ""),
-        amount=payload.get("amount", 0.0),
-        reference=payload.get("reference", ""),
+    """Send a PayShap instant payment via the real rail pipeline."""
+    p = _rail_submit_payload(payload)
+    engine = _get_payshap()
+    return await asyncio.to_thread(
+        engine.send_instant_payment,
+        sender_bank=p["sender_bank"],
+        sender_bic=p["sender_bic"],
+        sender_account=p["sender_account"],
+        sender_proxy=payload.get("sender_proxy", ""),
+        receiver_bank=p["receiver_bank"],
+        receiver_bic=p["receiver_bic"],
+        receiver_account=p["receiver_account"],
+        receiver_proxy=p["receiver_proxy"],
+        amount=p["amount"],
+        reference=p["reference"],
     )
 
 
@@ -69911,8 +70088,10 @@ async def payshap_create_rtp(payload: dict = {}):
 
 @app.post("/api/v1/payshap/rtp/approve")
 async def payshap_approve_rtp(payload: dict = {}):
-    """Approve a PayShap RTP."""
-    return _get_payshap().approve_rtp(
+    """Approve a PayShap RTP and execute it via the real rail pipeline."""
+    engine = _get_payshap()
+    return await asyncio.to_thread(
+        engine.approve_rtp,
         rtp_id=payload.get("rtp_id", ""),
         payer_account=payload.get("payer_account", ""),
     )
@@ -69968,7 +70147,7 @@ def _get_pasa():
             PASARailsCrossing,
         )
 
-        _pasa = PASARailsCrossing()
+        _pasa = PASARailsCrossing(real_submitter=_pasa_real_submit)
         _pasa.initialize()
     return _pasa
 
@@ -69981,17 +70160,23 @@ async def pasa_rails_dashboard():
 
 @app.post("/api/v1/pasa/crossing")
 async def pasa_execute_crossing(payload: dict = {}):
-    """Execute a PASA rail crossing (SA domestic payments only)."""
-    return _get_pasa().execute_crossing(
-        rail=payload.get("rail", "EFT_CREDIT"),
-        sender_bank=payload.get("sender_bank", ""),
-        sender_bic=payload.get("sender_bic", ""),
-        sender_account=payload.get("sender_account", ""),
-        receiver_bank=payload.get("receiver_bank", ""),
-        receiver_bic=payload.get("receiver_bic", ""),
-        receiver_account=payload.get("receiver_account", ""),
-        amount=payload.get("amount", 0.0),
-        mandate_id=payload.get("mandate_id", ""),
+    """Execute a PASA rail crossing via the real rail pipeline (SA domestic)."""
+    engine = _get_pasa()
+    p = _rail_submit_payload(payload)
+    rail_label = str(payload.get("rail") or "EFT_CREDIT").upper()
+    p["rail"] = _PASA_RAIL_LABEL_MAP.get(rail_label, rail_label)
+    return await asyncio.to_thread(
+        engine.execute_crossing,
+        rail=p["rail"],
+        sender_bank=p["sender_bank"],
+        sender_bic=p["sender_bic"],
+        sender_account=p["sender_account"],
+        receiver_bank=p["receiver_bank"],
+        receiver_bic=p["receiver_bic"],
+        receiver_account=p["receiver_account"],
+        receiver_branch=p.get("receiver_branch", ""),
+        amount=p["amount"],
+        mandate_id=p["mandate_id"],
     )
 
 
@@ -70039,6 +70224,44 @@ async def pasa_list_mandates():
 async def pasa_list_sarb_reports():
     """List all SARB reports."""
     return _get_pasa().list_sarb_reports()
+
+
+# ═══════════════════════════════════════════════════════════════════
+# Governed rail submission endpoints — real rails only.
+# These are the routes consumed by runbooks (e.g. the KCSA/FNB R10
+# certification test). Each routes through the real KoreNet pipeline;
+# no synthetic/in-memory completion is ever returned.
+# ═══════════════════════════════════════════════════════════════════
+@app.post(
+    "/api/v1/payshap/submit",
+    tags=["Banking Rails"],
+    dependencies=[Depends(bearer_auth_dependency)],
+)
+async def payshap_submit(payload: dict = {}):
+    """Submit a PayShap payment via the real rail (runbook path)."""
+    return await payshap_send(payload)
+
+
+@app.post(
+    "/api/v1/pasa/submit",
+    tags=["Banking Rails"],
+    dependencies=[Depends(bearer_auth_dependency)],
+)
+async def pasa_submit(payload: dict = {}):
+    """Submit a PASA EFT credit via the real rail (runbook path)."""
+    return await pasa_execute_crossing(payload)
+
+
+@app.post(
+    "/api/v1/samos/submit",
+    tags=["Banking Rails"],
+    dependencies=[Depends(bearer_auth_dependency)],
+)
+async def samos_submit(payload: dict = {}):
+    """Submit a SAMOS RTGS settlement via the real rail (runbook path)."""
+    payload = dict(payload)
+    payload["rail"] = "RTGS_SAMOS"
+    return await pasa_execute_crossing(payload)
 
 
 # ═══════════════════════════════════════════════════════════════════

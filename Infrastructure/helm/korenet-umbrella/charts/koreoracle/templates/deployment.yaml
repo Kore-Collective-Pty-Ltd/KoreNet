@@ -122,6 +122,9 @@ spec:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
+          - secretRef:
+              name: korenet-secrets
+              optional: true
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         livenessProbe:

@@ -55,7 +55,8 @@
     <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
   </ItemGroup>
   <ItemGroup>
-    <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" ProtoRoot="../Fabric.Data/Protos" />
+    <!-- korefabric.proto types come from the Fabric.Data project reference (GrpcServices=Both);
+         duplicating generation here produced CS0436 conflicts on every Fabric.Data.Protos type. -->
     <Protobuf Include="ALIE/alie-spec/proto/alie.v1.proto" GrpcServices="Both" />
     <!-- The PEP reads this at runtime; without it in the output the policy denies everything. -->
     <Content Include="ALIE/alie-spec/pep/opa/data.static.json">

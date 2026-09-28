@@ -176,7 +176,7 @@ class PayShapEngine:
     proxy resolution, and PASA/SARB settlement integration.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, real_submitter=None) -> None:
         self.engine_id = f"PAYSHAP-{uuid.uuid4().hex[:8].upper()}"
         self.version = PAYSHAP_VERSION
         self.transactions: Dict[str, PayShapTransaction] = {}
@@ -186,6 +186,10 @@ class PayShapEngine:
         self.initialized = False
         self.daily_limit_zar = 3000.0  # PayShap R3,000 daily limit
         self.per_txn_limit_zar = 3000.0
+        # Real rail submission hook — injected by the API layer
+        # (KorePaymentInterceptor -> RailDispatcher). FAIL CLOSED: when no
+        # submitter is bound, payments are recorded FAILED, never COMPLETED.
+        self._real_submitter = real_submitter
 
     def initialize(self) -> Dict:
         """Initialize PayShap engine with all participating banks."""
@@ -224,6 +228,19 @@ class PayShapEngine:
         if amount <= 0:
             return {"status": "REJECTED", "reason": "Amount must be positive"}
 
+        # Resolve proxy to a bank account when no account was supplied.
+        if receiver_proxy and not receiver_account:
+            resolved = self.resolve_proxy(receiver_proxy)
+            if resolved.get("status") == "RESOLVED":
+                proxy_rec = resolved["proxy"]
+                receiver_account = proxy_rec.get("resolved_account", "")
+                receiver_bic = receiver_bic or proxy_rec.get("resolved_bic", "")
+                receiver_bank = receiver_bank or proxy_rec.get("resolved_bank", "")
+            else:
+                # Unregistered proxy — pass it through as the creditor
+                # identifier; the paying bank resolves proxies on-rail.
+                receiver_account = receiver_proxy
+
         txn = PayShapTransaction(
             sender_bank=sender_bank,
             sender_bic=sender_bic,
@@ -236,12 +253,50 @@ class PayShapEngine:
             amount=amount,
             reference=reference or "PayShap instant payment",
         )
+
+        if self._real_submitter is None:
+            # FAIL CLOSED — never fabricate a rail settlement.
+            txn.status = "FAILED"
+            txn.settlement_status = "NO_RAIL_BOUND"
+            txn.seal_hash = hashlib.sha256(
+                f"{txn.txn_id}:{txn.timestamp}:{amount}".encode()
+            ).hexdigest()
+            self.transactions[txn.txn_id] = txn
+            return {
+                "status": "FAILED",
+                "reason": "Real rail pipeline not bound — payment not submitted",
+                "transaction": txn.to_dict(),
+            }
+
+        rail_result = self._real_submitter(
+            sender_bank=sender_bank,
+            sender_bic=sender_bic,
+            sender_account=sender_account,
+            receiver_bank=receiver_bank,
+            receiver_bic=receiver_bic,
+            receiver_account=receiver_account,
+            amount=amount,
+            reference=reference or "PayShap instant payment",
+        )
+
+        txn.status = rail_result.get("status", "FAILED")
+        txn.settlement_status = (
+            "SETTLED" if txn.status == "FINAL_SETTLED" else txn.status
+        )
+        if rail_result.get("uetr"):
+            txn.uetr_compact = rail_result["uetr"].replace("-", "")
+            txn.uetr_dashed = rail_result["uetr"]
         txn.seal_hash = hashlib.sha256(
-            f"{txn.txn_id}:{txn.timestamp}:{amount}".encode()
+            f"{rail_result.get('kore_id', txn.txn_id)}:"
+            f"{rail_result.get('uetr', txn.uetr_dashed)}:{amount}".encode()
         ).hexdigest()
         self.transactions[txn.txn_id] = txn
 
-        return {"status": "COMPLETED", "transaction": txn.to_dict()}
+        return {
+            "status": txn.status,
+            "transaction": txn.to_dict(),
+            "rail": rail_result,
+        }
 
     def create_rtp(
         self,
