@@ -51,8 +51,9 @@ sarbOnboarding:
   externalStatus: SARB_SAMOS_PARTICIPATION_NOT_GRANTED   # sarb_pasa_certification checklist pending
 
 paymentInstructions:
-  - instructionId: OMEGA777-PAY-20260928-FNB-001     # R100,000 ZAR -> BW Maiden FNB 63143136273
-  - instructionId: OMEGA777-PAY-20260928-SB-001      # R100,000 ZAR -> BW Maiden StdBank 10277185279
-  - instructionId: OMEGA777-PAY-20260928-CAPBIZ-001  # R100,000 ZAR -> Kore Collective Capitec Business 4700051203134905
+  instructions:
+    - instructionId: OMEGA777-PAY-20260928-FNB-001     # R100,000 ZAR -> BW Maiden FNB 63143136273
+    - instructionId: OMEGA777-PAY-20260928-SB-001      # R100,000 ZAR -> BW Maiden StdBank 10277185279
+    - instructionId: OMEGA777-PAY-20260928-CAPBIZ-001  # R100,000 ZAR -> Kore Collective Capitec Business 4700051203134905
   pipeline: payments_sa.transactions (status Initiated) + payments-sa-transactions topic
   executionState: BANK_RAIL_NOT_PROVISIONED   # fail-closed: no bank-side credential for FNB/SB/Capitec rails
