@@ -1,7 +1,7 @@
 replicaCount: 3
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.42-esclock"
+  tag: "77.7.43-esclock"
   digest: ""
   pullPolicy: Always
 service:
