@@ -193,7 +193,13 @@ public class KoreChainEscrowContractClient : IKoreChainEscrowContractClient
             var escrowId = log.l.Topics[1].ToString();
             var eventDepositor = "0x" + log.l.Topics[2].ToString()[^40..];
             var eventBeneficiary = "0x" + log.l.Topics[3].ToString()[^40..];
-            var eventAmount = new HexBigInteger(log.l.Data).Value;
+            // EscrowCreated data = abi.encode(uint256 amount, string assetSymbol):
+            // first 32-byte word is the amount.
+            var dataHex = (log.l.Data ?? "").Trim();
+            if (dataHex.StartsWith("0x")) dataHex = dataHex[2..];
+            if (dataHex.Length < 64)
+                return Fail(contractAddress, $"EscrowCreated event data too short to decode amount in {txHash}.");
+            var eventAmount = BigInteger.Parse("0" + dataHex[..64], System.Globalization.NumberStyles.HexNumber);
             var expectedMinorUnits = minorUnits;
 
             if (!string.Equals(eventDepositor, account.Address, StringComparison.OrdinalIgnoreCase))
