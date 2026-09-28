@@ -1,0 +1,62 @@
+runbookId: RB-JOURNAL-REPAIR-MASTER-VAULT-001
+title: Journal Repair from Master Vault (schema widen + vault gap fill + unpaired-entry repair)
+version: "1.0.0"
+status: ACTIVE
+risk: CRITICAL
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: true
+  production: true
+  blockedReason: ""
+implementation:
+  script: Scripts/rb_journal_repair_master_vault_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  dispatcherChangesApplied: true
+  runtimePrerequisites:
+    - KORENET_PG_CONNECTION_STRING connectivity to korenet_fabric (ledger schema)
+    - Sealed OMEGAFINAL migration pack under KORENET_EVIDENCE_DIR (omegafinal-migration-*.json)
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: false
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: true
+  ingressMutation: false
+parametersSchema:
+  type: object
+  additionalProperties: false
+  properties:
+    execute:
+      type: boolean
+      default: true
+    genesisAnchor:
+      type: string
+      description: sha256 of the sealed Block 07 evidence pack
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, verificationOnly]
+      properties:
+        runbookId:
+          const: RB-JOURNAL-REPAIR-MASTER-VAULT-001
+        requestedAction:
+          const: REPAIR_UNPAIRED_JOURNAL_ENTRIES_FROM_MASTER_VAULT
+        verificationOnly:
+          const: false
+notes: >-
+  Repairs the journal coverage gap in one governed transaction: (1) widens
+  ledger.*.vault_id varchar(34) -> varchar(64) so the 20 long-id vaults are
+  representable; (2) posts balanced seed pairs for every VaultBalances row
+  still lacking a CREDIT entry; (3) for each MIGRATED_UNPAIRED row in the
+  sealed OMEGAFINAL migration pack posts a balancing leg against the
+  per-currency MASTER-VAULT-REPAIR-<CCY> contra account (backed by KV-MASTER-*).
+  Entries lacking amount or currency are reported UNREPAIRABLE fail-closed —
+  they are never repaired by fabrication.

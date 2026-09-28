@@ -372,6 +372,7 @@ const VAULT_CANONICAL_IMPORT_RUNBOOK_ID = 'RB-VAULT-CANONICAL-IMPORT-001';
 const PIPELINE_TREASURY_INIT_RUNBOOK_ID = 'RB-PIPELINE-TREASURY-INIT-001';
 const VAULT_ATTRIBUTE_CREDIT_RUNBOOK_ID = 'RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001';
 const VAULT_SEED_JOURNAL_BACKFILL_RUNBOOK_ID = 'RB-VAULT-SEED-JOURNAL-BACKFILL-001';
+const JOURNAL_REPAIR_MASTER_VAULT_RUNBOOK_ID = 'RB-JOURNAL-REPAIR-MASTER-VAULT-001';
 const FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID =
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601';
 const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
@@ -809,6 +810,34 @@ function dispatchVaultSeedJournalBackfillRunbook(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_vault_seed_journal_backfill_001.py');
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-12000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchJournalRepairMasterVaultRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_journal_repair_master_vault_001.py');
   assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
@@ -7677,6 +7706,17 @@ function createMcpServer(): McpServer {
               risk: 'CRITICAL',
             },
             {
+              runbookId: JOURNAL_REPAIR_MASTER_VAULT_RUNBOOK_ID,
+              title: 'Journal Repair from Master Vault (schema widen + vault gap fill + unpaired-entry repair)',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_journal_repair_master_vault_001.py',
+              requiredParams: ['executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              risk: 'CRITICAL',
+            },
+            {
               runbookId: PIPELINE_TREASURY_INIT_RUNBOOK_ID,
               title: 'Pipeline Project Treasury Vault Registration (Zero Balance)',
               executable: true,
@@ -9885,6 +9925,33 @@ function createMcpServer(): McpServer {
         });
         throw new Error(
           `[RUNBOOK] ${VAULT_SEED_JOURNAL_BACKFILL_RUNBOOK_ID} failed (exit ${dispatched.exitCode}).`
+        );
+      }
+    } else if (runbookId === JOURNAL_REPAIR_MASTER_VAULT_RUNBOOK_ID) {
+      const dispatched = dispatchJournalRepairMasterVaultRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(JOURNAL_REPAIR_MASTER_VAULT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${JOURNAL_REPAIR_MASTER_VAULT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}).`
         );
       }
     } else if (runbookId === PIPELINE_TREASURY_INIT_RUNBOOK_ID) {
