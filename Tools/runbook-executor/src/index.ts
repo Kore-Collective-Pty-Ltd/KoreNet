@@ -371,6 +371,7 @@ const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
 const VAULT_CANONICAL_IMPORT_RUNBOOK_ID = 'RB-VAULT-CANONICAL-IMPORT-001';
 const PIPELINE_TREASURY_INIT_RUNBOOK_ID = 'RB-PIPELINE-TREASURY-INIT-001';
 const VAULT_ATTRIBUTE_CREDIT_RUNBOOK_ID = 'RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001';
+const VAULT_SEED_JOURNAL_BACKFILL_RUNBOOK_ID = 'RB-VAULT-SEED-JOURNAL-BACKFILL-001';
 const FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID =
   'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601';
 const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
@@ -780,6 +781,34 @@ function dispatchPipelineTreasuryInitRunbook(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_pipeline_treasury_init_001.py');
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-12000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchVaultSeedJournalBackfillRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_vault_seed_journal_backfill_001.py');
   assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
@@ -4608,6 +4637,46 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Executes the sealed CSRB allocation register (sha256-pinned, fail-closed on mismatch). Emits vault-credit + paired-wallet instructions per allocation; unresolved entries (computed/merged/percentage) are skipped with reasons, never guessed. Post-ceremony only — binds to the sealed Block 07 anchor.',
   },
   {
+    runbookId: 'RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001',
+    title: 'Investec Nostro 50023258486 to Kore Collective ZAR 7,777,777.77 via SAMOS',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_KORE_COLLECTIVE_ZAR7777777', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['sourceVaultId', 'sourceNostroAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the nostro pairing and beneficiary onboarding. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
+    runbookId: 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001',
+    title: 'KCSA USDT ERC20 Withdrawal — 10M USDT to Owner Binance Wallet',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KCSA_USDT_ERC20_WITHDRAW', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: [],
+    optionalParams: ['execute', 'dryRun'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Real ERC20 USDT.transfer from KORESAFE-KC-USDT-VAULT-001 to the owner Binance wallet. Handler fails closed unless the vault ERC20 address is keygen-bound, on-chain USDT balance covers the amount, gas is sufficient, and CONFIRM_USDT_WITHDRAW=YES + the exact confirmation phrase are present. DRY_RUN default reports without broadcasting.',
+  },
+  {
     runbookId: 'RB-BANK-VAULT-SEEDING-001',
     title: 'Bank Vault Seeding (korenet_fabric Vaults)',
     registered: true,
@@ -6945,7 +7014,6 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
   ['RB-ETH-KKUSD-TRANSFER-100K-001', 'ETH KKUSD Transfer 100K', 'CRITICAL', 'config/runbooks/rb-eth-kkusd-transfer-100k-001.yaml'],
   ['RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616', 'FNB to Capitec PayShap 500 ZAR T0', 'CRITICAL', 'config/runbooks/rb-fnb-capitec-payshap-500zar-t0-20260616.yaml'],
   ['RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1', 'Ibutho Defence Standard Bank Trusted Link', 'HIGH', 'config/runbooks/rb-ibutho-defence-stdbank-trusted-link-v1.yaml'],
-  ['RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001', 'Investec Nostro 50023258486 to Kore Collective ZAR 7,777,777.77 via SAMOS', 'CRITICAL', 'config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml'],
   ['RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612', 'Metrobank CHF 500M Fideliter Global Resync', 'CRITICAL', 'config/runbooks/rb-metrobank-chf-500m-fideliter-global-resync-20260612.yaml'],
   ['RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1', 'Payroll Statutory Remittance', 'CRITICAL', 'config/runbooks/rb-payroll-statutory-remittance-sars-labour-v1.yaml'],
   ['RB-RMB-FNB-BW-MAIDEN-ZAR1-PROVING-001', 'RMB Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction', 'CRITICAL', 'config/runbooks/rb-rmb-fnb-bw-maiden-zar1-proving-001.yaml'],
@@ -7572,6 +7640,17 @@ function createMcpServer(): McpServer {
               executable: true,
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_vault_canonical_import_001.py',
+              requiredParams: ['executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              risk: 'CRITICAL',
+            },
+            {
+              runbookId: VAULT_SEED_JOURNAL_BACKFILL_RUNBOOK_ID,
+              title: 'Vault Seed Journal Backfill (Declared Balances, UNVERIFIED_AT_BANK)',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_vault_seed_journal_backfill_001.py',
               requiredParams: ['executionIntentObject'],
               optionalParams: ['execute'],
               movesMoney: false,
@@ -9761,6 +9840,33 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${VAULT_CANONICAL_IMPORT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}).`
         );
       }
+    } else if (runbookId === VAULT_SEED_JOURNAL_BACKFILL_RUNBOOK_ID) {
+      const dispatched = dispatchVaultSeedJournalBackfillRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(VAULT_SEED_JOURNAL_BACKFILL_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${VAULT_SEED_JOURNAL_BACKFILL_RUNBOOK_ID} failed (exit ${dispatched.exitCode}).`
+        );
+      }
     } else if (runbookId === PIPELINE_TREASURY_INIT_RUNBOOK_ID) {
       const dispatched = dispatchPipelineTreasuryInitRunbook(
         corrId,
@@ -11256,6 +11362,8 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1'
       || runbookId === 'sovereign-liquidity-production-deploy-v1'
       || runbookId === 'RB-MTLS-ROTATE-001'
+      || runbookId === 'RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001'
+      || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
       || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001') {
       const scriptByRunbook: Record<string, string> = {
         'RB-KORENET-DATA-PRESERVE-001': 'Scripts/rb_korenet_data_preserve_001.py',
@@ -11268,6 +11376,8 @@ function createMcpServer(): McpServer {
         'RB-BANK-VAULT-SEEDING-001': 'Scripts/seed_all_vaults.py',
         'RB-MASTER-VAULT-SYNC-001': 'Scripts/master_vault_hydrate_topology.py',
         'RB-PAYROLL-VAULT-PREFUND-MULTI-001': 'Scripts/execute_payroll_vault_prefund_multi_001_runbook.py',
+        'RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001': 'Scripts/rb_investec_kore_collective_samos_001.py',
+        'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001': 'Scripts/rb_kcsa_usdt_erc20_withdraw_001.py',
         'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
         'sovereign-liquidity-production-deploy-v1': 'Scripts/execute_sovereign_liquidity_production_deploy_v1.py',
         'RB-MTLS-ROTATE-001': 'Scripts/rb_mtls_rotate_001.py',
