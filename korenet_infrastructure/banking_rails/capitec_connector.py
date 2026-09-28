@@ -86,9 +86,14 @@ class CapitecConnector(SARailConnector):
 
         from .bank_ledger_ingestion import statement_from_api
 
+        # Placeholder values pre-created in Key Vault so the CSI mount exists
+        # before real credentials arrive. Must be treated as unset — otherwise
+        # the OAuth cascade fires with garbage and the failure surfaces as an
+        # opaque bank error instead of an explicit skip.
+        sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
         client_id = os.environ.get("CAPITEC_CLIENT_ID", "")
         client_secret = os.environ.get("CAPITEC_CLIENT_SECRET", "")
-        if not client_id or not client_secret:
+        if client_id in sentinels or client_secret in sentinels:
             raise NotImplementedError(
                 "Capitec statement retrieval requires CAPITEC_CLIENT_ID/CAPITEC_CLIENT_SECRET"
             )
