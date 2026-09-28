@@ -17,6 +17,7 @@ spec:
     metadata:
       labels: {{ include "approvals.selectorLabels" . | nindent 8 }}
         orchestration: military
+        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (include "approvals.fullname" . ) }}
       {{- if .Values.secretProvider.enabled }}
@@ -78,7 +79,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-id
+                key: MicrosoftGraph__ClientId
           - name: AZURE_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
@@ -99,6 +100,8 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
+          - name: Teams__ApprovalPersistence__ExpectedDatabase
+            value: korenet_fabric
           - name: ConnectionStrings__FabricDb
             valueFrom:
               secretKeyRef:
