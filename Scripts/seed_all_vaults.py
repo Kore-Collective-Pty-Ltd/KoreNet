@@ -70,7 +70,12 @@ def _load_external_vault_defs(seen_ids):
                     break
             nostro_ref = reg.get("nostroRef") or ""
             nostro_parts = nostro_ref.split("-")
-            nostro_ccy = nostro_parts[-2] if len(nostro_parts) >= 3 else None
+            # currency is the trailing ISO token: "NOSTRO-EIB-USD-001" -> USD,
+            # "NOSTRO-OMEGA777-CITI-AT-INV-ZAR" -> ZAR (not the bank code INV)
+            nostro_ccy = next(
+                (p for p in reversed(nostro_parts) if re.fullmatch(r"[A-Za-z]{3}", p)),
+                None,
+            )
             currency = (
                 reg.get("currency")
                 or nostro_ccy
