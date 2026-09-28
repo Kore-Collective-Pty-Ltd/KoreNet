@@ -1,0 +1,42 @@
+# Overlay build for mcp/runbook-executor — vault seed journal backfill.
+#
+# Layers a freshly compiled dist/ onto the exact image currently running in
+# production (7.7.7-genesis.7) plus the new gated backfill script, its spec,
+# and the corrected CSRB merge-by-id stack (script + certified v1.1-v1.6
+# amendment chain + real vault pairing spec) so the PVC subPath shim can be
+# retired once this image is live.
+#
+# Build context: repo root.
+#   docker build -f Tools/runbook-executor/Dockerfile.seedjournal-overlay .
+
+FROM korenetsacr.azurecr.io/mcp/runbook-executor:7.7.7-genesis.7
+USER root
+WORKDIR /app
+
+# Freshly compiled executor (registers RB-VAULT-SEED-JOURNAL-BACKFILL-001 and
+# unlocks RB-BANK-VAULT-SEEDING-001 / RB-MASTER-VAULT-SYNC-001 dispatch).
+COPY Tools/runbook-executor/dist/ ./dist/
+
+# New runbook handler + spec.
+COPY Scripts/rb_vault_seed_journal_backfill_001.py ./Scripts/rb_vault_seed_journal_backfill_001.py
+COPY config/runbooks/RB-VAULT-SEED-JOURNAL-BACKFILL-001.yaml ./config/runbooks/RB-VAULT-SEED-JOURNAL-BACKFILL-001.yaml
+
+# Corrected CSRB stack — merge-by-id engine, certified amendment chain,
+# 234-entry pairing spec (supersedes the PVC subPath mount).
+COPY Scripts/rb_csrb_disbursement_001.py ./Scripts/rb_csrb_disbursement_001.py
+COPY config/blockchain/csrb-allocation-register.v1.json ./config/blockchain/csrb-allocation-register.v1.json
+COPY config/blockchain/csrb-allocation-register.v1.1.json ./config/blockchain/csrb-allocation-register.v1.1.json
+COPY config/blockchain/csrb-allocation-register.v1.2-amendments.json ./config/blockchain/csrb-allocation-register.v1.2-amendments.json
+COPY config/blockchain/csrb-allocation-register.v1.3-amendments.json ./config/blockchain/csrb-allocation-register.v1.3-amendments.json
+COPY config/blockchain/csrb-allocation-register.v1.4-amendments.json ./config/blockchain/csrb-allocation-register.v1.4-amendments.json
+COPY config/blockchain/csrb-allocation-register.v1.5-amendments.json ./config/blockchain/csrb-allocation-register.v1.5-amendments.json
+COPY config/blockchain/csrb-allocation-register.v1.6-amendments.json ./config/blockchain/csrb-allocation-register.v1.6-amendments.json
+COPY config/vaults/csrb-currency-vault-pairing.v1.yaml ./config/vaults/csrb-currency-vault-pairing.v1.yaml
+
+# Source-tree scripts registered in dist but absent from the base image.
+COPY Scripts/seed_all_vaults.py ./Scripts/seed_all_vaults.py
+COPY Scripts/master_vault_hydrate_topology.py ./Scripts/master_vault_hydrate_topology.py
+COPY Scripts/korenet_lick_client.py ./Scripts/korenet_lick_client.py
+
+RUN chown -R mcpuser:mcpgroup /app/dist /app/Scripts /app/config 2>/dev/null || true
+USER mcpuser
