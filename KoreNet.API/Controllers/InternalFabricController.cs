@@ -290,6 +290,101 @@ public class InternalFabricController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Governed read path over the OmegaFinal store (omegafinal.* in
+    /// KoreNetLedgerDb). Named queries only — arbitrary SELECT is refused.
+    /// First stage of the Postgres→OmegaFinal read cutover.
+    /// </summary>
+    [HttpPost("omegafinal/read")]
+    public async Task<IActionResult> OmegaFinalRead([FromBody] OmegaFinalReadRequest? request)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.Query))
+            return BadRequest(new { success = false, error = "missing_query" });
+
+        var correlationId = request.CorrelationId ?? Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
+        if (string.IsNullOrWhiteSpace(_omegaFinalSqlCs))
+            return StatusCode(503, new { success = false, error = "omegafinal_sql_not_configured", correlationId });
+
+        var (sql, paramNames) = request.Query switch
+        {
+            "migration_status" => (
+                """
+                SELECT t.name AS structure, SUM(p.rows) AS rows FROM sys.tables t
+                JOIN sys.partitions p ON t.object_id=p.object_id AND p.index_id IN (0,1)
+                WHERE SCHEMA_NAME(t.schema_id)='omegafinal' GROUP BY t.name ORDER BY t.name;
+                SELECT status, COUNT(*) AS cnt FROM omegafinal.vault_pair GROUP BY status;
+                SELECT status, COUNT(*) AS cnt FROM omegafinal.double_entry_journal GROUP BY status;
+                SELECT packSha, correlationId, runbookId, preserveEvidenceSha256, targetSpecSha256 FROM omegafinal.migration_manifest;
+                """,
+                Array.Empty<string>()),
+            "vault_pair" => (
+                "SELECT vaultPairId, bankLegRef, korenetVaultRef, currency, openingBalance, status FROM omegafinal.vault_pair WHERE vaultPairId=@p0",
+                new[] { "vaultPairId" }),
+            "journal" => (
+                "SELECT journalId, debitAccount, creditAccount, amount, currency, correlationId, status FROM omegafinal.double_entry_journal WHERE journalId=@p0",
+                new[] { "journalId" }),
+            "party" => (
+                "SELECT partyId, partyType, displayName, email, kycStatus, sanctionsStatus, status FROM omegafinal.party_record WHERE partyId=@p0",
+                new[] { "partyId" }),
+            _ => (null, null)
+        };
+
+        if (sql is null)
+            return BadRequest(new { success = false, error = "unknown_query", correlationId, allowed = new[] { "migration_status", "vault_pair", "journal", "party" } });
+
+        var pvals = paramNames!.Select(n =>
+        {
+            if (request.Parameters is null || !request.Parameters.TryGetValue(n, out var el))
+                return (object?)DBNull.Value;
+            return JsonParameterToValue(el);
+        }).ToArray();
+
+        try
+        {
+            await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_omegaFinalSqlCs);
+            await conn.OpenAsync();
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.CommandTimeout = 60;
+            for (var i = 0; i < pvals.Length; i++)
+                cmd.Parameters.AddWithValue($"@p{i}", pvals[i] ?? DBNull.Value);
+
+            var resultSets = new List<List<Dictionary<string, object?>>>();
+            await using var rdr = await cmd.ExecuteReaderAsync();
+            do
+            {
+                var rows = new List<Dictionary<string, object?>>();
+                while (await rdr.ReadAsync())
+                {
+                    var row = new Dictionary<string, object?>();
+                    for (var i = 0; i < rdr.FieldCount; i++)
+                        row[rdr.GetName(i)] = rdr.IsDBNull(i) ? null : rdr.GetValue(i);
+                    rows.Add(row);
+                }
+                resultSets.Add(rows);
+            } while (await rdr.NextResultAsync());
+
+            _logger.LogInformation(
+                "[InternalFabric] omegafinal.read query={Query} agent={AgentId} correlation={CorrelationId} sets={Sets}",
+                request.Query, request.AgentId, correlationId, resultSets.Count);
+
+            return Ok(new
+            {
+                success = true,
+                failGated = true,
+                query = request.Query,
+                correlationId,
+                resultSets = resultSets.Count == 1 ? (object)resultSets[0] : resultSets,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[InternalFabric] omegafinal.read FAILED query={Query} correlation={CorrelationId}", request.Query, correlationId);
+            return StatusCode(500, new { success = false, error = "omegafinal_read_failed", detail = ex.Message, correlationId });
+        }
+    }
+
     private static object? JsonParameterToValue(System.Text.Json.JsonElement el) => el.ValueKind switch
     {
         System.Text.Json.JsonValueKind.String => el.GetString(),
@@ -326,6 +421,14 @@ public sealed class FleetRouteConfirmRequest
     public string? DeliveryNote { get; set; }
     public string? CorrelationId { get; set; }
     public DateTime? Timestamp { get; set; }
+}
+
+public sealed class OmegaFinalReadRequest
+{
+    public string? Query { get; set; }
+    public Dictionary<string, System.Text.Json.JsonElement>? Parameters { get; set; }
+    public string? CorrelationId { get; set; }
+    public string? AgentId { get; set; }
 }
 
 public sealed class FabricExecuteRequest
