@@ -172,6 +172,12 @@ spec:
                   name: globalpipelines-secrets
                   key: STANDARD_BANK_API_BASE_URL
                   optional: true
+            - name: CITIBANK_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: CITIBANK_CLIENT_ID
+                  optional: true
             - name: CITIBANK_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -189,6 +195,18 @@ spec:
                 secretKeyRef:
                   name: globalpipelines-secrets
                   key: CITIBANK_OPERATOR_APPROVAL_SECRET
+                  optional: true
+            - name: KORENET_SUPERADMIN_MTLS_CERT
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: KORENET_SUPERADMIN_MTLS_CERT
+                  optional: true
+            - name: KORENET_SUPERADMIN_MTLS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: KORENET_SUPERADMIN_MTLS_KEY
                   optional: true
             - name: GLOBALPIPELINES_CACHE_TTL_SECONDS
               value: "300"
