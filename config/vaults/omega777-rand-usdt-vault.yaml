@@ -1,0 +1,73 @@
+# OMEGA777 Rand + USDT custody vault — ZAR 500M fiat leg + USDT 500M across the
+# most common mainnets (Ethereum ERC20, Tron TRC20, BSC BEP20, KoreChain).
+# Registry/config only — materializes to Vaults/vaults via RB-BANK-VAULT-SEEDING-001.
+# Deposit addresses are PENDING_KEYGEN: keys are created non-exportable in Key Vault
+# via the keygen runbook pattern; no secret material in this file. OBSERVE_ONLY.
+
+vaultClass: OMEGA777
+ownerEntity: "Kore Collective (Pty) Ltd"
+holder: "Commonwealth Sovereign Reserve Bank / Kore Society"
+
+fiat:
+  vaultId: "OMEGA777-RAND-ZAR-500M"
+  currency: "ZAR"
+  declaredBalanceZAR: 500000000
+  jurisdiction: "ZA"
+  note: "Rand leg of the OMEGA777 Rand-USDT custody vault."
+
+crypto:
+  vaultId: "OMEGA777-RAND-USDT-500M"
+  walletType: "SOVEREIGN_CUSTODY"
+  asset: "USDT"
+  totalAllocatedUSDT: 500000000
+  custody:
+    model: "Key Vault non-exportable keys - same policy as genesis signers"
+    keyPolicy: "create NEW addresses per network via keygen, keys in Key Vault; no secret material in this file"
+    kvSecrets:
+      evm: "OMEGA777-RAND-USDT-500M-evm"      # ETH + BSC + KoreChain 7777/7770
+      tron: "OMEGA777-RAND-USDT-500M-tron"
+  addresses:
+    ethereum:
+      chain: "ethereum-mainnet"
+      standard: "ERC20"
+      asset: "USDT"
+      deposit: "PENDING_KEYGEN"
+      allocatedUSDT: 250000000
+    tron:
+      chain: "tron-mainnet"
+      standard: "TRC20"
+      asset: "USDT"
+      deposit: "PENDING_KEYGEN"
+      allocatedUSDT: 125000000
+    bsc:
+      chain: "bsc-mainnet"
+      standard: "BEP20"
+      asset: "USDT"
+      deposit: "PENDING_KEYGEN"
+      allocatedUSDT: 125000000
+    korechainMainnet:
+      chain: "korechain-mainnet"
+      chainId: 7777
+      asset: "KUSDv2/native"
+      deposit: "PENDING_KEYGEN"
+      allocatedUSDT: null
+
+# Seeder materialization — one row per asset (vaults.currency is single-valued).
+vaults:
+  - vault_id: "OMEGA777-RAND-ZAR-500M"
+    vault_name: "OMEGA777 Rand Vault — ZAR 500M"
+    currency: "ZAR"
+    balance: 500000000
+    bank_name: "Kore Collective"
+  - vault_id: "OMEGA777-RAND-USDT-500M"
+    vault_name: "OMEGA777 Rand Vault — USDT 500M (multi-mainnet)"
+    currency: "USDT"
+    balance: 500000000
+    bank_name: "Kore Collective"
+
+state:
+  hydrationState: "PENDING_KEYGEN"
+  deployed: false
+  evidenceState: "OWNER_DECLARED"
+  postingScope: "OBSERVE_ONLY"
+  registeredAt: "2026-09-28T00:00:00+00:00"
