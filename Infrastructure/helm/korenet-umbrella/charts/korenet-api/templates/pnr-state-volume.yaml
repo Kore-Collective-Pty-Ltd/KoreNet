@@ -1,0 +1,14 @@
+{{- if .Values.pnrGoLiveState.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "korenet-api.fullname" . }}-pnr-state
+  labels: {{ include "korenet-api.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.pnrGoLiveState.accessMode | default "ReadWriteMany" }}
+  storageClassName: {{ .Values.pnrGoLiveState.storageClass | default "azurefile-csi-premium" }}
+  resources:
+    requests:
+      storage: {{ .Values.pnrGoLiveState.size | default "1Gi" }}
+{{- end }}

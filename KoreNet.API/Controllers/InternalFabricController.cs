@@ -437,7 +437,7 @@ public class InternalFabricController : ControllerBase
         var (_, srcSchema, srcTable, keyCols, isCrm) = srcMap;
 
         // 2. live source row (Postgres)
-        var crmCs = isCrm ? _configuration["KORENET_CRM_PG_CONNECTION_STRING"] : null;
+        var crmCs = isCrm ? NormalizePgConnectionString(_configuration["KORENET_CRM_PG_CONNECTION_STRING"]) : null;
         Dictionary<string, object?>? sourceRow = null;
         string? sourceError = null;
         try
@@ -495,6 +495,16 @@ public class InternalFabricController : ControllerBase
 
         _logger.LogInformation("[InternalFabric] vault_shadow id={Id} verdict={Verdict} correlation={CorrelationId}", vaultPairId, verdict, correlationId);
         return Ok(new { success = true, query = "vault_shadow", vaultPairId, migrated, sourceTable, sourceRowPresent = sourceRow is not null, sourceError, comparisons, expectedStatusNow = expectedStatus, verdict, correlationId, timestamp = DateTime.UtcNow.ToString("O") });
+    }
+
+    /// <summary>Accepts postgres(ql):// URIs (env style) and returns key=value form for Npgsql.</summary>
+    private static string? NormalizePgConnectionString(string? cs)
+    {
+        if (string.IsNullOrWhiteSpace(cs)) return cs;
+        if (!cs.StartsWith("postgres", StringComparison.OrdinalIgnoreCase)) return cs;
+        var uri = new Uri(cs);
+        var userPass = uri.UserInfo.Split(':', 2);
+        return $"Host={uri.Host};Port={(uri.Port > 0 ? uri.Port : 5432)};Database={uri.AbsolutePath.TrimStart('/')};Username={Uri.UnescapeDataString(userPass[0])};Password={(userPass.Length > 1 ? Uri.UnescapeDataString(userPass[1]) : "")};Ssl Mode=Require;Trust Server Certificate=true";
     }
 
     private static object? JsonParameterToValue(System.Text.Json.JsonElement el) => el.ValueKind switch

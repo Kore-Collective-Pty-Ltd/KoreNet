@@ -6,8 +6,9 @@ namespace Common.Fabric.Audit
 {
     /// <summary>
     /// Persists encrypted audit entries to the PostgreSQL audit_trail table.
-    /// Schema: id UUID DEFAULT gen_random_uuid(), action TEXT, encrypted_payload TEXT,
-    ///          trace_id TEXT, created_at TIMESTAMPTZ DEFAULT now()
+    /// Schema (public.audit_trail): id TEXT, action TEXT, entity_id TEXT,
+    ///          details TEXT, module TEXT, timestamp TEXT — shared with the
+    ///          Python infrastructure writers (korenet_infrastructure).
     /// </summary>
     public sealed class NpgsqlAuditPersistence : IAuditPersistence
     {
@@ -26,8 +27,8 @@ namespace Common.Fabric.Audit
         public async Task PersistAsync(string action, string encryptedPayload, string traceId)
         {
             const string sql = """
-                INSERT INTO audit_trail (action, encrypted_payload, trace_id)
-                VALUES (@action, @payload, @traceId)
+                INSERT INTO audit_trail (id, action, entity_id, details, module, timestamp)
+                VALUES (@id, @action, @entityId, @details, @module, @timestamp)
                 """;
 
             try
@@ -35,9 +36,12 @@ namespace Common.Fabric.Audit
                 await using var conn = new NpgsqlConnection(_connectionString);
                 await conn.OpenAsync();
                 await using var cmd = new NpgsqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", Guid.NewGuid().ToString());
                 cmd.Parameters.AddWithValue("@action", action);
-                cmd.Parameters.AddWithValue("@payload", encryptedPayload);
-                cmd.Parameters.AddWithValue("@traceId", traceId);
+                cmd.Parameters.AddWithValue("@entityId", traceId);
+                cmd.Parameters.AddWithValue("@details", encryptedPayload);
+                cmd.Parameters.AddWithValue("@module", "common-fabric");
+                cmd.Parameters.AddWithValue("@timestamp", DateTime.UtcNow.ToString("O"));
                 await cmd.ExecuteNonQueryAsync();
             }
             catch (Exception ex)
