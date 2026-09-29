@@ -2936,9 +2936,9 @@
    "resolvedFrom": "777"
   },
   "mcp/runbook-executor": {
-   "digest": "sha256:14902ad052c771f9909a608b4eb3e848cd92376cc25b2fa8e41a3cf30e820db3",
-   "tag": "77.7.7",
-   "resolvedFrom": "rebuilt-runbook-executor"
+   "digest": "sha256:385b328e2832f6d389c435008359502ef3592f50d9d6e5fb097a71c2a98bb0f5",
+   "tag": "7.7.7-genesis.11",
+   "resolvedFrom": "payroll-settlement-dispatch-genesis11"
   },
   "mcp/sentinel": {
    "digest": "sha256:93fb1b3a8321b0316c72bb4333a6fa614ff8c7b8c5b50bdce535cd80ab922b5f",
@@ -4453,5 +4453,10 @@
    "error": "HTTP Error 404: Not Found",
    "status": "BLOCKED"
   }
+ },
+ "mcp/runbook-executor": {
+  "digest": "sha256:0bb17f4484db9a4649259f40e5e5f9cb6eb4f3f0eaebf3167115304907d4a3c7",
+  "tag": "7.7.7-csrbposting.11",
+  "resolvedFrom": "csrb-settle-on-evidence"
  }
 }
