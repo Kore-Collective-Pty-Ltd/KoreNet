@@ -1,27 +1,31 @@
-# Overlay build for mcp/runbook-executor — CSRB instruction posting.
+# Overlay build for mcp/runbook-executor — CSRB posting + paired-wallet funding.
 #
-# Layers a freshly compiled dist/ onto the exact image currently running in
-# production (tag 7.7.7-genesis.22 — confirmed live via kubectl on
-# korenet-copilot/mcp-runbook-executor; deployment.yaml's digest is stale)
-# plus the new gated posting runbook RB-CSRB-INSTRUCTION-POSTING-001
-# (script + spec), the shared instruction-row mapper, the UTF-8-fixed CSRB
-# emitter, the certified v1.7 amendment (ALLOC-033 -> EUR) and the current
+# Layers a freshly compiled dist/ onto the fleet-converged base image
+# (7.7.7-genesis.9 — current spec target after the image-convergence rollout)
+# plus the CSRB runbooks:
+#   RB-CSRB-INSTRUCTION-POSTING-001    (vault_forced_credits posting)
+#   RB-CSRB-PAIRED-WALLET-FUNDING-001  (hub->corridor rail dispatch)
+# plus the shared instruction-row mapper, cluster key helpers, the UTF-8-fixed
+# CSRB emitter, the certified v1.7 amendment (ALLOC-033 -> EUR) and the current
 # pairing manifest.
 #
 # Build context: repo root.
 #   docker build -f Tools/runbook-executor/Dockerfile.csrbposting-overlay .
 
-FROM korenetsacr.azurecr.io/mcp/runbook-executor:7.7.7-genesis.22
+FROM korenetsacr.azurecr.io/mcp/runbook-executor:7.7.7-genesis.9
 USER root
 WORKDIR /app
 
-# Freshly compiled executor (registers + dispatches RB-CSRB-INSTRUCTION-POSTING-001).
+# Freshly compiled executor (registers + dispatches both CSRB runbooks).
 COPY Tools/runbook-executor/dist/ ./dist/
 
-# New runbook handler + spec + shared row mapper.
+# Runbook handlers + specs + shared helpers.
 COPY Scripts/rb_csrb_instruction_posting_001.py ./Scripts/rb_csrb_instruction_posting_001.py
+COPY Scripts/rb_csrb_paired_wallet_funding_001.py ./Scripts/rb_csrb_paired_wallet_funding_001.py
 COPY Scripts/post_csrb_disbursement_instructions.py ./Scripts/post_csrb_disbursement_instructions.py
+COPY Scripts/korenet_cluster_keys.py ./Scripts/korenet_cluster_keys.py
 COPY config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml ./config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml
+COPY config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml ./config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml
 
 # Current CSRB stack — UTF-8-seal-verified emitter, certified v1.7 amendment
 # (ALLOC-033 ZAR->EUR) and the pairing manifest routing it to ABN AMRO.
