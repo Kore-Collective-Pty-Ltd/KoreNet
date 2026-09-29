@@ -12,11 +12,13 @@ namespace KoreNet.API.Controllers
     {
         private readonly FabricDbContext _db;
         private readonly ILogger<VaultListController> _logger;
+        private readonly IConfiguration _configuration;
 
-        public VaultListController(FabricDbContext db, ILogger<VaultListController> logger)
+        public VaultListController(FabricDbContext db, ILogger<VaultListController> logger, IConfiguration configuration)
         {
             _db = db;
             _logger = logger;
+            _configuration = configuration;
         }
         [HttpGet]
         [AllowAnonymous]
@@ -73,7 +75,8 @@ namespace KoreNet.API.Controllers
                     TotalCount = totalCount,
                     Page = page,
                     PageSize = pageSize,
-                    Vaults = vaults
+                    Vaults = vaults,
+                    OmegaFinalShadow = await ShadowOmegaFinalAsync(vaults, currency, owner, type, totalCount)
                 });
             }
             catch (Exception ex)
@@ -83,7 +86,83 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Stage-5 shadow read: compares the Postgres-served page against the
+        /// migrated omegafinal.vault_pair rows sourced from public."Vaults".
+        /// Postgres remains authoritative — this only observes drift. Balance
+        /// differences are expected (source is live) and reported separately
+        /// from structural drift (missing rows / currency mismatch).
+        /// </summary>
+        private async Task<object?> ShadowOmegaFinalAsync(
+            List<VaultSummary> vaults, string? currency, string? owner, string? type, int pgFilteredTotal)
+        {
+            var cs = _configuration.GetConnectionString("OmegaFinalSql");
+            if (string.IsNullOrWhiteSpace(cs))
+                return new { enabled = false, reason = "not_configured" };
+            try
+            {
+                await using var conn = new Microsoft.Data.SqlClient.SqlConnection(cs);
+                await conn.OpenAsync();
+                var migrated = new Dictionary<string, (string? Ccy, decimal? Bal, string? Status)>(StringComparer.OrdinalIgnoreCase);
+                await using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "SELECT vaultPairId, currency, openingBalance, status FROM omegafinal.vault_pair WHERE korenetVaultRef=@ref";
+                    cmd.Parameters.AddWithValue("@ref", "\"public\".\"Vaults\"");
+                    cmd.CommandTimeout = 30;
+                    await using var rdr = await cmd.ExecuteReaderAsync();
+                    while (await rdr.ReadAsync())
+                    {
+                        var id = rdr.IsDBNull(0) ? null : rdr.GetString(0);
+                        if (id is null) continue;
+                        migrated[id] = (
+                            rdr.IsDBNull(1) ? null : rdr.GetString(1),
+                            rdr.IsDBNull(2) ? null : Convert.ToDecimal(rdr.GetValue(2)),
+                            rdr.IsDBNull(3) ? null : rdr.GetString(3));
+                    }
+                }
 
+                var missing = new List<string>();
+                var currencyDrift = new List<object>();
+                var balanceDrift = new List<object>();
+                foreach (var v in vaults)
+                {
+                    if (!migrated.TryGetValue(v.VaultId, out var m))
+                    {
+                        missing.Add(v.VaultId);
+                        continue;
+                    }
+                    if (!string.Equals(m.Ccy, v.Currency, StringComparison.OrdinalIgnoreCase))
+                        currencyDrift.Add(new { vaultId = v.VaultId, migrated = m.Ccy, sourceNow = v.Currency });
+                    if (m.Bal is not null && m.Bal.Value != (decimal)v.Balance)
+                        balanceDrift.Add(new { vaultId = v.VaultId, migrated = m.Bal, sourceNow = v.Balance });
+                }
+
+                // owner/type filters cannot map to vault_pair columns — scope is page rows
+                var unmappableFilters = !string.IsNullOrWhiteSpace(owner) || !string.IsNullOrWhiteSpace(type);
+                var verdict = missing.Count == 0 && currencyDrift.Count == 0 ? "MATCH" : "STRUCTURAL_DRIFT";
+                _logger.LogInformation(
+                    "[VaultList] omegafinal shadow: page={Count} missing={Missing} ccyDrift={CcyDrift} balDrift={BalDrift} verdict={Verdict}",
+                    vaults.Count, missing.Count, currencyDrift.Count, balanceDrift.Count, verdict);
+                return new
+                {
+                    enabled = true,
+                    scope = unmappableFilters ? "page_rows_unmappable_filters" : "page_rows",
+                    migratedVaultsSourceRows = migrated.Count,
+                    pgFilteredTotal,
+                    pageRows = vaults.Count,
+                    missingInOmegaFinal = missing.Take(25).ToList(),
+                    missingCount = missing.Count,
+                    currencyDrift = currencyDrift.Take(25).ToList(),
+                    balanceDriftExpected = balanceDrift.Take(25).ToList(),
+                    verdict
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[VaultList] omegafinal shadow read failed (non-fatal)");
+                return new { enabled = false, reason = "shadow_error", detail = ex.Message };
+            }
+        }
     }
 
     public class VaultListResponse
@@ -92,5 +171,7 @@ namespace KoreNet.API.Controllers
         public int Page { get; set; }
         public int PageSize { get; set; }
         public List<VaultSummary> Vaults { get; set; } = new();
+        /// <summary>Stage-5 OmegaFinal shadow-read metadata; null when not evaluated.</summary>
+        public object? OmegaFinalShadow { get; set; }
     }
 }
