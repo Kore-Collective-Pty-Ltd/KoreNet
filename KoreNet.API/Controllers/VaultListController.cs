@@ -82,13 +82,14 @@ namespace KoreNet.API.Controllers
                     CreatedAt = r.CreatedAt
                 }).ToList();
 
+                var shadow = await ShadowOmegaFinalAsync(vaults, currency, owner, type, totalCount);
                 return Ok(new VaultListResponse
                 {
                     TotalCount = totalCount,
                     Page = page,
                     PageSize = pageSize,
                     Vaults = vaults,
-                    OmegaFinalShadow = await ShadowOmegaFinalAsync(vaults, currency, owner, type, totalCount)
+                    OmegaFinalShadow = shadow
                 });
             }
             catch (Exception ex)
@@ -109,8 +110,9 @@ namespace KoreNet.API.Controllers
             List<VaultSummary> vaults, string? currency, string? owner, string? type, int pgFilteredTotal)
         {
             var cs = _configuration.GetConnectionString("OmegaFinalSql");
+            var dualServe = _configuration.GetValue<bool>("OmegaFinal:DualServe");
             if (string.IsNullOrWhiteSpace(cs))
-                return new { enabled = false, reason = "not_configured" };
+                return new { enabled = false, dualServe = false, reason = "not_configured" };
             try
             {
                 await using var conn = new Microsoft.Data.SqlClient.SqlConnection(cs);
@@ -152,12 +154,34 @@ namespace KoreNet.API.Controllers
                 // owner/type filters cannot map to vault_pair columns — scope is page rows
                 var unmappableFilters = !string.IsNullOrWhiteSpace(owner) || !string.IsNullOrWhiteSpace(type);
                 var verdict = missing.Count == 0 && currencyDrift.Count == 0 ? "MATCH" : "STRUCTURAL_DRIFT";
+                // Stage B dual-serve (off unless OmegaFinal:DualServe=true): on a clean
+                // MATCH with mappable filters, omegafinal-owned columns are served
+                // from vault_pair. vault_pair has no vaultName/owner arrays — those
+                // fields stay Postgres-sourced until the target schema covers them.
+                var servedFromOmega = dualServe
+                    && verdict == "MATCH"
+                    && !unmappableFilters
+                    && vaults.Count > 0;
+                if (servedFromOmega)
+                {
+                    foreach (var v in vaults)
+                    {
+                        if (!migrated.TryGetValue(v.VaultId, out var m)) continue;
+                        if (m.Ccy is not null) v.Currency = m.Ccy;
+                        if (m.Bal is not null) v.Balance = (double)m.Bal.Value;
+                    }
+                }
+                Response.Headers["X-Data-Source"] = servedFromOmega ? "omegafinal" : "postgres";
+
                 _logger.LogInformation(
-                    "[VaultList] omegafinal shadow: page={Count} missing={Missing} ccyDrift={CcyDrift} balDrift={BalDrift} verdict={Verdict}",
-                    vaults.Count, missing.Count, currencyDrift.Count, balanceDrift.Count, verdict);
+                    "[VaultList] omegafinal shadow: page={Count} missing={Missing} ccyDrift={CcyDrift} balDrift={BalDrift} verdict={Verdict} dualServe={DualServe} servedFrom={ServedFrom}",
+                    vaults.Count, missing.Count, currencyDrift.Count, balanceDrift.Count, verdict, dualServe, servedFromOmega ? "omegafinal" : "postgres");
                 return new
                 {
                     enabled = true,
+                    dualServe,
+                    servedFrom = servedFromOmega ? "omegafinal" : "postgres",
+                    servedFields = servedFromOmega ? new[] { "currency", "balance" } : Array.Empty<string>(),
                     scope = unmappableFilters ? "page_rows_unmappable_filters" : "page_rows",
                     migratedVaultsSourceRows = migrated.Count,
                     pgFilteredTotal,
@@ -171,8 +195,9 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
+                Response.Headers["X-Data-Source"] = "postgres";
                 _logger.LogWarning(ex, "[VaultList] omegafinal shadow read failed (non-fatal)");
-                return new { enabled = false, reason = "shadow_error", detail = ex.Message };
+                return new { enabled = false, dualServe = false, reason = "shadow_error", detail = ex.Message };
             }
         }
     }
