@@ -167,8 +167,9 @@ namespace KoreNet.API.Controllers
                     foreach (var v in vaults)
                     {
                         if (!migrated.TryGetValue(v.VaultId, out var m)) continue;
+                        // currency only — openingBalance is a snapshot value, PG
+                        // balance is the live truth until Stage C dual-write.
                         if (m.Ccy is not null) v.Currency = m.Ccy;
-                        if (m.Bal is not null) v.Balance = (double)m.Bal.Value;
                     }
                 }
                 Response.Headers["X-Data-Source"] = servedFromOmega ? "omegafinal" : "postgres";
@@ -181,7 +182,7 @@ namespace KoreNet.API.Controllers
                     enabled = true,
                     dualServe,
                     servedFrom = servedFromOmega ? "omegafinal" : "postgres",
-                    servedFields = servedFromOmega ? new[] { "currency", "balance" } : Array.Empty<string>(),
+                    servedFields = servedFromOmega ? new[] { "currency" } : Array.Empty<string>(),
                     scope = unmappableFilters ? "page_rows_unmappable_filters" : "page_rows",
                     migratedVaultsSourceRows = migrated.Count,
                     pgFilteredTotal,

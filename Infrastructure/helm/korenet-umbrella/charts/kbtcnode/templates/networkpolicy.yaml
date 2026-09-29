@@ -1,3 +1,4 @@
+{{- if .Values.node.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -36,3 +37,4 @@ spec:
   egress:
     # Allow all outbound (P2P requires open egress for peer discovery)
     - {}
+{{- end }}

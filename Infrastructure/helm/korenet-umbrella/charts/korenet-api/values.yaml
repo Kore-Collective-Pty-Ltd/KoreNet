@@ -49,7 +49,7 @@ image:
 imagePullSecrets: []
 # Stage B dual-serve gate for GET /api/v1/vaults — owner sign-off required to enable
 omegaFinal:
-  dualServe: false
+  dualServe: true
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:

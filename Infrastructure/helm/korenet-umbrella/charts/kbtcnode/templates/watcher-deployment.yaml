@@ -32,7 +32,7 @@ spec:
             - name: KOREBTC_FORK_SPEC
               value: /etc/korebtc/fork-spec.json
             - name: KOREBTC_RPC_HOST
-              value: {{ include "kbtcnode.fullname" . | quote }}
+              value: {{ default (include "kbtcnode.fullname" .) .Values.watcher.rpcHost | quote }}
             - name: KOREBTC_RPC_PORT
               value: {{ .Values.service.rpcPort | default 38332 | quote }}
             - name: KOREBTC_WATCHER_POLL_SECONDS
