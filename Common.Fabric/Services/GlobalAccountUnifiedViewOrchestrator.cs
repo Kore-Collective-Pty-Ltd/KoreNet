@@ -143,7 +143,14 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
                 || linked.Any(string.IsNullOrWhiteSpace))
                 throw new JsonException("Unified account response is incomplete");
 
-            return new UnifiedAccountViewResult(true, accountId, entityId, balance, currency,
+            // The view is keyed by an account OR an entity id; the response's accountId is the
+            // resolved primary account. Sync targets must be account ids — never the entity id.
+            var resolvedAccountId = body.TryGetProperty("accountId", out var primary)
+                && !string.IsNullOrWhiteSpace(primary.GetString())
+                    ? primary.GetString()!
+                    : accountId;
+
+            return new UnifiedAccountViewResult(true, resolvedAccountId, entityId, balance, currency,
                 linked.Select(account => account!).ToList());
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
