@@ -22,7 +22,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { APPROVAL_GRAPH_FEDERATION_RUNBOOK_ID, dispatchApprovalGraphFederationRunbook } from './approvalGraphFederationRunbook';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -499,6 +499,8 @@ const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
 const EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID = 'RB-EMERGENCY-PAYRUN-FINAL-001';
 const PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID = 'RB-PAYROLL-SETTLEMENT-DISPATCH-001';
+const PAYROLL_SETTLEMENT_ROWS_REBUILD_RUNBOOK_ID = 'RB-PAYROLL-SETTLEMENT-ROWS-REBUILD-001';
+const PAYROLL_DUAL_SIGNOFF_BATCH_RUNBOOK_ID = 'RB-PAYROLL-DUAL-SIGNOFF-BATCH-001';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
@@ -1237,6 +1239,181 @@ const PAYROLL_SETTLEMENT_ALLOWED_PARAMS = new Set([
   'executionIntentObject',
 ]);
 
+const PAYROLL_ROWS_REBUILD_ALLOWED_PARAMS = new Set([
+  'execute',
+  'payPeriod',
+  'sinceUtc',
+  'executionIntentObject',
+]);
+
+const PAYROLL_SIGNOFF_ALLOWED_PARAMS = new Set([
+  'execute',
+  'payPeriod',
+  'treasurySigner',
+  'legalSigner',
+  'maxSettlements',
+  'executionIntentObject',
+]);
+
+/**
+ * True when the pid recorded in a detached-run lock file is still alive.
+ * Stale locks (dead pid, unreadable/corrupt file) return false.
+ */
+function isDetachedRunActive(lockPath: string): boolean {
+  try {
+    const raw = fs.readFileSync(lockPath, 'utf8');
+    const pid = Number((JSON.parse(raw) as { pid?: number }).pid);
+    if (!pid || !Number.isFinite(pid)) {
+      return false;
+    }
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function rebuildPayrollSettlementRowsRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_payroll_settlement_rows_rebuild_001.py');
+  if (confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${PAYROLL_SETTLEMENT_ROWS_REBUILD_RUNBOOK_ID}`) {
+    throw new Error('Payroll settlement rows rebuild confirmation phrase mismatch');
+  }
+  if (Object.keys(parameters).some((key) => !PAYROLL_ROWS_REBUILD_ALLOWED_PARAMS.has(key))) {
+    throw new Error('Unsupported payroll rows rebuild parameters');
+  }
+  z.object({
+    runbookId: z.literal(PAYROLL_SETTLEMENT_ROWS_REBUILD_RUNBOOK_ID),
+    requestedAction: z.literal('REBUILD_PAYROLL_SETTLEMENT_ROWS'),
+    verificationOnly: z.literal(false),
+    movesMoney: z.literal(true),
+  })
+    .strict()
+    .parse(parameters['executionIntentObject']);
+
+  assertHandlerPresent(scriptPath, PAYROLL_SETTLEMENT_ROWS_REBUILD_RUNBOOK_ID);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: PAYROLL_SETTLEMENT_ROWS_REBUILD_RUNBOOK_ID,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function batchPayrollDualSignoffRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_payroll_dual_signoff_batch_001.py');
+  if (confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${PAYROLL_DUAL_SIGNOFF_BATCH_RUNBOOK_ID}`) {
+    throw new Error('Payroll dual sign-off batch confirmation phrase mismatch');
+  }
+  if (Object.keys(parameters).some((key) => !PAYROLL_SIGNOFF_ALLOWED_PARAMS.has(key))) {
+    throw new Error('Unsupported payroll dual sign-off parameters');
+  }
+  z.object({
+    runbookId: z.literal(PAYROLL_DUAL_SIGNOFF_BATCH_RUNBOOK_ID),
+    requestedAction: z.literal('PAYROLL_BATCH_DUAL_SIGNOFF'),
+    verificationOnly: z.literal(false),
+    movesMoney: z.literal(true),
+  })
+    .strict()
+    .parse(parameters['executionIntentObject']);
+
+  assertHandlerPresent(scriptPath, PAYROLL_DUAL_SIGNOFF_BATCH_RUNBOOK_ID);
+  const env = {
+    ...process.env,
+    REPO_ROOT,
+    KORENET_RUNBOOK_ID: PAYROLL_DUAL_SIGNOFF_BATCH_RUNBOOK_ID,
+    KORENET_CORRELATION_ID: correlationId,
+    KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+    KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+  };
+
+  if (parameters['execute'] === true) {
+    const evidenceBase =
+      process.env.KORENET_SOVEREIGN_EVIDENCE_DIR ??
+      path.join(REPO_ROOT, 'deployments');
+    const logDir = path.join(evidenceBase, 'payroll_settlement');
+    fs.mkdirSync(logDir, { recursive: true });
+    const payPeriod = String(parameters['payPeriod'] ?? 'period');
+    const lockPath = path.join(logDir, `signoff-${payPeriod}.lock`);
+    if (isDetachedRunActive(lockPath)) {
+      const running = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as {
+        pid?: number;
+        correlationId?: string;
+        startedAt?: string;
+      };
+      return {
+        status: 'SIGNOFF_ALREADY_RUNNING',
+        exitCode: null,
+        stdoutTail: JSON.stringify({
+          status: 'SIGNOFF_ALREADY_RUNNING',
+          correlationId: running.correlationId ?? null,
+          pid: running.pid ?? null,
+          startedAt: running.startedAt ?? null,
+        }),
+        stderrTail: '',
+      };
+    }
+    const logPath = path.join(logDir, `signoff-${payPeriod}-${correlationId}.log`);
+    const logFd = fs.openSync(logPath, 'a');
+    const child = spawn('python', [scriptPath], {
+      cwd: REPO_ROOT,
+      env,
+      detached: true,
+      stdio: ['ignore', logFd, logFd],
+    });
+    child.unref();
+    fs.closeSync(logFd);
+    fs.writeFileSync(
+      lockPath,
+      JSON.stringify({ pid: child.pid, correlationId, startedAt: new Date().toISOString() })
+    );
+    return {
+      status: 'SIGNOFF_STARTED',
+      exitCode: null,
+      stdoutTail: JSON.stringify({
+        status: 'SIGNOFF_STARTED',
+        correlationId,
+        logPath,
+        note: 'Detached batch sign-off running. Monitor signed-* markers and the payroll-signoff-*.json evidence pack.',
+      }),
+      stderrTail: '',
+    };
+  }
+
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env,
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
 function dispatchPayrollSettlementRunbook(
   correlationId: string,
   confirmationPhrase: string,
@@ -1259,18 +1436,80 @@ function dispatchPayrollSettlementRunbook(
     .parse(parameters['executionIntentObject']);
 
   assertHandlerPresent(scriptPath, PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID);
+  const env = {
+    ...process.env,
+    REPO_ROOT,
+    KORENET_RUNBOOK_ID: PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID,
+    KORENET_CORRELATION_ID: correlationId,
+    KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+    KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+  };
+
+  // execute:true dispatches can run far longer than any MCP transport timeout —
+  // a synchronous spawn would be orphaned mid-payrun when the caller hangs up.
+  // Detach it instead: stdio is redirected to a durable log on the evidence PVC
+  // and the child keeps running after the request returns. Progress and the
+  // final pack are observable via marker files + the dispatch log.
+  if (parameters['execute'] === true) {
+    const evidenceBase =
+      process.env.KORENET_SOVEREIGN_EVIDENCE_DIR ??
+      path.join(REPO_ROOT, 'deployments');
+    const logDir = path.join(evidenceBase, 'payroll_settlement');
+    fs.mkdirSync(logDir, { recursive: true });
+    const payPeriod = String(parameters['payPeriod'] ?? 'period');
+    // Duplicate-execution guard: a retried MCP call must not spawn a second
+    // worker. Lock holds the live child pid; a stale lock (dead pid) is ignored.
+    const lockPath = path.join(logDir, `dispatch-${payPeriod}.lock`);
+    if (isDetachedRunActive(lockPath)) {
+      const running = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as {
+        pid?: number;
+        correlationId?: string;
+        startedAt?: string;
+      };
+      return {
+        status: 'DISPATCH_ALREADY_RUNNING',
+        exitCode: null,
+        stdoutTail: JSON.stringify({
+          status: 'DISPATCH_ALREADY_RUNNING',
+          correlationId: running.correlationId ?? null,
+          pid: running.pid ?? null,
+          startedAt: running.startedAt ?? null,
+        }),
+        stderrTail: '',
+      };
+    }
+    const logPath = path.join(logDir, `dispatch-${payPeriod}-${correlationId}.log`);
+    const logFd = fs.openSync(logPath, 'a');
+    const child = spawn('python', [scriptPath], {
+      cwd: REPO_ROOT,
+      env,
+      detached: true,
+      stdio: ['ignore', logFd, logFd],
+    });
+    child.unref();
+    fs.closeSync(logFd);
+    fs.writeFileSync(
+      lockPath,
+      JSON.stringify({ pid: child.pid, correlationId, startedAt: new Date().toISOString() })
+    );
+    return {
+      status: 'DISPATCH_STARTED',
+      exitCode: null,
+      stdoutTail: JSON.stringify({
+        status: 'DISPATCH_STARTED',
+        correlationId,
+        logPath,
+        note: 'Detached dispatch running on the evidence PVC. Monitor dispatched-* markers and the final payroll-dispatch-*.json evidence pack.',
+      }),
+      stderrTail: '',
+    };
+  }
+
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     timeout: 7_200_000,
-    env: {
-      ...process.env,
-      REPO_ROOT,
-      KORENET_RUNBOOK_ID: PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID,
-      KORENET_CORRELATION_ID: correlationId,
-      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
-    },
+    env,
   });
 
   return {
@@ -3972,6 +4211,40 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     // at the human dual sign-off gate. Funds are locked, never released; final
     // dispatch still requires Treasury_Signer + Legal_Signer approvals.
     note: 'Bound to Scripts/dispatch_payroll_via_settlement.py. Roster from PAYROLL_TRIAL_ROSTER_FILE fixture or CRM (payable employees only). execute:false emits a dry-run plan; execute:true submits per-employee UniversalSettlementRequests. Every instruction lands at PENDING dual sign-off — this runbook locks escrow and queues instructions but does not itself release funds. Idempotent per (payPeriod, employee) via marker files under deployments/payroll_settlement/.',
+  },
+  {
+    runbookId: PAYROLL_SETTLEMENT_ROWS_REBUILD_RUNBOOK_ID,
+    title: 'Payroll EscrowSettlements Row Rebuild (audit-trail reconstruction)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PAYROLL_ROWS_REBUILD', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    directExecutionSupported: true,
+    movesMoney: true,
+    setsCustomerVisible: false,
+    risk: 'CRITICAL',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to Scripts/rb_payroll_settlement_rows_rebuild_001.py. Reconstructs the per-settlement EscrowSettlements rows that were collapsed onto the shared-contract key (pre-75f5763255) by replaying durable audit_trail events (EscrowSettlementInitiated / TreasuryQueueSubmission_PRODUCTION / EscrowStep2 / TreasuryFundsReserved_PRODUCTION), keyed by unique server escrowId. execute:false emits a plan + duplicate-escrow report; execute:true inserts missing rows idempotently (ON CONFLICT DO NOTHING). Restores sign-off visibility; releases no funds.',
+  },
+  {
+    runbookId: PAYROLL_DUAL_SIGNOFF_BATCH_RUNBOOK_ID,
+    title: 'Payroll Batch Dual Sign-off (Treasury + Legal, AutoApprove=false)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PAYROLL_DUAL_SIGNOFF', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    directExecutionSupported: true,
+    movesMoney: true,
+    setsCustomerVisible: false,
+    risk: 'CRITICAL',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to Scripts/rb_payroll_dual_signoff_batch_001.py. Submits real Treasury_Signer + Legal_Signer signatures (distinct identities required, AutoApprove=false — server enforces LICK HMAC-SHA256) for each pending payroll escrow in EscrowSettlements matching the pay period. execute:false emits a plan; execute:true signs in detached mode with signed-* markers on the evidence PVC. Advances escrow to releasable; the multisig release remains a separate governed step.',
   },
   {
     runbookId: FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID,
@@ -12906,7 +13179,11 @@ function createMcpServer(): McpServer {
         script: dispatched,
       };
 
-      if (dispatched.status !== 'COMPLETED') {
+      const accepted =
+        dispatched.status === 'COMPLETED' ||
+        dispatched.status === 'DISPATCH_STARTED' ||
+        dispatched.status === 'DISPATCH_ALREADY_RUNNING';
+      if (!accepted) {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED',
           runbookId,
@@ -12917,6 +13194,66 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout and payroll_settlement evidence artifacts.`
+        );
+      }
+    } else if (runbookId === PAYROLL_SETTLEMENT_ROWS_REBUILD_RUNBOOK_ID) {
+      const dispatched = rebuildPayrollSettlementRowsRunbook(
+        corrId,
+        confirmationPhrase,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
+            `Review rebuild stdout and the payroll-rows-rebuild evidence pack.`
+        );
+      }
+    } else if (runbookId === PAYROLL_DUAL_SIGNOFF_BATCH_RUNBOOK_ID) {
+      const dispatched = batchPayrollDualSignoffRunbook(
+        corrId,
+        confirmationPhrase,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      const accepted =
+        dispatched.status === 'COMPLETED' ||
+        dispatched.status === 'SIGNOFF_STARTED' ||
+        dispatched.status === 'SIGNOFF_ALREADY_RUNNING';
+      if (!accepted) {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
+            `Review sign-off stdout and the payroll-signoff evidence pack.`
         );
       }
     } else if (isEmergencyPayrollRunbookId(runbookId)) {
