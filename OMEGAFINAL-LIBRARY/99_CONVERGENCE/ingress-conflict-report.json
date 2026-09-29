@@ -1,0 +1,4573 @@
+{
+ "generated": "2026-09-29",
+ "cluster": "akskoreneet",
+ "totalIngresses": 1032,
+ "totalHostPathRoutes": 923,
+ "conflictingRoutes": 269,
+ "conflicts": {
+  "activation.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "activation",
+    "svc": "korenet-activation",
+    "created": "2026-04-14T12:23:01Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-activation",
+    "svc": "korenet-akskoreneet-activation",
+    "created": "2026-08-12T15:00:06Z"
+   }
+  ],
+  "auth.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "ai-chat-auth",
+    "svc": "auth-dashboard",
+    "created": "2026-05-25T12:14:28Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-auth",
+    "svc": "korenet-akskoreneet-auth",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "cards.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "ai-chat-cards",
+    "svc": "customer-portal",
+    "created": "2026-05-25T12:14:31Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "cards-portal",
+    "svc": "cards-portal",
+    "created": "2026-07-15T20:18:19Z"
+   }
+  ],
+  "unified.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "ai-chat-unified",
+    "svc": "one-korenet",
+    "created": "2026-05-25T12:14:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-unify",
+    "svc": "korenet-akskoreneet-unify",
+    "created": "2026-08-12T15:00:23Z"
+   }
+  ],
+  "alie-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "alie-grpc",
+    "svc": "alie",
+    "created": "2026-04-14T12:23:03Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "alie-grpc",
+    "svc": "alie",
+    "created": "2026-07-15T18:05:10Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-alie-grpc",
+    "svc": "korenet-akskoreneet-alie",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "liquidity-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "alie-grpc",
+    "svc": "alie",
+    "created": "2026-04-14T12:23:03Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "alie-grpc",
+    "svc": "alie",
+    "created": "2026-07-15T18:05:10Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-alie-grpc",
+    "svc": "korenet-akskoreneet-alie",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "apikoremesh.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "apikoremesh",
+    "svc": "apikoremesh",
+    "created": "2026-04-15T11:58:51Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "apikoremesh",
+    "svc": "apikoremesh",
+    "created": "2026-07-15T18:32:16Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-apikoremesh",
+    "svc": "korenet-akskoreneet-apikoremesh",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "atomicswap.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "atomicswap",
+    "svc": "atomicswap",
+    "created": "2026-04-14T12:23:01Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-atomicswap",
+    "svc": "korenet-akskoreneet-atomicswap",
+    "created": "2026-08-12T15:00:00Z"
+   }
+  ],
+  "banking.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "banking",
+    "svc": "banking",
+    "created": "2026-06-14T08:40:55Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-banking",
+    "svc": "korenet-akskoreneet-banking",
+    "created": "2026-08-12T15:00:24Z"
+   }
+  ],
+  "bitcoin-node.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "bitcoin-node",
+    "svc": "bitcoin-node",
+    "created": "2026-04-14T12:23:01Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-bitcoin-node",
+    "svc": "korenet-akskoreneet-bitcoin-node",
+    "created": "2026-08-12T15:00:24Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-bitcoin-node",
+    "svc": "korenet-akskoreneet-bitcoin-node",
+    "created": "2026-05-25T11:03:53Z"
+   }
+  ],
+  "btc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "bitcoin-service",
+    "svc": "bitcoin-service",
+    "created": "2026-04-14T12:33:14Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-bitcoin-service",
+    "svc": "korenet-akskoreneet-bitcoin-service",
+    "created": "2026-08-12T15:00:24Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-cryptohost-service",
+    "svc": "korenet-akskoreneet-cryptohost-service",
+    "created": "2026-05-25T09:32:54Z"
+   }
+  ],
+  "blockchainmonitor.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "blockchainmonitor",
+    "svc": "blockchainmonitor",
+    "created": "2026-06-22T01:35:56Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "korenet-blockchainmonitor",
+    "svc": "blockchainmonitor",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "blockchainmonitor",
+    "svc": "blockchainmonitor",
+    "created": "2026-07-15T18:40:13Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-blockchainmonitor",
+    "svc": "korenet-akskoreneet-blockchainmonitor",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "bullion-backed-carbon.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "bullion-backed-carbon",
+    "svc": "bullion-backed-carbon",
+    "created": "2026-04-14T12:23:07Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "bullion-backed-carbon",
+    "svc": "bullion-backed-carbon",
+    "created": "2026-07-15T18:40:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-bullion-backed-carbon",
+    "svc": "korenet-akskoreneet-bullion-backed-carbon",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "carbon-credits.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "carbon-credits",
+    "svc": "carbon-credits",
+    "created": "2026-04-14T12:23:07Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "carbon-credits",
+    "svc": "carbon-credits",
+    "created": "2026-07-15T12:49:42Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-carbon-credits",
+    "svc": "korenet-akskoreneet-carbon-credits",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "cardprocessor.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "cardprocessor",
+    "svc": "cardprocessor",
+    "created": "2026-04-14T12:23:07Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-cardprocessor",
+    "svc": "korenet-akskoreneet-cardprocessor",
+    "created": "2026-05-25T09:32:04Z"
+   }
+  ],
+  "cardtokenvault.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "cardtokenvault",
+    "svc": "cardtokenvault",
+    "created": "2026-04-14T12:23:07Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-cardtokenvault",
+    "svc": "korenet-akskoreneet-cardtokenvault",
+    "created": "2026-05-25T09:32:07Z"
+   }
+  ],
+  "certifications.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "certifications",
+    "svc": "certifications",
+    "created": "2026-04-14T12:23:09Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-certifications",
+    "svc": "korenet-akskoreneet-certifications",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "command.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "command",
+    "svc": "command-dashboard",
+    "created": "2026-05-25T07:31:27Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "command-dashboard",
+    "svc": "command-dashboard",
+    "created": "2026-04-14T12:26:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "controlcenter",
+    "svc": "controlcenter-frontend",
+    "created": "2026-07-15T17:55:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-controlcenter",
+    "svc": "korenet-akskoreneet-controlcenter-frontend",
+    "created": "2026-05-25T09:44:21Z"
+   }
+  ],
+  "ops.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "command-dashboard",
+    "svc": "command-dashboard",
+    "created": "2026-04-14T12:26:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "controlcenter",
+    "svc": "controlcenter-frontend",
+    "created": "2026-07-15T17:55:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-controlcenter",
+    "svc": "korenet-akskoreneet-controlcenter-frontend",
+    "created": "2026-05-25T09:44:21Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "ops-dashboard",
+    "svc": "command-dashboard",
+    "created": "2026-06-21T19:52:38Z"
+   }
+  ],
+  "community-projects-tax.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "community-projects-tax",
+    "svc": "community-projects-tax",
+    "created": "2026-04-14T12:23:08Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "community-projects-tax",
+    "svc": "community-projects-tax",
+    "created": "2026-07-15T18:43:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-community-projects-tax",
+    "svc": "korenet-akskoreneet-community-projects-tax",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "celestial.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "cqo",
+    "svc": "korenet-api",
+    "created": "2026-04-22T02:43:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "cqo",
+    "svc": "cqo",
+    "created": "2026-06-21T19:52:38Z"
+   }
+  ],
+  "celestial-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "cqo-grpc",
+    "svc": "korenet-api",
+    "created": "2026-04-22T02:43:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "cqo-grpc",
+    "svc": "cqo",
+    "created": "2026-06-21T19:52:38Z"
+   }
+  ],
+  "crypto.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "crypto",
+    "svc": "crypto",
+    "created": "2026-04-14T12:23:10Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-crypto",
+    "svc": "korenet-akskoreneet-crypto",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "cryptohostservice.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "cryptohostservice",
+    "svc": "cryptohostservice",
+    "created": "2026-04-14T12:23:10Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "cryptohostservice",
+    "svc": "cryptohostservice",
+    "created": "2026-07-15T18:25:04Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-cryptohostservice",
+    "svc": "korenet-akskoreneet-cryptohostservice",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "cryptohostservice.module.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "cryptohostservice-module",
+    "svc": "cryptohostservice",
+    "created": "2026-04-14T12:23:10Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "cryptohostservice-module",
+    "svc": "cryptohostservice-module",
+    "created": "2026-06-21T19:52:38Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "cryptohostservice-module",
+    "svc": "cryptohostservice-module",
+    "created": "2026-04-22T02:43:35Z"
+   }
+  ],
+  "portal.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "customer-portal",
+    "svc": "customer-portal",
+    "created": "2026-04-15T11:58:53Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "fleet-portals-canonical",
+    "svc": "customer-portal",
+    "created": "2026-06-14T00:05:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-customer-portal",
+    "svc": "korenet-akskoreneet-customer-portal",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "elite.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "elite-bank",
+    "svc": "elite-bank",
+    "created": "2026-04-15T11:58:54Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "elite-bank",
+    "svc": "elite-bank",
+    "created": "2026-07-15T18:00:49Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-elite-bank",
+    "svc": "korenet-akskoreneet-elite-bank",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "fnb.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "elite-bank",
+    "svc": "elite-bank",
+    "created": "2026-04-15T11:58:54Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "elite-bank",
+    "svc": "elite-bank",
+    "created": "2026-07-15T18:00:49Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-portal",
+    "svc": "korenet-portal",
+    "created": "2026-05-27T19:04:28Z"
+   }
+  ],
+  "escrow.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "escrow",
+    "svc": "escrow",
+    "created": "2026-06-22T01:34:23Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "korenet-escrow",
+    "svc": "escrow",
+    "created": "2026-04-22T02:43:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "escrow",
+    "svc": "escrow",
+    "created": "2026-07-15T18:16:32Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-escrow",
+    "svc": "korenet-akskoreneet-escrow",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "etherscan.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "etherscan",
+    "svc": "etherscan-explorer-bridge",
+    "created": "2026-05-07T02:37:32Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-explorer-aliases",
+    "svc": "korenet-akskoreneet-explorer-frontend",
+    "created": "2026-05-25T09:44:30Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout-aliases",
+    "svc": "korenet-akskoreneet-korechain-blockscout-frontend",
+    "created": "2026-04-27T14:27:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout-backend-aliases",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend-frontend",
+    "created": "2026-05-25T12:18:30Z"
+   }
+  ],
+  "exchange.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "exchange-dashboard",
+    "svc": "exchange-dashboard",
+    "created": "2026-04-14T12:26:53Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "fleet-portals-canonical",
+    "svc": "exchange-dashboard",
+    "created": "2026-06-14T00:05:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "exchange-dashboard",
+    "svc": "exchange-dashboard",
+    "created": "2026-07-15T20:08:47Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koreexchange",
+    "svc": "koreexchange",
+    "created": "2026-07-15T18:58:59Z"
+   }
+  ],
+  "exchangeliquidity.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "exchangeliquidity",
+    "svc": "exchangeliquidity",
+    "created": "2026-04-15T10:18:47Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-exchangeliquidity",
+    "svc": "korenet-akskoreneet-exchangeliquidity",
+    "created": "2026-08-12T15:00:34Z"
+   }
+  ],
+  "flashloan.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "flashloan",
+    "svc": "flashloan",
+    "created": "2026-04-14T12:23:13Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-flashloan",
+    "svc": "korenet-akskoreneet-flashloan",
+    "created": "2026-08-12T15:00:28Z"
+   }
+  ],
+  "flashmint.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "flashmint",
+    "svc": "flashmint",
+    "created": "2026-04-14T12:23:13Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-flashmint",
+    "svc": "korenet-akskoreneet-flashmint",
+    "created": "2026-05-25T09:31:08Z"
+   }
+  ],
+  "admin.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "fleet-portals-canonical",
+    "svc": "admin-portal",
+    "created": "2026-06-14T00:05:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "admin-portal",
+    "svc": "admin-portal",
+    "created": "2026-07-15T18:31:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-admin-portal",
+    "svc": "korenet-akskoreneet-admin-portal",
+    "created": "2026-06-21T19:52:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "superadmin-dashboard",
+    "svc": "superadmin-dashboard",
+    "created": "2026-07-15T19:49:07Z"
+   }
+  ],
+  "superadmin.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "fleet-portals-canonical",
+    "svc": "superadmin-dashboard",
+    "created": "2026-06-14T00:05:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-superadmin-dashboard",
+    "svc": "korenet-akskoreneet-superadmin-dashboard",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "superadmin-dashboard",
+    "svc": "superadmin-dashboard",
+    "created": "2026-07-15T19:49:07Z"
+   }
+  ],
+  "fx.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "fx",
+    "svc": "fx",
+    "created": "2026-06-22T01:35:06Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "korenet-fx",
+    "svc": "fx",
+    "created": "2026-04-22T02:43:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "fx",
+    "svc": "fx",
+    "created": "2026-07-15T18:31:11Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-fx",
+    "svc": "korenet-akskoreneet-fx",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "genesisblock07.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "genesisblock07",
+    "svc": "genesisblock07",
+    "created": "2026-04-15T10:17:45Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-genesisblock07",
+    "svc": "korenet-akskoreneet-genesisblock07",
+    "created": "2026-08-12T14:59:59Z"
+   }
+  ],
+  "globalmesh.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "globalmesh",
+    "svc": "globalmesh",
+    "created": "2026-04-15T11:58:59Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "globalmesh",
+    "svc": "globalmesh",
+    "created": "2026-07-15T18:53:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "globalmesh-dashboard",
+    "svc": "globalmesh-dashboard",
+    "created": "2026-07-15T18:32:00Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-globalmesh",
+    "svc": "korenet-akskoreneet-globalmesh",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "globalmesh-dashboard.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "globalmesh-dashboard",
+    "svc": "globalmesh-dashboard",
+    "created": "2026-04-14T12:23:16Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-globalmesh-dashboard",
+    "svc": "korenet-akskoreneet-globalmesh-dashboard",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "governance-dashboard.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "governance-dashboard",
+    "svc": "governance-dashboard",
+    "created": "2026-04-15T11:59:01Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "governance-dashboard-governance-dashboard",
+    "svc": "governance-dashboard-governance-dashboard",
+    "created": "2026-07-15T20:05:30Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-governance-dashboard",
+    "svc": "korenet-akskoreneet-governance-dashboard",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "hummingbird.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "hummingbird",
+    "svc": "hummingbird",
+    "created": "2026-04-15T11:59:02Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "hummingbird",
+    "svc": "hummingbird",
+    "created": "2026-07-15T18:22:33Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-hummingbird",
+    "svc": "korenet-akskoreneet-hummingbird",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "isdo.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "isdo",
+    "svc": "isdo",
+    "created": "2026-04-14T12:23:18Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-isdo",
+    "svc": "korenet-akskoreneet-isdo",
+    "created": "2026-08-12T15:00:34Z"
+   }
+  ],
+  "keymanager.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "keymanager",
+    "svc": "korenet-api",
+    "created": "2026-04-14T12:23:20Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-keymanager",
+    "svc": "korenet-akskoreneet-keymanager",
+    "created": "2026-08-12T15:00:35Z"
+   }
+  ],
+  "kip.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "kip-dashboard",
+    "svc": "kip-dashboard",
+    "created": "2026-05-07T07:21:02Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-kip",
+    "svc": "korenet-akskoreneet-kip",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "kore-orch.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "kore-orch",
+    "svc": "kore-orch",
+    "created": "2026-05-14T08:25:59Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "korenet-kore-orch",
+    "svc": "korenet-kore-orch",
+    "created": "2026-04-22T02:43:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-kore-orch",
+    "svc": "korenet-akskoreneet-kore-orch",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "korecard.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korecard",
+    "svc": "korecard",
+    "created": "2026-04-15T11:59:16Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korecard",
+    "svc": "korecard",
+    "created": "2026-07-15T18:42:07Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korecard",
+    "svc": "korenet-akskoreneet-korecard",
+    "created": "2026-05-25T09:32:18Z"
+   }
+  ],
+  "korecard-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korecard-grpc",
+    "svc": "korecard-grpc",
+    "created": "2026-04-22T02:43:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korecard-grpc",
+    "svc": "korecard-grpc",
+    "created": "2026-06-21T19:52:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korecard-grpc",
+    "svc": "korenet-akskoreneet-korecard-grpc",
+    "created": "2026-05-25T09:32:18Z"
+   }
+  ],
+  "koreglobal.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "koreglobal",
+    "svc": "koreglobal",
+    "created": "2026-04-14T12:29:13Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreglobal",
+    "svc": "korenet-akskoreneet-koreglobal",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "koreglobal-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "koreglobal-grpc",
+    "svc": "koreglobal",
+    "created": "2026-04-14T12:29:13Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreglobal-grpc",
+    "svc": "korenet-akskoreneet-koreglobal",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "korehq-backend.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korehq",
+    "svc": "korehq",
+    "created": "2026-04-14T12:23:24Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-korehq",
+    "svc": "korenet-akskoreneet-korehq",
+    "created": "2026-08-12T15:00:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korehq",
+    "svc": "korenet-akskoreneet-korehq",
+    "created": "2026-06-22T01:39:55Z"
+   }
+  ],
+  "koreid.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "koreid",
+    "svc": "koreid",
+    "created": "2026-04-15T11:59:18Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koreid",
+    "svc": "koreid",
+    "created": "2026-07-15T18:12:00Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreid",
+    "svc": "korenet-akskoreneet-koreid",
+    "created": "2026-05-25T09:27:28Z"
+   }
+  ],
+  "ledger.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "koreledger",
+    "svc": "ledger-dashboard",
+    "created": "2026-04-14T12:23:25Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-koreledger",
+    "svc": "korenet-akskoreneet-koreledger",
+    "created": "2026-08-12T15:00:36Z"
+   }
+  ],
+  "korenation.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenation",
+    "svc": "korenation",
+    "created": "2026-04-15T11:59:21Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenation",
+    "svc": "korenation",
+    "created": "2026-07-15T18:51:05Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenation",
+    "svc": "korenet-akskoreneet-korenation",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "accounts.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-accounts-orchestrator",
+    "svc": "bank-dashboard",
+    "created": "2026-04-16T14:44:51Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-accounts-orchestrator",
+    "svc": "korenet-akskoreneet-accounts-orchestrator",
+    "created": "2026-06-21T19:52:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-unified-account-view",
+    "svc": "korenet-akskoreneet-unified-account-view",
+    "created": "2026-06-21T19:52:38Z"
+   }
+  ],
+  "accounts-orchestrator.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-accounts-orchestrator",
+    "svc": "bank-dashboard",
+    "created": "2026-04-16T14:44:51Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-accounts-orchestrator",
+    "svc": "korenet-akskoreneet-accounts-orchestrator",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "accounts-orchestrator-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-accounts-orchestrator-grpc",
+    "svc": "korenet-accounts-orchestrator",
+    "created": "2026-04-22T02:43:33Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-accounts-orchestrator-grpc",
+    "svc": "korenet-akskoreneet-accounts-orchestrator",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "adminportal.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-admin-portal",
+    "svc": "admin-portal",
+    "created": "2026-04-22T02:43:33Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "admin-portal",
+    "svc": "admin-portal",
+    "created": "2026-07-15T18:31:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-admin-portal",
+    "svc": "korenet-akskoreneet-admin-portal",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "approvals.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-admin-portal",
+    "svc": "admin-portal",
+    "created": "2026-04-22T02:43:33Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "admin-portal",
+    "svc": "admin-portal",
+    "created": "2026-07-15T18:31:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-admin-portal",
+    "svc": "korenet-akskoreneet-admin-portal",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "afri-commodity-nexus.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-afri-commodity-nexus",
+    "svc": "afri-commodity-nexus",
+    "created": "2026-04-22T02:43:33Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "afri-commodity-nexus",
+    "svc": "afri-commodity-nexus",
+    "created": "2026-07-15T18:32:16Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-afri-commodity-nexus",
+    "svc": "korenet-akskoreneet-afri-commodity-nexus",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "afri-token.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-afri-token",
+    "svc": "afri-token",
+    "created": "2026-04-22T02:43:33Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "afri-token",
+    "svc": "afri-token",
+    "created": "2026-07-15T18:53:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-afri-token",
+    "svc": "korenet-akskoreneet-afri-token",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "koredoctor.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-akskoreneet-koredoctor",
+    "svc": "korenet-akskoreneet-koredoctor",
+    "created": "2026-06-11T02:12:05Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koredoctor",
+    "svc": "koredoctor",
+    "created": "2026-07-15T18:24:55Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koredoctor",
+    "svc": "korenet-akskoreneet-koredoctor",
+    "created": "2026-05-25T09:30:30Z"
+   }
+  ],
+  "alie.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-alie",
+    "svc": "alie",
+    "created": "2026-04-22T02:43:33Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "alie",
+    "svc": "alie",
+    "created": "2026-07-15T18:05:10Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-alie",
+    "svc": "korenet-akskoreneet-alie",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "liquidity.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-alie",
+    "svc": "alie",
+    "created": "2026-04-22T02:43:33Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "omega30-liquidity-intelligence",
+    "svc": "omega30-liquidity-intelligence",
+    "created": "2026-07-19T19:26:52Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "alie",
+    "svc": "alie",
+    "created": "2026-07-15T18:05:10Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-alie",
+    "svc": "korenet-akskoreneet-alie",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "api.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "openbanking.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "boa.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "dstar.bank.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "nvc.bank.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "bhb.bank.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "jpm.bank.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "barclays.bank.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "eib.bank.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "fidelity.bank.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "jpmorgan.bank.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api",
+    "svc": "korenet-api",
+    "created": "2026-04-15T11:59:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-05-25T23:28:56Z"
+   }
+  ],
+  "korenet-api-client.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-api-client",
+    "svc": "korenet-api-client",
+    "created": "2026-04-14T12:23:26Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "korenet-korenet-api-client",
+    "svc": "korenet-korenet-api-client",
+    "created": "2026-04-22T02:43:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api-client",
+    "svc": "korenet-akskoreneet-korenet-api-client",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-api-client",
+    "svc": "korenet-api-client",
+    "created": "2026-07-15T19:55:01Z"
+   }
+  ],
+  "atomic-settlement.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-atomic-settlement",
+    "svc": "atomic-settlement",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-atomic-settlement",
+    "svc": "korenet-akskoreneet-atomic-settlement",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "settlement-atomic.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-atomic-settlement",
+    "svc": "atomic-settlement",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-atomic-settlement",
+    "svc": "korenet-akskoreneet-atomic-settlement",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "atomic-settlement-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-atomic-settlement-grpc",
+    "svc": "atomic-settlement",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-atomic-settlement-grpc",
+    "svc": "korenet-akskoreneet-atomic-settlement",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "atomic-settlement-service.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-atomic-settlement-service",
+    "svc": "korenet-atomic-settlement-service",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-atomic-settlement-service",
+    "svc": "korenet-akskoreneet-atomic-settlement-service",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "autoheal-monitoring.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-autoheal-monitoring",
+    "svc": "autoheal-monitoring",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "autoheal-monitoring",
+    "svc": "autoheal-monitoring",
+    "created": "2026-07-15T18:44:19Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-autoheal-monitoring",
+    "svc": "korenet-akskoreneet-autoheal-monitoring",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "azureaifoundry.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-azureaifoundry",
+    "svc": "korenet-azureaifoundry",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "azureaifoundry",
+    "svc": "azureaifoundry",
+    "created": "2026-07-15T12:49:02Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-azureaifoundry",
+    "svc": "korenet-akskoreneet-azureaifoundry",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "azureeventgrid-integration.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-azureeventgrid-integration",
+    "svc": "azureeventgrid-integration",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-azureeventgrid-integration",
+    "svc": "korenet-akskoreneet-azureeventgrid-integration",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "balkc-ledger.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-balkc-ledger",
+    "svc": "balkc-ledger",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "balkc-ledger",
+    "svc": "balkc-ledger",
+    "created": "2026-07-15T18:51:00Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-balkc-ledger",
+    "svc": "korenet-akskoreneet-balkc-ledger",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "benjii-allocation.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-benjii-allocation",
+    "svc": "korenet-benjii-allocation",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-benjii-allocation",
+    "svc": "korenet-akskoreneet-benjii-allocation",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "benjii-commandcenter.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-benjii-commandcenter",
+    "svc": "korenet-benjii-commandcenter",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-benjii-commandcenter",
+    "svc": "korenet-akskoreneet-benjii-commandcenter",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "benjii-frontend.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-benjii-frontend",
+    "svc": "benjii-dashboard",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-benjii-frontend",
+    "svc": "korenet-akskoreneet-benjii-frontend",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "binance.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-binance",
+    "svc": "korenet-binance",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-binance",
+    "svc": "korenet-akskoreneet-binance",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "bitcoinservice.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-bitcoinservice",
+    "svc": "korenet-bitcoinservice",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "bitcoinservice",
+    "svc": "bitcoinservice",
+    "created": "2026-07-15T18:15:05Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-bitcoinservice",
+    "svc": "korenet-akskoreneet-bitcoinservice",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "blockchain-monitor-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-blockchain-monitor-grpc",
+    "svc": "blockchain-monitor-grpc",
+    "created": "2026-05-07T07:36:54Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "blockchain-monitor-grpc",
+    "svc": "blockchain-monitor",
+    "created": "2026-04-16T01:35:51Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "blockchain-monitor-grpc",
+    "svc": "blockchain-monitor",
+    "created": "2026-04-22T02:43:34Z"
+   }
+  ],
+  "blockchainswiftbridge.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-blockchainswiftbridge",
+    "svc": "korenet-api",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-blockchainswiftbridge",
+    "svc": "korenet-akskoreneet-blockchainswiftbridge",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "bonds.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-bonds",
+    "svc": "bonds",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-bonds",
+    "svc": "korenet-akskoreneet-bonds",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "bridge-bsc-polygon.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-bridge-bsc-polygon",
+    "svc": "bridge-bsc-polygon",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "bridge-bsc-polygon",
+    "svc": "bridge-bsc-polygon",
+    "created": "2026-07-15T18:45:43Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-bridge-bsc-polygon",
+    "svc": "korenet-akskoreneet-bridge-bsc-polygon",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "bridge-deployment.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-bridge-deployment",
+    "svc": "korenet-bridge-deployment",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-bridge-deployment",
+    "svc": "korenet-akskoreneet-bridge-deployment",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "bridge-eth-btc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-bridge-eth-btc",
+    "svc": "bridge-eth-btc",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "bridge-eth-btc",
+    "svc": "bridge-eth-btc",
+    "created": "2026-07-15T18:36:03Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-bridge-eth-btc",
+    "svc": "korenet-akskoreneet-bridge-eth-btc",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "bridge-tron-eth.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-bridge-tron-eth",
+    "svc": "bridge-tron-eth",
+    "created": "2026-04-22T02:43:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "bridge-tron-eth",
+    "svc": "bridge-tron-eth",
+    "created": "2026-07-15T18:30:11Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-bridge-tron-eth",
+    "svc": "korenet-akskoreneet-bridge-tron-eth",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "btc-rpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-btc-rpc",
+    "svc": "btc-rpc",
+    "created": "2026-05-07T03:56:05Z"
+   },
+   {
+    "ns": "korebtc",
+    "ingress": "korebtc-node-korebtc-node",
+    "svc": "korebtc-node-korebtc-node",
+    "created": "2026-05-25T11:18:13Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korebtc-node",
+    "svc": "korenet-akskoreneet-korebtc-node",
+    "created": "2026-04-27T14:27:37Z"
+   }
+  ],
+  "cardorchestrator.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-cardorchestrator",
+    "svc": "cardorchestrator",
+    "created": "2026-05-07T04:02:27Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korecardorchestrator",
+    "svc": "korecardorchestrator",
+    "created": "2026-07-15T18:37:16Z"
+   }
+  ],
+  "chain-deployment.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-chain-deployment",
+    "svc": "korenet-chain-deployment",
+    "created": "2026-04-22T02:43:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-chain-deployment",
+    "svc": "korenet-akskoreneet-chain-deployment",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "teams.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-comms-teams",
+    "svc": "teams-integration-bridge",
+    "created": "2026-05-17T12:58:05Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-teams-teams-integration",
+    "svc": "korenet-akskoreneet-teams-teams-integration",
+    "created": "2026-06-08T19:07:53Z"
+   }
+  ],
+  "corridor.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-corridor-management",
+    "svc": "korenet-corridor-management",
+    "created": "2026-04-22T02:43:35Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "omega40-corridor-intelligence",
+    "svc": "omega40-corridor-intelligence",
+    "created": "2026-07-19T22:12:33Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-corridor-management",
+    "svc": "korenet-akskoreneet-corridor-management",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "cryptohost.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-cryptohost",
+    "svc": "korenet-cryptohost",
+    "created": "2026-04-22T02:43:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-cryptohost",
+    "svc": "korenet-akskoreneet-cryptohost",
+    "created": "2026-06-21T19:52:39Z"
+   }
+  ],
+  "deploy-job.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-deploy-job",
+    "svc": "korenet-api",
+    "created": "2026-04-22T02:43:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "deploy-job",
+    "svc": "deploy-job",
+    "created": "2026-07-15T18:27:27Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-deploy-job",
+    "svc": "korenet-akskoreneet-deploy-job",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "devinai-integration.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-devinai-integration",
+    "svc": "devinai-integration",
+    "created": "2026-04-22T02:43:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "devinai-integration",
+    "svc": "devinai-integration",
+    "created": "2026-07-15T18:25:00Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-devinai-integration",
+    "svc": "korenet-akskoreneet-devinai-integration",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "diamond-certification.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-diamond-certification",
+    "svc": "diamond-certification",
+    "created": "2026-04-22T02:43:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "diamond-certification",
+    "svc": "diamond-certification",
+    "created": "2026-07-15T18:48:01Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-diamond-certification",
+    "svc": "korenet-akskoreneet-diamond-certification",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "digitalbridge.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-digitalbridge",
+    "svc": "digitalbridge",
+    "created": "2026-04-22T02:43:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-digitalbridge",
+    "svc": "korenet-akskoreneet-digitalbridge",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "energy-credits.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-energy-credits",
+    "svc": "korenet-api",
+    "created": "2026-04-22T02:43:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "energy-credits",
+    "svc": "energy-credits",
+    "created": "2026-07-15T12:56:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-energy-credits",
+    "svc": "korenet-akskoreneet-energy-credits",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "enterprise-orchestration.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-enterprise-orchestration",
+    "svc": "korenet-enterprise-orchestration",
+    "created": "2026-04-22T02:43:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "enterprise-orchestration",
+    "svc": "enterprise-orchestration",
+    "created": "2026-07-15T18:12:43Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-enterprise-orchestration",
+    "svc": "korenet-akskoreneet-enterprise-orchestration",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "ethereum-node.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-ethereum-node",
+    "svc": "ethereum-node",
+    "created": "2026-04-22T02:43:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "ethereum-node",
+    "svc": "ethereum-node",
+    "created": "2026-07-15T18:43:18Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-ethereum-node",
+    "svc": "korenet-akskoreneet-ethereum-node",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "explorer.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-explorer",
+    "svc": "explorer",
+    "created": "2026-05-07T03:56:09Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-explorer",
+    "svc": "korenet-akskoreneet-explorer-frontend",
+    "created": "2026-05-25T09:44:30Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout",
+    "svc": "korenet-akskoreneet-korechain-blockscout-frontend",
+    "created": "2026-04-22T01:39:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout-backend",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend-frontend",
+    "created": "2026-05-25T12:18:30Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korenet-korechain-blockscout",
+    "svc": "korenet-korechain-blockscout-frontend",
+    "created": "2026-04-22T02:43:39Z"
+   }
+  ],
+  "extensions.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-extensions",
+    "svc": "korenet-extensions",
+    "created": "2026-04-22T02:43:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "extensions",
+    "svc": "extensions",
+    "created": "2026-07-15T18:56:03Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-extensions",
+    "svc": "korenet-akskoreneet-extensions",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "fabric.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-fabric-data",
+    "svc": "korenet-fabric-data",
+    "created": "2026-04-22T02:43:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "fabric-data",
+    "svc": "fabric-data",
+    "created": "2026-07-15T20:39:18Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-fabric-data",
+    "svc": "korenet-akskoreneet-fabric-data",
+    "created": "2026-08-12T15:00:27Z"
+   }
+  ],
+  "fabric-data.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-fabric-data",
+    "svc": "korenet-fabric-data",
+    "created": "2026-04-22T02:43:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "fabric-data",
+    "svc": "fabric-data",
+    "created": "2026-07-15T20:39:18Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-fabric-data",
+    "svc": "korenet-akskoreneet-fabric-data",
+    "created": "2026-08-12T15:00:27Z"
+   }
+  ],
+  "financialdataproviders.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-financialdataproviders",
+    "svc": "financialdataproviders",
+    "created": "2026-05-07T03:56:12Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-financialdataproviders",
+    "svc": "korenet-akskoreneet-financialdataproviders",
+    "created": "2026-04-21T23:34:06Z"
+   }
+  ],
+  "gfv-tokens.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-gfv-tokens",
+    "svc": "gfv-tokens",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "gfv-tokens",
+    "svc": "gfv-tokens",
+    "created": "2026-07-15T18:37:05Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-gfv-tokens",
+    "svc": "korenet-akskoreneet-gfv-tokens",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "grafana.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-grafana-dashboard",
+    "svc": "grafana-dashboard",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "grafana-dashboard",
+    "svc": "grafana-dashboard",
+    "created": "2026-07-15T18:40:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-grafana-dashboard",
+    "svc": "korenet-akskoreneet-grafana-dashboard",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "green-bonds.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-green-bonds",
+    "svc": "green-bonds",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "green-bonds",
+    "svc": "green-bonds",
+    "created": "2026-07-15T18:40:55Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-green-bonds",
+    "svc": "korenet-akskoreneet-green-bonds",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "gssc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-gssc",
+    "svc": "korenet-gssc",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "gssc",
+    "svc": "gssc",
+    "created": "2026-07-15T18:10:26Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-gssc",
+    "svc": "korenet-akskoreneet-gssc",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "stability.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-gssc",
+    "svc": "korenet-gssc",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "gssc",
+    "svc": "gssc",
+    "created": "2026-07-15T18:10:26Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-gssc",
+    "svc": "korenet-akskoreneet-gssc",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "gssc-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-gssc-grpc",
+    "svc": "korenet-gssc",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "gssc-grpc",
+    "svc": "gssc",
+    "created": "2026-07-15T18:10:26Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-gssc-grpc",
+    "svc": "korenet-akskoreneet-gssc",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "stability-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-gssc-grpc",
+    "svc": "korenet-gssc",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "gssc-grpc",
+    "svc": "gssc",
+    "created": "2026-07-15T18:10:26Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-gssc-grpc",
+    "svc": "korenet-akskoreneet-gssc",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "ifich.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-ifich",
+    "svc": "ifich",
+    "created": "2026-05-07T03:56:16Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-ifich",
+    "svc": "korenet-akskoreneet-ifich",
+    "created": "2026-04-21T23:33:59Z"
+   }
+  ],
+  "integrations.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-integrations",
+    "svc": "korenet-integrations",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "integrations",
+    "svc": "integrations",
+    "created": "2026-07-15T18:34:51Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-integrations",
+    "svc": "korenet-akskoreneet-integrations",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "iot-rfid-tracking.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-iot-rfid-tracking",
+    "svc": "iot-rfid-tracking",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "iot-rfid-tracking",
+    "svc": "iot-rfid-tracking",
+    "created": "2026-07-15T18:37:08Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-iot-rfid-tracking",
+    "svc": "korenet-akskoreneet-iot-rfid-tracking",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "genesis.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-jpm-genesis",
+    "svc": "korenet-jpm-genesis",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-jpm-genesis",
+    "svc": "korenet-akskoreneet-jpm-genesis",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "genesis-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-jpm-genesis-grpc",
+    "svc": "korenet-jpm-genesis",
+    "created": "2026-04-22T02:43:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-jpm-genesis-grpc",
+    "svc": "korenet-akskoreneet-jpm-genesis",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "kcsa.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-kcsa",
+    "svc": "korenet-kcsa",
+    "created": "2026-04-22T02:43:38Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "kcsa",
+    "svc": "kcsa",
+    "created": "2026-07-15T12:24:29Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-kcsa",
+    "svc": "korenet-akskoreneet-kcsa",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "kesf.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-kesf",
+    "svc": "kesf",
+    "created": "2026-05-07T03:56:41Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-kesf",
+    "svc": "korenet-akskoreneet-kesf",
+    "created": "2026-04-22T00:44:02Z"
+   }
+  ],
+  "kore-orch-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-kore-orch-grpc",
+    "svc": "korenet-kore-orch",
+    "created": "2026-04-22T02:43:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-kore-orch-grpc",
+    "svc": "korenet-akskoreneet-kore-orch",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "reconcile.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-kore-reconcile",
+    "svc": "korenet-kore-reconcile",
+    "created": "2026-04-22T02:43:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-kore-reconcile",
+    "svc": "korenet-akskoreneet-kore-reconcile",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "korebridge.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-korebridge",
+    "svc": "korebridge",
+    "created": "2026-04-22T02:43:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korebridge",
+    "svc": "korebridge",
+    "created": "2026-07-15T18:23:47Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korebridge",
+    "svc": "korenet-akskoreneet-korebridge",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "korechain-api.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-korechain-api",
+    "svc": "korechain-api",
+    "created": "2026-04-22T02:43:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korechain-api",
+    "svc": "korechain-api",
+    "created": "2026-07-15T19:30:16Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-api",
+    "svc": "korenet-akskoreneet-korechain-api",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "korechain-listener.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-korechain-listener",
+    "svc": "korenet-korechain-listener",
+    "created": "2026-04-22T02:43:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korechain-listener",
+    "svc": "korechain-listener",
+    "created": "2026-07-15T19:44:47Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-listener",
+    "svc": "korenet-akskoreneet-korechain-listener",
+    "created": "2026-05-25T12:18:26Z"
+   }
+  ],
+  "korechain-orchestration.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-korechain-orchestration",
+    "svc": "korenet-korechain-orchestration",
+    "created": "2026-04-22T02:43:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-orchestration",
+    "svc": "korenet-akskoreneet-korechain-orchestration",
+    "created": "2026-05-25T12:18:20Z"
+   }
+  ],
+  "korechain-rpc.kore.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-korechain-rpc-kore",
+    "svc": "korechain-rpc",
+    "created": "2026-05-07T07:27:52Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korechain-besu",
+    "svc": "korechain-besu-xns",
+    "created": "2026-04-22T02:43:39Z"
+   }
+  ],
+  "koredex.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-koredex",
+    "svc": "koredex",
+    "created": "2026-04-22T02:43:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koredex",
+    "svc": "korenet-akskoreneet-koredex",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "koreexchange.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-koreexchange",
+    "svc": "koreexchange",
+    "created": "2026-04-22T02:43:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koreexchange",
+    "svc": "koreexchange",
+    "created": "2026-07-15T18:58:59Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreexchange",
+    "svc": "korenet-akskoreneet-koreexchange",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "korefleet.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-korefleet",
+    "svc": "korefleet",
+    "created": "2026-04-22T02:43:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korefleet",
+    "svc": "korenet-akskoreneet-korefleet",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "koreguard.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-koreguard",
+    "svc": "koreguard",
+    "created": "2026-04-22T02:43:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koreguard",
+    "svc": "koreguard",
+    "created": "2026-07-15T17:53:12Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreguard",
+    "svc": "korenet-akskoreneet-koreguard",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "koremesh.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-koremesh",
+    "svc": "korenet-koremesh",
+    "created": "2026-04-22T02:43:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koremesh",
+    "svc": "koremesh",
+    "created": "2026-07-15T18:03:06Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koremesh",
+    "svc": "korenet-akskoreneet-koremesh",
+    "created": "2026-06-21T19:52:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-mesh",
+    "svc": "korenet-akskoreneet-mesh",
+    "created": "2026-05-25T09:33:14Z"
+   }
+  ],
+  "msteams.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-korenet-msteams",
+    "svc": "korenet-korenet-msteams",
+    "created": "2026-05-17T12:54:17Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-msteams",
+    "svc": "korenet-akskoreneet-korenet-msteams",
+    "created": "2026-07-05T15:06:08Z"
+   }
+  ],
+  "korenext.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-korenext",
+    "svc": "korenext",
+    "created": "2026-05-07T03:59:28Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenext",
+    "svc": "korenet-akskoreneet-korenext",
+    "created": "2026-04-22T00:43:56Z"
+   }
+  ],
+  "korepaymentmirror.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-korepaymentmirror",
+    "svc": "korepaymentmirror",
+    "created": "2026-05-07T03:59:31Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korepaymentmirror",
+    "svc": "korenet-akskoreneet-korepaymentmirror",
+    "created": "2026-04-21T23:34:18Z"
+   }
+  ],
+  "koresettlement.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-koresettlement",
+    "svc": "koresettlement",
+    "created": "2026-04-22T02:43:41Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koresettlement",
+    "svc": "korenet-akskoreneet-koresettlement",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "koresettlement-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-koresettlement-grpc",
+    "svc": "koresettlement",
+    "created": "2026-04-22T02:43:41Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koresettlement-grpc",
+    "svc": "korenet-akskoreneet-koresettlement",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "koretradex.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-koretradex",
+    "svc": "korenet-koretradex",
+    "created": "2026-05-07T03:59:34Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "koretradex",
+    "svc": "kcm1-trading-frontend",
+    "created": "2026-08-17T05:09:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koretradex",
+    "svc": "korenet-akskoreneet-koretradex",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "koretunnel.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-koretunnel",
+    "svc": "korenet-koretunnel",
+    "created": "2026-04-22T02:43:41Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koretunnel",
+    "svc": "korenet-akskoreneet-koretunnel",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koretunnel",
+    "svc": "koretunnel",
+    "created": "2026-07-15T18:08:06Z"
+   }
+  ],
+  "korevaultdao.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-korevaultdao",
+    "svc": "korenet-korevaultdao",
+    "created": "2026-04-22T02:43:41Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korevaultdao",
+    "svc": "korenet-akskoreneet-korevaultdao",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korevaultdao",
+    "svc": "korevaultdao",
+    "created": "2026-07-15T18:04:49Z"
+   }
+  ],
+  "ledger-core.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-ledger-core",
+    "svc": "korenet-ledger-core",
+    "created": "2026-04-16T14:44:51Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-ledger-core",
+    "svc": "korenet-akskoreneet-ledger-core",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "messagingrail-adapters.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-messagingrail-adapters",
+    "svc": "messagingrail-adapters",
+    "created": "2026-05-07T03:59:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-messagingrail-adapters",
+    "svc": "korenet-akskoreneet-messagingrail-adapters",
+    "created": "2026-04-21T23:34:17Z"
+   }
+  ],
+  "onofframp.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-onofframp",
+    "svc": "korenet-onofframp",
+    "created": "2026-04-22T02:43:43Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-onofframp",
+    "svc": "korenet-akskoreneet-onofframp",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "onofframp",
+    "svc": "onofframp",
+    "created": "2026-07-15T17:59:49Z"
+   }
+  ],
+  "oracle.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-oracle-alias",
+    "svc": "kore-jpm-ledger-oracle",
+    "created": "2026-06-09T02:14:13Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreoracle",
+    "svc": "korenet-akskoreneet-koreoracle",
+    "created": "2026-05-25T09:30:44Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koreoracle",
+    "svc": "koreoracle",
+    "created": "2026-07-15T18:27:28Z"
+   }
+  ],
+  "paylocksx.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-paylocksx",
+    "svc": "paylocksx",
+    "created": "2026-05-07T03:59:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-paylocksx",
+    "svc": "korenet-akskoreneet-paylocksx",
+    "created": "2026-04-21T23:34:19Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-paylockx-monitor",
+    "svc": "korenet-akskoreneet-paylockx-monitor",
+    "created": "2026-05-25T09:32:57Z"
+   }
+  ],
+  "paymentdiagnostics.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-paymentdiagnostics",
+    "svc": "paymentdiagnostics",
+    "created": "2026-05-07T04:00:27Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-paymentdiagnostics",
+    "svc": "korenet-akskoreneet-paymentdiagnostics",
+    "created": "2026-04-21T22:38:48Z"
+   }
+  ],
+  "paymentreconciliation.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-paymentreconciliation",
+    "svc": "korenet-paymentreconciliation",
+    "created": "2026-04-22T02:43:43Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-paymentreconciliation",
+    "svc": "korenet-akskoreneet-paymentreconciliation",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "paymentreconciliation",
+    "svc": "paymentreconciliation",
+    "created": "2026-07-15T18:14:52Z"
+   }
+  ],
+  "payments.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-payments",
+    "svc": "bank-dashboard",
+    "created": "2026-04-22T02:43:43Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-payments",
+    "svc": "korenet-akskoreneet-payments",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "payments-sa.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-payments-sa",
+    "svc": "korenet-payments-sa",
+    "created": "2026-04-16T14:44:52Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-payments-sa",
+    "svc": "korenet-akskoreneet-payments-sa",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "quantumhandshake.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-quantumhandshake",
+    "svc": "korenet-quantumhandshake",
+    "created": "2026-05-07T04:00:30Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-quantumhandshake",
+    "svc": "korenet-akskoreneet-quantumhandshake",
+    "created": "2026-04-21T22:38:49Z"
+   }
+  ],
+  "quest.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-quest",
+    "svc": "korenet-api",
+    "created": "2026-04-22T02:43:44Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-quest",
+    "svc": "korenet-akskoreneet-quest",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "regulatory.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-regulatory-gateway",
+    "svc": "korenet-regulatory-gateway",
+    "created": "2026-04-22T02:43:44Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-regulatory-gateway",
+    "svc": "korenet-akskoreneet-regulatory-gateway",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "rrr.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-rrr",
+    "svc": "korenet-rrr",
+    "created": "2026-04-22T02:43:44Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "sahara-sands-ingress",
+    "svc": "sahara-sands-paylockx-monitor",
+    "created": "2026-06-21T19:52:38Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-rrr",
+    "svc": "korenet-akskoreneet-rrr",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "sa-visibility.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-sa-payment-visibility",
+    "svc": "korenet-sa-payment-visibility",
+    "created": "2026-04-16T14:44:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sa-payment-visibility",
+    "svc": "korenet-akskoreneet-sa-payment-visibility",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "satellitemesh.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-satellitemesh",
+    "svc": "satellitemesh",
+    "created": "2026-05-07T04:00:33Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-satellitemesh",
+    "svc": "korenet-akskoreneet-satellitemesh",
+    "created": "2026-04-22T00:44:10Z"
+   }
+  ],
+  "sentinel.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-sentinel",
+    "svc": "korenet-sentinel",
+    "created": "2026-04-16T14:44:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sentinel",
+    "svc": "korenet-akskoreneet-sentinel",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "sentinel-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-sentinel-grpc",
+    "svc": "korenet-sentinel",
+    "created": "2026-04-22T02:43:45Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sentinel-grpc",
+    "svc": "korenet-akskoreneet-sentinel",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "sentinel-persona.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-sentinel-persona",
+    "svc": "korenet-sentinel-persona",
+    "created": "2026-04-22T02:43:45Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sentinel-persona",
+    "svc": "korenet-akskoreneet-sentinel-persona",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "sentinel-persona-sentinel-persona",
+    "svc": "sentinel-persona-sentinel-persona",
+    "created": "2026-07-15T17:58:13Z"
+   }
+  ],
+  "settlement-authority.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-settlement-authority",
+    "svc": "korenet-settlement-authority",
+    "created": "2026-04-22T02:43:45Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-settlement-authority",
+    "svc": "korenet-akskoreneet-settlement-authority",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "settlement-authority",
+    "svc": "settlement-authority",
+    "created": "2026-07-15T18:29:36Z"
+   }
+  ],
+  "settlement-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-settlement-authority-grpc",
+    "svc": "korenet-settlement-authority",
+    "created": "2026-04-22T02:43:45Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-settlement-authority-grpc",
+    "svc": "korenet-akskoreneet-settlement-authority",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "settlement-authority-grpc",
+    "svc": "settlement-authority",
+    "created": "2026-07-15T18:29:36Z"
+   }
+  ],
+  "settlement-clearing.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-settlement-clearing",
+    "svc": "korenet-settlement-clearing",
+    "created": "2026-04-22T02:43:45Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-settlement-clearing",
+    "svc": "korenet-akskoreneet-settlement-clearing",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "sovereign-core.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-sovereign-core",
+    "svc": "korenet-sovereign-core",
+    "created": "2026-04-16T14:44:54Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sovereign-core",
+    "svc": "korenet-akskoreneet-sovereign-core",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "kore-nation.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-sovereign-core",
+    "svc": "korenet-sovereign-core",
+    "created": "2026-04-16T14:44:54Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sovereign-core",
+    "svc": "korenet-akskoreneet-sovereign-core",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "sovereignbridge.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-sovereignbridge",
+    "svc": "korenet-api",
+    "created": "2026-04-22T02:43:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sovereignbridge",
+    "svc": "korenet-akskoreneet-sovereignbridge",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "spot-commodity-exchange.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-spot-commodity-exchange",
+    "svc": "korenet-spot-commodity-exchange",
+    "created": "2026-04-22T02:43:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-spot-commodity-exchange",
+    "svc": "korenet-akskoreneet-spot-commodity-exchange",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "spot-commodity-exchange",
+    "svc": "spot-commodity-exchange",
+    "created": "2026-07-15T18:42:01Z"
+   }
+  ],
+  "stripe-injector.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-stripe-webhook-injector",
+    "svc": "korenet-stripe-webhook-injector",
+    "created": "2026-04-22T02:43:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-stripe-webhook-injector",
+    "svc": "korenet-akskoreneet-stripe-webhook-injector",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "admin-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-superadmin-dashboard-grpc",
+    "svc": "korenet-superadmin-dashboard",
+    "created": "2026-04-22T02:43:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-superadmin-dashboard-grpc",
+    "svc": "korenet-akskoreneet-superadmin-dashboard",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "superadmin-dashboard-grpc",
+    "svc": "superadmin-dashboard",
+    "created": "2026-07-15T19:49:07Z"
+   }
+  ],
+  "togglemanagement.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-togglemanagement",
+    "svc": "togglemanagement",
+    "created": "2026-05-07T04:00:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-togglemanagement",
+    "svc": "korenet-akskoreneet-togglemanagement",
+    "created": "2026-04-21T23:34:23Z"
+   }
+  ],
+  "tokenization.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-tokenization",
+    "svc": "korenet-tokenization",
+    "created": "2026-04-22T02:43:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-tokenization",
+    "svc": "korenet-akskoreneet-tokenization",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "tokenization",
+    "svc": "tokenization",
+    "created": "2026-07-15T18:13:42Z"
+   }
+  ],
+  "topology.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-topology",
+    "svc": "korenet-topology",
+    "created": "2026-04-22T02:43:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-topology",
+    "svc": "korenet-akskoreneet-topology",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "transaction-gate.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-transaction-gate",
+    "svc": "korenet-transaction-gate",
+    "created": "2026-04-22T02:43:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-transaction-gate",
+    "svc": "korenet-akskoreneet-transaction-gate",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "treasury-assert.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-treasury-assert",
+    "svc": "korenet-treasury-assert",
+    "created": "2026-04-22T02:43:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-treasury-assert",
+    "svc": "korenet-akskoreneet-treasury-assert",
+    "created": "2026-06-21T19:52:38Z"
+   }
+  ],
+  "treasury-override.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-treasury-assert",
+    "svc": "korenet-treasury-assert",
+    "created": "2026-04-22T02:43:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-treasury-assert",
+    "svc": "korenet-akskoreneet-treasury-assert",
+    "created": "2026-06-21T19:52:38Z"
+   }
+  ],
+  "ucc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-ucc",
+    "svc": "korenet-ucc",
+    "created": "2026-04-22T02:43:47Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-ucc",
+    "svc": "korenet-akskoreneet-ucc",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "ucc",
+    "svc": "ucc",
+    "created": "2026-07-15T17:53:30Z"
+   }
+  ],
+  "ull.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-ull",
+    "svc": "korenet-ull",
+    "created": "2026-04-22T02:43:47Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "ull",
+    "svc": "ull",
+    "created": "2026-07-15T17:59:39Z"
+   }
+  ],
+  "vip.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-vip-cloud",
+    "svc": "korenet-vip-portal",
+    "created": "2026-07-27T13:25:49Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-vip-portal",
+    "svc": "korenet-akskoreneet-vip-portal",
+    "created": "2026-07-27T15:54:14Z"
+   }
+  ],
+  "workflow-job.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-workflow-job",
+    "svc": "korenet-workflow-job",
+    "created": "2026-04-22T02:43:47Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-workflow-job",
+    "svc": "korenet-akskoreneet-workflow-job",
+    "created": "2026-06-21T19:52:38Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "workflow-job",
+    "svc": "workflow-job",
+    "created": "2026-07-14T22:32:33Z"
+   }
+  ],
+  "workflow.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenet-workflow-job",
+    "svc": "korenet-workflow-job",
+    "created": "2026-04-22T02:43:47Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-workflow-job",
+    "svc": "korenet-akskoreneet-workflow-job",
+    "created": "2026-06-21T19:52:38Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "workflow-job",
+    "svc": "workflow-job",
+    "created": "2026-07-14T22:32:33Z"
+   }
+  ],
+  "korenow.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korenow",
+    "svc": "korenow",
+    "created": "2026-04-14T12:23:27Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-korenow",
+    "svc": "korenet-akskoreneet-korenow",
+    "created": "2026-08-12T15:00:36Z"
+   }
+  ],
+  "korequantum.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korequantum",
+    "svc": "korequantum",
+    "created": "2026-04-15T11:59:26Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korequantum",
+    "svc": "korenet-akskoreneet-korequantum",
+    "created": "2026-06-21T19:52:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korequantum",
+    "svc": "korequantum",
+    "created": "2026-07-15T19:11:11Z"
+   }
+  ],
+  "swiftnet.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "koreswiftnet",
+    "svc": "koreswiftnet",
+    "created": "2026-04-15T11:59:29Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreswiftnet",
+    "svc": "korenet-akskoreneet-koreswiftnet",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "credit-recon.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korevault-credit-reconciliation",
+    "svc": "korevault-credit-reconciliation",
+    "created": "2026-04-15T11:59:32Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korevault-credit-reconciliation",
+    "svc": "korenet-akskoreneet-korevault-credit-reconciliation",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korevault-credit-reconciliation",
+    "svc": "korevault-credit-reconciliation",
+    "created": "2026-07-15T19:26:29Z"
+   }
+  ],
+  "korevault-ledger.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korevault-ledger",
+    "svc": "korevault-ledger",
+    "created": "2026-04-14T12:29:16Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korevault-ledger",
+    "svc": "korenet-akskoreneet-korevault-ledger",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "korevault.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "korevault-master",
+    "svc": "korevault-master",
+    "created": "2026-05-08T01:49:57Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korevault-master",
+    "svc": "korenet-akskoreneet-korevault-master",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "ledger-truth.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "ledger-truth",
+    "svc": "ledger-truth",
+    "created": "2026-04-14T12:26:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-ledger-truth",
+    "svc": "korenet-akskoreneet-ledger-truth",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "ledger-truth-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "ledger-truth-grpc",
+    "svc": "ledger-truth",
+    "created": "2026-04-14T12:26:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-ledger-truth-grpc",
+    "svc": "korenet-akskoreneet-ledger-truth",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "lick.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "lick",
+    "svc": "lick",
+    "created": "2026-04-15T11:59:36Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "lick-dashboard",
+    "svc": "lick-dashboard",
+    "created": "2026-04-16T14:44:59Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-lick",
+    "svc": "korenet-akskoreneet-lick",
+    "created": "2026-05-25T09:27:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "lick",
+    "svc": "lick",
+    "created": "2026-07-15T18:31:06Z"
+   }
+  ],
+  "m1tokendeployment.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "m1tokendeployment",
+    "svc": "m1tokendeployment",
+    "created": "2026-04-15T10:18:45Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-m1tokendeployment",
+    "svc": "korenet-akskoreneet-m1tokendeployment",
+    "created": "2026-08-12T15:00:32Z"
+   }
+  ],
+  "moneysupply.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "moneysupply",
+    "svc": "moneysupply",
+    "created": "2026-04-15T10:18:43Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-moneysupply",
+    "svc": "korenet-akskoreneet-moneysupply",
+    "created": "2026-08-12T15:00:33Z"
+   }
+  ],
+  "nts.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "network-token-service",
+    "svc": "network-token-service",
+    "created": "2026-04-14T12:28:16Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-network-token-service",
+    "svc": "korenet-akskoreneet-network-token-service",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "banks.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "onboarding-portal",
+    "svc": "onboarding-portal",
+    "created": "2026-04-14T12:26:55Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-banks",
+    "svc": "korenet-akskoreneet-banks",
+    "created": "2026-06-21T19:52:39Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "onboarding-portal",
+    "svc": "onboarding-portal",
+    "created": "2026-07-15T20:18:19Z"
+   }
+  ],
+  "one.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "one-dashboard",
+    "svc": "one-korenet",
+    "created": "2026-04-14T12:26:53Z"
+   },
+   {
+    "ns": "default",
+    "ingress": "onekore",
+    "svc": "one-korenet",
+    "created": "2026-05-08T01:48:04Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "one-dashboard",
+    "svc": "one-dashboard",
+    "created": "2026-08-12T15:00:24Z"
+   }
+  ],
+  "orchestrator.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "orchestrator",
+    "svc": "korenet-api",
+    "created": "2026-05-07T02:38:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreorchestrator",
+    "svc": "korenet-akskoreneet-koreorchestrator",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koreorchestrator",
+    "svc": "koreorchestrator",
+    "created": "2026-07-15T19:26:47Z"
+   }
+  ],
+  "posting.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "posting",
+    "svc": "korenet-posting",
+    "created": "2026-04-14T12:23:37Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-posting",
+    "svc": "korenet-akskoreneet-posting",
+    "created": "2026-08-12T15:00:33Z"
+   }
+  ],
+  "quantum-handshake.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "quantum-handshake",
+    "svc": "quantum-handshake",
+    "created": "2026-04-15T11:59:42Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-quantum-handshake",
+    "svc": "korenet-akskoreneet-quantum-handshake",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "quantum-handshake",
+    "svc": "quantum-handshake",
+    "created": "2026-07-15T19:41:12Z"
+   }
+  ],
+  "koretreasury.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "treasury",
+    "svc": "treasury",
+    "created": "2026-04-14T12:27:07Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-treasury",
+    "svc": "korenet-akskoreneet-treasury",
+    "created": "2026-05-25T09:31:40Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korenet-treasury",
+    "svc": "korenet-treasury",
+    "created": "2026-04-22T02:43:47Z"
+   }
+  ],
+  "treasury-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "treasury-grpc",
+    "svc": "treasury",
+    "created": "2026-04-14T12:27:08Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-treasury-grpc",
+    "svc": "korenet-akskoreneet-treasury",
+    "created": "2026-06-21T19:52:38Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-treasury-grpc",
+    "svc": "korenet-akskoreneet-treasury",
+    "created": "2026-05-25T09:31:40Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korenet-treasury-grpc",
+    "svc": "korenet-treasury",
+    "created": "2026-04-22T02:43:47Z"
+   }
+  ],
+  "koretreasury-grpc.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "treasury-grpc",
+    "svc": "treasury",
+    "created": "2026-04-14T12:27:08Z"
+   },
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "korenet-akskoreneet-treasury-grpc",
+    "svc": "korenet-akskoreneet-treasury",
+    "created": "2026-06-21T19:52:38Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-treasury-grpc",
+    "svc": "korenet-akskoreneet-treasury",
+    "created": "2026-05-25T09:31:40Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korenet-treasury-grpc",
+    "svc": "korenet-treasury",
+    "created": "2026-04-22T02:43:47Z"
+   }
+  ],
+  "unify.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "unify-commandcenter",
+    "svc": "command-dashboard",
+    "created": "2026-07-31T13:18:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-unify",
+    "svc": "korenet-akskoreneet-unify",
+    "created": "2026-08-12T15:00:23Z"
+   }
+  ],
+  "vault.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "vault-dashboard",
+    "svc": "vault-dashboard",
+    "created": "2026-05-07T07:21:07Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korevault-master",
+    "svc": "korenet-akskoreneet-korevault-master",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "wise.korenet.cloud /": [
+   {
+    "ns": "default",
+    "ingress": "wise",
+    "svc": "wise",
+    "created": "2026-04-14T12:23:51Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-wise",
+    "svc": "korenet-akskoreneet-wise",
+    "created": "2026-06-21T19:52:38Z"
+   }
+  ],
+  "sahara.korenet.cloud /": [
+   {
+    "ns": "korenet-umbrella",
+    "ingress": "sahara-sands-ingress",
+    "svc": "sahara-sands-korenet-api",
+    "created": "2026-06-21T19:52:38Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sahara",
+    "svc": "korenet-akskoreneet-sahara",
+    "created": "2026-06-21T19:52:37Z"
+   }
+  ],
+  "africa.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "africa-dashboard",
+    "svc": "africa-dashboard-app",
+    "created": "2026-07-15T18:49:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-africa-dashboard",
+    "svc": "korenet-akskoreneet-africa-dashboard",
+    "created": "2026-07-26T21:15:36Z"
+   }
+  ],
+  "control.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "controlcenter",
+    "svc": "controlcenter-frontend",
+    "created": "2026-07-15T17:55:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-controlcenter",
+    "svc": "korenet-akskoreneet-controlcenter-frontend",
+    "created": "2026-05-25T09:44:21Z"
+   }
+  ],
+  "koreops.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "controlcenter",
+    "svc": "controlcenter-frontend",
+    "created": "2026-07-15T17:55:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-controlcenter",
+    "svc": "korenet-akskoreneet-controlcenter-frontend",
+    "created": "2026-05-25T09:44:21Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koreops",
+    "svc": "koreops",
+    "created": "2026-06-07T06:13:12Z"
+   }
+  ],
+  "partners.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "controlcenter",
+    "svc": "controlcenter-frontend",
+    "created": "2026-07-15T17:55:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-controlcenter",
+    "svc": "korenet-akskoreneet-controlcenter-frontend",
+    "created": "2026-05-25T09:44:21Z"
+   }
+  ],
+  "assets.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "controlcenter",
+    "svc": "controlcenter-frontend",
+    "created": "2026-07-15T17:55:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-controlcenter",
+    "svc": "korenet-akskoreneet-controlcenter-frontend",
+    "created": "2026-05-25T09:44:21Z"
+   }
+  ],
+  "entitires.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "controlcenter",
+    "svc": "controlcenter-frontend",
+    "created": "2026-07-15T17:55:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-controlcenter",
+    "svc": "korenet-akskoreneet-controlcenter-frontend",
+    "created": "2026-05-25T09:44:21Z"
+   }
+  ],
+  "entities.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "controlcenter",
+    "svc": "controlcenter-frontend",
+    "created": "2026-07-15T17:55:53Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-controlcenter",
+    "svc": "korenet-akskoreneet-controlcenter-frontend",
+    "created": "2026-05-25T09:44:21Z"
+   }
+  ],
+  "credential-lifecycle.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "credential-lifecycle-credential-lifecycle",
+    "svc": "credential-lifecycle-credential-lifecycle",
+    "created": "2026-07-15T18:10:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-credential-lifecycle",
+    "svc": "korenet-akskoreneet-credential-lifecycle",
+    "created": "2026-04-26T13:37:05Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-credential-lifecycle-credential-lifecycle",
+    "svc": "korenet-akskoreneet-credential-lifecycle-credential-lifecycle",
+    "created": "2026-05-25T09:32:44Z"
+   }
+  ],
+  "form-43-101.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "form-43-101",
+    "svc": "form-43-101",
+    "created": "2026-07-15T18:53:57Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-form-43-101",
+    "svc": "korenet-akskoreneet-form-43-101",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "fux-token.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "fux-token",
+    "svc": "fux-token",
+    "created": "2026-07-15T18:33:22Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-fux-token",
+    "svc": "korenet-akskoreneet-fux-token",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "gold-tourism.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "gold-tourism",
+    "svc": "gold-tourism",
+    "created": "2026-07-15T18:40:47Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-gold-tourism",
+    "svc": "korenet-akskoreneet-gold-tourism",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "help-token.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "help-token",
+    "svc": "help-token",
+    "created": "2026-07-15T18:44:15Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-help-token",
+    "svc": "korenet-akskoreneet-help-token",
+    "created": "2026-06-21T19:52:35Z"
+   }
+  ],
+  "koreai-integration.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "koreai-integration",
+    "svc": "koreai-integration",
+    "created": "2026-07-15T18:31:33Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreai-integration",
+    "svc": "korenet-akskoreneet-koreai-integration",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "koreaudit.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "koreaudit",
+    "svc": "koreaudit",
+    "created": "2026-07-15T18:53:14Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreaudit",
+    "svc": "korenet-akskoreneet-koreaudit",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "koreaudit-grpc.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "koreaudit-grpc",
+    "svc": "koreaudit",
+    "created": "2026-07-15T18:53:14Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreaudit-grpc",
+    "svc": "korenet-akskoreneet-koreaudit",
+    "created": "2026-06-21T19:52:36Z"
+   }
+  ],
+  "doctor.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "koredoctor",
+    "svc": "koredoctor",
+    "created": "2026-07-15T18:24:55Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koredoctor",
+    "svc": "korenet-akskoreneet-koredoctor",
+    "created": "2026-05-25T09:30:30Z"
+   }
+  ],
+  "deployment-orchestrator.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-deployment-orchestrator",
+    "svc": "korenet-akskoreneet-deployment-orchestrator",
+    "created": "2026-04-27T14:27:36Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "deployment-orchestrator",
+    "svc": "deployment-orchestrator",
+    "created": "2026-04-26T15:37:42Z"
+   }
+  ],
+  "explorer.korenet.cloud /api": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-explorer",
+    "svc": "korenet-akskoreneet-explorer-backend",
+    "created": "2026-05-25T09:44:30Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend",
+    "created": "2026-04-22T01:39:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout-backend",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend-backend",
+    "created": "2026-05-25T12:18:30Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korenet-korechain-blockscout",
+    "svc": "korenet-korechain-blockscout-backend",
+    "created": "2026-04-22T02:43:39Z"
+   }
+  ],
+  "explorer.korenet.cloud /graphql": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-explorer",
+    "svc": "korenet-akskoreneet-explorer-backend",
+    "created": "2026-05-25T09:44:30Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend",
+    "created": "2026-04-22T01:39:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout-backend",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend-backend",
+    "created": "2026-05-25T12:18:30Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korenet-korechain-blockscout",
+    "svc": "korenet-korechain-blockscout-backend",
+    "created": "2026-04-22T02:43:39Z"
+   }
+  ],
+  "explorer.korenet.cloud /socket": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-explorer",
+    "svc": "korenet-akskoreneet-explorer-backend",
+    "created": "2026-05-25T09:44:30Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend",
+    "created": "2026-04-22T01:39:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout-backend",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend-backend",
+    "created": "2026-05-25T12:18:30Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korenet-korechain-blockscout",
+    "svc": "korenet-korechain-blockscout-backend",
+    "created": "2026-04-22T02:43:39Z"
+   }
+  ],
+  "explorer.korenet.cloud /token-icons": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-explorer",
+    "svc": "korenet-akskoreneet-explorer-backend",
+    "created": "2026-05-25T09:44:30Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend",
+    "created": "2026-04-22T01:39:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout-backend",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend-backend",
+    "created": "2026-05-25T12:18:30Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korenet-korechain-blockscout",
+    "svc": "korenet-korechain-blockscout-backend",
+    "created": "2026-04-22T02:43:39Z"
+   }
+  ],
+  "explorer.korenet.cloud /metadata": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-explorer",
+    "svc": "korenet-akskoreneet-explorer-backend",
+    "created": "2026-05-25T09:44:30Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend",
+    "created": "2026-04-22T01:39:56Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korechain-blockscout-backend",
+    "svc": "korenet-akskoreneet-korechain-blockscout-backend-backend",
+    "created": "2026-05-25T12:18:30Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korenet-korechain-blockscout",
+    "svc": "korenet-korechain-blockscout-backend",
+    "created": "2026-04-22T02:43:39Z"
+   }
+  ],
+  "flashloan-service.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-flashloan",
+    "svc": "korenet-akskoreneet-flashloan",
+    "created": "2026-05-25T09:31:52Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-flashloan-service",
+    "svc": "korenet-akskoreneet-flashloan-service",
+    "created": "2026-06-21T19:52:40Z"
+   }
+  ],
+  "governance.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-governance",
+    "svc": "korenet-akskoreneet-governance",
+    "created": "2026-06-21T19:52:35Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-governance-governance",
+    "svc": "korenet-akskoreneet-governance-governance",
+    "created": "2026-05-25T09:30:47Z"
+   }
+  ],
+  "vector-api.korenet.cloud /api/v1/vector-zulu/proposals": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korenet-api-vector-zulu",
+    "svc": "korenet-akskoreneet-korenet-api",
+    "created": "2026-08-14T14:20:24Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-api-vector-zulu",
+    "svc": "korenet-api",
+    "created": "2026-07-16T19:54:19Z"
+   }
+  ],
+  "koreoracle.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koreoracle",
+    "svc": "korenet-akskoreneet-koreoracle",
+    "created": "2026-05-25T09:30:44Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koreoracle",
+    "svc": "koreoracle",
+    "created": "2026-07-15T18:27:28Z"
+   }
+  ],
+  "korepay.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korepay",
+    "svc": "korenet-akskoreneet-korepay",
+    "created": "2026-06-21T19:52:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korepay",
+    "svc": "korepay",
+    "created": "2026-07-15T19:08:19Z"
+   }
+  ],
+  "korequantum-grpc.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korequantum-grpc",
+    "svc": "korenet-akskoreneet-korequantum",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korequantum-grpc",
+    "svc": "korequantum",
+    "created": "2026-07-15T19:11:11Z"
+   }
+  ],
+  "korerouter.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korerouter",
+    "svc": "korenet-akskoreneet-korerouter",
+    "created": "2026-05-25T09:30:41Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korerouter",
+    "svc": "korerouter",
+    "created": "2026-07-15T18:12:17Z"
+   }
+  ],
+  "sshdelivery.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koresshdelivery",
+    "svc": "korenet-akskoreneet-koresshdelivery",
+    "created": "2026-06-21T19:52:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koresshdelivery",
+    "svc": "koresshdelivery",
+    "created": "2026-07-15T18:22:00Z"
+   }
+  ],
+  "sshdelivery-grpc.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-koresshdelivery-grpc",
+    "svc": "korenet-akskoreneet-koresshdelivery",
+    "created": "2026-06-21T19:52:36Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "koresshdelivery-grpc",
+    "svc": "koresshdelivery",
+    "created": "2026-07-15T18:22:00Z"
+   }
+  ],
+  "korevalues.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-korevalues",
+    "svc": "korenet-akskoreneet-korevalues",
+    "created": "2026-05-25T09:27:31Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korevalues",
+    "svc": "korevalues",
+    "created": "2026-07-15T18:22:43Z"
+   }
+  ],
+  "liquiditycard.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-liquiditycard",
+    "svc": "korenet-akskoreneet-liquiditycard",
+    "created": "2026-05-25T09:32:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "liquiditycard",
+    "svc": "liquiditycard",
+    "created": "2026-07-15T17:53:38Z"
+   }
+  ],
+  "microsoftfabric-integration.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-microsoftfabric-integration",
+    "svc": "korenet-akskoreneet-microsoftfabric-integration",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "microsoftfabric-integration",
+    "svc": "microsoftfabric-integration",
+    "created": "2026-07-15T18:05:59Z"
+   }
+  ],
+  "migration-runner.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-migration-runner",
+    "svc": "korenet-akskoreneet-migration-runner",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "migration-runner",
+    "svc": "migration-runner",
+    "created": "2026-07-15T18:47:34Z"
+   }
+  ],
+  "monitoring.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-monitoring",
+    "svc": "korenet-akskoreneet-monitoring",
+    "created": "2026-05-25T09:33:00Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "monitoring",
+    "svc": "monitoring",
+    "created": "2026-07-15T19:09:33Z"
+   }
+  ],
+  "morrison.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-morrison",
+    "svc": "korenet-akskoreneet-morrison",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "morrison",
+    "svc": "morrison",
+    "created": "2026-07-15T17:56:03Z"
+   }
+  ],
+  "nomfc-community.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-nomfc-community",
+    "svc": "korenet-akskoreneet-nomfc-community",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "nomfc-community",
+    "svc": "nomfc-community",
+    "created": "2026-07-15T18:50:06Z"
+   }
+  ],
+  "nvidiaaifoundry-integration.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-nvidiaaifoundry-integration",
+    "svc": "korenet-akskoreneet-nvidiaaifoundry-integration",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "nvidiaaifoundry-integration",
+    "svc": "nvidiaaifoundry-integration",
+    "created": "2026-07-15T18:12:57Z"
+   }
+  ],
+  "omnifinal.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-omnifinal-mx",
+    "svc": "korenet-akskoreneet-omnifinal-mx",
+    "created": "2026-04-16T01:35:54Z"
+   },
+   {
+    "ns": "korenetprod",
+    "ingress": "korenet-omnifinal-mx",
+    "svc": "korenet-omnifinal-mx",
+    "created": "2026-04-22T02:43:43Z"
+   }
+  ],
+  "one-korenet.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-one-korenet",
+    "svc": "korenet-akskoreneet-one-korenet",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "one-korenet",
+    "svc": "one-korenet",
+    "created": "2026-07-15T19:05:24Z"
+   }
+  ],
+  "physical-storage-network.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-physical-storage-network",
+    "svc": "korenet-akskoreneet-physical-storage-network",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "physical-storage-network",
+    "svc": "physical-storage-network",
+    "created": "2026-07-15T18:43:57Z"
+   }
+  ],
+  "prometheus.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-prometheus",
+    "svc": "korenet-akskoreneet-prometheus",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "prometheus",
+    "svc": "prometheus",
+    "created": "2026-07-15T18:36:28Z"
+   }
+  ],
+  "reconciliation-cron.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-reconciliation-cron",
+    "svc": "korenet-akskoreneet-reconciliation-cron",
+    "created": "2026-06-21T19:52:40Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "reconciliation-cron",
+    "svc": "reconciliation-cron",
+    "created": "2026-07-15T19:08:39Z"
+   }
+  ],
+  "satellite-verification.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-satellite-verification",
+    "svc": "korenet-akskoreneet-satellite-verification",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "satellite-verification",
+    "svc": "satellite-verification",
+    "created": "2026-07-15T18:45:42Z"
+   }
+  ],
+  "ledger-finality.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sentinel-ledger-finality",
+    "svc": "korenet-akskoreneet-sentinel-ledger-finality",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "sentinel-ledger-finality",
+    "svc": "sentinel-ledger-finality",
+    "created": "2026-07-15T19:47:31Z"
+   }
+  ],
+  "shadow-balancing.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-shadow-balancing",
+    "svc": "korenet-akskoreneet-shadow-balancing",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "shadow-balancing",
+    "svc": "shadow-balancing",
+    "created": "2026-07-15T18:40:22Z"
+   }
+  ],
+  "signalr-integration.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-signalr-integration",
+    "svc": "korenet-akskoreneet-signalr-integration",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "signalr-integration",
+    "svc": "signalr-integration",
+    "created": "2026-07-15T18:13:49Z"
+   }
+  ],
+  "skr-issuance.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-skr-issuance",
+    "svc": "korenet-akskoreneet-skr-issuance",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "skr-issuance",
+    "svc": "skr-issuance",
+    "created": "2026-07-15T18:51:55Z"
+   }
+  ],
+  "sniffsniff.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sniffsniff",
+    "svc": "korenet-akskoreneet-sniffsniff",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "sniffsniff",
+    "svc": "sniffsniff",
+    "created": "2026-07-15T17:55:01Z"
+   }
+  ],
+  "stablecoin.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-stablecoin",
+    "svc": "korenet-akskoreneet-stablecoin",
+    "created": "2026-05-25T09:30:27Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "stablecoin",
+    "svc": "stablecoin",
+    "created": "2026-07-15T18:12:49Z"
+   }
+  ],
+  "sustainable-gold.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-sustainable-gold",
+    "svc": "korenet-akskoreneet-sustainable-gold",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "sustainable-gold",
+    "svc": "sustainable-gold",
+    "created": "2026-07-15T18:38:34Z"
+   }
+  ],
+  "teams-grpc.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-teams-integration-grpc",
+    "svc": "korenet-akskoreneet-teams-integration",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-teams-teams-integration-grpc",
+    "svc": "korenet-akskoreneet-teams-teams-integration",
+    "created": "2026-05-25T09:25:46Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "teams-integration-grpc",
+    "svc": "teams-integration",
+    "created": "2026-07-15T17:53:40Z"
+   }
+  ],
+  "treasury-dashboard-build.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-treasury-dashboard-build",
+    "svc": "korenet-akskoreneet-treasury-dashboard-build",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "treasury-dashboard-build",
+    "svc": "treasury-dashboard-build",
+    "created": "2026-07-15T18:33:04Z"
+   }
+  ],
+  "ual.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-ual",
+    "svc": "korenet-akskoreneet-ual",
+    "created": "2026-06-21T19:52:37Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "ual",
+    "svc": "ual",
+    "created": "2026-07-15T19:36:16Z"
+   }
+  ],
+  "ufg.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-ufg",
+    "svc": "korenet-akskoreneet-ufg",
+    "created": "2026-06-21T19:52:38Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "ufg",
+    "svc": "ufg",
+    "created": "2026-07-15T18:02:02Z"
+   }
+  ],
+  "vale.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-vale",
+    "svc": "korenet-akskoreneet-vale",
+    "created": "2026-06-21T19:52:38Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "vale",
+    "svc": "vale",
+    "created": "2026-07-15T18:43:07Z"
+   }
+  ],
+  "validation.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-validation",
+    "svc": "korenet-akskoreneet-validation",
+    "created": "2026-05-25T09:32:38Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "validation",
+    "svc": "validation",
+    "created": "2026-07-14T22:47:33Z"
+   }
+  ],
+  "watchdog.korenet.cloud /": [
+   {
+    "ns": "korenet",
+    "ingress": "korenet-akskoreneet-watchdog",
+    "svc": "korenet-akskoreneet-watchdog",
+    "created": "2026-05-25T09:30:34Z"
+   },
+   {
+    "ns": "korenet",
+    "ingress": "watchdog",
+    "svc": "watchdog",
+    "created": "2026-07-15T18:05:53Z"
+   }
+  ]
+ }
+}
