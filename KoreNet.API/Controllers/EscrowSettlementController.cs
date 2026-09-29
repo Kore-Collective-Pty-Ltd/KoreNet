@@ -111,8 +111,10 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/release/{escrowId}")]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
         [ProducesResponseType(typeof(MultisigReleaseRequest), 200)]
         [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
         public async Task<IActionResult> ExecuteMultisigRelease(
             string escrowId,
             [FromBody] BankCreditConfirmation bankConfirmation,
@@ -166,9 +168,10 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/sign-off")]
-        [AllowAnonymous]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
         [ProducesResponseType(typeof(SignOffResult), 200)]
         [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
         public async Task<IActionResult> ExecuteSignOff(
             [FromBody] SignOffRequest request,
             CancellationToken ct = default)

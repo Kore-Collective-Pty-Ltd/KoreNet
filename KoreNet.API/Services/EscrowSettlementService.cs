@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -76,6 +77,123 @@ namespace KoreNet.API.Services
             _configuration = configuration;
             _dbContext = dbContext;
             _httpContextAccessor = httpContextAccessor;
+        }
+
+        // ------------------------------------------------------------------
+        // Escrow dual sign-off authorization
+        // A caller may only sign as themselves: the authenticated principal must
+        // resolve to an email (or Entra oid) present in the escrow signer roster,
+        // and the roster designation fixes which leg (Treasury/Legal) they may sign.
+        // ------------------------------------------------------------------
+
+        private sealed record SignerRosterEntry(string SignerId, string? Role, string? EntraObjectId);
+
+        private List<SignerRosterEntry> LoadSignerRoster()
+        {
+            var path = _configuration["Escrow:SignerRosterPath"]
+                ?? Environment.GetEnvironmentVariable("KORE_ESCROW_SIGNER_ROSTER_PATH")
+                ?? Path.Combine(AppContext.BaseDirectory, "config", "escrow", "escrow-signers.roster.json");
+            if (!File.Exists(path))
+            {
+                _logger.LogError("Escrow signer roster not found at {Path} — failing closed", path);
+                return new List<SignerRosterEntry>();
+            }
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+                var entries = new List<SignerRosterEntry>();
+                if (doc.RootElement.TryGetProperty("signers", out var arr) && arr.ValueKind == System.Text.Json.JsonValueKind.Array)
+                {
+                    foreach (var e in arr.EnumerateArray())
+                    {
+                        var id = e.TryGetProperty("signerId", out var s) ? s.GetString() : null;
+                        if (string.IsNullOrWhiteSpace(id)) continue;
+                        entries.Add(new SignerRosterEntry(
+                            id.Trim(),
+                            e.TryGetProperty("role", out var r) ? r.GetString() : null,
+                            e.TryGetProperty("entraObjectId", out var o) ? o.GetString() : null));
+                    }
+                }
+                return entries;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Escrow signer roster parse failed — failing closed");
+                return new List<SignerRosterEntry>();
+            }
+        }
+
+        private string? ResolveCallerEmail()
+        {
+            var user = _httpContextAccessor?.HttpContext?.User;
+            if (user?.Identity?.IsAuthenticated != true) return null;
+            foreach (var t in new[] { "email", "preferred_username", "upn", "unique_name",
+                System.Security.Claims.ClaimTypes.Email, System.Security.Claims.ClaimTypes.NameIdentifier, "sub" })
+            {
+                var v = user.FindFirst(t)?.Value;
+                if (!string.IsNullOrWhiteSpace(v) && v.Contains('@'))
+                    return v.Trim().ToLowerInvariant();
+            }
+            return null;
+        }
+
+        private string? ResolveCallerObjectId()
+        {
+            var user = _httpContextAccessor?.HttpContext?.User;
+            return user?.FindFirst("oid")?.Value
+                ?? user?.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
+        }
+
+        private static string? MapRosterRoleToSignOffRole(string? rosterRole) => rosterRole switch
+        {
+            "treasury_primary" or "treasury_support" => "Treasury_Signer",
+            "legal_primary" or "legal_alternate" => "Legal_Signer",
+            _ => null,
+        };
+
+        /// <summary>Fail-closed authorization for a sign-off attempt. Returns the roster entry on success.</summary>
+        private SignerRosterEntry? AuthorizeSigner(SignOffRequest request, out string? error)
+        {
+            var callerEmail = ResolveCallerEmail();
+            var callerOid = ResolveCallerObjectId();
+            if (string.IsNullOrEmpty(callerEmail) && string.IsNullOrEmpty(callerOid))
+            {
+                error = "Authenticated signer identity required — no resolvable email/oid claim on the principal.";
+                return null;
+            }
+
+            // The caller may only ever sign as themselves.
+            if (!string.IsNullOrWhiteSpace(request.SignerEmail) && !string.IsNullOrEmpty(callerEmail)
+                && !string.Equals(request.SignerEmail.Trim(), callerEmail, StringComparison.OrdinalIgnoreCase))
+            {
+                error = "SignerEmail does not match the authenticated identity — signers may only sign as themselves.";
+                return null;
+            }
+
+            var roster = LoadSignerRoster();
+            var entry = roster.FirstOrDefault(e =>
+                (!string.IsNullOrEmpty(callerEmail) && string.Equals(e.SignerId, callerEmail, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrEmpty(callerOid) && string.Equals(e.EntraObjectId, callerOid, StringComparison.Ordinal)));
+            if (entry is null)
+            {
+                error = "Signer is not on the escrow signer roster.";
+                return null;
+            }
+
+            var requiredRole = MapRosterRoleToSignOffRole(entry.Role);
+            if (requiredRole is null)
+            {
+                error = $"Roster entry '{entry.SignerId}' has no signing designation — fail closed.";
+                return null;
+            }
+            if (!string.Equals(request.SignerRole, requiredRole, StringComparison.Ordinal))
+            {
+                error = $"Signer role mismatch: roster designates '{requiredRole}' for {entry.SignerId}.";
+                return null;
+            }
+
+            error = null;
+            return entry;
         }
 
         private string? ResolveCallerToken()
@@ -406,28 +524,41 @@ namespace KoreNet.API.Services
                 Approvals = new List<SignerApproval>()
             };
 
-            var treasurySignature = $"AUTO_APPROVED_TREASURY_{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+            // Fail closed on missing dual sign-off: release consumes the signatures
+            // recorded by ExecuteSignOffAsync, it never fabricates them.
+            var settlement = await _dbContext.EscrowSettlements
+                .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
+            if (settlement is null)
+            {
+                throw new InvalidOperationException($"Escrow release failed: settlement '{escrowId}' not found");
+            }
+            if (string.IsNullOrEmpty(settlement.TreasurySignature) ||
+                string.IsNullOrEmpty(settlement.LegalSignature))
+            {
+                _logger.LogWarning("Multisig release blocked for {EscrowId}: dual sign-off incomplete (treasury={Treasury}, legal={Legal})",
+                    LogSanitizer.Safe(escrowId, 100),
+                    settlement.TreasurySignature is not null,
+                    settlement.LegalSignature is not null);
+                throw new InvalidOperationException(
+                    "Escrow release failed: dual sign-off incomplete — both Treasury_Signer and Legal_Signer signatures must be recorded first");
+            }
+
             releaseRequest.Approvals.Add(new SignerApproval
             {
                 SignerRole = "Treasury_Signer",
-                SignerName = "BW Maiden Governor",
-                SignerEmail = "treasury@korenet.cloud",
-                Signature = treasurySignature,
-                SignedAt = DateTime.UtcNow,
-                LickSignature = treasurySignature
+                SignerName = settlement.TreasurySignerName ?? string.Empty,
+                Signature = settlement.TreasurySignature,
+                SignedAt = settlement.TreasurySignedAt ?? DateTime.UtcNow,
+                LickSignature = settlement.TreasurySignature
             });
 
-            var legalSignature = $"AUTO_APPROVED_LEGAL_{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
             releaseRequest.Approvals.Add(new SignerApproval
             {
                 SignerRole = "Legal_Signer",
-                SignerName = "General Benjii",
-                SignerEmail = "legal@korenet.cloud",
-                Signature = legalSignature,
-                SignedAt = DateTime.UtcNow,
-                LickSignature = legalSignature
+                SignerName = settlement.LegalSignerName ?? string.Empty,
+                Signature = settlement.LegalSignature,
+                SignedAt = settlement.LegalSignedAt ?? DateTime.UtcNow,
+                LickSignature = settlement.LegalSignature
             });
 
             var releaseResult = await _escrowService.ReleaseEscrowAsync(escrowId, ct);
@@ -1052,42 +1183,65 @@ namespace KoreNet.API.Services
                     return result;
                 }
 
-                var timestamp = string.IsNullOrEmpty(request.Timestamp) 
-                    ? DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString() 
+                var rosterEntry = AuthorizeSigner(request, out var authError);
+                if (rosterEntry is null)
+                {
+                    result.ErrorMessage = $"FAILED: {authError}";
+                    _logger.LogWarning("Sign-off denied for escrow {EscrowId}: {Error}", LogSanitizer.Safe(request.EscrowId, 100), authError);
+                    return result;
+                }
+
+                var entity = await _dbContext.EscrowSettlements
+                    .FirstOrDefaultAsync(e => e.EscrowId == request.EscrowId, ct);
+                if (entity is null)
+                {
+                    result.ErrorMessage = $"FAILED: escrow '{request.EscrowId}' not found — refusing to sign a nonexistent settlement.";
+                    _logger.LogWarning("Sign-off attempted for unknown escrow {EscrowId} by {Signer}",
+                        LogSanitizer.Safe(request.EscrowId, 100), LogSanitizer.Safe(rosterEntry.SignerId, 100));
+                    return result;
+                }
+
+                if (request.SignerRole == "Treasury_Signer" && !string.IsNullOrEmpty(entity.TreasurySignature))
+                {
+                    result.ErrorMessage = "FAILED: treasury leg already signed — signature overwrite rejected.";
+                    return result;
+                }
+                if (request.SignerRole == "Legal_Signer" && !string.IsNullOrEmpty(entity.LegalSignature))
+                {
+                    result.ErrorMessage = "FAILED: legal leg already signed — signature overwrite rejected.";
+                    return result;
+                }
+
+                var timestamp = string.IsNullOrEmpty(request.Timestamp)
+                    ? DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()
                     : request.Timestamp;
-                
+
                 var message = $"{request.EscrowId}\n{request.SignerRole}\n{timestamp}";
-                
+
                 try
                 {
                     var signature = await _lickKeyService.SignAsync(message, "escrow-settlement", ct);
                     result.Signature = signature;
                     result.Success = true;
-                    
+
                     _logger.LogInformation("Real LICK HMAC-SHA256 signature generated for {SignerName} on escrow {EscrowId}",
                         request.SignerName, request.EscrowId);
-                    
-                    var entity = await _dbContext.EscrowSettlements
-                        .FirstOrDefaultAsync(e => e.EscrowId == request.EscrowId, ct);
-                    
-                    if (entity != null)
+
+                    if (request.SignerRole == "Treasury_Signer")
                     {
-                        if (request.SignerRole == "Treasury_Signer")
-                        {
-                            entity.TreasurySignerName = request.SignerName;
-                            entity.TreasurySignature = signature;
-                            entity.TreasurySignedAt = result.SignedAt;
-                        }
-                        else if (request.SignerRole == "Legal_Signer")
-                        {
-                            entity.LegalSignerName = request.SignerName;
-                            entity.LegalSignature = signature;
-                            entity.LegalSignedAt = result.SignedAt;
-                        }
-                        
-                        entity.UpdatedAt = DateTime.UtcNow;
-                        await _dbContext.SaveChangesAsync(ct);
+                        entity.TreasurySignerName = request.SignerName;
+                        entity.TreasurySignature = signature;
+                        entity.TreasurySignedAt = result.SignedAt;
                     }
+                    else if (request.SignerRole == "Legal_Signer")
+                    {
+                        entity.LegalSignerName = request.SignerName;
+                        entity.LegalSignature = signature;
+                        entity.LegalSignedAt = result.SignedAt;
+                    }
+
+                    entity.UpdatedAt = DateTime.UtcNow;
+                    await _dbContext.SaveChangesAsync(ct);
                 }
                 catch (Exception ex)
                 {
