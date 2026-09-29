@@ -2936,9 +2936,9 @@
    "resolvedFrom": "777"
   },
   "mcp/runbook-executor": {
-   "digest": "sha256:385b328e2832f6d389c435008359502ef3592f50d9d6e5fb097a71c2a98bb0f5",
-   "tag": "7.7.7-genesis.11",
-   "resolvedFrom": "payroll-settlement-dispatch-genesis11"
+   "digest": "sha256:c1e98da3bf46ec4e18aa132bca122d3e7509c79b765be9315d83195c803b9d77",
+   "tag": "7.7.7-genesis.12",
+   "resolvedFrom": "payroll-repair-genesis12-detached-dispatch"
   },
   "mcp/sentinel": {
    "digest": "sha256:93fb1b3a8321b0316c72bb4333a6fa614ff8c7b8c5b50bdce535cd80ab922b5f",
@@ -4455,8 +4455,8 @@
   }
  },
  "mcp/runbook-executor": {
-  "digest": "sha256:30d7fcf752967ecfa6b5ee0e977161e800835e77c78f0e44e00b0e173f5f8d20",
-  "tag": "7.7.7-csrbposting.12",
-  "resolvedFrom": "csrb-usdt-crypto-leg"
+  "digest": "sha256:c1e98da3bf46ec4e18aa132bca122d3e7509c79b765be9315d83195c803b9d77",
+  "tag": "7.7.7-genesis.12",
+  "resolvedFrom": "payroll-repair-genesis12-detached-dispatch"
  }
 }
