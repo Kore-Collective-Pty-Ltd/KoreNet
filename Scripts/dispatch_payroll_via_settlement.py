@@ -68,7 +68,18 @@ sys.path.insert(0, str(REPO / "services" / "crm-portal"))
 RUNBOOK_ID = "RB-PAYROLL-SETTLEMENT-DISPATCH-001"
 REQUIRED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 DEFAULT_API_BASE = "http://universal-settlement.korenet.svc.cluster.local:8080"
-EVIDENCE_DIR = REPO / "deployments" / "payroll_settlement"
+# Evidence + idempotency markers must live on durable, writable storage: in the
+# executor pod the repo rootfs is read-only, so default to the sovereign evidence
+# PVC (KORENET_SOVEREIGN_EVIDENCE_DIR) and fall back to the repo path locally.
+EVIDENCE_DIR = Path(
+    os.getenv("KORENET_PAYROLL_EVIDENCE_DIR")
+    or (
+        Path(os.getenv("KORENET_SOVEREIGN_EVIDENCE_DIR")) / "payroll_settlement"
+        if os.getenv("KORENET_SOVEREIGN_EVIDENCE_DIR")
+        else REPO / "deployments" / "payroll_settlement"
+    )
+)
+DISPATCH_WORKERS = int(os.getenv("PAYROLL_DISPATCH_WORKERS", "4") or "4")
 
 EXPECTED_INTENT = {
     "runbookId": RUNBOOK_ID,
@@ -225,7 +236,9 @@ def build_settlement_request(
         "settlementPolicy": "T+0",
         "chargeDetails": "OUR",
         "riskClassification": "domestic-payroll",
-        "koreId": f"KORE-PAYROLL-{pay_period}-{emp_id}-{correlation_id[:8]}",
+        # Deterministic per (payPeriod, employee): a retried runbook run must not
+        # create a second escrow for the same employee.
+        "koreId": f"KORE-PAYROLL-{pay_period}-{emp_id}",
         "beneficiary": {
             "accountNumber": acct,
             "accountName": str(row.get("destinationAccountHolder") or emp_id),
@@ -393,15 +406,21 @@ def main() -> int:
         return fail(str(exc))
 
     results: List[Dict[str, Any]] = []
-    failures = 0
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     (EVIDENCE_DIR / pay_period).mkdir(parents=True, exist_ok=True)
 
-    for row in todo:
+    def dispatch_one(row: Dict[str, Any]) -> Dict[str, Any]:
         emp = employee_id_of(row)
         body = build_settlement_request(row, currency, pay_period, correlation_id)
-        resp = post_settlement(base, token, body)
-        ok = resp.get("httpStatus") == 200 and isinstance(resp.get("body"), dict) and resp["body"].get("success", True)
+        try:
+            resp = post_settlement(base, token, body)
+        except Exception as exc:
+            resp = {"httpStatus": None, "body": None, "errorBody": f"dispatch exception: {exc}"}
+        ok = (
+            resp.get("httpStatus") == 200
+            and isinstance(resp.get("body"), dict)
+            and resp["body"].get("success", True)
+        )
         result = {
             "employeeId": emp,
             "amount": body["amount"],
@@ -420,11 +439,32 @@ def main() -> int:
             }
         if resp.get("errorBody"):
             result["errorBody"] = resp["errorBody"][:800]
-        if not ok:
-            failures += 1
-        else:
-            marker_path(pay_period, emp).write_text(json.dumps(result, indent=2), encoding="utf-8")
-        results.append(result)
+        if ok:
+            # Marker is written only after a confirmed 2xx dispatch — re-runs skip it.
+            try:
+                marker_path(pay_period, emp).write_text(json.dumps(result, indent=2), encoding="utf-8")
+            except OSError as exc:
+                result["dispatched"] = False
+                result["errorBody"] = f"marker write failed: {exc}"
+        return result
+
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    done = 0
+    with ThreadPoolExecutor(max_workers=max(1, DISPATCH_WORKERS)) as pool:
+        futures = {pool.submit(dispatch_one, row): row for row in todo}
+        for fut in as_completed(futures):
+            result = fut.result()
+            results.append(result)
+            done += 1
+            print(
+                f"[dispatch] {done}/{len(todo)} {result['employeeId']} "
+                f"{result['currency']} {result['amount']} -> http={result['httpStatus']} "
+                f"dispatched={result['dispatched']}",
+                flush=True,
+            )
+
+    failures = sum(1 for r in results if not r["dispatched"])
 
     evidence = {
         **plan,
