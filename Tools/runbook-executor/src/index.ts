@@ -595,6 +595,12 @@ const VZ_MTLS_CERT_REISSUE_RUNBOOK_ID = 'RB-VZ-MTLS-CERT-REISSUE-001';
 // no messageId. Fail-closed.
 const SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID = 'RB-SWIFT-CONFIRMATION-ESCALATION-TX-001';
 const RTGS_PRIVATE_EGRESS_RUNBOOK_ID = 'RB-RTGS-PRIVATE-EGRESS-001';
+const MASTER_SOVEREIGN_FULL_STACK_ARMABLE_RUNBOOK_ID =
+  'RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE';
+const MASTER_SOVEREIGN_ARMABLE_ALLOWED_PARAMS = new Set([
+  'executionIntentObject',
+  'dryRun',
+]);
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -1730,6 +1736,54 @@ async function dispatchSimplePythonRunbookAsync(
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
     },
   });
+}
+
+function dispatchMasterSovereignArmableRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const runbookId = MASTER_SOVEREIGN_FULL_STACK_ARMABLE_RUNBOOK_ID;
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_master_sovereign_armable_001.py');
+  if (confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${runbookId}`) {
+    throw new Error('Master sovereign armable confirmation phrase mismatch');
+  }
+  if (Object.keys(parameters).some((key) => !MASTER_SOVEREIGN_ARMABLE_ALLOWED_PARAMS.has(key))) {
+    throw new Error('Unsupported master sovereign armable parameters');
+  }
+  z.object({
+    runbookId: z.literal(runbookId),
+    requestedAction: z.literal('ARM_MASTER_SOVEREIGN_FULL_STACK_V1'),
+    verificationOnly: z.literal(false),
+    movesMoney: z.literal(false),
+    executeMode: z.literal(true),
+  })
+    .strict()
+    .parse(parameters['executionIntentObject']);
+  if (parameters['dryRun'] === true) {
+    throw new Error('dryRun is not supported by the arming handler — the gate evaluation is the handler');
+  }
+
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
 }
 
 function dispatchIngressWave1Parallel30Runbook(
@@ -5400,14 +5454,14 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Shadow-mode master sovereign full-stack inventory/trace (all steps irreversible: false; armed: false shipped by design). Cascade stage 11. Registered + production-armed per owner directive 2026-09-26; dispatch handler pending.',
   },
   {
-    runbookId: 'RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE',
+    runbookId: MASTER_SOVEREIGN_FULL_STACK_ARMABLE_RUNBOOK_ID,
     title: 'Master Sovereign Full-Stack V1 Armable',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MASTER_SOVEREIGN_FULL_STACK_ARMABLE', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
-    executionPath: 'registration-only',
+    executionPath: 'python-script',
     requiredParams: ['executionIntentObject'],
     optionalParams: ['dryRun'],
     movesMoney: false,
@@ -5416,8 +5470,8 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     risk: 'CRITICAL',
     specPath: 'docs/runbooks/RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml',
     registrationStatus: 'ACTIVE',
-    implementationStatus: 'PENDING',
-    note: 'Armable shadow variant — spec ships armed:false by design and live-fire arming remains human-gated (per spec). Cascade stage 12. Registered + production-armed per owner directive 2026-09-26; dispatch handler pending.',
+    implementationStatus: 'READY',
+    note: 'Bound to Scripts/rb_master_sovereign_armable_001.py. The handler re-verifies every arming gate itself (spec ships un-armed, Ed25519 quorum re-verify, gbcc-chair+sentinel-witness+scribe witness log, shadow evidence, golive readiness, live PNR armed + kill-switch clear, executeMode=true via intent) and refuses fail-closed on any failure. Arming writes an immutable arming record + KoreChain decision envelope and emits EventBus events; it moves no money.',
   },
   {
     runbookId: TRUSTED_AUTHORITY_REGISTRY_ROTATE_RUNBOOK_ID,
@@ -13866,6 +13920,40 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review issuer, certificate, ingress, HTTPS, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === MASTER_SOVEREIGN_FULL_STACK_ARMABLE_RUNBOOK_ID) {
+      const dispatched = dispatchMasterSovereignArmableRunbook(
+        corrId,
+        confirmationPhrase,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        const diagnostic = dispatched.stderrTail
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1)
+          ?.slice(0, 500) ?? dispatched.stdoutTail
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1)
+          ?.slice(0, 500) ?? 'no diagnostic captured';
+        throw new Error(
+          `[RUNBOOK] ${runbookId} arming refused (exit ${dispatched.exitCode}): ${diagnostic}`
         );
       }
     } else {
