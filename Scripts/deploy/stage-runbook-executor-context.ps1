@@ -33,7 +33,11 @@ function Copy-RepoPath {
         New-Item -ItemType Directory -Path $destParent -Force | Out-Null
     }
     if ($Recurse) {
-        Copy-Item -Path $source -Destination $dest -Recurse -Force
+        # Copy CONTENTS into $dest so a pre-existing destination does not get a
+        # nested copy of the source dir (Copy-Item <dir> -Recurse nests when the
+        # destination directory already exists, e.g. config/vaults/vaults/).
+        New-Item -ItemType Directory -Path $dest -Force | Out-Null
+        Copy-Item -Path (Join-Path $source '*') -Destination $dest -Recurse -Force
     } else {
         Copy-Item -Path $source -Destination $dest -Force
     }
@@ -282,6 +286,14 @@ Copy-RepoPath "Scripts/rb_block07_canonical_verify_001.py"
 Copy-RepoPath "Scripts/rb_block07_sovereign_ceremony_001.py"
 Copy-RepoPath "Scripts/rb_citi_bofa_mlg_iolta_001.py"
 Copy-RepoPath "Scripts/rb_csrb_disbursement_001.py"
+Copy-RepoPath "Scripts/rb_csrb_instruction_posting_001.py"
+Copy-RepoPath "Scripts/rb_csrb_paired_wallet_funding_001.py"
+Copy-RepoPath "Scripts/post_csrb_disbursement_instructions.py"
+Copy-RepoPath "Scripts/korenet_cluster_keys.py"
+Copy-RepoPath "config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml"
+Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.7-amendments.json"
+Copy-RepoPath "config/vaults/csrb-currency-vault-pairing.v1.yaml"
 Copy-RepoPath "Scripts/rb_fleet_image_convergence_777_001.py"
 Copy-RepoPath "Scripts/rb_investec_kore_collective_samos_001.py"
 Copy-RepoPath "Scripts/rb_kcsa_usdt_erc20_withdraw_001.py"
