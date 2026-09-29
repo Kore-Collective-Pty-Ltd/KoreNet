@@ -1430,7 +1430,7 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: REVOKED-OWNER-DIRECTIVE-20260929
 - allocationId: ALLOC-149
   beneficiary: Tyga
   amount: '1000000000'
@@ -1439,7 +1439,7 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: REVOKED-OWNER-DIRECTIVE-20260929
 - allocationId: ALLOC-150
   beneficiary: Zintle
   amount: '1000000000'
@@ -2214,3 +2214,53 @@ pairings:
   pairingRef: config/vaults/koresafe-kore-collective-usdt-vault.yaml
   state: PAIRED-PENDING-CEREMONY
   notes: USDT leg to KoreSafe vault; USD leg settles JPMorgan corridor
+- allocationId: ALLOC-108-ZAR
+  beneficiary: Payroll roster (CRM) - staff salaries, ZAR leg
+  amount: '2223674608'
+  currency: ZAR
+  vaultId: CSRB-PAYROLL-ALLOC-108-ZAR
+  bank: First National Bank
+  bic: FIRNZAJJ
+  pairingRef: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  notes: 208 active roster employees; payroll sovereign vault (FNB primary corridor)
+- allocationId: ALLOC-108-USD
+  beneficiary: Payroll roster (CRM) - staff salaries, USD leg
+  amount: '54655541'
+  currency: USD
+  vaultId: CSRB-PAYROLL-ALLOC-108-USD
+  bank: Payroll sovereign vault (USD corridor)
+  bic: FIRNZAJJ
+  pairingRef: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  notes: 65 active roster employees
+- allocationId: ALLOC-108-EUR
+  beneficiary: Payroll roster (CRM) - staff salaries, EUR leg
+  amount: '10383972'
+  currency: EUR
+  vaultId: CSRB-PAYROLL-ALLOC-108-EUR
+  bank: Payroll sovereign vault (EUR corridor)
+  bic: INVENL2X
+  pairingRef: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  notes: 16 active roster employees
+- allocationId: ALLOC-108-GBP
+  beneficiary: Payroll roster (CRM) - staff salaries, GBP leg
+  amount: '12167976'
+  currency: GBP
+  vaultId: CSRB-PAYROLL-ALLOC-108-GBP
+  bank: Payroll sovereign vault (GBP corridor)
+  bic: IVESGB2L
+  pairingRef: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  notes: 13 active roster employees
+- allocationId: ALLOC-108-CAD
+  beneficiary: Payroll roster (CRM) - staff salaries, CAD leg
+  amount: '2597556'
+  currency: CAD
+  vaultId: CSRB-PAYROLL-ALLOC-108-CAD
+  bank: Payroll sovereign vault (CAD corridor)
+  bic: FIRNZAJJ
+  pairingRef: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  notes: 4 active roster employees
