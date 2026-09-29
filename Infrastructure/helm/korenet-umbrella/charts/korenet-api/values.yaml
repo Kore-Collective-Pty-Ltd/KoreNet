@@ -43,8 +43,8 @@ trueLayerCredentials:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.47-vaultfix"
-  digest: sha256:46a5c06a5c677165a387a198577dfec70e533f18e667caf9dd2f347d1d282d52
+  tag: "77.7.48-dualserve"
+  digest: sha256:1eca61e63ff595668b7c55d11219ec6e644220204b7882f217c9199a35687504
   type: ClusterIP
 imagePullSecrets: []
 # Stage B dual-serve gate for GET /api/v1/vaults — owner sign-off required to enable
