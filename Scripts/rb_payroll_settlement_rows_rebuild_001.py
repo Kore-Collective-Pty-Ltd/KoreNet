@@ -119,6 +119,8 @@ def collect_settlements(cur, pay_period: str, since_utc: str) -> list[dict]:
         if not escrow_id:
             continue
         ben = pi.get("Beneficiary") or {}
+        swift = str(data.get("swiftMessage") or "")
+        ref_match = re.search(r":20:(\S+)", swift)
         s = settlements.setdefault(escrow_id, {"escrowId": escrow_id})
         s.update(
             payPeriod=m.group(1),
@@ -130,8 +132,10 @@ def collect_settlements(cur, pay_period: str, since_utc: str) -> list[dict]:
             beneficiarySwift=ben.get("SwiftCode"),
             beneficiaryBranch=ben.get("BranchCode") or ben.get("RoutingNumber"),
             uetr=data.get("paymentInstruction", {}).get("Uetr") or s.get("uetr"),
-            treasuryHoldId=s.get("treasuryHoldId"),
-            swiftMessage=bool(data.get("swiftMessage")),
+            amount=s.get("amount") if s.get("amount") is not None else pi.get("Amount"),
+            currency=s.get("currency") or pi.get("Currency"),
+            bankInstructionRef=ref_match.group(1) if ref_match else "",
+            swiftMessage=bool(swift),
         )
 
     # EscrowStep2 gives the contract/tx hash per escrowId (parsed from details text).
@@ -237,10 +241,10 @@ def main() -> int:
                 '''INSERT INTO "EscrowSettlements"
                    ("EscrowId","Amount","Currency","Purpose","BeneficiaryAccountName",
                     "BeneficiaryAccountNumber","BeneficiaryBankName","BeneficiaryRoutingNumber",
-                    "EscrowContractHash","TreasuryHoldId","Uetr","FinalStatus",
-                    "InitiatedAt","CreatedAt","UpdatedAt","VaultDebitSucceeded",
-                    "SwiftDispatchSucceeded","BankCreditConfirmed")
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                    "EscrowContractHash","TreasuryHoldId","Uetr","BankInstructionReference",
+                    "ClientPortalRef","FinalStatus","InitiatedAt","CreatedAt","UpdatedAt",
+                    "VaultDebitSucceeded","SwiftDispatchSucceeded","BankCreditConfirmed")
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                    ON CONFLICT ("EscrowId") DO NOTHING''',
                 (
                     s["escrowId"], s.get("amount"), s.get("currency"),
@@ -249,6 +253,7 @@ def main() -> int:
                     s.get("beneficiaryAcct") or "", s.get("beneficiaryBank") or "",
                     s.get("beneficiaryBranch") or "", s.get("contractHash") or "",
                     s.get("treasuryHoldId") or "", s.get("uetr") or "",
+                    s.get("bankInstructionRef") or "", "",
                     "INITIATED_AWAITING_BANK_CONFIRMATION",
                     s.get("initiatedAt") or now, now, now,
                     bool(s.get("vaultDebitSucceeded")), bool(s.get("swiftMessage")), False,
