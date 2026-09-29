@@ -47,6 +47,9 @@ image:
   digest: sha256:46a5c06a5c677165a387a198577dfec70e533f18e667caf9dd2f347d1d282d52
   type: ClusterIP
 imagePullSecrets: []
+# Stage B dual-serve gate for GET /api/v1/vaults — owner sign-off required to enable
+omegaFinal:
+  dualServe: false
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
