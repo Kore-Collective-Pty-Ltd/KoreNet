@@ -1,0 +1,48 @@
+{
+  "generated": "2026-09-28",
+  "document": "KORE_COLLECTIVE_KYC_PACK.pdf",
+  "sha256": "8db42b2e1952fc2913fad5216f909d8bc04ab484d7a2bddfd02852eacfc41512",
+  "entity": {
+    "legal_name": "Kore Collective (Pty) Ltd",
+    "registration": "2020/118214/07",
+    "kore_id": "KORE-ENT-058F062B-0E5A",
+    "entity_type": "Private company (Pty Ltd), South Africa",
+    "developer_contact": "bryan@korecollective.co.za",
+    "portal_identity": "kore-collective@clients.korenet.co.za"
+  },
+  "directors": [
+    "Bryan Wayne Maiden"
+  ],
+  "mandateSignatories": [
+    "David Andrew Ford",
+    "Francis van Heerden"
+  ],
+  "requestedAccounts": [
+    [
+      "ABN AMRO Bank N.V.",
+      "ABNANL2A",
+      "Kore Collective (Pty) Ltd",
+      "EUR business account + API subscription",
+      "developer.abnamro.com (bryan@korecollective.co.za)"
+    ],
+    [
+      "ClearBank Ltd",
+      "CLBKGB22",
+      "Kore Collective (Pty) Ltd",
+      "GBP treasury account",
+      "ClearBank institutional onboarding"
+    ],
+    [
+      "ClearBank Ltd",
+      "CLBKGB22",
+      "Erwin Mulder (designated beneficiary)",
+      "GBP current account",
+      "Under ClearBank partner/agency arrangement"
+    ]
+  ],
+  "addressees": [
+    "ABN AMRO Bank N.V. (developer.abnamro.com)",
+    "ClearBank Ltd"
+  ],
+  "note": "KYC pack generated from platform registry; supporting certified documents to follow on request."
+}
