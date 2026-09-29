@@ -314,6 +314,12 @@ COPY config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml ./config/runbooks/RB-CSRB-DIS
 COPY Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql ./fabric-amount-migration.sql
 COPY config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml ./config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml
 COPY config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml
+COPY Scripts/dispatch_payroll_via_settlement.py ./Scripts/dispatch_payroll_via_settlement.py
+COPY config/runbooks/rb-payroll-settlement-dispatch-001.yaml ./config/runbooks/rb-payroll-settlement-dispatch-001.yaml
+COPY korenet_infrastructure/sovereign/emergency_payroll_crm.py ./korenet_infrastructure/sovereign/emergency_payroll_crm.py
+COPY korenet_infrastructure/sovereign/emergency_payroll_rails.py ./korenet_infrastructure/sovereign/emergency_payroll_rails.py
+COPY korenet_infrastructure/uetr.py ./korenet_infrastructure/uetr.py
+COPY services/crm-portal/payroll_card_vault_policy.py ./services/crm-portal/payroll_card_vault_policy.py
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
