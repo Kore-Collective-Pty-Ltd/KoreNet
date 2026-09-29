@@ -443,6 +443,19 @@ COPY deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_plan.json .
 COPY deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registration_request.json ./deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registration_request.json
 COPY deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json ./deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
 COPY deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json ./deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
+# RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE stage-12 arming handler + gate artifacts.
+# The handler re-verifies every gate itself against these baked-in authority records;
+# it never trusts parameter claims. All docs ship un-armed / unsigned-or-signed
+# exactly as registered — the image carries evidence, not authority.
+COPY Scripts/rb_master_sovereign_armable_001.py ./Scripts/rb_master_sovereign_armable_001.py
+COPY docs/runbooks/RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml ./docs/runbooks/RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml
+COPY docs/runbooks/registration/QUORUM_REQUEST_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json ./docs/runbooks/registration/QUORUM_REQUEST_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json
+COPY docs/runbooks/registration/WITNESS_DECISION_LOG_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json ./docs/runbooks/registration/WITNESS_DECISION_LOG_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json
+COPY docs/runbooks/tools/golive_readiness_check.py ./docs/runbooks/tools/golive_readiness_check.py
+COPY docs/runbooks/tools/verify_quorum.py ./docs/runbooks/tools/verify_quorum.py
+COPY docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json ./docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json
+COPY KoreNet.API/Fleet/fleet-sovereign-control-planes.json ./KoreNet.API/Fleet/fleet-sovereign-control-planes.json
+
 COPY --from=runtime-payload /payload/ ./
 COPY --from=runtime-payload-2 /payload/ ./
 COPY --from=runtime-payload-3 /payload/ ./
