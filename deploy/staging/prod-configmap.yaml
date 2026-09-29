@@ -19020,11 +19020,11 @@ items:
       \"EPR-EPR-RB-20260607211128-BCB3D24B-EMP-638081\",\r\n      \"koreId\": \"EPR-EPR-RB-20260607211128-BCB3D24B-EMP-638081\",\r\n
       \     \"uetr\": \"a57ace3e-8d6f-5a9e-9fce-e3459e32afaf\",\r\n      \"amount\":
       837533.0,\r\n      \"currency\": \"ZAR\",\r\n      \"beneficiary\": \"Asindile
-      E Sipungu\",\r\n      \"bank\": \"FNB / PASA RTGS\",\r\n      \"status\": \"SPENDABLE\",\r\n
+      E Sipungu\",\r\n      \"bank\": \"Capitec / PASA RTGS\",\r\n      \"status\": \"SPENDABLE\",\r\n
       \     \"portalVisibility\": \"FULLY_VISIBLE\",\r\n      \"confirmation_code\":
       \"PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-638081\",\r\n      \"settlement_time\":
       \"2026-06-08T16:15:45Z\",\r\n      \"customerId\": \"EMP-638081\",\r\n      \"customerEmail\":
-      \"asindilesipungu@gmail.com\",\r\n      \"customerAccount\": \"63202164955\",\r\n
+      \"asindilesipungu@gmail.com\",\r\n      \"customerAccount\": \"1476485516\",\r\n
       \     \"visibilityState\": \"SPENDABLE\",\r\n      \"spendableAmount\": 837533.0,\r\n
       \     \"customerVisible\": true,\r\n      \"customerLayerPosted\": true,\r\n
       \     \"visibilityLift\": {\r\n        \"profile\": \"OMEGA ULTRA omega777 godmode
@@ -19035,8 +19035,8 @@ items:
       \"FULL_BANK_CREDIT\",\r\n        \"settled_amount\": 837533.0,\r\n        \"beneficiary_bank_credit\":
       837533.0,\r\n        \"outstanding_balance\": 0.0,\r\n        \"available_m1\":
       837533.0,\r\n        \"m1_reduced_by\": 0.0,\r\n        \"currency\": \"ZAR\",\r\n
-      \       \"beneficiary_account\": \"63202164955\",\r\n        \"beneficiary_bic\":
-      \"FIRNZAJJ\",\r\n        \"bank_name\": null,\r\n        \"source\": \"ASSUMED_FULL_BANK_CREDIT\",\r\n
+      \       \"beneficiary_account\": \"1476485516\",\r\n        \"beneficiary_bic\":
+      \"CABLZAJJ\",\r\n        \"bank_name\": null,\r\n        \"source\": \"ASSUMED_FULL_BANK_CREDIT\",\r\n
       \       \"evidence\": \"korenet_settlement_equals_beneficiary_credit\",\r\n
       \       \"notes\": \"No partial beneficiary bank credit recorded; M1 equals
       settled amount.\",\r\n        \"uetr\": \"a57ace3e-8d6f-5a9e-9fce-e3459e32afaf\",\r\n
