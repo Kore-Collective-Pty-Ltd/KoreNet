@@ -5337,7 +5337,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'PENDING',
-    note: 'Seven universal core groups, 49 nodes, 77 regional validators OmegaFinal rollout (Workload Identity only, enforced network policy, 77/77 gate). Registration resolves the pending-registration blocker; operational prerequisites remain honestly blocked per spec. Registered + production-armed per owner directive 2026-09-26.',
+    note: 'Seven universal core groups, 49 nodes, 77 regional validators OmegaFinal rollout (Workload Identity only, enforced network policy, 77/77 gate). Registration resolves the pending-registration blocker; operational prerequisites remain honestly blocked per spec. Registered + production-armed per owner directive 2026-09-26. No dispatcher bound — execution fails closed at the no-dispatcher guard until a handler lands.',
   },
   {
     runbookId: 'RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001',
