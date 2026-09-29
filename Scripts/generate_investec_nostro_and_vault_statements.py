@@ -78,7 +78,7 @@ KORENET_SOVEREIGN_VAULT = {
     "account_number": "KORENET-SOVEREIGN-VAULT-ZAR",
     "account_name": "KoreNet Sovereign Vault",
     "bank_name": "KoreNet Settlement Infrastructure",
-    "swift_code": "KOABORJJAXXX",
+    "swift_code": "ABORZA4X",
     "branch_code": "VAULT-001",
     "branch_name": "Sovereign Vault Operations",
     "account_type": "SOVEREIGN_VAULT",

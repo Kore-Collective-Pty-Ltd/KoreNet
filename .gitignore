@@ -157,3 +157,6 @@ run-artifacts/
 
 # Nested scratch clone of this repo (not a real submodule) - untracked
 korenet-fresh/
+
+# Local agent rules (personal/operator overrides) - not committed
+AGENTS.local.md
