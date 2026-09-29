@@ -4455,8 +4455,8 @@
   }
  },
  "mcp/runbook-executor": {
-  "digest": "sha256:0bb17f4484db9a4649259f40e5e5f9cb6eb4f3f0eaebf3167115304907d4a3c7",
-  "tag": "7.7.7-csrbposting.11",
-  "resolvedFrom": "csrb-settle-on-evidence"
+  "digest": "sha256:30d7fcf752967ecfa6b5ee0e977161e800835e77c78f0e44e00b0e173f5f8d20",
+  "tag": "7.7.7-csrbposting.12",
+  "resolvedFrom": "csrb-usdt-crypto-leg"
  }
 }

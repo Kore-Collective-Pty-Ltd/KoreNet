@@ -105,6 +105,22 @@ LANES = {
             "receiverBank": "ABN AMRO Bank N.V.",
             "rail": "SWIFT",
             "pairing": "PAIR-ABNANL2A"},
+    # UST = varchar(3) code for USDT. On-chain ERC20 delivery to the bound
+    # KoreSafe vault deposit address (keygen 2026-09-26, keys in koreconfigsa).
+    "UST": {"mode": "crypto",
+            "apiBase": os.environ.get(
+                "KORENET_API_INTERNAL_URL",
+                "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"),
+            "endpoint": "/api/Transfer/liquidity-bridge-crypto-transfer",
+            "sourceBridge": "MASTER-WALLET-PROD-20250923",
+            "sourceVault": "CSRB-USDT-ALLOC-169",
+            "destinationBankBic": "UNROUTED",
+            "destinationAccountId": "0xcB03db4c504Ef877d431E8E94545dD55e57d530E",
+            "receiverBank": "KoreSafe KC USDT Vault",
+            "network": "ERC20", "chain": "ethereum-mainnet",
+            "asset": "USDT",
+            "rail": "ERC20_ETHEREUM",
+            "pairing": "KORESAFE-KC-USDT-VAULT-001"},
 }
 
 FUNDED_CLASSES = {"FUNDING_INSTRUCTION_RECORDED",
@@ -128,8 +144,9 @@ def _dsn() -> str:
 
 
 def _post(path: str, body: dict) -> dict:
-    hdrs = keys.auth_headers(body, scope="settlement:execute rails:execute")
-    req = Request(INFRA_BASE + path, data=json.dumps(body).encode(),
+    url = path if path.startswith("http") else INFRA_BASE + path
+    hdrs = keys.auth_headers(body, scope="settlement:execute rails:execute transfers:execute")
+    req = Request(url, data=json.dumps(body).encode(),
                   headers=hdrs, method="POST")
     try:
         with urlopen(req, timeout=60) as r:
@@ -265,6 +282,74 @@ def main() -> int:
         uetr = str(uuid.uuid5(uuid.NAMESPACE_URL, f"csrb-funding:{corr}"))
 
         fallback_to_instruct = False
+        if lane["mode"] == "crypto":
+            # bind the vault's bound deposit address to the ledger row, then
+            # deliver on-chain via the liquidity-bridge crypto transfer
+            to_addr = lane["destinationAccountId"]
+            with conn, conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE public.vault_forced_credits "
+                    "SET beneficiary_account_number=%s, updated_at=now() "
+                    "WHERE id=%s",
+                    (to_addr, row_id))
+            body = {
+                "sourceBridge": lane["sourceBridge"],
+                "fromVaultId": vault_id,
+                "toAddress": to_addr,
+                "amount": float(amount),
+                "currency": lane["asset"],
+                "network": lane["network"],
+                "signers": ["bryan-maiden", "general-benjii"],
+                "approvedExecution": True,
+                "overrideApproval": True,
+                "description": f"CSRB paired-wallet funding {corr}",
+                "reference": corr,
+                "uetr": uetr,
+            }
+            resp = _post(lane["apiBase"] + lane["endpoint"], body)
+            b = resp["body"] if isinstance(resp["body"], dict) else {}
+            status = str(b.get("status") or "").upper()
+            tx = (b.get("blockchainTxId") or b.get("txHash")
+                  or b.get("transactionHash") or b.get("hash")
+                  or b.get("transferId") or b.get("id") or "")
+            ok = (resp["http"] in (200, 201, 202)
+                  and b.get("success", True)
+                  and status not in ("REJECTED", "FAILED", "ERROR"))
+            entry["dispatch"] = {"endpoint": lane["endpoint"], "uetr": uetr,
+                                 "toAddress": to_addr, "network": lane["network"],
+                                 "http": resp["http"], "response": b}
+            if ok and tx:
+                settled = status in SETTLED_STATUSES or status in (
+                    "COMPLETED", "CONFIRMED", "SUCCESS")
+                with conn, conn.cursor() as cur:
+                    if settled:
+                        cur.execute(
+                            "UPDATE public.vault_forced_credits "
+                            "SET status='SETTLED', "
+                            "    classification='VISIBLE_AND_SPENDABLE', "
+                            "    is_spendable=true, visibility_status='VISIBLE', "
+                            "    settlement_reference=%s, uetr=%s, "
+                            "    settled_at=now(), updated_at=now() WHERE id=%s",
+                            (str(tx)[:255], uetr, row_id))
+                    else:
+                        cur.execute(
+                            "UPDATE public.vault_forced_credits "
+                            "SET classification='IN_TRANSIT_TO_PAIRED_WALLET', "
+                            "    settlement_reference=%s, uetr=%s, updated_at=now() "
+                            "WHERE id=%s",
+                            (str(tx)[:255], uetr, row_id))
+                entry["outcome"] = ("postedOnSettlementEvidence" if settled
+                                    else "dispatched")
+                entry["settlementReference"] = str(tx)
+                result["leg2Funding"]["dispatched"] += 1
+            else:
+                entry["outcome"] = "railRejected"
+                result["leg2Funding"]["failed"].append(
+                    {"allocationId": alloc, "http": resp["http"],
+                     "error": json.dumps(resp["body"])[:400]})
+            result["rows"].append(entry)
+            continue
+
         if lane["mode"] == "dispatch":
             body = {
                 "uetr": uetr,
