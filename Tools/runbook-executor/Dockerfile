@@ -316,6 +316,10 @@ COPY config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml ./config/runbooks/RB-FA
 COPY config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml
 COPY Scripts/dispatch_payroll_via_settlement.py ./Scripts/dispatch_payroll_via_settlement.py
 COPY config/runbooks/rb-payroll-settlement-dispatch-001.yaml ./config/runbooks/rb-payroll-settlement-dispatch-001.yaml
+COPY Scripts/rb_payroll_settlement_rows_rebuild_001.py ./Scripts/rb_payroll_settlement_rows_rebuild_001.py
+COPY Scripts/rb_payroll_dual_signoff_batch_001.py ./Scripts/rb_payroll_dual_signoff_batch_001.py
+COPY config/runbooks/rb-payroll-settlement-rows-rebuild-001.yaml ./config/runbooks/rb-payroll-settlement-rows-rebuild-001.yaml
+COPY config/runbooks/rb-payroll-dual-signoff-batch-001.yaml ./config/runbooks/rb-payroll-dual-signoff-batch-001.yaml
 COPY korenet_infrastructure/sovereign/emergency_payroll_crm.py ./korenet_infrastructure/sovereign/emergency_payroll_crm.py
 COPY korenet_infrastructure/sovereign/emergency_payroll_rails.py ./korenet_infrastructure/sovereign/emergency_payroll_rails.py
 COPY korenet_infrastructure/uetr.py ./korenet_infrastructure/uetr.py
