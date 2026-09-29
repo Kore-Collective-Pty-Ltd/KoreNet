@@ -290,6 +290,7 @@ const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID = 'RB-QUANTUM-SOVEREIGN-ME
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
 const EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID = 'RB-EMERGENCY-PAYRUN-FINAL-001';
+const PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID = 'RB-PAYROLL-SETTLEMENT-DISPATCH-001';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
@@ -834,6 +835,52 @@ function dispatchEmergencyPayrollRunbook(correlationId, confirmationPhrase, runb
             ...process.env,
             REPO_ROOT,
             KORENET_RUNBOOK_ID: runbookId,
+            KORENET_CORRELATION_ID: correlationId,
+            KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+            KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+        },
+    });
+    return {
+        status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+        exitCode: proc.status,
+        stdoutTail: (proc.stdout ?? '').slice(-8000),
+        stderrTail: (proc.stderr ?? '').slice(-3000),
+    };
+}
+const PAYROLL_SETTLEMENT_ALLOWED_PARAMS = new Set([
+    'execute',
+    'currency',
+    'payPeriod',
+    'employeeIds',
+    'maxAmountPerEmployee',
+    'totalCap',
+    'executionIntentObject',
+]);
+function dispatchPayrollSettlementRunbook(correlationId, confirmationPhrase, parameters) {
+    const scriptPath = node_path_1.default.join(REPO_ROOT, 'Scripts', 'dispatch_payroll_via_settlement.py');
+    if (confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID}`) {
+        throw new Error('Payroll settlement dispatch confirmation phrase mismatch');
+    }
+    if (Object.keys(parameters).some((key) => !PAYROLL_SETTLEMENT_ALLOWED_PARAMS.has(key))) {
+        throw new Error('Unsupported payroll settlement dispatch parameters');
+    }
+    zod_1.z.object({
+        runbookId: zod_1.z.literal(PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID),
+        requestedAction: zod_1.z.literal('DISPATCH_PAYROLL_VIA_SETTLEMENT'),
+        verificationOnly: zod_1.z.literal(false),
+        movesMoney: zod_1.z.literal(true),
+    })
+        .strict()
+        .parse(parameters['executionIntentObject']);
+    assertHandlerPresent(scriptPath, PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID);
+    const proc = (0, node_child_process_1.spawnSync)('python', [scriptPath], {
+        cwd: REPO_ROOT,
+        encoding: 'utf8',
+        timeout: 1_800_000,
+        env: {
+            ...process.env,
+            REPO_ROOT,
+            KORENET_RUNBOOK_ID: PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID,
             KORENET_CORRELATION_ID: correlationId,
             KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
             KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
@@ -3162,6 +3209,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         // The bound dispatcher only emits the validated trial plan; every payment
         // lane inside it still hard-fails with no settlement adapter bound.
         note: 'Bound to Scripts/execute_emergency_payroll_dispatch.py. Runs the EMP-001 trial: topology orchestrator + hydration preflight, roster-wide KoreID/passport/biometrics/eSIM and eternal/sovereign/FastPass treaty gate, cards-vault funding with master sync + pairing/mirroring, Payslip_Template.docx pay pack, statutory EMP201/UIF/SDL planning, ISO 20022 lane planning, and close-out payrun record -> audit trail -> CRM resync. Emits executionStatus=NOT_EXECUTED, instructionStatus=NOT_SUBMITTED, bankInstructionSent=false. Still requires PNR armed + confirmation phrase; no disbursement adapter is bound.',
+    },
+    {
+        runbookId: PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID,
+        title: 'Payroll Dispatch via Universal Settlement (escrow-locked, dual sign-off gated)',
+        registered: true,
+        disabledForExecution: resolveEmergencyRunbookDisabled('RUNBOOK_DISABLE_PAYROLL_SETTLEMENT_DISPATCH', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        directExecutionSupported: true,
+        movesMoney: true,
+        setsCustomerVisible: false,
+        risk: 'CRITICAL',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        // The bound script submits each payable roster employee to
+        // POST /api/universal/settlement: on-chain escrow lock + atomic settlement +
+        // treasury hold + UETR + MT103 + ledger fan-out + reconciliation, then parks
+        // at the human dual sign-off gate. Funds are locked, never released; final
+        // dispatch still requires Treasury_Signer + Legal_Signer approvals.
+        note: 'Bound to Scripts/dispatch_payroll_via_settlement.py. Roster from PAYROLL_TRIAL_ROSTER_FILE fixture or CRM (payable employees only). execute:false emits a dry-run plan; execute:true submits per-employee UniversalSettlementRequests. Every instruction lands at PENDING dual sign-off — this runbook locks escrow and queues instructions but does not itself release funds. Idempotent per (payPeriod, employee) via marker files under deployments/payroll_settlement/.',
     },
     {
         runbookId: FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID,
@@ -11305,6 +11374,28 @@ function createMcpServer() {
                 if (dispatched.status !== 'COMPLETED') {
                     await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
                     throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review RTGS private egress rollout and rollback diagnostics.`);
+                }
+            }
+            else if (runbookId === PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID) {
+                const dispatched = dispatchPayrollSettlementRunbook(corrId, confirmationPhrase, parameters);
+                result = {
+                    status: dispatched.status,
+                    message: buildRunbookExecutionMessage(runbookId, dispatched),
+                    runbookId,
+                    correlationId: corrId,
+                    executedAt: new Date().toISOString(),
+                    script: dispatched,
+                };
+                if (dispatched.status !== 'COMPLETED') {
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+                        event: 'RUNBOOK_EXECUTION_FAILED',
+                        runbookId,
+                        severity,
+                        status: dispatched.status,
+                        script: dispatched,
+                    });
+                    throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
+                        `Review script stderr/stdout and payroll_settlement evidence artifacts.`);
                 }
             }
             else if (isEmergencyPayrollRunbookId(runbookId)) {
