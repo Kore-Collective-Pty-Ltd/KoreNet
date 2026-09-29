@@ -50,6 +50,8 @@ imagePullSecrets: []
 # Stage B dual-serve gate for GET /api/v1/vaults — owner sign-off required to enable
 omegaFinal:
   dualServe: true
+  # Stage C dual-write — fleet convergence on OmegaFinal (owner instruction)
+  dualWrite: true
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
