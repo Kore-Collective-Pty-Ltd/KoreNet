@@ -1,0 +1,31 @@
+{
+ "amendmentVersion": "1.10.0",
+ "amends": "c18708705faa405e81fc86c2c12109aa791e9d4b775e86256184243b57fce290",
+ "note": "v1.10 per owner directive 2026-09-29: add Quyen Huynh USD 500,000,000 and VX Financial USD 20,000,000,000 allocations. Verified absent from register v1.0-1.9 prior to this amendment.",
+ "allocations": [
+  {
+   "id": "ALLOC-163",
+   "beneficiary": "Quyen Huynh",
+   "amount": "500000000",
+   "currency": "USD",
+   "source": "CSRB",
+   "purpose": "sovereign allocation per owner directive",
+   "notes": "EMP-311256 on payroll roster is a separate salary record; this is the allocation."
+  },
+  {
+   "id": "ALLOC-164",
+   "beneficiary": "VX Financial",
+   "amount": "20000000000",
+   "currency": "USD",
+   "source": "CSRB",
+   "purpose": "sovereign allocation per owner directive",
+   "notes": "VX Financial LLC \u2014 institutional counterparty allocation."
+  }
+ ],
+ "seal": {
+  "version": "v1.10",
+  "status": "SEALED",
+  "note": "sealed per owner directive 2026-09-29 - ALLOC-163/164 added; sha256 over canonical JSON of all fields except seal",
+  "sha256": "11a55c7e239612bfe3e66f90a73cb97110a7fd775aed4d018653209e424563f6"
+ }
+}
