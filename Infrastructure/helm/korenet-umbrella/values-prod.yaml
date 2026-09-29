@@ -360,9 +360,20 @@ treasury:
   metrics:
     enabled: false
 
-# kbtcnode disabled: required secrets (kbtcnode-federation, kbtcnode-rpc-credentials, korenetsacr-secret) not yet provisioned
+# kbtcnode: watcher-only mode — the KoreBTC node runs as the standalone
+# `korebtc-node` helm release in namespace korebtc. This renders the finality
+# watcher + fork-spec against the live node and its existing secrets.
 kbtcnode:
-  enabled: false
+  enabled: true
+  node:
+    enabled: false
+  namespaceOverride: "korebtc"
+  rpcCredentialsSecret: "korebtc-rpc-auth"
+  rpcUserKey: "user"
+  rpcPasswordKey: "password"
+  watcher:
+    enabled: true
+    rpcHost: "korebtc-node-korebtc-node"
 
 
 korechain-besu:
