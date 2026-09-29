@@ -1,0 +1,76 @@
+{
+ "generated": "2026-09-29T19:35:30.786925+00:00",
+ "itemCount": 5,
+ "note": "Most 'functions' in repo are .NET modules/functions-as-code, not deployed Function Apps.",
+ "items": [
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-937A813EC6D9",
+   "Name": "fleetapp-api",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "Azure:fleetApp",
+   "Version": "0.0.0",
+   "Status": "DEPLOYED",
+   "CertificationStatus": "DEPLOYED",
+   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "Tags": [],
+   "Runtime": "functionapp,linux"
+  },
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-A6173DFE1248",
+   "Name": "deployments",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "KoreNet.Blockchain/deployments/monetary-layer-v2-localhost.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "Tags": [
+    "repo-host"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-8E79BFD85338",
+   "Name": "Sentinel.Inbound.Module",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "Sentinel.Inbound.Module/host.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "Tags": [
+    "repo-host"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-DFB3285E8479",
+   "Name": "workflow-designtime",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "Sentinel.Inbound.Module/workflow-designtime/host.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "Tags": [
+    "repo-host"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-EA742A6C7A72",
+   "Name": "_cluster_patches",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "_cluster_patches/default__korenet-cryptohost.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "Tags": [
+    "repo-host"
+   ]
+  }
+ ]
+}
