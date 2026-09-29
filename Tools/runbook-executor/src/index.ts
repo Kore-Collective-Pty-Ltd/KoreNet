@@ -1262,7 +1262,7 @@ function dispatchPayrollSettlementRunbook(
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
-    timeout: 1_800_000,
+    timeout: 7_200_000,
     env: {
       ...process.env,
       REPO_ROOT,
