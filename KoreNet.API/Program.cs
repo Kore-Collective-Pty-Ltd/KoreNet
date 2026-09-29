@@ -658,6 +658,10 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalAbstractionL
 builder.Services.AddSentinelLedgerFinality(builder.Configuration);
 builder.Services.AddSentinelLedgerFinalityWorkers();
 
+// OmegaFinal Stage C dual-write — mirrors FabricDbContext VaultRecord saves to
+// omegafinal.vault_pair when OmegaFinal:DualWrite=true (non-fatal on mirror error)
+builder.Services.AddSingleton<Microsoft.EntityFrameworkCore.Diagnostics.ISaveChangesInterceptor,
+    KoreNet.API.Services.OmegaFinalVaultMirrorInterceptor>();
 builder.Services.AddFabricData(builder.Configuration);
 
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions

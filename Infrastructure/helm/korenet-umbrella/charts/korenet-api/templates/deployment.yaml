@@ -144,6 +144,9 @@ spec:
             # Stage B dual-serve gate — keep false until owner signs stage B
             - name: OmegaFinal__DualServe
               value: {{ .Values.omegaFinal.dualServe | default false | quote }}
+            # Stage C dual-write gate — mirrors VaultRecord saves to omegafinal.vault_pair
+            - name: OmegaFinal__DualWrite
+              value: {{ .Values.omegaFinal.dualWrite | default false | quote }}
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:

@@ -1,17 +1,22 @@
-version: 1.0.0
+version: 1.1.0
 document: OmegaFinal vault-domain cutover plan (Stage 5)
-status: PROPOSED — owner decision required before write-path changes
+status: IN PROGRESS — Stages A/B/C live; Stage D (PG demote) remains gated
 prepared: 2026-09-29
 relatedSpec: config/blockchain/omegafinal-ledger-target.v1.json
 migrationRunbook: RB-KORENET-OMEGAFINAL-MIGRATION-001
 
 currentState:
-  authoritative: postgres (korenet_fabric + korenet_crm)
-  migrated: omegafinal.* in KoreNetLedgerDb (koresql0001) — pack fe9cc4b9…,
-    correlation OMEGAFINAL-EXEC-20260928-V2, single manifest row
-  verified: 1930 vault_pairs (0 null ids), 15771 journals MIGRATED_UNPAIRED,
-    batch shadow 1929 MATCH / 1 real DRIFT (OMEGA777-NOSTRO-IVESZAJJ-ZAR
-    currency INV→ZAR — post-snapshot source mutation, correctly detected)
+  authoritative: postgres (korenet_fabric + korenet_crm) — writes still PG;
+    omegafinal is converging replica for the vault domain (dual-write mirror)
+  migrated: omegafinal.* in KoreNetLedgerDb (koresql0001) — pack v3
+    f804284f904ce7b6, correlation OMEGAFINAL-EXEC-20260929-V3, manifest links
+    pack→evidence→spec hashes
+  verified: 1933 vault_pairs, 15875 journals, 59409 parties, 1136 bank
+    confirmations; live shadow 1111/1111 MATCH zero drift; PG NULL arrays
+    backfilled (288 IssuedCards + 286 PairedWallets repaired 2026-09-29)
+  liveFlags:
+    OmegaFinal__DualServe: "true"   # X-Data-Source: omegafinal on MATCH pages
+    OmegaFinal__DualWrite: "true"   # FabricDbContext VaultRecord mirror — Stage C
   apiReads:
     - internal/omegafinal/read  (whitelist: migration_status|vault_pair|journal|party|vault_shadow)
     - GET /api/v1/vaults        (omegaFinalShadow metadata block on each page)
