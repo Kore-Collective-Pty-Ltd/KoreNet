@@ -25,6 +25,8 @@ docker-deploy-*
 *-m365-*
 korenet-api-m365-deploy-*
 KoreNet.API.Tests
+korenet-fresh
+deliverables
 docs/
 **/__pycache__
 *.pdf
@@ -113,7 +115,11 @@ docs/
 
 # Rendered/scratch + evidence dirs (not needed for .NET module image builds).
 .acr/
+.rbrepair/
 evidence/
+# Stray NT device-name file ('nul') — tar encodes it as a device node and the
+# daemon refuses to create it (EPERM on untar). Exclude; do not ship.
+nul
 **/__pycache__/
 
 # --- mcp/runbook-executor build context (appended, last-match-wins) ---
