@@ -333,7 +333,7 @@ namespace KoreNet.API.Services
                     status = result.FinalStatus
                 });
 
-                await SaveEscrowSettlementToDatabase(request, result, ct);
+                await SaveEscrowSettlementToDatabase(request, result, escrowId, ct);
 
                 _logger.LogInformation("Escrow settlement initiated successfully: {EscrowId}", escrowId);
 
@@ -1152,15 +1152,17 @@ namespace KoreNet.API.Services
         private async Task SaveEscrowSettlementToDatabase(
             EscrowSettlementRequest request,
             EscrowSettlementResult result,
+            string settlementEscrowId,
             CancellationToken ct)
         {
             try
             {
-                // Key on the per-settlement on-chain escrow ID — the deployed contract
-                // address is shared across settlements and must not collapse rows.
+                // Key on the per-settlement on-chain escrow ID; fall back to the
+                // unique server-side settlement escrowId. The deployed contract
+                // address is shared across settlements and must never key a row.
                 var entityKey = !string.IsNullOrWhiteSpace(result.OnChainEscrowId)
                     ? result.OnChainEscrowId
-                    : result.EscrowAddress;
+                    : settlementEscrowId;
 
                 var entity = await _dbContext.EscrowSettlements
                     .FirstOrDefaultAsync(e => e.EscrowId == entityKey, ct);
@@ -1198,11 +1200,11 @@ namespace KoreNet.API.Services
 
                 await _dbContext.SaveChangesAsync(ct);
 
-                _logger.LogInformation("Escrow settlement persisted to database: {EscrowId}", result.EscrowAddress);
+                _logger.LogInformation("Escrow settlement persisted to database: {EscrowId}", entityKey);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to persist escrow settlement to database: {EscrowId}", result.EscrowAddress);
+                _logger.LogError(ex, "Failed to persist escrow settlement to database: {EscrowId}", settlementEscrowId);
             }
         }
     }
