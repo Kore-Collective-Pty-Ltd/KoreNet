@@ -36,7 +36,12 @@ ALLOWED_TABLES = {
             "deploy_tx_hash",
             "deploy_block_number",
             "status",
-        }
+        },
+        # matchOnly columns may appear in match predicates but never in set.
+        # Needed to select rows whose smart_contract_address is NULL (e.g. the
+        # CRM-sourced TOKEN-* certificate records) — equality on NULL never
+        # matches, so an address predicate cannot reach them.
+        "matchOnly": {"instrument_id"},
     },
     "bond_records": {
         "columns": {
@@ -115,12 +120,18 @@ def _validate_registration(index: int, reg) -> dict:
     ):
         fail(f"registrations[{index}].table is not in the allowlist")
     allowed = ALLOWED_TABLES[table]["columns"]
+    match_allowed = allowed | ALLOWED_TABLES[table].get("matchOnly", frozenset())
 
     match = reg.get("match")
     updates = reg.get("set")
     if not isinstance(match, dict) or not match or not isinstance(updates, dict) or not updates:
         fail(f"registrations[{index}] requires nonempty match and set objects")
-    for column in list(match) + list(updates):
+    for column in match:
+        if not isinstance(column, str) or not _IDENTIFIER.fullmatch(column):
+            fail(f"registrations[{index}] has an invalid column identifier")
+        if column not in match_allowed:
+            fail(f"column {column!r} is not matchable on {table}")
+    for column in updates:
         if not isinstance(column, str) or not _IDENTIFIER.fullmatch(column):
             fail(f"registrations[{index}] has an invalid column identifier")
         if column not in allowed:
