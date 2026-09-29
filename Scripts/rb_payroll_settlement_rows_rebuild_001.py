@@ -42,7 +42,7 @@ EVIDENCE_DIR = Path(
     )
 )
 
-PURPOSE_RE = re.compile(r"PAYROLL\s+(\d{4}-\d{2})\s+(EMP-\d+)")
+PURPOSE_RE = re.compile(r"PAYROLL\s+(\d{4}-\d{2}(?:-ACE)?)\s+(EMP-\d+)")
 ESCROW_GUID_RE = re.compile(r"\d{8}/[0-9a-f-]{20,}")
 
 
@@ -196,8 +196,8 @@ def main() -> int:
 
     pay_period = str(params.get("payPeriod") or "").strip()
     since_utc = str(params.get("sinceUtc") or "").strip()
-    if not re.fullmatch(r"\d{4}-\d{2}", pay_period):
-        print(json.dumps({"status": "FAILED_CLOSED", "reason": "payPeriod must be YYYY-MM"}))
+    if not re.fullmatch(r"\d{4}-\d{2}(-ACE)?", pay_period):
+        print(json.dumps({"status": "FAILED_CLOSED", "reason": "payPeriod must be YYYY-MM or YYYY-MM-ACE"}))
         return 1
     if not since_utc:
         print(json.dumps({"status": "FAILED_CLOSED", "reason": "sinceUtc required"}))

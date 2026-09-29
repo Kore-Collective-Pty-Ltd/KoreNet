@@ -1,10 +1,16 @@
 {
-  "generatedAt": "2026-05-25T17:07:00Z",
+  "generatedAt": "2026-09-29T20:02:18Z",
   "attestationSource": {
     "runbookId": "EPR-RB-20260521144955-8BB72F9D",
     "sovereignStackCorrelation": "SOV-GLOBAL-529E380FB90D453D-FIRNZAJJ",
     "orchestrateAttestations": "ok",
-    "issuerSignatureRef": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
+    "issuerSignatureRef": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+    "activationRun": {
+      "at": "2026-09-29T20:02:18Z",
+      "activated": 169,
+      "stackRef": "SOV-98AD7092DC1F11DA",
+      "evidence": "crm activate-sovereign-stack: 169 card_loads_activated + 169 crm_cards_linked ACTIVE"
+    }
   },
   "cardCount": 170,
   "cards": [
@@ -16,9 +22,9 @@
         "cardId": "PROV-VIRT-EMP-651744",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -37,6 +43,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-651744",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -52,9 +67,9 @@
         "cardId": "PROV-VIRT-EMP-753139",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -73,6 +88,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-753139",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -88,9 +112,9 @@
         "cardId": "PROV-VIRT-EMP-759150",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -109,6 +133,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-759150",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "06/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -124,9 +157,9 @@
         "cardId": "PROV-VIRT-EMP-321908",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -145,6 +178,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-321908",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -160,9 +202,9 @@
         "cardId": "PROV-VIRT-EMP-011",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -181,6 +223,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-011",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "08/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -196,9 +247,9 @@
         "cardId": "PROV-VIRT-EMP-322473",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -217,6 +268,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-322473",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -232,9 +292,9 @@
         "cardId": "PROV-VIRT-EMP-209706",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -253,6 +313,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-209706",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -268,9 +337,9 @@
         "cardId": "PROV-VIRT-EMP-509702",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -289,6 +358,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-509702",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "05/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -304,9 +382,9 @@
         "cardId": "PROV-VIRT-EMP-457020",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -325,6 +403,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-457020",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "05/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -340,9 +427,9 @@
         "cardId": "PROV-VIRT-EMP-518112",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -361,6 +448,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-518112",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -376,9 +472,9 @@
         "cardId": "PROV-VIRT-EMP-523696",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -397,6 +493,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-523696",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "06/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -412,9 +517,9 @@
         "cardId": "PROV-VIRT-EMP-638081",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -433,6 +538,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-638081",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -448,9 +562,9 @@
         "cardId": "PROV-VIRT-EMP-670742",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -469,6 +583,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-670742",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -484,9 +607,9 @@
         "cardId": "PROV-VIRT-EMP-720997",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -505,6 +628,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-720997",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -520,9 +652,9 @@
         "cardId": "PROV-VIRT-EMP-007",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -541,6 +673,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-007",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -593,9 +734,9 @@
         "cardId": "PROV-VIRT-EMP-892579",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -614,6 +755,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-892579",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "05/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -629,9 +779,9 @@
         "cardId": "PROV-VIRT-EMP-810285",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -650,6 +800,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-810285",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -665,9 +824,9 @@
         "cardId": "PROV-VIRT-EMP-516825",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -686,6 +845,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-516825",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -701,9 +869,9 @@
         "cardId": "PROV-VIRT-EMP-829087",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -722,6 +890,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-829087",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "06/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -737,9 +914,9 @@
         "cardId": "PROV-VIRT-EMP-893038",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -758,6 +935,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-893038",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -773,9 +959,9 @@
         "cardId": "PROV-VIRT-EMP-435922",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -794,6 +980,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-435922",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -809,9 +1004,9 @@
         "cardId": "PROV-VIRT-EMP-308924",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -830,6 +1025,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-308924",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -845,9 +1049,9 @@
         "cardId": "PROV-VIRT-EMP-291442",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -866,6 +1070,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-291442",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -881,9 +1094,9 @@
         "cardId": "PROV-VIRT-EMP-328366",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -902,6 +1115,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-328366",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "08/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -917,9 +1139,9 @@
         "cardId": "PROV-VIRT-EMP-866958",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -938,6 +1160,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-866958",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -953,9 +1184,9 @@
         "cardId": "PROV-VIRT-EMP-868882",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -974,6 +1205,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-868882",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "05/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -989,9 +1229,9 @@
         "cardId": "PROV-VIRT-EMP-523141",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1010,6 +1250,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-523141",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1025,9 +1274,9 @@
         "cardId": "PROV-VIRT-EMP-885943",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1046,6 +1295,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-885943",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1061,9 +1319,9 @@
         "cardId": "PROV-VIRT-EMP-110513",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1082,6 +1340,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-110513",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1097,9 +1364,9 @@
         "cardId": "PROV-VIRT-EMP-002",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1118,6 +1385,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-002",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1133,9 +1409,9 @@
         "cardId": "PROV-VIRT-EMP-855182",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1154,6 +1430,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-855182",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1169,9 +1454,9 @@
         "cardId": "PROV-VIRT-EMP-110028",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1190,6 +1475,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-110028",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1205,9 +1499,9 @@
         "cardId": "PROV-VIRT-EMP-457552",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1226,6 +1520,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-457552",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1241,9 +1544,9 @@
         "cardId": "PROV-VIRT-EMP-589181",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1262,6 +1565,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-589181",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1277,9 +1589,9 @@
         "cardId": "PROV-VIRT-EMP-547711",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1298,6 +1610,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-547711",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "06/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1313,9 +1634,9 @@
         "cardId": "PROV-VIRT-EMP-842947",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1334,6 +1655,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-842947",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1349,9 +1679,9 @@
         "cardId": "PROV-VIRT-EMP-809316",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1370,6 +1700,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-809316",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1385,9 +1724,9 @@
         "cardId": "PROV-VIRT-EMP-839218",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1406,6 +1745,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-839218",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1421,9 +1769,9 @@
         "cardId": "PROV-VIRT-EMP-332930",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1442,6 +1790,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-332930",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1457,9 +1814,9 @@
         "cardId": "PROV-VIRT-EMP-128622",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1478,6 +1835,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-128622",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1493,9 +1859,9 @@
         "cardId": "PROV-VIRT-EMP-772411",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1514,6 +1880,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-772411",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "08/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1529,9 +1904,9 @@
         "cardId": "PROV-VIRT-EMP-009",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1550,6 +1925,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-009",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1565,9 +1949,9 @@
         "cardId": "PROV-VIRT-EMP-282783",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1586,6 +1970,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-282783",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "08/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1601,9 +1994,9 @@
         "cardId": "PROV-VIRT-EMP-170543",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1622,6 +2015,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-170543",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "08/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1637,9 +2039,9 @@
         "cardId": "PROV-VIRT-EMP-717931",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1658,6 +2060,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-717931",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1673,9 +2084,9 @@
         "cardId": "PROV-VIRT-EMP-444615",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1694,6 +2105,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-444615",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1709,9 +2129,9 @@
         "cardId": "PROV-VIRT-EMP-951812",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1730,6 +2150,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-951812",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1745,9 +2174,9 @@
         "cardId": "PROV-VIRT-EMP-967716",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1766,6 +2195,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-967716",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1781,9 +2219,9 @@
         "cardId": "PROV-VIRT-EMP-660964",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1802,6 +2240,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-660964",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1817,9 +2264,9 @@
         "cardId": "PROV-VIRT-EMP-642968",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1838,6 +2285,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-642968",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "08/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1853,9 +2309,9 @@
         "cardId": "PROV-VIRT-EMP-005",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1874,6 +2330,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-005",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1889,9 +2354,9 @@
         "cardId": "PROV-VIRT-EMP-199932",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1910,6 +2375,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-199932",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1925,9 +2399,9 @@
         "cardId": "PROV-VIRT-EMP-258069",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1946,6 +2420,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-258069",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1961,9 +2444,9 @@
         "cardId": "PROV-VIRT-EMP-660774",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -1982,6 +2465,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-660774",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -1997,9 +2489,9 @@
         "cardId": "PROV-VIRT-EMP-569101",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2018,6 +2510,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-569101",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2033,9 +2534,9 @@
         "cardId": "PROV-VIRT-EMP-206049",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2054,6 +2555,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-206049",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2069,9 +2579,9 @@
         "cardId": "PROV-VIRT-EMP-455192",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2090,6 +2600,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-455192",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "05/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2105,9 +2624,9 @@
         "cardId": "PROV-VIRT-EMP-663215",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2126,6 +2645,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-663215",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2141,9 +2669,9 @@
         "cardId": "PROV-VIRT-EMP-776165",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2162,6 +2690,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-776165",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2177,9 +2714,9 @@
         "cardId": "PROV-VIRT-EMP-988624",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2198,6 +2735,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-988624",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "06/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2213,9 +2759,9 @@
         "cardId": "PROV-VIRT-EMP-653293",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2234,6 +2780,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-653293",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "08/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2249,9 +2804,9 @@
         "cardId": "PROV-VIRT-EMP-398832",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2270,6 +2825,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-398832",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2285,9 +2849,9 @@
         "cardId": "PROV-VIRT-EMP-308736",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2306,6 +2870,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-308736",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2321,9 +2894,9 @@
         "cardId": "PROV-VIRT-EMP-264795",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2342,6 +2915,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-264795",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2357,9 +2939,9 @@
         "cardId": "PROV-VIRT-EMP-382517",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2378,6 +2960,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-382517",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "05/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2393,9 +2984,9 @@
         "cardId": "PROV-VIRT-EMP-311660",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2414,6 +3005,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-311660",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2429,9 +3029,9 @@
         "cardId": "PROV-VIRT-EMP-893130",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2450,6 +3050,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-893130",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2465,9 +3074,9 @@
         "cardId": "PROV-VIRT-EMP-457485",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2486,6 +3095,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-457485",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2501,9 +3119,9 @@
         "cardId": "PROV-VIRT-EMP-381933",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2522,6 +3140,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-381933",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2537,9 +3164,9 @@
         "cardId": "PROV-VIRT-EMP-185581",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2558,6 +3185,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-185581",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2573,9 +3209,9 @@
         "cardId": "PROV-VIRT-EMP-406077",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2594,6 +3230,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-406077",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2609,9 +3254,9 @@
         "cardId": "PROV-VIRT-EMP-484172",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2630,6 +3275,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-484172",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2645,9 +3299,9 @@
         "cardId": "PROV-VIRT-EMP-181911",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2666,6 +3320,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-181911",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2681,9 +3344,9 @@
         "cardId": "PROV-VIRT-EMP-589457",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2702,6 +3365,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-589457",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "05/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2717,9 +3389,9 @@
         "cardId": "PROV-VIRT-EMP-660782",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2738,6 +3410,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-660782",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2753,9 +3434,9 @@
         "cardId": "PROV-VIRT-EMP-889662",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2774,6 +3455,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-889662",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2789,9 +3479,9 @@
         "cardId": "PROV-VIRT-EMP-014",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2810,6 +3500,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-014",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2825,9 +3524,9 @@
         "cardId": "PROV-VIRT-EMP-919906",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2846,6 +3545,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-919906",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2861,9 +3569,9 @@
         "cardId": "PROV-VIRT-EMP-004",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2882,6 +3590,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-004",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2897,9 +3614,9 @@
         "cardId": "PROV-VIRT-EMP-811549",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2918,6 +3635,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-811549",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "05/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2933,9 +3659,9 @@
         "cardId": "PROV-VIRT-EMP-117433",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2954,6 +3680,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-117433",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -2969,9 +3704,9 @@
         "cardId": "PROV-VIRT-EMP-790816",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -2990,6 +3725,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-790816",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3005,9 +3749,9 @@
         "cardId": "PROV-VIRT-EMP-565211",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3026,6 +3770,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-565211",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3041,9 +3794,9 @@
         "cardId": "PROV-VIRT-EMP-951788",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3062,6 +3815,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-951788",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "06/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3077,9 +3839,9 @@
         "cardId": "PROV-VIRT-EMP-656468",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3098,6 +3860,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-656468",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3113,9 +3884,9 @@
         "cardId": "PROV-VIRT-EMP-276770",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3134,6 +3905,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-276770",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3149,9 +3929,9 @@
         "cardId": "PROV-VIRT-EMP-466482",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3170,6 +3950,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-466482",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3185,9 +3974,9 @@
         "cardId": "PROV-VIRT-EMP-299451",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3206,6 +3995,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-299451",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3221,9 +4019,9 @@
         "cardId": "PROV-VIRT-EMP-163941",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3242,6 +4040,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-163941",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3257,9 +4064,9 @@
         "cardId": "PROV-VIRT-EMP-761967",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3278,6 +4085,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-761967",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3293,9 +4109,9 @@
         "cardId": "PROV-VIRT-EMP-682523",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3314,6 +4130,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-682523",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3329,9 +4154,9 @@
         "cardId": "PROV-VIRT-EMP-651474",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3350,6 +4175,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-651474",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3365,9 +4199,9 @@
         "cardId": "PROV-VIRT-EMP-279075",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3386,6 +4220,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-279075",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3401,9 +4244,9 @@
         "cardId": "PROV-VIRT-EMP-846649",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3422,6 +4265,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-846649",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3437,9 +4289,9 @@
         "cardId": "PROV-VIRT-EMP-748726",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3458,6 +4310,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-748726",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3473,9 +4334,9 @@
         "cardId": "PROV-VIRT-EMP-964152",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3494,6 +4355,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-964152",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3509,9 +4379,9 @@
         "cardId": "PROV-VIRT-EMP-790746",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3530,6 +4400,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-790746",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3545,9 +4424,9 @@
         "cardId": "PROV-VIRT-EMP-674114",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3566,6 +4445,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-674114",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3581,9 +4469,9 @@
         "cardId": "PROV-VIRT-EMP-500204",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3602,6 +4490,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-500204",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3617,9 +4514,9 @@
         "cardId": "PROV-VIRT-EMP-685119",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3638,6 +4535,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-685119",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3653,9 +4559,9 @@
         "cardId": "PROV-VIRT-EMP-583352",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3674,6 +4580,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-583352",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "06/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3689,9 +4604,9 @@
         "cardId": "PROV-VIRT-EMP-132681",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3710,6 +4625,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-132681",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3725,9 +4649,9 @@
         "cardId": "PROV-VIRT-EMP-015",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3746,6 +4670,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-015",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3761,9 +4694,9 @@
         "cardId": "PROV-VIRT-EMP-008",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3782,6 +4715,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-008",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3797,9 +4739,9 @@
         "cardId": "PROV-VIRT-EMP-143105",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3818,6 +4760,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-143105",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3833,9 +4784,9 @@
         "cardId": "PROV-VIRT-EMP-374197",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3854,6 +4805,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-374197",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3869,9 +4829,9 @@
         "cardId": "PROV-VIRT-EMP-673441",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3890,6 +4850,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-673441",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3905,9 +4874,9 @@
         "cardId": "PROV-VIRT-EMP-612512",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3926,6 +4895,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-612512",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3941,9 +4919,9 @@
         "cardId": "PROV-VIRT-EMP-159104",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3962,6 +4940,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-159104",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -3977,9 +4964,9 @@
         "cardId": "PROV-VIRT-EMP-333910",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -3998,6 +4985,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-333910",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4013,9 +5009,9 @@
         "cardId": "PROV-VIRT-EMP-476040",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4034,6 +5030,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-476040",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4049,9 +5054,9 @@
         "cardId": "PROV-VIRT-EMP-179450",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4070,6 +5075,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-179450",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4085,9 +5099,9 @@
         "cardId": "PROV-VIRT-EMP-778718",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4106,6 +5120,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-778718",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "06/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4121,9 +5144,9 @@
         "cardId": "PROV-VIRT-EMP-704462",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4142,6 +5165,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-704462",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4157,9 +5189,9 @@
         "cardId": "PROV-VIRT-EMP-488431",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4178,6 +5210,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-488431",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4193,9 +5234,9 @@
         "cardId": "PROV-VIRT-EMP-987497",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4214,6 +5255,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-987497",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4229,9 +5279,9 @@
         "cardId": "PROV-VIRT-EMP-547289",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4250,6 +5300,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-547289",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4265,9 +5324,9 @@
         "cardId": "PROV-VIRT-EMP-844692",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4286,6 +5345,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-844692",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4301,9 +5369,9 @@
         "cardId": "PROV-VIRT-EMP-945150",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4322,6 +5390,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-945150",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4337,9 +5414,9 @@
         "cardId": "PROV-VIRT-EMP-882899",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4358,6 +5435,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-882899",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "08/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4373,9 +5459,9 @@
         "cardId": "PROV-VIRT-EMP-217511",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4394,6 +5480,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-217511",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4409,9 +5504,9 @@
         "cardId": "PROV-VIRT-EMP-388448",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4430,6 +5525,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-388448",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4445,9 +5549,9 @@
         "cardId": "PROV-VIRT-EMP-180054",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4466,6 +5570,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-180054",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4481,9 +5594,9 @@
         "cardId": "PROV-VIRT-EMP-854309",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4502,6 +5615,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-854309",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4517,9 +5639,9 @@
         "cardId": "PROV-VIRT-EMP-600634",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4538,6 +5660,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-600634",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4553,9 +5684,9 @@
         "cardId": "PROV-VIRT-EMP-238490",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4574,6 +5705,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-238490",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4589,9 +5729,9 @@
         "cardId": "PROV-VIRT-EMP-231181",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4610,6 +5750,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-231181",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4625,9 +5774,9 @@
         "cardId": "PROV-VIRT-EMP-311256",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4646,6 +5795,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-311256",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4661,9 +5819,9 @@
         "cardId": "PROV-VIRT-EMP-659993",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4682,6 +5840,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-659993",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4697,9 +5864,9 @@
         "cardId": "PROV-VIRT-EMP-784656",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4718,6 +5885,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-784656",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4733,9 +5909,9 @@
         "cardId": "PROV-VIRT-EMP-668960",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4754,6 +5930,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-668960",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4769,9 +5954,9 @@
         "cardId": "PROV-VIRT-EMP-388952",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4790,6 +5975,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-388952",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4805,9 +5999,9 @@
         "cardId": "PROV-VIRT-EMP-010",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4826,6 +6020,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-010",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4841,9 +6044,9 @@
         "cardId": "PROV-VIRT-EMP-012",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4862,6 +6065,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-012",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4877,9 +6089,9 @@
         "cardId": "PROV-VIRT-EMP-518510",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4898,6 +6110,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-518510",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4913,9 +6134,9 @@
         "cardId": "PROV-VIRT-EMP-236355",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4934,6 +6155,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-236355",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "06/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4949,9 +6179,9 @@
         "cardId": "PROV-VIRT-EMP-996444",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -4970,6 +6200,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-996444",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -4985,9 +6224,9 @@
         "cardId": "PROV-VIRT-EMP-937760",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5006,6 +6245,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-937760",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5021,9 +6269,9 @@
         "cardId": "PROV-VIRT-EMP-013",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5042,6 +6290,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-013",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5057,9 +6314,9 @@
         "cardId": "PROV-VIRT-EMP-106523",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5078,6 +6335,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-106523",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5093,9 +6359,9 @@
         "cardId": "PROV-VIRT-EMP-268769",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5114,6 +6380,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-268769",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5129,9 +6404,9 @@
         "cardId": "PROV-VIRT-EMP-483642",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5150,6 +6425,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-483642",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "05/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5165,9 +6449,9 @@
         "cardId": "PROV-VIRT-EMP-867624",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5186,6 +6470,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-867624",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "12/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5201,9 +6494,9 @@
         "cardId": "PROV-VIRT-EMP-396062",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5222,6 +6515,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-396062",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5237,9 +6539,9 @@
         "cardId": "PROV-VIRT-EMP-201436",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5258,6 +6560,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-201436",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "05/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5273,9 +6584,9 @@
         "cardId": "PROV-VIRT-EMP-494692",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5294,6 +6605,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-494692",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5309,9 +6629,9 @@
         "cardId": "PROV-VIRT-EMP-726869",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5330,6 +6650,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-726869",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5345,9 +6674,9 @@
         "cardId": "PROV-VIRT-EMP-732172",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5366,6 +6695,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-732172",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "06/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5381,9 +6719,9 @@
         "cardId": "PROV-VIRT-EMP-420258",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5402,6 +6740,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-420258",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5417,9 +6764,9 @@
         "cardId": "PROV-VIRT-EMP-982501",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5438,6 +6785,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-982501",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5453,9 +6809,9 @@
         "cardId": "PROV-VIRT-EMP-954948",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5474,6 +6830,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-954948",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5489,9 +6854,9 @@
         "cardId": "PROV-VIRT-EMP-640177",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5510,6 +6875,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-640177",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5525,9 +6899,9 @@
         "cardId": "PROV-VIRT-EMP-006",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5546,6 +6920,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-006",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "03/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5561,9 +6944,9 @@
         "cardId": "PROV-VIRT-EMP-902618",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5582,6 +6965,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-902618",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5597,9 +6989,9 @@
         "cardId": "PROV-VIRT-EMP-243160",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5618,6 +7010,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-243160",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5633,9 +7034,9 @@
         "cardId": "PROV-VIRT-EMP-735074",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5654,6 +7055,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-735074",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "07/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5669,9 +7079,9 @@
         "cardId": "PROV-VIRT-EMP-671624",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5690,6 +7100,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-671624",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "11/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5705,9 +7124,9 @@
         "cardId": "PROV-VIRT-EMP-190564",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5726,6 +7145,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-190564",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "08/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5741,9 +7169,9 @@
         "cardId": "PROV-VIRT-EMP-649117",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5762,6 +7190,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-649117",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/31"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5777,9 +7214,9 @@
         "cardId": "PROV-VIRT-EMP-557505",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5798,6 +7235,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-557505",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5813,9 +7259,9 @@
         "cardId": "PROV-VIRT-EMP-783484",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5834,6 +7280,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-783484",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "10/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5849,9 +7304,9 @@
         "cardId": "PROV-VIRT-EMP-816729",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5870,6 +7325,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-816729",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/30"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5885,9 +7349,9 @@
         "cardId": "PROV-VIRT-EMP-160975",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5906,6 +7370,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-160975",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/35"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5921,9 +7394,9 @@
         "cardId": "PROV-VIRT-EMP-003",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5942,6 +7415,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-003",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "02/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5957,9 +7439,9 @@
         "cardId": "PROV-VIRT-EMP-810945",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -5978,6 +7460,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-810945",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -5993,9 +7484,9 @@
         "cardId": "PROV-VIRT-EMP-805272",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -6014,6 +7505,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-805272",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/33"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -6029,9 +7529,9 @@
         "cardId": "PROV-VIRT-EMP-608725",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -6050,6 +7550,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-608725",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "04/32"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -6065,9 +7574,9 @@
         "cardId": "PROV-VIRT-EMP-696850",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -6086,6 +7595,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-696850",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "09/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
@@ -6101,9 +7619,9 @@
         "cardId": "PROV-VIRT-EMP-237221",
         "issuerName": "FNB-KoreNet-Sovereign-Issuer",
         "programId": "EPR-RB-20260521144955-8BB72F9D",
-        "cardStatus": "issued",
-        "issuerReadyForUse": false,
-        "issuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525",
+        "cardStatus": "activated",
+        "issuerReadyForUse": true,
+        "issuerSignature": "SOV-98AD7092DC1F11DA",
         "complianceAttestations": {
           "kycCompleted": true,
           "amlChecksPassed": true,
@@ -6122,6 +7640,15 @@
           "parentLoadRef": "PROV-PHYS-EMP-237221",
           "cardForm": "VIRTUAL",
           "expiryDisplay": "01/34"
+        },
+        "activationEvidence": {
+          "activatedAt": "2026-09-29T20:02:18Z",
+          "activatedBy": "Bryan Maiden (owner instruction)",
+          "sovereignStackRef": "SOV-98AD7092DC1F11DA",
+          "runbookId": "EPR-RB-20260521144955-8BB72F9D",
+          "humanAckId": "OWNER-INSTRUCTED-20260929",
+          "crmLinkStatus": "ACTIVE",
+          "priorIssuerSignature": "SOV-SIGNOFF-STACK-FIRNZAJJ-20260525"
         }
       },
       "employeeBinding": {
