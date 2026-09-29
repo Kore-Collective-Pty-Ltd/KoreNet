@@ -3951,10 +3951,11 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID,
     title: 'Payroll Dispatch via Universal Settlement (escrow-locked, dual sign-off gated)',
     registered: true,
-    disabledForExecution: resolveEmergencyRunbookDisabled(
-      'RUNBOOK_DISABLE_PAYROLL_SETTLEMENT_DISPATCH',
-      false
-    ),
+    // Dedicated kill flag — intentionally not under RUNBOOK_DISABLE_EMERGENCY_PAYROLL:
+    // that umbrella governs the emergency trial runbooks; this is the governed
+    // settlement-pipeline dispatch path and still requires PNR armed + exact
+    // phrase + RS256 envelope + movesMoney intent + dispatch credential.
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PAYROLL_SETTLEMENT_DISPATCH', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
@@ -4844,6 +4845,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Re-emits the sealed CSRB plan fail-closed and inserts each instruction into public.vault_forced_credits as PENDING, is_spendable=false, classification=CSRB_DISBURSEMENT. correlation_id=<sourceCorrelationId>:<allocationId> makes replay a no-op. Ledger records only — no bank transmission, no spendable balance.',
+  },
+  {
+    runbookId: 'RB-CSRB-PAIRED-WALLET-FUNDING-001',
+    title: 'CSRB Paired-Wallet Funding (hub->corridor rail dispatch)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CSRB_PAIRED_WALLET_FUNDING', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['executionIntentObject', 'sourceCorrelationId'],
+    optionalParams: ['execute', 'allocationIds'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Executes the CSRB paired-wallet funding leg for posted instruction rows. Leg 1 advances classification CSRB_DISBURSEMENT->IN_VAULT_ONLY (bounded UPDATE on the source correlation prefix). Leg 2 dispatches hub->corridor funding per declared lane (ZAR SAMOS, USD/GBP/EUR SWIFT GPI) via korenet-infrastructure-fastapi with UETR + reference bound to the row correlation_id; rows advance to IN_TRANSIT_TO_PAIRED_WALLET with settlement_reference=bank ack. Idempotent on row state; unsupported lanes skipped never guessed; rows never become spendable here.',
   },
   {
     runbookId: 'RB-MASTER-VAULT-SYNC-001',
@@ -11544,6 +11565,7 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-BLOCK07-SOVEREIGN-CEREMONY-001'
       || runbookId === 'RB-CSRB-DISBURSEMENT-001'
       || runbookId === 'RB-CSRB-INSTRUCTION-POSTING-001'
+      || runbookId === 'RB-CSRB-PAIRED-WALLET-FUNDING-001'
       || runbookId === 'RB-BANK-VAULT-SEEDING-001'
       || runbookId === 'RB-MASTER-VAULT-SYNC-001'
       || runbookId === 'RB-PAYROLL-VAULT-PREFUND-MULTI-001'
@@ -11563,6 +11585,7 @@ function createMcpServer(): McpServer {
         'RB-BLOCK07-SOVEREIGN-CEREMONY-001': 'Scripts/rb_block07_sovereign_ceremony_001.py',
         'RB-CSRB-DISBURSEMENT-001': 'Scripts/rb_csrb_disbursement_001.py',
         'RB-CSRB-INSTRUCTION-POSTING-001': 'Scripts/rb_csrb_instruction_posting_001.py',
+        'RB-CSRB-PAIRED-WALLET-FUNDING-001': 'Scripts/rb_csrb_paired_wallet_funding_001.py',
         'RB-BANK-VAULT-SEEDING-001': 'Scripts/seed_all_vaults.py',
         'RB-MASTER-VAULT-SYNC-001': 'Scripts/master_vault_hydrate_topology.py',
         'RB-PAYROLL-VAULT-PREFUND-MULTI-001': 'Scripts/execute_payroll_vault_prefund_multi_001_runbook.py',
@@ -11585,7 +11608,8 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         const moving = runbookId === 'RB-BLOCK07-SOVEREIGN-CEREMONY-001'
           || runbookId === 'RB-CSRB-DISBURSEMENT-001'
-          || runbookId === 'RB-CSRB-INSTRUCTION-POSTING-001';
+          || runbookId === 'RB-CSRB-INSTRUCTION-POSTING-001'
+          || runbookId === 'RB-CSRB-PAIRED-WALLET-FUNDING-001';
         await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
         });
