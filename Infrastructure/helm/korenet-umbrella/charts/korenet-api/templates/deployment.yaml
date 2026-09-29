@@ -141,6 +141,9 @@ spec:
                   key: postgres-connection-string
             - name: ConnectionStrings__OmegaFinalSql
               value: "Server=tcp:koresql0001.database.windows.net,1433;Database=KoreNetLedgerDb;Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False;Connection Timeout=60"
+            # Stage B dual-serve gate — keep false until owner signs stage B
+            - name: OmegaFinal__DualServe
+              value: {{ .Values.omegaFinal.dualServe | default false | quote }}
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
