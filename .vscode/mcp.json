@@ -137,25 +137,39 @@
     "skills-mcp": {
       "type": "stdio",
       "command": "node",
-      "args": ["Tools/mcp-skills-server/dist/index.js"],
-      "env": { "SKILLS_ROOT": ".agents/skills" }
+      "args": [
+        "Tools/mcp-skills-server/dist/index.js"
+      ],
+      "env": {
+        "SKILLS_ROOT": ".agents/skills"
+      }
     },
     "testing-mcp": {
       "type": "stdio",
       "command": "node",
-      "args": ["Tools/mcp-testing-server/dist/index.js"],
-      "env": { "TEST_RESULTS_ROOT": ".korenet/test-results" }
+      "args": [
+        "Tools/mcp-testing-server/dist/index.js"
+      ],
+      "env": {
+        "TEST_RESULTS_ROOT": ".korenet/test-results"
+      }
     },
     "verification-mcp": {
       "type": "stdio",
       "command": "node",
-      "args": ["Tools/mcp-verification-server/dist/index.js"],
-      "env": { "VERIFY_REPO_ROOT": "${workspaceFolder}" }
+      "args": [
+        "Tools/mcp-verification-server/dist/index.js"
+      ],
+      "env": {
+        "VERIFY_REPO_ROOT": "${workspaceFolder}"
+      }
     },
     "bob-mcp": {
       "type": "stdio",
       "command": "node",
-      "args": ["Tools/mcp-bob-server/dist/index.js"],
+      "args": [
+        "Tools/mcp-bob-server/dist/index.js"
+      ],
       "env": {
         "BOB_REPO_ROOT": "${workspaceFolder}",
         "KORENET_TENANT_ID": "c44685be-fd01-4433-a3b6-c46d3e11b82c"
@@ -168,7 +182,11 @@
     "secure-filesystem": {
       "type": "stdio",
       "command": "C:\\Program Files\\nodejs\\npx.cmd",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${workspaceFolder}"]
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${workspaceFolder}"
+      ]
     },
     "korenet-mcp": {
       "type": "http",
@@ -347,7 +365,8 @@
     "postgres-mcp": {
       "type": "http",
       "url": "https://mcp-postgres.korenet.cloud/mcp"
-    },    "postgres-crm-mcp": {
+    },
+    "postgres-crm-mcp": {
       "type": "http",
       "url": "https://mcp-postgres-crm.korenet.cloud/mcp"
     },
@@ -838,6 +857,17 @@
     "workiq-teams-mcp": {
       "type": "http",
       "url": "https://mcp-workiq-teams.korenet.cloud/mcp"
+    },
+    "kore-library": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "Tools/kore-library-mcp-server/dist/index.js"
+      ],
+      "env": {
+        "MCP_TRANSPORT": "stdio",
+        "LIBRARY_ROOT": "./OMEGAFINAL-LIBRARY"
+      }
     }
   }
 }
