@@ -1,0 +1,89 @@
+{
+ "generated": "2026-09-29T19:36:37.506317+00:00",
+ "drift": [
+  {
+   "LibraryItemId": "LIB-MCP_SERVER-F12592FF0FC4",
+   "Name": "kore-library",
+   "Type": "MCP_SERVER",
+   "driftClass": "NEW_ITEM",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-140EE5850A85",
+   "Name": "argocd/argocd-application-controller",
+   "Type": "SERVICE",
+   "driftClass": "STATE_DRIFT",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-D60DB0281BA0",
+   "Name": "bitcoin-core/bitcoin-core",
+   "Type": "SERVICE",
+   "driftClass": "STATE_DRIFT",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-007D994CA5D7",
+   "Name": "bitcoin-supersonic/bitcoin-supersonic",
+   "Type": "SERVICE",
+   "driftClass": "STATE_DRIFT",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-EA0D1BED30C1",
+   "Name": "default/ncd-portal",
+   "Type": "SERVICE",
+   "driftClass": "STATE_DRIFT",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-7B9BD059ABC8",
+   "Name": "kip-system/vault",
+   "Type": "SERVICE",
+   "driftClass": "STATE_DRIFT",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-F6944B78A770",
+   "Name": "korebtc/korebtc-node-korebtc-node",
+   "Type": "SERVICE",
+   "driftClass": "STATE_DRIFT",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-ED98F9039B11",
+   "Name": "korenet/korenet-akskoreneet-korebtc-node",
+   "Type": "SERVICE",
+   "driftClass": "STATE_DRIFT",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-45A83A383B6F",
+   "Name": "korenetprod/korechain-besu",
+   "Type": "SERVICE",
+   "driftClass": "STATE_DRIFT",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-CB46EF351CBB",
+   "Name": "kube-system/windows-kube-proxy-initializer",
+   "Type": "SERVICE",
+   "driftClass": "STATE_DRIFT",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-371DFECB9563",
+   "Name": "korechain-mainnet/korechain-validator",
+   "Type": "SERVICE",
+   "driftClass": "NEW_ITEM",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  },
+  {
+   "LibraryItemId": "LIB-SERVICE-0D4261EB9938",
+   "Name": "validators/universal-validator",
+   "Type": "SERVICE",
+   "driftClass": "NEW_ITEM",
+   "detectedAt": "2026-09-29T19:36:37.506317+00:00"
+  }
+ ]
+}

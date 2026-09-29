@@ -1,0 +1,34 @@
+{
+ "generated": "2026-09-29T19:36:37.506317+00:00",
+ "correlationId": "b4286856-9c18-4750-97de-3d37e20c91a8",
+ "libraryCoverage": {
+  "catalogs": 22,
+  "items": 9105,
+  "uniqueItemIds": 7461
+ },
+ "certificationCoverage": {
+  "certifiedOrDeployed": 437,
+  "uncertified": 8497,
+  "reviewRequired": 0
+ },
+ "runbookCoverage": {
+  "registered": 275,
+  "unregistered": 355
+ },
+ "ownershipCoverage": {
+  "missing": 1481
+ },
+ "drift": {
+  "stateDrift": 9,
+  "newItems": 3,
+  "removed": 0
+ },
+ "gaps": {
+  "total": 3343,
+  "high": 50
+ },
+ "graph": {
+  "nodes": 7461,
+  "edges": 6356
+ }
+}
