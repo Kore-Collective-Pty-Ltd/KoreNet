@@ -1,6 +1,6 @@
 ﻿# Graph Agent  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90.0.0
+**Version**: 77777.7.8
 **Bot ID / App ID**: `ec240c51-f030-4c33-8691-55d7a9dffb0b`
 **Folder**: `graph-agent`
 **Generated from**: `infra/agent-registry/agents.yaml`
