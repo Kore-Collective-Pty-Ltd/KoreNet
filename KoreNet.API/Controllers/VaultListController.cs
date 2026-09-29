@@ -49,26 +49,38 @@ namespace KoreNet.API.Controllers
 
                 var totalCount = await query.CountAsync();
 
-                // Captured local so the provider parameterises it; a NULL array column
-                // would otherwise fail materialisation and take the whole list down.
-                var noneIssued = Array.Empty<string>();
-
-                var vaults = await query
+                // NULL array columns (IssuedCards/PairedWallets) must be read into
+                // nullable buffers — materialising NULL into string[] throws and
+                // takes the whole page down. Coalesce client-side.
+                var rows = await query
                     .OrderBy(v => v.Id)
                     .Skip((page - 1) * pageSize)
                     .Take(pageSize)
-                    .Select(v => new VaultSummary
+                    .Select(v => new
                     {
-                        VaultId = v.Id,
-                        VaultName = v.VaultName,
-                        Balance = v.Balance,
-                        Currency = v.Currency,
-                        Owner = v.OwnerId,
-                        IssuedCards = v.IssuedCards ?? noneIssued,
-                        PairedWallets = v.PairedWallets ?? noneIssued,
-                        CreatedAt = v.CreatedAt
+                        v.Id,
+                        v.VaultName,
+                        v.Balance,
+                        v.Currency,
+                        v.OwnerId,
+                        IssuedCards = (string[]?)v.IssuedCards,
+                        PairedWallets = (string[]?)v.PairedWallets,
+                        v.CreatedAt
                     })
                     .ToListAsync();
+
+                var noneIssued = Array.Empty<string>();
+                var vaults = rows.Select(r => new VaultSummary
+                {
+                    VaultId = r.Id,
+                    VaultName = r.VaultName,
+                    Balance = r.Balance,
+                    Currency = r.Currency,
+                    Owner = r.OwnerId,
+                    IssuedCards = r.IssuedCards ?? noneIssued,
+                    PairedWallets = r.PairedWallets ?? noneIssued,
+                    CreatedAt = r.CreatedAt
+                }).ToList();
 
                 return Ok(new VaultListResponse
                 {
