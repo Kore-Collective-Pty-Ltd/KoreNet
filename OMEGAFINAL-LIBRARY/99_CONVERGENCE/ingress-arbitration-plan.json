@@ -1,0 +1,3119 @@
+{
+ "delete": [
+  {
+   "route": "auth.korenet.cloud /",
+   "ingress": "default/ai-chat-auth",
+   "loserSvc": "auth-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-auth(1ep)"
+  },
+  {
+   "route": "unified.korenet.cloud /",
+   "ingress": "default/ai-chat-unified",
+   "loserSvc": "one-korenet",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-unify(1ep)"
+  },
+  {
+   "route": "alie-grpc.korenet.cloud /",
+   "ingress": "default/alie-grpc",
+   "loserSvc": "alie",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-alie(1ep)"
+  },
+  {
+   "route": "alie-grpc.korenet.cloud /",
+   "ingress": "korenet/alie-grpc",
+   "loserSvc": "alie",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-alie(1ep)"
+  },
+  {
+   "route": "liquidity-grpc.korenet.cloud /",
+   "ingress": "default/alie-grpc",
+   "loserSvc": "alie",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-alie(1ep)"
+  },
+  {
+   "route": "liquidity-grpc.korenet.cloud /",
+   "ingress": "korenet/alie-grpc",
+   "loserSvc": "alie",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-alie(1ep)"
+  },
+  {
+   "route": "apikoremesh.korenet.cloud /",
+   "ingress": "default/apikoremesh",
+   "loserSvc": "apikoremesh",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-apikoremesh(1ep)"
+  },
+  {
+   "route": "apikoremesh.korenet.cloud /",
+   "ingress": "korenet/apikoremesh",
+   "loserSvc": "apikoremesh",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-apikoremesh(1ep)"
+  },
+  {
+   "route": "banking.korenet.cloud /",
+   "ingress": "default/banking",
+   "loserSvc": "banking",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-banking(10ep)"
+  },
+  {
+   "route": "bitcoin-node.korenet.cloud /",
+   "ingress": "default/bitcoin-node",
+   "loserSvc": "bitcoin-node",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bitcoin-node(1ep)"
+  },
+  {
+   "route": "bitcoin-node.korenet.cloud /",
+   "ingress": "korenet-umbrella/korenet-akskoreneet-bitcoin-node",
+   "loserSvc": "korenet-akskoreneet-bitcoin-node",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-bitcoin-node(1ep)"
+  },
+  {
+   "route": "btc.korenet.cloud /",
+   "ingress": "default/bitcoin-service",
+   "loserSvc": "bitcoin-service",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-cryptohost-service(2ep)"
+  },
+  {
+   "route": "btc.korenet.cloud /",
+   "ingress": "korenet-umbrella/korenet-akskoreneet-bitcoin-service",
+   "loserSvc": "korenet-akskoreneet-bitcoin-service",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-cryptohost-service(2ep)"
+  },
+  {
+   "route": "blockchainmonitor.korenet.cloud /",
+   "ingress": "default/blockchainmonitor",
+   "loserSvc": "blockchainmonitor",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-blockchainmonitor(1ep)"
+  },
+  {
+   "route": "blockchainmonitor.korenet.cloud /",
+   "ingress": "default/korenet-blockchainmonitor",
+   "loserSvc": "blockchainmonitor",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-blockchainmonitor(1ep)"
+  },
+  {
+   "route": "blockchainmonitor.korenet.cloud /",
+   "ingress": "korenet/blockchainmonitor",
+   "loserSvc": "blockchainmonitor",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-blockchainmonitor(1ep)"
+  },
+  {
+   "route": "bullion-backed-carbon.korenet.cloud /",
+   "ingress": "default/bullion-backed-carbon",
+   "loserSvc": "bullion-backed-carbon",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bullion-backed-carbon(1ep)"
+  },
+  {
+   "route": "bullion-backed-carbon.korenet.cloud /",
+   "ingress": "korenet/bullion-backed-carbon",
+   "loserSvc": "bullion-backed-carbon",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bullion-backed-carbon(1ep)"
+  },
+  {
+   "route": "carbon-credits.korenet.cloud /",
+   "ingress": "default/carbon-credits",
+   "loserSvc": "carbon-credits",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-carbon-credits(1ep)"
+  },
+  {
+   "route": "carbon-credits.korenet.cloud /",
+   "ingress": "korenet/carbon-credits",
+   "loserSvc": "carbon-credits",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-carbon-credits(1ep)"
+  },
+  {
+   "route": "cardprocessor.korenet.cloud /",
+   "ingress": "default/cardprocessor",
+   "loserSvc": "cardprocessor",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-cardprocessor(10ep)"
+  },
+  {
+   "route": "cardtokenvault.korenet.cloud /",
+   "ingress": "default/cardtokenvault",
+   "loserSvc": "cardtokenvault",
+   "loserEps": 4,
+   "winner": "korenet/korenet-akskoreneet-cardtokenvault(10ep)"
+  },
+  {
+   "route": "certifications.korenet.cloud /",
+   "ingress": "default/certifications",
+   "loserSvc": "certifications",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-certifications(1ep)"
+  },
+  {
+   "route": "command.korenet.cloud /",
+   "ingress": "default/command",
+   "loserSvc": "command-dashboard",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "command.korenet.cloud /",
+   "ingress": "default/command-dashboard",
+   "loserSvc": "command-dashboard",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "command.korenet.cloud /",
+   "ingress": "korenet/controlcenter",
+   "loserSvc": "controlcenter-frontend",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "ops.korenet.cloud /",
+   "ingress": "default/command-dashboard",
+   "loserSvc": "command-dashboard",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "ops.korenet.cloud /",
+   "ingress": "korenet/controlcenter",
+   "loserSvc": "controlcenter-frontend",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "ops.korenet.cloud /",
+   "ingress": "korenet/ops-dashboard",
+   "loserSvc": "command-dashboard",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "community-projects-tax.korenet.cloud /",
+   "ingress": "default/community-projects-tax",
+   "loserSvc": "community-projects-tax",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-community-projects-tax(1ep)"
+  },
+  {
+   "route": "community-projects-tax.korenet.cloud /",
+   "ingress": "korenet/community-projects-tax",
+   "loserSvc": "community-projects-tax",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-community-projects-tax(1ep)"
+  },
+  {
+   "route": "crypto.korenet.cloud /",
+   "ingress": "default/crypto",
+   "loserSvc": "crypto",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-crypto(1ep)"
+  },
+  {
+   "route": "cryptohostservice.korenet.cloud /",
+   "ingress": "default/cryptohostservice",
+   "loserSvc": "cryptohostservice",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-cryptohostservice(2ep)"
+  },
+  {
+   "route": "cryptohostservice.korenet.cloud /",
+   "ingress": "korenet/cryptohostservice",
+   "loserSvc": "cryptohostservice",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-cryptohostservice(2ep)"
+  },
+  {
+   "route": "portal.korenet.cloud /",
+   "ingress": "default/customer-portal",
+   "loserSvc": "customer-portal",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-customer-portal(2ep)"
+  },
+  {
+   "route": "portal.korenet.cloud /",
+   "ingress": "default/fleet-portals-canonical",
+   "loserSvc": "customer-portal",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-customer-portal(2ep)"
+  },
+  {
+   "route": "elite.korenet.cloud /",
+   "ingress": "default/elite-bank",
+   "loserSvc": "elite-bank",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-elite-bank(2ep)"
+  },
+  {
+   "route": "elite.korenet.cloud /",
+   "ingress": "korenet/elite-bank",
+   "loserSvc": "elite-bank",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-elite-bank(2ep)"
+  },
+  {
+   "route": "escrow.korenet.cloud /",
+   "ingress": "default/escrow",
+   "loserSvc": "escrow",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-escrow(1ep)"
+  },
+  {
+   "route": "escrow.korenet.cloud /",
+   "ingress": "default/korenet-escrow",
+   "loserSvc": "escrow",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-escrow(1ep)"
+  },
+  {
+   "route": "escrow.korenet.cloud /",
+   "ingress": "korenet/escrow",
+   "loserSvc": "escrow",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-escrow(1ep)"
+  },
+  {
+   "route": "etherscan.korenet.cloud /",
+   "ingress": "default/etherscan",
+   "loserSvc": "etherscan-explorer-bridge",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-explorer-frontend(3ep)"
+  },
+  {
+   "route": "etherscan.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout-aliases",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-frontend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-frontend(3ep)"
+  },
+  {
+   "route": "etherscan.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout-backend-aliases",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend-frontend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-frontend(3ep)"
+  },
+  {
+   "route": "flashmint.korenet.cloud /",
+   "ingress": "default/flashmint",
+   "loserSvc": "flashmint",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-flashmint(1ep)"
+  },
+  {
+   "route": "admin.korenet.cloud /",
+   "ingress": "default/fleet-portals-canonical",
+   "loserSvc": "admin-portal",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-admin-portal(2ep)"
+  },
+  {
+   "route": "admin.korenet.cloud /",
+   "ingress": "korenet/admin-portal",
+   "loserSvc": "admin-portal",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-admin-portal(2ep)"
+  },
+  {
+   "route": "admin.korenet.cloud /",
+   "ingress": "korenet/superadmin-dashboard",
+   "loserSvc": "superadmin-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-admin-portal(2ep)"
+  },
+  {
+   "route": "superadmin.korenet.cloud /",
+   "ingress": "default/fleet-portals-canonical",
+   "loserSvc": "superadmin-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-superadmin-dashboard(1ep)"
+  },
+  {
+   "route": "superadmin.korenet.cloud /",
+   "ingress": "korenet/superadmin-dashboard",
+   "loserSvc": "superadmin-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-superadmin-dashboard(1ep)"
+  },
+  {
+   "route": "fx.korenet.cloud /",
+   "ingress": "default/fx",
+   "loserSvc": "fx",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-fx(10ep)"
+  },
+  {
+   "route": "fx.korenet.cloud /",
+   "ingress": "default/korenet-fx",
+   "loserSvc": "fx",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-fx(10ep)"
+  },
+  {
+   "route": "fx.korenet.cloud /",
+   "ingress": "korenet/fx",
+   "loserSvc": "fx",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-fx(10ep)"
+  },
+  {
+   "route": "globalmesh.korenet.cloud /",
+   "ingress": "default/globalmesh",
+   "loserSvc": "globalmesh",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-globalmesh(1ep)"
+  },
+  {
+   "route": "globalmesh.korenet.cloud /",
+   "ingress": "korenet/globalmesh",
+   "loserSvc": "globalmesh",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-globalmesh(1ep)"
+  },
+  {
+   "route": "globalmesh.korenet.cloud /",
+   "ingress": "korenet/globalmesh-dashboard",
+   "loserSvc": "globalmesh-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-globalmesh(1ep)"
+  },
+  {
+   "route": "globalmesh-dashboard.korenet.cloud /",
+   "ingress": "default/globalmesh-dashboard",
+   "loserSvc": "globalmesh-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-globalmesh-dashboard(1ep)"
+  },
+  {
+   "route": "governance-dashboard.korenet.cloud /",
+   "ingress": "default/governance-dashboard",
+   "loserSvc": "governance-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-governance-dashboard(1ep)"
+  },
+  {
+   "route": "governance-dashboard.korenet.cloud /",
+   "ingress": "korenet/governance-dashboard-governance-dashboard",
+   "loserSvc": "governance-dashboard-governance-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-governance-dashboard(1ep)"
+  },
+  {
+   "route": "hummingbird.korenet.cloud /",
+   "ingress": "default/hummingbird",
+   "loserSvc": "hummingbird",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-hummingbird(1ep)"
+  },
+  {
+   "route": "hummingbird.korenet.cloud /",
+   "ingress": "korenet/hummingbird",
+   "loserSvc": "hummingbird",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-hummingbird(1ep)"
+  },
+  {
+   "route": "kip.korenet.cloud /",
+   "ingress": "default/kip-dashboard",
+   "loserSvc": "kip-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-kip(1ep)"
+  },
+  {
+   "route": "kore-orch.korenet.cloud /",
+   "ingress": "default/kore-orch",
+   "loserSvc": "kore-orch",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-kore-orch(10ep)"
+  },
+  {
+   "route": "kore-orch.korenet.cloud /",
+   "ingress": "default/korenet-kore-orch",
+   "loserSvc": "korenet-kore-orch",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-kore-orch(10ep)"
+  },
+  {
+   "route": "korecard.korenet.cloud /",
+   "ingress": "default/korecard",
+   "loserSvc": "korecard",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-korecard(7ep)"
+  },
+  {
+   "route": "korecard.korenet.cloud /",
+   "ingress": "korenet/korecard",
+   "loserSvc": "korecard",
+   "loserEps": 7,
+   "winner": "korenet/korenet-akskoreneet-korecard(7ep)"
+  },
+  {
+   "route": "korecard-grpc.korenet.cloud /",
+   "ingress": "default/korecard-grpc",
+   "loserSvc": "korecard-grpc",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-korecard-grpc(7ep)"
+  },
+  {
+   "route": "korecard-grpc.korenet.cloud /",
+   "ingress": "korenet/korecard-grpc",
+   "loserSvc": "korecard-grpc",
+   "loserEps": 7,
+   "winner": "korenet/korenet-akskoreneet-korecard-grpc(7ep)"
+  },
+  {
+   "route": "koreglobal.korenet.cloud /",
+   "ingress": "default/koreglobal",
+   "loserSvc": "koreglobal",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-koreglobal(3ep)"
+  },
+  {
+   "route": "koreglobal-grpc.korenet.cloud /",
+   "ingress": "default/koreglobal-grpc",
+   "loserSvc": "koreglobal",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-koreglobal(3ep)"
+  },
+  {
+   "route": "koreid.korenet.cloud /",
+   "ingress": "default/koreid",
+   "loserSvc": "koreid",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koreid(1ep)"
+  },
+  {
+   "route": "koreid.korenet.cloud /",
+   "ingress": "korenet/koreid",
+   "loserSvc": "koreid",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koreid(1ep)"
+  },
+  {
+   "route": "korenation.korenet.cloud /",
+   "ingress": "default/korenation",
+   "loserSvc": "korenation",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korenation(1ep)"
+  },
+  {
+   "route": "korenation.korenet.cloud /",
+   "ingress": "korenet/korenation",
+   "loserSvc": "korenation",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korenation(1ep)"
+  },
+  {
+   "route": "accounts.korenet.cloud /",
+   "ingress": "default/korenet-accounts-orchestrator",
+   "loserSvc": "bank-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-accounts-orchestrator(1ep)"
+  },
+  {
+   "route": "accounts.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-unified-account-view",
+   "loserSvc": "korenet-akskoreneet-unified-account-view",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-accounts-orchestrator(1ep)"
+  },
+  {
+   "route": "accounts-orchestrator.korenet.cloud /",
+   "ingress": "default/korenet-accounts-orchestrator",
+   "loserSvc": "bank-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-accounts-orchestrator(1ep)"
+  },
+  {
+   "route": "accounts-orchestrator-grpc.korenet.cloud /",
+   "ingress": "default/korenet-accounts-orchestrator-grpc",
+   "loserSvc": "korenet-accounts-orchestrator",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-accounts-orchestrator(1ep)"
+  },
+  {
+   "route": "adminportal.korenet.cloud /",
+   "ingress": "default/korenet-admin-portal",
+   "loserSvc": "admin-portal",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-admin-portal(2ep)"
+  },
+  {
+   "route": "adminportal.korenet.cloud /",
+   "ingress": "korenet/admin-portal",
+   "loserSvc": "admin-portal",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-admin-portal(2ep)"
+  },
+  {
+   "route": "approvals.korenet.cloud /",
+   "ingress": "default/korenet-admin-portal",
+   "loserSvc": "admin-portal",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-admin-portal(2ep)"
+  },
+  {
+   "route": "approvals.korenet.cloud /",
+   "ingress": "korenet/admin-portal",
+   "loserSvc": "admin-portal",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-admin-portal(2ep)"
+  },
+  {
+   "route": "afri-commodity-nexus.korenet.cloud /",
+   "ingress": "default/korenet-afri-commodity-nexus",
+   "loserSvc": "afri-commodity-nexus",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-afri-commodity-nexus(1ep)"
+  },
+  {
+   "route": "afri-commodity-nexus.korenet.cloud /",
+   "ingress": "korenet/afri-commodity-nexus",
+   "loserSvc": "afri-commodity-nexus",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-afri-commodity-nexus(1ep)"
+  },
+  {
+   "route": "afri-token.korenet.cloud /",
+   "ingress": "default/korenet-afri-token",
+   "loserSvc": "afri-token",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-afri-token(1ep)"
+  },
+  {
+   "route": "afri-token.korenet.cloud /",
+   "ingress": "korenet/afri-token",
+   "loserSvc": "afri-token",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-afri-token(1ep)"
+  },
+  {
+   "route": "koredoctor.korenet.cloud /",
+   "ingress": "default/korenet-akskoreneet-koredoctor",
+   "loserSvc": "korenet-akskoreneet-koredoctor",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koredoctor(1ep)"
+  },
+  {
+   "route": "koredoctor.korenet.cloud /",
+   "ingress": "korenet/koredoctor",
+   "loserSvc": "koredoctor",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koredoctor(1ep)"
+  },
+  {
+   "route": "alie.korenet.cloud /",
+   "ingress": "default/korenet-alie",
+   "loserSvc": "alie",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-alie(1ep)"
+  },
+  {
+   "route": "alie.korenet.cloud /",
+   "ingress": "korenet/alie",
+   "loserSvc": "alie",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-alie(1ep)"
+  },
+  {
+   "route": "liquidity.korenet.cloud /",
+   "ingress": "default/korenet-alie",
+   "loserSvc": "alie",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-alie(1ep)"
+  },
+  {
+   "route": "liquidity.korenet.cloud /",
+   "ingress": "default/omega30-liquidity-intelligence",
+   "loserSvc": "omega30-liquidity-intelligence",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-alie(1ep)"
+  },
+  {
+   "route": "liquidity.korenet.cloud /",
+   "ingress": "korenet/alie",
+   "loserSvc": "alie",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-alie(1ep)"
+  },
+  {
+   "route": "api.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "openbanking.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "boa.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "dstar.bank.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "nvc.bank.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "bhb.bank.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "jpm.bank.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "barclays.bank.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "eib.bank.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "fidelity.bank.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "jpmorgan.bank.korenet.cloud /",
+   "ingress": "default/korenet-api",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "korenet-api-client.korenet.cloud /",
+   "ingress": "default/korenet-api-client",
+   "loserSvc": "korenet-api-client",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korenet-api-client(1ep)"
+  },
+  {
+   "route": "korenet-api-client.korenet.cloud /",
+   "ingress": "default/korenet-korenet-api-client",
+   "loserSvc": "korenet-korenet-api-client",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korenet-api-client(1ep)"
+  },
+  {
+   "route": "korenet-api-client.korenet.cloud /",
+   "ingress": "korenet/korenet-api-client",
+   "loserSvc": "korenet-api-client",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korenet-api-client(1ep)"
+  },
+  {
+   "route": "atomic-settlement.korenet.cloud /",
+   "ingress": "default/korenet-atomic-settlement",
+   "loserSvc": "atomic-settlement",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-atomic-settlement(1ep)"
+  },
+  {
+   "route": "settlement-atomic.korenet.cloud /",
+   "ingress": "default/korenet-atomic-settlement",
+   "loserSvc": "atomic-settlement",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-atomic-settlement(1ep)"
+  },
+  {
+   "route": "atomic-settlement-grpc.korenet.cloud /",
+   "ingress": "default/korenet-atomic-settlement-grpc",
+   "loserSvc": "atomic-settlement",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-atomic-settlement(1ep)"
+  },
+  {
+   "route": "atomic-settlement-service.korenet.cloud /",
+   "ingress": "default/korenet-atomic-settlement-service",
+   "loserSvc": "korenet-atomic-settlement-service",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-atomic-settlement-service(1ep)"
+  },
+  {
+   "route": "autoheal-monitoring.korenet.cloud /",
+   "ingress": "default/korenet-autoheal-monitoring",
+   "loserSvc": "autoheal-monitoring",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-autoheal-monitoring(1ep)"
+  },
+  {
+   "route": "autoheal-monitoring.korenet.cloud /",
+   "ingress": "korenet/autoheal-monitoring",
+   "loserSvc": "autoheal-monitoring",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-autoheal-monitoring(1ep)"
+  },
+  {
+   "route": "azureaifoundry.korenet.cloud /",
+   "ingress": "default/korenet-azureaifoundry",
+   "loserSvc": "korenet-azureaifoundry",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-azureaifoundry(1ep)"
+  },
+  {
+   "route": "azureaifoundry.korenet.cloud /",
+   "ingress": "korenet/azureaifoundry",
+   "loserSvc": "azureaifoundry",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-azureaifoundry(1ep)"
+  },
+  {
+   "route": "azureeventgrid-integration.korenet.cloud /",
+   "ingress": "default/korenet-azureeventgrid-integration",
+   "loserSvc": "azureeventgrid-integration",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-azureeventgrid-integration(1ep)"
+  },
+  {
+   "route": "balkc-ledger.korenet.cloud /",
+   "ingress": "default/korenet-balkc-ledger",
+   "loserSvc": "balkc-ledger",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-balkc-ledger(1ep)"
+  },
+  {
+   "route": "balkc-ledger.korenet.cloud /",
+   "ingress": "korenet/balkc-ledger",
+   "loserSvc": "balkc-ledger",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-balkc-ledger(1ep)"
+  },
+  {
+   "route": "benjii-allocation.korenet.cloud /",
+   "ingress": "default/korenet-benjii-allocation",
+   "loserSvc": "korenet-benjii-allocation",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-benjii-allocation(1ep)"
+  },
+  {
+   "route": "benjii-commandcenter.korenet.cloud /",
+   "ingress": "default/korenet-benjii-commandcenter",
+   "loserSvc": "korenet-benjii-commandcenter",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-benjii-commandcenter(1ep)"
+  },
+  {
+   "route": "benjii-frontend.korenet.cloud /",
+   "ingress": "default/korenet-benjii-frontend",
+   "loserSvc": "benjii-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-benjii-frontend(1ep)"
+  },
+  {
+   "route": "binance.korenet.cloud /",
+   "ingress": "default/korenet-binance",
+   "loserSvc": "korenet-binance",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-binance(1ep)"
+  },
+  {
+   "route": "bitcoinservice.korenet.cloud /",
+   "ingress": "default/korenet-bitcoinservice",
+   "loserSvc": "korenet-bitcoinservice",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bitcoinservice(2ep)"
+  },
+  {
+   "route": "bitcoinservice.korenet.cloud /",
+   "ingress": "korenet/bitcoinservice",
+   "loserSvc": "bitcoinservice",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-bitcoinservice(2ep)"
+  },
+  {
+   "route": "blockchainswiftbridge.korenet.cloud /",
+   "ingress": "default/korenet-blockchainswiftbridge",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-blockchainswiftbridge(1ep)"
+  },
+  {
+   "route": "bonds.korenet.cloud /",
+   "ingress": "default/korenet-bonds",
+   "loserSvc": "bonds",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bonds(1ep)"
+  },
+  {
+   "route": "bridge-bsc-polygon.korenet.cloud /",
+   "ingress": "default/korenet-bridge-bsc-polygon",
+   "loserSvc": "bridge-bsc-polygon",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bridge-bsc-polygon(1ep)"
+  },
+  {
+   "route": "bridge-bsc-polygon.korenet.cloud /",
+   "ingress": "korenet/bridge-bsc-polygon",
+   "loserSvc": "bridge-bsc-polygon",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bridge-bsc-polygon(1ep)"
+  },
+  {
+   "route": "bridge-deployment.korenet.cloud /",
+   "ingress": "default/korenet-bridge-deployment",
+   "loserSvc": "korenet-bridge-deployment",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bridge-deployment(1ep)"
+  },
+  {
+   "route": "bridge-eth-btc.korenet.cloud /",
+   "ingress": "default/korenet-bridge-eth-btc",
+   "loserSvc": "bridge-eth-btc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bridge-eth-btc(1ep)"
+  },
+  {
+   "route": "bridge-eth-btc.korenet.cloud /",
+   "ingress": "korenet/bridge-eth-btc",
+   "loserSvc": "bridge-eth-btc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bridge-eth-btc(1ep)"
+  },
+  {
+   "route": "bridge-tron-eth.korenet.cloud /",
+   "ingress": "default/korenet-bridge-tron-eth",
+   "loserSvc": "bridge-tron-eth",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bridge-tron-eth(1ep)"
+  },
+  {
+   "route": "bridge-tron-eth.korenet.cloud /",
+   "ingress": "korenet/bridge-tron-eth",
+   "loserSvc": "bridge-tron-eth",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-bridge-tron-eth(1ep)"
+  },
+  {
+   "route": "btc-rpc.korenet.cloud /",
+   "ingress": "default/korenet-btc-rpc",
+   "loserSvc": "btc-rpc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korebtc-node(1ep)"
+  },
+  {
+   "route": "btc-rpc.korenet.cloud /",
+   "ingress": "korebtc/korebtc-node-korebtc-node",
+   "loserSvc": "korebtc-node-korebtc-node",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korebtc-node(1ep)"
+  },
+  {
+   "route": "chain-deployment.korenet.cloud /",
+   "ingress": "default/korenet-chain-deployment",
+   "loserSvc": "korenet-chain-deployment",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-chain-deployment(1ep)"
+  },
+  {
+   "route": "teams.korenet.cloud /",
+   "ingress": "default/korenet-comms-teams",
+   "loserSvc": "teams-integration-bridge",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-teams-teams-integration(2ep)"
+  },
+  {
+   "route": "corridor.korenet.cloud /",
+   "ingress": "default/korenet-corridor-management",
+   "loserSvc": "korenet-corridor-management",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-corridor-management(1ep)"
+  },
+  {
+   "route": "corridor.korenet.cloud /",
+   "ingress": "default/omega40-corridor-intelligence",
+   "loserSvc": "omega40-corridor-intelligence",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-corridor-management(1ep)"
+  },
+  {
+   "route": "cryptohost.korenet.cloud /",
+   "ingress": "default/korenet-cryptohost",
+   "loserSvc": "korenet-cryptohost",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-cryptohost(2ep)"
+  },
+  {
+   "route": "deploy-job.korenet.cloud /",
+   "ingress": "default/korenet-deploy-job",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-deploy-job(1ep)"
+  },
+  {
+   "route": "deploy-job.korenet.cloud /",
+   "ingress": "korenet/deploy-job",
+   "loserSvc": "deploy-job",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-deploy-job(1ep)"
+  },
+  {
+   "route": "devinai-integration.korenet.cloud /",
+   "ingress": "default/korenet-devinai-integration",
+   "loserSvc": "devinai-integration",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-devinai-integration(1ep)"
+  },
+  {
+   "route": "devinai-integration.korenet.cloud /",
+   "ingress": "korenet/devinai-integration",
+   "loserSvc": "devinai-integration",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-devinai-integration(1ep)"
+  },
+  {
+   "route": "diamond-certification.korenet.cloud /",
+   "ingress": "default/korenet-diamond-certification",
+   "loserSvc": "diamond-certification",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-diamond-certification(1ep)"
+  },
+  {
+   "route": "diamond-certification.korenet.cloud /",
+   "ingress": "korenet/diamond-certification",
+   "loserSvc": "diamond-certification",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-diamond-certification(1ep)"
+  },
+  {
+   "route": "digitalbridge.korenet.cloud /",
+   "ingress": "default/korenet-digitalbridge",
+   "loserSvc": "digitalbridge",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-digitalbridge(1ep)"
+  },
+  {
+   "route": "energy-credits.korenet.cloud /",
+   "ingress": "default/korenet-energy-credits",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-energy-credits(1ep)"
+  },
+  {
+   "route": "energy-credits.korenet.cloud /",
+   "ingress": "korenet/energy-credits",
+   "loserSvc": "energy-credits",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-energy-credits(1ep)"
+  },
+  {
+   "route": "enterprise-orchestration.korenet.cloud /",
+   "ingress": "default/korenet-enterprise-orchestration",
+   "loserSvc": "korenet-enterprise-orchestration",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-enterprise-orchestration(1ep)"
+  },
+  {
+   "route": "enterprise-orchestration.korenet.cloud /",
+   "ingress": "korenet/enterprise-orchestration",
+   "loserSvc": "enterprise-orchestration",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-enterprise-orchestration(1ep)"
+  },
+  {
+   "route": "ethereum-node.korenet.cloud /",
+   "ingress": "default/korenet-ethereum-node",
+   "loserSvc": "ethereum-node",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-ethereum-node(1ep)"
+  },
+  {
+   "route": "ethereum-node.korenet.cloud /",
+   "ingress": "korenet/ethereum-node",
+   "loserSvc": "ethereum-node",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-ethereum-node(1ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /",
+   "ingress": "default/korenet-explorer",
+   "loserSvc": "explorer",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-explorer-frontend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-frontend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-frontend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout-backend",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend-frontend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-frontend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /",
+   "ingress": "korenetprod/korenet-korechain-blockscout",
+   "loserSvc": "korenet-korechain-blockscout-frontend",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-explorer-frontend(3ep)"
+  },
+  {
+   "route": "extensions.korenet.cloud /",
+   "ingress": "default/korenet-extensions",
+   "loserSvc": "korenet-extensions",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-extensions(1ep)"
+  },
+  {
+   "route": "extensions.korenet.cloud /",
+   "ingress": "korenet/extensions",
+   "loserSvc": "extensions",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-extensions(1ep)"
+  },
+  {
+   "route": "fabric.korenet.cloud /",
+   "ingress": "default/korenet-fabric-data",
+   "loserSvc": "korenet-fabric-data",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-fabric-data(1ep)"
+  },
+  {
+   "route": "fabric.korenet.cloud /",
+   "ingress": "korenet/fabric-data",
+   "loserSvc": "fabric-data",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-fabric-data(1ep)"
+  },
+  {
+   "route": "fabric-data.korenet.cloud /",
+   "ingress": "default/korenet-fabric-data",
+   "loserSvc": "korenet-fabric-data",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-fabric-data(1ep)"
+  },
+  {
+   "route": "fabric-data.korenet.cloud /",
+   "ingress": "korenet/fabric-data",
+   "loserSvc": "fabric-data",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-fabric-data(1ep)"
+  },
+  {
+   "route": "financialdataproviders.korenet.cloud /",
+   "ingress": "default/korenet-financialdataproviders",
+   "loserSvc": "financialdataproviders",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-financialdataproviders(1ep)"
+  },
+  {
+   "route": "gfv-tokens.korenet.cloud /",
+   "ingress": "default/korenet-gfv-tokens",
+   "loserSvc": "gfv-tokens",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gfv-tokens(1ep)"
+  },
+  {
+   "route": "gfv-tokens.korenet.cloud /",
+   "ingress": "korenet/gfv-tokens",
+   "loserSvc": "gfv-tokens",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gfv-tokens(1ep)"
+  },
+  {
+   "route": "grafana.korenet.cloud /",
+   "ingress": "default/korenet-grafana-dashboard",
+   "loserSvc": "grafana-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-grafana-dashboard(1ep)"
+  },
+  {
+   "route": "grafana.korenet.cloud /",
+   "ingress": "korenet/grafana-dashboard",
+   "loserSvc": "grafana-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-grafana-dashboard(1ep)"
+  },
+  {
+   "route": "green-bonds.korenet.cloud /",
+   "ingress": "default/korenet-green-bonds",
+   "loserSvc": "green-bonds",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-green-bonds(1ep)"
+  },
+  {
+   "route": "green-bonds.korenet.cloud /",
+   "ingress": "korenet/green-bonds",
+   "loserSvc": "green-bonds",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-green-bonds(1ep)"
+  },
+  {
+   "route": "gssc.korenet.cloud /",
+   "ingress": "default/korenet-gssc",
+   "loserSvc": "korenet-gssc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gssc(1ep)"
+  },
+  {
+   "route": "gssc.korenet.cloud /",
+   "ingress": "korenet/gssc",
+   "loserSvc": "gssc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gssc(1ep)"
+  },
+  {
+   "route": "stability.korenet.cloud /",
+   "ingress": "default/korenet-gssc",
+   "loserSvc": "korenet-gssc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gssc(1ep)"
+  },
+  {
+   "route": "stability.korenet.cloud /",
+   "ingress": "korenet/gssc",
+   "loserSvc": "gssc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gssc(1ep)"
+  },
+  {
+   "route": "gssc-grpc.korenet.cloud /",
+   "ingress": "default/korenet-gssc-grpc",
+   "loserSvc": "korenet-gssc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gssc(1ep)"
+  },
+  {
+   "route": "gssc-grpc.korenet.cloud /",
+   "ingress": "korenet/gssc-grpc",
+   "loserSvc": "gssc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gssc(1ep)"
+  },
+  {
+   "route": "stability-grpc.korenet.cloud /",
+   "ingress": "default/korenet-gssc-grpc",
+   "loserSvc": "korenet-gssc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gssc(1ep)"
+  },
+  {
+   "route": "stability-grpc.korenet.cloud /",
+   "ingress": "korenet/gssc-grpc",
+   "loserSvc": "gssc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gssc(1ep)"
+  },
+  {
+   "route": "ifich.korenet.cloud /",
+   "ingress": "default/korenet-ifich",
+   "loserSvc": "ifich",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-ifich(1ep)"
+  },
+  {
+   "route": "integrations.korenet.cloud /",
+   "ingress": "default/korenet-integrations",
+   "loserSvc": "korenet-integrations",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-integrations(1ep)"
+  },
+  {
+   "route": "integrations.korenet.cloud /",
+   "ingress": "korenet/integrations",
+   "loserSvc": "integrations",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-integrations(1ep)"
+  },
+  {
+   "route": "iot-rfid-tracking.korenet.cloud /",
+   "ingress": "default/korenet-iot-rfid-tracking",
+   "loserSvc": "iot-rfid-tracking",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-iot-rfid-tracking(1ep)"
+  },
+  {
+   "route": "iot-rfid-tracking.korenet.cloud /",
+   "ingress": "korenet/iot-rfid-tracking",
+   "loserSvc": "iot-rfid-tracking",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-iot-rfid-tracking(1ep)"
+  },
+  {
+   "route": "genesis.korenet.cloud /",
+   "ingress": "default/korenet-jpm-genesis",
+   "loserSvc": "korenet-jpm-genesis",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-jpm-genesis(1ep)"
+  },
+  {
+   "route": "genesis-grpc.korenet.cloud /",
+   "ingress": "default/korenet-jpm-genesis-grpc",
+   "loserSvc": "korenet-jpm-genesis",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-jpm-genesis(1ep)"
+  },
+  {
+   "route": "kcsa.korenet.cloud /",
+   "ingress": "default/korenet-kcsa",
+   "loserSvc": "korenet-kcsa",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-kcsa(10ep)"
+  },
+  {
+   "route": "kcsa.korenet.cloud /",
+   "ingress": "korenet/kcsa",
+   "loserSvc": "kcsa",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-kcsa(10ep)"
+  },
+  {
+   "route": "kesf.korenet.cloud /",
+   "ingress": "default/korenet-kesf",
+   "loserSvc": "kesf",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-kesf(1ep)"
+  },
+  {
+   "route": "kore-orch-grpc.korenet.cloud /",
+   "ingress": "default/korenet-kore-orch-grpc",
+   "loserSvc": "korenet-kore-orch",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-kore-orch(10ep)"
+  },
+  {
+   "route": "reconcile.korenet.cloud /",
+   "ingress": "default/korenet-kore-reconcile",
+   "loserSvc": "korenet-kore-reconcile",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-kore-reconcile(1ep)"
+  },
+  {
+   "route": "korebridge.korenet.cloud /",
+   "ingress": "default/korenet-korebridge",
+   "loserSvc": "korebridge",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korebridge(1ep)"
+  },
+  {
+   "route": "korebridge.korenet.cloud /",
+   "ingress": "korenet/korebridge",
+   "loserSvc": "korebridge",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korebridge(1ep)"
+  },
+  {
+   "route": "korechain-api.korenet.cloud /",
+   "ingress": "default/korenet-korechain-api",
+   "loserSvc": "korechain-api",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korechain-api(1ep)"
+  },
+  {
+   "route": "korechain-api.korenet.cloud /",
+   "ingress": "korenet/korechain-api",
+   "loserSvc": "korechain-api",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korechain-api(1ep)"
+  },
+  {
+   "route": "korechain-listener.korenet.cloud /",
+   "ingress": "default/korenet-korechain-listener",
+   "loserSvc": "korenet-korechain-listener",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korechain-listener(1ep)"
+  },
+  {
+   "route": "korechain-listener.korenet.cloud /",
+   "ingress": "korenet/korechain-listener",
+   "loserSvc": "korechain-listener",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korechain-listener(1ep)"
+  },
+  {
+   "route": "korechain-orchestration.korenet.cloud /",
+   "ingress": "default/korenet-korechain-orchestration",
+   "loserSvc": "korenet-korechain-orchestration",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korechain-orchestration(1ep)"
+  },
+  {
+   "route": "koredex.korenet.cloud /",
+   "ingress": "default/korenet-koredex",
+   "loserSvc": "koredex",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koredex(1ep)"
+  },
+  {
+   "route": "koreexchange.korenet.cloud /",
+   "ingress": "default/korenet-koreexchange",
+   "loserSvc": "koreexchange",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koreexchange(1ep)"
+  },
+  {
+   "route": "koreexchange.korenet.cloud /",
+   "ingress": "korenet/koreexchange",
+   "loserSvc": "koreexchange",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koreexchange(1ep)"
+  },
+  {
+   "route": "korefleet.korenet.cloud /",
+   "ingress": "default/korenet-korefleet",
+   "loserSvc": "korefleet",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korefleet(1ep)"
+  },
+  {
+   "route": "koreguard.korenet.cloud /",
+   "ingress": "default/korenet-koreguard",
+   "loserSvc": "koreguard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koreguard(1ep)"
+  },
+  {
+   "route": "koreguard.korenet.cloud /",
+   "ingress": "korenet/koreguard",
+   "loserSvc": "koreguard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koreguard(1ep)"
+  },
+  {
+   "route": "koremesh.korenet.cloud /",
+   "ingress": "default/korenet-koremesh",
+   "loserSvc": "korenet-koremesh",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koremesh(2ep)"
+  },
+  {
+   "route": "koremesh.korenet.cloud /",
+   "ingress": "korenet/koremesh",
+   "loserSvc": "koremesh",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-koremesh(2ep)"
+  },
+  {
+   "route": "koremesh.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-mesh",
+   "loserSvc": "korenet-akskoreneet-mesh",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-koremesh(2ep)"
+  },
+  {
+   "route": "msteams.korenet.cloud /",
+   "ingress": "default/korenet-korenet-msteams",
+   "loserSvc": "korenet-korenet-msteams",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-msteams(1ep)"
+  },
+  {
+   "route": "korenext.korenet.cloud /",
+   "ingress": "default/korenet-korenext",
+   "loserSvc": "korenext",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korenext(1ep)"
+  },
+  {
+   "route": "korepaymentmirror.korenet.cloud /",
+   "ingress": "default/korenet-korepaymentmirror",
+   "loserSvc": "korepaymentmirror",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korepaymentmirror(1ep)"
+  },
+  {
+   "route": "koresettlement.korenet.cloud /",
+   "ingress": "default/korenet-koresettlement",
+   "loserSvc": "koresettlement",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koresettlement(1ep)"
+  },
+  {
+   "route": "koresettlement-grpc.korenet.cloud /",
+   "ingress": "default/korenet-koresettlement-grpc",
+   "loserSvc": "koresettlement",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koresettlement(1ep)"
+  },
+  {
+   "route": "koretradex.korenet.cloud /",
+   "ingress": "default/korenet-koretradex",
+   "loserSvc": "korenet-koretradex",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koretradex(1ep)"
+  },
+  {
+   "route": "koretradex.korenet.cloud /",
+   "ingress": "default/koretradex",
+   "loserSvc": "kcm1-trading-frontend",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-koretradex(1ep)"
+  },
+  {
+   "route": "koretunnel.korenet.cloud /",
+   "ingress": "default/korenet-koretunnel",
+   "loserSvc": "korenet-koretunnel",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koretunnel(1ep)"
+  },
+  {
+   "route": "koretunnel.korenet.cloud /",
+   "ingress": "korenet/koretunnel",
+   "loserSvc": "koretunnel",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koretunnel(1ep)"
+  },
+  {
+   "route": "korevaultdao.korenet.cloud /",
+   "ingress": "default/korenet-korevaultdao",
+   "loserSvc": "korenet-korevaultdao",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korevaultdao(1ep)"
+  },
+  {
+   "route": "korevaultdao.korenet.cloud /",
+   "ingress": "korenet/korevaultdao",
+   "loserSvc": "korevaultdao",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korevaultdao(1ep)"
+  },
+  {
+   "route": "ledger-core.korenet.cloud /",
+   "ingress": "default/korenet-ledger-core",
+   "loserSvc": "korenet-ledger-core",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-ledger-core(2ep)"
+  },
+  {
+   "route": "messagingrail-adapters.korenet.cloud /",
+   "ingress": "default/korenet-messagingrail-adapters",
+   "loserSvc": "messagingrail-adapters",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-messagingrail-adapters(1ep)"
+  },
+  {
+   "route": "onofframp.korenet.cloud /",
+   "ingress": "default/korenet-onofframp",
+   "loserSvc": "korenet-onofframp",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-onofframp(1ep)"
+  },
+  {
+   "route": "onofframp.korenet.cloud /",
+   "ingress": "korenet/onofframp",
+   "loserSvc": "onofframp",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-onofframp(1ep)"
+  },
+  {
+   "route": "oracle.korenet.cloud /",
+   "ingress": "default/korenet-oracle-alias",
+   "loserSvc": "kore-jpm-ledger-oracle",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-koreoracle(1ep)"
+  },
+  {
+   "route": "oracle.korenet.cloud /",
+   "ingress": "korenet/koreoracle",
+   "loserSvc": "koreoracle",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koreoracle(1ep)"
+  },
+  {
+   "route": "paylocksx.korenet.cloud /",
+   "ingress": "default/korenet-paylocksx",
+   "loserSvc": "paylocksx",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-paylocksx(2ep)"
+  },
+  {
+   "route": "paylocksx.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-paylockx-monitor",
+   "loserSvc": "korenet-akskoreneet-paylockx-monitor",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-paylocksx(2ep)"
+  },
+  {
+   "route": "paymentdiagnostics.korenet.cloud /",
+   "ingress": "default/korenet-paymentdiagnostics",
+   "loserSvc": "paymentdiagnostics",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-paymentdiagnostics(1ep)"
+  },
+  {
+   "route": "paymentreconciliation.korenet.cloud /",
+   "ingress": "default/korenet-paymentreconciliation",
+   "loserSvc": "korenet-paymentreconciliation",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-paymentreconciliation(1ep)"
+  },
+  {
+   "route": "paymentreconciliation.korenet.cloud /",
+   "ingress": "korenet/paymentreconciliation",
+   "loserSvc": "paymentreconciliation",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-paymentreconciliation(1ep)"
+  },
+  {
+   "route": "payments.korenet.cloud /",
+   "ingress": "default/korenet-payments",
+   "loserSvc": "bank-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-payments(1ep)"
+  },
+  {
+   "route": "payments-sa.korenet.cloud /",
+   "ingress": "default/korenet-payments-sa",
+   "loserSvc": "korenet-payments-sa",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-payments-sa(1ep)"
+  },
+  {
+   "route": "quantumhandshake.korenet.cloud /",
+   "ingress": "default/korenet-quantumhandshake",
+   "loserSvc": "korenet-quantumhandshake",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-quantumhandshake(1ep)"
+  },
+  {
+   "route": "quest.korenet.cloud /",
+   "ingress": "default/korenet-quest",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-quest(1ep)"
+  },
+  {
+   "route": "regulatory.korenet.cloud /",
+   "ingress": "default/korenet-regulatory-gateway",
+   "loserSvc": "korenet-regulatory-gateway",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-regulatory-gateway(1ep)"
+  },
+  {
+   "route": "rrr.korenet.cloud /",
+   "ingress": "default/korenet-rrr",
+   "loserSvc": "korenet-rrr",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-rrr(1ep)"
+  },
+  {
+   "route": "rrr.korenet.cloud /",
+   "ingress": "korenet-umbrella/sahara-sands-ingress",
+   "loserSvc": "sahara-sands-paylockx-monitor",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-rrr(1ep)"
+  },
+  {
+   "route": "sa-visibility.korenet.cloud /",
+   "ingress": "default/korenet-sa-payment-visibility",
+   "loserSvc": "korenet-sa-payment-visibility",
+   "loserEps": 12,
+   "winner": "korenet/korenet-akskoreneet-sa-payment-visibility(6ep)"
+  },
+  {
+   "route": "satellitemesh.korenet.cloud /",
+   "ingress": "default/korenet-satellitemesh",
+   "loserSvc": "satellitemesh",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-satellitemesh(1ep)"
+  },
+  {
+   "route": "sentinel.korenet.cloud /",
+   "ingress": "default/korenet-sentinel",
+   "loserSvc": "korenet-sentinel",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-sentinel(1ep)"
+  },
+  {
+   "route": "sentinel-grpc.korenet.cloud /",
+   "ingress": "default/korenet-sentinel-grpc",
+   "loserSvc": "korenet-sentinel",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-sentinel(1ep)"
+  },
+  {
+   "route": "sentinel-persona.korenet.cloud /",
+   "ingress": "default/korenet-sentinel-persona",
+   "loserSvc": "korenet-sentinel-persona",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-sentinel-persona(1ep)"
+  },
+  {
+   "route": "sentinel-persona.korenet.cloud /",
+   "ingress": "korenet/sentinel-persona-sentinel-persona",
+   "loserSvc": "sentinel-persona-sentinel-persona",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-sentinel-persona(1ep)"
+  },
+  {
+   "route": "settlement-authority.korenet.cloud /",
+   "ingress": "default/korenet-settlement-authority",
+   "loserSvc": "korenet-settlement-authority",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-settlement-authority(1ep)"
+  },
+  {
+   "route": "settlement-authority.korenet.cloud /",
+   "ingress": "korenet/settlement-authority",
+   "loserSvc": "settlement-authority",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-settlement-authority(1ep)"
+  },
+  {
+   "route": "settlement-grpc.korenet.cloud /",
+   "ingress": "default/korenet-settlement-authority-grpc",
+   "loserSvc": "korenet-settlement-authority",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-settlement-authority(1ep)"
+  },
+  {
+   "route": "settlement-grpc.korenet.cloud /",
+   "ingress": "korenet/settlement-authority-grpc",
+   "loserSvc": "settlement-authority",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-settlement-authority(1ep)"
+  },
+  {
+   "route": "settlement-clearing.korenet.cloud /",
+   "ingress": "default/korenet-settlement-clearing",
+   "loserSvc": "korenet-settlement-clearing",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-settlement-clearing(1ep)"
+  },
+  {
+   "route": "sovereign-core.korenet.cloud /",
+   "ingress": "default/korenet-sovereign-core",
+   "loserSvc": "korenet-sovereign-core",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-sovereign-core(2ep)"
+  },
+  {
+   "route": "kore-nation.korenet.cloud /",
+   "ingress": "default/korenet-sovereign-core",
+   "loserSvc": "korenet-sovereign-core",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-sovereign-core(2ep)"
+  },
+  {
+   "route": "sovereignbridge.korenet.cloud /",
+   "ingress": "default/korenet-sovereignbridge",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-sovereignbridge(1ep)"
+  },
+  {
+   "route": "spot-commodity-exchange.korenet.cloud /",
+   "ingress": "default/korenet-spot-commodity-exchange",
+   "loserSvc": "korenet-spot-commodity-exchange",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-spot-commodity-exchange(1ep)"
+  },
+  {
+   "route": "spot-commodity-exchange.korenet.cloud /",
+   "ingress": "korenet/spot-commodity-exchange",
+   "loserSvc": "spot-commodity-exchange",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-spot-commodity-exchange(1ep)"
+  },
+  {
+   "route": "admin-grpc.korenet.cloud /",
+   "ingress": "default/korenet-superadmin-dashboard-grpc",
+   "loserSvc": "korenet-superadmin-dashboard",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-superadmin-dashboard(1ep)"
+  },
+  {
+   "route": "admin-grpc.korenet.cloud /",
+   "ingress": "korenet/superadmin-dashboard-grpc",
+   "loserSvc": "superadmin-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-superadmin-dashboard(1ep)"
+  },
+  {
+   "route": "togglemanagement.korenet.cloud /",
+   "ingress": "default/korenet-togglemanagement",
+   "loserSvc": "togglemanagement",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-togglemanagement(1ep)"
+  },
+  {
+   "route": "tokenization.korenet.cloud /",
+   "ingress": "default/korenet-tokenization",
+   "loserSvc": "korenet-tokenization",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-tokenization(10ep)"
+  },
+  {
+   "route": "tokenization.korenet.cloud /",
+   "ingress": "korenet/tokenization",
+   "loserSvc": "tokenization",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-tokenization(10ep)"
+  },
+  {
+   "route": "topology.korenet.cloud /",
+   "ingress": "default/korenet-topology",
+   "loserSvc": "korenet-topology",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-topology(1ep)"
+  },
+  {
+   "route": "transaction-gate.korenet.cloud /",
+   "ingress": "default/korenet-transaction-gate",
+   "loserSvc": "korenet-transaction-gate",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-transaction-gate(1ep)"
+  },
+  {
+   "route": "treasury-assert.korenet.cloud /",
+   "ingress": "default/korenet-treasury-assert",
+   "loserSvc": "korenet-treasury-assert",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-treasury-assert(1ep)"
+  },
+  {
+   "route": "treasury-override.korenet.cloud /",
+   "ingress": "default/korenet-treasury-assert",
+   "loserSvc": "korenet-treasury-assert",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-treasury-assert(1ep)"
+  },
+  {
+   "route": "ucc.korenet.cloud /",
+   "ingress": "default/korenet-ucc",
+   "loserSvc": "korenet-ucc",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-ucc(10ep)"
+  },
+  {
+   "route": "ucc.korenet.cloud /",
+   "ingress": "korenet/ucc",
+   "loserSvc": "ucc",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-ucc(10ep)"
+  },
+  {
+   "route": "vip.korenet.cloud /",
+   "ingress": "default/korenet-vip-cloud",
+   "loserSvc": "korenet-vip-portal",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-vip-portal(1ep)"
+  },
+  {
+   "route": "workflow-job.korenet.cloud /",
+   "ingress": "default/korenet-workflow-job",
+   "loserSvc": "korenet-workflow-job",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-workflow-job(1ep)"
+  },
+  {
+   "route": "workflow-job.korenet.cloud /",
+   "ingress": "korenet/workflow-job",
+   "loserSvc": "workflow-job",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-workflow-job(1ep)"
+  },
+  {
+   "route": "workflow.korenet.cloud /",
+   "ingress": "default/korenet-workflow-job",
+   "loserSvc": "korenet-workflow-job",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-workflow-job(1ep)"
+  },
+  {
+   "route": "workflow.korenet.cloud /",
+   "ingress": "korenet/workflow-job",
+   "loserSvc": "workflow-job",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-workflow-job(1ep)"
+  },
+  {
+   "route": "korequantum.korenet.cloud /",
+   "ingress": "default/korequantum",
+   "loserSvc": "korequantum",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-korequantum(3ep)"
+  },
+  {
+   "route": "korequantum.korenet.cloud /",
+   "ingress": "korenet/korequantum",
+   "loserSvc": "korequantum",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-korequantum(3ep)"
+  },
+  {
+   "route": "credit-recon.korenet.cloud /",
+   "ingress": "default/korevault-credit-reconciliation",
+   "loserSvc": "korevault-credit-reconciliation",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korevault-credit-reconciliation(1ep)"
+  },
+  {
+   "route": "credit-recon.korenet.cloud /",
+   "ingress": "korenet/korevault-credit-reconciliation",
+   "loserSvc": "korevault-credit-reconciliation",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korevault-credit-reconciliation(1ep)"
+  },
+  {
+   "route": "korevault-ledger.korenet.cloud /",
+   "ingress": "default/korevault-ledger",
+   "loserSvc": "korevault-ledger",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korevault-ledger(1ep)"
+  },
+  {
+   "route": "korevault.korenet.cloud /",
+   "ingress": "default/korevault-master",
+   "loserSvc": "korevault-master",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korevault-master(1ep)"
+  },
+  {
+   "route": "ledger-truth.korenet.cloud /",
+   "ingress": "default/ledger-truth",
+   "loserSvc": "ledger-truth",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-ledger-truth(1ep)"
+  },
+  {
+   "route": "ledger-truth-grpc.korenet.cloud /",
+   "ingress": "default/ledger-truth-grpc",
+   "loserSvc": "ledger-truth",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-ledger-truth(1ep)"
+  },
+  {
+   "route": "lick.korenet.cloud /",
+   "ingress": "default/lick",
+   "loserSvc": "lick",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-lick(1ep)"
+  },
+  {
+   "route": "lick.korenet.cloud /",
+   "ingress": "default/lick-dashboard",
+   "loserSvc": "lick-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-lick(1ep)"
+  },
+  {
+   "route": "lick.korenet.cloud /",
+   "ingress": "korenet/lick",
+   "loserSvc": "lick",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-lick(1ep)"
+  },
+  {
+   "route": "nts.korenet.cloud /",
+   "ingress": "default/network-token-service",
+   "loserSvc": "network-token-service",
+   "loserEps": 4,
+   "winner": "korenet/korenet-akskoreneet-network-token-service(2ep)"
+  },
+  {
+   "route": "banks.korenet.cloud /",
+   "ingress": "default/onboarding-portal",
+   "loserSvc": "onboarding-portal",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-banks(1ep)"
+  },
+  {
+   "route": "banks.korenet.cloud /",
+   "ingress": "korenet/onboarding-portal",
+   "loserSvc": "onboarding-portal",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-banks(1ep)"
+  },
+  {
+   "route": "orchestrator.korenet.cloud /",
+   "ingress": "default/orchestrator",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-koreorchestrator(2ep)"
+  },
+  {
+   "route": "orchestrator.korenet.cloud /",
+   "ingress": "korenet/koreorchestrator",
+   "loserSvc": "koreorchestrator",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-koreorchestrator(2ep)"
+  },
+  {
+   "route": "quantum-handshake.korenet.cloud /",
+   "ingress": "default/quantum-handshake",
+   "loserSvc": "quantum-handshake",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-quantum-handshake(1ep)"
+  },
+  {
+   "route": "quantum-handshake.korenet.cloud /",
+   "ingress": "korenet/quantum-handshake",
+   "loserSvc": "quantum-handshake",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-quantum-handshake(1ep)"
+  },
+  {
+   "route": "unify.korenet.cloud /",
+   "ingress": "default/unify-commandcenter",
+   "loserSvc": "command-dashboard",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-unify(1ep)"
+  },
+  {
+   "route": "vault.korenet.cloud /",
+   "ingress": "default/vault-dashboard",
+   "loserSvc": "vault-dashboard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korevault-master(1ep)"
+  },
+  {
+   "route": "wise.korenet.cloud /",
+   "ingress": "default/wise",
+   "loserSvc": "wise",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-wise(1ep)"
+  },
+  {
+   "route": "sahara.korenet.cloud /",
+   "ingress": "korenet-umbrella/sahara-sands-ingress",
+   "loserSvc": "sahara-sands-korenet-api",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-sahara(1ep)"
+  },
+  {
+   "route": "africa.korenet.cloud /",
+   "ingress": "korenet/africa-dashboard",
+   "loserSvc": "africa-dashboard-app",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-africa-dashboard(1ep)"
+  },
+  {
+   "route": "control.korenet.cloud /",
+   "ingress": "korenet/controlcenter",
+   "loserSvc": "controlcenter-frontend",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "koreops.korenet.cloud /",
+   "ingress": "korenet/controlcenter",
+   "loserSvc": "controlcenter-frontend",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "koreops.korenet.cloud /",
+   "ingress": "korenet/koreops",
+   "loserSvc": "koreops",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "partners.korenet.cloud /",
+   "ingress": "korenet/controlcenter",
+   "loserSvc": "controlcenter-frontend",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "assets.korenet.cloud /",
+   "ingress": "korenet/controlcenter",
+   "loserSvc": "controlcenter-frontend",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "entitires.korenet.cloud /",
+   "ingress": "korenet/controlcenter",
+   "loserSvc": "controlcenter-frontend",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "entities.korenet.cloud /",
+   "ingress": "korenet/controlcenter",
+   "loserSvc": "controlcenter-frontend",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)"
+  },
+  {
+   "route": "credential-lifecycle.korenet.cloud /",
+   "ingress": "korenet/credential-lifecycle-credential-lifecycle",
+   "loserSvc": "credential-lifecycle-credential-lifecycle",
+   "loserEps": 0,
+   "winner": "korenet/korenet-akskoreneet-credential-lifecycle(2ep)"
+  },
+  {
+   "route": "credential-lifecycle.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-credential-lifecycle-credential-lifecycle",
+   "loserSvc": "korenet-akskoreneet-credential-lifecycle-credential-lifecycle",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-credential-lifecycle(2ep)"
+  },
+  {
+   "route": "form-43-101.korenet.cloud /",
+   "ingress": "korenet/form-43-101",
+   "loserSvc": "form-43-101",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-form-43-101(1ep)"
+  },
+  {
+   "route": "fux-token.korenet.cloud /",
+   "ingress": "korenet/fux-token",
+   "loserSvc": "fux-token",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-fux-token(1ep)"
+  },
+  {
+   "route": "gold-tourism.korenet.cloud /",
+   "ingress": "korenet/gold-tourism",
+   "loserSvc": "gold-tourism",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-gold-tourism(1ep)"
+  },
+  {
+   "route": "help-token.korenet.cloud /",
+   "ingress": "korenet/help-token",
+   "loserSvc": "help-token",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-help-token(1ep)"
+  },
+  {
+   "route": "koreai-integration.korenet.cloud /",
+   "ingress": "korenet/koreai-integration",
+   "loserSvc": "koreai-integration",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koreai-integration(1ep)"
+  },
+  {
+   "route": "koreaudit.korenet.cloud /",
+   "ingress": "korenet/koreaudit",
+   "loserSvc": "koreaudit",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-koreaudit(2ep)"
+  },
+  {
+   "route": "koreaudit-grpc.korenet.cloud /",
+   "ingress": "korenet/koreaudit-grpc",
+   "loserSvc": "koreaudit",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-koreaudit(2ep)"
+  },
+  {
+   "route": "doctor.korenet.cloud /",
+   "ingress": "korenet/koredoctor",
+   "loserSvc": "koredoctor",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koredoctor(1ep)"
+  },
+  {
+   "route": "deployment-orchestrator.korenet.cloud /",
+   "ingress": "korenetprod/deployment-orchestrator",
+   "loserSvc": "deployment-orchestrator",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-deployment-orchestrator(1ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /api",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /api",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout-backend",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend-backend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /api",
+   "ingress": "korenetprod/korenet-korechain-blockscout",
+   "loserSvc": "korenet-korechain-blockscout-backend",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /graphql",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /graphql",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout-backend",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend-backend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /graphql",
+   "ingress": "korenetprod/korenet-korechain-blockscout",
+   "loserSvc": "korenet-korechain-blockscout-backend",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /socket",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /socket",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout-backend",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend-backend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /socket",
+   "ingress": "korenetprod/korenet-korechain-blockscout",
+   "loserSvc": "korenet-korechain-blockscout-backend",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /token-icons",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /token-icons",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout-backend",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend-backend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /token-icons",
+   "ingress": "korenetprod/korenet-korechain-blockscout",
+   "loserSvc": "korenet-korechain-blockscout-backend",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /metadata",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /metadata",
+   "ingress": "korenet/korenet-akskoreneet-korechain-blockscout-backend",
+   "loserSvc": "korenet-akskoreneet-korechain-blockscout-backend-backend",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "explorer.korenet.cloud /metadata",
+   "ingress": "korenetprod/korenet-korechain-blockscout",
+   "loserSvc": "korenet-korechain-blockscout-backend",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-explorer-backend(3ep)"
+  },
+  {
+   "route": "flashloan-service.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-flashloan-service",
+   "loserSvc": "korenet-akskoreneet-flashloan-service",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-flashloan(2ep)"
+  },
+  {
+   "route": "governance.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-governance-governance",
+   "loserSvc": "korenet-akskoreneet-governance-governance",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-governance(2ep)"
+  },
+  {
+   "route": "vector-api.korenet.cloud /api/v1/vector-zulu/proposals",
+   "ingress": "korenet/korenet-api-vector-zulu",
+   "loserSvc": "korenet-api",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-korenet-api(2ep)"
+  },
+  {
+   "route": "koreoracle.korenet.cloud /",
+   "ingress": "korenet/koreoracle",
+   "loserSvc": "koreoracle",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koreoracle(1ep)"
+  },
+  {
+   "route": "korepay.korenet.cloud /",
+   "ingress": "korenet/korepay",
+   "loserSvc": "korepay",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korepay(1ep)"
+  },
+  {
+   "route": "korequantum-grpc.korenet.cloud /",
+   "ingress": "korenet/korequantum-grpc",
+   "loserSvc": "korequantum",
+   "loserEps": 3,
+   "winner": "korenet/korenet-akskoreneet-korequantum(3ep)"
+  },
+  {
+   "route": "korerouter.korenet.cloud /",
+   "ingress": "korenet/korerouter",
+   "loserSvc": "korerouter",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korerouter(1ep)"
+  },
+  {
+   "route": "sshdelivery.korenet.cloud /",
+   "ingress": "korenet/koresshdelivery",
+   "loserSvc": "koresshdelivery",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koresshdelivery(1ep)"
+  },
+  {
+   "route": "sshdelivery-grpc.korenet.cloud /",
+   "ingress": "korenet/koresshdelivery-grpc",
+   "loserSvc": "koresshdelivery",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-koresshdelivery(1ep)"
+  },
+  {
+   "route": "korevalues.korenet.cloud /",
+   "ingress": "korenet/korevalues",
+   "loserSvc": "korevalues",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-korevalues(1ep)"
+  },
+  {
+   "route": "liquiditycard.korenet.cloud /",
+   "ingress": "korenet/liquiditycard",
+   "loserSvc": "liquiditycard",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-liquiditycard(1ep)"
+  },
+  {
+   "route": "microsoftfabric-integration.korenet.cloud /",
+   "ingress": "korenet/microsoftfabric-integration",
+   "loserSvc": "microsoftfabric-integration",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-microsoftfabric-integration(1ep)"
+  },
+  {
+   "route": "monitoring.korenet.cloud /",
+   "ingress": "korenet/monitoring",
+   "loserSvc": "monitoring",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-monitoring(1ep)"
+  },
+  {
+   "route": "morrison.korenet.cloud /",
+   "ingress": "korenet/morrison",
+   "loserSvc": "morrison",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-morrison(1ep)"
+  },
+  {
+   "route": "nomfc-community.korenet.cloud /",
+   "ingress": "korenet/nomfc-community",
+   "loserSvc": "nomfc-community",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-nomfc-community(1ep)"
+  },
+  {
+   "route": "nvidiaaifoundry-integration.korenet.cloud /",
+   "ingress": "korenet/nvidiaaifoundry-integration",
+   "loserSvc": "nvidiaaifoundry-integration",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-nvidiaaifoundry-integration(1ep)"
+  },
+  {
+   "route": "omnifinal.korenet.cloud /",
+   "ingress": "korenetprod/korenet-omnifinal-mx",
+   "loserSvc": "korenet-omnifinal-mx",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-omnifinal-mx(1ep)"
+  },
+  {
+   "route": "one-korenet.korenet.cloud /",
+   "ingress": "korenet/one-korenet",
+   "loserSvc": "one-korenet",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-one-korenet(1ep)"
+  },
+  {
+   "route": "physical-storage-network.korenet.cloud /",
+   "ingress": "korenet/physical-storage-network",
+   "loserSvc": "physical-storage-network",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-physical-storage-network(1ep)"
+  },
+  {
+   "route": "prometheus.korenet.cloud /",
+   "ingress": "korenet/prometheus",
+   "loserSvc": "prometheus",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-prometheus(1ep)"
+  },
+  {
+   "route": "reconciliation-cron.korenet.cloud /",
+   "ingress": "korenet/reconciliation-cron",
+   "loserSvc": "reconciliation-cron",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-reconciliation-cron(1ep)"
+  },
+  {
+   "route": "satellite-verification.korenet.cloud /",
+   "ingress": "korenet/satellite-verification",
+   "loserSvc": "satellite-verification",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-satellite-verification(1ep)"
+  },
+  {
+   "route": "ledger-finality.korenet.cloud /",
+   "ingress": "korenet/sentinel-ledger-finality",
+   "loserSvc": "sentinel-ledger-finality",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-sentinel-ledger-finality(1ep)"
+  },
+  {
+   "route": "shadow-balancing.korenet.cloud /",
+   "ingress": "korenet/shadow-balancing",
+   "loserSvc": "shadow-balancing",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-shadow-balancing(1ep)"
+  },
+  {
+   "route": "signalr-integration.korenet.cloud /",
+   "ingress": "korenet/signalr-integration",
+   "loserSvc": "signalr-integration",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-signalr-integration(1ep)"
+  },
+  {
+   "route": "skr-issuance.korenet.cloud /",
+   "ingress": "korenet/skr-issuance",
+   "loserSvc": "skr-issuance",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-skr-issuance(1ep)"
+  },
+  {
+   "route": "sniffsniff.korenet.cloud /",
+   "ingress": "korenet/sniffsniff",
+   "loserSvc": "sniffsniff",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-sniffsniff(1ep)"
+  },
+  {
+   "route": "stablecoin.korenet.cloud /",
+   "ingress": "korenet/stablecoin",
+   "loserSvc": "stablecoin",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-stablecoin(1ep)"
+  },
+  {
+   "route": "sustainable-gold.korenet.cloud /",
+   "ingress": "korenet/sustainable-gold",
+   "loserSvc": "sustainable-gold",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-sustainable-gold(1ep)"
+  },
+  {
+   "route": "teams-grpc.korenet.cloud /",
+   "ingress": "korenet/korenet-akskoreneet-teams-teams-integration-grpc",
+   "loserSvc": "korenet-akskoreneet-teams-teams-integration",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-teams-integration(2ep)"
+  },
+  {
+   "route": "teams-grpc.korenet.cloud /",
+   "ingress": "korenet/teams-integration-grpc",
+   "loserSvc": "teams-integration",
+   "loserEps": 2,
+   "winner": "korenet/korenet-akskoreneet-teams-integration(2ep)"
+  },
+  {
+   "route": "ual.korenet.cloud /",
+   "ingress": "korenet/ual",
+   "loserSvc": "ual",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-ual(1ep)"
+  },
+  {
+   "route": "ufg.korenet.cloud /",
+   "ingress": "korenet/ufg",
+   "loserSvc": "ufg",
+   "loserEps": 10,
+   "winner": "korenet/korenet-akskoreneet-ufg(10ep)"
+  },
+  {
+   "route": "vale.korenet.cloud /",
+   "ingress": "korenet/vale",
+   "loserSvc": "vale",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-vale(1ep)"
+  },
+  {
+   "route": "validation.korenet.cloud /",
+   "ingress": "korenet/validation",
+   "loserSvc": "validation",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-validation(1ep)"
+  },
+  {
+   "route": "watchdog.korenet.cloud /",
+   "ingress": "korenet/watchdog",
+   "loserSvc": "watchdog",
+   "loserEps": 1,
+   "winner": "korenet/korenet-akskoreneet-watchdog(1ep)"
+  }
+ ],
+ "edit": [],
+ "manual": [
+  {
+   "route": "activation.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "activation",
+     "korenet-activation",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-activation",
+     "korenet-akskoreneet-activation",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "cards.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "ai-chat-cards",
+     "customer-portal",
+     1
+    ],
+    [
+     "korenet",
+     "cards-portal",
+     "cards-portal",
+     2
+    ]
+   ]
+  },
+  {
+   "route": "atomicswap.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "atomicswap",
+     "atomicswap",
+     2
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-atomicswap",
+     "korenet-akskoreneet-atomicswap",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "celestial.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "cqo",
+     "korenet-api",
+     2
+    ],
+    [
+     "korenet",
+     "cqo",
+     "cqo",
+     2
+    ]
+   ]
+  },
+  {
+   "route": "celestial-grpc.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "cqo-grpc",
+     "korenet-api",
+     2
+    ],
+    [
+     "korenet",
+     "cqo-grpc",
+     "cqo",
+     2
+    ]
+   ]
+  },
+  {
+   "route": "cryptohostservice.module.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "cryptohostservice-module",
+     "cryptohostservice",
+     1
+    ],
+    [
+     "korenet",
+     "cryptohostservice-module",
+     "cryptohostservice-module",
+     1
+    ],
+    [
+     "korenetprod",
+     "cryptohostservice-module",
+     "cryptohostservice-module",
+     1
+    ]
+   ]
+  },
+  {
+   "route": "fnb.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "elite-bank",
+     "elite-bank",
+     1
+    ],
+    [
+     "korenet",
+     "elite-bank",
+     "elite-bank",
+     2
+    ],
+    [
+     "korenet",
+     "korenet-portal",
+     "korenet-portal",
+     2
+    ]
+   ]
+  },
+  {
+   "route": "exchange.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "exchange-dashboard",
+     "exchange-dashboard",
+     1
+    ],
+    [
+     "default",
+     "fleet-portals-canonical",
+     "exchange-dashboard",
+     1
+    ],
+    [
+     "korenet",
+     "exchange-dashboard",
+     "exchange-dashboard",
+     0
+    ],
+    [
+     "korenet",
+     "koreexchange",
+     "koreexchange",
+     1
+    ]
+   ]
+  },
+  {
+   "route": "exchangeliquidity.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "exchangeliquidity",
+     "exchangeliquidity",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-exchangeliquidity",
+     "korenet-akskoreneet-exchangeliquidity",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "flashloan.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "flashloan",
+     "flashloan",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-flashloan",
+     "korenet-akskoreneet-flashloan",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "genesisblock07.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "genesisblock07",
+     "genesisblock07",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-genesisblock07",
+     "korenet-akskoreneet-genesisblock07",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "isdo.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "isdo",
+     "isdo",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-isdo",
+     "korenet-akskoreneet-isdo",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "keymanager.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "keymanager",
+     "korenet-api",
+     2
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-keymanager",
+     "korenet-akskoreneet-keymanager",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "korehq-backend.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "korehq",
+     "korehq",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-korehq",
+     "korenet-akskoreneet-korehq",
+     0
+    ],
+    [
+     "korenet",
+     "korenet-akskoreneet-korehq",
+     "korenet-akskoreneet-korehq",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "ledger.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "koreledger",
+     "ledger-dashboard",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-koreledger",
+     "korenet-akskoreneet-koreledger",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "blockchain-monitor-grpc.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "korenet-blockchain-monitor-grpc",
+     "blockchain-monitor-grpc",
+     1
+    ],
+    [
+     "korenet",
+     "blockchain-monitor-grpc",
+     "blockchain-monitor",
+     1
+    ],
+    [
+     "korenetprod",
+     "blockchain-monitor-grpc",
+     "blockchain-monitor",
+     1
+    ]
+   ]
+  },
+  {
+   "route": "cardorchestrator.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "korenet-cardorchestrator",
+     "cardorchestrator",
+     1
+    ],
+    [
+     "korenet",
+     "korecardorchestrator",
+     "korecardorchestrator",
+     3
+    ]
+   ]
+  },
+  {
+   "route": "korechain-rpc.kore.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "korenet-korechain-rpc-kore",
+     "korechain-rpc",
+     1
+    ],
+    [
+     "korenetprod",
+     "korechain-besu",
+     "korechain-besu-xns",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "stripe-injector.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "korenet-stripe-webhook-injector",
+     "korenet-stripe-webhook-injector",
+     1
+    ],
+    [
+     "korenet",
+     "korenet-akskoreneet-stripe-webhook-injector",
+     "korenet-akskoreneet-stripe-webhook-injector",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "ull.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "korenet-ull",
+     "korenet-ull",
+     3
+    ],
+    [
+     "korenet",
+     "ull",
+     "ull",
+     1
+    ]
+   ]
+  },
+  {
+   "route": "korenow.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "korenow",
+     "korenow",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-korenow",
+     "korenet-akskoreneet-korenow",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "swiftnet.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "koreswiftnet",
+     "koreswiftnet",
+     3
+    ],
+    [
+     "korenet",
+     "korenet-akskoreneet-koreswiftnet",
+     "korenet-akskoreneet-koreswiftnet",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "m1tokendeployment.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "m1tokendeployment",
+     "m1tokendeployment",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-m1tokendeployment",
+     "korenet-akskoreneet-m1tokendeployment",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "moneysupply.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "moneysupply",
+     "moneysupply",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-moneysupply",
+     "korenet-akskoreneet-moneysupply",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "one.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "one-dashboard",
+     "one-korenet",
+     2
+    ],
+    [
+     "default",
+     "onekore",
+     "one-korenet",
+     2
+    ],
+    [
+     "korenet",
+     "one-dashboard",
+     "one-dashboard",
+     1
+    ]
+   ]
+  },
+  {
+   "route": "posting.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "posting",
+     "korenet-posting",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-posting",
+     "korenet-akskoreneet-posting",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "koretreasury.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "treasury",
+     "treasury",
+     1
+    ],
+    [
+     "korenet",
+     "korenet-akskoreneet-treasury",
+     "korenet-akskoreneet-treasury",
+     0
+    ],
+    [
+     "korenetprod",
+     "korenet-treasury",
+     "korenet-treasury",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "treasury-grpc.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "treasury-grpc",
+     "treasury",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-treasury-grpc",
+     "korenet-akskoreneet-treasury",
+     0
+    ],
+    [
+     "korenet",
+     "korenet-akskoreneet-treasury-grpc",
+     "korenet-akskoreneet-treasury",
+     0
+    ],
+    [
+     "korenetprod",
+     "korenet-treasury-grpc",
+     "korenet-treasury",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "koretreasury-grpc.korenet.cloud /",
+   "refs": [
+    [
+     "default",
+     "treasury-grpc",
+     "treasury",
+     1
+    ],
+    [
+     "korenet-umbrella",
+     "korenet-akskoreneet-treasury-grpc",
+     "korenet-akskoreneet-treasury",
+     0
+    ],
+    [
+     "korenet",
+     "korenet-akskoreneet-treasury-grpc",
+     "korenet-akskoreneet-treasury",
+     0
+    ],
+    [
+     "korenetprod",
+     "korenet-treasury-grpc",
+     "korenet-treasury",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "migration-runner.korenet.cloud /",
+   "refs": [
+    [
+     "korenet",
+     "korenet-akskoreneet-migration-runner",
+     "korenet-akskoreneet-migration-runner",
+     0
+    ],
+    [
+     "korenet",
+     "migration-runner",
+     "migration-runner",
+     0
+    ]
+   ]
+  },
+  {
+   "route": "treasury-dashboard-build.korenet.cloud /",
+   "refs": [
+    [
+     "korenet",
+     "korenet-akskoreneet-treasury-dashboard-build",
+     "korenet-akskoreneet-treasury-dashboard-build",
+     0
+    ],
+    [
+     "korenet",
+     "treasury-dashboard-build",
+     "treasury-dashboard-build",
+     0
+    ]
+   ]
+  }
+ ]
+}
