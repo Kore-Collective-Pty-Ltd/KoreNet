@@ -1,0 +1,1972 @@
+{
+ "record": "stage12-rehearsal-dry-verify",
+ "correlationId": "STAGE12-REHEARSAL-20260929-DRYRUN",
+ "capturedAt": "2026-09-29T22:49:14.899310+00:00",
+ "runbook": "RB-GODMODE-ORCH-DRYVERIFY-001",
+ "script": "Scripts/execute_godmode_autonomous_orchestrator.py",
+ "mode": "DRY_RUN (KORENET_DRY_RUN=true) \u2014 EVERY API call mocked; no network, no payment, no state change",
+ "allMocked": true,
+ "NOT_PRODUCTION_EVIDENCE": "All UETRs, KoreIDs, references and COMPLETED statuses in resultPayload are simulated; this file is rehearsal evidence only and must never be cited as execution proof.",
+ "resultSha256": "fcf606a44104f8e81fd5f7e186591aa2971d891adc2b2e9d9f03ecdabb58daa1",
+ "summary": {
+  "phasesReported": 15,
+  "durationSeconds": 0.066118,
+  "completedAt": "2026-09-29T22:48:50.156267+00:00",
+  "pdfReport": "GODMODE_ORCHESTRATION_REPORT_20260929_224850.pdf (local temp, not archived)"
+ },
+ "resultPayload": {
+  "orchestrator": "GODMODE_AUTONOMOUS",
+  "version": "7.7.7",
+  "godmode": true,
+  "global_autonomy_state": "ACTIVE",
+  "started_at": "2026-09-29T22:48:50.090149+00:00",
+  "phases": {
+   "LARA_LAVI_TRUST_PAYMENTS": {
+    "phase": "LARA_LAVI_TRUST_PAYMENTS",
+    "status": "COMPLETED",
+    "payments": [
+     {
+      "payment_number": "0A",
+      "kore_id": "KORE-TXN-09292650/F2AE-890B",
+      "uetr": "75903cf1-6e61-4d2a-8a7c-d0c0eb55ac97",
+      "eft_reference": "EFT202609292130094",
+      "sarb_reference": "SARB-20260929-30094",
+      "mx_message_id": "MX-20260929-C537FAEA1EF8",
+      "pacs008_id": "PACS008-20260929224850-343CD462",
+      "amount": 250000.0,
+      "currency": "USD",
+      "rail": "SWIFT",
+      "beneficiary": {
+       "name": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+       "bank_name": "Bank of America",
+       "swift_bic": "BOFAUS3N",
+       "ach_routing": "125000024",
+       "wire_routing": "026009593",
+       "account_number": "138135116634",
+       "account_type": "TRUST_IOLTA",
+       "country": "US",
+       "address": "999 N Northlake Way, Suite 207, Seattle, WA 98103",
+       "phone": "206.551.9847",
+       "email": "lara@medialawgroup.net"
+      },
+      "steps": [
+       {
+        "step": "SWIFT_RAIL_SELECTION",
+        "rail": "SWIFT",
+        "gateway": "SWIFT International Wire",
+        "beneficiary_swift": "BOFAUS3N",
+        "wire_routing": "026009593",
+        "status": "SELECTED",
+        "timestamp": "2026-09-29T22:48:50.094312+00:00"
+       },
+       {
+        "step": "PACS008_MX_GENERATION",
+        "message_id": "MX-20260929-C537FAEA1EF8",
+        "pacs008_id": "PACS008-20260929224850-343CD462",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.094415+00:00"
+       },
+       {
+        "step": "NODE_DESK_SUBMISSION",
+        "status": "SUBMITTED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.094518+00:00"
+       },
+       {
+        "step": "RAIL_SUBMISSION",
+        "rail": "SWIFT",
+        "gateway": "SWIFT International Wire",
+        "api_success": true,
+        "rail_reference": "MOCK-A8F24AE20A2A",
+        "timestamp": "2026-09-29T22:48:50.094693+00:00"
+       },
+       {
+        "step": "RAIL_ACKNOWLEDGMENT",
+        "status": "ACKNOWLEDGED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.094976+00:00"
+       },
+       {
+        "step": "CLEARING",
+        "status": "CLEARED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.095191+00:00"
+       },
+       {
+        "step": "SETTLEMENT",
+        "settlement_type": "T+0",
+        "status": "SETTLED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.095340+00:00"
+       },
+       {
+        "step": "NODE_DESK_CROSSING",
+        "status": "FINAL",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.095468+00:00"
+       },
+       {
+        "step": "ULL_BROADCAST",
+        "status": "BROADCAST",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.098646+00:00"
+       }
+      ],
+      "errors": [],
+      "lick_signatures": 84,
+      "uv_broadcasts": 31,
+      "omnifinal_phases": [
+       {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "api_success": true
+       }
+      ],
+      "status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "visibility_state": "SPENDABLE",
+      "node_desk_status": "FINAL",
+      "pasa_rail_crossed": true,
+      "critical_api_results": {
+       "rail_submission": true,
+       "settlement": true,
+       "node_desk_crossing": true
+      },
+      "completed_at": "2026-09-29T22:48:50.098656+00:00"
+     },
+     {
+      "payment_number": "0B",
+      "kore_id": "KORE-TXN-09292650/307B-831F",
+      "uetr": "568745c2-68b7-48e5-9f6d-ce5c1f05053a",
+      "eft_reference": "EFT202609292130098",
+      "sarb_reference": "SARB-20260929-30098",
+      "mx_message_id": "MX-20260929-F12859B34DF6",
+      "pacs008_id": "PACS008-20260929224850-99596D55",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "rail": "SWIFT",
+      "beneficiary": {
+       "name": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+       "bank_name": "Wells Fargo",
+       "swift_bic": "WFBIUS6S",
+       "domestic_wire_routing": "121000248",
+       "direct_deposit_routing": "125008547",
+       "account_number": "2861998850",
+       "account_type": "TRUST_IOLTA",
+       "country": "US",
+       "fdic_cert": "3511",
+       "branch": "Lake City Branch, 12739 Lake City Way NE, Seattle, WA 98125",
+       "phone": "206.365.4728",
+       "email": "lara@medialawgroup.net"
+      },
+      "steps": [
+       {
+        "step": "SWIFT_RAIL_SELECTION",
+        "rail": "SWIFT",
+        "gateway": "SWIFT International Wire",
+        "beneficiary_swift": "WFBIUS6S",
+        "wire_routing": "",
+        "status": "SELECTED",
+        "timestamp": "2026-09-29T22:48:50.098965+00:00"
+       },
+       {
+        "step": "PACS008_MX_GENERATION",
+        "message_id": "MX-20260929-F12859B34DF6",
+        "pacs008_id": "PACS008-20260929224850-99596D55",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.099064+00:00"
+       },
+       {
+        "step": "NODE_DESK_SUBMISSION",
+        "status": "SUBMITTED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.099157+00:00"
+       },
+       {
+        "step": "RAIL_SUBMISSION",
+        "rail": "SWIFT",
+        "gateway": "SWIFT International Wire",
+        "api_success": true,
+        "rail_reference": "MOCK-DBA6195CB2BD",
+        "timestamp": "2026-09-29T22:48:50.099244+00:00"
+       },
+       {
+        "step": "RAIL_ACKNOWLEDGMENT",
+        "status": "ACKNOWLEDGED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.099350+00:00"
+       },
+       {
+        "step": "CLEARING",
+        "status": "CLEARED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.099442+00:00"
+       },
+       {
+        "step": "SETTLEMENT",
+        "settlement_type": "T+0",
+        "status": "SETTLED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.099638+00:00"
+       },
+       {
+        "step": "NODE_DESK_CROSSING",
+        "status": "FINAL",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.099752+00:00"
+       },
+       {
+        "step": "ULL_BROADCAST",
+        "status": "BROADCAST",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.102337+00:00"
+       }
+      ],
+      "errors": [],
+      "lick_signatures": 84,
+      "uv_broadcasts": 31,
+      "omnifinal_phases": [
+       {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "api_success": true
+       }
+      ],
+      "status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "visibility_state": "SPENDABLE",
+      "node_desk_status": "FINAL",
+      "pasa_rail_crossed": true,
+      "critical_api_results": {
+       "rail_submission": true,
+       "settlement": true,
+       "node_desk_crossing": true
+      },
+      "completed_at": "2026-09-29T22:48:50.102347+00:00"
+     },
+     {
+      "payment_number": "0C",
+      "kore_id": "KORE-TXN-09292650/67C8-B2C3",
+      "uetr": "0e0adb55-0531-461a-bb0a-06d35b28e0a1",
+      "eft_reference": "EFT202609292130102",
+      "sarb_reference": "SARB-20260929-30102",
+      "mx_message_id": "MX-20260929-6AD7252DDE72",
+      "pacs008_id": "PACS008-20260929224850-A2BF161D",
+      "amount": 3500000.0,
+      "currency": "USD",
+      "rail": "SWIFT",
+      "beneficiary": {
+       "name": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+       "bank_name": "Bank of America",
+       "swift_bic": "BOFAUS3N",
+       "ach_routing": "125000024",
+       "wire_routing": "026009593",
+       "account_number": "138135116634",
+       "account_type": "TRUST_IOLTA",
+       "country": "US",
+       "email": "lara@medialawgroup.net"
+      },
+      "steps": [
+       {
+        "step": "SWIFT_RAIL_SELECTION",
+        "rail": "SWIFT",
+        "gateway": "SWIFT International Wire",
+        "beneficiary_swift": "BOFAUS3N",
+        "wire_routing": "026009593",
+        "status": "SELECTED",
+        "timestamp": "2026-09-29T22:48:50.102623+00:00"
+       },
+       {
+        "step": "PACS008_MX_GENERATION",
+        "message_id": "MX-20260929-6AD7252DDE72",
+        "pacs008_id": "PACS008-20260929224850-A2BF161D",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.102708+00:00"
+       },
+       {
+        "step": "NODE_DESK_SUBMISSION",
+        "status": "SUBMITTED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.102797+00:00"
+       },
+       {
+        "step": "RAIL_SUBMISSION",
+        "rail": "SWIFT",
+        "gateway": "SWIFT International Wire",
+        "api_success": true,
+        "rail_reference": "MOCK-EBCEEF0C3CB1",
+        "timestamp": "2026-09-29T22:48:50.102883+00:00"
+       },
+       {
+        "step": "RAIL_ACKNOWLEDGMENT",
+        "status": "ACKNOWLEDGED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.102960+00:00"
+       },
+       {
+        "step": "CLEARING",
+        "status": "CLEARED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.103045+00:00"
+       },
+       {
+        "step": "SETTLEMENT",
+        "settlement_type": "T+0",
+        "status": "SETTLED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.103143+00:00"
+       },
+       {
+        "step": "NODE_DESK_CROSSING",
+        "status": "FINAL",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.103258+00:00"
+       },
+       {
+        "step": "ULL_BROADCAST",
+        "status": "BROADCAST",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.106134+00:00"
+       }
+      ],
+      "errors": [],
+      "lick_signatures": 84,
+      "uv_broadcasts": 31,
+      "omnifinal_phases": [
+       {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "api_success": true
+       }
+      ],
+      "status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "visibility_state": "SPENDABLE",
+      "node_desk_status": "FINAL",
+      "pasa_rail_crossed": true,
+      "critical_api_results": {
+       "rail_submission": true,
+       "settlement": true,
+       "node_desk_crossing": true
+      },
+      "completed_at": "2026-09-29T22:48:50.106141+00:00"
+     },
+     {
+      "payment_number": "0D",
+      "kore_id": "KORE-TXN-09292650/28F6-5AEF",
+      "uetr": "9de9f8dc-5b89-40b9-bc12-a22fbb8e11f4",
+      "eft_reference": "EFT202609292130106",
+      "sarb_reference": "SARB-20260929-30106",
+      "mx_message_id": "MX-20260929-5D7490499B31",
+      "pacs008_id": "PACS008-20260929224850-8218A29A",
+      "amount": 5000000.0,
+      "currency": "USD",
+      "rail": "SWIFT",
+      "beneficiary": {
+       "name": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+       "bank_name": "Bank of America",
+       "swift_bic": "BOFAUS3N",
+       "ach_routing": "125000024",
+       "wire_routing": "026009593",
+       "account_number": "138135116634",
+       "account_type": "TRUST_IOLTA",
+       "country": "US",
+       "email": "lara@medialawgroup.net"
+      },
+      "steps": [
+       {
+        "step": "SWIFT_RAIL_SELECTION",
+        "rail": "SWIFT",
+        "gateway": "SWIFT International Wire",
+        "beneficiary_swift": "BOFAUS3N",
+        "wire_routing": "026009593",
+        "status": "SELECTED",
+        "timestamp": "2026-09-29T22:48:50.106420+00:00"
+       },
+       {
+        "step": "PACS008_MX_GENERATION",
+        "message_id": "MX-20260929-5D7490499B31",
+        "pacs008_id": "PACS008-20260929224850-8218A29A",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.106512+00:00"
+       },
+       {
+        "step": "NODE_DESK_SUBMISSION",
+        "status": "SUBMITTED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.106605+00:00"
+       },
+       {
+        "step": "RAIL_SUBMISSION",
+        "rail": "SWIFT",
+        "gateway": "SWIFT International Wire",
+        "api_success": true,
+        "rail_reference": "MOCK-59AC890DBF19",
+        "timestamp": "2026-09-29T22:48:50.106697+00:00"
+       },
+       {
+        "step": "RAIL_ACKNOWLEDGMENT",
+        "status": "ACKNOWLEDGED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.106787+00:00"
+       },
+       {
+        "step": "CLEARING",
+        "status": "CLEARED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.106875+00:00"
+       },
+       {
+        "step": "SETTLEMENT",
+        "settlement_type": "T+0",
+        "status": "SETTLED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.106959+00:00"
+       },
+       {
+        "step": "NODE_DESK_CROSSING",
+        "status": "FINAL",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.107038+00:00"
+       },
+       {
+        "step": "ULL_BROADCAST",
+        "status": "BROADCAST",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.110071+00:00"
+       }
+      ],
+      "errors": [],
+      "lick_signatures": 84,
+      "uv_broadcasts": 31,
+      "omnifinal_phases": [
+       {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "api_success": true
+       }
+      ],
+      "status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "visibility_state": "SPENDABLE",
+      "node_desk_status": "FINAL",
+      "pasa_rail_crossed": true,
+      "critical_api_results": {
+       "rail_submission": true,
+       "settlement": true,
+       "node_desk_crossing": true
+      },
+      "completed_at": "2026-09-29T22:48:50.110079+00:00"
+     }
+    ],
+    "total_amount": 1008750000.0,
+    "currency": "USD",
+    "beneficiary": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+    "accounts": {
+     "bank_of_america": "138135116634 / BOFAUS3N",
+     "wells_fargo": "2861998850 / WFBIUS6S"
+    },
+    "completed_at": "2026-09-29T22:48:50.110165+00:00"
+   },
+   "DOMESTIC_PAYMENTS_3_4_5": {
+    "phase": "DOMESTIC_PAYMENTS_3_4_5",
+    "status": "COMPLETED",
+    "payments": [
+     {
+      "payment_number": "3",
+      "kore_id": "KORE-TXN-09292650/57FA-D132",
+      "uetr": "f372a591-ec69-4e76-8c23-cdb51c0758d5",
+      "eft_reference": "EFT202609292130110",
+      "sarb_reference": "SARB-20260929-30110",
+      "mx_message_id": "MX-20260929-C2A2FE566D26",
+      "pacs008_id": "PACS008-20260929224850-72848B00",
+      "amount": 20000000000.0,
+      "currency": "ZAR",
+      "rail": "SWIFT",
+      "beneficiary": {
+       "name": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+       "bank_name": "Bank of America",
+       "swift_bic": "BOFAUS3N",
+       "wire_routing": "026009593",
+       "account_number": "138135116634",
+       "account_type": "TRUST_IOLTA",
+       "country": "US",
+       "email": "lara@medialawgroup.net"
+      },
+      "steps": [
+       {
+        "step": "SWIFT_RAIL_SELECTION",
+        "rail": "SWIFT",
+        "gateway": "SWIFT International Wire",
+        "beneficiary_swift": "BOFAUS3N",
+        "wire_routing": "026009593",
+        "status": "SELECTED",
+        "timestamp": "2026-09-29T22:48:50.111042+00:00"
+       },
+       {
+        "step": "PACS008_MX_GENERATION",
+        "message_id": "MX-20260929-C2A2FE566D26",
+        "pacs008_id": "PACS008-20260929224850-72848B00",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.111190+00:00"
+       },
+       {
+        "step": "NODE_DESK_SUBMISSION",
+        "status": "SUBMITTED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.111295+00:00"
+       },
+       {
+        "step": "RAIL_SUBMISSION",
+        "rail": "SWIFT",
+        "gateway": "SWIFT International Wire",
+        "api_success": true,
+        "rail_reference": "MOCK-A8636CE8686F",
+        "timestamp": "2026-09-29T22:48:50.111388+00:00"
+       },
+       {
+        "step": "RAIL_ACKNOWLEDGMENT",
+        "status": "ACKNOWLEDGED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.111473+00:00"
+       },
+       {
+        "step": "CLEARING",
+        "status": "CLEARED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.111560+00:00"
+       },
+       {
+        "step": "SETTLEMENT",
+        "settlement_type": "T+0",
+        "status": "SETTLED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.111681+00:00"
+       },
+       {
+        "step": "NODE_DESK_CROSSING",
+        "status": "FINAL",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.111767+00:00"
+       },
+       {
+        "step": "ULL_BROADCAST",
+        "status": "BROADCAST",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.114233+00:00"
+       }
+      ],
+      "errors": [],
+      "lick_signatures": 84,
+      "uv_broadcasts": 31,
+      "omnifinal_phases": [
+       {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "api_success": true
+       }
+      ],
+      "status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "visibility_state": "SPENDABLE",
+      "node_desk_status": "FINAL",
+      "pasa_rail_crossed": true,
+      "critical_api_results": {
+       "rail_submission": true,
+       "settlement": true,
+       "node_desk_crossing": true
+      },
+      "completed_at": "2026-09-29T22:48:50.114241+00:00"
+     },
+     {
+      "payment_number": "4",
+      "kore_id": "KORE-TXN-09292650/A056-66C8",
+      "uetr": "ecac17a1-97fe-4a96-824d-6896f8e7e6ad",
+      "eft_reference": "EFT202609292130114",
+      "sarb_reference": "SARB-20260929-30114",
+      "mx_message_id": "MX-20260929-E64BB8AD0F76",
+      "pacs008_id": "PACS008-20260929224850-9528155A",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "rail": "SAMOS",
+      "beneficiary": {
+       "name": "BW Maiden",
+       "bank_name": "First National Bank",
+       "swift_bic": "FIRNZAJJ",
+       "branch_code": "250655",
+       "account_number": "63143136273",
+       "account_type": "CHEQUES",
+       "country": "ZA"
+      },
+      "steps": [
+       {
+        "step": "PASA_RAIL_SELECTION",
+        "rail": "SAMOS",
+        "gateway": "SARB SAMOS Gateway",
+        "status": "SELECTED",
+        "timestamp": "2026-09-29T22:48:50.114522+00:00"
+       },
+       {
+        "step": "PACS008_MX_GENERATION",
+        "message_id": "MX-20260929-E64BB8AD0F76",
+        "pacs008_id": "PACS008-20260929224850-9528155A",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.114665+00:00"
+       },
+       {
+        "step": "NODE_DESK_SUBMISSION",
+        "status": "SUBMITTED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.114755+00:00"
+       },
+       {
+        "step": "RAIL_SUBMISSION",
+        "rail": "SAMOS",
+        "gateway": "SARB SAMOS Gateway",
+        "api_success": true,
+        "rail_reference": "MOCK-BD8D52399936",
+        "timestamp": "2026-09-29T22:48:50.114849+00:00"
+       },
+       {
+        "step": "RAIL_ACKNOWLEDGMENT",
+        "status": "ACKNOWLEDGED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.114932+00:00"
+       },
+       {
+        "step": "CLEARING",
+        "status": "CLEARED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.115018+00:00"
+       },
+       {
+        "step": "SETTLEMENT",
+        "settlement_type": "T+0",
+        "status": "SETTLED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.115100+00:00"
+       },
+       {
+        "step": "NODE_DESK_CROSSING",
+        "status": "FINAL",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.115207+00:00"
+       },
+       {
+        "step": "ULL_BROADCAST",
+        "status": "BROADCAST",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.117605+00:00"
+       }
+      ],
+      "errors": [],
+      "lick_signatures": 84,
+      "uv_broadcasts": 31,
+      "omnifinal_phases": [
+       {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "api_success": true
+       }
+      ],
+      "status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "visibility_state": "SPENDABLE",
+      "node_desk_status": "FINAL",
+      "pasa_rail_crossed": true,
+      "critical_api_results": {
+       "rail_submission": true,
+       "settlement": true,
+       "node_desk_crossing": true
+      },
+      "completed_at": "2026-09-29T22:48:50.117611+00:00"
+     },
+     {
+      "payment_number": "5",
+      "kore_id": "KORE-TXN-09292650/0FAF-219D",
+      "uetr": "27756725-d35e-4afb-aacf-ba73b7e1da3e",
+      "eft_reference": "EFT202609292130117",
+      "sarb_reference": "SARB-20260929-30117",
+      "mx_message_id": "MX-20260929-A8419E6A1775",
+      "pacs008_id": "PACS008-20260929224850-8F2E1F52",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "rail": "SAMOS",
+      "beneficiary": {
+       "name": "Kore Chain",
+       "bank_name": "First National Bank",
+       "swift_bic": "FIRNZAJJ",
+       "branch_code": "250655",
+       "account_number": null,
+       "account_type": "CHEQUES",
+       "country": "ZA"
+      },
+      "steps": [
+       {
+        "step": "PASA_RAIL_SELECTION",
+        "rail": "SAMOS",
+        "gateway": "SARB SAMOS Gateway",
+        "status": "SELECTED",
+        "timestamp": "2026-09-29T22:48:50.117906+00:00"
+       },
+       {
+        "step": "PACS008_MX_GENERATION",
+        "message_id": "MX-20260929-A8419E6A1775",
+        "pacs008_id": "PACS008-20260929224850-8F2E1F52",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.118003+00:00"
+       },
+       {
+        "step": "NODE_DESK_SUBMISSION",
+        "status": "SUBMITTED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.118094+00:00"
+       },
+       {
+        "step": "RAIL_SUBMISSION",
+        "rail": "SAMOS",
+        "gateway": "SARB SAMOS Gateway",
+        "api_success": true,
+        "rail_reference": "MOCK-45F1175ACA65",
+        "timestamp": "2026-09-29T22:48:50.118185+00:00"
+       },
+       {
+        "step": "RAIL_ACKNOWLEDGMENT",
+        "status": "ACKNOWLEDGED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.118264+00:00"
+       },
+       {
+        "step": "CLEARING",
+        "status": "CLEARED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.118347+00:00"
+       },
+       {
+        "step": "SETTLEMENT",
+        "settlement_type": "T+0",
+        "status": "SETTLED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.118432+00:00"
+       },
+       {
+        "step": "NODE_DESK_CROSSING",
+        "status": "FINAL",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.118513+00:00"
+       },
+       {
+        "step": "ULL_BROADCAST",
+        "status": "BROADCAST",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.121293+00:00"
+       }
+      ],
+      "errors": [],
+      "lick_signatures": 84,
+      "uv_broadcasts": 31,
+      "omnifinal_phases": [
+       {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "api_success": true
+       }
+      ],
+      "status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "visibility_state": "SPENDABLE",
+      "node_desk_status": "FINAL",
+      "pasa_rail_crossed": true,
+      "critical_api_results": {
+       "rail_submission": true,
+       "settlement": true,
+       "node_desk_crossing": true
+      },
+      "completed_at": "2026-09-29T22:48:50.121301+00:00"
+     }
+    ],
+    "completed_at": "2026-09-29T22:48:50.121375+00:00"
+   },
+   "DUAL_PAYMENT_EXECUTION": {
+    "phase": "DUAL_PAYMENT_EXECUTION",
+    "status": "COMPLETED",
+    "payments": [
+     {
+      "payment_number": 1,
+      "kore_id": "KORE-TXN-09292650/592C-24E4",
+      "uetr": "88aedb49-097e-4ab5-bec5-4d283a7b4e1f",
+      "eft_reference": "EFT202609292130121",
+      "sarb_reference": "SARB-20260929-30121",
+      "mx_message_id": "MX-20260929-F6221D9C6069",
+      "pacs008_id": "PACS008-20260929224850-AD10FBA8",
+      "amount": 3000.0,
+      "currency": "ZAR",
+      "rail": "PayShap",
+      "beneficiary": {
+       "proxy": null,
+       "proxy_type": "MOBILE",
+       "bank_name": null,
+       "swift_bic": null,
+       "country": "ZA",
+       "name": null
+      },
+      "steps": [
+       {
+        "step": "PASA_RAIL_SELECTION",
+        "rail": "PayShap",
+        "gateway": "BankservAfrica PayShap Gateway",
+        "status": "SELECTED",
+        "timestamp": "2026-09-29T22:48:50.121792+00:00"
+       },
+       {
+        "step": "PACS008_MX_GENERATION",
+        "message_id": "MX-20260929-F6221D9C6069",
+        "pacs008_id": "PACS008-20260929224850-AD10FBA8",
+        "api_success": true,
+        "skipped": true,
+        "reason": "Domestic PayShap uses native messaging",
+        "timestamp": "2026-09-29T22:48:50.121836+00:00"
+       },
+       {
+        "step": "NODE_DESK_SUBMISSION",
+        "status": "SKIPPED",
+        "skipped": true,
+        "reason": "PayShap uses native rail endpoint in Step 4",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.121876+00:00"
+       },
+       {
+        "step": "RAIL_SUBMISSION",
+        "rail": "PayShap",
+        "gateway": "BankservAfrica PayShap Gateway",
+        "api_success": true,
+        "rail_reference": "MOCK-07A583BA31A9",
+        "timestamp": "2026-09-29T22:48:50.121974+00:00"
+       },
+       {
+        "step": "RAIL_ACKNOWLEDGMENT",
+        "status": "ACKNOWLEDGED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.122064+00:00"
+       },
+       {
+        "step": "CLEARING",
+        "status": "CLEARED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.122150+00:00"
+       },
+       {
+        "step": "SETTLEMENT",
+        "settlement_type": "T+0",
+        "status": "SETTLED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.122234+00:00"
+       },
+       {
+        "step": "NODE_DESK_CROSSING",
+        "status": "FINAL",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.122316+00:00"
+       },
+       {
+        "step": "ULL_BROADCAST",
+        "status": "BROADCAST",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.125596+00:00"
+       }
+      ],
+      "errors": [],
+      "lick_signatures": 84,
+      "uv_broadcasts": 31,
+      "omnifinal_phases": [
+       {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "api_success": true
+       }
+      ],
+      "status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "visibility_state": "SPENDABLE",
+      "node_desk_status": "FINAL",
+      "pasa_rail_crossed": true,
+      "critical_api_results": {
+       "rail_submission": true,
+       "settlement": true,
+       "node_desk_crossing": true
+      },
+      "completed_at": "2026-09-29T22:48:50.125607+00:00"
+     },
+     {
+      "payment_number": 2,
+      "kore_id": "KORE-TXN-09292650/8D36-FC7B",
+      "uetr": "c7b0e4d7-5645-4e79-ab3d-c7b8f8eeb625",
+      "eft_reference": "EFT202609292130125",
+      "sarb_reference": "SARB-20260929-30125",
+      "mx_message_id": "MX-20260929-5F7266CCE8E4",
+      "pacs008_id": "PACS008-20260929224850-9E5782E7",
+      "amount": 50000.0,
+      "currency": "ZAR",
+      "rail": "RTC",
+      "beneficiary": {
+       "name": null,
+       "bank_name": null,
+       "swift_bic": null,
+       "branch_code": null,
+       "account_number": null,
+       "account_type": "CHEQUES",
+       "country": "ZA"
+      },
+      "steps": [
+       {
+        "step": "PASA_RAIL_SELECTION",
+        "rail": "RTC",
+        "gateway": "BankservAfrica RTC Gateway",
+        "status": "SELECTED",
+        "timestamp": "2026-09-29T22:48:50.126038+00:00"
+       },
+       {
+        "step": "PACS008_MX_GENERATION",
+        "message_id": "MX-20260929-5F7266CCE8E4",
+        "pacs008_id": "PACS008-20260929224850-9E5782E7",
+        "api_success": true,
+        "skipped": true,
+        "reason": "Domestic RTC uses native messaging",
+        "timestamp": "2026-09-29T22:48:50.126092+00:00"
+       },
+       {
+        "step": "NODE_DESK_SUBMISSION",
+        "status": "SKIPPED",
+        "skipped": true,
+        "reason": "RTC uses native rail endpoint in Step 4",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.126153+00:00"
+       },
+       {
+        "step": "RAIL_SUBMISSION",
+        "rail": "RTC",
+        "gateway": "BankservAfrica RTC Gateway",
+        "api_success": true,
+        "rail_reference": "MOCK-83CD49237DD2",
+        "timestamp": "2026-09-29T22:48:50.126291+00:00"
+       },
+       {
+        "step": "RAIL_ACKNOWLEDGMENT",
+        "status": "ACKNOWLEDGED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.126397+00:00"
+       },
+       {
+        "step": "CLEARING",
+        "status": "CLEARED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.126485+00:00"
+       },
+       {
+        "step": "SETTLEMENT",
+        "settlement_type": "T+0",
+        "status": "SETTLED",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.126571+00:00"
+       },
+       {
+        "step": "NODE_DESK_CROSSING",
+        "status": "FINAL",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.126652+00:00"
+       },
+       {
+        "step": "ULL_BROADCAST",
+        "status": "BROADCAST",
+        "api_success": true,
+        "timestamp": "2026-09-29T22:48:50.129052+00:00"
+       }
+      ],
+      "errors": [],
+      "lick_signatures": 84,
+      "uv_broadcasts": 31,
+      "omnifinal_phases": [
+       {
+        "phase": "ENHANCE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "ORCHESTRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "CROSS_INTEGRATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "VALIDATE",
+        "status": "COMPLETED",
+        "api_success": true
+       },
+       {
+        "phase": "MONITOR",
+        "status": "COMPLETED",
+        "api_success": true
+       }
+      ],
+      "status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "visibility_state": "SPENDABLE",
+      "node_desk_status": "FINAL",
+      "pasa_rail_crossed": true,
+      "critical_api_results": {
+       "rail_submission": true,
+       "settlement": true,
+       "node_desk_crossing": true
+      },
+      "completed_at": "2026-09-29T22:48:50.129059+00:00"
+     }
+    ],
+    "total_amount": 53000.0,
+    "currency": "ZAR",
+    "completed_at": "2026-09-29T22:48:50.129122+00:00"
+   },
+   "GENESIS_ORCHESTRATOR": {
+    "phase": "GENESIS_ORCHESTRATOR",
+    "status": "SEALED",
+    "epoch_id": "GENESIS-EPOCH-20260929224850",
+    "seal_hash": "000600b6aca17085a450133baa9fe73a5cc5652534987ce178cbc18252531d6a",
+    "signals": {
+     "ledger_progression": {
+      "status": "GREEN",
+      "core_ledger": "SETTLED",
+      "kore_ledger": "VERIFIED"
+     },
+     "no_duplication": {
+      "status": "GREEN",
+      "duplicate_kore_ids": 0,
+      "duplicate_uetrs": 0
+     },
+     "bank_acks": {
+      "status": "GREEN",
+      "ops_ack_count": 2,
+      "swift_ack_count": 2
+     },
+     "error_buckets": {
+      "status": "GREEN",
+      "compliance_blocked": 0,
+      "schema_reject": 0,
+      "beneficiary_unmapped": 0
+     },
+     "human_gates": {
+      "status": "GREEN",
+      "tier_a_pending": 0,
+      "tier_a_acknowledged": 0,
+      "godmode_override": true
+     },
+     "audit_artifacts": {
+      "status": "GREEN",
+      "proof_packs_generated": 2,
+      "hashes_persisted": 2
+     }
+    },
+    "all_signals_green": true,
+    "system_states": {
+     "sentinel": {
+      "status": "ARMED",
+      "tier_c_b_auto": true,
+      "tier_a_human_ack": true
+     },
+     "krpt": {
+      "status": "LISTENING",
+      "passive_monitoring": true,
+      "firing_independently": false
+     },
+     "lick": {
+      "status": "VALIDATION_ONLY",
+      "dissolve_paths_enabled": false,
+      "wipe_paths_enabled": false
+     }
+    },
+    "genesis_api_result": true,
+    "completed_at": "2026-09-29T22:48:50.129526+00:00"
+   },
+   "SOVEREIGNTY_LEDGER_SYNC": {
+    "phase": "SOVEREIGNTY_ASSERTION_LEDGER_SYNC",
+    "status": "COMPLETED",
+    "sovereignty_asserted": true,
+    "ledgers_synced": [
+     {
+      "ledger": "CoreLedger",
+      "status": "SYNCED",
+      "api_success": true
+     },
+     {
+      "ledger": "KoreLedger",
+      "status": "SYNCED",
+      "api_success": true
+     },
+     {
+      "ledger": "SettlementLedger",
+      "status": "SYNCED",
+      "api_success": true
+     },
+     {
+      "ledger": "ComplianceLedger",
+      "status": "SYNCED",
+      "api_success": true
+     },
+     {
+      "ledger": "AuditLedger",
+      "status": "SYNCED",
+      "api_success": true
+     },
+     {
+      "ledger": "TreasuryLedger",
+      "status": "SYNCED",
+      "api_success": true
+     },
+     {
+      "ledger": "VaultLedger",
+      "status": "SYNCED",
+      "api_success": true
+     },
+     {
+      "ledger": "BlockchainLedger",
+      "status": "SYNCED",
+      "api_success": true
+     }
+    ],
+    "ull_perpetual": true,
+    "completed_at": "2026-09-29T22:48:50.130104+00:00"
+   },
+   "FLEET_MASTER_ORCHESTRATOR": {
+    "phase": "FLEET_DEPLOYMENT_MASTER_ORCHESTRATOR",
+    "status": "COMPLETED",
+    "fleet_deployed": true,
+    "fleet_components": [
+     "sentinel-fleet",
+     "gbcc-fleet",
+     "kors-fleet",
+     "korevault-fleet",
+     "korebridge-fleet",
+     "korepulse-fleet",
+     "korerouter-fleet",
+     "koresettlement-fleet",
+     "koreguard-fleet"
+    ],
+    "master_orchestrator_executed": true,
+    "lick_variants_applied": 84,
+    "uv_variants_applied": 31,
+    "quantum_global_audit": true,
+    "completed_at": "2026-09-29T22:48:50.130454+00:00"
+   },
+   "AI_ML_ORCHESTRATOR": {
+    "phase": "AI_ML_ORCHESTRATOR",
+    "status": "COMPLETED",
+    "models_active": [
+     "anomaly-detection",
+     "fraud-prediction",
+     "risk-scoring",
+     "liquidity-forecasting",
+     "settlement-optimization",
+     "compliance-screening",
+     "behavioral-analysis",
+     "hummingbird-level5-trace",
+     "quantum-risk-model"
+    ],
+    "api_success": true,
+    "completed_at": "2026-09-29T22:48:50.130637+00:00"
+   },
+   "AUTONOMOUS_SYSTEMS": {
+    "phase": "AUTONOMOUS_SYSTEMS_ACTIVATION",
+    "status": "COMPLETED",
+    "systems": [
+     {
+      "system": "SENTINEL",
+      "status": "ACTIVE",
+      "armed": true,
+      "autonomous": true,
+      "human_gate": false,
+      "api_success": true
+     },
+     {
+      "system": "GBCC",
+      "status": "ACTIVE",
+      "armed": true,
+      "autonomous": true,
+      "human_gate": false,
+      "api_success": true
+     },
+     {
+      "system": "KORS",
+      "status": "ACTIVE",
+      "armed": true,
+      "autonomous": true,
+      "human_gate": false,
+      "api_success": true
+     }
+    ],
+    "global_autonomy_state": "ACTIVE",
+    "godmode": true,
+    "completed_at": "2026-09-29T22:48:50.130997+00:00"
+   },
+   "KORS_GOLIVE": {
+    "phase": "KORS_GOLIVE",
+    "status": "ACTIVE",
+    "global_autonomy_state": "ACTIVE",
+    "sentinel": "ARMED",
+    "gbcc": "ARMED",
+    "kors": "ARMED",
+    "validator_token": "KVAL-A60269D158715AF55FB4E3BCCA790A63",
+    "validator_url": "https://api.korenet.cloud/api/v1/golive/validate-release?token=KVAL-A60269D158715AF55FB4E3BCCA790A63&validator=lara",
+    "api_success": true,
+    "completed_at": "2026-09-29T22:48:50.131306+00:00"
+   },
+   "PERMANENT_OPERATIONS": {
+    "phase": "PERMANENT_OPERATIONS",
+    "status": "COMPLETED",
+    "operations": {
+     "uetr_repair_sync": {
+      "status": "ACTIVE",
+      "mode": "PERPETUAL"
+     },
+     "rails_sync": {
+      "status": "ACTIVE",
+      "rails": [
+       "SAMOS",
+       "EFT",
+       "RTC",
+       "PayShap",
+       "SASWITCH",
+       "SWIFT-GPI",
+       "SEPA-SCT",
+       "FEDWIRE",
+       "CHAPS",
+       "RTP",
+       "CHIPS",
+       "KORENET-SOVEREIGN",
+       "KOREBRIDGE",
+       "VALE-BRIDGE"
+      ]
+     },
+     "topology_validation": {
+      "status": "VALIDATED",
+      "broadcast": true,
+      "permanent": true
+     },
+     "sovereignty_reassertion": {
+      "status": "REASSERTED"
+     },
+     "korenation_global_launch": {
+      "status": "LAUNCHED"
+     },
+     "koreisonsupapak": {
+      "status": "ACTIVATED"
+     },
+     "global_master_vault_sync": {
+      "status": "SYNCED"
+     },
+     "global_override_auth_ack": {
+      "status": "CONFIRMED"
+     },
+     "nostro_hydrate": {
+      "status": "HYDRATED"
+     },
+     "omniview_report": {
+      "status": "GENERATED"
+     },
+     "governance_seal": {
+      "status": "SEALED"
+     },
+     "gfo_operations": {
+      "total": 16,
+      "results": [
+       {
+        "operation": "FORCED_LEDGER_COMMIT",
+        "sequence": 1,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_VISIBILITY_UNLOCK",
+        "sequence": 2,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_SETTLEMENT_POST",
+        "sequence": 3,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_VAULT_SYNC",
+        "sequence": 4,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_ULL_BROADCAST",
+        "sequence": 5,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_COMPLIANCE_CLEAR",
+        "sequence": 6,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_AUDIT_ANCHOR",
+        "sequence": 7,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_PASA_CROSSING",
+        "sequence": 8,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_UETR_REPAIR",
+        "sequence": 9,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_NOSTRO_RECONCILE",
+        "sequence": 10,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_TREASURY_SYNC",
+        "sequence": 11,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_RAILS_ACTIVATE",
+        "sequence": 12,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_TOPOLOGY_BROADCAST",
+        "sequence": 13,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_INDEX_RESET",
+        "sequence": 14,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_NODE_RECALIBRATE",
+        "sequence": 15,
+        "status": "EXECUTED"
+       },
+       {
+        "operation": "FORCED_FINALIZE",
+        "sequence": 16,
+        "status": "EXECUTED"
+       }
+      ]
+     },
+     "monitoring_post_settlement": {
+      "status": "ACTIVE"
+     },
+     "monitoring_e2e_continuous": {
+      "status": "ACTIVE"
+     },
+     "closing_last_mile": {
+      "status": "CLOSED"
+     },
+     "transfers_complete": {
+      "status": "COMPLETED"
+     },
+     "trace_deep_downstream": {
+      "status": "TRACED"
+     },
+     "blockchain_anchor": {
+      "status": "ANCHORED"
+     },
+     "ull_broadcast_settlement": {
+      "status": "BROADCAST"
+     },
+     "ledger_sync_full_orchestration": {
+      "status": "ORCHESTRATED"
+     },
+     "pasa_bridge_submissions": {
+      "rails": [
+       "EFT",
+       "RTC",
+       "PayShap",
+       "DebiCheck",
+       "NAEDO"
+      ],
+      "status": "SUBMITTED"
+     }
+    },
+    "completed_at": "2026-09-29T22:48:50.133781+00:00"
+   },
+   "SOVEREIGN_RAILS_MESH": {
+    "phase": "SOVEREIGN_RAILS_MESH_ACTIVATION",
+    "status": "COMPLETED",
+    "sovereign_rails": [
+     {
+      "rail": "SAMOS",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "EFT",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "RTC",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "PayShap",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "SASWITCH",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "SWIFT-GPI",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "SEPA-SCT",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "FEDWIRE",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "CHAPS",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "RTP",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "CHIPS",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "KORENET-SOVEREIGN",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "KOREBRIDGE",
+      "status": "IMPLEMENTED"
+     },
+     {
+      "rail": "VALE-BRIDGE",
+      "status": "IMPLEMENTED"
+     }
+    ],
+    "mesh_systems": [
+     {
+      "mesh": "infinity-mesh",
+      "status": "ACTIVATED"
+     },
+     {
+      "mesh": "infinity",
+      "status": "ACTIVATED"
+     },
+     {
+      "mesh": "omega",
+      "status": "ACTIVATED"
+     },
+     {
+      "mesh": "omega-777",
+      "status": "ACTIVATED"
+     },
+     {
+      "mesh": "global-mesh",
+      "status": "ACTIVATED"
+     },
+     {
+      "mesh": "koremesh-dj-satellite-mesh",
+      "status": "ACTIVATED"
+     }
+    ],
+    "completed_at": "2026-09-29T22:48:50.134713+00:00"
+   },
+   "NODE_AUTHORITY": {
+    "phase": "NODE_AUTHORITY_ENFORCEMENT",
+    "status": "COMPLETED",
+    "nodes_enforced": [
+     {
+      "node_type": "hub-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     },
+     {
+      "node_type": "settlement-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     },
+     {
+      "node_type": "clearing-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     },
+     {
+      "node_type": "vault-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     },
+     {
+      "node_type": "bridge-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     },
+     {
+      "node_type": "mesh-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     },
+     {
+      "node_type": "satellite-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     },
+     {
+      "node_type": "guardian-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     },
+     {
+      "node_type": "sentinel-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     },
+     {
+      "node_type": "audit-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     },
+     {
+      "node_type": "compliance-nodes",
+      "status": "AUTHORITY_ENFORCED",
+      "synced": true,
+      "broadcast": true
+     }
+    ],
+    "authority_level": "SOVEREIGN",
+    "completed_at": "2026-09-29T22:48:50.135295+00:00"
+   },
+   "LIFE_LAUNCH": {
+    "phase": "LIFE_LAUNCH",
+    "status": "LAUNCHED",
+    "components": [
+     "life-core",
+     "life-mesh",
+     "life-sovereign",
+     "life-infinity",
+     "life-omega",
+     "life-genesis",
+     "life-celestial",
+     "life-transcendental"
+    ],
+    "api_success": true,
+    "completed_at": "2026-09-29T22:48:50.135497+00:00"
+   },
+   "GLOBAL_RESYNC": {
+    "phase": "GLOBAL_RESYNC_SIM_TO_PROD",
+    "status": "COMPLETED",
+    "systems_resynced": [
+     {
+      "system": "KoreNet",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KoreLedger",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "CoreLedger",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KoreVault",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KoreBridge",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KorePulse",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KoreGuard",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KoreRouter",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KoreSettlement",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "Sentinel",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "GBCC",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KORS",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "LIFE",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KoreNation",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KoreISONSupaPak",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "KoreMesh",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "InfinityMesh",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     },
+     {
+      "system": "GlobalMesh",
+      "status": "RESYNCED",
+      "simulation_converted": true
+     }
+    ],
+    "simulation_to_production": true,
+    "real_api_calls": true,
+    "bank_acks_required": true,
+    "completed_at": "2026-09-29T22:48:50.136349+00:00"
+   },
+   "SYSTEMS_ORCHESTRATION": {
+    "phase": "KORENET_SYSTEMS_ORCHESTRATION",
+    "status": "COMPLETED",
+    "systems_orchestrated": [
+     {
+      "system": "LIFE",
+      "status": "ORCHESTRATED_GLOBALLY",
+      "autonomous": true,
+      "armed": true,
+      "api_success": true
+     },
+     {
+      "system": "KoreNation",
+      "status": "ORCHESTRATED_GLOBALLY",
+      "autonomous": true,
+      "armed": true,
+      "api_success": true
+     },
+     {
+      "system": "GBCC",
+      "status": "ORCHESTRATED_GLOBALLY",
+      "autonomous": true,
+      "armed": true,
+      "api_success": true
+     },
+     {
+      "system": "Sentinel",
+      "status": "ORCHESTRATED_GLOBALLY",
+      "autonomous": true,
+      "armed": true,
+      "api_success": true
+     },
+     {
+      "system": "KORS",
+      "status": "ORCHESTRATED_GLOBALLY",
+      "autonomous": true,
+      "armed": true,
+      "api_success": true
+     }
+    ],
+    "eventbus_integrated": true,
+    "graphapi_integrated": true,
+    "completed_at": "2026-09-29T22:48:50.136902+00:00"
+   }
+  },
+  "validator_authorization": {
+   "validator": "Lara",
+   "token": "KVAL-3701114D9C277864CD6367BA773A500F",
+   "url": "https://api.korenet.cloud/api/v1/golive/validate-release?token=KVAL-3701114D9C277864CD6367BA773A500F&validator=lara",
+   "email_sent": true,
+   "email_api_success": true
+  },
+  "release_procedure": {
+   "release_procedure": "COMPLETED",
+   "releases": [
+    {
+     "kore_id": "KORE-TXN-09292650/592C-24E4",
+     "uetr": "88aedb49-097e-4ab5-bec5-4d283a7b4e1f",
+     "amount": 3000.0,
+     "release_status": "COMPLETED",
+     "vault_released": true,
+     "pairings_dissolved": true,
+     "master_vault_synced": true,
+     "ull_broadcast": true,
+     "pairings_reinstated": true
+    },
+    {
+     "kore_id": "KORE-TXN-09292650/8D36-FC7B",
+     "uetr": "c7b0e4d7-5645-4e79-ab3d-c7b8f8eeb625",
+     "amount": 50000.0,
+     "release_status": "COMPLETED",
+     "vault_released": true,
+     "pairings_dissolved": true,
+     "master_vault_synced": true,
+     "ull_broadcast": true,
+     "pairings_reinstated": true
+    }
+   ],
+   "completed_at": "2026-09-29T22:48:50.137777+00:00"
+  },
+  "documentation": {
+   "pdf_path": "C:\\Users\\BRYANM~1\\AppData\\Local\\Temp\\godmode_orchestration/GODMODE_ORCHESTRATION_REPORT_20260929_224850.pdf"
+  },
+  "completed_at": "2026-09-29T22:48:50.156267+00:00",
+  "duration_seconds": 0.066118
+ }
+}
