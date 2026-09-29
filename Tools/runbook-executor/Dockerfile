@@ -309,6 +309,14 @@ COPY config/blockchain/omegafinal-ledger-target.v1.json ./config/blockchain/omeg
 COPY Scripts/verify_genesis_block07.py ./Scripts/verify_genesis_block07.py
 COPY config/blockchain/csrb-allocation-register.v1.json ./config/blockchain/csrb-allocation-register.v1.json
 COPY config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml ./config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml
+COPY Scripts/rb_csrb_instruction_posting_001.py ./Scripts/rb_csrb_instruction_posting_001.py
+COPY Scripts/rb_csrb_paired_wallet_funding_001.py ./Scripts/rb_csrb_paired_wallet_funding_001.py
+COPY Scripts/post_csrb_disbursement_instructions.py ./Scripts/post_csrb_disbursement_instructions.py
+COPY Scripts/korenet_cluster_keys.py ./Scripts/korenet_cluster_keys.py
+COPY config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml ./config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml
+COPY config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml ./config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml
+COPY config/blockchain/csrb-allocation-register.v1.7-amendments.json ./config/blockchain/csrb-allocation-register.v1.7-amendments.json
+COPY config/vaults/csrb-currency-vault-pairing.v1.yaml ./config/vaults/csrb-currency-vault-pairing.v1.yaml
 # RB-FABRICDB-AMOUNT-MIGRATE-001 pins this artifact by SHA-256, so the image copy
 # cannot silently diverge from Fabric.Data without the handler refusing to run it.
 COPY Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql ./fabric-amount-migration.sql
