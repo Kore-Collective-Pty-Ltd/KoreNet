@@ -1,0 +1,31 @@
+{
+  "approval_record": "TREASURY_SIGNOFF",
+  "signer": {
+    "name": "Zaheer Sheikh",
+    "email": "zaheer@korenet.cloud",
+    "role": "treasury_primary",
+    "entraObjectId": "b612bcc7-33af-45ed-b3c0-3a636d7ef2a6"
+  },
+  "channel": "email_reply",
+  "received_at_utc": "2026-09-29T21:45:13Z",
+  "in_reply_to_subject": "ACTION REQUIRED - Payroll escrow dual sign-off: 312 instructions pending",
+  "approval_text": "Approved",
+  "mailbox": "bryan@korenet.cloud",
+  "scope": [
+    "september-2026-payroll",
+    "ace-global-backpay-2026-04-ACE",
+    "june-2026-payroll-emp002",
+    "further-credit",
+    "wise-payin-10m",
+    "mlg-iolta-7777777.77",
+    "fnb-kore-collective-zar7777777.77",
+    "board-quorum-vote"
+  ],
+  "covers_legs": [
+    "57d2d423-4836-4f45-b3f4-c3a8f579a0ff",
+    "c182c68a-44dc-40b9-b18c-1b7fd1b04dbb",
+    "dae88efa-af08-4ff6-934a-7943e4108a6d"
+  ],
+  "note": "Owner confirmed scope extends to salaries, ACE backpay, the 3 production-rail settle legs, and any quorums needed. Quorum-wise this is 1 of 3 board votes; legal sign-off still required (Guy Vandal primary / Bryan Maiden alternate).",
+  "recorded_at_utc": "2026-09-29T21:54:48.179732+00:00"
+}
