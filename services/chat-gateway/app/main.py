@@ -204,6 +204,9 @@ async def _entra_auth_mw(request: Request, call_next):
             "entra auth rejected: missing bearer",
             path=request.url.path,
         )
+        await eventbus.publish_event(
+            "KRPT.CHAT.LOGIN_FAILURE", {"reason": "missing_bearer", "path": request.url.path}
+        )
         return JSONResponse(
             status_code=401,
             content={"error": "unauthenticated", "detail": "Bearer token required"},
@@ -217,6 +220,10 @@ async def _entra_auth_mw(request: Request, call_next):
             "entra auth rejected",
             path=request.url.path,
             reason=type(exc).__name__,
+        )
+        await eventbus.publish_event(
+            "KRPT.CHAT.LOGIN_FAILURE",
+            {"reason": type(exc).__name__, "path": request.url.path},
         )
         return JSONResponse(
             status_code=401,
@@ -809,14 +816,24 @@ async def sessions_list() -> dict:
 
 
 @app.post("/api/sessions")
-async def sessions_create(payload: dict = Body(default=None)) -> dict:
+async def sessions_create(request: Request, payload: dict = Body(default=None)) -> dict:
     payload = payload or {}
-    return await asyncio.to_thread(
+    session = await asyncio.to_thread(
         sessions.create,
         str(payload.get("agentId", "")),
         str(payload.get("twinId", "")),
         str(payload.get("title", "")),
     )
+    principal = getattr(request.state, "entra", None)
+    await eventbus.publish_event(
+        "KRPT.CHAT.SESSION_STARTED",
+        {
+            "sessionId": session.get("id"),
+            "agentId": payload.get("agentId", ""),
+            "entraOid": principal.object_id if principal else None,
+        },
+    )
+    return session
 
 
 @app.get("/api/sessions/{session_id}")

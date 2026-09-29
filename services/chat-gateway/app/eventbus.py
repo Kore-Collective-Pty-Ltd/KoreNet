@@ -168,3 +168,46 @@ class EventBusClient:
         except Exception as exc:  # noqa: BLE001 - surface, never swallow
             log(_LOG, logging.ERROR, "eventbus publish failed", topic=topic, error=str(exc))
             return {"published": False, "reason": str(exc), "envelope": envelope}
+
+    async def publish_event(
+        self,
+        trigger_id: str,
+        payload: dict,
+        correlation_id: str | None = None,
+        topic: str = "korenet-krpt-events",
+    ) -> dict:
+        """Publish a canonical KRPT.* trigger event (KRPT.CHAT.*/KRPT.AI.* etc.).
+
+        Distinct from publish_error: these are domain events on the canonical
+        trigger taxonomy (config/krpt/canonical-trigger-catalog.json), not
+        error envelopes. Fail-open — an unreachable bus is logged, never raised
+        into the request path.
+        """
+        envelope = {
+            "triggerId": trigger_id,
+            "correlationId": correlation_id or get_correlation_id(),
+            "source": "chat-gateway",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "payload": payload,
+        }
+        if not self.configured():
+            log(_LOG, logging.INFO, "eventbus not configured; event dropped",
+                trigger=trigger_id)
+            return {"published": False, "reason": "not-configured"}
+        try:
+            async with self._client() as client:
+                sender = client.get_topic_sender(topic_name=topic)
+                async with sender:
+                    msg = ServiceBusMessage(
+                        json.dumps(envelope),
+                        subject=trigger_id,
+                        correlation_id=envelope["correlationId"],
+                        content_type="application/json",
+                    )
+                    await sender.send_messages(msg)
+            return {"published": True, "topic": topic,
+                    "correlationId": envelope["correlationId"]}
+        except Exception as exc:  # noqa: BLE001 - event publish is fail-open
+            log(_LOG, logging.WARNING, "eventbus event publish failed",
+                trigger=trigger_id, error=str(exc))
+            return {"published": False, "reason": str(exc)}
