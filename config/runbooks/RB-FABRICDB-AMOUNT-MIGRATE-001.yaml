@@ -48,7 +48,7 @@ target:
   provider: PostgreSQL
 artifact:
   path: Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql
-  sha256: f11b50009b815606d2d97d1f20094a269cc351136be8a5d0a418fa3a920cd8cc
+  sha256: 57ff92999164403c2a6b0801125213868f825c315d8a89f839dc7e2bcf77020f
   sourceCommitRequired: true
   expectedPreexistingRelations: [public.ShadowLedgerEntries]
   addedSchema: fabric_migration
@@ -82,7 +82,7 @@ parametersSchema:
     migrationPath:
       const: Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql
     migrationSha256:
-      const: f11b50009b815606d2d97d1f20094a269cc351136be8a5d0a418fa3a920cd8cc
+      const: 57ff92999164403c2a6b0801125213868f825c315d8a89f839dc7e2bcf77020f
     sourceCommit:
       type: string
       pattern: '^[a-f0-9]{40}$'
