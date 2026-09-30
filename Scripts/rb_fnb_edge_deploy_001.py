@@ -244,6 +244,11 @@ def verify_dormant() -> dict[str, Any]:
         )
     if not isinstance(body, dict):
         raise RunbookError("/readyz did not return a JSON body")
+    if body.get("status") == "ready":
+        raise RunbookError(
+            "/readyz reports fully ready while dormant: credentials were "
+            "projected outside the vault boundary"
+        )
     if body.get("status") != "degraded":
         raise RunbookError("/readyz status field is not 'degraded'")
     if body.get("degraded") is not True:

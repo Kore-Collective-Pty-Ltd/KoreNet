@@ -29,7 +29,6 @@
     "KoreNet.API/Controllers/SentinelForceLocalPostingController.cs",
     "KoreNet.API/Controllers/TransferExecutionController.cs",
     "KoreNet.API/Controllers/TreasuryCryptoController.cs",
-    "KoreNet.API/Controllers/V1CompatibilityController.Treasury.cs",
     "KoreNet.API/Handlers/MorrisonHandler.cs",
     "KoreNet.API/Handlers/TransferHandler.cs",
     "KoreNet.API/Handlers/VaultHandler.cs",
@@ -53,7 +52,6 @@
     "KoreNet.API/Services/BitcoinTransferReleaseService.cs",
     "KoreNet.API/Services/CardIssuanceService.cs",
     "KoreNet.API/Services/CreditFacilityOrchestrator.cs",
-    "KoreNet.API/Services/Integration/ProductionIntegrationServices.cs",
     "KoreNet.API/Services/InvestecOnboardingService.cs",
     "KoreNet.API/Services/JpmBankService.cs",
     "KoreNet.API/Services/KycReferenceService.cs",
@@ -94,7 +92,6 @@
     "services/ncd-portal/app.py",
     "services/ncd-portal/ncd_final_pack_pdf.py",
     "services/ncd-portal/sovereign_refresh.py",
-    "services/treasury-dashboard/app.py",
     "services/verification-portal/app.py",
     "services/verification-portal/orchestrator.py",
     "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Application/Services/TransactionService.cs"

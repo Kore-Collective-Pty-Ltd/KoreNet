@@ -46,7 +46,7 @@ client = TestClient(app_module.app)
 
 EID = "89049032000012345678901234567890"
 KORE_ID = "KORE-ID-ABC123DEF456"
-CARD_ID = "KORE-CRD-BLACK0001"
+CARD_ID = "CRD-BLACK0001"
 
 
 def _tok(value: str, domain: str) -> str:

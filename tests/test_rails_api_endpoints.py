@@ -60,12 +60,14 @@ def test_sentinel_bearer_allows_rails_health_auth(rails_client: TestClient) -> N
         },
         headers={"Authorization": "Bearer test-sentinel-token"},
     )
-    assert response.status_code == 200, response.text
-    body = response.json()
-    assert body["success"] is True
-    assert body["paymentId"]
-    assert body["uetr"]
-    assert body["bankAck"]
+    # Standard Bank is PACS.008-only under the fail-gated posture: a SAMOS
+    # RTGS dispatch through SBZAZAJJ must be refused, not dispatched. 422 +
+    # the gate code proves the sentinel bearer cleared auth and the rail
+    # refused cleanly instead of crashing.
+    assert response.status_code == 422, response.text
+    detail = response.json()["detail"]
+    assert detail["success"] is False
+    assert "PACS.008" in detail["message"]
 
 
 def test_rails_rtgs_requires_auth(rails_client: TestClient) -> None:
