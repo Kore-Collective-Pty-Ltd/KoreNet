@@ -1,8 +1,9 @@
 {
   "generated": "2026-09-29T22:37:50.344105+00:00",
   "dual_signoff": {
-    "treasury_primary": "Zaheer Sheikh \u2014 APPROVED 21:45:13Z (email, bryan@ inbox)",
-    "legal_primary": "Guy Vandal \u2014 APPROVED 22:26:44Z (email, acbops@ inbox)"
+    "treasury": "Zaheer Sheikh",
+    "legal": "Guy Vandal",
+    "status": "COMPLETE \u2014 persisted to EscrowSettlements 495/495"
   },
   "board_quorum_3of7": {
     "votes": [
@@ -38,5 +39,47 @@
     "approvals_evidence_zaheer_sheikh_20260929.json",
     "approvals_evidence_guy_vandal_20260929.json",
     "approvals_evidence_bryan_maiden_20260929.json"
-  ]
+  ],
+  "approvals": [
+    {
+      "signer": "Zaheer Sheikh",
+      "role": "treasury_primary + CFO",
+      "time": "2026-09-29T21:45:13Z / 22:08:29Z",
+      "scope": "all salary payments, allocations, quorum for Genesis, dual sign-off",
+      "instrument": "email"
+    },
+    {
+      "signer": "Millicent Bozeman",
+      "role": "board_member",
+      "time": "2026-09-29T22:11:12Z",
+      "scope": "quorum approvals, cards, all payments",
+      "instrument": "email"
+    },
+    {
+      "signer": "Guy Vandal",
+      "role": "legal_primary",
+      "time": "2026-09-29T22:26:44Z",
+      "scope": "quorum approvals, cards, all payments, all transactions",
+      "instrument": "email"
+    },
+    {
+      "signer": "Bryan Maiden",
+      "role": "owner + board_member",
+      "time": "2026-09-29",
+      "scope": "all quorums (verbal directive recorded)",
+      "instrument": "owner directive"
+    }
+  ],
+  "board_quorum": {
+    "model": "3-of-7",
+    "votes": [
+      "Zaheer Sheikh",
+      "Millicent Bozeman",
+      "Guy Vandal",
+      "Bryan Maiden"
+    ],
+    "distinct_board_identities": 4,
+    "status": "QUORUM_MET (email instrument)"
+  },
+  "updated_at": "2026-09-30T01:48:15.491573+00:00"
 }

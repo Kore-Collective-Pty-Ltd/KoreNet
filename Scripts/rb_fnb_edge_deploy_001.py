@@ -195,7 +195,13 @@ def probe(path: str) -> tuple[int, dict[str, Any] | None]:
 
 
 def verify_dormant() -> dict[str, Any]:
-    """Liveness must be healthy and readiness must fail closed with reasons."""
+    """Liveness healthy; readiness reports degraded (200) with named gaps.
+
+    Owner directive 2026-09-30: a missing credential degrades the edge — it
+    must never take the pod out of service. `degraded` + unmetRequirements is
+    the expected dormant terminal state; per-request FNB calls still refuse
+    closed and emit the universal-settlement reroute signal.
+    """
     health_status = 0
     for _ in range(PROBE_ATTEMPTS):
         health_status, _ = probe("/health")
@@ -206,15 +212,17 @@ def verify_dormant() -> dict[str, Any]:
         raise RunbookError(f"/health did not become healthy (last status {health_status})")
 
     ready_status, body = probe("/readyz")
-    if ready_status != 503:
+    if ready_status != 200:
         raise RunbookError(
-            f"/readyz returned {ready_status}, expected 503. A ready edge means "
-            "credentials were projected outside this runbook."
+            f"/readyz returned {ready_status}, expected 200 (degraded). A "
+            "non-200 readyz means the pod is down, not dormant."
         )
     if not isinstance(body, dict):
         raise RunbookError("/readyz did not return a JSON body")
-    if body.get("status") != "not-ready":
-        raise RunbookError("/readyz status field is not 'not-ready'")
+    if body.get("status") != "degraded":
+        raise RunbookError("/readyz status field is not 'degraded'")
+    if body.get("degraded") is not True:
+        raise RunbookError("/readyz does not flag degraded while dormant")
     if body.get("transportConfigured") is not False:
         raise RunbookError("/readyz reports transport configured while dormant")
     if body.get("transportMode") != "none":
@@ -296,8 +304,8 @@ def main() -> int:
             ],
             timeout=ROLLOUT_TIMEOUT_SECONDS + 60,
         )
-        # A dormant edge never reaches Ready, so an unavailable rollout is expected;
-        # the pod running with a healthy /health is the real signal.
+        # A degraded edge reports readyz 200/"degraded" (owner directive
+        # 2026-09-30): the pod stays in service; readyz content is the signal.
         emit("INFO", "rollout observed", completed=rollout.returncode == 0)
         readyz = verify_dormant()
     except Exception as exc:
@@ -307,7 +315,7 @@ def main() -> int:
 
     emit(
         "INFO",
-        "FNB edge deployed in dormant mode and correctly reporting not-ready",
+        "FNB edge deployed in dormant mode and correctly reporting degraded",
         status="COMPLETED",
         namespace=NAMESPACE,
         deployment=DEPLOYMENT,

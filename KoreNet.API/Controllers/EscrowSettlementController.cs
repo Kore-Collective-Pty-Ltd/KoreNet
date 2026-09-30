@@ -141,6 +141,43 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
+        /// Body-based release for escrow ids that cannot be expressed as a single
+        /// route segment (server-side ids contain '/').
+        /// </summary>
+        [HttpPost("settlement/release")]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
+        [ProducesResponseType(typeof(MultisigReleaseRequest), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        public async Task<IActionResult> ExecuteMultisigReleaseByBody(
+            [FromBody] ExecuteReleaseRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.EscrowId))
+                {
+                    return BadRequest(new { error = "escrowId is required" });
+                }
+                if (request.BankConfirmation == null || !request.BankConfirmation.CreditConfirmed)
+                {
+                    return BadRequest(new { error = "Bank credit must be confirmed before release" });
+                }
+
+                _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", request.EscrowId);
+
+                var releaseRequest = await _escrowService.ExecuteMultisigReleaseAsync(
+                    request.EscrowId, request.BankConfirmation, ct);
+
+                return Ok(releaseRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing multisig release");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+        /// <summary>
         /// </summary>
         [HttpPost("settlement/portal/{escrowId}")]
         [ProducesResponseType(typeof(ClientPortalUpdate), 200)]

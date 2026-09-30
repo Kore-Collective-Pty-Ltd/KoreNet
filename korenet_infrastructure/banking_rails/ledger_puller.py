@@ -87,6 +87,60 @@ def _load_accounts() -> dict[str, str]:
     return {str(k): str(v) for k, v in data.items()}
 
 
+def _persist_rail_sync(entries, skipped_labels, errors) -> int:
+    """Record per-rail pull freshness into rail_sync_ledger.
+
+    Writes rows under service_name='bank-ledger-puller' (additive telemetry —
+    never touches other services' gate rows). last_ack_at advances only on a
+    successful pull; failures leave the last good ack intact. Returns the number
+    of rows upserted. Never raises — persistence failure must not fail the run.
+    """
+    try:
+        dsn = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
+            "POSTGRES_CONNECTION_STRING", ""
+        )
+        if not dsn:
+            return 0
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            psycopg2_connect,
+            sync_ledger_database_name,
+        )
+
+        svc = "bank-ledger-puller"
+        rows: dict[str, tuple[bool, str]] = {}  # bic -> (synced, last_ack expr)
+        for bic, _account, label in entries:
+            rows.setdefault(
+                bic,
+                (label not in errors and label not in skipped_labels, bic),
+            )
+        if not rows:
+            return 0
+        conn = psycopg2_connect(dsn, database=sync_ledger_database_name())
+        try:
+            cur = conn.cursor()
+            for bic, (synced, _rail) in rows.items():
+                cur.execute(
+                    """INSERT INTO rail_sync_ledger
+                       (service_name, rail_name, is_synced, last_ack_at, updated_at)
+                       VALUES (%s, %s, %s, %s, NOW())
+                       ON CONFLICT (service_name, rail_name) DO UPDATE
+                       SET is_synced = EXCLUDED.is_synced,
+                           last_ack_at = COALESCE(EXCLUDED.last_ack_at,
+                                                  rail_sync_ledger.last_ack_at),
+                           updated_at = NOW()""",
+                    (svc, bic, synced, datetime.now(timezone.utc) if synced else None),
+                )
+            conn.commit()
+            return len(rows)
+        finally:
+            conn.close()
+    except Exception as exc:  # noqa: BLE001 - observability must not fail the run
+        logging.getLogger("korenet.banking_rails").error(
+            "rail_sync_ledger persist failed: %s", exc
+        )
+        return 0
+
+
 def run_pull_cycle() -> dict:
     hydrated_secrets = _hydrate_secret_files()
     accounts = _load_accounts()
@@ -134,7 +188,9 @@ def run_pull_cycle() -> dict:
     )
 
     results = list(reg_results) + list(legacy_results)
+    sync_persisted = _persist_rail_sync(entries, reg_skipped_labels, reg_errors)
     return {
+        "railSyncPersisted": sync_persisted,
         "registryAccounts": len(registry),
         "registryPullable": len(entries),
         "registryUnfilled": [s["label"] for s in registry_skipped],
