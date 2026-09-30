@@ -360,6 +360,10 @@ jobs:
             context: services/bank-dashboard
             dockerfile: services/bank-dashboard/Dockerfile
             image: bank-dashboard
+          - service: bank-agent-node
+            context: services/bank-agent-node
+            dockerfile: services/bank-agent-node/Dockerfile
+            image: bank-agent-node
           - service: korebank-portal
             context: services/banking-portal
             dockerfile: services/banking-portal/Dockerfile
