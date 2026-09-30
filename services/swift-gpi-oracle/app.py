@@ -118,6 +118,98 @@ def health():
     return {"status": "healthy", "service": "swift-gpi-oracle"}
 
 
+@app.get("/api/gpi/search/{key:path}")
+def gpi_search(key: str):
+    """Reconciliation dossier for a payment. Accepts a UETR, escrowId, koreId,
+    canonical payment id, or beneficiary account number; resolves to the UETR,
+    then returns every evidence source row (not just the first hit) plus a
+    per-source verdict so the caller can see exactly which leg reconciles and
+    which is still open."""
+    conn = _conn()
+    try:
+        cur = conn.cursor()
+        out = {"key": key, "resolvedUetr": None, "escrow": None,
+               "canonicalPayment": None, "evidence": {}, "verdict": {}}
+
+        # Resolve the key to a UETR + the escrow row if there is one.
+        try:
+            cur.execute("""
+                SELECT * FROM "EscrowSettlements"
+                WHERE "EscrowId"=%(k)s OR "Uetr"=%(k)s
+                   OR "BankInstructionReference"=%(k)s
+                   OR "BeneficiaryAccountNumber"=%(k)s
+                ORDER BY "InitiatedAt" DESC LIMIT 5""", {"k": key})
+            escrows = [dict(r) for r in cur.fetchall()]
+        except Exception:
+            conn.rollback(); escrows = []
+        if escrows:
+            # beneficiary-account searches can return several rows — return them all
+            out["escrow"] = escrows if len(escrows) > 1 else escrows[0]
+            first = escrows[0]
+            out["resolvedUetr"] = first.get("Uetr") or None
+            out["escrowId"] = first.get("EscrowId")
+
+        try:
+            cur.execute("""
+                SELECT * FROM railsync.canonical_payment
+                WHERE uetr::text=%(k)s OR kore_id=%(k)s OR id::text=%(k)s
+                LIMIT 1""", {"k": key})
+            cp = cur.fetchone()
+            if cp:
+                out["canonicalPayment"] = dict(cp)
+                out["resolvedUetr"] = out["resolvedUetr"] or str(cp.get("uetr") or "")
+        except Exception:
+            conn.rollback()
+
+        uetr = out["resolvedUetr"] or key
+        out["resolvedUetr"] = uetr or None
+
+        # Every evidence source — full rows, not first-hit.
+        queries = {
+            "bankAcks": ("SELECT * FROM settlement.bank_ack WHERE payment_id::text=%(u)s ORDER BY created_at DESC LIMIT 20",
+                         {"u": uetr}),
+            "inwardConfirmations": ("SELECT * FROM settlement.inward_confirmations WHERE uetr::text=%(u)s ORDER BY captured_at DESC LIMIT 20",
+                                    {"u": uetr}),
+            "settlementConfirmations": ("SELECT * FROM settlement.settlement_confirmation WHERE payment_id::text=%(u)s ORDER BY created_at DESC LIMIT 20",
+                                        {"u": uetr}),
+            "statementEntries": ("""SELECT * FROM settlement.inward_statement_entries
+                                    WHERE uetr::text=%(u)s OR narrative ILIKE %(l)s
+                                       OR account_servicer_reference ILIKE %(l)s
+                                       OR account_owner_reference ILIKE %(l)s
+                                    ORDER BY created_at DESC LIMIT 50""",
+                                 {"u": uetr, "l": f"%{uetr}%"}),
+        }
+        for name, (sql, p) in queries.items():
+            try:
+                cur.execute(sql, p)
+                out["evidence"][name] = [dict(r) for r in cur.fetchall()]
+            except Exception as e:
+                conn.rollback()
+                out["evidence"][name] = {"error": str(e)[:160]}
+
+        # Per-source verdict + overall reconcile state.
+        def _n(v):
+            return len(v) if isinstance(v, list) else 0
+        out["verdict"] = {
+            "bankAck": _n(out["evidence"]["bankAcks"]) > 0,
+            "inwardConfirmation": _n(out["evidence"]["inwardConfirmations"]) > 0,
+            "settlementConfirmation": _n(out["evidence"]["settlementConfirmations"]) > 0,
+            "statementEntry": _n(out["evidence"]["statementEntries"]) > 0,
+            "escrowLock": bool(out["escrow"]),
+            "canonicalReconciled": bool(
+                out["canonicalPayment"]
+                and (out["canonicalPayment"].get("nostro_posted")
+                     or str(out["canonicalPayment"].get("finality_state") or "")
+                     in ("END_TO_END_RECONCILED", "CLOSED"))),
+        }
+        hits = [k for k, v in out["verdict"].items() if v]
+        out["reconciledBy"] = hits
+        out["reconciled"] = bool(hits)
+        return out
+    finally:
+        conn.close()
+
+
 @app.get("/api/gpi/status/{uetr:path}")
 def gpi_status(uetr: str):
     conn = _conn()
