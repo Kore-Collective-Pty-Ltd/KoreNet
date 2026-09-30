@@ -17,6 +17,8 @@ from __future__ import annotations
 import json
 import threading
 import time
+import urllib.request
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -209,6 +211,119 @@ class _PostgresBackend:
         return out
 
 
+class _MemoryMcpBackend:
+    """Durable backend bridging legacy (scope, key, value) records onto the
+    canonical Knowledge Memory Fabric MCP server (``Tools/mcp-memory-server``)
+    via JSON-RPC ``tools/call``.
+
+    Writes go through the audited ``memory_store`` tool (immutable audit anchor
+    + EventBus publication). Reads use ``memory_recent`` filtered back to the
+    legacy scope/key shape. Canonical metadata is mandatory on every write —
+    a record without it is refused (fail closed).
+    """
+
+    _REQUIRED_META = ("agentId", "tenantId", "classification", "correlationId")
+    _SCOPE_MEMORY_TYPE = {"session": "episodic", "agent": "semantic",
+                          "org": "collective"}
+
+    def __init__(self, url: str, timeout: float) -> None:
+        self._url = url
+        self._timeout = timeout
+
+    def _call(self, tool: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+        envelope = {
+            "jsonrpc": "2.0",
+            "id": str(uuid.uuid4()),
+            "method": "tools/call",
+            "params": {"name": tool, "arguments": arguments},
+        }
+        request = urllib.request.Request(
+            self._url,
+            data=json.dumps(envelope).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=self._timeout) as resp:
+            body = json.loads(resp.read().decode("utf-8") or "{}")
+        if body.get("error"):
+            raise RuntimeError(f"memory MCP '{tool}' rejected the call: {body['error']}")
+        result = body.get("result") or {}
+        content = result.get("content") or []
+        if content and isinstance(content[0], dict) and content[0].get("type") == "text":
+            return json.loads(content[0].get("text") or "{}")
+        return result
+
+    def put(self, scope: str, key: str, value: Any, meta: Dict[str, Any],
+            ttl: Optional[int], embedding: Optional[List[float]]) -> None:
+        missing = [f for f in self._REQUIRED_META if not (meta or {}).get(f)]
+        if missing:
+            raise ValueError(
+                "canonical memory metadata missing required field(s): "
+                + ", ".join(missing)
+            )
+        arguments: Dict[str, Any] = {
+            "agentId": meta["agentId"],
+            "memoryType": self._SCOPE_MEMORY_TYPE.get(scope, "semantic"),
+            "content": json.dumps(
+                {"scope": scope, "key": key, "value": value, "ttlSeconds": ttl}
+            ),
+            "metadata": {
+                **meta,
+                "scope": scope,
+                "key": key,
+                "expiresAt": (_now() + ttl) if ttl else None,
+            },
+            "correlationId": meta["correlationId"],
+            "sourceCorrelationId": meta["correlationId"],
+        }
+        if embedding:
+            arguments["embedding"] = embedding
+        if meta.get("tags"):
+            arguments["tags"] = meta["tags"]
+        self._call("memory_store", arguments)
+
+    def _rows(self, scope: str, limit: int) -> List[Dict[str, Any]]:
+        memory_type = self._SCOPE_MEMORY_TYPE.get(scope)
+        arguments: Dict[str, Any] = {"limit": min(max(limit, 50), 1000)}
+        if memory_type:
+            arguments["memoryType"] = memory_type
+        result = self._call("memory_recent", arguments)
+        rows = result.get("memories") or result.get("rows") or []
+        now = _now()
+        out: List[Dict[str, Any]] = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            meta = row.get("metadata") or {}
+            if meta.get("scope") != scope:
+                continue
+            expires = meta.get("expiresAt")
+            if expires is not None and now > expires:
+                continue
+            try:
+                stored = json.loads(row.get("content") or "{}")
+            except (TypeError, ValueError):
+                continue
+            out.append(
+                {
+                    "key": meta.get("key"),
+                    "value": stored.get("value"),
+                    "meta": meta,
+                    "embedding": row.get("embedding"),
+                }
+            )
+        return out
+
+    def get(self, scope: str, key: str) -> Optional[Any]:
+        for rec in self._rows(scope, 200):
+            if rec["key"] == key:
+                return rec["value"]
+        return None
+
+    def scan(self, scope: str, limit: int) -> List[Dict[str, Any]]:
+        return self._rows(scope, limit)[:limit]
+
+
 class MemoryFabric:
     """Routes each scope to its preferred real backend, with in-memory fallback,
     and provides semantic (embedding) or lexical recall."""
@@ -217,12 +332,22 @@ class MemoryFabric:
         self._inmem = _InMemoryBackend()
         self._redis = None
         self._pg = None
+        self._mcp = None
         self._degraded: List[str] = []
 
         import logging as _logging
         import os as _os
 
         _log = _logging.getLogger("korenet-prime")
+
+        self._require_durable = _os.getenv(
+            "KORENET_MEMORY_REQUIRE_DURABLE", ""
+        ).strip().lower() in ("1", "true", "yes")
+        mcp_url = _os.getenv("MEMORY_MCP_URL", "").strip()
+        if mcp_url:
+            self._mcp = _MemoryMcpBackend(
+                mcp_url, float(_os.getenv("MEMORY_MCP_TIMEOUT_SECONDS", "30"))
+            )
 
         # Fail-open: if a configured backend is unreachable/misconfigured, log a
         # loud degradation event and fall back to in-memory rather than crash-
@@ -265,6 +390,10 @@ class MemoryFabric:
     def _backend(self, scope: str):
         if scope == "session" and self._redis is not None:
             return self._redis
+        # The canonical audited durable path (Knowledge Memory Fabric MCP)
+        # takes precedence for durable scopes whenever it is configured.
+        if scope in ("agent", "org") and self._mcp is not None:
+            return self._mcp
         if scope in ("agent", "org") and self._pg is not None:
             return self._pg
         return self._inmem
@@ -290,11 +419,18 @@ class MemoryFabric:
         """Store a record. Returns True if an embedding was computed/stored."""
         if not self.valid_scope(scope):
             raise ValueError(f"unknown memory scope: {scope}")
+        backend = self._backend(scope)
+        if (scope in ("agent", "org") and self._require_durable
+                and backend is self._inmem):
+            raise ValueError(
+                "KORENET_MEMORY_REQUIRE_DURABLE is set but no durable backend "
+                "(MEMORY_MCP_URL or Postgres) is configured"
+            )
         embedding = None
         if embeddings.is_configured():
             text = key + " " + json.dumps(value)
             embedding = embeddings.embed(text)
-        self._backend(scope).put(scope, key, value, meta or {}, ttl, embedding)
+        backend.put(scope, key, value, meta or {}, ttl, embedding)
         return embedding is not None
 
     def get(self, scope: str, key: str) -> Optional[Any]:
