@@ -12,7 +12,7 @@ image:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 api:
   enabled: true
@@ -65,7 +65,7 @@ config:
     enabled: "true"
     requireStepToken: "true"
     timeoutSeconds: "10"
-    apiBaseUrl: "https://orchestrator.korenet.cloud"
+    apiBaseUrl: "http://koreorchestrator.korenet.svc:80"
     degradedModeAllowedForMonitoring: "true"
   connectors:
     defaultMode: "DISABLED"

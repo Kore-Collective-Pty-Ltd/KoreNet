@@ -103,8 +103,12 @@ public static class DependencyInjection
         services.AddScoped<ICreditDebitLedgerService, CreditDebitLedgerService>();
         services.AddScoped<IPersonaIntegrationService, PersonaIntegrationService>();
 
-        // UETR Search — consumed as optional cross-module dependency by many modules
-        services.AddScoped<IKoreOrchestratorUetrSearchService, KoreOrchestratorUetrSearchService>();
+        // UETR Search — consumed as optional cross-module dependency by many modules.
+        // Registered under both the module-local and the shared KoreNet.Messaging
+        // abstraction so in-process composed consumers resolve the local impl.
+        services.AddScoped<KoreOrchestratorUetrSearchService>();
+        services.AddScoped<IKoreOrchestratorUetrSearchService>(sp => sp.GetRequiredService<KoreOrchestratorUetrSearchService>());
+        services.AddScoped<KoreNet.Messaging.Abstractions.IKoreOrchestratorUetrSearchService>(sp => sp.GetRequiredService<KoreOrchestratorUetrSearchService>());
 
         return services;
     }
