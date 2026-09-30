@@ -1,0 +1,335 @@
+{
+ "generatedAt": "2026-09-30T00:57:43+00:00",
+ "controlPlane": "OMEGAFINAL / Benjii Prime",
+ "umbrella": "CONTINENTAL_BRIDGE",
+ "regions": [
+  {
+   "region": "GLOBAL",
+   "countries": [],
+   "institutions": [
+    "KORENET",
+    "KOREOPS",
+    "GBCC",
+    "GBA",
+    "KORS",
+    "SENTINEL",
+    "FLEET",
+    "FABRIC",
+    "MICROSOFT_FABRIC",
+    "FABRIC_DATA",
+    "SIGNALR",
+    "GRPC_MESH",
+    "KORENATION",
+    "TEAMS",
+    "ENTRA",
+    "ZA",
+    "US",
+    "GB",
+    "ETERNAL_DRAGON_KINGDOM",
+    "ONE_KORE_KINGDOM",
+    "SOUTH_AFRICA",
+    "SARB",
+    "STD",
+    "CAP",
+    "FNB",
+    "NED",
+    "ABSA",
+    "INV",
+    "BID",
+    "HSBC",
+    "JPM",
+    "DB",
+    "UBS",
+    "BIS",
+    "FSB",
+    "FATF",
+    "SWIFT",
+    "SAMOS",
+    "ACB",
+    "AFRA"
+   ]
+  }
+ ],
+ "deployedBridgeWorkloads": [
+  {
+   "namespace": "default",
+   "name": "blockchainswiftbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "default",
+   "name": "bridge-bsc-polygon",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "default",
+   "name": "bridge-eth-btc",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "default",
+   "name": "bridge-tron-eth",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "default",
+   "name": "digitalbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "default",
+   "name": "fiatbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "default",
+   "name": "korebridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "default",
+   "name": "korenet-bridge-deployment",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "default",
+   "name": "omnibridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "default",
+   "name": "sovereignbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "default",
+   "name": "universal-bridges",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "avalanche-arbitrum-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "bitcoin-bsc-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "bitcoin-ethereum-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "bitcoin-tron-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "bsc-polygon-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "ethereum-arbitrum-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "ethereum-avalanche-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "ethereum-bsc-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "ethereum-polygon-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "ethereum-tron-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "polygon-avalanche-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-bridges",
+   "name": "tron-polygon-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-copilot",
+   "name": "mcp-korebridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-validators",
+   "name": "bridge-korechain-arbitrumnova",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-validators",
+   "name": "bridge-korechain-arbitrumone",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-validators",
+   "name": "bridge-korechain-polygonhermez",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-validators",
+   "name": "bridge-korechain-polygonpos",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenet-validators",
+   "name": "bridge-korechain-polygonzkevm",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "korenetprod",
+   "name": "korenet-blockchainswiftbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenetprod",
+   "name": "korenet-bridge-bsc-polygon",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenetprod",
+   "name": "korenet-bridge-eth-btc",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenetprod",
+   "name": "korenet-bridge-tron-eth",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenetprod",
+   "name": "korenet-digitalbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenetprod",
+   "name": "korenet-fiatbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenetprod",
+   "name": "korenet-korebridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenetprod",
+   "name": "korenet-omnibridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenetprod",
+   "name": "korenet-sovereignbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet",
+   "name": "bridge-bsc-polygon",
+   "ready": "0/0"
+  },
+  {
+   "namespace": "korenet",
+   "name": "bridge-eth-btc",
+   "ready": "0/0"
+  },
+  {
+   "namespace": "korenet",
+   "name": "bridge-tron-eth",
+   "ready": "0/0"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korebridge",
+   "ready": "0/0"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korenet-akskoreneet-blockchainswiftbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korenet-akskoreneet-bridge-bsc-polygon",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korenet-akskoreneet-bridge-deployment",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korenet-akskoreneet-bridge-eth-btc",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korenet-akskoreneet-bridge-tron-eth",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korenet-akskoreneet-digitalbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korenet-akskoreneet-fiatbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korenet-akskoreneet-korebridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korenet-akskoreneet-omnibridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "korenet",
+   "name": "korenet-akskoreneet-sovereignbridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "koresafe-wallets",
+   "name": "okx-ovex-vale-bridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "koresafe-wallets",
+   "name": "ovex-vale-bridge",
+   "ready": "1/1"
+  },
+  {
+   "namespace": "koresafe-wallets",
+   "name": "wise-okx-vale-bridge",
+   "ready": "2/2"
+  },
+  {
+   "namespace": "koresafe-wallets",
+   "name": "wise-ovex-vale-bridge",
+   "ready": "1/1"
+  }
+ ]
+}

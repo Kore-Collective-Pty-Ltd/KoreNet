@@ -239,6 +239,92 @@ function buildServer(): McpServer {
       } catch (e) { return fail('get_scorecards', cid, {}, e); }
     });
 
+  // --- Continental Bridge read surface (read-only; mutations via KORS-gated runbooks) ---
+  const BRIDGES_DIR = path.join(LIBRARY_ROOT, '27_BRIDGES');
+  const bridgeFile = (f: string) => loadJsonSafe(path.join(BRIDGES_DIR, f));
+
+  server.registerTool('get_bridge_registry',
+    { description: 'OMEGAFINAL bridge registry — every discovered/classified bridge with status + evidence',
+      inputSchema: { bridgeId: z.string().optional() } },
+    async ({ bridgeId }) => {
+      const cid = uuidv4();
+      try {
+        const reg = bridgeFile('OMEGAFINAL_BRIDGE_REGISTRY.json') as { bridges?: { bridgeId?: string; name?: string }[] } | null;
+        const bridges = reg?.bridges ?? [];
+        const items = bridgeId
+          ? bridges.filter(b => (b.bridgeId ?? '').toLowerCase() === bridgeId.toLowerCase()
+              || (b.name ?? '').toLowerCase().includes(bridgeId.toLowerCase()))
+          : bridges;
+        return ok({ correlationId: cid, configured: !!reg, total: bridges.length, bridges: items });
+      } catch (e) { return fail('get_bridge_registry', cid, { bridgeId }, e); }
+    });
+
+  server.registerTool('get_bridge_health',
+    { description: 'Bridge estate health — counts by status, unhealthy/missing/blocked bridges',
+      inputSchema: {} },
+    async () => {
+      const cid = uuidv4();
+      try {
+        const reg = bridgeFile('OMEGAFINAL_BRIDGE_REGISTRY.json') as { bridges?: { status?: string }[] } | null;
+        const gaps = bridgeFile('BRIDGE_GAP_ANALYSIS.json');
+        const counts: Record<string, number> = {};
+        for (const b of reg?.bridges ?? []) counts[b.status ?? 'UNKNOWN'] = (counts[b.status ?? 'UNKNOWN'] ?? 0) + 1;
+        return ok({ correlationId: cid, configured: !!reg, statusCounts: counts, gaps });
+      } catch (e) { return fail('get_bridge_health', cid, {}, e); }
+    });
+
+  server.registerTool('get_bridge_topology',
+    { description: 'Continental Bridge master topology: regions -> countries -> institutions -> deployed bridge workloads',
+      inputSchema: { region: z.string().optional() } },
+    async ({ region }) => {
+      const cid = uuidv4();
+      try {
+        const topo = bridgeFile('CONTINENTAL_BRIDGE_MASTER_TOPOLOGY.json') as { regions?: { region?: string }[] } | null;
+        if (!topo) return ok({ correlationId: cid, configured: false });
+        if (region) {
+          const r = (topo.regions ?? []).find(x => (x.region ?? '').toUpperCase() === region.toUpperCase());
+          return ok({ correlationId: cid, configured: true, region: r ?? null });
+        }
+        return ok({ correlationId: cid, configured: true, topology: topo });
+      } catch (e) { return fail('get_bridge_topology', cid, { region }, e); }
+    });
+
+  server.registerTool('get_bridge_catalog',
+    { description: 'Fetch a bridge catalog: banks | nodes | agents | routes | connectors | events | ledger | readiness',
+      inputSchema: { catalog: z.enum(['banks', 'nodes', 'agents', 'routes', 'connectors', 'events', 'ledger', 'readiness']) } },
+    async ({ catalog }) => {
+      const cid = uuidv4();
+      const map: Record<string, string> = {
+        banks: 'CONTINENTAL_BRIDGE_BANK_CATALOG.json',
+        nodes: 'CONTINENTAL_BRIDGE_NODE_CATALOG.json',
+        agents: 'CONTINENTAL_BRIDGE_AGENT_CATALOG.json',
+        routes: 'CONTINENTAL_BRIDGE_ROUTE_CATALOG.json',
+        connectors: 'CONTINENTAL_BRIDGE_CONNECTOR_CATALOG.json',
+        events: 'CONTINENTAL_BRIDGE_EVENT_CATALOG.json',
+        ledger: 'CONTINENTAL_BRIDGE_LEDGER_MAP.json',
+        readiness: 'BRIDGE_READINESS_MATRIX.json',
+      };
+      try {
+        const data = bridgeFile(map[catalog]!);
+        const len = Array.isArray(data) ? data.length : (data ? Object.keys(data).length : 0);
+        return ok({ correlationId: cid, catalog, configured: data !== null, count: len, data });
+      } catch (e) { return fail('get_bridge_catalog', cid, { catalog }, e); }
+    });
+
+  server.registerTool('get_bridge_route',
+    { description: 'Look up registered nostro/settlement routes, optionally to a specific bank code',
+      inputSchema: { destination: z.string().optional() } },
+    async ({ destination }) => {
+      const cid = uuidv4();
+      try {
+        const routes = (bridgeFile('CONTINENTAL_BRIDGE_ROUTE_CATALOG.json') as { destination?: string }[] | null) ?? [];
+        const hits = destination
+          ? routes.filter(r => (r.destination ?? '').toUpperCase() === destination.toUpperCase())
+          : routes;
+        return ok({ correlationId: cid, destination: destination ?? 'ANY', candidates: hits.length, routes: hits });
+      } catch (e) { return fail('get_bridge_route', cid, { destination }, e); }
+    });
+
   return server;
 }
 
