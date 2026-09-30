@@ -129,4 +129,3 @@ coreLedgerPairing:
   nostroAccountId: SOV-CITIUS33-10958274
 
   apiStep: /api/v1/admin/treasury/link-account
-

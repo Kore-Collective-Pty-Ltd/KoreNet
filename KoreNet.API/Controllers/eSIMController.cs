@@ -412,4 +412,3 @@ public record InitiateCallRequest([Required] string InitiatorEID, [Required] str
 public record StartArSessionRequest([Required] string AgentSlug, [Required] string VideoStreamId, ArDeviceType DeviceType);
 public record AddOverlayRequest([Required] string OverlayType, [Required] Dictionary<string, string> Fields, GeoLocation? AnchorLocation);
 public record SandboxProvisionRequest(string? Eid, string? ActivationCode, string? KoreID);
-

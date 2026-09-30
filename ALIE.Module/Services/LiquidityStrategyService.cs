@@ -209,4 +209,3 @@ public sealed class LiquidityStrategyService : ILiquidityStrategyService
         => JsonSerializer.Deserialize<LiquidityStrategy>(entity.Document, AlieDbContext.DocumentJson)
            ?? new LiquidityStrategy { StrategyId = entity.StrategyId, Name = entity.Name };
 }
-

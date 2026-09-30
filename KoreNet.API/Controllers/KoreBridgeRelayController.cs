@@ -168,7 +168,7 @@ public class KoreBridgeRelayController : ControllerBase
 
             var lickAuthResult = AuthenticateWithAllLickVariants(request);
 
-            steps.Add(new KoreBridgeStep(1, "LICK_ALL_VARIANTS_AUTH", 
+            steps.Add(new KoreBridgeStep(1, "LICK_ALL_VARIANTS_AUTH",
 
                 $"Authenticated with {AllLickVariants.Length}/{AllLickVariants.Length} LICK variants",
 
@@ -1532,4 +1532,3 @@ public record KoreBridgeStep(
     string? Detail = null
 
 );
-

@@ -56,4 +56,3 @@ async def main():
         print(f"{db:<22} {sc:<22} {tbl:<50} {cnt:>8,}")
 
 asyncio.run(main())
-

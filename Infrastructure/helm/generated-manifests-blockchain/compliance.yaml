@@ -229,4 +229,3 @@ spec:
         - name: tmp
 
           emptyDir: {}
-

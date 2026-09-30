@@ -149,8 +149,7 @@ Reusable settlement script:
 
 ---
 
-**Document Generated**: 2025-10-03 00:18:17 UTC  
-**System**: KoreNet Comprehensive Release Workflow System  
-**Workflow Version**: v1.0  
+**Document Generated**: 2025-10-03 00:18:17 UTC
+**System**: KoreNet Comprehensive Release Workflow System
+**Workflow Version**: v1.0
 **Classification**: CONFIDENTIAL - E2E SETTLEMENT
-

@@ -111,4 +111,3 @@ fan-out to any configured cloud sink — Service Bus (`SERVICE_BUS_NAMESPACE_FQD
 Event Hub (`EVENT_HUB_FQDN`/`EVENT_HUB_NAME`), and Event Grid
 (`EVENT_GRID_ENDPOINT`). Cloud-sink failures are logged, never silently dropped;
 error categories route to the doctrine topics via `route_topic()`.
-

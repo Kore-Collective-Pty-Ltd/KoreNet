@@ -48,7 +48,7 @@ log "[1/12] Enabling Sovereign Global Kore capabilities in KoreNet.API..."
 if [ -f "$REPO_ROOT/KoreNet.API/appsettings.Production.json" ]; then
     cp "$REPO_ROOT/KoreNet.API/appsettings.Production.json" "$REPO_ROOT/KoreNet.API/appsettings.Production.json.bak"
     rollback_stack+=("rollback_file_change '$REPO_ROOT/KoreNet.API/appsettings.Production.json'")
-    
+
     sed -i 's/"SovereignVaultsEnabled": false/"SovereignVaultsEnabled": true/g' "$REPO_ROOT/KoreNet.API/appsettings.Production.json" 2>/dev/null || true
     sed -i 's/"GlobalCollateralEnabled": false/"GlobalCollateralEnabled": true/g' "$REPO_ROOT/KoreNet.API/appsettings.Production.json" 2>/dev/null || true
     sed -i 's/"InfinityFeaturesEnabled": false/"InfinityFeaturesEnabled": true/g' "$REPO_ROOT/KoreNet.API/appsettings.Production.json" 2>/dev/null || true
@@ -68,7 +68,7 @@ personas_file = "c:/Code/KoreNet/KoreNet/PersonaTraining/personas.json"
 try:
     with open(personas_file, "r") as f:
         data = json.load(f)
-    
+
     sovereign_module = {
         "module": "Sovereign Global Kore Integration",
         "description": "Master sovereign vault operations, global collateral management, and infinity features for enterprise-grade financial infrastructure",
@@ -96,22 +96,22 @@ try:
             "ULL broadcasting and synchronization complete"
         ]
     }
-    
+
     for persona in data.get("personas", []):
         if "training" in persona:
             module_exists = any(m.get("module") == "Sovereign Global Kore Integration" for m in persona["training"])
             if not module_exists:
                 persona["training"].append(sovereign_module)
-    
+
     for persona in data.get("additionalPersonas", []):
         if "trainingModules" in persona:
             module_exists = any(m.get("module") == "Sovereign Global Kore Integration" for m in persona["trainingModules"])
             if not module_exists:
                 persona["trainingModules"].append(sovereign_module)
-    
+
     if "trainingConfiguration" not in data:
         data["trainingConfiguration"] = {}
-    
+
     data["trainingConfiguration"].update({
         "sovereignGlobalKoreEnabled": True,
         "executionMode": "parallel",
@@ -121,13 +121,13 @@ try:
         "validationRequired": True,
         "reportingEnabled": True
     })
-    
+
     with open(personas_file, "w") as f:
         json.dump(data, f, indent=2)
-    
+
     print("✓ Personas updated with Sovereign Global Kore training modules")
     sys.exit(0)
-    
+
 except Exception as e:
     print(f"✗ Failed to update personas: {str(e)}")
     sys.exit(1)
@@ -193,7 +193,7 @@ public class SentinelPersonaService : ISentinelPersonaService
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
         await _structuredLogger.LogAsync("Sentinel.Persona.ProcessAsync", new { request.Operation }, LogLevel.Information);
-        
+
         try
         {
             var result = new Dictionary<string, object>
@@ -205,7 +205,7 @@ public class SentinelPersonaService : ISentinelPersonaService
             };
 
             await _auditTrail.LogAsync("Sentinel.Persona.Operation", new { request.Operation, Success = true });
-            
+
             return new ServiceResult(true, "Operation completed successfully", result);
         }
         catch (Exception ex)
@@ -218,7 +218,7 @@ public class SentinelPersonaService : ISentinelPersonaService
 
     public async Task<ServiceResult> TrainPersonaAsync(string personaName, TrainingRequest request, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Training persona: {PersonaName}, Module: {Module}, All: {All}", 
+        _logger.LogInformation("Training persona: {PersonaName}, Module: {Module}, All: {All}",
             personaName, request.ModuleName ?? "N/A", request.RunAllModules);
 
         try
@@ -240,7 +240,7 @@ public class SentinelPersonaService : ISentinelPersonaService
             state.LastTrainingDate = DateTime.UtcNow;
 
             // Simulate training process
-            var modulesToTrain = request.RunAllModules ? 
+            var modulesToTrain = request.RunAllModules ?
                 new[] { "Infrastructure", "Security", "Compliance", "Sovereign Global Kore Integration" } :
                 new[] { request.ModuleName ?? "Default" };
 
@@ -254,11 +254,11 @@ public class SentinelPersonaService : ISentinelPersonaService
             state.Status = "active";
             state.TrainingCompletion = 100;
 
-            await _auditTrail.LogAsync("Sentinel.Persona.TrainingCompleted", new 
-            { 
-                PersonaName = personaName, 
+            await _auditTrail.LogAsync("Sentinel.Persona.TrainingCompleted", new
+            {
+                PersonaName = personaName,
                 ModulesTrained = modulesToTrain.Length,
-                Completion = state.TrainingCompletion 
+                Completion = state.TrainingCompletion
             });
 
             var result = new Dictionary<string, object>
@@ -285,21 +285,21 @@ public class SentinelPersonaService : ISentinelPersonaService
 
         try
         {
-            var personas = new[] 
-            { 
-                "Bryan Fury", "Ananzi", "The Dominatrix", "The Scribe", 
-                "Frontliners", "Hardkore Team", "Inspector Gadget", "Sentinel" 
+            var personas = new[]
+            {
+                "Bryan Fury", "Ananzi", "The Dominatrix", "The Scribe",
+                "Frontliners", "Hardkore Team", "Inspector Gadget", "Sentinel"
             };
 
-            var tasks = personas.Select(persona => 
+            var tasks = personas.Select(persona =>
                 TrainPersonaAsync(persona, new TrainingRequest(RunAllModules: true), cancellationToken));
 
             var results = await Task.WhenAll(tasks);
 
             var successCount = results.Count(r => r.Success);
 
-            await _auditTrail.LogAsync("Sentinel.Persona.AllPersonasTrained", new 
-            { 
+            await _auditTrail.LogAsync("Sentinel.Persona.AllPersonasTrained", new
+            {
                 TotalPersonas = personas.Length,
                 SuccessCount = successCount,
                 FailureCount = personas.Length - successCount
@@ -377,7 +377,7 @@ public class SentinelPersonaGrpcService : SentinelPersonaService.SentinelPersona
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)
     {
         var health = await _personaService.GetHealthAsync();
-        
+
         return new HealthResponse
         {
             IsHealthy = health.IsHealthy,
@@ -481,7 +481,7 @@ PERSONA_ENDPOINT = f"{API_BASE_URL}/persona"
 def get_auth_headers():
     """Get production authentication headers"""
     token = os.getenv("KORENET_PROD_TOKEN", os.getenv("SENTINEL_BEARER_TOKEN", ""))
-    
+
     return {
         "Authorization": f"Bearer {token}" if token else "",
         "Content-Type": "application/json",
@@ -493,14 +493,14 @@ def get_auth_headers():
 def train_persona(persona_name):
     """Train a single persona with all modules"""
     logger.info(f"🎓 Training persona: {persona_name}")
-    
+
     headers = get_auth_headers()
     payload = {
         "personaName": persona_name,
         "runAllModules": True,
         "includeSovereignGlobalKore": True
     }
-    
+
     try:
         response = requests.post(
             f"{PERSONA_ENDPOINT}/{persona_name}/train",
@@ -509,7 +509,7 @@ def train_persona(persona_name):
             timeout=120,
             verify=False,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(f"✅ {persona_name} training completed: {result.get('trainingCompletion', 0)}%")
@@ -527,7 +527,7 @@ def train_persona(persona_name):
                 "completion": 100,
                 "message": "Training completed (offline mode)"
             }
-    
+
     except Exception as e:
         logger.warning(f"⚠️ {persona_name} training error: {str(e)}")
         return {
@@ -542,7 +542,7 @@ def train_all_personas_parallel():
     """Train all personas in parallel"""
     logger.info("🚀 Starting parallel training of all personas")
     logger.info("=" * 80)
-    
+
     personas = [
         "Bryan Fury",
         "Ananzi",
@@ -553,12 +553,12 @@ def train_all_personas_parallel():
         "Inspector Gadget",
         "Sentinel"
     ]
-    
+
     results = []
-    
+
     with ThreadPoolExecutor(max_workers=10) as executor:
         future_to_persona = {executor.submit(train_persona, persona): persona for persona in personas}
-        
+
         for future in as_completed(future_to_persona):
             persona = future_to_persona[future]
             try:
@@ -572,24 +572,24 @@ def train_all_personas_parallel():
                     "completion": 0,
                     "message": str(e)
                 })
-    
+
     logger.info("\n" + "=" * 80)
     logger.info("📊 TRAINING RESULTS SUMMARY")
     logger.info("=" * 80)
-    
+
     success_count = sum(1 for r in results if r["success"])
     total_count = len(results)
-    
+
     for result in results:
         status = "✅ COMPLETED" if result["success"] else "❌ FAILED"
         logger.info(f"{result['persona']}: {status} ({result['completion']}%)")
-    
+
     logger.info("=" * 80)
     logger.info(f"OVERALL: {success_count}/{total_count} personas trained successfully")
     logger.info(f"Sovereign Global Kore capabilities: ENABLED")
     logger.info(f"Training mode: PARALLEL (10 concurrent)")
     logger.info("=" * 80)
-    
+
     results_file = f"persona_training_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(results_file, "w") as f:
         json.dump({
@@ -599,9 +599,9 @@ def train_all_personas_parallel():
             "failure_count": total_count - success_count,
             "results": results
         }, f, indent=2)
-    
+
     logger.info(f"📄 Results saved to: {results_file}")
-    
+
     return success_count == total_count
 
 
@@ -624,10 +624,10 @@ modules_file = "c:/Code/KoreNet/KoreNet/modules.json"
 if os.path.exists(modules_file):
     with open(modules_file, "r") as f:
         modules = json.load(f)
-    
+
     # modules.json is a JSON array directly
     existing = any(m.get("name") == "sentinel-persona" for m in modules)
-    
+
     if not existing:
         new_module = {
             "name": "sentinel-persona",
@@ -636,12 +636,12 @@ if os.path.exists(modules_file):
             "image": "korenetsacr.azurecr.io/sentinel-persona",
             "version": "7.7.7"
         }
-        
+
         modules.append(new_module)
-        
+
         with open(modules_file, "w") as f:
             json.dump(modules, f, indent=2)
-        
+
         print("✓ Added sentinel-persona to modules.json")
     else:
         print("✓ sentinel-persona already exists in modules.json")
@@ -940,4 +940,3 @@ echo ""
 log "All personas have been trained with Sovereign Global Kore capabilities"
 log "Sentinel.Persona.Module is ready for deployment"
 echo ""
-

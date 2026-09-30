@@ -242,4 +242,3 @@ def test_revoke_unknown_credential_rejected():
 
 def test_credential_status_not_found():
     assert client.get("/api/v1/credentials/does-not-exist/status").status_code == 404
-

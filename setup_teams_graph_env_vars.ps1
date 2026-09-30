@@ -34,13 +34,13 @@ function Set-KoreNetEnvVar {
         [string]$Value,
         [switch]$Secret
     )
-    
+
     if ($Secret) {
         Write-Host "  [SET] $Name = ********" -ForegroundColor Green
     } else {
         Write-Host "  [SET] $Name = $Value" -ForegroundColor Green
     }
-    
+
     [Environment]::SetEnvironmentVariable($Name, $Value, [EnvironmentVariableTarget]::User)
     [Environment]::SetEnvironmentVariable($Name, $Value, [EnvironmentVariableTarget]::Process)
 }
@@ -244,16 +244,3 @@ Write-Host "  • Current user (User scope - persists across sessions)" -Foregro
 Write-Host ""
 Write-Host "To apply to system-wide, run PowerShell as Administrator and use [EnvironmentVariableTarget]::Machine" -ForegroundColor Gray
 Write-Host ""
-
-
-
-
-
-
-
-
-
-
-
-
-
