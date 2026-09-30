@@ -458,6 +458,14 @@ COPY KoreNet.API/Fleet/fleet-sovereign-control-planes.json ./KoreNet.API/Fleet/f
 COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
 COPY docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml ./docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml
 COPY docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json ./docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json
+# RB-OMEGAFINAL-VAULT-DEMOTE-001 Stage D handler + gate artifacts.
+# Same fail-closed contract as stage-12 arming: the handler re-verifies the
+# Stage A verdict window, live Stage C reconciliation, and the regulator
+# evidence pack itself — the image carries evidence, not authority.
+COPY Scripts/rb_omegafinal_vault_demote_001.py ./Scripts/rb_omegafinal_vault_demote_001.py
+COPY docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml ./docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml
+COPY config/blockchain/omegafinal-vault-cutover.v1.yaml ./config/blockchain/omegafinal-vault-cutover.v1.yaml
+COPY deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json ./deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json
 COPY korenet_infrastructure/orchestration/__init__.py ./korenet_infrastructure/orchestration/__init__.py
 COPY korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py ./korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py
 
