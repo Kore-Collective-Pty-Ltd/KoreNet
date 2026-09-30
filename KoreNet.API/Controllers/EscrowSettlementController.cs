@@ -178,9 +178,10 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
-        /// Dispatch the bank (SWIFT MT103) leg for a dual-signed escrow that was
-        /// locked without a bank instruction. Idempotent on SwiftDispatchSucceeded.
-        /// Body-based escrowId — server-side ids contain '/'.
+        /// Deliver the settlement leg for a dual-signed escrow that was locked
+        /// without a payment instruction. The leg runs through universal settlement
+        /// (ledger sync + ULL broadcast — no external rail). Idempotent on
+        /// SETTLED_INTERNAL. Body-based escrowId — server-side ids contain '/'.
         /// </summary>
         [HttpPost("settlement/dispatch-bank-leg")]
         [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
