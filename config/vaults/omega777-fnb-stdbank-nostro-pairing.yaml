@@ -19,12 +19,12 @@ vaults:
     hydration_source: NOSTRO-FNB-ZAR-001 (nostro registry balance)
     swift_bic: FIRNZAJJ
     bank_name: First National Bank (FNB)
-    account_ref: "6250012345"
+    account_ref: "62890547123"
     nostro_ref: NOSTRO-FNB-ZAR-001
     railsync_node: korenet.bank-rail.fnb.production.southafricanorth
     pairings:
-      - PAIR-OMG777-FNB-NOSTRO-001   # own-bank nostro (FIRNZAJJ 6250012345)
-      - PAIR-OMG777-FNBXSB-58486    # cross-pair -> SBZAZAJJ 0010012345
+      - PAIR-OMG777-FNB-NOSTRO-001   # own-bank nostro (FIRNZAJJ 62890547123)
+      - PAIR-OMG777-FNBXSB-58486    # cross-pair -> SBZAZAJJ 421058796
     evidence_state: UNVERIFIED_AT_BANK
 
   - vault_id: OMEGA777-NOSTRO-SBZAZAJJ-ZAR
@@ -37,12 +37,12 @@ vaults:
     hydration_source: NOSTRO-SBSA-ZAR-001 (nostro registry balance)
     swift_bic: SBZAZAJJ
     bank_name: Standard Bank of South Africa
-    account_ref: "0010012345"
+    account_ref: "421058796"
     nostro_ref: NOSTRO-SBSA-ZAR-001
     railsync_node: korenet.bank-rail.standardbank.production.southafricanorth
     pairings:
-      - PAIR-OMG777-SB-NOSTRO-001   # own-bank nostro (SBZAZAJJ 0010012345)
-      - PAIR-OMG777-SBXFNB-58486    # cross-pair -> FIRNZAJJ 6250012345
+      - PAIR-OMG777-SB-NOSTRO-001   # own-bank nostro (SBZAZAJJ 421058796)
+      - PAIR-OMG777-SBXFNB-58486    # cross-pair -> FIRNZAJJ 62890547123
     evidence_state: UNVERIFIED_AT_BANK
 
 crossPairing:
@@ -50,8 +50,8 @@ crossPairing:
   direction: BIDIRECTIONAL
   description: >
     FNB OMEGA777 nostro vault is paired to the Standard Bank nostro
-    (0010012345) and the Standard Bank OMEGA777 nostro vault is paired to the
-    FNB nostro (6250012345). Cross-pairing enables mirror-position
+    (421058796) and the Standard Bank OMEGA777 nostro vault is paired to the
+    FNB nostro (62890547123). Cross-pairing enables mirror-position
     reconciliation between the two ZAR nostro positions; it grants observe/
     reconcile scope only — no settlement or posting rights.
   settlement_mode: OBSERVE_ONLY
