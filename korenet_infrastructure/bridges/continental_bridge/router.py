@@ -3,6 +3,7 @@
 Mounted at /api/v1/bridge. All endpoints are read-only; bridge mutations
 are KORS-gated and return 423-style rejection through KorsGateRequired.
 """
+
 from __future__ import annotations
 
 import logging
@@ -48,8 +49,7 @@ def bridge_countries():
     out = {}
     for r in _registry.regions():
         for c in r.get("countries", []):
-            out.setdefault(c, {"country": c, "region": r["region"],
-                               "institutions": []})
+            out.setdefault(c, {"country": c, "region": r["region"], "institutions": []})
     for b in _registry.banks():
         if b.get("country") in out:
             out[b["country"]]["institutions"].append(b.get("bankId"))
@@ -86,7 +86,8 @@ def bridge_routes():
 
 @router.get("/routes/resolve")
 def bridge_route_resolve(
-    source: str = Query(...), destination: str = Query(...),
+    source: str = Query(...),
+    destination: str = Query(...),
     capability: str = Query(None),
 ):
     return _control_plane.resolve_route(source, destination, capability)

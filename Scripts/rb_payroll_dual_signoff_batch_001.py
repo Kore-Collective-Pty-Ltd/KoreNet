@@ -81,13 +81,19 @@ def _mint_jwt() -> str | None:
     now = int(time.time())
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
-        "sub": "payroll-batch-signoff", "name": "payroll-batch-signoff",
-        "iss": "korenet", "aud": "korenet",
-        "iat": now, "nbf": now, "exp": now + 7200,
+        "sub": "payroll-batch-signoff",
+        "name": "payroll-batch-signoff",
+        "iss": "korenet",
+        "aud": "korenet",
+        "iat": now,
+        "nbf": now,
+        "exp": now + 7200,
         "scope": "korenet.fleet.onboard",
     }
+
     def b64(d: dict) -> str:
         return base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
+
     signing = f"{b64(header)}.{b64(payload)}"
     sig = hmac.new(secret.encode(), signing.encode(), hashlib.sha256).digest()
     return f"{signing}.{base64.urlsafe_b64encode(sig).decode().rstrip('=')}"
@@ -95,12 +101,17 @@ def _mint_jwt() -> str | None:
 
 def _post_signoff(escrow_id: str, role: str, name: str, email: str, token: str) -> dict:
     body = {
-        "escrowId": escrow_id, "signerName": name, "signerRole": role,
-        "signerEmail": email, "timestamp": str(int(time.time())),
+        "escrowId": escrow_id,
+        "signerName": name,
+        "signerRole": role,
+        "signerEmail": email,
+        "timestamp": str(int(time.time())),
         "autoApprove": False,
     }
     req = urllib.request.Request(
-        SIGNOFF_URL, data=json.dumps(body).encode(), method="POST",
+        SIGNOFF_URL,
+        data=json.dumps(body).encode(),
+        method="POST",
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {token}",
@@ -109,7 +120,10 @@ def _post_signoff(escrow_id: str, role: str, name: str, email: str, token: str) 
     )
     try:
         with urllib.request.urlopen(req, timeout=90) as resp:
-            return {"http": resp.status, "body": json.loads(resp.read().decode() or "{}")}
+            return {
+                "http": resp.status,
+                "body": json.loads(resp.read().decode() or "{}"),
+            }
     except urllib.error.HTTPError as e:
         try:
             detail = json.loads(e.read().decode() or "{}")
@@ -130,10 +144,16 @@ def _pending_rows(cur, pay_period: str, limit: int | None):
     )
     rows = []
     for escrow_id, amount, currency, purpose, tsig, lsig in cur.fetchall():
-        rows.append({
-            "escrowId": escrow_id, "amount": float(amount), "currency": currency,
-            "purpose": purpose, "needsTreasury": not tsig, "needsLegal": not lsig,
-        })
+        rows.append(
+            {
+                "escrowId": escrow_id,
+                "amount": float(amount),
+                "currency": currency,
+                "purpose": purpose,
+                "needsTreasury": not tsig,
+                "needsLegal": not lsig,
+            }
+        )
     return rows[:limit] if limit else rows
 
 
@@ -145,28 +165,61 @@ def main() -> int:
         print(json.dumps({"status": "FAILED_CLOSED", "reason": "runbook id mismatch"}))
         return 1
     if os.getenv("KORENET_CONFIRMATION_PHRASE", "") != REQUIRED_CONFIRMATION:
-        print(json.dumps({"status": "FAILED_CLOSED", "reason": "confirmation phrase mismatch"}))
+        print(
+            json.dumps(
+                {"status": "FAILED_CLOSED", "reason": "confirmation phrase mismatch"}
+            )
+        )
         return 1
     intent = params.get("executionIntentObject")
-    if not isinstance(intent, dict) or intent.get("runbookId") != RUNBOOK_ID \
-            or intent.get("requestedAction") != "PAYROLL_BATCH_DUAL_SIGNOFF" \
-            or intent.get("verificationOnly") is not False or intent.get("movesMoney") is not True:
-        print(json.dumps({"status": "FAILED_CLOSED", "reason": "executionIntentObject invalid"}))
+    if (
+        not isinstance(intent, dict)
+        or intent.get("runbookId") != RUNBOOK_ID
+        or intent.get("requestedAction") != "PAYROLL_BATCH_DUAL_SIGNOFF"
+        or intent.get("verificationOnly") is not False
+        or intent.get("movesMoney") is not True
+    ):
+        print(
+            json.dumps(
+                {"status": "FAILED_CLOSED", "reason": "executionIntentObject invalid"}
+            )
+        )
         return 1
 
     pay_period = str(params.get("payPeriod") or "").strip()
     if not re.fullmatch(r"\d{4}-\d{2}", pay_period):
-        print(json.dumps({"status": "FAILED_CLOSED", "reason": "payPeriod must be YYYY-MM"}))
+        print(
+            json.dumps(
+                {"status": "FAILED_CLOSED", "reason": "payPeriod must be YYYY-MM"}
+            )
+        )
         return 1
     treasury = params.get("treasurySigner") or {}
     legal = params.get("legalSigner") or {}
     t_name, t_mail = str(treasury.get("name") or ""), str(treasury.get("email") or "")
     l_name, l_mail = str(legal.get("name") or ""), str(legal.get("email") or "")
     if not (t_name and t_mail and l_name and l_mail):
-        print(json.dumps({"status": "FAILED_CLOSED", "reason": "treasurySigner/legalSigner name+email required"}))
+        print(
+            json.dumps(
+                {
+                    "status": "FAILED_CLOSED",
+                    "reason": "treasurySigner/legalSigner name+email required",
+                }
+            )
+        )
         return 1
-    if t_mail.lower() == l_mail.lower() or t_name.strip().lower() == l_name.strip().lower():
-        print(json.dumps({"status": "FAILED_CLOSED", "reason": "signer identities must be distinct"}))
+    if (
+        t_mail.lower() == l_mail.lower()
+        or t_name.strip().lower() == l_name.strip().lower()
+    ):
+        print(
+            json.dumps(
+                {
+                    "status": "FAILED_CLOSED",
+                    "reason": "signer identities must be distinct",
+                }
+            )
+        )
         return 1
     execute = params.get("execute") is True
     limit = params.get("maxSettlements")
@@ -174,20 +227,33 @@ def main() -> int:
 
     token = _mint_jwt()
     if execute and not token:
-        print(json.dumps({"status": "FAILED_CLOSED", "reason": "no bearer credential (KORENET_PAYROLL_DISPATCH_JWT / KORENET_JWT_SECRET)"}))
+        print(
+            json.dumps(
+                {
+                    "status": "FAILED_CLOSED",
+                    "reason": "no bearer credential (KORENET_PAYROLL_DISPATCH_JWT / KORENET_JWT_SECRET)",
+                }
+            )
+        )
         return 1
 
     import psycopg2
+
     conn = psycopg2.connect(os.environ["KORENET_PG_CONNECTION_STRING"])
     cur = conn.cursor()
     rows = _pending_rows(cur, pay_period, limit)
     actionable = [r for r in rows if r["needsTreasury"] or r["needsLegal"]]
 
     plan = {
-        "runbookId": RUNBOOK_ID, "correlationId": correlation_id,
-        "payPeriod": pay_period, "matched": len(rows), "actionable": len(actionable),
-        "treasurySigner": t_name, "legalSigner": l_name,
-        "execute": execute, "autoApprove": False,
+        "runbookId": RUNBOOK_ID,
+        "correlationId": correlation_id,
+        "payPeriod": pay_period,
+        "matched": len(rows),
+        "actionable": len(actionable),
+        "treasurySigner": t_name,
+        "legalSigner": l_name,
+        "execute": execute,
+        "autoApprove": False,
         "status": "SIGNOFF_PLAN",
     }
     if not execute:
@@ -206,31 +272,57 @@ def main() -> int:
             return {**row, "skipped": "already-signed"}
         out = {"escrowId": escrow_id, "steps": {}}
         if row["needsTreasury"]:
-            out["steps"]["treasury"] = _post_signoff(escrow_id, "Treasury_Signer", t_name, t_mail, token)
+            out["steps"]["treasury"] = _post_signoff(
+                escrow_id, "Treasury_Signer", t_name, t_mail, token
+            )
         if row["needsLegal"]:
-            out["steps"]["legal"] = _post_signoff(escrow_id, "Legal_Signer", l_name, l_mail, token)
-        ok = all((s.get("http") == 200 and s.get("body", {}).get("success")
-                  and not s.get("body", {}).get("errorMessage")) for s in out["steps"].values())
-        out["status"] = "DUAL_SIGNED" if ok and len(out["steps"]) == 2 else \
-                        ("PARTIAL" if any(s.get("http") == 200 for s in out["steps"].values()) else "FAILED")
+            out["steps"]["legal"] = _post_signoff(
+                escrow_id, "Legal_Signer", l_name, l_mail, token
+            )
+        ok = all(
+            (
+                s.get("http") == 200
+                and s.get("body", {}).get("success")
+                and not s.get("body", {}).get("errorMessage")
+            )
+            for s in out["steps"].values()
+        )
+        out["status"] = (
+            "DUAL_SIGNED"
+            if ok and len(out["steps"]) == 2
+            else (
+                "PARTIAL"
+                if any(s.get("http") == 200 for s in out["steps"].values())
+                else "FAILED"
+            )
+        )
         marker.write_text(json.dumps(out, indent=2, default=str))
         return out
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         for res in pool.map(sign, actionable):
             results.append(res)
-            print(f"[{len(results)}/{len(actionable)}] {res['escrowId']} -> {res.get('status')}", flush=True)
+            print(
+                f"[{len(results)}/{len(actionable)}] {res['escrowId']} -> {res.get('status')}",
+                flush=True,
+            )
 
     summary = {
-        **plan, "status": "BATCH_SIGNOFF_COMPLETE",
+        **plan,
+        "status": "BATCH_SIGNOFF_COMPLETE",
         "dualSigned": sum(1 for r in results if r.get("status") == "DUAL_SIGNED"),
         "partial": sum(1 for r in results if r.get("status") == "PARTIAL"),
         "failed": sum(1 for r in results if r.get("status") == "FAILED"),
         "skipped": sum(1 for r in results if r.get("skipped")),
     }
     try:
-        pack = EVIDENCE_DIR / f"payroll-signoff-{pay_period}-{correlation_id or 'manual'}.json"
-        pack.write_text(json.dumps({**summary, "results": results}, indent=2, default=str))
+        pack = (
+            EVIDENCE_DIR
+            / f"payroll-signoff-{pay_period}-{correlation_id or 'manual'}.json"
+        )
+        pack.write_text(
+            json.dumps({**summary, "results": results}, indent=2, default=str)
+        )
         summary["evidencePack"] = str(pack)
     except OSError as exc:
         summary["evidenceWriteError"] = str(exc)

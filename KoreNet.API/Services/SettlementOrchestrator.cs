@@ -237,7 +237,7 @@ namespace KoreNet.API.Services
                         completedAt = result.CompletedAt
                     }), ct);
 
-                _logger.LogInformation("Comprehensive settlement completed: {SettlementId}, Status: {Status}", 
+                _logger.LogInformation("Comprehensive settlement completed: {SettlementId}, Status: {Status}",
                     request.SettlementId, result.Status);
 
                 return result;
@@ -256,8 +256,8 @@ namespace KoreNet.API.Services
         }
 
         private async Task<LedgerSettlementResultModel> SettleToLedgerAsync(
-            ComprehensiveSettlementRequestModel request, 
-            string ledgerTarget, 
+            ComprehensiveSettlementRequestModel request,
+            string ledgerTarget,
             CancellationToken ct)
         {
             var postingId = $"POST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -340,10 +340,10 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to settle to ledger: {LedgerTarget}", ledgerTarget);
-                
+
                 ledgerResult.Status = "failed";
                 ledgerResult.ErrorMessage = ex.Message;
-                
+
                 return ledgerResult;
             }
         }

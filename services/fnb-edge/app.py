@@ -114,9 +114,11 @@ def readyz() -> JSONResponse:
             "transportMode": (
                 "client-certificate"
                 if _config.transport_certificate_configured
-                else "trusted-topology"
-                if _config.trusted_topology_configured
-                else "none"
+                else (
+                    "trusted-topology"
+                    if _config.trusted_topology_configured
+                    else "none"
+                )
             ),
             "oauthCredentialsPresent": _config.oauth_credentials_present,
             "unmetRequirements": gaps,

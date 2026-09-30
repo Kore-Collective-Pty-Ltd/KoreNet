@@ -31,8 +31,8 @@ firstSwitchCandidate:
     already emits shadow verdict per page — the drift signal is live.
   notChosen:
     - VaultBalanceController: reads via FabricDataClient gRPC → the upstream
-      fabric data service owns the PG bind; switching requires changing that
-      service, not the API (bigger blast radius).
+        fabric data service owns the PG bind; switching requires changing that
+        service, not the API (bigger blast radius).
     - VaultController (243 references): too entangled; later waves.
 
 stages:

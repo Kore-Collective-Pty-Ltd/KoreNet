@@ -34,10 +34,15 @@ ORDER BY updated_at DESC
 LIMIT 500
 """
 
-_last: Dict[str, str] = {}         # uetr -> combined state hash
+_last: Dict[str, str] = {}  # uetr -> combined state hash
 _last_nostro: Dict[str, str] = {}  # uetr -> last nostro dimension state
-_stats = {"sweeps": 0, "payments": 0, "emitted_total": 0, "last_sweep_at": None,
-          "last_error": None}
+_stats = {
+    "sweeps": 0,
+    "payments": 0,
+    "emitted_total": 0,
+    "last_sweep_at": None,
+    "last_error": None,
+}
 
 
 def status() -> dict:
@@ -45,16 +50,29 @@ def status() -> dict:
 
 
 def _hash(report) -> str:
-    return hashlib.sha256("|".join(
-        getattr(report, f"{n}_state") for n in
-        ("source", "nostro", "settlement", "destination",
-         "beneficiary", "reconciliation")
-    ).encode()).hexdigest()
+    return hashlib.sha256(
+        "|".join(
+            getattr(report, f"{n}_state")
+            for n in (
+                "source",
+                "nostro",
+                "settlement",
+                "destination",
+                "beneficiary",
+                "reconciliation",
+            )
+        ).encode()
+    ).hexdigest()
 
 
 def _dsn() -> Optional[str]:
-    raw = next((os.environ.get(e) for e in
-                ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING")), None)
+    raw = next(
+        (
+            os.environ.get(e)
+            for e in ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING")
+        ),
+        None,
+    )
     return pg_source._normalize_dsn(raw) if raw else None
 
 
@@ -63,8 +81,9 @@ def sweep(pub: EventPublisher) -> int:
     if not dsn:
         logger.warning("no PG DSN — sweep skipped (fail closed)")
         return 0
-    conn = psycopg2.connect(dsn, options="-c default_transaction_read_only=on "
-                                         "-c statement_timeout=20000")
+    conn = psycopg2.connect(
+        dsn, options="-c default_transaction_read_only=on " "-c statement_timeout=20000"
+    )
     emitted = 0
     seen = 0
     try:
@@ -92,9 +111,13 @@ def sweep(pub: EventPublisher) -> int:
     finally:
         conn.close()
         from datetime import datetime, timezone
-        _stats.update(sweeps=_stats["sweeps"] + 1, payments=seen,
-                      emitted_total=_stats["emitted_total"] + emitted,
-                      last_sweep_at=datetime.now(timezone.utc).isoformat())
+
+        _stats.update(
+            sweeps=_stats["sweeps"] + 1,
+            payments=seen,
+            emitted_total=_stats["emitted_total"] + emitted,
+            last_sweep_at=datetime.now(timezone.utc).isoformat(),
+        )
     return emitted
 
 

@@ -52,8 +52,12 @@ GRANTS = [
 
 def standalone_certificate(register: dict, alloc: dict, path: Path) -> Path:
     doc = b.LetterBinder(path)
-    doc.canvas.setTitle(f"KoreNation | Certificate of Grant {alloc['id']} | {alloc['beneficiary']}")
-    doc.canvas.setAuthor("KoreNation / Commonwealth Sovereign Reserve Bank - certificate of grant")
+    doc.canvas.setTitle(
+        f"KoreNation | Certificate of Grant {alloc['id']} | {alloc['beneficiary']}"
+    )
+    doc.canvas.setAuthor(
+        "KoreNation / Commonwealth Sovereign Reserve Bank - certificate of grant"
+    )
     doc.certificate_page = b.certificate_page  # bound fn
     b.certificate_page(doc, [alloc], alloc["id"], str(alloc["beneficiary"]), register)
     doc.canvas.save()
@@ -73,11 +77,17 @@ def build() -> None:
 
     register = dict(reg_v1)
     register["allocations"] = eff
-    register["unresolved"] = reg_v1.get("unresolved", []) + reg_v11.get("unresolved", [])
-    register["amendLayers"] = [l.get("amendmentVersion", l["_layerName"]) for l in amend_layers]
-    register["seal"] = {"sha256": f"v1.0 {reg_v1['seal']['sha256'][:16]}… + "
-                        f"{len(amend_layers)} amendment layers",
-                        "status": "SEALED chain verified"}
+    register["unresolved"] = reg_v1.get("unresolved", []) + reg_v11.get(
+        "unresolved", []
+    )
+    register["amendLayers"] = [
+        l.get("amendmentVersion", l["_layerName"]) for l in amend_layers
+    ]
+    register["seal"] = {
+        "sha256": f"v1.0 {reg_v1['seal']['sha256'][:16]}… + "
+        f"{len(amend_layers)} amendment layers",
+        "status": "SEALED chain verified",
+    }
 
     by_id = {a["id"]: a for a in eff}
     for grant in GRANTS:
@@ -85,9 +95,12 @@ def build() -> None:
         grant["conditions"] += b.auto_conditions(alloc, register["unresolved"])
         letter = b.build_grant_letter(register, grant)
         cert = standalone_certificate(
-            register, alloc,
-            OUT / "certificates" /
-            f"CERTIFICATE_OF_GRANT_{alloc['id']}_{b._slug(alloc['beneficiary'])}.pdf")
+            register,
+            alloc,
+            OUT
+            / "certificates"
+            / f"CERTIFICATE_OF_GRANT_{alloc['id']}_{b._slug(alloc['beneficiary'])}.pdf",
+        )
         print(f"letter:      {letter}")
         print(f"certificate: {cert}")
 

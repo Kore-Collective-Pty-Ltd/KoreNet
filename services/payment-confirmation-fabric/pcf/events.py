@@ -29,10 +29,13 @@ class EventPublisher:
         self._senders = {}
         conn = os.environ.get("SERVICE_BUS_CONNECTION_STRING")
         if not conn:
-            logger.warning("SERVICE_BUS_CONNECTION_STRING absent — events disabled (fail-closed)")
+            logger.warning(
+                "SERVICE_BUS_CONNECTION_STRING absent — events disabled (fail-closed)"
+            )
             return
         try:
             from azure.servicebus import ServiceBusClient
+
             self._client = ServiceBusClient.from_connection_string(conn)
             for t in (_TOPIC, _NOSTRO_TOPIC):
                 self._senders[t] = self._client.get_topic_sender(t)
@@ -52,31 +55,47 @@ class EventPublisher:
         uetr = str(report.uetr or report.payment_id)
         body = {
             "eventType": f"krpt.nostro.{report.nostro_state.lower()}",
-            "paymentId": report.payment_id, "uetr": report.uetr,
+            "paymentId": report.payment_id,
+            "uetr": report.uetr,
             "nostroState": report.nostro_state,
-            "evidenceIds": [e for e in report.evidence_ids if "nostro" in e or "statement" in e],
+            "evidenceIds": [
+                e for e in report.evidence_ids if "nostro" in e or "statement" in e
+            ],
             "exceptions": report.exceptions,
         }
         try:
             from azure.servicebus import ServiceBusMessage
-            sender.send_messages(ServiceBusMessage(
-                json.dumps(body, default=str),
-                message_id=_msg_id(uetr + ":nostro", report.nostro_state),
-                correlation_id=uetr, subject="krpt.nostro.transition",
-                application_properties={"previousNostroState": prev_nostro or "none"}))
+
+            sender.send_messages(
+                ServiceBusMessage(
+                    json.dumps(body, default=str),
+                    message_id=_msg_id(uetr + ":nostro", report.nostro_state),
+                    correlation_id=uetr,
+                    subject="krpt.nostro.transition",
+                    application_properties={
+                        "previousNostroState": prev_nostro or "none"
+                    },
+                )
+            )
             return True
         except Exception as exc:  # pragma: no cover
             logger.error("nostro emit failed for %s: %s", uetr, exc)
             return False
 
-    def emit_transition(self, payment: dict, prev_hash: Optional[str],
-                        report) -> bool:
+    def emit_transition(self, payment: dict, prev_hash: Optional[str], report) -> bool:
         if not self._sender:
             return False
         dim_states = "|".join(
-            getattr(report, f"{n}_state") for n in
-            ("source", "nostro", "settlement", "destination",
-             "beneficiary", "reconciliation"))
+            getattr(report, f"{n}_state")
+            for n in (
+                "source",
+                "nostro",
+                "settlement",
+                "destination",
+                "beneficiary",
+                "reconciliation",
+            )
+        )
         uetr = str(report.uetr or report.payment_id)
         body = {
             "eventType": f"krpt.payment.{report.overall_state.lower()}",
@@ -97,6 +116,7 @@ class EventPublisher:
         }
         try:
             from azure.servicebus import ServiceBusMessage
+
             msg = ServiceBusMessage(
                 json.dumps(body, default=str),
                 message_id=_msg_id(uetr, dim_states),
