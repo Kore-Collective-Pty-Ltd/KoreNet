@@ -53,6 +53,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
             - name: KORENET_PG_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
