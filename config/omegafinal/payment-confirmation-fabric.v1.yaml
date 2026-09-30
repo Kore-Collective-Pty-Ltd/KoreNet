@@ -166,7 +166,38 @@ evidenceSources:
 # ---------------------------------------------------------------------------
 # Nostro account registry (spec section 22) — entries bind on verified evidence
 # ---------------------------------------------------------------------------
-nostroAccounts: []   # populated per-bank when statement feed + account ref bind
+# Observed in railsync.canonical_payment.nostro_account_id (2026-09-30).
+# Entries are DECLARED expectations only — a statement feed binding is what
+# turns an entry into a verified nostro account (status: DECLARED → BOUND).
+nostroAccounts:
+  - accountId: FNB_ZAR_NOMFC_PRIMARY-62792142095
+    institutionBic: FIRNZAJJ
+    institution: First National Bank (FNB)
+    currencies: [ZAR]
+    observedPayments: 99
+    status: DECLARED              # no statement feed bound yet
+    feedBinding: null
+  - accountId: CITIUS33_USD_CORRIDOR-10958274
+    institutionBic: CITIUS33
+    institution: Citibank N.A.
+    currencies: [USD, EUR, GBP]
+    observedPayments: 127
+    status: DECLARED
+    feedBinding: null
+  - accountId: INVESTEC-NOSTRO-50023258486
+    institutionBic: IVESZAJJ
+    institution: Investec Bank
+    currencies: [ZAR]
+    observedPayments: 1
+    status: DECLARED
+    feedBinding: null
+  - accountId: CITIUS33-TREASURY-1095827401
+    institutionBic: CITIUS33
+    institution: Citibank N.A. (treasury)
+    currencies: [USD]
+    observedPayments: 1
+    status: DECLARED
+    feedBinding: null
 
 # ---------------------------------------------------------------------------
 # Ledger truth classification (spec section 36)

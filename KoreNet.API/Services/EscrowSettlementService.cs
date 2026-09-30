@@ -40,6 +40,7 @@ namespace KoreNet.API.Services
         private readonly ISwiftMessageService _swiftService;
         private readonly INotificationService _notificationService;
         private readonly IAtomicSettlementService _atomicSettlementService;
+        private readonly IKoreChainEscrowContractClient _koreChainEscrow;
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly KoreNetDbContext _dbContext;
@@ -57,6 +58,7 @@ namespace KoreNet.API.Services
             ISwiftMessageService swiftService,
             INotificationService notificationService,
             IAtomicSettlementService atomicSettlementService,
+            IKoreChainEscrowContractClient koreChainEscrow,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
             KoreNetDbContext dbContext,
@@ -73,6 +75,7 @@ namespace KoreNet.API.Services
             _swiftService = swiftService;
             _notificationService = notificationService;
             _atomicSettlementService = atomicSettlementService;
+            _koreChainEscrow = koreChainEscrow;
             _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
             _configuration = configuration;
             _dbContext = dbContext;
@@ -86,76 +89,11 @@ namespace KoreNet.API.Services
         // and the roster designation fixes which leg (Treasury/Legal) they may sign.
         // ------------------------------------------------------------------
 
-        private sealed record SignerRosterEntry(string SignerId, string? Role, string? EntraObjectId);
-
-        private List<SignerRosterEntry> LoadSignerRoster()
-        {
-            var path = _configuration["Escrow:SignerRosterPath"]
-                ?? Environment.GetEnvironmentVariable("KORE_ESCROW_SIGNER_ROSTER_PATH")
-                ?? Path.Combine(AppContext.BaseDirectory, "config", "escrow", "escrow-signers.roster.json");
-            if (!File.Exists(path))
-            {
-                _logger.LogError("Escrow signer roster not found at {Path} — failing closed", path);
-                return new List<SignerRosterEntry>();
-            }
-            try
-            {
-                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
-                var entries = new List<SignerRosterEntry>();
-                if (doc.RootElement.TryGetProperty("signers", out var arr) && arr.ValueKind == System.Text.Json.JsonValueKind.Array)
-                {
-                    foreach (var e in arr.EnumerateArray())
-                    {
-                        var id = e.TryGetProperty("signerId", out var s) ? s.GetString() : null;
-                        if (string.IsNullOrWhiteSpace(id)) continue;
-                        entries.Add(new SignerRosterEntry(
-                            id.Trim(),
-                            e.TryGetProperty("role", out var r) ? r.GetString() : null,
-                            e.TryGetProperty("entraObjectId", out var o) ? o.GetString() : null));
-                    }
-                }
-                return entries;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Escrow signer roster parse failed — failing closed");
-                return new List<SignerRosterEntry>();
-            }
-        }
-
-        private string? ResolveCallerEmail()
-        {
-            var user = _httpContextAccessor?.HttpContext?.User;
-            if (user?.Identity?.IsAuthenticated != true) return null;
-            foreach (var t in new[] { "email", "preferred_username", "upn", "unique_name",
-                System.Security.Claims.ClaimTypes.Email, System.Security.Claims.ClaimTypes.NameIdentifier, "sub" })
-            {
-                var v = user.FindFirst(t)?.Value;
-                if (!string.IsNullOrWhiteSpace(v) && v.Contains('@'))
-                    return v.Trim().ToLowerInvariant();
-            }
-            return null;
-        }
-
-        private string? ResolveCallerObjectId()
-        {
-            var user = _httpContextAccessor?.HttpContext?.User;
-            return user?.FindFirst("oid")?.Value
-                ?? user?.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
-        }
-
-        private static string? MapRosterRoleToSignOffRole(string? rosterRole) => rosterRole switch
-        {
-            "treasury_primary" or "treasury_support" => "Treasury_Signer",
-            "legal_primary" or "legal_alternate" => "Legal_Signer",
-            _ => null,
-        };
-
         /// <summary>Fail-closed authorization for a sign-off attempt. Returns the roster entry on success.</summary>
-        private SignerRosterEntry? AuthorizeSigner(SignOffRequest request, out string? error)
+        private EscrowSignerRosterEntry? AuthorizeSigner(SignOffRequest request, out string? error)
         {
-            var callerEmail = ResolveCallerEmail();
-            var callerOid = ResolveCallerObjectId();
+            var callerEmail = EscrowSignerRoster.ResolveCallerEmail(_httpContextAccessor?.HttpContext?.User);
+            var callerOid = EscrowSignerRoster.ResolveCallerObjectId(_httpContextAccessor?.HttpContext?.User);
             if (string.IsNullOrEmpty(callerEmail) && string.IsNullOrEmpty(callerOid))
             {
                 error = "Authenticated signer identity required — no resolvable email/oid claim on the principal.";
@@ -170,17 +108,14 @@ namespace KoreNet.API.Services
                 return null;
             }
 
-            var roster = LoadSignerRoster();
-            var entry = roster.FirstOrDefault(e =>
-                (!string.IsNullOrEmpty(callerEmail) && string.Equals(e.SignerId, callerEmail, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(callerOid) && string.Equals(e.EntraObjectId, callerOid, StringComparison.Ordinal)));
+            var entry = EscrowSignerRoster.ResolveSigner(_configuration, _httpContextAccessor?.HttpContext?.User, _logger);
             if (entry is null)
             {
                 error = "Signer is not on the escrow signer roster.";
                 return null;
             }
 
-            var requiredRole = MapRosterRoleToSignOffRole(entry.Role);
+            var requiredRole = EscrowSignerRoster.MapRosterRoleToSignOffRole(entry.Role);
             if (requiredRole is null)
             {
                 error = $"Roster entry '{entry.SignerId}' has no signing designation — fail closed.";
@@ -561,19 +496,61 @@ namespace KoreNet.API.Services
                 LickSignature = settlement.LegalSignature
             });
 
-            var releaseResult = await _escrowService.ReleaseEscrowAsync(escrowId, ct);
-            
-            if (!releaseResult.Success)
+            if (settlement.FinalStatus == "SETTLED")
             {
-                throw new InvalidOperationException($"Escrow release failed: {releaseResult.ErrorMessage}");
+                throw new InvalidOperationException($"Escrow release failed: settlement '{escrowId}' is already SETTLED");
             }
+            if (settlement.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION")
+            {
+                throw new InvalidOperationException(
+                    $"Escrow release failed: settlement '{escrowId}' status '{settlement.FinalStatus}' is not releasable");
+            }
+
+            // KoreChain escrow verification: the on-chain lock is an attestation record
+            // (fiat custody lives in the treasury ledger reservation). When the row is
+            // keyed by a bytes32 on-chain escrow id, read back getEscrow and fail closed
+            // on a missing lock or amount mismatch.
+            KoreChainEscrowState? onChain = null;
+            var escrowContract = _configuration["Blockchain:korechain:EscrowContractAddress"];
+            if (escrowId.StartsWith("0x", StringComparison.Ordinal) && escrowId.Length == 66
+                && !string.IsNullOrWhiteSpace(escrowContract))
+            {
+                onChain = await _koreChainEscrow.GetEscrowStateAsync(escrowId, escrowContract, ct);
+                if (onChain == null)
+                {
+                    throw new InvalidOperationException(
+                        $"Escrow release failed: no on-chain escrow found for '{escrowId}' on {escrowContract}");
+                }
+                var expectedMinor = new System.Numerics.BigInteger(
+                    decimal.Round(settlement.Amount * 100m, 0, MidpointRounding.AwayFromZero));
+                if (onChain.Amount != expectedMinor
+                    || !string.Equals(onChain.AssetSymbol, settlement.Currency, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException(
+                        $"Escrow release failed: on-chain lock mismatch for '{escrowId}' " +
+                        $"(onChain={onChain.Amount} {onChain.AssetSymbol}, expected={expectedMinor} {settlement.Currency})");
+                }
+            }
+
+            settlement.BankCreditConfirmed = true;
+            settlement.FinalStatus = "SETTLED";
+            settlement.CompletedAt = DateTime.UtcNow;
+            settlement.UpdatedAt = DateTime.UtcNow;
+            if (string.IsNullOrWhiteSpace(settlement.BankInstructionReference))
+            {
+                settlement.BankInstructionReference = bankConfirmation.BankReference;
+            }
+            await _dbContext.SaveChangesAsync(ct);
 
             await _auditTrail.LogAsync("MultisigEscrowReleaseExecuted", new
             {
                 escrowId,
                 approvals = releaseRequest.Approvals.Select(a => new { a.SignerRole, a.SignerName, a.SignedAt }),
-                bankConfirmation = new { bankConfirmation.Uetr, bankConfirmation.BankReference },
-                releaseTransactionHash = releaseResult.TransactionHash
+                bankConfirmation = new { bankConfirmation.Uetr, bankConfirmation.BankReference, bankConfirmation.Amount, bankConfirmation.Currency, bankConfirmation.ConfirmedAt },
+                onChainVerified = onChain != null,
+                onChainState = onChain?.State,
+                onChainContract = escrowContract,
+                finalStatus = settlement.FinalStatus
             });
 
             _logger.LogInformation("Multisig release completed for escrow: {EscrowId}", escrowId);

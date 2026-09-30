@@ -72,6 +72,26 @@ def expectation(payment: Dict[str, Any]) -> Optional[ExpectedMovement]:
     )
 
 
+def destination_expectation(payment: Dict[str, Any]) -> Optional[ExpectedMovement]:
+    """Mirror of `expectation` for the beneficiary side (§26): the CREDIT
+    the beneficiary's bank should apply. Distinct evidence chain — nostro
+    debit observed never implies beneficiary credit applied."""
+    uetr = payment.get("uetr")
+    if not uetr:
+        return None
+    return ExpectedMovement(
+        uetr=str(uetr),
+        direction="CREDIT",
+        currency=str(payment.get("currency") or ""),
+        gross_amount=str(payment.get("expected_net_amount")
+                         or payment.get("expected_gross_amount") or ""),
+        value_date_expected=str(payment.get("value_date_expected") or "")[:10] or None,
+        correspondent=payment.get("payee_bic"),     # beneficiary's bank
+        account=str(payment.get("payee_account") or "") or None,
+        reference=str(uetr),
+    )
+
+
 def _num(v) -> Optional[Decimal]:
     try:
         return Decimal(str(v)) if v not in (None, "") else None

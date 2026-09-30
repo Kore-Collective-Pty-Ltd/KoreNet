@@ -95,8 +95,10 @@ def nostro_expectation(payment_id: str):
         raise HTTPException(404, "no trackable expectation (missing UETR/payment)")
     entries = ev.get("statement_entries", [])
     state, hit = nostro.match(exp, entries)
+    dexp = nostro.destination_expectation(payment or {})
     return {"expectation": asdict(exp), "matchState": state.value,
-            "matchedEntry": hit, "observedEntries": len(entries)}
+            "matchedEntry": hit, "observedEntries": len(entries),
+            "destinationExpectation": asdict(dexp) if dexp else None}
 
 
 @app.get("/nostro/expectations")
