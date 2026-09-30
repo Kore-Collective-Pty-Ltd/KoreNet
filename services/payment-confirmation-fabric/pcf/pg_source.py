@@ -78,13 +78,16 @@ EVIDENCE_SQL = {
 }
 
 
-def collect(key: str) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]]]:
-    dsn = next((os.environ[e] for e in _CONN_ENV if os.environ.get(e)), None)
-    if not dsn:
-        raise RuntimeError("no PG connection string in env — fail closed")
-    conn = psycopg2.connect(_normalize_dsn(dsn),
-                            options="-c default_transaction_read_only=on "
-                                    "-c statement_timeout=15000")
+def collect(key: str, conn=None) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]]]:
+    """Collect payment + evidence rows. Pass an open read-only conn in loops."""
+    owns = conn is None
+    if owns:
+        dsn = next((os.environ[e] for e in _CONN_ENV if os.environ.get(e)), None)
+        if not dsn:
+            raise RuntimeError("no PG connection string in env — fail closed")
+        conn = psycopg2.connect(_normalize_dsn(dsn),
+                                options="-c default_transaction_read_only=on "
+                                        "-c statement_timeout=15000")
     try:
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         cur.execute(PAYMENT_SQL, {"key": key})
@@ -102,5 +105,11 @@ def collect(key: str) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]]]:
                     conn.rollback()
                     ev[kind] = []   # missing table/perm → absent evidence, not error
         return payment, ev
+    except Exception:
+        # Shared conn: a failed payment query leaves the txn aborted — roll back
+        # so the next key's collect() isn't poisoned. Harmless on a healthy conn.
+        conn.rollback()
+        raise
     finally:
-        conn.close()
+        if owns:
+            conn.close()
