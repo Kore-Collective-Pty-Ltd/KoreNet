@@ -311,8 +311,8 @@ namespace KoreNet.API.Services
                     throw;
                 }
 
-                await AddExecutionStep(result, 5, "Compose Bank Payment Instruction", "IN_PROGRESS",
-                    "Generating SWIFT payment instruction with UETR");
+                await AddExecutionStep(result, 5, "Compose Payment Instruction", "IN_PROGRESS",
+                    "Composing settlement payment instruction with UETR");
 
                 result.Uetr = uetr;
 
@@ -332,16 +332,13 @@ namespace KoreNet.API.Services
 
                 result.BankInstructionReference = koreId;
 
-                await AddExecutionStep(result, 5, "Compose Bank Payment Instruction", "COMPLETED",
+                await AddExecutionStep(result, 5, "Compose Payment Instruction", "COMPLETED",
                     $"Payment instruction created with UETR: {uetr}, KoreID: {koreId}");
 
-                await AddExecutionStep(result, 6, "Treasury Operator Sign-off", "IN_PROGRESS",
-                    "Sending to treasury queue for dual sign-off and SWIFT dispatch");
-
-                await SendToTreasuryQueueAsync(escrowId, paymentInstruction, ct);
-
                 await AddExecutionStep(result, 6, "Treasury Operator Sign-off", "PENDING",
-                    "Awaiting treasury and legal signatures for SWIFT dispatch");
+                    "Payment instruction composed and persisted — settlement leg withheld until dual sign-off. "
+                    + "POST /settlement/dispatch-bank-leg delivers it via universal settlement "
+                    + "(ledger sync + ULL broadcast, no external rail).");
 
                 await AddExecutionStep(result, 7, "Attach UETR to Escrow", "COMPLETED",
                     $"UETR {uetr} attached to escrow contract {escrowId}");
@@ -501,7 +498,10 @@ namespace KoreNet.API.Services
             {
                 throw new InvalidOperationException($"Escrow release failed: settlement '{escrowId}' is already SETTLED");
             }
-            if (settlement.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION")
+            // Releasable once the settlement leg has been delivered: either awaiting
+            // delivery (pre-dispatch) or delivered via universal settlement.
+            if (settlement.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION"
+                && settlement.FinalStatus != "SETTLED_INTERNAL")
             {
                 throw new InvalidOperationException(
                     $"Escrow release failed: settlement '{escrowId}' status '{settlement.FinalStatus}' is not releasable");
@@ -899,10 +899,13 @@ namespace KoreNet.API.Services
         }
 
         /// <summary>
-        /// Dispatch the bank leg for an escrow that was locked without a SWIFT
-        /// instruction (e.g. universal-settlement-path escrow-locks rebuilt into
-        /// EscrowSettlements). Composes the MT103 + transfer from the persisted
-        /// row, requires dual sign-off, and is idempotent on SwiftDispatchSucceeded.
+        /// Deliver the settlement leg for an escrow that was locked without a
+        /// payment instruction. There is no external rail call: the escrow release
+        /// runs through universal settlement (compliance → multisig → reserve →
+        /// settlement transaction → ULL broadcast to KoreSettlement, MasterVault,
+        /// KorePulse, KoreGuard, KoreRouter, KoreNetwork). That broadcast IS the
+        /// ledger sync — the shadow ledger and the credit on our side observe it.
+        /// Requires dual sign-off and is idempotent on SETTLED_INTERNAL.
         /// </summary>
         public async Task<BankLegDispatchResult> DispatchBankLegAsync(
             string escrowId,
@@ -912,9 +915,9 @@ namespace KoreNet.API.Services
                 .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
             if (settlement is null)
             {
-                throw new InvalidOperationException($"Bank leg dispatch failed: settlement '{escrowId}' not found");
+                throw new InvalidOperationException($"Settlement leg dispatch failed: settlement '{escrowId}' not found");
             }
-            if (settlement.SwiftDispatchSucceeded)
+            if (settlement.FinalStatus == "SETTLED_INTERNAL" || settlement.FinalStatus == "SETTLED")
             {
                 return new BankLegDispatchResult
                 {
@@ -922,118 +925,96 @@ namespace KoreNet.API.Services
                     Uetr = settlement.Uetr ?? string.Empty,
                     Dispatched = false,
                     Skipped = true,
-                    Reason = "SWIFT leg already dispatched"
+                    Reason = $"Settlement leg already delivered ({settlement.FinalStatus})"
                 };
             }
             if (settlement.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION")
             {
                 throw new InvalidOperationException(
-                    $"Bank leg dispatch refused: settlement '{escrowId}' status '{settlement.FinalStatus}' is not dispatchable");
+                    $"Settlement leg dispatch refused: settlement '{escrowId}' status '{settlement.FinalStatus}' is not dispatchable");
             }
             if (string.IsNullOrEmpty(settlement.TreasurySignature) ||
                 string.IsNullOrEmpty(settlement.LegalSignature))
             {
                 throw new InvalidOperationException(
-                    $"Bank leg dispatch failed: settlement '{escrowId}' lacks dual sign-off — the bank leg must not fire unsigned");
+                    $"Settlement leg dispatch failed: settlement '{escrowId}' lacks dual sign-off — the leg must not fire unsigned");
             }
 
-            var uetr = string.IsNullOrWhiteSpace(settlement.Uetr)
-                ? $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssfff}"
-                : settlement.Uetr;
-            var koreId = string.IsNullOrWhiteSpace(settlement.BankInstructionReference)
-                ? _koreIdService.GenerateKoreId(KoreIdType.Message)
-                : settlement.BankInstructionReference;
-
-            var instruction = new BankPaymentInstruction
-            {
-                PaymentType = "High-value RTGS / Wire",
-                Amount = settlement.Amount,
-                Currency = settlement.Currency ?? string.Empty,
-                Beneficiary = new BeneficiaryDetails
+            // Settlement IS the payment here: the escrow release executes on our
+            // ledger via universal settlement — no SWIFT, no rail connection.
+            var internalRelease = await _settlementService.ReleaseEscrowFundsAsync(
+                new SettlementEscrowReleaseRequest
                 {
-                    AccountNumber = settlement.BeneficiaryAccountNumber ?? string.Empty,
-                    AccountName = settlement.BeneficiaryAccountName ?? string.Empty,
-                    BankName = settlement.BeneficiaryBankName ?? string.Empty,
-                    RoutingNumber = settlement.BeneficiaryRoutingNumber ?? string.Empty,
-                    SwiftCode = settlement.BeneficiaryRoutingNumber ?? string.Empty
+                    EscrowId = escrowId,
+                    Amount = settlement.Amount,
+                    Currency = settlement.Currency ?? string.Empty,
+                    BeneficiaryAccount = settlement.BeneficiaryAccountNumber ?? string.Empty,
+                    SignerIds = new List<string>
+                    {
+                        settlement.TreasurySignerName ?? "Treasury_Signer",
+                        settlement.LegalSignerName ?? "Legal_Signer"
+                    },
+                    Signatures = new List<global::Common.Fabric.Models.LickSignature>
+                    {
+                        new()
+                        {
+                            SignerId = settlement.TreasurySignerName ?? "Treasury_Signer",
+                            Signature = settlement.TreasurySignature,
+                            Payload = escrowId,
+                            Timestamp = (settlement.TreasurySignedAt ?? DateTime.UtcNow).ToString("O")
+                        },
+                        new()
+                        {
+                            SignerId = settlement.LegalSignerName ?? "Legal_Signer",
+                            Signature = settlement.LegalSignature,
+                            Payload = escrowId,
+                            Timestamp = (settlement.LegalSignedAt ?? DateTime.UtcNow).ToString("O")
+                        }
+                    },
+                    RequiredSignatures = 2
                 },
-                ValueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                Uetr = uetr,
-                KoreId = koreId,
-                Purpose = settlement.Purpose ?? string.Empty,
-                RequiredApprovals = new List<string> { "Treasury_Signer", "Legal_Signer" }
-            };
+                ct);
 
-            var transferResult = await SendToTreasuryQueueAsync(escrowId, instruction, ct);
+            if (!internalRelease.Success)
+            {
+                await _auditTrail.LogAsync("EscrowSettlementLegRefused", new
+                {
+                    escrowId,
+                    errorMessage = internalRelease.ErrorMessage,
+                    refusedAt = DateTime.UtcNow
+                });
+                throw new InvalidOperationException(
+                    $"Settlement leg dispatch failed for '{escrowId}': {internalRelease.ErrorMessage}");
+            }
 
-            settlement.Uetr = uetr;
-            settlement.BankInstructionReference = koreId;
-            settlement.SwiftDispatchSucceeded = transferResult.Success;
+            // The settlement transaction + ULL broadcast evidence IS the credit
+            // confirmation on our ledger — shadow-ledger sync propagates it to
+            // railsync.bank_shadow_ledger; payment-confirmation-fabric observes it.
+            settlement.FinalStatus = "SETTLED_INTERNAL";
+            settlement.BankCreditConfirmed = true;
+            settlement.BankInstructionReference = internalRelease.SettlementId;
             settlement.UpdatedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync(ct);
 
-            await _auditTrail.LogAsync("EscrowBankLegDispatched", new
+            await _auditTrail.LogAsync("EscrowSettlementLegDelivered", new
             {
                 escrowId,
-                uetr,
-                koreId,
-                transferExecuted = transferResult.Success,
-                errorMessage = transferResult.ErrorMessage,
-                dispatchedAt = DateTime.UtcNow
+                uetr = settlement.Uetr,
+                internalRelease.SettlementId,
+                internalRelease.TransactionHash,
+                internalRelease.ReleaseCode,
+                ledgerSync = "ull-broadcast",
+                deliveredAt = DateTime.UtcNow
             });
-
-            if (!transferResult.Success)
-            {
-                throw new InvalidOperationException(
-                    $"Bank leg dispatch failed for '{escrowId}': {transferResult.ErrorMessage}");
-            }
 
             return new BankLegDispatchResult
             {
                 EscrowId = escrowId,
-                Uetr = uetr,
-                KoreId = koreId,
-                Dispatched = true
+                Uetr = settlement.Uetr ?? string.Empty,
+                KoreId = internalRelease.SettlementId,
+                Dispatched = true,
+                Reason = $"Delivered via universal settlement {internalRelease.SettlementId} (ledger sync, no rail)"
             };
-        }
-
-        private async Task<SwiftTransferResult> SendToTreasuryQueueAsync(
-            string escrowId,
-            BankPaymentInstruction instruction,
-            CancellationToken ct)
-        {
-            _logger.LogInformation("PRODUCTION: Generating REAL SWIFT MT103 for {Amount} {Currency} to {Beneficiary}",
-                instruction.Amount, instruction.Currency, instruction.Beneficiary.AccountName);
-
-            var isDomestic = instruction.Beneficiary.BankName?.Contains("South Africa") ?? false;
-
-            var mt103Result = await _swiftService.GenerateMT103MessageAsync(
-                instruction,
-                instruction.KoreId);
-
-            var transferResult = await _settlementService.ExecuteSwiftTransferAsync(
-                instruction.Beneficiary.AccountNumber,
-                instruction.Beneficiary.AccountName,
-                instruction.Beneficiary.BankName ?? "Chase Bank",
-                instruction.Beneficiary.SwiftCode ?? "CHASUS33",
-                instruction.Amount,
-                instruction.Currency,
-                instruction.Uetr,
-                instruction.KoreId,
-                mt103Result);
-
-            await _auditTrail.LogAsync("TreasuryQueueSubmission_PRODUCTION", new
-            {
-                escrowId,
-                paymentInstruction = instruction,
-                swiftMessage = mt103Result,
-                transferExecuted = transferResult.Success,
-                queuedAt = DateTime.UtcNow,
-                status = "SWIFT_DISPATCHED"
-            });
-
-            _logger.LogInformation("PRODUCTION: SWIFT MT103 dispatched successfully. UETR: {UETR}", instruction.Uetr);
-            return transferResult;
         }
 
         private async Task<BankCreditConfirmation> CheckBankCreditStatusAsync(
