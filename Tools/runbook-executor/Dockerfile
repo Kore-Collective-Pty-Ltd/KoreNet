@@ -463,6 +463,7 @@ COPY docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260
 # Stage A verdict window, live Stage C reconciliation, and the regulator
 # evidence pack itself — the image carries evidence, not authority.
 COPY Scripts/rb_omegafinal_vault_demote_001.py ./Scripts/rb_omegafinal_vault_demote_001.py
+COPY Scripts/omegafinal_stage_a_daily_verdict.py ./Scripts/omegafinal_stage_a_daily_verdict.py
 COPY docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml ./docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml
 COPY config/blockchain/omegafinal-vault-cutover.v1.yaml ./config/blockchain/omegafinal-vault-cutover.v1.yaml
 COPY deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json ./deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json
