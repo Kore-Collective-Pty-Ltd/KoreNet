@@ -974,7 +974,7 @@ azureServiceBus:
   namespace: korenet-servicebus
   connectionStringSecret: servicebus-connection-string
 saharaIngress:
-  enabled: true
+  enabled: false
 globalmeshDashboard:
   enabled: true
   image:
