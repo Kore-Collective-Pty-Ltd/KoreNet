@@ -43,8 +43,8 @@ trueLayerCredentials:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.50-dualwrite"
-  digest: sha256:32745fdf39603e8ba82e93052d35888514fa8b1c7a78b747d6d151e6c782aa63
+  tag: "77.7.51-vaultauth"
+  digest: sha256:e361a1c342f96ccd000bc98c884455f588c90bb09789c6c1edb3655f454570b4
   type: ClusterIP
 imagePullSecrets: []
 # Stage B dual-serve gate for GET /api/v1/vaults — owner sign-off required to enable
@@ -52,6 +52,9 @@ omegaFinal:
   dualServe: true
   # Stage C dual-write — fleet convergence on OmegaFinal (owner instruction)
   dualWrite: true
+  # Stage D demote — omegafinal.vault_pair authoritative. Flipped only by
+  # RB-OMEGAFINAL-VAULT-DEMOTE-001 after all gates pass (gitops flip).
+  vaultAuthoritative: false
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
