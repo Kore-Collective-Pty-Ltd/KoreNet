@@ -34,7 +34,7 @@ import (
 
 const (
 	tenantID      = "c44685be-fd01-4433-a3b6-c46d3e11b82c" // korenet.cloud
-	defaultClient = "04b07795-8ddb-461a-bbee-02a9e1bf7b46" // Azure CLI public client (device-code capable)
+	defaultClient = "3679f8e7-237a-4dff-bdf5-f0b8add3706b" // korenet-witness-signer public client (device-code, KV user_impersonation consented)
 	vaultName     = "koreconfigsa"
 	vaultScope    = "https://vault.azure.net/.default"
 	vaultBaseURL  = "https://koreconfigsa.vault.azure.net"
