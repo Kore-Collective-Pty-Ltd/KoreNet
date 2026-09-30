@@ -495,13 +495,13 @@ namespace KoreNet.API.Services
             InfinityFundSettlementRequest request, CancellationToken ct = default)
         {
             var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = $"KORE-INT-UETR-{Guid.NewGuid():N}";
+            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", Guid.NewGuid().ToString("N"));
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
             var auditTrail = new List<string>();
             var ledgerPostings = new List<LedgerPostingRecord>();
 
             if (string.IsNullOrWhiteSpace(request.SettlementId))
-                request.SettlementId = $"KORE-INT-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                request.SettlementId = _koreIdService.GenerateSpecialKoreId("INT-SETTLE", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
 
             auditTrail.Add($"[{DateTime.UtcNow:O}] Settlement initiated: {request.SettlementId} TX={transactionId} UETR={uetr} KoreId={koreId}");
             auditTrail.Add($"[{DateTime.UtcNow:O}] Authority: SUPERADMIN_OVERRIDE | FULL_APEX_SOVEREIGN | GODMODE");

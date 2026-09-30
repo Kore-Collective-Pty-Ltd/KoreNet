@@ -746,7 +746,7 @@ class CsobSkConnector(BankingRailConnector):
                 )
             return cached
 
-        message_id = f"KORE{request.uetr.replace('-', '')[:30]}".upper()
+        message_id = f"CSOB{request.uetr.replace('-', '')[:30]}".upper()
         payment_information_id = f"PMT{message_id[4:24]}"
         end_to_end_id = (request.payment_reference or request.kore_id or request.uetr)[
             :35

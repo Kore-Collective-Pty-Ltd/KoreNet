@@ -54,7 +54,7 @@ def _entry(ref, side, amount, currency):
 
 
 def test_all_three_banks_are_registered():
-    assert registered_bics() == ("BSHROMRU", "CEKOSKBX", "FIRNZAJJ", "SBZAZAJJ")
+    assert registered_bics() == ("BSHROMRU", "CEKOSKBX", "CITIUS33", "FIRNZAJJ", "SBZAZAJJ")
     assert profile_for("sbzazajj").bic == "SBZAZAJJ"
 
 
