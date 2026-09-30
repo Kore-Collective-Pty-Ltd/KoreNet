@@ -19,9 +19,12 @@ CREDENTIAL_PENDING on /readiness, and refuses ingestion.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import os
 import sys
+import urllib.request
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
@@ -584,12 +587,29 @@ async def ingest_ledger_event(
             context={"shadowId": stored["shadowId"]},
         )
 
+    confirmation_forwarded = _forward_to_inward_confirmation(
+        canonical, raw, correlation_id=correlation_id
+    )
+    if confirmation_forwarded is False:
+        # The observation is durably held in the shadow ledger; a refused or
+        # unreachable confirmation endpoint does not un-store it. Reported so
+        # the payment-confirmation sweep knows the evidence is still pending.
+        _publisher.publish_error(
+            correlation_id=correlation_id,
+            error_code="FNB_CONFIRMATION_FORWARD_FAILED",
+            message="ledger event stored but forward to inward-confirmation-ingestor failed",
+            category="settlement",
+            severity="HIGH",
+            context={"shadowId": stored["shadowId"]},
+        )
+
     return JSONResponse(
         status_code=202,
         content={
             "accepted": True,
             "duplicate": False,
             "published": published,
+            "confirmationForwarded": confirmation_forwarded,
             "correlationId": correlation_id,
             "shadowId": stored["shadowId"],
             "idempotencyKey": idempotency_key,
@@ -598,6 +618,106 @@ async def ingest_ledger_event(
             "posting has occurred and no funds have moved",
         },
     )
+
+
+def _forward_to_inward_confirmation(
+    canonical: Dict[str, Any],
+    raw: Any,
+    *,
+    correlation_id: str,
+) -> Optional[bool]:
+    """Forward an accepted bank event to the inward-confirmation-ingestor.
+
+    Presents the event as a normalised BANK_API statement (one entry) so the
+    confirmation/payment-matching layer sees the same observation the shadow
+    ledger just stored. HMAC-signed with ICI_WEBHOOK_SECRET.
+
+    Returns True on a 2xx, False on a refused/failed forward, None when
+    forwarding is not configured. Never raises and never fabricates fields:
+    an event without an accountId cannot form a statement entry and is skipped.
+    """
+    url = _config.inward_confirmation_url
+    secret = _config.ici_webhook_secret
+    if not url or not secret:
+        return None
+
+    account = canonical.get("accountId")
+    if not account:
+        _log(
+            correlation_id,
+            "HIGH",
+            "ledger event has no accountId; confirmation forward skipped",
+        )
+        return False
+
+    reference = (
+        canonical.get("bankTransactionId")
+        or canonical.get("endToEndId")
+        or correlation_id
+    )
+    doc = {
+        "account": account,
+        "statementReference": reference,
+        "bankName": _config.bank_name,
+        "swift": _config.bank_swift,
+        "currency": canonical["currency"],
+        "entries": [
+            {
+                # Bank-stated amount verbatim (the ingestor caps at 4dp and
+                # refuses rather than rounds — canonical 6dp normalisation
+                # would be rejected, and the bank's literal value is the
+                # better provenance either way).
+                "amount": raw.get("amount")
+                if isinstance(raw, dict) and raw.get("amount") is not None
+                else canonical["amount"],
+                "creditDebit": "CRDT"
+                if canonical["direction"] == "CREDIT"
+                else "DBIT",
+                "valueDate": canonical.get("valueDate"),
+                "accountOwnerReference": canonical.get("endToEndId"),
+                "accountServicerReference": canonical.get("bankTransactionId"),
+                "narrative": canonical.get("externalReference")
+                or canonical.get("uetr"),
+            }
+        ],
+        # upstreamPayload must be a string — the ingestor hashes it verbatim;
+        # a dict crashes its provenance hash (500). Serialise the raw event.
+        "upstreamPayload": raw
+        if isinstance(raw, str)
+        else json.dumps(raw, separators=(",", ":"), sort_keys=True),
+    }
+    body = json.dumps(doc, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    signature = hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
+
+    try:
+        request = urllib.request.Request(
+            url,
+            data=body,
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "X-Kore-Signature": f"sha256={signature}",
+                "X-Correlation-Id": correlation_id,
+            },
+        )
+        with urllib.request.urlopen(request, timeout=_config.timeout_s) as resp:
+            ok = 200 <= resp.status < 300
+            if not ok:
+                _log(
+                    correlation_id,
+                    "HIGH",
+                    "inward-confirmation-ingestor refused forwarded event",
+                    status=resp.status,
+                )
+            return ok
+    except (OSError, urllib.error.URLError) as exc:
+        _log(
+            correlation_id,
+            "HIGH",
+            "inward-confirmation-ingestor unreachable; forward failed",
+            error=str(exc),
+        )
+        return False
 
 
 @app.exception_handler(ConfigurationError)
