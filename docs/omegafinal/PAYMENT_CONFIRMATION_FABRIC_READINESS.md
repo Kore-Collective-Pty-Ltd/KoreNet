@@ -13,7 +13,7 @@ Verdicts: **DEPLOYED** (running in cluster) · **EXISTS** (built, not deployed) 
 | §39/65 PaymentReconciliationEngine | unify source/ledger/nostro/destination recon | **PARTIAL** | `payment-confirmation-reconciler` (deployed, ACK-window honest reconciliation) + `korerecon` |
 | §20 SourceDebitProofService | authoritative source-debit evidence | **PARTIAL** | PCF source dimension: CONFIRMED only on statement debit / bank-side posting — nothing fabricates |
 | §32 DestinationCreditProofService | destination credit evidence | **PARTIAL** | PCF destination+beneficiary dims via `inward_confirmations`/`statement_entries` |
-| §21-27 Nostro reconciliation suite | expectation engine + match + breaks | **PARTIAL** | `railsync.reconciliation_break` exists; nostro_account_id/posted flags on `canonical_payment`; no expectation engine yet |
+| §21-27 Nostro reconciliation suite | expectation engine + match + breaks | **BUILT** | `pcf/nostro.py` — ExpectedMovement derivation (§23), deterministic UETR-first matching w/ amount/currency/value-date breaks + 0.5% fee-variance (§25/27); `/nostro/expectations` fleet view + `/payments/{id}/nostro-expectation`; `krpt.nostro.*` events on `nostro.events`. Live: 228 expectations, 0 observed entries |
 | §22 NostroAccountRegistry | nostro accounts registry | **EXISTS (empty)** | `payment-confirmation-fabric.v1.yaml` — binds when feeds arrive |
 | §36 LedgerTruthEngine | ledger authority classification | **EXISTS** | `ledgerTruth` in fabric config — classifies all four estate ledgers |
 | §37 PaymentEvidenceSourceRegistry | evidence source registry | **EXISTS** | `evidenceSources` in fabric config — 10 real sources mapped |
@@ -58,5 +58,5 @@ This is exactly what the fabric exists to catch: **220 instructions recorded, ze
 
 1. **Bank connectivity is the real gap** — nodes/agents/watchers for Standard Bank, JPMorgan, Investec, Barclays, ABN AMRO. Until a bank exposes a statement/ack/API feed, its payments can never reach past INSTRUCTION_RECORDED — by design.
 2. **PCF service**: built + tested (7/7), needs deployment via governed rollout (executor rollout is held per AGENTS.local).
-3. Nostro expectation engine, fee-variance, aging — schema-ready, unbuilt (needs nostro feed data to be meaningful).
+3. ~~Nostro expectation engine~~ **done 1.0.7** — engine + endpoints + overdue flagging live; awaiting first statement feed to produce observed/matched states.
 4. Statement feeds: tables ready; zero banks streaming yet.
