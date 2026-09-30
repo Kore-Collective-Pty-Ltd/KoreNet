@@ -466,6 +466,7 @@ COPY Scripts/rb_omegafinal_vault_demote_001.py ./Scripts/rb_omegafinal_vault_dem
 COPY docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml ./docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml
 COPY config/blockchain/omegafinal-vault-cutover.v1.yaml ./config/blockchain/omegafinal-vault-cutover.v1.yaml
 COPY deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json ./deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json
+COPY deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260930.json ./deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260930.json
 COPY korenet_infrastructure/orchestration/__init__.py ./korenet_infrastructure/orchestration/__init__.py
 COPY korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py ./korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py
 
