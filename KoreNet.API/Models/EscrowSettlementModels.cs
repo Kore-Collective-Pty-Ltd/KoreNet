@@ -146,6 +146,12 @@ namespace KoreNet.API.Models
         public string BeneficiaryAccount { get; set; } = string.Empty;
     }
 
+    public class ExecuteReleaseRequest
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public BankCreditConfirmation BankConfirmation { get; set; } = new();
+    }
+
     public class MultisigReleaseRequest
     {
         public string EscrowId { get; set; } = string.Empty;

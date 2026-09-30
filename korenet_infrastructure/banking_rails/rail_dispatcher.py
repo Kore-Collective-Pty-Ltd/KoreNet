@@ -234,34 +234,75 @@ class RailDispatcher:
                 )
                 return False
 
+        def _safe_construct(factory: Any, bank_label: str) -> Any:
+            # Same isolation for __init__: a constructor that raises (missing
+            # config, env reads, etc.) must not prevent every later connector
+            # from registering. Returns None on failure; the caller skips
+            # registration but records the rail as unavailable.
+            try:
+                return factory()
+            except Exception as exc:  # noqa: BLE001 - isolate per-rail failures
+                logger.critical(
+                    "FAIL-GATE [RailDispatcher]: %s connector construction failed - %s",
+                    bank_label,
+                    exc,
+                )
+                return None
+
+        def _register(
+            bic: str, connector: Any, connected: bool, bank_label: str, **extra: Any
+        ) -> None:
+            # Record the rail even when construction failed: None -> CONSTRUCTION_FAILED
+            # so callers see the rail exists-but-unavailable rather than no-connector.
+            if connector is None:
+                results[bic] = {
+                    "bank": bank_label,
+                    "connected": False,
+                    "status": "CONSTRUCTION_FAILED",
+                    **extra,
+                }
+                return
+            self._connectors[bic] = connector
+            results[bic] = {
+                "bank": bank_label,
+                "connected": connected,
+                "status": connector.connectivity_status,
+                **extra,
+            }
+
         # Initialize Standard Bank (sovereign treasury)
-        sb_connector = StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS)
+        sb_connector = _safe_construct(
+            lambda: StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS),
+            "Standard Bank of South Africa",
+        )
         sb_creds = {**credentials}
         sb_creds["lick_variants"] = lick_variants
         sb_creds["uv_variants"] = uv_variants
         sb_creds["channel"] = credentials.get("channel", "API_GATEWAY")
-        sb_connected = _safe_connect(
-            sb_connector, sb_creds, "Standard Bank of South Africa"
+        sb_connected = (
+            _safe_connect(sb_connector, sb_creds, "Standard Bank of South Africa")
+            if sb_connector is not None
+            else False
         )
-        self._connectors["SBZAZAJJ"] = sb_connector
-        results["SBZAZAJJ"] = {
-            "bank": "Standard Bank of South Africa",
-            "connected": sb_connected,
-            "status": sb_connector.connectivity_status,
-            "sovereign": True,
-        }
+        _register(
+            "SBZAZAJJ",
+            sb_connector,
+            sb_connected,
+            "Standard Bank of South Africa",
+            sovereign=True,
+        )
 
         # Initialize Capitec
-        capitec_connector = CapitecConnector(rail_type=BankingRailType.SAMOS_RTGS)
-        capitec_connected = _safe_connect(
-            capitec_connector, credentials, "Capitec Bank"
+        capitec_connector = _safe_construct(
+            lambda: CapitecConnector(rail_type=BankingRailType.SAMOS_RTGS),
+            "Capitec Bank",
         )
-        self._connectors["CABLZAJJ"] = capitec_connector
-        results["CABLZAJJ"] = {
-            "bank": "Capitec Bank",
-            "connected": capitec_connected,
-            "status": capitec_connector.connectivity_status,
-        }
+        capitec_connected = (
+            _safe_connect(capitec_connector, credentials, "Capitec Bank")
+            if capitec_connector is not None
+            else False
+        )
+        _register("CABLZAJJ", capitec_connector, capitec_connected, "Capitec Bank")
 
         # Initialize other SA banks with their dedicated connector where available,
         # else the generic SA rail connector.
@@ -270,81 +311,100 @@ class RailDispatcher:
                 continue  # Already initialized above
 
             if bic == "NEDSZAJJ":
-                connector = NedbankConnector(rail_type=BankingRailType.SAMOS_RTGS)
+                factory = lambda: NedbankConnector(
+                    rail_type=BankingRailType.SAMOS_RTGS
+                )
             elif bic == "CBZAZAJJ":
-                connector = TymeBankConnector(rail_type=BankingRailType.SAMOS_RTGS)
+                factory = lambda: TymeBankConnector(
+                    rail_type=BankingRailType.SAMOS_RTGS
+                )
             elif bic == "ZERMZAJJ":
-                connector = BankZeroConnector(rail_type=BankingRailType.SAMOS_RTGS)
+                factory = lambda: BankZeroConnector(
+                    rail_type=BankingRailType.SAMOS_RTGS
+                )
             else:
-                connector = SARailConnector(
+                factory = lambda bic=bic, info=info: SARailConnector(
                     bank_name=info["name"],
                     bic=bic,
                     rail_type=BankingRailType.SAMOS_RTGS,
                 )
-            connected = _safe_connect(connector, credentials, info["name"])
-            self._connectors[bic] = connector
-            results[bic] = {
-                "bank": info["name"],
-                "connected": connected,
-                "status": connector.connectivity_status,
-            }
+            connector = _safe_construct(factory, info["name"])
+            connected = (
+                _safe_connect(connector, credentials, info["name"])
+                if connector is not None
+                else False
+            )
+            _register(bic, connector, connected, info["name"])
 
         # Initialize Stanlib
-        stanlib_connector = StanlibConnector(rail_type=BankingRailType.SAMOS_RTGS)
-        stanlib_connected = _safe_connect(
-            stanlib_connector, credentials, "Stanlib Asset Management"
+        stanlib_connector = _safe_construct(
+            lambda: StanlibConnector(rail_type=BankingRailType.SAMOS_RTGS),
+            "Stanlib Asset Management",
         )
-        self._connectors["SANLZAJJ"] = stanlib_connector
-        results["SANLZAJJ"] = {
-            "bank": "Stanlib Asset Management",
-            "connected": stanlib_connected,
-            "status": stanlib_connector.connectivity_status,
-        }
+        stanlib_connected = (
+            _safe_connect(stanlib_connector, credentials, "Stanlib Asset Management")
+            if stanlib_connector is not None
+            else False
+        )
+        _register(
+            "SANLZAJJ",
+            stanlib_connector,
+            stanlib_connected,
+            "Stanlib Asset Management",
+        )
 
         # Initialize Wells Fargo (US)
-        wf_connector = WellsFargoConnector(rail_type=BankingRailType.FEDWIRE)
-        wf_connected = _safe_connect(wf_connector, credentials, "Wells Fargo Bank")
-        self._connectors["WFBIUS6SXXX"] = wf_connector
-        results["WFBIUS6SXXX"] = {
-            "bank": "Wells Fargo Bank",
-            "connected": wf_connected,
-            "status": wf_connector.connectivity_status,
-        }
+        wf_connector = _safe_construct(
+            lambda: WellsFargoConnector(rail_type=BankingRailType.FEDWIRE),
+            "Wells Fargo Bank",
+        )
+        wf_connected = (
+            _safe_connect(wf_connector, credentials, "Wells Fargo Bank")
+            if wf_connector is not None
+            else False
+        )
+        _register("WFBIUS6SXXX", wf_connector, wf_connected, "Wells Fargo Bank")
 
         # Initialize Bank of America (US)
-        bofa_connector = BofaConnector(rail_type=BankingRailType.FEDWIRE)
-        bofa_connected = _safe_connect(bofa_connector, credentials, "Bank of America")
-        self._connectors["BOFAUS3NXXX"] = bofa_connector
-        results["BOFAUS3NXXX"] = {
-            "bank": "Bank of America",
-            "connected": bofa_connected,
-            "status": bofa_connector.connectivity_status,
-        }
+        bofa_connector = _safe_construct(
+            lambda: BofaConnector(rail_type=BankingRailType.FEDWIRE),
+            "Bank of America",
+        )
+        bofa_connected = (
+            _safe_connect(bofa_connector, credentials, "Bank of America")
+            if bofa_connector is not None
+            else False
+        )
+        _register("BOFAUS3NXXX", bofa_connector, bofa_connected, "Bank of America")
 
         # Initialize Citibank (US) — PACS.008 only, fail-gated
-        citi_connector = CitibankConnector(rail_type=BankingRailType.SWIFT_PACS008)
+        citi_connector = _safe_construct(
+            lambda: CitibankConnector(rail_type=BankingRailType.SWIFT_PACS008),
+            "Citibank N.A.",
+        )
         citi_creds = {**credentials}
         citi_creds["lick_variants"] = lick_variants
         citi_creds["uv_variants"] = uv_variants
-        try:
-            citi_connected = citi_connector.connect(citi_creds)
-        except ConnectionError as exc:
-            # FAIL-GATE stays on the Citibank rail itself: the rail is marked
-            # disconnected and unusable, but one rail's missing mTLS material
-            # must not abort initialization of every other rail/API surface.
-            logger.critical(
-                "FAIL-GATE [RailDispatcher]: Citibank rail unavailable — %s", exc
-            )
-            citi_connected = False
-        self._connectors["CITIUS33XXX"] = citi_connector
-        results["CITIUS33XXX"] = {
-            "bank": "Citibank N.A.",
-            "connected": citi_connected,
-            "status": citi_connector.connectivity_status,
-            "pacs_only": True,
-            "mt103_blocked": True,
-            "fail_gated": True,
-        }
+        citi_connected = False
+        if citi_connector is not None:
+            try:
+                citi_connected = citi_connector.connect(citi_creds)
+            except ConnectionError as exc:
+                # FAIL-GATE stays on the Citibank rail itself: the rail is marked
+                # disconnected and unusable, but one rail's missing mTLS material
+                # must not abort initialization of every other rail/API surface.
+                logger.critical(
+                    "FAIL-GATE [RailDispatcher]: Citibank rail unavailable — %s", exc
+                )
+        _register(
+            "CITIUS33XXX",
+            citi_connector,
+            citi_connected,
+            "Citibank N.A.",
+            pacs_only=True,
+            mt103_blocked=True,
+            fail_gated=True,
+        )
 
         # Initialize international banks. Major US banks use their dedicated
         # connector class (Fedwire default); everyone else uses the generic
@@ -381,97 +441,123 @@ class RailDispatcher:
             dedicated_cls = us_dedicated.get(intl_bic)
             ca_cls = ca_dedicated.get(intl_bic)
             if dedicated_cls is not None:
-                intl_connector = dedicated_cls(rail_type=BankingRailType.FEDWIRE)
-            elif ca_cls is not None:
-                intl_connector = ca_cls(rail_type=BankingRailType.LYNX)
-            else:
-                intl_connector = InternationalConnector(
-                    bank_name=intl_info["name"],
-                    bic=intl_bic,
-                    country=intl_info["country"],
-                    currency=intl_info["currency"],
-                    rail_type=BankingRailType.SWIFT_GPI,
+                intl_factory = lambda cls=dedicated_cls: cls(
+                    rail_type=BankingRailType.FEDWIRE
                 )
-            intl_connected = _safe_connect(
-                intl_connector, credentials, intl_info["name"]
+            elif ca_cls is not None:
+                intl_factory = lambda cls=ca_cls: cls(
+                    rail_type=BankingRailType.LYNX
+                )
+            else:
+                intl_factory = lambda bic=intl_bic, info=intl_info: (
+                    InternationalConnector(
+                        bank_name=info["name"],
+                        bic=bic,
+                        country=info["country"],
+                        currency=info["currency"],
+                        rail_type=BankingRailType.SWIFT_GPI,
+                    )
+                )
+            intl_connector = _safe_construct(intl_factory, intl_info["name"])
+            intl_connected = (
+                _safe_connect(intl_connector, credentials, intl_info["name"])
+                if intl_connector is not None
+                else False
             )
-            self._connectors[intl_bic] = intl_connector
-            results[intl_bic] = {
-                "bank": intl_info["name"],
-                "connected": intl_connected,
-                "status": intl_connector.connectivity_status,
-                "country": intl_info["country"],
-            }
+            _register(
+                intl_bic,
+                intl_connector,
+                intl_connected,
+                intl_info["name"],
+                country=intl_info["country"],
+            )
 
         # Initialize ZIG Rail (Zimbabwe Gold)
-        zig_connector = ZIGRailConnector()
-        zig_connected = _safe_connect(
-            zig_connector, credentials, "Reserve Bank of Zimbabwe (ZIG Rail)"
+        zig_connector = _safe_construct(
+            ZIGRailConnector, "Reserve Bank of Zimbabwe (ZIG Rail)"
         )
-        self._connectors["RBZWZWHAXXX"] = zig_connector
-        results["RBZWZWHAXXX"] = {
-            "bank": "Reserve Bank of Zimbabwe (ZIG Rail)",
-            "connected": zig_connected,
-            "status": zig_connector.connectivity_status,
-        }
+        zig_connected = (
+            _safe_connect(
+                zig_connector, credentials, "Reserve Bank of Zimbabwe (ZIG Rail)"
+            )
+            if zig_connector is not None
+            else False
+        )
+        _register(
+            "RBZWZWHAXXX",
+            zig_connector,
+            zig_connected,
+            "Reserve Bank of Zimbabwe (ZIG Rail)",
+        )
 
         # Initialize Euroclear
-        euroclear_connector = EuroclearConnector()
-        euroclear_connected = _safe_connect(
-            euroclear_connector, credentials, "Euroclear Bank"
+        euroclear_connector = _safe_construct(EuroclearConnector, "Euroclear Bank")
+        euroclear_connected = (
+            _safe_connect(euroclear_connector, credentials, "Euroclear Bank")
+            if euroclear_connector is not None
+            else False
         )
-        self._connectors["MGTCBEBEECL"] = euroclear_connector
-        results["MGTCBEBEECL"] = {
-            "bank": "Euroclear Bank",
-            "connected": euroclear_connected,
-            "status": euroclear_connector.connectivity_status,
-        }
+        _register(
+            "MGTCBEBEECL",
+            euroclear_connector,
+            euroclear_connected,
+            "Euroclear Bank",
+        )
 
         # Initialize Clearstream
-        clearstream_connector = ClearstreamConnector()
-        clearstream_connected = _safe_connect(
-            clearstream_connector, credentials, "Clearstream Banking"
+        clearstream_connector = _safe_construct(
+            ClearstreamConnector, "Clearstream Banking"
         )
-        self._connectors["DAKVDEFFXXX"] = clearstream_connector
-        results["DAKVDEFFXXX"] = {
-            "bank": "Clearstream Banking",
-            "connected": clearstream_connected,
-            "status": clearstream_connector.connectivity_status,
-        }
+        clearstream_connected = (
+            _safe_connect(clearstream_connector, credentials, "Clearstream Banking")
+            if clearstream_connector is not None
+            else False
+        )
+        _register(
+            "DAKVDEFFXXX",
+            clearstream_connector,
+            clearstream_connected,
+            "Clearstream Banking",
+        )
 
         # Initialize Investec
-        investec_connector = InvestecConnector()
-        investec_connected = _safe_connect(
-            investec_connector, credentials, "Investec Bank"
+        investec_connector = _safe_construct(InvestecConnector, "Investec Bank")
+        investec_connected = (
+            _safe_connect(investec_connector, credentials, "Investec Bank")
+            if investec_connector is not None
+            else False
         )
-        self._connectors["IVESZAJJXXX"] = investec_connector
-        results["IVESZAJJXXX"] = {
-            "bank": "Investec Bank",
-            "connected": investec_connected,
-            "status": investec_connector.connectivity_status,
-        }
+        _register(
+            "IVESZAJJXXX",
+            investec_connector,
+            investec_connected,
+            "Investec Bank",
+        )
 
         # Initialize ABSA
-        absa_connector = ABSAConnector()
-        absa_connected = _safe_connect(absa_connector, credentials, "ABSA Bank")
-        self._connectors["ABSAZAJJXXX"] = absa_connector
-        results["ABSAZAJJXXX"] = {
-            "bank": "ABSA Bank",
-            "connected": absa_connected,
-            "status": absa_connector.connectivity_status,
-        }
+        absa_connector = _safe_construct(ABSAConnector, "ABSA Bank")
+        absa_connected = (
+            _safe_connect(absa_connector, credentials, "ABSA Bank")
+            if absa_connector is not None
+            else False
+        )
+        _register("ABSAZAJJXXX", absa_connector, absa_connected, "ABSA Bank")
 
         # Initialize FNB
-        fnb_connector = FNBConnector()
-        fnb_connected = _safe_connect(
-            fnb_connector, credentials, "First National Bank (FNB)"
+        fnb_connector = _safe_construct(
+            FNBConnector, "First National Bank (FNB)"
         )
-        self._connectors["FIRNZAJJXXX"] = fnb_connector
-        results["FIRNZAJJXXX"] = {
-            "bank": "First National Bank (FNB)",
-            "connected": fnb_connected,
-            "status": fnb_connector.connectivity_status,
-        }
+        fnb_connected = (
+            _safe_connect(fnb_connector, credentials, "First National Bank (FNB)")
+            if fnb_connector is not None
+            else False
+        )
+        _register(
+            "FIRNZAJJXXX",
+            fnb_connector,
+            fnb_connected,
+            "First National Bank (FNB)",
+        )
 
         # Initialize shared SWIFT connector.
         # Reuse an instance already handed out via get_swift_connector() so
@@ -480,8 +566,9 @@ class RailDispatcher:
         # SAME tracker-bearing instance the payment pipeline uses.
         if self._swift_connector is None:
             SWIFTConnectorCls = _get_swift_connector_class()
-            self._swift_connector = SWIFTConnectorCls()
-        _safe_connect(self._swift_connector, credentials or {}, "SWIFT")
+            self._swift_connector = _safe_construct(SWIFTConnectorCls, "SWIFT")
+        if self._swift_connector is not None:
+            _safe_connect(self._swift_connector, credentials or {}, "SWIFT")
 
         self._initialized = True
         logger.info(
@@ -636,9 +723,19 @@ class RailDispatcher:
             (FNBConnector, "FIRNZAJJXXX"),
             (CapitecConnector, "CABLZAJJ"),
             (CsobSkConnector, "CEKOSKBX"),
+            (StandardBankConnector, "SBZAZAJJ"),
+            (InvestecConnector, "IVESZAJJXXX"),
         ):
             if self.get_connector(bic) is None:
-                self._connectors[bic] = connector_type()
+                try:
+                    self._connectors[bic] = connector_type()
+                except Exception as exc:  # noqa: BLE001 - isolate per-connector failures
+                    logger.critical(
+                        "FAIL-GATE [RailDispatcher]: statement connector %s "
+                        "construction failed — %s",
+                        bic,
+                        exc,
+                    )
         return list(self._connectors)
 
     def ingest_all_ledgers(self, statements_by_bic, *, max_workers=16, correlation_id=None):
@@ -657,7 +754,7 @@ class RailDispatcher:
         correlation_id = correlation_id or str(uuid.uuid4())
         statements, skipped, errors = {}, [], {}
         for bic, account in accounts_by_bic.items():
-            connector = self.get_connector(bic)
+            connector = self._statement_connector(bic)
             if connector is None:
                 skipped.append(bic)
                 continue
@@ -683,7 +780,14 @@ class RailDispatcher:
                     "exceptionType": type(exc).__name__,
                 }
                 logger.error(json.dumps(failure))
-                _default_publish("korenet-infrastructure-errors", failure)
+                try:
+                    _default_publish("korenet-infrastructure-errors", failure)
+                except Exception as pub_exc:  # noqa: BLE001
+                    # Error-reporting is observability, not data: a dead bus must
+                    # not abort the pull cycle for every remaining bank.
+                    logger.error(
+                        "error-topic publish failed for %s: %s", bic, pub_exc
+                    )
         results = self.ingest_all_ledgers(
             statements, max_workers=max_workers, correlation_id=correlation_id
         )
@@ -719,6 +823,32 @@ class RailDispatcher:
                 if reg_bic.startswith(prefix):
                     return reg_bic
         return bic
+
+    @staticmethod
+    def _has_statement_reader(connector: Optional[BankingRailConnector]) -> bool:
+        return (
+            connector is not None
+            and type(connector).fetch_statement
+            is not BankingRailConnector.fetch_statement
+        )
+
+    def _statement_connector(self, bic: str) -> Optional[BankingRailConnector]:
+        """Resolve a BIC to a connector that actually implements fetch_statement.
+
+        An 8-char registry key can shadow a statement-capable 11-char connector
+        (e.g. ``FIRNZAJJ`` -> generic SARailConnector while ``FIRNZAJJXXX`` ->
+        FNBConnector). For ledger pulls, prefer the connector with a real
+        statement reader sharing the same BIC prefix. Falls back to the
+        resolved connector (base NotImplementedError -> explicit skip).
+        """
+        connector = self.get_connector(bic)
+        if self._has_statement_reader(connector):
+            return connector
+        prefix = bic[:8] if len(bic) >= 8 else bic
+        for reg_bic, alt in self._connectors.items():
+            if reg_bic != bic and reg_bic.startswith(prefix) and self._has_statement_reader(alt):
+                return alt
+        return connector
 
     def get_swift_connector(self) -> Any:
         """Get the shared SWIFT connector instance.

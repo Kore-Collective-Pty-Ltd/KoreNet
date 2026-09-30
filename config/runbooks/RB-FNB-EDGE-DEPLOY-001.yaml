@@ -27,9 +27,12 @@ contract:
   dryRunByDefault: true
   rollbackOnFailure: true
   failClosed: true
-  # The workload is expected to be NOT ready on success. A ready edge would mean
-  # credentials were projected outside this runbook.
-  expectsDormantNotReady: true
+  # Owner directive 2026-09-30: the edge reports `degraded` (readyz 200) while
+  # credentials are absent — the module stays up; only proxied FNB calls refuse
+  # with a reroute signal to universal-settlement. "degraded" is the expected
+  # terminal state until FNB provisions transport auth.
+  expectsDormantNotReady: false
+  expectsDormantDegraded: true
 
 fixedScope:
   namespace: korenet
@@ -78,15 +81,15 @@ verification:
   - rolloutCompletesWithinTimeout
   - podRunningWithZeroRestarts
   - livenessHealthyInCluster
-  - readinessReportsNotReadyWithUnmetRequirements
+  - readinessReportsDegradedWithUnmetRequirements
   - noIngressCreated
   - exactRollbackOnFailure
 
-# Confirms the fail-closed gate is genuinely wired, not merely absent.
+# Confirms the credential gap is reported as degradation while the pod serves.
 dormantExpectations:
   healthStatus: 200
-  readyzStatus: 503
-  readyzStatusField: not-ready
+  readyzStatus: 200
+  readyzStatusField: degraded
   transportConfigured: false
   transportMode: none
   unmetRequirementsNonEmpty: true

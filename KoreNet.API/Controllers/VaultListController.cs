@@ -158,8 +158,12 @@ namespace KoreNet.API.Controllers
                 // MATCH with mappable filters, omegafinal-owned columns are served
                 // from vault_pair. vault_pair has no vaultName/owner arrays — those
                 // fields stay Postgres-sourced until the target schema covers them.
-                var servedFromOmega = dualServe
-                    && verdict == "MATCH"
+                // Stage D demote (OmegaFinal:VaultAuthoritative=true, set only by the
+                // gated demote runbook): omegafinal owns the read path outright —
+                // no MATCH precondition, currency AND balance served from vault_pair.
+                var vaultAuthoritative = _configuration.GetValue<bool>("OmegaFinal:VaultAuthoritative");
+                var servedFromOmega = (dualServe || vaultAuthoritative)
+                    && (vaultAuthoritative || verdict == "MATCH")
                     && !unmappableFilters
                     && vaults.Count > 0;
                 if (servedFromOmega)
@@ -167,22 +171,26 @@ namespace KoreNet.API.Controllers
                     foreach (var v in vaults)
                     {
                         if (!migrated.TryGetValue(v.VaultId, out var m)) continue;
-                        // currency only — openingBalance is a snapshot value, PG
-                        // balance is the live truth until Stage C dual-write.
                         if (m.Ccy is not null) v.Currency = m.Ccy;
+                        // balance stays PG-sourced in dual-serve (snapshot column);
+                        // only authoritative mode serves the omegafinal balance.
+                        if (vaultAuthoritative && m.Bal is not null) v.Balance = m.Bal.Value;
                     }
                 }
-                Response.Headers["X-Data-Source"] = servedFromOmega ? "omegafinal" : "postgres";
+                Response.Headers["X-Data-Source"] = servedFromOmega
+                    ? (vaultAuthoritative ? "omegafinal-authoritative" : "omegafinal")
+                    : "postgres";
 
                 _logger.LogInformation(
-                    "[VaultList] omegafinal shadow: page={Count} missing={Missing} ccyDrift={CcyDrift} balDrift={BalDrift} verdict={Verdict} dualServe={DualServe} servedFrom={ServedFrom}",
-                    vaults.Count, missing.Count, currencyDrift.Count, balanceDrift.Count, verdict, dualServe, servedFromOmega ? "omegafinal" : "postgres");
+                    "[VaultList] omegafinal shadow: page={Count} missing={Missing} ccyDrift={CcyDrift} balDrift={BalDrift} verdict={Verdict} dualServe={DualServe} authoritative={Auth} servedFrom={ServedFrom}",
+                    vaults.Count, missing.Count, currencyDrift.Count, balanceDrift.Count, verdict, dualServe, vaultAuthoritative, servedFromOmega ? "omegafinal" : "postgres");
                 return new
                 {
                     enabled = true,
                     dualServe,
-                    servedFrom = servedFromOmega ? "omegafinal" : "postgres",
-                    servedFields = servedFromOmega ? new[] { "currency" } : Array.Empty<string>(),
+                    vaultAuthoritative,
+                    servedFrom = servedFromOmega ? (vaultAuthoritative ? "omegafinal-authoritative" : "omegafinal") : "postgres",
+                    servedFields = servedFromOmega ? (vaultAuthoritative ? new[] { "currency", "balance" } : new[] { "currency" }) : Array.Empty<string>(),
                     scope = unmappableFilters ? "page_rows_unmappable_filters" : "page_rows",
                     migratedVaultsSourceRows = migrated.Count,
                     pgFilteredTotal,

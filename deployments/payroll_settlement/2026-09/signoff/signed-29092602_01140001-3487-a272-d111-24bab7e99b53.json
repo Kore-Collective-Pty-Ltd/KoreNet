@@ -1,0 +1,32 @@
+{
+  "escrowId": "29092602/01140001-3487-a272-d111-24bab7e99b53",
+  "steps": {
+    "treasury": {
+      "http": 200,
+      "body": {
+        "success": true,
+        "escrowId": "29092602/01140001-3487-a272-d111-24bab7e99b53",
+        "signerName": "Zaheer Sheikh",
+        "signerRole": "Treasury_Signer",
+        "signature": "tCX56nZwaoqxBb1VYUJnDrhrqFgDD9BMn/Ei6Kyz5Ag=",
+        "signedAt": "2026-09-29T23:42:59.2891954Z",
+        "autoApproved": false,
+        "errorMessage": ""
+      }
+    },
+    "legal": {
+      "http": 200,
+      "body": {
+        "success": true,
+        "escrowId": "29092602/01140001-3487-a272-d111-24bab7e99b53",
+        "signerName": "Guy Vandal",
+        "signerRole": "Legal_Signer",
+        "signature": "L2+syixVBU/3OPmKV4hRPNx5jXtz9Fr98Uur/3pveLA=",
+        "signedAt": "2026-09-29T23:42:59.3949463Z",
+        "autoApproved": false,
+        "errorMessage": ""
+      }
+    }
+  },
+  "status": "DUAL_SIGNED"
+}

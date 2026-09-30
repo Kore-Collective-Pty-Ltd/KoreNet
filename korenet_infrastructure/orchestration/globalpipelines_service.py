@@ -158,18 +158,34 @@ async def readiness() -> JSONResponse:
     )
     if state_store is not None:
         storage_ready = (await state_store.health()).ready
-    ready = (
-        startup_error is None
-        and status["running"]
-        and status["cycle_count"] > 0
-        and status["publication_healthy"]
-        and status["persistence_healthy"]
-        and storage_ready
-        and all(item["status"] != "ERROR" for item in extended.values())
-        and not core_blockers
+
+    # Readiness contract (owner directive 2026-09-30): a failed connector auth
+    # or domain check is a DEGRADED FUNCTION, not a dead pod. The pod stays
+    # Ready and keeps cycling while reporting exactly which checks failed, so
+    # callers/observability see the failure and the affected function can retry
+    # or reroute. 503 only when the orchestrator itself is not doing its job
+    # (startup failure, not running, or has never completed a cycle).
+    fatal = (
+        startup_error is not None
+        or not status["running"]
+        or status["cycle_count"] == 0
     )
+    degraded_checks: dict[str, object] = {}
+    if not status["publication_healthy"]:
+        degraded_checks["publication"] = "unhealthy"
+    if not status["persistence_healthy"]:
+        degraded_checks["persistence"] = "unhealthy"
+    if not storage_ready:
+        degraded_checks["storage"] = "unhealthy"
+    for name, item in extended.items():
+        if item.get("status") == "ERROR":
+            degraded_checks[f"domain:{name}"] = item.get("status")
+    if core_blockers:
+        degraded_checks["core"] = core_blockers
+
     payload = {
-        "ready": ready,
+        "ready": not fatal,
+        "status": "not-ready" if fatal else ("degraded" if degraded_checks else "ready"),
         "service": "globalpipelines",
         "shadowMode": True,
         "initializing": not status["running"] and startup_error is None,
@@ -180,8 +196,9 @@ async def readiness() -> JSONResponse:
         "storageReady": storage_ready,
         "coreHealthy": not core_blockers,
         "coreBlockers": core_blockers,
+        "degradedChecks": degraded_checks,
     }
-    return JSONResponse(payload, status_code=200 if ready else 503)
+    return JSONResponse(payload, status_code=503 if fatal else 200)
 
 
 @app.get("/api/v1/globalpipelines/status")
