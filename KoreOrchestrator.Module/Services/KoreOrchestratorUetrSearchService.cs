@@ -13,7 +13,7 @@ namespace KoreOrchestrator.Module.Services;
 /// Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
 /// No stubs, no simulations, no fallbacks
 /// </summary>
-public class KoreOrchestratorUetrSearchService : IKoreOrchestratorUetrSearchService
+public class KoreOrchestratorUetrSearchService : IKoreOrchestratorUetrSearchService, KoreNet.Messaging.Abstractions.IKoreOrchestratorUetrSearchService
 {
     private readonly ILogger<KoreOrchestratorUetrSearchService> _logger;
     private readonly IAuditTrail _auditTrail;

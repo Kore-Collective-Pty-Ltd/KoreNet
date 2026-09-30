@@ -56,9 +56,15 @@ Required env vars
 Invocation
 ==========
 
+<<<<<<< Updated upstream
   python Scripts/provision_philip_smith_uganda_accounts.py
   python Scripts/provision_philip_smith_uganda_accounts.py --dry-run
   python Scripts/provision_philip_smith_uganda_accounts.py --bank ncba
+=======
+  python scripts/provision_philip_smith_uganda_accounts.py
+  python scripts/provision_philip_smith_uganda_accounts.py --dry-run
+  python scripts/provision_philip_smith_uganda_accounts.py --bank ncba
+>>>>>>> Stashed changes
 """
 
 from __future__ import annotations

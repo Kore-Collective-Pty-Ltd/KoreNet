@@ -3,8 +3,13 @@
 Consumers
 ---------
 
+<<<<<<< Updated upstream
 - ``Scripts/notify_depositories_kore_corporate_ncds.py`` (Clearstream + Euroclear)
 - ``Scripts/notify_bloomberg_kore_corporate_ncds.py`` (Bloomberg NSS + OpenFIGI)
+=======
+- ``scripts/notify_depositories_kore_corporate_ncds.py`` (Clearstream + Euroclear)
+- ``scripts/notify_bloomberg_kore_corporate_ncds.py`` (Bloomberg NSS + OpenFIGI)
+>>>>>>> Stashed changes
 
 Centralises the identical LICK canonicalisation, HMAC signing, Graph token
 acquisition, Graph ``sendMail`` dispatch and Kore-corporate-NCD manifest
@@ -42,12 +47,17 @@ import requests
 # Kore sender identity + default CC / recipients
 # ---------------------------------------------------------------------------
 
+<<<<<<< Updated upstream
 KORE_SENDER_BIC = os.getenv("KORE_SENDER_BIC", "ECCLUS32XXX")
+=======
+KORE_SENDER_BIC = os.getenv("KORE_SENDER_BIC", "KORENETVXXX")
+>>>>>>> Stashed changes
 KORE_SENDER_NAME = "Kore Collective Pty Ltd"
 KORE_SENDER_ADDRESS = (
     "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
 )
 KORE_SENDER_REGISTRATION = "2020/118214/07"
+<<<<<<< Updated upstream
 
 # The BIC belongs to Equitas, not to us. Authorisation EQCNY/2026/786/US clause 4
 # requires every communication using it to name the holder and the originating
@@ -92,6 +102,8 @@ def bic_may_originate_fin(bic: Optional[str] = None) -> bool:
     )
 
 
+=======
+>>>>>>> Stashed changes
 FROM_EMAIL = os.getenv("KORE_OPS_FROM_EMAIL", "acbops@korenet.cloud")
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
@@ -339,6 +351,7 @@ __all__ = [
     "FROM_EMAIL",
     "KORE_SENDER_ADDRESS",
     "KORE_SENDER_BIC",
+<<<<<<< Updated upstream
     "BIC_AUTHORISATION_REF",
     "BIC_HOLDER_ADDRESS",
     "BIC_HOLDER_LEI",
@@ -347,6 +360,8 @@ __all__ = [
     "NON_FIN_CONNECTED_BICS",
     "bic_attribution",
     "bic_may_originate_fin",
+=======
+>>>>>>> Stashed changes
     "KORE_SENDER_NAME",
     "KORE_SENDER_REGISTRATION",
     "OPAQUE_VALUE_KEYS",
