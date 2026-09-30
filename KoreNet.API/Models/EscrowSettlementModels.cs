@@ -152,6 +152,21 @@ namespace KoreNet.API.Models
         public BankCreditConfirmation BankConfirmation { get; set; } = new();
     }
 
+    public class BankLegDispatchRequest
+    {
+        public string EscrowId { get; set; } = string.Empty;
+    }
+
+    public class BankLegDispatchResult
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public bool Dispatched { get; set; }
+        public bool Skipped { get; set; }
+        public string Reason { get; set; } = string.Empty;
+    }
+
     public class MultisigReleaseRequest
     {
         public string EscrowId { get; set; } = string.Empty;

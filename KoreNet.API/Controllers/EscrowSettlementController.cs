@@ -178,6 +178,37 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
+        /// Dispatch the bank (SWIFT MT103) leg for a dual-signed escrow that was
+        /// locked without a bank instruction. Idempotent on SwiftDispatchSucceeded.
+        /// Body-based escrowId — server-side ids contain '/'.
+        /// </summary>
+        [HttpPost("settlement/dispatch-bank-leg")]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
+        [ProducesResponseType(typeof(BankLegDispatchResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        public async Task<IActionResult> DispatchBankLeg(
+            [FromBody] BankLegDispatchRequest request,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.EscrowId))
+                {
+                    return BadRequest(new { error = "escrowId is required" });
+                }
+
+                _logger.LogInformation("Dispatching bank leg for escrow: {EscrowId}", request.EscrowId);
+                var result = await _escrowService.DispatchBankLegAsync(request.EscrowId, ct);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error dispatching bank leg");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+        /// <summary>
         /// </summary>
         [HttpPost("settlement/portal/{escrowId}")]
         [ProducesResponseType(typeof(ClientPortalUpdate), 200)]
