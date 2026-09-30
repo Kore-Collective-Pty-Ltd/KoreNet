@@ -66,7 +66,11 @@ EVIDENCE_SQL = {
         ORDER BY created_at DESC LIMIT 20""",
     "statement_entries": """
         SELECT e.* FROM settlement.inward_statement_entries e
-        WHERE e.uetr::text = %(uetr)s ORDER BY e.created_at DESC LIMIT 20""",
+        WHERE e.uetr::text = %(uetr)s
+           OR e.narrative ILIKE %(uetr_like)s
+           OR e.account_servicer_reference ILIKE %(uetr_like)s
+           OR e.account_owner_reference ILIKE %(uetr_like)s
+        ORDER BY e.created_at DESC LIMIT 50""",
     "breaks": """
         SELECT * FROM railsync.reconciliation_break
         WHERE (metadata_json::text ILIKE %(uetr_like)s)
@@ -76,6 +80,37 @@ EVIDENCE_SQL = {
         WHERE (canonical_payment_id::text = %(pid)s) OR (metadata_json::text ILIKE %(uetr_like)s)
         ORDER BY 1 DESC LIMIT 10""",
 }
+
+
+OPEN_PAYMENTS_SQL = """
+SELECT * FROM railsync.canonical_payment
+WHERE updated_at > now() - (%(window_h)s * interval '1 hour')
+   OR finality_state NOT IN ('END_TO_END_RECONCILED', 'CLOSED')
+ORDER BY updated_at DESC
+LIMIT %(lim)s
+"""
+
+RECENT_ENTRIES_SQL = """
+SELECT e.* FROM settlement.inward_statement_entries e
+WHERE e.created_at > now() - (%(days)s * interval '1 day')
+ORDER BY e.created_at DESC LIMIT 5000
+"""
+
+
+def open_payments(conn, window_h: int = 72, lim: int = 500) -> List[Dict[str, Any]]:
+    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur.execute(OPEN_PAYMENTS_SQL, {"window_h": window_h, "lim": lim})
+    return [dict(r) for r in cur.fetchall()]
+
+
+def recent_statement_entries(conn, days: int = 14) -> List[Dict[str, Any]]:
+    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    try:
+        cur.execute(RECENT_ENTRIES_SQL, {"days": days})
+        return [dict(r) for r in cur.fetchall()]
+    except Exception:
+        conn.rollback()
+        return []
 
 
 def collect(key: str, conn=None) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]]]:
