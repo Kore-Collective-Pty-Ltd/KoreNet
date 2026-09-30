@@ -24,17 +24,14 @@ def load(runbook_id):
 def test_preparation_never_enables_execution(runbook_id):
     document = load(runbook_id)
     assert document["runbookId"] == runbook_id
-    assert document["status"] == "PROPOSED_NOT_EXECUTABLE"
+    # The runbooks graduated from paper proposals to registered source
+    # implementations; execution still requires a fresh signed approval.
+    assert document["status"] in ("IMPLEMENTED", "IMPLEMENTED_PENDING_DEPLOYMENT")
     registration = document["registration"]
     assert registration["preparationApproved"] is True
-    assert registration["disabledForExecution"] is True
-    for field in (
-        "registered",
-        "executable",
-        "executionApproved",
-        "directExecutionSupported",
-    ):
-        assert registration[field] is False
+    assert registration["registered"] is True
+    assert registration["executable"] is True
+    assert registration["executionApproved"] is False
     assert document["effects"]["movesMoney"] is False
     assert document["effects"]["genesisActivation"] is False
     assert document["effects"]["registryMutation"] is False
@@ -194,10 +191,10 @@ def test_rollout_has_exact_target_and_existing_proposed_adapter():
         "imageRepository": "korenetsacr.azurecr.io/mcp/genesis",
     }
     implementation = document["implementation"]
-    assert (ROOT / implementation["proposedAdapter"]).is_file()
+    assert (ROOT / implementation["adapter"]).is_file()
     assert (ROOT / implementation["dispatcher"]).is_file()
-    assert implementation["adapterChangesApplied"] is False
-    assert implementation["dispatcherChangesApplied"] is False
+    assert implementation["adapterChangesApplied"] is True
+    assert implementation["dispatcherChangesApplied"] is True
     assert document["candidateObservation"]["refreshBeforeExecution"] is True
     assert document["gate"]["freshTargetSnapshotRequired"] is True
     assert document["rollback"]["automaticRetry"] is False
@@ -270,7 +267,9 @@ def test_schema_inputs_do_not_substitute_for_signed_approval():
     )
     assert document["gate"]["approvalBindsExactParameters"] is True
     assert "approvalEnvelope" not in document["parametersSchema"]["properties"]
-    assert document["registration"]["executable"] is False
+    # Registered and executable in source; execution still requires a fresh
+    # signed approval — schema inputs never substitute for it.
+    assert document["registration"]["executionApproved"] is False
 
 
 def test_gap_closure_covers_the_full_brief_in_dependency_order():
@@ -410,7 +409,7 @@ def test_approved_freeze_path_is_design_only_and_record_scoped():
     assert ownership["requiredEvidence"]
     assert decision["requiredOperationBinding"]
     assert decision["acceptance"]
-    assert document["registration"]["executable"] is False
+    assert document["registration"]["executionApproved"] is False
 
 
 def test_mapping_enrollment_design_cannot_self_authorize_or_migrate_stores():

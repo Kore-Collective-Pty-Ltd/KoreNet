@@ -165,7 +165,7 @@ source "$1" "${@:2}"
 
 
 def test_managed_secret_sync_script_exports_canonical_aliases():
-    script = Path(__file__).resolve().parents[1] / "scripts" / "sync_korenet_managed_service_secrets.sh"
+    script = Path(__file__).resolve().parents[1] / "Scripts" / "sync_korenet_managed_service_secrets.sh"
     text = script.read_text(encoding="utf-8")
     for key in (
         "KORENET_PG_CONNECTION_STRING",

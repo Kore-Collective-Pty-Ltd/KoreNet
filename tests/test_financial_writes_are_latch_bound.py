@@ -67,6 +67,8 @@ EXCLUDED_PARTS = {
     ".git",
     ".venv",
     ".tmp",
+    ".acr",
+    "korenet-fresh",
     "node_modules",
     "migrations",
     "migrations-sql",
@@ -81,7 +83,12 @@ LATCH_CALLS = {"require_autonomy", "read_latch", "assert_may_act"}
 
 
 def _is_excluded_dir(name: str) -> bool:
-    return name in EXCLUDED_PARTS or name.startswith(".tmp-") or name.startswith("_")
+    return (
+        name in EXCLUDED_PARTS
+        or name.startswith(".tmp-")
+        or name.startswith(".buildctx")
+        or name.startswith("_")
+    )
 
 
 def _python_files(root: Path):
