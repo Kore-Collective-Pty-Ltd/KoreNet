@@ -133,6 +133,9 @@ namespace KoreNet.API.Services
                     // sourceRowSha256 uses the dualwrite| canonical form, which
                     // the Stage D reconciliation gate recomputes to prove a row
                     // flowed through this mirror (pack rows carry pack hashes).
+                    // packSha is NOT NULL (loader stamps pack provenance); a
+                    // live mirror row carries its own sourceRowSha256 as the
+                    // pack identity — it was not produced by any pack load.
                     cmd.CommandText = @"
 MERGE omegafinal.vault_pair AS t
 USING (SELECT @id AS vaultPairId) AS s
@@ -140,8 +143,8 @@ USING (SELECT @id AS vaultPairId) AS s
 WHEN MATCHED THEN UPDATE SET
     currency = @ccy, openingBalance = @bal, sourceRowSha256 = @hash
 WHEN NOT MATCHED THEN INSERT
-    (vaultPairId, bankLegRef, korenetVaultRef, currency, openingBalance, status, sourceRowSha256)
-    VALUES (@id, NULL, @ref, @ccy, @bal, 'ORPHAN', @hash);";
+    (vaultPairId, bankLegRef, korenetVaultRef, currency, openingBalance, status, sourceRowSha256, packSha)
+    VALUES (@id, NULL, @ref, @ccy, @bal, 'ORPHAN', @hash, @hash);";
                     cmd.Parameters.AddWithValue("@id", entity.Id);
                     cmd.Parameters.AddWithValue("@ref", SourceRef);
                     cmd.Parameters.AddWithValue("@ccy", (object?)entity.Currency ?? DBNull.Value);
