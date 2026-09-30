@@ -11,9 +11,12 @@ from pathlib import Path
 
 import pytest
 
-_VALIDATOR_PATH = (
-    Path(__file__).resolve().parents[1] / "scripts" / "v777" / "validate_fabric_spec.py"
-)
+_SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
+if not _SCRIPT_DIR.is_dir():
+    # Tracked directory is `Scripts/` (capital S); Linux filesystems are
+    # case-sensitive so `scripts/` does not resolve there.
+    _SCRIPT_DIR = Path(__file__).resolve().parents[1] / "Scripts"
+_VALIDATOR_PATH = _SCRIPT_DIR / "v777" / "validate_fabric_spec.py"
 _mod_spec = importlib.util.spec_from_file_location("validate_fabric_spec", _VALIDATOR_PATH)
 assert _mod_spec and _mod_spec.loader
 validator = importlib.util.module_from_spec(_mod_spec)
