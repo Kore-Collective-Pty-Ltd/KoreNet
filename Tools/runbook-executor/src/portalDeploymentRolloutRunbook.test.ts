@@ -11,6 +11,10 @@ import {
   type PortalDeploymentSleepRunner,
 } from './portalDeploymentRolloutRunbook';
 
+// Worker-thread startup can exceed Jest's 5s default on loaded self-hosted
+// runners; validation still happens before any command is dispatched.
+jest.setTimeout(30_000);
+
 type Case = {
   runbookId: string;
   deployment: string;
