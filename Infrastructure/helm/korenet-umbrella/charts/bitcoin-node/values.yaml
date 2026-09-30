@@ -16,9 +16,19 @@ podAnnotations: {}
 podSecurityContext:
   runAsUser: 1000
   runAsGroup: 1000
+  runAsNonRoot: false
   fsGroup: 1000
 securityContext:
+  # Capabilities required for datadir/file ownership ops; patched live 2026-09-26,
+  # codified here so Argo converges without stripping them.
+  allowPrivilegeEscalation: true
   capabilities:
+    add:
+    - SETUID
+    - SETGID
+    - CHOWN
+    - FOWNER
+    - DAC_OVERRIDE
     drop:
     - ALL
   readOnlyRootFilesystem: false
@@ -38,8 +48,14 @@ resources:
   requests:
     cpu: 8000m
     memory: 32Gi
-nodeSelector: {}
-tolerations: []
+# Scheduled onto the dedicated bitcoin-core node pool (patched live 2026-09-26).
+nodeSelector:
+  workload: bitcoin
+tolerations:
+  - key: dedicated
+    operator: Equal
+    value: bitcoin-core
+    effect: NoSchedule
 affinity: {}
 persistence:
   enabled: true

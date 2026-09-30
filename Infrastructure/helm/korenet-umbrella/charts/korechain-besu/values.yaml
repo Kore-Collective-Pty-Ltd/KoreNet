@@ -217,6 +217,40 @@ env:
     value: mainnet
   - name: KORECHAIN_CHAIN_ID
     value: "7777"
+  # Supersonic + sync tuning applied live on the node; codified here so Argo
+  # converges instead of stripping them on every sync.
+  - name: SUPERSONIC_ENABLED
+    value: 'true'
+  - name: SUPERSONIC_PARALLEL_PROCESSING
+    value: 'true'
+  - name: SUPERSONIC_BATCH_SIZE
+    value: '1000'
+  - name: SUPERSONIC_CACHE_ENABLED
+    value: 'true'
+  - name: SUPERSONIC_COMPRESSION
+    value: 'true'
+  - name: SUPERSONIC_ASYNC_OPERATIONS
+    value: 'true'
+  - name: SUPERSONIC_PARALLEL_DOWNLOADS
+    value: '8'
+  - name: SUPERSONIC_PARALLEL_VALIDATIONS
+    value: '16'
+  - name: BLOCKCHAIN_FAST_SYNC
+    value: 'true'
+  - name: BLOCKCHAIN_CACHE_SIZE
+    value: '65536'
+  - name: BLOCKCHAIN_MEMPOOL_SIZE
+    value: '32768'
+  - name: BLOCKCHAIN_MAX_CONNECTIONS
+    value: '500'
+  - name: BLOCKCHAIN_PARALLEL_THREADS
+    value: '32'
+  - name: BLOCKCHAIN_SNAP_SYNC
+    value: 'true'
+  - name: BLOCKCHAIN_STATE_SYNC
+    value: 'true'
+  - name: BLOCKCHAIN_TYPE
+    value: korechain
   # No signer-key fallback. The key must come from the AKV CSI mount
   # (koreconfigsa/KORECHAIN-SIGNER-KEY); if that mount is empty the initContainer
   # fails closed rather than starting with a key that is not in the validator set.

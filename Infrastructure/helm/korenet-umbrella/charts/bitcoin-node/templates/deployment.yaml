@@ -8,6 +8,8 @@ metadata:
 spec:
   serviceName: {{ include "bitcoin-node.fullname" . }}
   replicas: {{ .Values.replicaCount }}
+  updateStrategy:
+    type: {{ .Values.updateStrategy | default "OnDelete" }}
   selector:
     matchLabels:
       {{- include "bitcoin-node.selectorLabels" . | nindent 6 }}
