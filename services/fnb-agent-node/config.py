@@ -161,6 +161,15 @@ class FnbNodeConfig:
     production_enabled: bool
     vault_permissions: List[str] = field(default_factory=list)
 
+    # -- inbound confirmation forwarding ------------------------------------
+    # Accepted ledger events are additionally forwarded to the
+    # inward-confirmation-ingestor (BANK_API statement path) so the
+    # confirmation/payment-matching layer sees them. Optional: when the URL or
+    # the HMAC secret is absent the forward is skipped and reported, never
+    # silently attempted unsigned.
+    inward_confirmation_url: Optional[str] = None
+    ici_webhook_secret: Optional[str] = None
+
     # ---------------------------------------------------------------- checks
     @property
     def oauth_credentials_present(self) -> bool:
@@ -363,6 +372,14 @@ def load_config() -> FnbNodeConfig:
         reconciliation_interval_s=_int("FNB_RECONCILIATION_INTERVAL_S", default=900),
         heartbeat_interval_s=_int("FNB_HEARTBEAT_INTERVAL_S", default=60),
         max_clock_skew_s=_int("FNB_MAX_CLOCK_SKEW_S", default=120),
+        inward_confirmation_url=_env(
+            "FNB_INWARD_CONFIRMATION_URL",
+            default=(
+                "http://inward-confirmation-ingestor.default.svc.cluster.local"
+                "/api/v1/inward/bank-api/statement"
+            ),
+        ),
+        ici_webhook_secret=_env("ICI_WEBHOOK_SECRET"),
         enabled=_flag("FNB_NODE_ENABLED", default=True),
         production_enabled=_flag("FNB_PRODUCTION_ENABLED", default=False),
         vault_permissions=[
