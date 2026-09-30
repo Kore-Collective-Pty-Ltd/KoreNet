@@ -10,16 +10,16 @@ function buildConnection() {
 		const ssl = process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false };
 		return { connectionString: process.env.DATABASE_URL, ssl };
 	}
-	
+
 	const host = process.env.DB_URL || 'localhost';
 	const port = parseInt(process.env.DB_PORT || '5432', 10);
 	const database = process.env.DB_NAME || 'postgres';
 	const user = process.env.DB_USER || 'postgres';
 	const password = process.env.DB_PASS || '';
-	const ssl = process.env.DB_SSL === 'false' ? false : 
-		(process.env.DB_SSL === 'true' || process.env.AZURE_POSTGRES === '1') ? 
+	const ssl = process.env.DB_SSL === 'false' ? false :
+		(process.env.DB_SSL === 'true' || process.env.AZURE_POSTGRES === '1') ?
 		{ rejectUnauthorized: false } : false;
-	
+
 	return { host, port, database, user, password, ssl };
 }
 
@@ -71,4 +71,3 @@ async function tableExists(schema, table) {
 }
 
 module.exports = Object.assign(db, { pgp, tableExists });
-

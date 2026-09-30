@@ -183,4 +183,3 @@ echo "   API URL: https://api.korenet.cloud"
 echo "   Health Check: https://api.korenet.cloud/health"
 
 echo "   Swagger UI: https://api.korenet.cloud/swagger"
-

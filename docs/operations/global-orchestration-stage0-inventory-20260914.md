@@ -587,4 +587,3 @@ approved metadata path for the other databases. Repeating the current Fabric-onl
 query cannot resolve those identities. Preserve the completed observations and
 resume from new evidence; do not rerun migration wrappers or extract credentials
 as a discovery shortcut. Stage 1 remains blocked; stages 2 and 3 have not started.
-

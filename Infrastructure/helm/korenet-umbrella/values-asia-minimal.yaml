@@ -1547,4 +1547,3 @@ workflow-job:
   replicaCount: 1
   autoscaling:
     enabled: false
-
