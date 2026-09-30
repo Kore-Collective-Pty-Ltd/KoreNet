@@ -29,24 +29,28 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-EVIDENCE_DIR = Path(os.getenv("KORENET_SOVEREIGN_EVIDENCE_DIR")
-                    or "/var/lib/runbook-executor/evidence")
+EVIDENCE_DIR = Path(
+    os.getenv("KORENET_SOVEREIGN_EVIDENCE_DIR") or "/var/lib/runbook-executor/evidence"
+)
 VERDICTS_FILE = EVIDENCE_DIR / "omegafinal-stage-a-daily-verdicts.json"
 READ_URL = os.getenv(
     "OMEGAFINAL_READ_URL",
-    "http://korenet-akskoreneet-korenet-api.korenet:8080/internal/omegafinal/read")
+    "http://korenet-akskoreneet-korenet-api.korenet:8080/internal/omegafinal/read",
+)
 
 
 def omegafinal_read(query: str, parameters: dict, correlation_id: str):
-    body = json.dumps({
-        "query": query,
-        "parameters": parameters,
-        "correlationId": correlation_id,
-        "agentId": "omegafinal-stage-a-daily-verdict",
-    }).encode("utf-8")
+    body = json.dumps(
+        {
+            "query": query,
+            "parameters": parameters,
+            "correlationId": correlation_id,
+            "agentId": "omegafinal-stage-a-daily-verdict",
+        }
+    ).encode("utf-8")
     req = urllib.request.Request(
-        READ_URL, data=body,
-        headers={"Content-Type": "application/json"}, method="POST")
+        READ_URL, data=body, headers={"Content-Type": "application/json"}, method="POST"
+    )
     with urllib.request.urlopen(req, timeout=120) as resp:
         doc = json.loads(resp.read().decode("utf-8"))
     if not doc.get("success"):
@@ -59,30 +63,41 @@ def main() -> int:
     today = datetime.now(timezone.utc).date().isoformat()
 
     import psycopg2
+
     pg = psycopg2.connect(os.environ["KORENET_PG_CONNECTION_STRING"])
     cur = pg.cursor()
     cur.execute('SELECT "Id", "Currency" FROM public."Vaults"')
     source = {str(r[0]): r[1] for r in cur.fetchall()}
     pg.close()
 
-    rows = omegafinal_read("vault_pair_index",
-                           {"korenetVaultRef": '"public"."Vaults"'},
-                           correlation_id)
-    mirror = {str(r["vaultPairId"]): r.get("currency")
-              for r in (rows or []) if r.get("vaultPairId")}
+    rows = omegafinal_read(
+        "vault_pair_index", {"korenetVaultRef": '"public"."Vaults"'}, correlation_id
+    )
+    mirror = {
+        str(r["vaultPairId"]): r.get("currency")
+        for r in (rows or [])
+        if r.get("vaultPairId")
+    }
 
     missing = [k for k in source if k not in mirror]
-    ccy_drift = [k for k, ccy in source.items()
-                 if k in mirror and mirror[k] and ccy
-                 and str(mirror[k]).upper() != str(ccy).upper()]
+    ccy_drift = [
+        k
+        for k, ccy in source.items()
+        if k in mirror
+        and mirror[k]
+        and ccy
+        and str(mirror[k]).upper() != str(ccy).upper()
+    ]
     drift = len(missing) + len(ccy_drift)
     verdict = "MATCH" if drift == 0 else "STRUCTURAL_DRIFT"
 
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
-    doc = {"schema": "omegafinal.stage-a.daily-verdicts/v1",
-           "source": 'public."Vaults"',
-           "mirror": "omegafinal.vault_pair korenetVaultRef=public.Vaults",
-           "dailyVerdicts": []}
+    doc = {
+        "schema": "omegafinal.stage-a.daily-verdicts/v1",
+        "source": 'public."Vaults"',
+        "mirror": "omegafinal.vault_pair korenetVaultRef=public.Vaults",
+        "dailyVerdicts": [],
+    }
     if VERDICTS_FILE.is_file():
         try:
             doc.update(json.loads(VERDICTS_FILE.read_text(encoding="utf-8")))
@@ -99,8 +114,7 @@ def main() -> int:
         "missingCount": len(missing),
         "currencyDrift": len(ccy_drift),
         "correlationId": correlation_id,
-        "timestampUtc": datetime.now(timezone.utc).isoformat()
-                        .replace("+00:00", "Z"),
+        "timestampUtc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
     entries = [e for e in doc["dailyVerdicts"] if e.get("date") != today]
     entries.append(entry)
@@ -108,16 +122,22 @@ def main() -> int:
     doc["dailyVerdicts"] = entries
     VERDICTS_FILE.write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
-    print(json.dumps({
-        "eventType": "omegafinal.stage-a.daily-verdict",
-        "correlationId": correlation_id,
-        "date": today,
-        "verdict": verdict,
-        "drift": drift,
-        "sourceRows": len(source),
-        "mirrorRows": len(mirror),
-        "verdictsFile": str(VERDICTS_FILE),
-    }, sort_keys=True), flush=True)
+    print(
+        json.dumps(
+            {
+                "eventType": "omegafinal.stage-a.daily-verdict",
+                "correlationId": correlation_id,
+                "date": today,
+                "verdict": verdict,
+                "drift": drift,
+                "sourceRows": len(source),
+                "mirrorRows": len(mirror),
+                "verdictsFile": str(VERDICTS_FILE),
+            },
+            sort_keys=True,
+        ),
+        flush=True,
+    )
     return 0 if verdict == "MATCH" else 3
 
 
@@ -125,10 +145,16 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as exc:
-        print(json.dumps({
-            "eventType": "omegafinal.stage-a.daily-verdict",
-            "date": datetime.now(timezone.utc).date().isoformat(),
-            "verdict": "ERROR",
-            "error": str(exc)[:300],
-        }, sort_keys=True), flush=True)
+        print(
+            json.dumps(
+                {
+                    "eventType": "omegafinal.stage-a.daily-verdict",
+                    "date": datetime.now(timezone.utc).date().isoformat(),
+                    "verdict": "ERROR",
+                    "error": str(exc)[:300],
+                },
+                sort_keys=True,
+            ),
+            flush=True,
+        )
         sys.exit(2)

@@ -146,7 +146,7 @@ namespace KoreNet.API.Services
         }
 
         public async Task<EscrowSettlementResult> InitiateEscrowSettlementAsync(
-            EscrowSettlementRequest request, 
+            EscrowSettlementRequest request,
             CancellationToken ct = default)
         {
             var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -161,7 +161,7 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("Initiating escrow settlement for {Amount} {Currency} to {Beneficiary}",
                     request.Amount, request.Currency, request.Beneficiary.AccountName);
 
-                await AddExecutionStep(result, 1, "Pre-Execution Validation", "IN_PROGRESS", 
+                await AddExecutionStep(result, 1, "Pre-Execution Validation", "IN_PROGRESS",
                     "Validating KYC/AML, sanctions screening, treasury balance");
 
                 var validationResult = await ValidatePreExecutionChecksAsync(request, ct);
@@ -174,10 +174,10 @@ namespace KoreNet.API.Services
                     return result;
                 }
 
-                await AddExecutionStep(result, 1, "Pre-Execution Validation", "COMPLETED", 
+                await AddExecutionStep(result, 1, "Pre-Execution Validation", "COMPLETED",
                     "All pre-execution checks passed");
 
-                await AddExecutionStep(result, 2, "Generate Escrow Contract", "IN_PROGRESS", 
+                await AddExecutionStep(result, 2, "Generate Escrow Contract", "IN_PROGRESS",
                     "Creating escrow address via KoreOrchestrator and recording contract hash");
 
                 var escrowId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
@@ -202,9 +202,9 @@ namespace KoreNet.API.Services
                 };
 
                 // PRODUCTION ENFORCEMENT: KoreOrchestrator endpoint must be explicitly configured
-                var orchestratorEndpoint = _configuration["KoreOrchestrator:BaseUrl"] 
+                var orchestratorEndpoint = _configuration["KoreOrchestrator:BaseUrl"]
                     ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreOrchestrator:BaseUrl must be configured."); // Production: operation guard
-                
+
                 try
                 {
                     var orchestrationRequest = new
@@ -261,7 +261,7 @@ namespace KoreNet.API.Services
                 result.EscrowAddress = escrowCreation.ContractAddress;
                 result.OnChainEscrowId = escrowCreation.EscrowId;
                 result.EscrowContractHash = escrowCreation.TransactionHash;
-                await AddExecutionStep(result, 2, "Generate Escrow Contract", "COMPLETED", 
+                await AddExecutionStep(result, 2, "Generate Escrow Contract", "COMPLETED",
                     $"Escrow created via KoreOrchestrator: {escrowId}, Hash: {escrowCreation.TransactionHash}");
 
                 await AddExecutionStep(result, 3, "Initiate Atomic Settlement Envelope", "IN_PROGRESS",
@@ -293,7 +293,7 @@ namespace KoreNet.API.Services
                 await AddExecutionStep(result, 3, "Initiate Atomic Settlement Envelope", "COMPLETED",
                     $"Atomic settlement envelope initiated: {atomicSettlement.TransactionId}");
 
-                await AddExecutionStep(result, 4, "Reserve Treasury Funds", "IN_PROGRESS", 
+                await AddExecutionStep(result, 4, "Reserve Treasury Funds", "IN_PROGRESS",
                     $"Reserving {request.Amount} {request.Currency} in treasury");
 
                 string holdId;
@@ -302,7 +302,7 @@ namespace KoreNet.API.Services
                     holdId = await ReserveTreasuryFundsAsync(escrowId, request.Amount, request.Currency, request.SourceVaultId, ct);
                     result.TreasuryHoldId = holdId;
 
-                    await AddExecutionStep(result, 4, "Reserve Treasury Funds", "COMPLETED", 
+                    await AddExecutionStep(result, 4, "Reserve Treasury Funds", "COMPLETED",
                         $"Funds reserved with hold ID: {holdId}");
                 }
                 catch (Exception ex)
@@ -311,7 +311,7 @@ namespace KoreNet.API.Services
                     throw;
                 }
 
-                await AddExecutionStep(result, 5, "Compose Bank Payment Instruction", "IN_PROGRESS", 
+                await AddExecutionStep(result, 5, "Compose Bank Payment Instruction", "IN_PROGRESS",
                     "Generating SWIFT payment instruction with UETR");
 
                 result.Uetr = uetr;
@@ -332,18 +332,18 @@ namespace KoreNet.API.Services
 
                 result.BankInstructionReference = koreId;
 
-                await AddExecutionStep(result, 5, "Compose Bank Payment Instruction", "COMPLETED", 
+                await AddExecutionStep(result, 5, "Compose Bank Payment Instruction", "COMPLETED",
                     $"Payment instruction created with UETR: {uetr}, KoreID: {koreId}");
 
-                await AddExecutionStep(result, 6, "Treasury Operator Sign-off", "IN_PROGRESS", 
+                await AddExecutionStep(result, 6, "Treasury Operator Sign-off", "IN_PROGRESS",
                     "Sending to treasury queue for dual sign-off and SWIFT dispatch");
 
                 await SendToTreasuryQueueAsync(escrowId, paymentInstruction, ct);
 
-                await AddExecutionStep(result, 6, "Treasury Operator Sign-off", "PENDING", 
+                await AddExecutionStep(result, 6, "Treasury Operator Sign-off", "PENDING",
                     "Awaiting treasury and legal signatures for SWIFT dispatch");
 
-                await AddExecutionStep(result, 7, "Attach UETR to Escrow", "COMPLETED", 
+                await AddExecutionStep(result, 7, "Attach UETR to Escrow", "COMPLETED",
                     $"UETR {uetr} attached to escrow contract {escrowId}");
 
                 await _auditTrail.LogAsync("EscrowUetrAttached", new
@@ -354,22 +354,22 @@ namespace KoreNet.API.Services
                     timestamp = DateTime.UtcNow
                 });
 
-                await AddExecutionStep(result, 7, "Send Notifications", "IN_PROGRESS", 
+                await AddExecutionStep(result, 7, "Send Notifications", "IN_PROGRESS",
                     "Notifying treasury, legal, compliance, and client");
 
                 var notifications = await SendInitiationNotificationsAsync(request, result, ct);
                 result.NotificationsSent = notifications;
 
-                await AddExecutionStep(result, 7, "Send Notifications", "COMPLETED", 
+                await AddExecutionStep(result, 7, "Send Notifications", "COMPLETED",
                     $"Sent {notifications.Count} notifications");
 
-                await AddExecutionStep(result, 8, "Generate Documentation", "IN_PROGRESS", 
+                await AddExecutionStep(result, 8, "Generate Documentation", "IN_PROGRESS",
                     "Creating comprehensive PDF with escrow contract, audit logs, and instructions");
 
                 var pdfPath = await GenerateComprehensivePdfAsync(request, result, ct);
                 result.ComprehensivePdfPath = pdfPath;
 
-                await AddExecutionStep(result, 8, "Generate Documentation", "COMPLETED", 
+                await AddExecutionStep(result, 8, "Generate Documentation", "COMPLETED",
                     $"PDF generated: {pdfPath}");
 
                 result.Success = true;
@@ -401,8 +401,8 @@ namespace KoreNet.API.Services
         }
 
         public async Task<BankCreditConfirmation> MonitorBankCreditConfirmationAsync(
-            string uetr, 
-            int timeoutMinutes = 120, 
+            string uetr,
+            int timeoutMinutes = 120,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Monitoring bank credit confirmation for UETR: {Uetr}", uetr);
@@ -416,11 +416,11 @@ namespace KoreNet.API.Services
                     break;
 
                 var confirmation = await CheckBankCreditStatusAsync(uetr, ct);
-                
+
                 if (confirmation.CreditConfirmed)
                 {
                     _logger.LogInformation("Bank credit confirmed for UETR: {Uetr}", uetr);
-                    
+
                     await _auditTrail.LogAsync("BankCreditConfirmed", new
                     {
                         uetr,
@@ -436,7 +436,7 @@ namespace KoreNet.API.Services
                 await Task.Delay(TimeSpan.FromSeconds(30), ct);
             }
 
-            _logger.LogWarning("Bank credit confirmation timeout for UETR: {Uetr} after {Minutes} minutes", 
+            _logger.LogWarning("Bank credit confirmation timeout for UETR: {Uetr} after {Minutes} minutes",
                 uetr, timeoutMinutes);
 
             return new BankCreditConfirmation
@@ -447,8 +447,8 @@ namespace KoreNet.API.Services
         }
 
         public async Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(
-            string escrowId, 
-            BankCreditConfirmation bankConfirmation, 
+            string escrowId,
+            BankCreditConfirmation bankConfirmation,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", escrowId);
@@ -560,9 +560,9 @@ namespace KoreNet.API.Services
         }
 
         public async Task<ClientPortalUpdate> UpdateClientPortalAsync(
-            string escrowId, 
-            bool fundsVisible, 
-            bool spendable, 
+            string escrowId,
+            bool fundsVisible,
+            bool spendable,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Updating client portal for escrow: {EscrowId}, Visible: {Visible}, Spendable: {Spendable}",
@@ -594,7 +594,7 @@ namespace KoreNet.API.Services
         }
 
         public async Task<EscrowRollbackResult> ExecuteRollbackAsync(
-            EscrowRollbackRequest request, 
+            EscrowRollbackRequest request,
             CancellationToken ct = default)
         {
             _logger.LogWarning("Executing rollback for escrow: {EscrowId}, Reason: {Reason}",
@@ -647,7 +647,7 @@ namespace KoreNet.API.Services
         }
 
         private async Task<(bool Success, string ErrorMessage)> ValidatePreExecutionChecksAsync(
-            EscrowSettlementRequest request, 
+            EscrowSettlementRequest request,
             CancellationToken ct)
         {
             // Auto-approval for internal KoreNet operations - bypasses manual validation requirements
@@ -655,13 +655,13 @@ namespace KoreNet.API.Services
             if (request.AutoApproval || request.PreExecutionChecks?.AutoApproved == true)
             {
                 _logger.LogInformation("Auto-approval enabled for escrow settlement - bypassing manual validation checks");
-                
+
                 // Auto-generate compliance documentation IDs for audit trail
                 if (request.PreExecutionChecks == null)
                 {
                     request.PreExecutionChecks = new PreExecutionChecks();
                 }
-                
+
                 request.PreExecutionChecks.KycDocId ??= $"KYC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 request.PreExecutionChecks.SanctionsScreeningResult ??= "CLEARED-AUTO";
                 request.PreExecutionChecks.SourceOfFundsDocId ??= $"SOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -669,7 +669,7 @@ namespace KoreNet.API.Services
                 request.PreExecutionChecks.BoardApprovalDocId ??= $"BA-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 request.PreExecutionChecks.CorrespondentBankConfirmed = true;
                 request.PreExecutionChecks.AutoApproved = true;
-                
+
                 await _auditTrail.LogAsync("EscrowAutoApprovalApplied", new
                 {
                     kycDocId = request.PreExecutionChecks.KycDocId,
@@ -679,15 +679,15 @@ namespace KoreNet.API.Services
                     boardApprovalDocId = request.PreExecutionChecks.BoardApprovalDocId,
                     timestamp = DateTime.UtcNow
                 });
-                
+
                 return (true, string.Empty);
             }
-            
+
             if (request.PreExecutionChecks == null)
             {
                 return (false, "Pre-execution checks are required. Set AutoApproval=true for internal operations.");
             }
-            
+
             if (string.IsNullOrEmpty(request.PreExecutionChecks.KycDocId))
             {
                 return (false, "KYC documentation ID is required");
@@ -1006,7 +1006,7 @@ namespace KoreNet.API.Services
                 instruction.Amount, instruction.Currency, instruction.Beneficiary.AccountName);
 
             var isDomestic = instruction.Beneficiary.BankName?.Contains("South Africa") ?? false;
-            
+
             var mt103Result = await _swiftService.GenerateMT103MessageAsync(
                 instruction,
                 instruction.KoreId);
@@ -1037,7 +1037,7 @@ namespace KoreNet.API.Services
         }
 
         private async Task<BankCreditConfirmation> CheckBankCreditStatusAsync(
-            string uetr, 
+            string uetr,
             CancellationToken ct)
         {
             // Query the SWIFT GPI tracker or the internal settlement oracle for credit status
@@ -1130,8 +1130,8 @@ namespace KoreNet.API.Services
         }
 
         private async Task<List<string>> SendInitiationNotificationsAsync(
-            EscrowSettlementRequest request, 
-            EscrowSettlementResult result, 
+            EscrowSettlementRequest request,
+            EscrowSettlementResult result,
             CancellationToken ct)
         {
             var recipients = new List<string>
@@ -1153,8 +1153,8 @@ namespace KoreNet.API.Services
         }
 
         private async Task<string> GenerateComprehensivePdfAsync(
-            EscrowSettlementRequest request, 
-            EscrowSettlementResult result, 
+            EscrowSettlementRequest request,
+            EscrowSettlementResult result,
             CancellationToken ct)
         {
             var pdfPath = $"/reports/escrow_settlement_{result.EscrowAddress}_{DateTime.UtcNow:yyyyMMddHHmmss}.pdf";
@@ -1205,15 +1205,15 @@ namespace KoreNet.API.Services
                 request.Beneficiary.AccountNumber,
                 "MT103 message generated",
                 ct);
-            
+
             return generatedPdfPath;
         }
 
         private async Task AddExecutionStep(
-            EscrowSettlementResult result, 
-            int stepNumber, 
-            string stepName, 
-            string status, 
+            EscrowSettlementResult result,
+            int stepNumber,
+            string stepName,
+            string status,
             string details)
         {
             var step = new Models.ExecutionStep
@@ -1352,16 +1352,16 @@ namespace KoreNet.API.Services
         public async Task<EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default)
         {
             _logger.LogInformation("Getting settlement status for escrow {EscrowId}", escrowId);
-            
+
             var entity = await _dbContext.EscrowSettlements
                 .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
-            
+
             if (entity == null)
             {
                 _logger.LogWarning("Escrow settlement not found: {EscrowId}", escrowId);
                 return null;
             }
-            
+
             var result = new EscrowSettlementResult
             {
                 Success = entity.FinalStatus != "FAILED" && entity.FinalStatus != "VALIDATION_FAILED",
@@ -1377,7 +1377,7 @@ namespace KoreNet.API.Services
                 CompletedAt = entity.CompletedAt,
                 ComprehensivePdfPath = entity.ComprehensivePdfPath
             };
-            
+
             return result;
         }
 

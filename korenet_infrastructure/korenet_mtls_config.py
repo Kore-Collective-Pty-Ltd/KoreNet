@@ -440,6 +440,7 @@ KORENET_API_REGISTRY = {
 # mTLS CERTIFICATE MANAGER
 # =============================================================================
 
+
 def normalize_pem_material(raw: str) -> str:
     """
     Normalize PEM from Key Vault / env: literal \\n, base64 blobs, missing newlines.
@@ -490,7 +491,9 @@ def mtls_pems_loadable(cert_pem: str, key_pem: str) -> bool:
     key = normalize_pem_material(key_pem)
     if not cert or not key or "-----BEGIN" not in cert or "-----BEGIN" not in key:
         return False
-    cert_fd, cert_path = tempfile.mkstemp(suffix=".pem", prefix="korenet_mtls_probe_cert_")
+    cert_fd, cert_path = tempfile.mkstemp(
+        suffix=".pem", prefix="korenet_mtls_probe_cert_"
+    )
     key_fd, key_path = tempfile.mkstemp(suffix=".pem", prefix="korenet_mtls_probe_key_")
     try:
         with os.fdopen(cert_fd, "w", encoding="utf-8") as f:
@@ -556,7 +559,9 @@ class KoreNetMtlsCertificateManager:
             else:
                 self._write_temp_files()
                 self._loaded = True
-                logger.info("mTLS SUPERADMIN certificate loaded from environment variables")
+                logger.info(
+                    "mTLS SUPERADMIN certificate loaded from environment variables"
+                )
                 return
 
         # Source 2: File paths
@@ -576,7 +581,9 @@ class KoreNetMtlsCertificateManager:
                 self._cert_file = cert_path
                 self._key_file = key_path
                 self._loaded = True
-                logger.info(f"mTLS SUPERADMIN certificate loaded from filesystem: {cert_path}")
+                logger.info(
+                    f"mTLS SUPERADMIN certificate loaded from filesystem: {cert_path}"
+                )
                 return
 
         # Source 3: Azure Key Vault (koreconfigsa / korenet-kv via az CLI)
@@ -629,12 +636,16 @@ class KoreNetMtlsCertificateManager:
 
     def _write_temp_files(self):
         """Write PEM content to secure temp files for requests library"""
-        cert_fd, cert_path = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_cert_")
-        key_fd, key_path = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_key_")
+        cert_fd, cert_path = tempfile.mkstemp(
+            suffix=".pem", prefix="korenet_superadmin_cert_"
+        )
+        key_fd, key_path = tempfile.mkstemp(
+            suffix=".pem", prefix="korenet_superadmin_key_"
+        )
 
-        with os.fdopen(cert_fd, 'w') as f:
+        with os.fdopen(cert_fd, "w") as f:
             f.write(self._cert_pem)
-        with os.fdopen(key_fd, 'w') as f:
+        with os.fdopen(key_fd, "w") as f:
             f.write(self._key_pem)
 
         os.chmod(key_path, 0o600)
@@ -683,9 +694,13 @@ class KoreNetMtlsCertificateManager:
 
         if self._loaded and self._cert_file and self._key_file:
             session.cert = (self._cert_file, self._key_file)
-            logger.info(f"mTLS session created for {'KoreNet' if not bank_key else bank_key} (SUPERADMIN entity-level)")
+            logger.info(
+                f"mTLS session created for {'KoreNet' if not bank_key else bank_key} (SUPERADMIN entity-level)"
+            )
         else:
-            logger.warning(f"mTLS not configured for {'KoreNet' if not bank_key else bank_key} - using standard HTTPS")
+            logger.warning(
+                f"mTLS not configured for {'KoreNet' if not bank_key else bank_key} - using standard HTTPS"
+            )
 
         self._sessions[cache_key] = session
         return session
@@ -694,7 +709,9 @@ class KoreNetMtlsCertificateManager:
         """Get full bank configuration by key"""
         return BANK_REGISTRY.get(bank_key)
 
-    def get_bank_api_url(self, bank_key: str, endpoint_type: str = "transferEndpoint") -> Optional[str]:
+    def get_bank_api_url(
+        self, bank_key: str, endpoint_type: str = "transferEndpoint"
+    ) -> Optional[str]:
         """Get full API URL for a bank endpoint"""
         config = BANK_REGISTRY.get(bank_key)
         if not config:
@@ -714,7 +731,9 @@ class KoreNetMtlsCertificateManager:
             sessions[bank_key] = self.get_session(bank_key)
         return sessions
 
-    def get_auth_headers(self, bank_key: str, bearer_token: str = "", api_key: str = "") -> Dict[str, str]:
+    def get_auth_headers(
+        self, bank_key: str, bearer_token: str = "", api_key: str = ""
+    ) -> Dict[str, str]:
         """Get authentication headers for a specific bank"""
         config = BANK_REGISTRY.get(bank_key, {})
         headers = {
@@ -755,10 +774,13 @@ class KoreNetMtlsCertificateManager:
             "version": "7.7.7",
             "certLoaded": self._loaded,
             "certSource": (
-                "environment" if os.getenv("KORENET_SUPERADMIN_MTLS_CERT") else
-                "filesystem" if self._cert_file and not self._cert_pem else
-                "azure_keyvault" if self._loaded else
-                "not_loaded"
+                "environment"
+                if os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+                else (
+                    "filesystem"
+                    if self._cert_file and not self._cert_pem
+                    else "azure_keyvault" if self._loaded else "not_loaded"
+                )
             ),
             "entity": "Kore Collective Pty Ltd",
             "entityId": "2020/118214/07",
@@ -774,6 +796,7 @@ class KoreNetMtlsCertificateManager:
 # =============================================================================
 # SINGLETON INSTANCE
 # =============================================================================
+
 
 def _fetch_keyvault_pem_pair(
     vault_name: str, cert_secret: str, key_secret: str
@@ -833,14 +856,20 @@ def load_superadmin_mtls_into_environ(
     Fetch SUPERADMIN mTLS PEM from Key Vault into process env and reload manager.
     Returns True when cert/key are loadable. Does not log secret material.
     """
-    vault = (vault_name or os.getenv("KORENET_MTLS_KEYVAULT_NAME", "koreconfigsa")).strip()
+    vault = (
+        vault_name or os.getenv("KORENET_MTLS_KEYVAULT_NAME", "koreconfigsa")
+    ).strip()
     c_name = (
         cert_secret
-        or os.getenv("KORENET_SUPERADMIN_MTLS_CERT_SECRET", "bryan-korenet-superadmin-mtls-cert")
+        or os.getenv(
+            "KORENET_SUPERADMIN_MTLS_CERT_SECRET", "bryan-korenet-superadmin-mtls-cert"
+        )
     ).strip()
     k_name = (
         key_secret
-        or os.getenv("KORENET_SUPERADMIN_MTLS_KEY_SECRET", "bryan-korenet-superadmin-mtls-key")
+        or os.getenv(
+            "KORENET_SUPERADMIN_MTLS_KEY_SECRET", "bryan-korenet-superadmin-mtls-key"
+        )
     ).strip()
     cert_pem, key_pem = _fetch_keyvault_pem_pair(vault, c_name, k_name)
     if not cert_pem or not key_pem:
@@ -893,9 +922,12 @@ def get_korenet_session(service: str = "CORELEDGER") -> requests.Session:
 # CLI / STANDALONE USAGE
 # =============================================================================
 
+
 def main():
     """Print mTLS configuration status for all banks"""
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+    )
 
     mgr = KoreNetMtlsCertificateManager()
     status = mgr.status()
@@ -917,14 +949,18 @@ def main():
     print("  " + "-" * 76)
     for bank_key, bank_status in status["banks"].items():
         cert_status = "LOADED" if bank_status["mtlsCertLoaded"] else "NOT LOADED"
-        print(f"  {bank_key:25s} | {bank_status['swift']:12s} | {bank_status['country']:3s} | "
-              f"mTLS: {bank_status['mtlsEnabled']} | Cert: {cert_status} | "
-              f"Auth: {bank_status['authMode']}")
+        print(
+            f"  {bank_key:25s} | {bank_status['swift']:12s} | {bank_status['country']:3s} | "
+            f"mTLS: {bank_status['mtlsEnabled']} | Cert: {cert_status} | "
+            f"Auth: {bank_status['authMode']}"
+        )
     print("  " + "-" * 76)
 
     # Save status JSON
-    output_path = Path(f"mtls_config_status_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
-    with open(output_path, 'w') as f:
+    output_path = Path(
+        f"mtls_config_status_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(output_path, "w") as f:
         json.dump(status, f, indent=2)
     print(f"\n  Status saved: {output_path}")
     print("=" * 80)

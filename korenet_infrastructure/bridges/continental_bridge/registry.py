@@ -5,6 +5,7 @@ Catalogs are produced by Scripts/build_bridge_registry.py from discovered
 estate state; the registry treats missing files as NOT_CONFIGURED, never
 as empty-but-healthy.
 """
+
 from __future__ import annotations
 
 import json
@@ -48,7 +49,10 @@ class BridgeRegistry:
 
     def bridge(self, bridge_id: str) -> Optional[Dict[str, Any]]:
         for b in self.bridges():
-            if b.get("bridgeId") == bridge_id or b.get("name", "").lower() == bridge_id.lower():
+            if (
+                b.get("bridgeId") == bridge_id
+                or b.get("name", "").lower() == bridge_id.lower()
+            ):
                 return b
         return None
 

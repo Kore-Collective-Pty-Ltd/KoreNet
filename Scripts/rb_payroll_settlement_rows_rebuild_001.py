@@ -171,7 +171,8 @@ def collect_settlements(cur, pay_period: str, since_utc: str) -> list[dict]:
             s["vaultDebitSucceeded"] = bool(data.get("vaultDebitSucceeded"))
 
     return [
-        s for s in settlements.values()
+        s
+        for s in settlements.values()
         if s.get("payPeriod") == pay_period and s.get("employeeId")
     ]
 
@@ -185,19 +186,38 @@ def main() -> int:
         print(json.dumps({"status": "FAILED_CLOSED", "reason": "runbook id mismatch"}))
         return 1
     if os.getenv("KORENET_CONFIRMATION_PHRASE", "") != REQUIRED_CONFIRMATION:
-        print(json.dumps({"status": "FAILED_CLOSED", "reason": "confirmation phrase mismatch"}))
+        print(
+            json.dumps(
+                {"status": "FAILED_CLOSED", "reason": "confirmation phrase mismatch"}
+            )
+        )
         return 1
     intent = params.get("executionIntentObject")
-    if not isinstance(intent, dict) or intent.get("runbookId") != RUNBOOK_ID \
-            or intent.get("requestedAction") != "REBUILD_PAYROLL_SETTLEMENT_ROWS" \
-            or intent.get("verificationOnly") is not False or intent.get("movesMoney") is not True:
-        print(json.dumps({"status": "FAILED_CLOSED", "reason": "executionIntentObject invalid"}))
+    if (
+        not isinstance(intent, dict)
+        or intent.get("runbookId") != RUNBOOK_ID
+        or intent.get("requestedAction") != "REBUILD_PAYROLL_SETTLEMENT_ROWS"
+        or intent.get("verificationOnly") is not False
+        or intent.get("movesMoney") is not True
+    ):
+        print(
+            json.dumps(
+                {"status": "FAILED_CLOSED", "reason": "executionIntentObject invalid"}
+            )
+        )
         return 1
 
     pay_period = str(params.get("payPeriod") or "").strip()
     since_utc = str(params.get("sinceUtc") or "").strip()
     if not re.fullmatch(r"\d{4}-\d{2}(-ACE)?", pay_period):
-        print(json.dumps({"status": "FAILED_CLOSED", "reason": "payPeriod must be YYYY-MM or YYYY-MM-ACE"}))
+        print(
+            json.dumps(
+                {
+                    "status": "FAILED_CLOSED",
+                    "reason": "payPeriod must be YYYY-MM or YYYY-MM-ACE",
+                }
+            )
+        )
         return 1
     if not since_utc:
         print(json.dumps({"status": "FAILED_CLOSED", "reason": "sinceUtc required"}))
@@ -228,7 +248,10 @@ def main() -> int:
     if not execute:
         plan["duplicates"] = duplicates
         plan["sample"] = [
-            {k: s.get(k) for k in ("escrowId", "employeeId", "amount", "currency", "uetr")}
+            {
+                k: s.get(k)
+                for k in ("escrowId", "employeeId", "amount", "currency", "uetr")
+            }
             for s in settlements[:10]
         ]
         print(json.dumps(plan, indent=2, default=str))
@@ -238,25 +261,35 @@ def main() -> int:
     for s in settlements:
         try:
             cur.execute(
-                '''INSERT INTO "EscrowSettlements"
+                """INSERT INTO "EscrowSettlements"
                    ("EscrowId","Amount","Currency","Purpose","BeneficiaryAccountName",
                     "BeneficiaryAccountNumber","BeneficiaryBankName","BeneficiaryRoutingNumber",
                     "EscrowContractHash","TreasuryHoldId","Uetr","BankInstructionReference",
                     "ClientPortalRef","FinalStatus","InitiatedAt","CreatedAt","UpdatedAt",
                     "VaultDebitSucceeded","SwiftDispatchSucceeded","BankCreditConfirmed")
                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                   ON CONFLICT ("EscrowId") DO NOTHING''',
+                   ON CONFLICT ("EscrowId") DO NOTHING""",
                 (
-                    s["escrowId"], s.get("amount"), s.get("currency"),
+                    s["escrowId"],
+                    s.get("amount"),
+                    s.get("currency"),
                     s.get("purpose") or f"PAYROLL {pay_period} {s['employeeId']}",
                     s.get("beneficiaryName") or s.get("beneficiary") or "",
-                    s.get("beneficiaryAcct") or "", s.get("beneficiaryBank") or "",
-                    s.get("beneficiaryBranch") or "", s.get("contractHash") or "",
-                    s.get("treasuryHoldId") or "", s.get("uetr") or "",
-                    s.get("bankInstructionRef") or "", "",
+                    s.get("beneficiaryAcct") or "",
+                    s.get("beneficiaryBank") or "",
+                    s.get("beneficiaryBranch") or "",
+                    s.get("contractHash") or "",
+                    s.get("treasuryHoldId") or "",
+                    s.get("uetr") or "",
+                    s.get("bankInstructionRef") or "",
+                    "",
                     "INITIATED_AWAITING_BANK_CONFIRMATION",
-                    s.get("initiatedAt") or now, now, now,
-                    bool(s.get("vaultDebitSucceeded")), bool(s.get("swiftMessage")), False,
+                    s.get("initiatedAt") or now,
+                    now,
+                    now,
+                    bool(s.get("vaultDebitSucceeded")),
+                    bool(s.get("swiftMessage")),
+                    False,
                 ),
             )
             inserted += cur.rowcount
@@ -277,8 +310,13 @@ def main() -> int:
     }
     try:
         EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
-        out = EVIDENCE_DIR / f"payroll-rows-rebuild-{pay_period}-{correlation_id or 'manual'}.json"
-        out.write_text(json.dumps({**evidence, "settlements": settlements}, indent=2, default=str))
+        out = (
+            EVIDENCE_DIR
+            / f"payroll-rows-rebuild-{pay_period}-{correlation_id or 'manual'}.json"
+        )
+        out.write_text(
+            json.dumps({**evidence, "settlements": settlements}, indent=2, default=str)
+        )
         evidence["evidencePack"] = str(out)
     except OSError as exc:
         evidence["evidenceWriteError"] = str(exc)

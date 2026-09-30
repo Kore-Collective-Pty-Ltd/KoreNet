@@ -20,6 +20,7 @@ token; validated claims land on ``request.state.entra`` for KoreID mapping.
 Disabled-user revocation is bounded by token lifetime (~1h); a future
 increment can add a Graph ``/me`` liveness check for high-risk routes.
 """
+
 from __future__ import annotations
 
 import logging

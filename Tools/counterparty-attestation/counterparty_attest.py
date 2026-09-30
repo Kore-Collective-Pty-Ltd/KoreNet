@@ -89,13 +89,18 @@ def cmd_sign(args) -> int:
         "signer_address": acct.address,
         "digest": digest,
         "signature": signed.signature.hex(),
-        "payload_sha256_of_file": "0x" + hashlib.sha256(Path(args.payload).read_bytes()).hexdigest(),
+        "payload_sha256_of_file": "0x"
+        + hashlib.sha256(Path(args.payload).read_bytes()).hexdigest(),
         "signed_at": datetime.now(timezone.utc).isoformat(),
         "payload": payload,
     }
     out_path = args.out or "attestation-signature.json"
     Path(out_path).write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"written": out_path, "signer": acct.address, "digest": digest}, indent=2))
+    print(
+        json.dumps(
+            {"written": out_path, "signer": acct.address, "digest": digest}, indent=2
+        )
+    )
     return 0
 
 
@@ -131,12 +136,16 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="KoreChain counterparty attestation tool")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("keygen", help="generate a secp256k1 keypair").set_defaults(fn=cmd_keygen)
+    sub.add_parser("keygen", help="generate a secp256k1 keypair").set_defaults(
+        fn=cmd_keygen
+    )
 
     sp = sub.add_parser("sign", help="EIP-191 sign a payload")
     sp.add_argument("--payload", required=True)
     sp.add_argument("--key", required=True, help="hex private key (0x...)")
-    sp.add_argument("--address", default="", help="expected signer address (sanity check)")
+    sp.add_argument(
+        "--address", default="", help="expected signer address (sanity check)"
+    )
     sp.add_argument("--out", default="")
     sp.set_defaults(fn=cmd_sign)
 

@@ -58,10 +58,15 @@ REPO_ROOT = Path(os.getenv("REPO_ROOT") or Path(__file__).resolve().parents[1])
 TOOLS_DIR = REPO_ROOT / "docs" / "runbooks" / "tools"
 REG_DIR = REPO_ROOT / "docs" / "runbooks" / "registration"
 EVIDENCE_DIR = REPO_ROOT / "docs" / "runbooks" / "evidence"
+
+
 def _resolve_out_dir() -> Path:
     configured = os.getenv("KORENET_SOVEREIGN_EVIDENCE_DIR")
-    candidate = Path(configured) if configured else (
-        REPO_ROOT / "deployments" / "sovereign_evidence")
+    candidate = (
+        Path(configured)
+        if configured
+        else (REPO_ROOT / "deployments" / "sovereign_evidence")
+    )
     try:
         candidate.mkdir(parents=True, exist_ok=True)
         probe = candidate / ".write-probe"
@@ -73,6 +78,7 @@ def _resolve_out_dir() -> Path:
         # emitted events regardless, so a writable temp dir is a valid home
         # for the file copies.
         import tempfile
+
         fallback = Path(tempfile.gettempdir()) / "korenet-sovereign-evidence"
         fallback.mkdir(parents=True, exist_ok=True)
         return fallback
@@ -143,17 +149,28 @@ def validate_env_and_intent(parameters: Dict[str, Any]) -> Dict[str, Any]:
     intent = parameters.get("executionIntentObject")
     if not isinstance(intent, dict):
         raise ArmingRefused("executionIntentObject must be a JSON object")
-    allowed = {"runbookId", "requestedAction", "verificationOnly",
-               "movesMoney", "executeMode"}
+    allowed = {
+        "runbookId",
+        "requestedAction",
+        "verificationOnly",
+        "movesMoney",
+        "executeMode",
+    }
     unknown = set(intent) - allowed
     if unknown:
-        raise ArmingRefused(f"executionIntentObject has unsupported keys: {sorted(unknown)}")
+        raise ArmingRefused(
+            f"executionIntentObject has unsupported keys: {sorted(unknown)}"
+        )
     if intent.get("runbookId") != RUNBOOK_ID:
         raise ArmingRefused("intent.runbookId mismatch — refusing")
     if intent.get("requestedAction") != "ARM_MASTER_SOVEREIGN_FULL_STACK_V1":
-        raise ArmingRefused("intent.requestedAction must be ARM_MASTER_SOVEREIGN_FULL_STACK_V1")
+        raise ArmingRefused(
+            "intent.requestedAction must be ARM_MASTER_SOVEREIGN_FULL_STACK_V1"
+        )
     if intent.get("verificationOnly") is not False:
-        raise ArmingRefused("intent.verificationOnly must be false — this is an arming transition")
+        raise ArmingRefused(
+            "intent.verificationOnly must be false — this is an arming transition"
+        )
     if intent.get("movesMoney") is not False:
         raise ArmingRefused("intent.movesMoney must be false — arming moves no money")
     if intent.get("executeMode") is not True:
@@ -196,8 +213,11 @@ def gate_policy_parse() -> Tuple[bool, str]:
     execute_ok = bool(exec_vals) and all(v is False for v in exec_vals)
     mode_ok = "shadowMode" in [str(m) for m in _deep_find(spec, "mode")]
     ok = ships_unarmed and fail_closed and execute_ok and mode_ok
-    return (ok, f"armed(all)={armed_vals} failClosed={fail_closed} "
-                f"executeMode(all)={exec_vals} shadowMode={mode_ok}")
+    return (
+        ok,
+        f"armed(all)={armed_vals} failClosed={fail_closed} "
+        f"executeMode(all)={exec_vals} shadowMode={mode_ok}",
+    )
 
 
 def _ed25519_verify(public_b64: str, sig_b64: str, message: bytes) -> bool:
@@ -205,9 +225,8 @@ def _ed25519_verify(public_b64: str, sig_b64: str, message: bytes) -> bool:
         import base64
 
         from cryptography.exceptions import InvalidSignature
-        from cryptography.hazmat.primitives.asymmetric.ed25519 import (
-            Ed25519PublicKey,
-        )
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
         Ed25519PublicKey.from_public_bytes(base64.b64decode(public_b64)).verify(
             base64.b64decode(sig_b64), message
         )
@@ -222,9 +241,7 @@ def _canonical_message(doc: Dict[str, Any]) -> bytes:
     # Byte-identical to Scripts/sovereign_sign_quorum.py `_canonical_message`:
     # sorted keys, compact separators, ensure_ascii=True (json.dumps default).
     payload = {f: doc[f] for f in doc["canonicalPayloadFields"]}
-    return json.dumps(
-        payload, separators=(",", ":"), sort_keys=True
-    ).encode("utf-8")
+    return json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
 
 
 def _verify_signed_doc(doc: Dict[str, Any]) -> Tuple[int, List[str], List[str]]:
@@ -260,13 +277,19 @@ def gate_quorum() -> Tuple[bool, str]:
     quorum_size = doc.get("quorumPolicy", {}).get("quorumSize", 3)
     distinct, ids, details = _verify_signed_doc(doc)
     ok = distinct >= quorum_size
-    return (ok, f"distinctVerified={distinct} required={quorum_size} "
-                f"signers={ids} [{' | '.join(details)}]")
+    return (
+        ok,
+        f"distinctVerified={distinct} required={quorum_size} "
+        f"signers={ids} [{' | '.join(details)}]",
+    )
 
 
 def gate_witness_roles() -> Tuple[bool, str]:
     if not WITNESS_FILE.is_file():
-        return (False, f"witness decision log absent: {WITNESS_FILE.name} (fail-closed)")
+        return (
+            False,
+            f"witness decision log absent: {WITNESS_FILE.name} (fail-closed)",
+        )
     try:
         doc = json.loads(WITNESS_FILE.read_text(encoding="utf-8"))
     except Exception as exc:
@@ -280,8 +303,11 @@ def gate_witness_roles() -> Tuple[bool, str]:
     signed_roles = {role_by_id.get(i) for i in verified_ids}
     missing = REQUIRED_WITNESS_ROLES - signed_roles
     ok = not missing
-    return (ok, f"verifiedRoles={sorted(r for r in signed_roles if r)} "
-                f"missing={sorted(missing)} [{' | '.join(details)}]")
+    return (
+        ok,
+        f"verifiedRoles={sorted(r for r in signed_roles if r)} "
+        f"missing={sorted(missing)} [{' | '.join(details)}]",
+    )
 
 
 def gate_shadow_evidence() -> Tuple[bool, str]:
@@ -307,11 +333,11 @@ def gate_golive_readiness() -> Tuple[bool, str]:
     except Exception as exc:
         return (False, f"readiness run error: {exc}")
     summary_lines = [
-        l.strip() for l in proc.stdout.splitlines()
+        l.strip()
+        for l in proc.stdout.splitlines()
         if l.startswith(("Control planes:", "PNR preflight:"))
     ]
-    return (proc.returncode == 0,
-            f"exit={proc.returncode} {'; '.join(summary_lines)}")
+    return (proc.returncode == 0, f"exit={proc.returncode} {'; '.join(summary_lines)}")
 
 
 def gate_pnr() -> Tuple[bool, str, Dict[str, Any]]:
@@ -333,8 +359,11 @@ def gate_pnr() -> Tuple[bool, str, Dict[str, Any]]:
     ksw = data.get("killSwitchArmed")
     armed = (state == 1) or (str(state).strip().lower() == "armed")
     ok = bool(armed) and (ksw is False)
-    return (ok, f"state={state} armed={armed} killSwitchArmed={ksw}",
-            {"state": state, "armed": armed, "killSwitchArmed": ksw})
+    return (
+        ok,
+        f"state={state} armed={armed} killSwitchArmed={ksw}",
+        {"state": state, "armed": armed, "killSwitchArmed": ksw},
+    )
 
 
 def arm_record_path(tag: str) -> Path:
@@ -342,8 +371,9 @@ def arm_record_path(tag: str) -> Path:
     return OUT_DIR / f"ARMING_RECORD_{RUNBOOK_ID}_{tag}_{stamp}.json"
 
 
-def write_armed_state(correlation_id: str, gates: List[Dict[str, Any]],
-                      parameters_sha256: str) -> Path:
+def write_armed_state(
+    correlation_id: str, gates: List[Dict[str, Any]], parameters_sha256: str
+) -> Path:
     """Persist the immutable arming record + KoreChain decision envelope."""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -388,23 +418,30 @@ def write_armed_state(correlation_id: str, gates: List[Dict[str, Any]],
         "fabricFirst": True,
         "irreversibleActions": False,
         "note": "Arming decision anchor. Scribe anchors this hash on KoreChain; "
-                "disarm remains a single human step at all times.",
+        "disarm remains a single human step at all times.",
     }
     envelope_path = OUT_DIR / f"KORECHAIN_DECISION_ENVELOPE_{RUNBOOK_ID}_ARMED.json"
     envelope_path.write_text(json.dumps(envelope, indent=2), encoding="utf-8")
 
-    emit("INFO", "master.sovereign.armable.armed",
-         f"ARMED — record {arming_path.name}, anchor envelope {envelope_path.name}",
-         armingRecordSha256=arming_hash,
-         armingRecord=str(arming_path),
-         anchorEnvelope=str(envelope_path))
+    emit(
+        "INFO",
+        "master.sovereign.armable.armed",
+        f"ARMED — record {arming_path.name}, anchor envelope {envelope_path.name}",
+        armingRecordSha256=arming_hash,
+        armingRecord=str(arming_path),
+        anchorEnvelope=str(envelope_path),
+    )
     return arming_path
 
 
 def main() -> int:
     correlation_id = os.getenv("KORENET_CORRELATION_ID", "unknown")
-    emit("INFO", "master.sovereign.armable.evaluate",
-         "evaluating arming gates (fail-closed)", stage="start")
+    emit(
+        "INFO",
+        "master.sovereign.armable.evaluate",
+        "evaluating arming gates (fail-closed)",
+        stage="start",
+    )
 
     parameters = load_parameters()
     intent = validate_env_and_intent(parameters)
@@ -416,51 +453,97 @@ def main() -> int:
 
     ok, detail = gate_policy_parse()
     gates.append({"id": "policy-parse", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "master.sovereign.armable.gate",
-         f"policy-parse {'PASS' if ok else 'FAIL'}: {detail}", gate="policy-parse", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "master.sovereign.armable.gate",
+        f"policy-parse {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="policy-parse",
+        passed=ok,
+    )
 
     ok, detail = gate_quorum()
     gates.append({"id": "quorum", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "master.sovereign.armable.gate",
-         f"quorum {'PASS' if ok else 'FAIL'}: {detail}", gate="quorum", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "master.sovereign.armable.gate",
+        f"quorum {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="quorum",
+        passed=ok,
+    )
 
     ok, detail = gate_witness_roles()
     gates.append({"id": "witness-roles", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "master.sovereign.armable.gate",
-         f"witness-roles {'PASS' if ok else 'FAIL'}: {detail}", gate="witness-roles", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "master.sovereign.armable.gate",
+        f"witness-roles {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="witness-roles",
+        passed=ok,
+    )
 
     ok, detail = gate_shadow_evidence()
     gates.append({"id": "shadow-evidence", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "master.sovereign.armable.gate",
-         f"shadow-evidence {'PASS' if ok else 'FAIL'}: {detail}", gate="shadow-evidence", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "master.sovereign.armable.gate",
+        f"shadow-evidence {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="shadow-evidence",
+        passed=ok,
+    )
 
     ok, detail = gate_golive_readiness()
     gates.append({"id": "golive-readiness", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "master.sovereign.armable.gate",
-         f"golive-readiness {'PASS' if ok else 'FAIL'}: {detail}", gate="golive-readiness", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "master.sovereign.armable.gate",
+        f"golive-readiness {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="golive-readiness",
+        passed=ok,
+    )
 
     pnr_ok, pnr_detail, pnr_raw = gate_pnr()
     gates.append({"id": "pnr-armed", "pass": pnr_ok, "detail": pnr_detail})
-    emit("INFO" if pnr_ok else "ERROR", "master.sovereign.armable.gate",
-         f"pnr-armed {'PASS' if pnr_ok else 'FAIL'}: {pnr_detail}", gate="pnr-armed", passed=pnr_ok)
+    emit(
+        "INFO" if pnr_ok else "ERROR",
+        "master.sovereign.armable.gate",
+        f"pnr-armed {'PASS' if pnr_ok else 'FAIL'}: {pnr_detail}",
+        gate="pnr-armed",
+        passed=pnr_ok,
+    )
 
     ks_ok = pnr_raw.get("killSwitchArmed") is False if pnr_raw else False
-    ks_detail = (f"killSwitchArmed={pnr_raw.get('killSwitchArmed')}" if pnr_raw
-                 else "kill-switch unverified (PNR unread) — fail-closed")
+    ks_detail = (
+        f"killSwitchArmed={pnr_raw.get('killSwitchArmed')}"
+        if pnr_raw
+        else "kill-switch unverified (PNR unread) — fail-closed"
+    )
     gates.append({"id": "kill-switch", "pass": ks_ok, "detail": ks_detail})
-    emit("INFO" if ks_ok else "ERROR", "master.sovereign.armable.gate",
-         f"kill-switch {'PASS' if ks_ok else 'FAIL'}: {ks_detail}", gate="kill-switch", passed=ks_ok)
+    emit(
+        "INFO" if ks_ok else "ERROR",
+        "master.sovereign.armable.gate",
+        f"kill-switch {'PASS' if ks_ok else 'FAIL'}: {ks_detail}",
+        gate="kill-switch",
+        passed=ks_ok,
+    )
 
     failed = [g["id"] for g in gates if not g["pass"]]
     if failed:
-        emit("ERROR", "master.sovereign.armable.refused",
-             f"ARMING REFUSED — failed gates: {failed}", failedGates=failed, gates=gates)
+        emit(
+            "ERROR",
+            "master.sovereign.armable.refused",
+            f"ARMING REFUSED — failed gates: {failed}",
+            failedGates=failed,
+            gates=gates,
+        )
         return 2
 
     arming_path = write_armed_state(correlation_id, gates, parameters_sha256)
-    emit("INFO", "master.sovereign.armable.complete",
-         "ARMING COMPLETE — RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE armed",
-         armingRecord=str(arming_path))
+    emit(
+        "INFO",
+        "master.sovereign.armable.complete",
+        "ARMING COMPLETE — RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE armed",
+        armingRecord=str(arming_path),
+    )
     return 0
 
 
