@@ -54,6 +54,10 @@ data:
   FNB_SERVICE_BUS_TOPIC: "rail-events"
   FNB_SERVICE_BUS_SUBSCRIPTION: "fnb-ledger-sync"
 
+  # Accepted bank events are additionally forwarded to the
+  # inward-confirmation-ingestor as BANK_API statements (signed with
+  # ICI_WEBHOOK_SECRET) so the confirmation layer sees the same observation.
+  FNB_INWARD_CONFIRMATION_URL: "http://inward-confirmation-ingestor.default.svc.cluster.local/api/v1/inward/bank-api/statement"
   FNB_LEDGER_REFERENCE: "korenet_fabric:public.LedgerEntries"
   FNB_SHADOW_LEDGER_REFERENCE: "korenet_fabric:railsync.bank_shadow_ledger"
   FNB_TENANT_REFERENCE: "kore-collective"
