@@ -146,11 +146,14 @@ def _pick(d: Mapping[str, Any], *keys: str) -> Any:
 def _extract_balance(body: Mapping[str, Any], keys: tuple[str, ...]) -> Any:
     """Pull a balance amount from a top-level field or a camt-style balances[]."""
     val = _pick(body, *keys)
-    if val is not None:
+    if val is not None and not isinstance(val, list):
         if isinstance(val, Mapping):
             return _pick(val, "amount", "value")
         return val
     balances = body.get("balances")
+    if not isinstance(balances, list):
+        # FNB-issued shape: "balance" is itself the camt-style list.
+        balances = body.get("balance")
     if isinstance(balances, list):
         # Heuristic: OPBD/PRCD == opening, CLBD/CLAV == closing.
         opening_codes = {"OPBD", "PRCD", "OPENING"}
@@ -159,8 +162,10 @@ def _extract_balance(body: Mapping[str, Any], keys: tuple[str, ...]) -> Any:
         for bal in balances:
             if not isinstance(bal, Mapping):
                 continue
-            code = str(_pick(bal, "type", "code", "creditLine") or "").upper()
-            amt = _pick(bal, "amount", "value")
+            code = str(
+                _pick(bal, "typeCode", "type", "code", "creditLine") or ""
+            ).upper()
+            amt = _pick(bal, "amountValue", "amount", "value")
             if isinstance(amt, Mapping):
                 amt = _pick(amt, "amount", "value")
             if want_opening and code in opening_codes:
@@ -194,6 +199,12 @@ def statement_from_api(
     if not isinstance(body, Mapping):
         raise ValueError("statement body must be a JSON object")
 
+    # Some gateways wrap the statement in an envelope
+    # (FNB: {"groupHeader": ..., "statement": {...}}).
+    inner = body.get("statement")
+    if isinstance(inner, Mapping):
+        body = inner
+
     currency = str(_pick(body, "currency", "ccy") or default_currency).upper()
     opening = _extract_balance(
         body, ("openingBalance", "opening_balance", "openingAvailableBalance")
@@ -213,7 +224,7 @@ def statement_from_api(
 
     raw_entries = (
         _pick(
-            body, "transactions", "entries", "statementEntries", "Ntry", "transaction"
+            body, "transactions", "entries", "entry", "statementEntries", "Ntry", "transaction"
         )
         or []
     )
@@ -224,12 +235,12 @@ def statement_from_api(
     for i, t in enumerate(raw_entries):
         if not isinstance(t, Mapping):
             continue
-        amount = _pick(t, "amount", "value", "Amt", "amt")
+        amount = _pick(t, "amount", "amountValue", "value", "Amt", "amt")
         if isinstance(amount, Mapping):
             ccy = _pick(amount, "currency", "ccy")
-            amount = _pick(amount, "amount", "value")
+            amount = _pick(amount, "amount", "amountValue", "value")
         else:
-            ccy = _pick(t, "currency", "ccy")
+            ccy = _pick(t, "currency", "amountCurrency", "ccy")
         if amount is None:
             continue
         ind = str(
@@ -243,7 +254,15 @@ def statement_from_api(
         entries.append(
             LedgerEntry(
                 entry_ref=str(
-                    _pick(t, "reference", "entryRef", "id", "AcctSvcrRef", "ref")
+                    _pick(
+                        t,
+                        "servicerReference",
+                        "reference",
+                        "entryRef",
+                        "id",
+                        "AcctSvcrRef",
+                        "ref",
+                    )
                     or f"ENTRY-{i}"
                 ),
                 side=side,
