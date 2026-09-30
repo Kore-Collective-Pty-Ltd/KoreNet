@@ -282,7 +282,7 @@ namespace KoreNet.API.Controllers
 
             HttpContext.Items["InternalOperation"] = true;
 
-            
+
 
             _logger.LogInformation("Activating all credit lines (HSBC, Barclays, JPMorgan, Investec) - Internal Auto-Approval");
 
@@ -336,7 +336,7 @@ namespace KoreNet.API.Controllers
 
             var certificate = await GenerateActivationCertificateAsync(activationId);
 
-            
+
 
             if (certificate == null)
 
@@ -382,7 +382,7 @@ namespace KoreNet.API.Controllers
 
             var certificate = await GenerateActivationCertificateAsync(activationId);
 
-            
+
 
             if (certificate == null)
 
@@ -406,7 +406,7 @@ namespace KoreNet.API.Controllers
 
         {
 
-            
+
 
             var certificate = new CreditLineActivationCertificate
 
@@ -558,7 +558,7 @@ namespace KoreNet.API.Controllers
 
             sb.AppendLine($"Verification Code: {certificate.VerificationCode}");
 
-            
+
 
             return System.Text.Encoding.UTF8.GetBytes(sb.ToString());
 
@@ -854,4 +854,3 @@ namespace KoreNet.API.Controllers
     }
 
 }
-

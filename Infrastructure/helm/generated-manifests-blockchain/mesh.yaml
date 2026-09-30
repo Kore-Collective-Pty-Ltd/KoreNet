@@ -231,4 +231,3 @@ spec:
         - name: tmp
 
           emptyDir: {}
-

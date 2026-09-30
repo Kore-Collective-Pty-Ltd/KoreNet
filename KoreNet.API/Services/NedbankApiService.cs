@@ -46,7 +46,7 @@ namespace KoreNet.API.Services
 
 
 
-                
+
 
                 var transferPayload = new
 
@@ -204,4 +204,3 @@ namespace KoreNet.API.Services
     }
 
 }
-

@@ -247,4 +247,3 @@ for k, v in sorted(stats.items()):
     print(f"  {k}: {v}")
 total = sum(stats.values())
 print(f"  TOTAL: {total}")
-

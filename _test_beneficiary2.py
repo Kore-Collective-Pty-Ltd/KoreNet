@@ -22,4 +22,3 @@ try:
     print("Call2 Status:", r3.status)
 except urllib.error.HTTPError as e:
     print("Call2 Error:", e.code, e.read()[:200])
-
