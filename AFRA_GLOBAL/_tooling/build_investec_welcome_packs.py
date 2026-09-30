@@ -20,43 +20,74 @@ import secrets
 import string
 from pathlib import Path
 
-from reportlab.lib.colors import HexColor
-
-import build_investec_jv_binder as inv
 import build_csrb_disbursement_letters as csrb
+import build_investec_jv_binder as inv
+from reportlab.lib.colors import HexColor
 
 REPO = inv.REPO
 OUT = REPO / "deliverables/vaults/2026-09-28/investec-welcome-packs"
 WIDTH, HEIGHT = inv.WIDTH, inv.HEIGHT
 NAVY, GREEN, FOREST, GOLD, INK, WHITE, PAPER = (
-    inv.NAVY, inv.GREEN, inv.FOREST, inv.GOLD, inv.INK, inv.WHITE, inv.PAPER)
+    inv.NAVY,
+    inv.GREEN,
+    inv.FOREST,
+    inv.GOLD,
+    inv.INK,
+    inv.WHITE,
+    inv.PAPER,
+)
 
 SQL = REPO / "deliverables/vaults/2026-09-28/bank_account_pairings_investec_33.sql"
-FAB = REPO / "deliverables/vaults/2026-09-28/investec33_clientfacing_online_api_fabric.sql"
-CORP = REPO / "deliverables/vaults/2026-09-28/kore_collective_corporate_investec_fabric.sql"
-CORP_ZA = REPO / "deliverables/vaults/2026-09-28/kore_collective_corporate_investec_za_fabric.sql"
+FAB = (
+    REPO
+    / "deliverables/vaults/2026-09-28/investec33_clientfacing_online_api_fabric.sql"
+)
+CORP = (
+    REPO
+    / "deliverables/vaults/2026-09-28/kore_collective_corporate_investec_fabric.sql"
+)
+CORP_ZA = (
+    REPO
+    / "deliverables/vaults/2026-09-28/kore_collective_corporate_investec_za_fabric.sql"
+)
 DOC_DATE = "28 SEP 2026"
 CORP_HOLDER = "Kore Collective (Pty) Ltd"
 
 NAMES = {
-    'alexander-sklar': 'Alexander Sklar', 'bryan-maiden': 'Bryan Maiden',
-    'christiaan-sklar': 'Christiaan Sklar', 'corne-kotze': 'Corne Kotze',
-    'corne-tonder': 'Corne Tonder', 'cornelius-hlatswayo': 'Cornelius Hlatswayo',
-    'david-ford': 'David Ford', 'dr-coangae': 'Dr Coangae',
-    'elise-tshilumba': 'Elise Tshilumba', 'erica-swart': 'Erica Swart',
-    'eugene-joubert': 'Eugene Joubert', 'francis-heerden': 'Francis van Heerden',
-    'francis-van-heerden': 'Francis van Heerden', 'jethro-rombwa': 'Jethro Rombwa',
-    'jonathan-gumbi': 'Jonathan Gumbi', 'kate-maiden': 'Kate Maiden',
-    'luke-maiden': 'Luke Maiden', 'lwandisa-majali': 'Lwandisa Majali',
-    'marjorie-bingham': 'Marjorie Bingham', 'philip-jr': 'Philip Jr',
-    'philip-smith': 'Philip Smith', 'philip-snr': 'Philip Snr',
-    'promise-ncube': 'Promise Ncube', 'stephen-senkubuge': 'Stephen Senkubuge',
-    'thabiso-mokoena': 'Thabiso Mokoena', 'wyatt-milton': 'Wyatt Milton',
-    'zaheer-sheikh': 'Zaheer Sheikh', 'zelmarie-botha': 'Zelmarie Botha',
+    "alexander-sklar": "Alexander Sklar",
+    "bryan-maiden": "Bryan Maiden",
+    "christiaan-sklar": "Christiaan Sklar",
+    "corne-kotze": "Corne Kotze",
+    "corne-tonder": "Corne Tonder",
+    "cornelius-hlatswayo": "Cornelius Hlatswayo",
+    "david-ford": "David Ford",
+    "dr-coangae": "Dr Coangae",
+    "elise-tshilumba": "Elise Tshilumba",
+    "erica-swart": "Erica Swart",
+    "eugene-joubert": "Eugene Joubert",
+    "francis-heerden": "Francis van Heerden",
+    "francis-van-heerden": "Francis van Heerden",
+    "jethro-rombwa": "Jethro Rombwa",
+    "jonathan-gumbi": "Jonathan Gumbi",
+    "kate-maiden": "Kate Maiden",
+    "luke-maiden": "Luke Maiden",
+    "lwandisa-majali": "Lwandisa Majali",
+    "marjorie-bingham": "Marjorie Bingham",
+    "philip-jr": "Philip Jr",
+    "philip-smith": "Philip Smith",
+    "philip-snr": "Philip Snr",
+    "promise-ncube": "Promise Ncube",
+    "stephen-senkubuge": "Stephen Senkubuge",
+    "thabiso-mokoena": "Thabiso Mokoena",
+    "wyatt-milton": "Wyatt Milton",
+    "zaheer-sheikh": "Zaheer Sheikh",
+    "zelmarie-botha": "Zelmarie Botha",
 }
-JURIS = {'NETHERLANDS': ('EUR', 'Netherlands', 'NL'),
-         'SOUTH_AFRICA': ('ZAR', 'South Africa', 'ZA'),
-         'UNITED_KINGDOM': ('GBP', 'United Kingdom', 'GB')}
+JURIS = {
+    "NETHERLANDS": ("EUR", "Netherlands", "NL"),
+    "SOUTH_AFRICA": ("ZAR", "South Africa", "ZA"),
+    "UNITED_KINGDOM": ("GBP", "United Kingdom", "GB"),
+}
 
 
 def _flds(r: str) -> list[str]:
@@ -79,10 +110,20 @@ def load_pairings() -> list[dict]:
                 continue
             seen.add(f[0])
             corp = f[1].startswith("VAULT-KORE-TREASURY")
-            out.append({"id": f[0], "vault": f[1], "bank": f[2], "bic": f[3],
-                        "iban": f[5], "acct": f[6], "signers": f[7], "juris": f[8],
-                        "nostro_ref": f[16].replace("::timestamp", ""),
-                        "corporate": corp})
+            out.append(
+                {
+                    "id": f[0],
+                    "vault": f[1],
+                    "bank": f[2],
+                    "bic": f[3],
+                    "iban": f[5],
+                    "acct": f[6],
+                    "signers": f[7],
+                    "juris": f[8],
+                    "nostro_ref": f[16].replace("::timestamp", ""),
+                    "corporate": corp,
+                }
+            )
     return out
 
 
@@ -91,7 +132,8 @@ def load_consents() -> dict:
     out = {}
     # investec33 consents: VALUES tuples ('<uuid>','<user>','<acct>','<bank>','<bic>')
     for cid, _u, acct in re.findall(
-            r"\('([0-9a-f-]{36})','([^']+)','(\d+)','[^']*','[^']*'\)", FAB.read_text()):
+        r"\('([0-9a-f-]{36})','([^']+)','(\d+)','[^']*','[^']*'\)", FAB.read_text()
+    ):
         out[acct] = cid
     # corporate consents: rows carrying 'account','<acct>' in the jsonb payload
     for path in (CORP, CORP_ZA):
@@ -112,33 +154,52 @@ def temp_password() -> str:
 
 
 def signer_names(signers: str) -> list[str]:
-    return [NAMES.get(s.strip(), s.strip().replace('-', ' ').title())
-            for s in signers.split(',')]
+    return [
+        NAMES.get(s.strip(), s.strip().replace("-", " ").title())
+        for s in signers.split(",")
+    ]
 
 
 def build_letter(p: dict, cred: dict) -> Path:
     names = signer_names(p["signers"])
     corporate = p.get("corporate")
-    holder = CORP_HOLDER if corporate else (", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0])
+    holder = (
+        CORP_HOLDER
+        if corporate
+        else (
+            ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
+        )
+    )
     slug = "kore-collective" if corporate else names[0].lower().replace(" ", "-")
-    path = OUT / f"WELCOME-{p['bank'].upper().replace(' ', '-').replace('.', '')}-{p['acct']}-{slug}.pdf"
+    path = (
+        OUT
+        / f"WELCOME-{p['bank'].upper().replace(' ', '-').replace('.', '')}-{p['acct']}-{slug}.pdf"
+    )
     ccy, country, iso = JURIS[p["juris"]]
     doc = csrb.LetterBinder(path)
     doc.canvas.setTitle(f"KoreNation | Client welcome - {p['bank']} {p['acct']}")
     doc.canvas.setAuthor("KoreNation / Kore Collective - client onboarding")
 
-    doc.start("Welcome to your\nclient account",
-              category="Client onboarding / account activation",
-              footer="CONFIDENTIAL / CLIENT CREDENTIALS ENCLOSED / NOT BANK-ISSUED")
+    doc.start(
+        "Welcome to your\nclient account",
+        category="Client onboarding / account activation",
+        footer="CONFIDENTIAL / CLIENT CREDENTIALS ENCLOSED / NOT BANK-ISSUED",
+    )
 
-    sal = ("To the Directors of " if corporate else "Dear ") + holder + ("" if corporate else ",")
+    sal = (
+        ("To the Directors of " if corporate else "Dear ")
+        + holder
+        + ("" if corporate else ",")
+    )
     top = doc.text(sal, 48, 175, 15, NAVY, "Georgia") + 18
 
     paras = [
         "Welcome to Kore Collective client banking. This letter confirms that your account "
         f"referenced below is now live on the KoreNation client platform and is provisioned "
         f"as customer-facing with online banking and API access activated.",
-        "Your account is held with " + p["bank"] + " and administered under the Kore Collective "
+        "Your account is held with "
+        + p["bank"]
+        + " and administered under the Kore Collective "
         "vault pairing programme. The account is registered as a nostro-class client account with "
         "ledger synchronisation, straight-through processing and escrow services enabled.",
     ]
@@ -161,40 +222,71 @@ def build_letter(p: dict, cred: dict) -> Path:
     ]
     doc.table(rows, [190, 564], top + 4, size=10)
 
-    doc.start("Access and credentials",
-              category="Client onboarding / account activation",
-              footer="CONFIDENTIAL / CLIENT CREDENTIALS ENCLOSED / NOT BANK-ISSUED")
+    doc.start(
+        "Access and credentials",
+        category="Client onboarding / account activation",
+        footer="CONFIDENTIAL / CLIENT CREDENTIALS ENCLOSED / NOT BANK-ISSUED",
+    )
     top = 175
     top = doc.text("Digital access - activated", 48, top, 15, FOREST, "Arial-Bold") + 6
-    top = doc.table([
-        ("Service", "Status"),
-        ("Online banking", "ACTIVE"),
-        ("API access", "ACTIVE"),
-        ("Mobile access", "ACTIVE"),
-        ("Open banking consent", f"ACTIVE - consent {cred['consent']}"),
-        ("Ledger synchronisation", "ENABLED"),
-    ], [190, 564], top + 4, size=10) + 20
+    top = (
+        doc.table(
+            [
+                ("Service", "Status"),
+                ("Online banking", "ACTIVE"),
+                ("API access", "ACTIVE"),
+                ("Mobile access", "ACTIVE"),
+                ("Open banking consent", f"ACTIVE - consent {cred['consent']}"),
+                ("Ledger synchronisation", "ENABLED"),
+            ],
+            [190, 564],
+            top + 4,
+            size=10,
+        )
+        + 20
+    )
 
     top = doc.text("Your credentials", 48, top, 15, FOREST, "Arial-Bold") + 6
-    top = doc.table([
-        ("Item", "Value"),
-        ("Portal username", cred["username"]),
-        ("Temporary password", cred["password"]),
-        ("API client reference", cred["api_client"]),
-        ("Consent ID", cred["consent"]),
-    ], [190, 564], top + 4, size=10) + 18
+    top = (
+        doc.table(
+            [
+                ("Item", "Value"),
+                ("Portal username", cred["username"]),
+                ("Temporary password", cred["password"]),
+                ("API client reference", cred["api_client"]),
+                ("Consent ID", cred["consent"]),
+            ],
+            [190, 564],
+            top + 4,
+            size=10,
+        )
+        + 18
+    )
 
-    top = doc.text(
-        "These are KoreNation client-portal credentials, not credentials issued by "
-        + p["bank"] + ". The temporary password must be changed on first sign-in and is "
-        "valid for 14 days from the date of this letter. API access uses the consent ID above "
-        "as the client-scoped grant; your client secret is issued separately by the platform "
-        "team through the secure channel.", 48, top, 11.5) + 14
+    top = (
+        doc.text(
+            "These are KoreNation client-portal credentials, not credentials issued by "
+            + p["bank"]
+            + ". The temporary password must be changed on first sign-in and is "
+            "valid for 14 days from the date of this letter. API access uses the consent ID above "
+            "as the client-scoped grant; your client secret is issued separately by the platform "
+            "team through the secure channel.",
+            48,
+            top,
+            11.5,
+        )
+        + 14
+    )
     doc.text(
         "Identity verification (KYC) for the linked customer profile is recorded as pending. "
         "Transactional limits apply until verification completes. This letter does not represent "
         "that funds are available or that the bank has issued confirmation; it records platform "
-        "activation of the account pairing.", 48, top, 11.5, FOREST)
+        "activation of the account pairing.",
+        48,
+        top,
+        11.5,
+        FOREST,
+    )
 
     doc.canvas.save()
     return path
@@ -202,15 +294,24 @@ def build_letter(p: dict, cred: dict) -> Path:
 
 def main():
     import brand
+
     brand.register_fonts()
     OUT.mkdir(parents=True, exist_ok=True)
     pairings = load_pairings()
     consents = load_consents()
-    index = ["# Investec-33 welcome pack index", "",
-             "| Pairing | Account | BIC | Holder(s) | PDF |", "|---|---|---|---|---|"]
+    index = [
+        "# Investec-33 welcome pack index",
+        "",
+        "| Pairing | Account | BIC | Holder(s) | PDF |",
+        "|---|---|---|---|---|",
+    ]
     manifest = []
     for p in pairings:
-        first = "kore-collective" if p.get("corporate") else p["signers"].split(",")[0].strip()
+        first = (
+            "kore-collective"
+            if p.get("corporate")
+            else p["signers"].split(",")[0].strip()
+        )
         cred = {
             "username": f"{first}@clients.korenet.co.za",
             "password": temp_password(),
@@ -219,22 +320,40 @@ def main():
         }
         pdf = build_letter(p, cred)
         sha = hashlib.sha256(pdf.read_bytes()).hexdigest()
-        manifest.append({
-            "pairingId": p["id"], "accountNumber": p["acct"], "bic": p["bic"],
-            "iban": p["iban"], "signers": signer_names(p["signers"]),
-            "username": cred["username"], "apiClient": cred["api_client"],
-            "consentId": cred["consent"],
-            "tempPasswordSha256": hashlib.sha256(cred["password"].encode()).hexdigest(),
-            "pdf": pdf.name, "pdfSha256": sha,
-        })
-        index.append(f"| {p['id']} | {p['acct']} | {p['bic']} | {', '.join(signer_names(p['signers']))} | {pdf.name} |")
+        manifest.append(
+            {
+                "pairingId": p["id"],
+                "accountNumber": p["acct"],
+                "bic": p["bic"],
+                "iban": p["iban"],
+                "signers": signer_names(p["signers"]),
+                "username": cred["username"],
+                "apiClient": cred["api_client"],
+                "consentId": cred["consent"],
+                "tempPasswordSha256": hashlib.sha256(
+                    cred["password"].encode()
+                ).hexdigest(),
+                "pdf": pdf.name,
+                "pdfSha256": sha,
+            }
+        )
+        index.append(
+            f"| {p['id']} | {p['acct']} | {p['bic']} | {', '.join(signer_names(p['signers']))} | {pdf.name} |"
+        )
         print(f"built {pdf.name}")
 
-    (OUT / "CREDENTIALS_MANIFEST.json").write_text(json.dumps({
-        "generated": DOC_DATE, "count": len(manifest),
-        "note": "Temporary passwords appear only inside the per-account PDFs; "
+    (OUT / "CREDENTIALS_MANIFEST.json").write_text(
+        json.dumps(
+            {
+                "generated": DOC_DATE,
+                "count": len(manifest),
+                "note": "Temporary passwords appear only inside the per-account PDFs; "
                 "this manifest stores SHA-256 fingerprints. Rotate on first login.",
-        "credentials": manifest}, indent=2))
+                "credentials": manifest,
+            },
+            indent=2,
+        )
+    )
     (OUT / "WELCOME_PACK_INDEX.md").write_text("\n".join(index) + "\n")
     print(f"{len(manifest)} letters + manifest -> {OUT}")
 

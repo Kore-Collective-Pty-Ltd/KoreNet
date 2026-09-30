@@ -54,7 +54,9 @@ def _load_external_vault_defs(seen_ids):
 
     # ── Registration JSONs ──────────────────────────────────────────────
     for path in sorted(
-        glob.glob(os.path.join(REGISTRATIONS_DIR, "**", "*_registration.json"), recursive=True)
+        glob.glob(
+            os.path.join(REGISTRATIONS_DIR, "**", "*_registration.json"), recursive=True
+        )
     ):
         try:
             with open(path) as fh:
@@ -65,7 +67,10 @@ def _load_external_vault_defs(seen_ids):
             seen_ids.add(vid)
             balance = 0
             for key, value in reg.items():
-                if key.startswith(("declaredBalance", "initialBalance")) and value is not None:
+                if (
+                    key.startswith(("declaredBalance", "initialBalance"))
+                    and value is not None
+                ):
                     balance = _num(value)
                     break
             nostro_ref = reg.get("nostroRef") or ""
@@ -76,11 +81,7 @@ def _load_external_vault_defs(seen_ids):
                 (p for p in reversed(nostro_parts) if re.fullmatch(r"[A-Za-z]{3}", p)),
                 None,
             )
-            currency = (
-                reg.get("currency")
-                or nostro_ccy
-                or vid.rsplit("-", 1)[-1]
-            )
+            currency = reg.get("currency") or nostro_ccy or vid.rsplit("-", 1)[-1]
             extra.append(
                 {
                     "id": vid,
@@ -88,7 +89,9 @@ def _load_external_vault_defs(seen_ids):
                     "currency": currency,
                     "balance": balance,
                     "type": 1,
-                    "owner": (reg.get("bank") or "korenet-registered").lower().replace(" ", "-"),
+                    "owner": (reg.get("bank") or "korenet-registered")
+                    .lower()
+                    .replace(" ", "-"),
                     "seed_balance_row": reg.get("seedVaultBalanceRow") is True,
                 }
             )
@@ -124,13 +127,17 @@ def _load_external_vault_defs(seen_ids):
                             "currency": entry.get("currency", "USD"),
                             "balance": balance,
                             "type": 1,
-                            "owner": (entry.get("bank_name") or "korenet-paired").lower().replace(" ", "-"),
+                            "owner": (entry.get("bank_name") or "korenet-paired")
+                            .lower()
+                            .replace(" ", "-"),
                             "seed_balance_row": entry.get("seedVaultBalanceRow") is True
                             or entry.get("seed_balance_row") is True,
                         }
                     )
                 # Shape B: pairings:/allocations: [{vaultId, currency, amount, bank}]
-                for entry in (doc.get("pairings") or []) + (doc.get("allocations") or []):
+                for entry in (doc.get("pairings") or []) + (
+                    doc.get("allocations") or []
+                ):
                     if not isinstance(entry, dict):
                         continue
                     vid = entry.get("vaultId")
@@ -143,16 +150,21 @@ def _load_external_vault_defs(seen_ids):
                         {
                             "id": vid,
                             "name": f"{vid} — {entry.get('beneficiary', 'paired')}",
-                            "currency": ccy_match.group(1).upper() if ccy_match else "USD",
+                            "currency": (
+                                ccy_match.group(1).upper() if ccy_match else "USD"
+                            ),
                             "balance": _num(entry.get("amount")),
                             "type": 1,
-                            "owner": (entry.get("bank") or "korenet-paired").lower().replace(" ", "-"),
+                            "owner": (entry.get("bank") or "korenet-paired")
+                            .lower()
+                            .replace(" ", "-"),
                         }
                     )
             except Exception as e:
                 logger.warning("Pairing spec skipped %s: %s", path, e)
 
     return extra
+
 
 DB_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
 DB_NAME = os.getenv("KORENET_PG_DB", "korenet_fabric")

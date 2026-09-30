@@ -71,7 +71,7 @@ class ReconciliationState(str, Enum):
 
 class OverallState(str, Enum):
     END_TO_END_RECONCILED = "END_TO_END_RECONCILED"
-    CONFIRMED = "CONFIRMED"                      # all proof dims confirmed
+    CONFIRMED = "CONFIRMED"  # all proof dims confirmed
     PARTIALLY_CONFIRMED = "PARTIALLY_CONFIRMED"  # some dims proven
     INSTRUCTION_RECORDED = "INSTRUCTION_RECORDED"
     PENDING = "PENDING"
@@ -84,9 +84,9 @@ class EvidenceRef:
     """One piece of external evidence — always source-linked."""
 
     evidence_id: str
-    source: str          # e.g. "settlement.bank_ack"
-    authority: str       # AUTHORITATIVE_BANK_LEDGER / RAIL_EVIDENCE / ...
-    proves: str          # dimension it evidences
+    source: str  # e.g. "settlement.bank_ack"
+    authority: str  # AUTHORITATIVE_BANK_LEDGER / RAIL_EVIDENCE / ...
+    proves: str  # dimension it evidences
     captured_at: Optional[str]
     reference: Optional[str] = None
 

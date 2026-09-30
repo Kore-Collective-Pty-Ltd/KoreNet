@@ -45,7 +45,10 @@ def main() -> int:
     blob = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     computed = "0x" + keccak(blob).hex()
     signed_digest = pkg.get("digest", "")
-    if computed.lower() != declared_digest.lower() or signed_digest.lower() != computed.lower():
+    if (
+        computed.lower() != declared_digest.lower()
+        or signed_digest.lower() != computed.lower()
+    ):
         sys.exit(f"FAIL: digest mismatch (computed {computed})")
 
     # 2. recover signer
@@ -53,7 +56,9 @@ def main() -> int:
         encode_defunct(hexstr=computed), signature=pkg["signature"]
     )
     if recovered.lower() != pkg["signer_address"].lower():
-        sys.exit(f"FAIL: signature recovers {recovered}, declared {pkg['signer_address']}")
+        sys.exit(
+            f"FAIL: signature recovers {recovered}, declared {pkg['signer_address']}"
+        )
 
     # 3. signer must be the registered counterparty address for this institution
     reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -87,9 +92,16 @@ def main() -> int:
         "note": "Signature produced by the institution's own key, registered via counterparty-signers.v1.json.",
     }
     sha = hashlib.sha256(json.dumps(receipt, sort_keys=True).encode()).hexdigest()[:16]
-    out = EVIDENCE / f"counterparty-attestation-{args.institution.split()[0].lower()}-{sha}.json"
+    out = (
+        EVIDENCE
+        / f"counterparty-attestation-{args.institution.split()[0].lower()}-{sha}.json"
+    )
     out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"status": "VERIFIED", "receipt": str(out), "signer": recovered}, indent=2))
+    print(
+        json.dumps(
+            {"status": "VERIFIED", "receipt": str(out), "signer": recovered}, indent=2
+        )
+    )
     return 0
 
 

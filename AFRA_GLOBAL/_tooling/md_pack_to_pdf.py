@@ -3,6 +3,7 @@
 Usage: python md_pack_to_pdf.py <md_dir> [--out <pdf_dir>]
 Reuses the KoreNet letterhead Binder so output matches house style.
 """
+
 from __future__ import annotations
 
 import re
@@ -54,7 +55,7 @@ def _flush_table(doc, rows, top, state):
         if not first:
             state["newpage"](doc)
             top = TOP_START
-        block = header + (body[i:i + CHUNK] if body else [])
+        block = header + (body[i : i + CHUNK] if body else [])
         try:
             top = doc.table(block, widths, top, size=8) + LINE_H
         except AssertionError:
@@ -72,12 +73,20 @@ def render(md_path: Path, pdf_path: Path) -> None:
         if line.startswith("# "):
             title = _clean(line[2:])
             break
-    doc.start(title, "ACE acquisition pack", footer="CONFIDENTIAL / ACE GLOBAL / ACQUISITION PACK")
+    doc.start(
+        title,
+        "ACE acquisition pack",
+        footer="CONFIDENTIAL / ACE GLOBAL / ACQUISITION PACK",
+    )
     top = TOP_START
     trows: list[str] = []
-    state = {"newpage": lambda d: d.start(
-        "continued", "ACE acquisition pack",
-        footer="CONFIDENTIAL / ACE GLOBAL / ACQUISITION PACK")}
+    state = {
+        "newpage": lambda d: d.start(
+            "continued",
+            "ACE acquisition pack",
+            footer="CONFIDENTIAL / ACE GLOBAL / ACQUISITION PACK",
+        )
+    }
     for raw in lines:
         line = raw.rstrip()
         if _is_table_row(line):
@@ -94,10 +103,18 @@ def render(md_path: Path, pdf_path: Path) -> None:
             top = TOP_START
         if re.match(r"^#{1,3}\s", s):
             top += 8
-            top = doc.text(_clean(s.lstrip("#").strip()), 48, top, 12.5, NAVY, "Arial-Bold") + 6
+            top = (
+                doc.text(
+                    _clean(s.lstrip("#").strip()), 48, top, 12.5, NAVY, "Arial-Bold"
+                )
+                + 6
+            )
             continue
         if re.match(r"^#{4,}\s", s):
-            top = doc.text(_clean(s.lstrip("#").strip()), 48, top, 11, NAVY, "Arial-Bold") + 4
+            top = (
+                doc.text(_clean(s.lstrip("#").strip()), 48, top, 11, NAVY, "Arial-Bold")
+                + 4
+            )
             continue
         if s.startswith(">"):
             s = _clean(s.lstrip(">").strip())
@@ -121,7 +138,11 @@ def render(md_path: Path, pdf_path: Path) -> None:
 
 def main() -> int:
     md_dir = Path(sys.argv[1])
-    out = Path(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[2] == "--out" else md_dir / "PDF"
+    out = (
+        Path(sys.argv[3])
+        if len(sys.argv) > 3 and sys.argv[2] == "--out"
+        else md_dir / "PDF"
+    )
     out.mkdir(parents=True, exist_ok=True)
     for md in sorted(md_dir.glob("*.md")):
         render(md, out / (md.stem + ".pdf"))

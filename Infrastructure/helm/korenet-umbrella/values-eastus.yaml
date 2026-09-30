@@ -202,7 +202,7 @@ resources:
 
       memory: "4Gi"
 
-  
+
 
   postgresql:
 
@@ -218,7 +218,7 @@ resources:
 
       memory: "2Gi"
 
-  
+
 
   redis:
 
@@ -263,7 +263,7 @@ networking:
 
   serviceType: "LoadBalancer"
 
-  
+
 
 replication:
 
@@ -280,4 +280,3 @@ replication:
     - "westeurope"
 
     - "westus"
-

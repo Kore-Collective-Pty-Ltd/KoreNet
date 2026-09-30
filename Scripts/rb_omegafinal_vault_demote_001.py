@@ -70,6 +70,7 @@ def _resolve_out_dir() -> Path:
         return candidate
     except OSError:
         import tempfile
+
         fallback = Path(tempfile.gettempdir()) / "korenet-sovereign-evidence"
         fallback.mkdir(parents=True, exist_ok=True)
         return fallback
@@ -142,17 +143,26 @@ def validate_env_and_intent(parameters: Dict[str, Any]) -> Dict[str, Any]:
     intent = parameters.get("executionIntentObject")
     if not isinstance(intent, dict):
         raise DemoteRefused("executionIntentObject must be a JSON object")
-    allowed = {"runbookId", "requestedAction", "verificationOnly",
-               "movesMoney", "executeMode"}
+    allowed = {
+        "runbookId",
+        "requestedAction",
+        "verificationOnly",
+        "movesMoney",
+        "executeMode",
+    }
     unknown = set(intent) - allowed
     if unknown:
-        raise DemoteRefused(f"executionIntentObject has unsupported keys: {sorted(unknown)}")
+        raise DemoteRefused(
+            f"executionIntentObject has unsupported keys: {sorted(unknown)}"
+        )
     if intent.get("runbookId") != RUNBOOK_ID:
         raise DemoteRefused("intent.runbookId mismatch — refusing")
     if intent.get("requestedAction") != REQUESTED_ACTION:
         raise DemoteRefused(f"intent.requestedAction must be {REQUESTED_ACTION}")
     if intent.get("verificationOnly") is not False:
-        raise DemoteRefused("intent.verificationOnly must be false — this is a demote transition")
+        raise DemoteRefused(
+            "intent.verificationOnly must be false — this is a demote transition"
+        )
     if intent.get("movesMoney") is not False:
         raise DemoteRefused("intent.movesMoney must be false — demotion moves no money")
     if intent.get("executeMode") is not True:
@@ -195,8 +205,11 @@ def gate_policy_parse() -> Tuple[bool, str]:
     execute_ok = bool(exec_vals) and all(v is False for v in exec_vals)
     mode_ok = "shadowMode" in [str(m) for m in _deep_find(spec, "mode")]
     ok = ships_undemoted and fail_closed and execute_ok and mode_ok
-    return (ok, f"demoted(all)={demoted_vals} failClosed={fail_closed} "
-                f"executeMode(all)={exec_vals} shadowMode={mode_ok}")
+    return (
+        ok,
+        f"demoted(all)={demoted_vals} failClosed={fail_closed} "
+        f"executeMode(all)={exec_vals} shadowMode={mode_ok}",
+    )
 
 
 def gate_cutover_spec() -> Tuple[bool, str]:
@@ -211,13 +224,18 @@ def gate_cutover_spec() -> Tuple[bool, str]:
     already_done = "stage d" in text.lower() and (
         "stage d complete" in text.lower()
         or "stage d: complete" in text.lower()
-        or "d_demote" in text.lower() and "executed" in text.lower()
+        or "d_demote" in text.lower()
+        and "executed" in text.lower()
     )
     if already_done:
         return (False, "cutover spec already marks Stage D executed — refusing re-run")
-    has_stages = all(s in text for s in ("A_SHADOW", "B_DUAL_SERVE", "C_DUAL_WRITE", "D_DEMOTE"))
-    return (has_stages and not already_done,
-            f"stages_present={has_stages} status={' '.join(status_lines)[:160]}")
+    has_stages = all(
+        s in text for s in ("A_SHADOW", "B_DUAL_SERVE", "C_DUAL_WRITE", "D_DEMOTE")
+    )
+    return (
+        has_stages and not already_done,
+        f"stages_present={has_stages} status={' '.join(status_lines)[:160]}",
+    )
 
 
 def gate_stage_a_window() -> Tuple[bool, str]:
@@ -233,8 +251,11 @@ def gate_stage_a_window() -> Tuple[bool, str]:
     candidates = [OUT_DIR / STAGE_A_VERDICTS_FILE.name, STAGE_A_VERDICTS_FILE]
     verdict_file = next((p for p in candidates if p.is_file()), None)
     if verdict_file is None:
-        return (False, f"daily verdict evidence absent: {STAGE_A_VERDICTS_FILE.name} "
-                       "(fail-closed — the 7-day window cannot be asserted without it)")
+        return (
+            False,
+            f"daily verdict evidence absent: {STAGE_A_VERDICTS_FILE.name} "
+            "(fail-closed — the 7-day window cannot be asserted without it)",
+        )
     try:
         doc = json.loads(verdict_file.read_text(encoding="utf-8"))
     except Exception as exc:
@@ -245,41 +266,58 @@ def gate_stage_a_window() -> Tuple[bool, str]:
     parsed = []
     for e in entries:
         try:
-            parsed.append((datetime.strptime(e["date"], "%Y-%m-%d").date(),
-                           e.get("verdict"), int(e.get("drift", e.get("structuralDrift", 1)))))
+            parsed.append(
+                (
+                    datetime.strptime(e["date"], "%Y-%m-%d").date(),
+                    e.get("verdict"),
+                    int(e.get("drift", e.get("structuralDrift", 1))),
+                )
+            )
         except Exception:
             return (False, f"malformed verdict entry: {e}")
     parsed.sort(key=lambda t: t[0])
     streak = 1
     for i in range(1, len(parsed)):
         streak = streak + 1 if (parsed[i][0] - parsed[i - 1][0]).days == 1 else 1
-    ok = (streak >= STAGE_A_REQUIRED_DAYS
-          and all(v == "MATCH" for _, v, _ in parsed[-streak:])
-          and all(d == 0 for _, _, d in parsed[-streak:]))
-    return (ok, f"days={len(parsed)} consecutiveStreak={streak} "
-                f"required={STAGE_A_REQUIRED_DAYS} "
-                f"last={parsed[-1][0]} verdict={parsed[-1][1]} drift={parsed[-1][2]}")
+    ok = (
+        streak >= STAGE_A_REQUIRED_DAYS
+        and all(v == "MATCH" for _, v, _ in parsed[-streak:])
+        and all(d == 0 for _, _, d in parsed[-streak:])
+    )
+    return (
+        ok,
+        f"days={len(parsed)} consecutiveStreak={streak} "
+        f"required={STAGE_A_REQUIRED_DAYS} "
+        f"last={parsed[-1][0]} verdict={parsed[-1][1]} drift={parsed[-1][2]}",
+    )
 
 
 OMEGAFINAL_READ_URL = os.getenv(
     "OMEGAFINAL_READ_URL",
-    "http://korenet-akskoreneet-korenet-api.korenet:8080/internal/omegafinal/read")
+    "http://korenet-akskoreneet-korenet-api.korenet:8080/internal/omegafinal/read",
+)
 
 
-def _omegafinal_read(query: str, parameters: Dict[str, Any],
-                     correlation_id: str) -> Tuple[bool, Any, str]:
+def _omegafinal_read(
+    query: str, parameters: Dict[str, Any], correlation_id: str
+) -> Tuple[bool, Any, str]:
     """Governed read over omegafinal.* via the API's whitelisted internal
     endpoint — the executor image carries no SQL driver and needs none."""
     try:
-        body = json.dumps({
-            "query": query,
-            "parameters": parameters,
-            "correlationId": correlation_id,
-            "agentId": "rb-omegafinal-vault-demote-001",
-        }).encode("utf-8")
+        body = json.dumps(
+            {
+                "query": query,
+                "parameters": parameters,
+                "correlationId": correlation_id,
+                "agentId": "rb-omegafinal-vault-demote-001",
+            }
+        ).encode("utf-8")
         req = urllib.request.Request(
-            OMEGAFINAL_READ_URL, data=body,
-            headers={"Content-Type": "application/json"}, method="POST")
+            OMEGAFINAL_READ_URL,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
         with urllib.request.urlopen(req, timeout=60) as resp:
             doc = json.loads(resp.read().decode("utf-8"))
     except Exception as exc:
@@ -296,7 +334,8 @@ def _dualwrite_row_hash(vault_id: str, currency: Any, balance: Any) -> str:
     A vault_pair row whose stored hash equals this value was provably
     written by the Stage C dual-write interceptor (pack rows carry pack
     hashes instead)."""
-    from decimal import Decimal, ROUND_HALF_UP
+    from decimal import ROUND_HALF_UP, Decimal
+
     b = Decimal(str(balance if balance is not None else 0))
     q = format(b.quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP), "f")
     if "." in q:
@@ -321,10 +360,14 @@ def gate_stage_c_reconciliation(correlation_id: str) -> Tuple[bool, str]:
     """
     pg_cs = os.getenv("KORENET_PG_CONNECTION_STRING")
     if not pg_cs:
-        return (False, "KORENET_PG_CONNECTION_STRING unset — cannot reconcile (fail-closed)")
+        return (
+            False,
+            "KORENET_PG_CONNECTION_STRING unset — cannot reconcile (fail-closed)",
+        )
 
     try:
         import psycopg2
+
         pg = psycopg2.connect(pg_cs)
         cur = pg.cursor()
         cur.execute('SELECT "Id", "Currency", "Balance" FROM public."Vaults"')
@@ -334,12 +377,13 @@ def gate_stage_c_reconciliation(correlation_id: str) -> Tuple[bool, str]:
         return (False, f"postgres read failed: {exc} (fail-closed)")
 
     ok, index_sets, detail = _omegafinal_read(
-        "vault_pair_index", {"korenetVaultRef": '"public"."Vaults"'},
-        correlation_id)
+        "vault_pair_index", {"korenetVaultRef": '"public"."Vaults"'}, correlation_id
+    )
     if not ok:
         return (False, f"{detail} (fail-closed)")
-    mirror = {str(r["vaultPairId"]): r
-              for r in (index_sets or []) if r.get("vaultPairId")}
+    mirror = {
+        str(r["vaultPairId"]): r for r in (index_sets or []) if r.get("vaultPairId")
+    }
 
     mirrored: List[str] = []
     mirrored_drift: List[str] = []
@@ -356,28 +400,42 @@ def gate_stage_c_reconciliation(correlation_id: str) -> Tuple[bool, str]:
             mirrored_drift.append(vid)
 
     if not mirrored:
-        return (False, "zero rows carry a dualwrite| sourceRowSha256 — no "
-                       "dual-write traffic has landed; an empty queue is not "
-                       "a clean Stage C window")
+        return (
+            False,
+            "zero rows carry a dualwrite| sourceRowSha256 — no "
+            "dual-write traffic has landed; an empty queue is not "
+            "a clean Stage C window",
+        )
 
     missing = [k for k in pg_rows if k not in mirror]
-    ccy_drift = [k for k, v in pg_rows.items()
-                 if k in mirror and mirror[k].get("currency") and v[0] and
-                 str(mirror[k]["currency"]).upper() != str(v[0]).upper()]
+    ccy_drift = [
+        k
+        for k, v in pg_rows.items()
+        if k in mirror
+        and mirror[k].get("currency")
+        and v[0]
+        and str(mirror[k]["currency"]).upper() != str(v[0]).upper()
+    ]
     ok = not mirrored_drift and not missing and not ccy_drift
-    return (ok, f"mirroredRows={len(mirrored)} mirroredDrift={len(mirrored_drift)} "
-                f"sourceRows={len(pg_rows)} mirrorRows={len(mirror)} "
-                f"missingInMirror={len(missing)} currencyDrift={len(ccy_drift)} "
-                f"sampleMissing={missing[:5]}")
+    return (
+        ok,
+        f"mirroredRows={len(mirrored)} mirroredDrift={len(mirrored_drift)} "
+        f"sourceRows={len(pg_rows)} mirrorRows={len(mirror)} "
+        f"missingInMirror={len(missing)} currencyDrift={len(ccy_drift)} "
+        f"sampleMissing={missing[:5]}",
+    )
 
 
 def gate_regulator_evidence_pack() -> Tuple[bool, str]:
     """The regulator-visible pack must exist, parse, and assert completeness.
     Search the baked evidence dir AND the writable out dir — a fresh pack
     dropped on the executor PVC supersedes the baked scaffold."""
-    packs = sorted(set(
-        glob.glob(EVIDENCE_PACK_GLOB)
-        + glob.glob(str(OUT_DIR / "stage-d-demote-evidence-pack-*.json"))))
+    packs = sorted(
+        set(
+            glob.glob(EVIDENCE_PACK_GLOB)
+            + glob.glob(str(OUT_DIR / "stage-d-demote-evidence-pack-*.json"))
+        )
+    )
     if not packs:
         return (False, "no stage-d-demote-evidence-pack-*.json found (fail-closed)")
     latest = Path(packs[-1])
@@ -388,13 +446,19 @@ def gate_regulator_evidence_pack() -> Tuple[bool, str]:
     completeness = doc.get("completeness") or {}
     reqs = doc.get("gateRequirements") or {}
     blocking = doc.get("blockingItems") or []
-    attested = completeness.get("attested") is True and bool(completeness.get("attestedBy"))
+    attested = completeness.get("attested") is True and bool(
+        completeness.get("attestedBy")
+    )
     manifest = bool(doc.get("migrationManifestSha256") or doc.get("manifestSha256"))
-    all_pass = all(
-        (r or {}).get("status") == "PASS" for r in reqs.values()) if reqs else False
+    all_pass = (
+        all((r or {}).get("status") == "PASS" for r in reqs.values()) if reqs else False
+    )
     ok = attested and manifest and all_pass and not blocking
-    return (ok, f"pack={latest.name} attested={attested} manifestHash={manifest} "
-                f"allGatesPass={all_pass} blockingItems={len(blocking)}")
+    return (
+        ok,
+        f"pack={latest.name} attested={attested} manifestHash={manifest} "
+        f"allGatesPass={all_pass} blockingItems={len(blocking)}",
+    )
 
 
 def gate_golive_readiness() -> Tuple[bool, str]:
@@ -408,11 +472,11 @@ def gate_golive_readiness() -> Tuple[bool, str]:
     except Exception as exc:
         return (False, f"readiness run error: {exc}")
     summary_lines = [
-        l.strip() for l in proc.stdout.splitlines()
+        l.strip()
+        for l in proc.stdout.splitlines()
         if l.startswith(("Control planes:", "PNR preflight:"))
     ]
-    return (proc.returncode == 0,
-            f"exit={proc.returncode} {'; '.join(summary_lines)}")
+    return (proc.returncode == 0, f"exit={proc.returncode} {'; '.join(summary_lines)}")
 
 
 def gate_pnr() -> Tuple[bool, str, Dict[str, Any]]:
@@ -434,13 +498,17 @@ def gate_pnr() -> Tuple[bool, str, Dict[str, Any]]:
     ksw = data.get("killSwitchArmed")
     armed = (state == 1) or (str(state).strip().lower() == "armed")
     ok = bool(armed) and (ksw is False)
-    return (ok, f"state={state} armed={armed} killSwitchArmed={ksw}",
-            {"state": state, "armed": armed, "killSwitchArmed": ksw})
+    return (
+        ok,
+        f"state={state} armed={armed} killSwitchArmed={ksw}",
+        {"state": state, "armed": armed, "killSwitchArmed": ksw},
+    )
 
 
 def demote_targets() -> List[Tuple[str, str]]:
-    raw = os.getenv("KORENET_API_DEPLOYMENTS",
-                    "korenet/korenet-akskoreneet-korenet-api")
+    raw = os.getenv(
+        "KORENET_API_DEPLOYMENTS", "korenet/korenet-akskoreneet-korenet-api"
+    )
     out = []
     for seg in raw.split(","):
         seg = seg.strip()
@@ -459,17 +527,37 @@ def perform_demote() -> Tuple[bool, str]:
     ok_all = True
     for ns, name in demote_targets():
         proc = subprocess.run(
-            ["kubectl", "-n", ns, "set", "env", f"deployment/{name}",
-             "OmegaFinal__VaultAuthoritative=true"],
-            capture_output=True, text=True, timeout=120)
+            [
+                "kubectl",
+                "-n",
+                ns,
+                "set",
+                "env",
+                f"deployment/{name}",
+                "OmegaFinal__VaultAuthoritative=true",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
         if proc.returncode != 0:
             ok_all = False
             results.append(f"{ns}/{name}: set-env FAILED {proc.stderr.strip()[:200]}")
             continue
         roll = subprocess.run(
-            ["kubectl", "-n", ns, "rollout", "status", f"deployment/{name}",
-             "--timeout=300s"],
-            capture_output=True, text=True, timeout=330)
+            [
+                "kubectl",
+                "-n",
+                ns,
+                "rollout",
+                "status",
+                f"deployment/{name}",
+                "--timeout=300s",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=330,
+        )
         if roll.returncode != 0:
             ok_all = False
             results.append(f"{ns}/{name}: rollout FAILED {roll.stderr.strip()[:200]}")
@@ -478,8 +566,12 @@ def perform_demote() -> Tuple[bool, str]:
     return (ok_all, " | ".join(results))
 
 
-def write_demoted_state(correlation_id: str, gates: List[Dict[str, Any]],
-                        parameters_sha256: str, demote_detail: str) -> Path:
+def write_demoted_state(
+    correlation_id: str,
+    gates: List[Dict[str, Any]],
+    parameters_sha256: str,
+    demote_detail: str,
+) -> Path:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
@@ -497,8 +589,8 @@ def write_demoted_state(correlation_id: str, gates: List[Dict[str, Any]],
         "gates": gates,
         "demoteMechanism": demote_detail,
         "rollback": "kubectl set env OmegaFinal__VaultAuthoritative- — PG was "
-                    "never write-starved; deeper demotion replays delta per "
-                    "omegafinal-vault-cutover.v1.yaml",
+        "never write-starved; deeper demotion replays delta per "
+        "omegafinal-vault-cutover.v1.yaml",
         "disarmAuthority": ["sovereign-signer", "gbcc-chair"],
     }
     record_bytes = json.dumps(record, indent=2, sort_keys=True).encode("utf-8")
@@ -525,23 +617,30 @@ def write_demoted_state(correlation_id: str, gates: List[Dict[str, Any]],
         "fabricFirst": True,
         "irreversibleActions": False,
         "note": "Stage D demote decision anchor. Scribe anchors this hash on "
-                "KoreChain; rollback is the VaultAuthoritative flag revert.",
+        "KoreChain; rollback is the VaultAuthoritative flag revert.",
     }
     envelope_path = OUT_DIR / f"KORECHAIN_DECISION_ENVELOPE_{RUNBOOK_ID}_DEMOTED.json"
     envelope_path.write_text(json.dumps(envelope, indent=2), encoding="utf-8")
 
-    emit("INFO", "omegafinal.vault.demote.demoted",
-         f"DEMOTED — record {record_path.name}, anchor envelope {envelope_path.name}",
-         demotionRecordSha256=record_hash,
-         demotionRecord=str(record_path),
-         anchorEnvelope=str(envelope_path))
+    emit(
+        "INFO",
+        "omegafinal.vault.demote.demoted",
+        f"DEMOTED — record {record_path.name}, anchor envelope {envelope_path.name}",
+        demotionRecordSha256=record_hash,
+        demotionRecord=str(record_path),
+        anchorEnvelope=str(envelope_path),
+    )
     return record_path
 
 
 def main() -> int:
     correlation_id = os.getenv("KORENET_CORRELATION_ID", "unknown")
-    emit("INFO", "omegafinal.vault.demote.evaluate",
-         "evaluating Stage D demote gates (fail-closed)", stage="start")
+    emit(
+        "INFO",
+        "omegafinal.vault.demote.evaluate",
+        "evaluating Stage D demote gates (fail-closed)",
+        stage="start",
+    )
 
     parameters = load_parameters()
     intent = validate_env_and_intent(parameters)
@@ -553,70 +652,121 @@ def main() -> int:
 
     ok, detail = gate_policy_parse()
     gates.append({"id": "policy-parse", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "omegafinal.vault.demote.gate",
-         f"policy-parse {'PASS' if ok else 'FAIL'}: {detail}", gate="policy-parse", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "omegafinal.vault.demote.gate",
+        f"policy-parse {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="policy-parse",
+        passed=ok,
+    )
 
     ok, detail = gate_cutover_spec()
     gates.append({"id": "cutover-spec", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "omegafinal.vault.demote.gate",
-         f"cutover-spec {'PASS' if ok else 'FAIL'}: {detail}", gate="cutover-spec", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "omegafinal.vault.demote.gate",
+        f"cutover-spec {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="cutover-spec",
+        passed=ok,
+    )
 
     ok, detail = gate_stage_a_window()
     gates.append({"id": "stage-a-window", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "omegafinal.vault.demote.gate",
-         f"stage-a-window {'PASS' if ok else 'FAIL'}: {detail}", gate="stage-a-window", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "omegafinal.vault.demote.gate",
+        f"stage-a-window {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="stage-a-window",
+        passed=ok,
+    )
 
     ok, detail = gate_stage_c_reconciliation(correlation_id)
     gates.append({"id": "stage-c-reconciliation", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "omegafinal.vault.demote.gate",
-         f"stage-c-reconciliation {'PASS' if ok else 'FAIL'}: {detail}",
-         gate="stage-c-reconciliation", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "omegafinal.vault.demote.gate",
+        f"stage-c-reconciliation {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="stage-c-reconciliation",
+        passed=ok,
+    )
 
     ok, detail = gate_regulator_evidence_pack()
     gates.append({"id": "regulator-evidence-pack", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "omegafinal.vault.demote.gate",
-         f"regulator-evidence-pack {'PASS' if ok else 'FAIL'}: {detail}",
-         gate="regulator-evidence-pack", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "omegafinal.vault.demote.gate",
+        f"regulator-evidence-pack {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="regulator-evidence-pack",
+        passed=ok,
+    )
 
     ok, detail = gate_golive_readiness()
     gates.append({"id": "golive-readiness", "pass": ok, "detail": detail})
-    emit("INFO" if ok else "ERROR", "omegafinal.vault.demote.gate",
-         f"golive-readiness {'PASS' if ok else 'FAIL'}: {detail}",
-         gate="golive-readiness", passed=ok)
+    emit(
+        "INFO" if ok else "ERROR",
+        "omegafinal.vault.demote.gate",
+        f"golive-readiness {'PASS' if ok else 'FAIL'}: {detail}",
+        gate="golive-readiness",
+        passed=ok,
+    )
 
     pnr_ok, pnr_detail, pnr_raw = gate_pnr()
     gates.append({"id": "pnr-armed", "pass": pnr_ok, "detail": pnr_detail})
-    emit("INFO" if pnr_ok else "ERROR", "omegafinal.vault.demote.gate",
-         f"pnr-armed {'PASS' if pnr_ok else 'FAIL'}: {pnr_detail}",
-         gate="pnr-armed", passed=pnr_ok)
+    emit(
+        "INFO" if pnr_ok else "ERROR",
+        "omegafinal.vault.demote.gate",
+        f"pnr-armed {'PASS' if pnr_ok else 'FAIL'}: {pnr_detail}",
+        gate="pnr-armed",
+        passed=pnr_ok,
+    )
 
     ks_ok = pnr_raw.get("killSwitchArmed") is False if pnr_raw else False
-    ks_detail = (f"killSwitchArmed={pnr_raw.get('killSwitchArmed')}" if pnr_raw
-                 else "kill-switch unverified (PNR unread) — fail-closed")
+    ks_detail = (
+        f"killSwitchArmed={pnr_raw.get('killSwitchArmed')}"
+        if pnr_raw
+        else "kill-switch unverified (PNR unread) — fail-closed"
+    )
     gates.append({"id": "kill-switch", "pass": ks_ok, "detail": ks_detail})
-    emit("INFO" if ks_ok else "ERROR", "omegafinal.vault.demote.gate",
-         f"kill-switch {'PASS' if ks_ok else 'FAIL'}: {ks_detail}",
-         gate="kill-switch", passed=ks_ok)
+    emit(
+        "INFO" if ks_ok else "ERROR",
+        "omegafinal.vault.demote.gate",
+        f"kill-switch {'PASS' if ks_ok else 'FAIL'}: {ks_detail}",
+        gate="kill-switch",
+        passed=ks_ok,
+    )
 
     failed = [g["id"] for g in gates if not g["pass"]]
     if failed:
-        emit("ERROR", "omegafinal.vault.demote.refused",
-             f"DEMOTE REFUSED — failed gates: {failed}", failedGates=failed, gates=gates)
+        emit(
+            "ERROR",
+            "omegafinal.vault.demote.refused",
+            f"DEMOTE REFUSED — failed gates: {failed}",
+            failedGates=failed,
+            gates=gates,
+        )
         return 2
 
     demoted_ok, demote_detail = perform_demote()
     if not demoted_ok:
         gates.append({"id": "demote-flip", "pass": False, "detail": demote_detail})
-        emit("ERROR", "omegafinal.vault.demote.refused",
-             f"DEMOTE REFUSED — flag flip failed: {demote_detail}",
-             failedGates=["demote-flip"], gates=gates)
+        emit(
+            "ERROR",
+            "omegafinal.vault.demote.refused",
+            f"DEMOTE REFUSED — flag flip failed: {demote_detail}",
+            failedGates=["demote-flip"],
+            gates=gates,
+        )
         return 2
 
-    record_path = write_demoted_state(correlation_id, gates, parameters_sha256,
-                                      demote_detail)
-    emit("INFO", "omegafinal.vault.demote.complete",
-         "DEMOTE COMPLETE — omegafinal.vault_pair authoritative for vault domain",
-         demotionRecord=str(record_path))
+    record_path = write_demoted_state(
+        correlation_id, gates, parameters_sha256, demote_detail
+    )
+    emit(
+        "INFO",
+        "omegafinal.vault.demote.complete",
+        "DEMOTE COMPLETE — omegafinal.vault_pair authoritative for vault domain",
+        demotionRecord=str(record_path),
+    )
     return 0
 
 

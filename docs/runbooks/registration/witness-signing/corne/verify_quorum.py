@@ -2,11 +2,15 @@
 """Read-only quorum verifier. Verifies EXISTING Ed25519 signatures only.
 NEVER creates, fabricates, or self-supplies a signature. Holds no private keys."""
 from __future__ import annotations
-import base64, json, sys
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from cryptography.exceptions import InvalidSignature
 
-import glob, os
+import base64
+import glob
+import json
+import os
+import sys
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 PATH = sys.argv[1]
 doc = json.load(open(PATH, encoding="utf-8"))
@@ -43,15 +47,19 @@ payload = {f: doc[f] for f in fields}
 candidates = {
     "signer-canonical": json.dumps(payload, sort_keys=True, separators=(",", ":")),
     "compact-ordered-ascii": json.dumps(payload, separators=(",", ":")),
-    "compact-ordered":  json.dumps(payload, separators=(",", ":"), ensure_ascii=False),
-    "compact-sorted":   json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=False),
-    "spaced-ordered":   json.dumps(payload, ensure_ascii=False),
-    "spaced-sorted":    json.dumps(payload, sort_keys=True, ensure_ascii=False),
+    "compact-ordered": json.dumps(payload, separators=(",", ":"), ensure_ascii=False),
+    "compact-sorted": json.dumps(
+        payload, separators=(",", ":"), sort_keys=True, ensure_ascii=False
+    ),
+    "spaced-ordered": json.dumps(payload, ensure_ascii=False),
+    "spaced-sorted": json.dumps(payload, sort_keys=True, ensure_ascii=False),
 }
 
 print(f"QUORUM VERIFY (read-only) — {doc['requestId']}")
 print(f"  runbookId         = {doc['runbookId']}")
-print(f"  quorumSize        = {qsize}  distinctRequired={policy.get('distinctSignersRequired')}  agentMayNotSign={policy.get('agentMayNotSign')}")
+print(
+    f"  quorumSize        = {qsize}  distinctRequired={policy.get('distinctSignersRequired')}  agentMayNotSign={policy.get('agentMayNotSign')}"
+)
 print(f"  signaturesPresent = {len(doc.get('signatures', []))}")
 print("")
 
@@ -60,14 +68,16 @@ for sig in doc.get("signatures", []):
     sid = sig["signerId"]
     pub_b64 = signers.get(sid)
     if not pub_b64:
-        print(f"  [{sid}] REJECT: not an authorized signer"); continue
+        print(f"  [{sid}] REJECT: not an authorized signer")
+        continue
     pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(pub_b64))
     raw = base64.b64decode(sig["signatureB64"])
     ok_form = None
     for name, msg in candidates.items():
         try:
             pub.verify(raw, msg.encode("utf-8"))
-            ok_form = name; break
+            ok_form = name
+            break
         except InvalidSignature:
             continue
     if ok_form:
@@ -75,7 +85,9 @@ for sig in doc.get("signatures", []):
         print(f"  [{sid}] VERIFIED  (canonicalization: {ok_form})")
     else:
         print(f"  [{sid}] NOT VERIFIED against any tried canonicalization")
-        print(f"           -> signature may use a different canonical form, or is invalid. NOT fabricating anything.")
+        print(
+            f"           -> signature may use a different canonical form, or is invalid. NOT fabricating anything."
+        )
 
 distinct = len(verified)
 obtained = distinct >= qsize

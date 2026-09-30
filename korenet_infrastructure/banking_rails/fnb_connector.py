@@ -42,9 +42,9 @@ KILL_SWITCH_CODE = "FNB-KILL-OVERRIDE-OMEGA"
 FNB_BIC = "FIRNZAJJXXX"
 FNB_BRANCH = "250655"
 FNB_AUTH_URL = os.environ.get(
-    "FNB_AUTH_URL", "https://api.p.fnb.co.za/apigateway/oauth2/token/v2")
-FNB_API_BASE = os.environ.get(
-    "FNB_API_BASE", "https://api.p.fnb.co.za/apigateway")
+    "FNB_AUTH_URL", "https://api.p.fnb.co.za/apigateway/oauth2/token/v2"
+)
+FNB_API_BASE = os.environ.get("FNB_API_BASE", "https://api.p.fnb.co.za/apigateway")
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import (

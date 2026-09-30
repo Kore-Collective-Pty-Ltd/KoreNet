@@ -123,7 +123,11 @@ def _lick_key_bytes() -> bytes:
 def generate_lick_signature(payload: dict, variant: str = "universal") -> tuple:
     """Generate LICK HMAC-SHA256 signature for production enforcement."""
     ts = str(int(time.time()))
-    canonical = json.dumps(payload, separators=(",", ":"), ensure_ascii=False, default=str) + "\n" + ts
+    canonical = (
+        json.dumps(payload, separators=(",", ":"), ensure_ascii=False, default=str)
+        + "\n"
+        + ts
+    )
     sig = hmac.new(
         _lick_key_bytes(), canonical.encode("utf-8"), hashlib.sha256
     ).hexdigest()

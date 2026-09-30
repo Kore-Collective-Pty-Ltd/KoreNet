@@ -15,6 +15,7 @@ Posted rows land as status='PENDING', is_spendable=false — they are ledger
 records of an emitted instruction, not settled funds. Bank-side acceptance
 remains a separate downstream stage.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -61,24 +62,33 @@ def to_row(run_corr: str, instr: dict) -> tuple | None:
         alloc_id,
         f"runbook:{RUNBOOK_ID}",
         instr.get("priority", "STANDARD"),
-        json.dumps({"instruction": instr, "runbook": RUNBOOK_ID,
-                    "runCorrelationId": run_corr}),
+        json.dumps(
+            {"instruction": instr, "runbook": RUNBOOK_ID, "runCorrelationId": run_corr}
+        ),
     )
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("plan_json", type=Path,
-                    help="Evidence/plan JSON emitted by the disbursement runbook")
-    ap.add_argument("--commit", action="store_true",
-                    help="Write rows. Without it, prints the would-be inserts.")
+    ap.add_argument(
+        "plan_json",
+        type=Path,
+        help="Evidence/plan JSON emitted by the disbursement runbook",
+    )
+    ap.add_argument(
+        "--commit",
+        action="store_true",
+        help="Write rows. Without it, prints the would-be inserts.",
+    )
     ap.add_argument("--expect-hash", help="Expected sha256 of the plan file")
     args = ap.parse_args()
 
     raw = args.plan_json.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     if args.expect_hash and digest != args.expect_hash:
-        print(f"FAIL-CLOSED: plan hash {digest[:16]}… != expected {args.expect_hash[:16]}…")
+        print(
+            f"FAIL-CLOSED: plan hash {digest[:16]}… != expected {args.expect_hash[:16]}…"
+        )
         return 2
     doc = json.loads(raw)
     if doc.get("runbook") != RUNBOOK_ID or "plan" not in doc:
@@ -91,14 +101,19 @@ def main() -> int:
         row = to_row(run_corr, instr)
         (rows if row else skipped).append(row or instr)
 
-    print(json.dumps({
-        "mode": "COMMIT" if args.commit else "DRY_RUN",
-        "planSha256": digest,
-        "runCorrelationId": run_corr,
-        "instructionsIn": len(doc["plan"]),
-        "rowsMappable": len(rows),
-        "skippedNoAmount": [s.get("allocationId") for s in skipped],
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "mode": "COMMIT" if args.commit else "DRY_RUN",
+                "planSha256": digest,
+                "runCorrelationId": run_corr,
+                "instructionsIn": len(doc["plan"]),
+                "rowsMappable": len(rows),
+                "skippedNoAmount": [s.get("allocationId") for s in skipped],
+            },
+            indent=2,
+        )
+    )
 
     if not args.commit:
         for r in rows[:5]:
@@ -113,6 +128,7 @@ def main() -> int:
         return 2
 
     import psycopg2
+
     posted, replayed = 0, 0
     with psycopg2.connect(dsn) as conn, conn.cursor() as cur:
         for row in rows:

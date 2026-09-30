@@ -23,11 +23,20 @@ _CONN_ENV = ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING")
 
 # ADO.NET-style connstrings (Host=;Database=;Username=;Password=;Ssl Mode=)
 # must be normalised to libpq keyword format for psycopg2.
-_ADO_MAP = {"host": "host", "server": "host", "port": "port",
-            "database": "dbname", "username": "user", "user id": "user",
-            "userid": "user", "password": "password", "pwd": "password",
-            "ssl mode": "sslmode", "sslmode": "sslmode",
-            "trust server certificate": "trust_server_certificate"}
+_ADO_MAP = {
+    "host": "host",
+    "server": "host",
+    "port": "port",
+    "database": "dbname",
+    "username": "user",
+    "user id": "user",
+    "userid": "user",
+    "password": "password",
+    "pwd": "password",
+    "ssl mode": "sslmode",
+    "sslmode": "sslmode",
+    "trust server certificate": "trust_server_certificate",
+}
 
 
 def _normalize_dsn(raw: str) -> str:
@@ -44,9 +53,12 @@ def _normalize_dsn(raw: str) -> str:
             parts[k] = v.strip()
     if "sslmode" in parts and parts["sslmode"].lower() == "require":
         parts["sslmode"] = "require"
+
     def _q(v: str) -> str:
         return "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
     return " ".join(f"{k}={_q(v)}" for k, v in parts.items() if v)
+
 
 PAYMENT_SQL = """
 SELECT * FROM railsync.canonical_payment
@@ -115,16 +127,19 @@ def recent_statement_entries(conn, days: int = 14) -> List[Dict[str, Any]]:
         return []
 
 
-def collect(key: str, conn=None) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]]]:
+def collect(
+    key: str, conn=None
+) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]]]:
     """Collect payment + evidence rows. Pass an open read-only conn in loops."""
     owns = conn is None
     if owns:
         dsn = next((os.environ[e] for e in _CONN_ENV if os.environ.get(e)), None)
         if not dsn:
             raise RuntimeError("no PG connection string in env — fail closed")
-        conn = psycopg2.connect(_normalize_dsn(dsn),
-                                options="-c default_transaction_read_only=on "
-                                        "-c statement_timeout=15000")
+        conn = psycopg2.connect(
+            _normalize_dsn(dsn),
+            options="-c default_transaction_read_only=on " "-c statement_timeout=15000",
+        )
     try:
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         cur.execute(PAYMENT_SQL, {"key": key})
@@ -132,17 +147,23 @@ def collect(key: str, conn=None) -> Tuple[Dict[str, Any], Dict[str, List[Dict[st
         uetr = str(payment.get("uetr") or (key if "-" in key else ""))
         ev: Dict[str, List[Dict[str, Any]]] = {}
         if uetr:
-            ctx = {"uetr": uetr, "uetr_like": f"%{uetr}%",
-                   "pid": str(payment.get("id") or ""),
-                   "acct": str(payment.get("nostro_account_id") or
-                               payment.get("receiving_account") or "")}
+            ctx = {
+                "uetr": uetr,
+                "uetr_like": f"%{uetr}%",
+                "pid": str(payment.get("id") or ""),
+                "acct": str(
+                    payment.get("nostro_account_id")
+                    or payment.get("receiving_account")
+                    or ""
+                ),
+            }
             for kind, sql in EVIDENCE_SQL.items():
                 try:
                     cur.execute(sql, ctx)
                     ev[kind] = [dict(r) for r in cur.fetchall()]
                 except Exception:
                     conn.rollback()
-                    ev[kind] = []   # missing table/perm → absent evidence, not error
+                    ev[kind] = []  # missing table/perm → absent evidence, not error
         return payment, ev
     except Exception:
         # Shared conn: a failed payment query leaves the txn aborted — roll back

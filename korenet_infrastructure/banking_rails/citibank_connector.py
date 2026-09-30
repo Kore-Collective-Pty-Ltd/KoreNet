@@ -158,8 +158,10 @@ class CitibankConnector(BankingRailConnector):
             return
         # In-image layout: module lives inside the package dir (parents[1]);
         # repo layout: at repo root (parents[2]). Put both on sys.path.
-        for _p in (Path(__file__).resolve().parents[1],
-                   Path(__file__).resolve().parents[2]):
+        for _p in (
+            Path(__file__).resolve().parents[1],
+            Path(__file__).resolve().parents[2],
+        ):
             if str(_p) not in sys.path:
                 sys.path.insert(0, str(_p))
         try:
@@ -208,8 +210,10 @@ class CitibankConnector(BankingRailConnector):
             return
         # In-image layout: module lives inside the package dir (parents[1]);
         # repo layout: at repo root (parents[2]). Put both on sys.path.
-        for _p in (Path(__file__).resolve().parents[1],
-                   Path(__file__).resolve().parents[2]):
+        for _p in (
+            Path(__file__).resolve().parents[1],
+            Path(__file__).resolve().parents[2],
+        ):
             if str(_p) not in sys.path:
                 sys.path.insert(0, str(_p))
         try:
@@ -234,8 +238,10 @@ class CitibankConnector(BankingRailConnector):
             return _requests.Session()
         # In-image layout: module lives inside the package dir (parents[1]);
         # repo layout: at repo root (parents[2]). Put both on sys.path.
-        for _p in (Path(__file__).resolve().parents[1],
-                   Path(__file__).resolve().parents[2]):
+        for _p in (
+            Path(__file__).resolve().parents[1],
+            Path(__file__).resolve().parents[2],
+        ):
             if str(_p) not in sys.path:
                 sys.path.insert(0, str(_p))
         from korenet_mtls_config import get_mtls_manager  # noqa: WPS433
@@ -1416,8 +1422,10 @@ class CitibankConnector(BankingRailConnector):
         if not self._mtls_required():
             return False
         try:
-            for _p in (Path(__file__).resolve().parents[1],
-                       Path(__file__).resolve().parents[2]):
+            for _p in (
+                Path(__file__).resolve().parents[1],
+                Path(__file__).resolve().parents[2],
+            ):
                 if str(_p) not in sys.path:
                     sys.path.insert(0, str(_p))
             from korenet_mtls_config import get_mtls_manager  # noqa: WPS433

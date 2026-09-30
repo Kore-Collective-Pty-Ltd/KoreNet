@@ -355,12 +355,12 @@ class HealthResponse(BaseModel):
 
 # ── Application factory ──────────────────────────────────────────────
 
-from korenet_infrastructure.api.engines_router import router as engines_router
-from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
-from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
 from korenet_infrastructure.api.autonomous_operator_router import (
     autonomous_operator_router,
 )
+from korenet_infrastructure.api.engines_router import router as engines_router
+from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
+from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
 from korenet_infrastructure.api.project_office_router import (
     router as project_office_router,
 )
@@ -2630,9 +2630,7 @@ def create_app(
         )
 
         _business_suite_modules = register_business_suite(app, auth_mw.require_auth)
-        logger.info(
-            "Business Suite mounted: %d routers", _business_suite_modules
-        )
+        logger.info("Business Suite mounted: %d routers", _business_suite_modules)
     except Exception as exc:  # noqa: BLE001
         logger.error("Business Suite mount failed (non-fatal): %s", exc)
 
@@ -2684,9 +2682,7 @@ def create_app(
     from korenet_infrastructure.api.sovereign_ecosystem_router import (
         sovereign_ecosystem_router,
     )
-    from korenet_infrastructure.api.vault_ecosystem_router import (
-        vault_ecosystem_router,
-    )
+    from korenet_infrastructure.api.vault_ecosystem_router import vault_ecosystem_router
 
     app.include_router(sovereign_ecosystem_router)
     app.include_router(vault_ecosystem_router)
@@ -70037,9 +70033,7 @@ def _pasa_real_submit(**kwargs: Any) -> Dict[str, Any]:
     rail_enum = _PASA_RAIL_MAP.get(rail_code, BankingRailType.PASA_EFT)
     return _submit_via_real_rail(
         rail=rail_enum,
-        urgency=(
-            "urgent" if rail_enum == BankingRailType.SAMOS_RTGS else "normal"
-        ),
+        urgency=("urgent" if rail_enum == BankingRailType.SAMOS_RTGS else "normal"),
         **kwargs,
     )
 
@@ -70774,16 +70768,22 @@ async def fleet_sharepoint_write_document(
     }
     if not agent_id:
         raise HTTPException(status_code=400, detail="agentId is required")
-    if not filename or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._() -]{0,199}", filename):
+    if not filename or not re.fullmatch(
+        r"[A-Za-z0-9][A-Za-z0-9._() -]{0,199}", filename
+    ):
         raise HTTPException(status_code=400, detail="filename is invalid")
     if doc_type not in allowed_doc_types:
         raise HTTPException(status_code=400, detail="documentType is not allowed")
     if mode not in {"create", "update"}:
         raise HTTPException(status_code=400, detail="mode must be create or update")
     if mode == "update" and not expected_etag:
-        raise HTTPException(status_code=400, detail="expectedETag is required for update")
+        raise HTTPException(
+            status_code=400, detail="expectedETag is required for update"
+        )
     if mode == "create" and expected_etag:
-        raise HTTPException(status_code=400, detail="expectedETag is not allowed for create")
+        raise HTTPException(
+            status_code=400, detail="expectedETag is not allowed for create"
+        )
     if not re.fullmatch(r"[a-f0-9]{64}", expected_sha256):
         raise HTTPException(
             status_code=400, detail="contentSha256 must be 64 lowercase hex characters"
@@ -70791,7 +70791,9 @@ async def fleet_sharepoint_write_document(
     try:
         content = base64.b64decode(content_base64, validate=True)
     except (binascii.Error, ValueError):
-        raise HTTPException(status_code=400, detail="contentBase64 is invalid") from None
+        raise HTTPException(
+            status_code=400, detail="contentBase64 is invalid"
+        ) from None
     if not content or len(content) > 4 * 1024 * 1024:
         raise HTTPException(
             status_code=400, detail="document content must be between 1 byte and 4 MiB"
@@ -70826,7 +70828,9 @@ async def fleet_sharepoint_write_document(
             "severity": "error",
         }
         _service_bus_publish("korenet-infrastructure-errors", event)
-        raise HTTPException(status_code=502, detail="SharePoint document write failed") from exc
+        raise HTTPException(
+            status_code=502, detail="SharePoint document write failed"
+        ) from exc
 
     return {
         "status": "created" if mode == "create" else "updated",
@@ -71151,9 +71155,7 @@ async def fleet_power_automate_sovereign_signature(
             status_code=400, detail="documentSha256 must be 64 lowercase hex characters"
         )
     if signature_type not in {"HMAC", "ES"}:
-        raise HTTPException(
-            status_code=400, detail="signatureType must be HMAC or ES"
-        )
+        raise HTTPException(status_code=400, detail="signatureType must be HMAC or ES")
 
     signer_id = os.environ.get("KORENET_SOVEREIGN_SIGNER_ID", "").strip()
     if not signer_id:
@@ -71222,7 +71224,10 @@ async def fleet_power_automate_sovereign_signature(
             raise ValueError("approval envelope missing")
         if approval_envelope.get("correlationId") != correlation_id:
             raise ValueError("approval envelope correlation mismatch")
-        if str(approval_envelope.get("documentSha256") or "").lower() != document_sha256:
+        if (
+            str(approval_envelope.get("documentSha256") or "").lower()
+            != document_sha256
+        ):
             raise ValueError("approval envelope document mismatch")
         if str(approval_envelope.get("signatureType") or "").upper() != signature_type:
             raise ValueError("approval envelope signature type mismatch")
@@ -71903,11 +71908,11 @@ def _github_api_post(path: str, body: Dict[str, Any]) -> Dict[str, Any]:
 # ── agents/posture/* — live LICK / JWT / Devin posture ──────────────
 def _superadmin_principals() -> list[str]:
     """Reported only — nothing in the codebase authorises against this value."""
-    raw = os.environ.get(
-        "KORENET_SUPERADMIN_PRINCIPALS"
-    ) or os.environ.get(
-        "KORENET_SUPERADMIN_PRINCIPAL"
-    ) or "bryan@korenet.cloud,shaun@korenet.cloud"
+    raw = (
+        os.environ.get("KORENET_SUPERADMIN_PRINCIPALS")
+        or os.environ.get("KORENET_SUPERADMIN_PRINCIPAL")
+        or "bryan@korenet.cloud,shaun@korenet.cloud"
+    )
     return [p.strip() for p in raw.split(",") if p.strip()]
 
 
@@ -72933,7 +72938,9 @@ async def fabric_query_route(
     except HTTPException:
         raise
     except Exception as exc:  # noqa: BLE001
-        _emit_tool_error("fabric", "INFRA_FABRIC_QUERY_FAILED", str(exc), correlation_id)
+        _emit_tool_error(
+            "fabric", "INFRA_FABRIC_QUERY_FAILED", str(exc), correlation_id
+        )
         raise HTTPException(
             status_code=502, detail=f"Fabric query failed. Error published: {exc}"
         ) from exc

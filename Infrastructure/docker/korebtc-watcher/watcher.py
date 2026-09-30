@@ -25,8 +25,8 @@ import json
 import os
 import sys
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -37,12 +37,15 @@ RPC_USER = os.environ.get("KOREBTC_RPC_USER", "")
 RPC_PASSWORD = os.environ.get("KOREBTC_RPC_PASSWORD", "")
 WATCH_ADDRESS = os.environ.get("KOREBTC_FEDERATION_ADDRESS", "").strip()
 POLL_SECONDS = int(os.environ.get("KOREBTC_WATCHER_POLL_SECONDS", "30"))
-EVIDENCE_DIR = Path(os.environ.get("KOREBTC_WATCHER_EVIDENCE_DIR", "/var/lib/korebtc-watcher/evidence"))
+EVIDENCE_DIR = Path(
+    os.environ.get("KOREBTC_WATCHER_EVIDENCE_DIR", "/var/lib/korebtc-watcher/evidence")
+)
 HTTP_PORT = int(os.environ.get("KOREBTC_WATCHER_HTTP_PORT", "8008"))
 
 # ---------------------------------------------------------------------------
 # Spec (fail-closed: refuse to run without it)
 # ---------------------------------------------------------------------------
+
 
 def load_spec() -> dict:
     with open(SPEC_PATH, "r", encoding="utf-8") as fh:
@@ -69,11 +72,14 @@ _rpc_id = 0
 def rpc(method: str, *params):
     global _rpc_id
     _rpc_id += 1
-    body = json.dumps({"jsonrpc": "1.0", "id": _rpc_id, "method": method,
-                       "params": list(params)}).encode()
+    body = json.dumps(
+        {"jsonrpc": "1.0", "id": _rpc_id, "method": method, "params": list(params)}
+    ).encode()
     req = urllib.request.Request(
-        f"http://{RPC_HOST}:{RPC_PORT}/", data=body,
-        headers={"Content-Type": "application/json"})
+        f"http://{RPC_HOST}:{RPC_PORT}/",
+        data=body,
+        headers={"Content-Type": "application/json"},
+    )
     mgr = urllib.request.HTTPPasswordMgrWithDefaultRealm()
     mgr.add_password(None, f"http://{RPC_HOST}:{RPC_PORT}/", RPC_USER, RPC_PASSWORD)
     opener = urllib.request.build_opener(urllib.request.HTTPBasicAuthHandler(mgr))
@@ -87,6 +93,7 @@ def rpc(method: str, *params):
 # ---------------------------------------------------------------------------
 # Watcher state
 # ---------------------------------------------------------------------------
+
 
 class Watcher:
     """Tracks peg-in candidates; attests only at spec depth. Never signs early."""
@@ -112,11 +119,17 @@ class Watcher:
         for dep in deposits:
             txid = dep["txid"]
             confs = int(dep.get("confirmations", 0))
-            rec = self.tracked.setdefault(txid, {
-                "txid": txid, "address": dep.get("address"),
-                "amount": dep.get("amount"), "first_seen": int(time.time()),
-                "verdict": "PENDING", "attestation": None,
-            })
+            rec = self.tracked.setdefault(
+                txid,
+                {
+                    "txid": txid,
+                    "address": dep.get("address"),
+                    "amount": dep.get("amount"),
+                    "first_seen": int(time.time()),
+                    "verdict": "PENDING",
+                    "attestation": None,
+                },
+            )
             rec["confirmations"] = confs
             rec["blockhash"] = dep.get("blockhash")
             rec["height"] = dep.get("blockheight")
@@ -185,7 +198,8 @@ class Watcher:
             "attestedAt": int(time.time()),
         }
         att["sha256"] = hashlib.sha256(
-            json.dumps(att, sort_keys=True).encode()).hexdigest()
+            json.dumps(att, sort_keys=True).encode()
+        ).hexdigest()
         path = self.evidence_dir / f"pegin-{rec['txid'][:16]}.json"
         path.write_text(json.dumps(att, indent=2))
         return att
@@ -199,7 +213,8 @@ class Watcher:
             "revokedAt": int(time.time()),
         }
         rev["sha256"] = hashlib.sha256(
-            json.dumps(rev, sort_keys=True).encode()).hexdigest()
+            json.dumps(rev, sort_keys=True).encode()
+        ).hexdigest()
         path = self.evidence_dir / f"revoke-{rec['txid'][:16]}.json"
         path.write_text(json.dumps(rev, indent=2))
 
@@ -220,27 +235,31 @@ class Watcher:
             "pegOutMinConfirmations": PEG_OUT_MIN,
             "reorgWatchDepth": REORG_DEPTH,
             "watch_address": WATCH_ADDRESS or "(all received txs)",
-            "tracked": sorted(self.tracked.values(),
-                              key=lambda r: r.get("first_seen", 0)),
+            "tracked": sorted(
+                self.tracked.values(), key=lambda r: r.get("first_seen", 0)
+            ),
         }
 
     def metrics(self) -> str:
         att = sum(1 for r in self.tracked.values() if r["verdict"] == "ATTESTED")
         pend = sum(1 for r in self.tracked.values() if r["verdict"] == "PENDING")
-        reorg = sum(1 for r in self.tracked.values() if r["verdict"] == "REORG_OBSERVED")
-        return "\n".join([
-            f"korebtc_watcher_healthy {1 if self.healthy else 0}",
-            f"korebtc_watcher_tip_height {self.tip_height or 0}",
-            f"korebtc_watcher_pegin_attested {att}",
-            f"korebtc_watcher_pegin_pending {pend}",
-            f"korebtc_watcher_pegin_reorg {reorg}",
-            "",
-        ])
+        reorg = sum(
+            1 for r in self.tracked.values() if r["verdict"] == "REORG_OBSERVED"
+        )
+        return "\n".join(
+            [
+                f"korebtc_watcher_healthy {1 if self.healthy else 0}",
+                f"korebtc_watcher_tip_height {self.tip_height or 0}",
+                f"korebtc_watcher_pegin_attested {att}",
+                f"korebtc_watcher_pegin_pending {pend}",
+                f"korebtc_watcher_pegin_reorg {reorg}",
+                "",
+            ]
+        )
 
 
 def log(event: str, **kv):
-    print(json.dumps({"ts": int(time.time()), "event": event, **kv}),
-          flush=True)
+    print(json.dumps({"ts": int(time.time()), "event": event, **kv}), flush=True)
 
 
 # ---------------------------------------------------------------------------
@@ -255,8 +274,9 @@ class Handler(BaseHTTPRequestHandler):
         body = obj if isinstance(obj, str) else json.dumps(obj)
         data = body.encode()
         self.send_response(code)
-        self.send_header("Content-Type",
-                         "text/plain" if isinstance(obj, str) else "application/json")
+        self.send_header(
+            "Content-Type", "text/plain" if isinstance(obj, str) else "application/json"
+        )
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -266,8 +286,7 @@ class Handler(BaseHTTPRequestHandler):
             if WATCHER.healthy:
                 self._send(200, {"status": "healthy"})
             else:
-                self._send(503, {"status": "unhealthy",
-                                 "error": WATCHER.last_error})
+                self._send(503, {"status": "unhealthy", "error": WATCHER.last_error})
         elif self.path == "/state":
             self._send(200, WATCHER.state())
         elif self.path == "/metrics":
@@ -281,14 +300,23 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     if not RPC_USER or not RPC_PASSWORD:
-        print("FATAL: KOREBTC_RPC_USER / KOREBTC_RPC_PASSWORD required", file=sys.stderr)
+        print(
+            "FATAL: KOREBTC_RPC_USER / KOREBTC_RPC_PASSWORD required", file=sys.stderr
+        )
         sys.exit(1)
-    log("WATCHER_START", spec=SPEC_PATH, rpc=f"{RPC_HOST}:{RPC_PORT}",
-        pegInMin=PEG_IN_MIN, pegOutMin=PEG_OUT_MIN, reorgDepth=REORG_DEPTH,
-        watchAddress=WATCH_ADDRESS or "(all)")
+    log(
+        "WATCHER_START",
+        spec=SPEC_PATH,
+        rpc=f"{RPC_HOST}:{RPC_PORT}",
+        pegInMin=PEG_IN_MIN,
+        pegOutMin=PEG_OUT_MIN,
+        reorgDepth=REORG_DEPTH,
+        watchAddress=WATCH_ADDRESS or "(all)",
+    )
 
     server = ThreadingHTTPServer(("0.0.0.0", HTTP_PORT), Handler)
     import threading
+
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     while True:
