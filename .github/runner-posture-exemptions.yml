@@ -269,3 +269,18 @@ exemptions:
 - file: .github/workflows/genesis-block07-canonical-ci.yml
   job: module-build
   reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/migrations-ci.yml
+  job: migration-tests
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/korenet-prime-foundation-ci.yml
+  job: agent-os
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/korenet-prime-foundation-ci.yml
+  job: mission-control
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/korenet-prime-foundation-ci.yml
+  job: companion-core
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/korenet-prime-foundation-ci.yml
+  job: sovereign-cloud-bicep
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
