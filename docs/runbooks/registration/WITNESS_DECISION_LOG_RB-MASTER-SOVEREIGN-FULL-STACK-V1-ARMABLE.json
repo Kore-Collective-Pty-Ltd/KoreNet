@@ -16,7 +16,7 @@
       "sentinel-witness",
       "scribe"
     ],
-    "note": "GO-LIVE witness decision log for RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE, per its armingGateSequence (sovereign signer + GBCC chair + Sentinel witness + Scribe). All three witness roles must sign, bound to the shadow-rehearsal attestationEvidenceHash and the sovereign quorum request. gbcc-chair and sentinel-witness are independent human authorities (not sovereign-pool signers); scribe records/anchors. The executing agent is NOT a signer and holds no keys. Signing this does NOT arm anything; arming remains fail-closed behind PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase + the bound dispatch handler. Additional optional signers francis-vh (Francis van Heerden, francis@korenet.cloud) and francis-m (Francis Maiden, francis@urbanhub.africa) hold role board-witness: their signatures are valid and count toward quorumSize but are not among requiredRoles."
+    "note": "GO-LIVE witness decision log for RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE, per its armingGateSequence (sovereign signer + GBCC chair + Sentinel witness + Scribe). All three witness roles must sign, bound to the shadow-rehearsal attestationEvidenceHash and the sovereign quorum request. gbcc-chair and sentinel-witness are independent human authorities (not sovereign-pool signers); scribe records/anchors. The executing agent is NOT a signer and holds no keys. Signing this does NOT arm anything; arming remains fail-closed behind PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase + the bound dispatch handler. Role reassignment 2026-09-30 by owner instruction: francis-vh (Francis van Heerden) now holds required role sentinel-witness and francis-m (Francis Maiden) now holds required role scribe, replacing corne and millicent in those required slots. corne and millicent remain authorized signers and may attest optionally. Because authorizedSigners is part of the canonical payload, all signatures collected before this change were invalidated and must be re-collected."
   },
   "authorizedSigners": [
     {
@@ -36,12 +36,12 @@
     },
     {
       "signerId": "francis-vh",
-      "role": "board-witness",
+      "role": "sentinel-witness",
       "publicKey": "8/iDyVhg1WPQvWCvFdyrAHsVWgd+azGHk7e1ZS5Q1GY="
     },
     {
       "signerId": "francis-m",
-      "role": "board-witness",
+      "role": "scribe",
       "publicKey": "aBk6wP0Uw4O1czFo0bHsz4F9IVEqifwhVTkVk7mX1+U="
     }
   ],
@@ -54,23 +54,7 @@
     "quorumPolicy",
     "authorizedSigners"
   ],
-  "signatures": [
-    {
-      "signatureB64": "7E4ek4xYJa6zRjGGtdxWjaVHkvS4NZD9L/BWSuRTFV3vkXQQPs0XtLuW9Wi0kAgr3UopAwT4rPY/aYdpXl7rBw==",
-      "signedUtc": "2026-09-30T01:22:58.714995Z",
-      "signerId": "francis-vh"
-    },
-    {
-      "signatureB64": "HikSuQYTmoXHydo3IhT4aQzcpaynYaJosJCTXMXkEOJFVJcrJqNkSg5HRpOpmHvDCNUi9cITdTE6QAY2cdE4CA==",
-      "signedUtc": "2026-09-30T01:26:40.755220Z",
-      "signerId": "brett"
-    },
-    {
-      "signatureB64": "jakRjsk2s3A1R2ZJ5n6jRHRAbXbEXVHDVG7TCm8Bm4I9Rf/GNHSgR72o//S6t9YY2VYrAj93dZXp50rKI21DBA==",
-      "signedUtc": "2026-09-30T02:06:17.740402Z",
-      "signerId": "francis-m"
-    }
-  ],
+  "signatures": [],
   "instructions": [
     "Each witness signs the canonical JSON of canonicalPayloadFields with their Ed25519 PRIVATE key (held only by them, in Key Vault).",
     "Canonicalization is compact-sorted JSON: json.dumps(payload, separators=(',',':'), sort_keys=True) over exactly the canonicalPayloadFields.",
