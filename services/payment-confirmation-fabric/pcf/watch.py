@@ -34,7 +34,8 @@ ORDER BY updated_at DESC
 LIMIT 500
 """
 
-_last: Dict[str, str] = {}   # uetr -> state hash
+_last: Dict[str, str] = {}         # uetr -> combined state hash
+_last_nostro: Dict[str, str] = {}  # uetr -> last nostro dimension state
 _stats = {"sweeps": 0, "payments": 0, "emitted_total": 0, "last_sweep_at": None,
           "last_error": None}
 
@@ -81,9 +82,13 @@ def sweep(pub: EventPublisher) -> int:
                 continue
             h = _hash(rep)
             if _last.get(key) != h:
+                prev_nostro = _last_nostro.get(key)
                 if pub.emit_transition(payment, _last.get(key), rep):
                     emitted += 1
+                if rep.nostro_state != "UNKNOWN" and rep.nostro_state != prev_nostro:
+                    pub.emit_nostro(rep, prev_nostro)
                 _last[key] = h
+                _last_nostro[key] = rep.nostro_state
     finally:
         conn.close()
         from datetime import datetime, timezone
