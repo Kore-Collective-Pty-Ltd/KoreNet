@@ -29,6 +29,10 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+
 RUNBOOK_ID = "RB-PAYROLL-SETTLEMENT-ROWS-REBUILD-001"
 REQUIRED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 
@@ -226,6 +230,8 @@ def main() -> int:
 
     conn = _connect()
     cur = conn.cursor()
+    if execute:
+        require_autonomy(cur, "payroll_settlement_rows_rebuild")
     settlements = collect_settlements(cur, pay_period, since_utc)
 
     by_emp: dict[str, list[str]] = {}

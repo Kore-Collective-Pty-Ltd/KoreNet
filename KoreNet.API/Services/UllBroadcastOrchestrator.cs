@@ -86,7 +86,7 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                var uetr = request.Uetr ?? $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var uetr = request.Uetr ?? _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
                 var pid = request.Pid ?? request.KoreId;
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>

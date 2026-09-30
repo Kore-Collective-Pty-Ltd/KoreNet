@@ -103,6 +103,6 @@ app.MapGet("/health/ready", async (IOracleProviderClient provider, CancellationT
         return Results.Json(new { status = "not-ready", service = "KoreOracle", reason = "required provider unavailable", checkedAtUtc = DateTime.UtcNow }, statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 }).AllowAnonymous();
-app.MapKoreOracleApi();
+app.MapKoreOracleApi().RequireAuthorization("KoreOracle.Read");
 
 await app.RunAsync();

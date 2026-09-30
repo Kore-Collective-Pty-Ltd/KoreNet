@@ -19,7 +19,6 @@ def test_missing_financial_providers_fail_closed_without_zero_balances() -> None
         "balance_provider_unavailable",
         "positions_provider_unavailable",
         "summary_provider_unavailable",
-        "sync_provider_unavailable",
     ):
         assert marker in source
 

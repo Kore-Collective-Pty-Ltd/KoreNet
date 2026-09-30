@@ -59,7 +59,9 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import korenet_cluster_keys as keys  # noqa: E402
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 RUNBOOK_ID = "RB-CSRB-PAIRED-WALLET-FUNDING-001"
 REQUESTED_ACTION = "FUND_CSRB_PAIRED_WALLETS"
@@ -267,6 +269,7 @@ def main() -> int:
         return 0
 
     with conn, conn.cursor() as cur:
+        require_autonomy(cur, "csrb_paired_wallet_funding")
         # leg 1 — vault-credit state advance (bounded to selected rows only)
         cur.execute(
             "UPDATE public.vault_forced_credits "

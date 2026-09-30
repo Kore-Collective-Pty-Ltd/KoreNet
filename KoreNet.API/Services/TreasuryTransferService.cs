@@ -1,6 +1,7 @@
 using KoreNet.API.Utilities;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
+using Fabric.Data.Gates;
 using global::Common.Fabric.Audit;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -51,6 +52,7 @@ namespace KoreNet.API.Services
 
         public async Task<TreasuryTransfer> CreateBankTransferAsync(TreasuryTransfer transfer, string idempotencyKey)
         {
+            await AutonomyLatch.RequireAutonomyAsync(_context, "treasury_create_bank_transfer");
             if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128
                 || string.IsNullOrWhiteSpace(transfer.InitiatedBy))
                 throw new ArgumentException("A caller-bound idempotency key is required");
@@ -160,6 +162,7 @@ namespace KoreNet.API.Services
         public async Task<TreasuryTransfer> RecordBankDispatchAsync(string transferId, string uetr,
             string? providerReference, string provider, string rail, CancellationToken ct = default)
         {
+            await AutonomyLatch.RequireAutonomyAsync(_context, "treasury_record_bank_dispatch", ct);
             if (string.IsNullOrWhiteSpace(uetr))
                 throw new ArgumentException("Bank acknowledgement UETR is required", nameof(uetr));
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
@@ -208,6 +211,7 @@ namespace KoreNet.API.Services
 
         public async Task<TreasuryTransfer> MarkDispatchUnknownAsync(string transferId, CancellationToken ct = default)
         {
+            await AutonomyLatch.RequireAutonomyAsync(_context, "treasury_mark_dispatch_unknown", ct);
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
                 ?? throw new InvalidOperationException($"Transfer {transferId} not found");
             await _context.Entry(transfer).ReloadAsync(ct);

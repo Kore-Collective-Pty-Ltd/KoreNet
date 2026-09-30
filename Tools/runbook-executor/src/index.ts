@@ -3832,7 +3832,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: KOREKYC_ENTRA_REGISTRATION_RUNBOOK_ID,
     title: 'Dedicated KoreKYC Entra API and Public Client Registration',
     registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREKYC_ENTRA_REGISTRATION', false),
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREKYC_ENTRA_REGISTRATION', true),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,

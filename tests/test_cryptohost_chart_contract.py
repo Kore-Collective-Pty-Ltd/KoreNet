@@ -17,7 +17,7 @@ def test_cryptohost_uses_real_immutable_service_image() -> None:
     assert values["image"] == {
         "repository": "korenetsacr.azurecr.io/korenet/cryptohostservice",
         "pullPolicy": "Always",
-        "tag": "real-20260805-1850",
+        "tag": "77.7.7",
         "digest": "sha256:a32acfa17f0c0989f2715de265ca7162cee7de8145f04ebcec375829f22825ad",
     }
     assert ".Values.image.digest" in deployment
