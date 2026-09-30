@@ -42,7 +42,7 @@ fixedScope:
   service: fnb-edge
   servicePort: 8080
   image: korenetsacr.azurecr.io/fnb-edge
-  imageDigest: sha256:ed68eac445ee219d8d4b1474fde8bbc03b4493e864ca7af998fd54568f6d84e2
+  imageDigest: sha256:3e64f8731d05ef0927bbe607ed8767b9ec4ffd7fd72a8348e5d1e5f8ca05cdad
 
 requiredParameters:
   - manifestSha256

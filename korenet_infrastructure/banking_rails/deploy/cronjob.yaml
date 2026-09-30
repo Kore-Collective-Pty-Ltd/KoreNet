@@ -4,7 +4,7 @@
 #
 # Prerequisites:
 #   1. Build + push image:
-#        az acr build -r korenetsacr -t bank-ledger-puller:7.8.3 \
+#        az acr build -r korenetsacr -t bank-ledger-puller:7.8.8 \
 #            -f banking_rails/deploy/Dockerfile korenet_infrastructure
 #   2. Auth: Workload Identity via a dedicated UAMI federated to
 #        system:serviceaccount:korenet:bank-ledger-puller, holding
@@ -197,6 +197,136 @@ spec:
           objectName: CAPITEC-BUSINESS-CLIENT-SECRET
           objectAlias: CAPITEC_BUSINESS_CLIENT_SECRET
           objectType: secret
+        # --- endpoint / channel onboarding (real URLs & rail creds) ---
+        - |
+          objectName: STANDARD-BANK-API-BASE-URL
+          objectAlias: STANDARD_BANK_API_BASE_URL
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-H2H-API-BASE-URL
+          objectAlias: STANDARD_BANK_H2H_API_BASE_URL
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-H2H-API-KEY
+          objectAlias: STANDARD_BANK_H2H_API_KEY
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-H2H-CLIENT-ID
+          objectAlias: STANDARD_BANK_H2H_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-H2H-CLIENT-SECRET
+          objectAlias: STANDARD_BANK_H2H_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-ACCOUNT-NUMBER
+          objectAlias: STANDARD_BANK_ACCOUNT_NUMBER
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-ACCOUNT-NAME
+          objectAlias: STANDARD_BANK_ACCOUNT_NAME
+          objectType: secret
+        - |
+          objectName: SWIFT-STANDARD-BANK-API-KEY
+          objectAlias: SWIFT_STANDARD_BANK_API_KEY
+          objectType: secret
+        - |
+          objectName: CITIBANK-API-BASE-URL
+          objectAlias: CITIBANK_API_BASE_URL
+          objectType: secret
+        - |
+          objectName: CITIBANK-API-KEY
+          objectAlias: CITIBANK_API_KEY
+          objectType: secret
+        - |
+          objectName: CITIBANK-CLIENT-ID
+          objectAlias: CITIBANK_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: CITIBANK-CLIENT-SECRET
+          objectAlias: CITIBANK_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: CITI-FEDWIRE-ENDPOINT
+          objectAlias: CITI_FEDWIRE_ENDPOINT
+          objectType: secret
+        - |
+          objectName: CITI-FEDWIRE-API-KEY
+          objectAlias: CITI_FEDWIRE_API_KEY
+          objectType: secret
+        - |
+          objectName: CITI-FEDWIRE-API-SECRET
+          objectAlias: CITI_FEDWIRE_API_SECRET
+          objectType: secret
+        - |
+          objectName: CITI-NY-TREASURY-ACCOUNT
+          objectAlias: CITI_NY_TREASURY_ACCOUNT
+          objectType: secret
+        - |
+          objectName: CAPITEC-H2H-API-BASE-URL
+          objectAlias: CAPITEC_H2H_API_BASE_URL
+          objectType: secret
+        - |
+          objectName: CAPITEC-H2H-API-KEY
+          objectAlias: CAPITEC_H2H_API_KEY
+          objectType: secret
+        - |
+          objectName: CAPITEC-H2H-CLIENT-ID
+          objectAlias: CAPITEC_H2H_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: CAPITEC-H2H-CLIENT-SECRET
+          objectAlias: CAPITEC_H2H_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: CAPITEC-API-KEY
+          objectAlias: CAPITEC_API_KEY
+          objectType: secret
+        # --- ČSOB SK MultiCash SFTP (complete credential set in KV) ---
+        - |
+          objectName: CSOB-SK-SFTP-HOST
+          objectAlias: CSOB_SK_SFTP_HOST
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-PORT
+          objectAlias: CSOB_SK_SFTP_PORT
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-USERNAME
+          objectAlias: CSOB_SK_SFTP_USERNAME
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-PASSWORD
+          objectAlias: CSOB_SK_SFTP_PASSWORD
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-HOST-KEY-SHA256
+          objectAlias: CSOB_SK_SFTP_HOST_KEY_SHA256
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-INBOUND-DIR
+          objectAlias: CSOB_SK_SFTP_INBOUND_DIR
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-OUTBOUND-DIR
+          objectAlias: CSOB_SK_SFTP_OUTBOUND_DIR
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SFTP-ACK-DIR
+          objectAlias: CSOB_SK_SFTP_ACK_DIR
+          objectType: secret
+        - |
+          objectName: CSOB-SK-ACCOUNT-NUMBER
+          objectAlias: CSOB_SK_ACCOUNT_NUMBER
+          objectType: secret
+        - |
+          objectName: CSOB-SK-ACCOUNT-NAME
+          objectAlias: CSOB_SK_ACCOUNT_NAME
+          objectType: secret
+        - |
+          objectName: CSOB-SK-SWIFT
+          objectAlias: CSOB_SK_SWIFT
+          objectType: secret
         - |
           objectName: SERVICE-BUS-CONNECTION-STRING
           objectAlias: SERVICE_BUS_CONNECTION_STRING
@@ -246,7 +376,7 @@ spec:
               type: RuntimeDefault
           containers:
           - name: bank-ledger-puller
-            image: korenetsacr.azurecr.io/bank-ledger-puller:7.8.3
+            image: korenetsacr.azurecr.io/bank-ledger-puller:7.8.8
             imagePullPolicy: Always
             envFrom:
             - configMapRef:
