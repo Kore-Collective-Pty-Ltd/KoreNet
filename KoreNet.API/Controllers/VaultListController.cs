@@ -174,7 +174,7 @@ namespace KoreNet.API.Controllers
                         if (m.Ccy is not null) v.Currency = m.Ccy;
                         // balance stays PG-sourced in dual-serve (snapshot column);
                         // only authoritative mode serves the omegafinal balance.
-                        if (vaultAuthoritative && m.Bal is not null) v.Balance = m.Bal.Value;
+                        if (vaultAuthoritative && m.Bal is not null) v.Balance = (double)m.Bal.Value;
                     }
                 }
                 Response.Headers["X-Data-Source"] = servedFromOmega

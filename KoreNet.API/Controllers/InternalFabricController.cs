@@ -328,6 +328,9 @@ public class InternalFabricController : ControllerBase
             "party" => (
                 "SELECT partyId, partyType, displayName, email, kycStatus, sanctionsStatus, status FROM omegafinal.party_record WHERE partyId=@p0",
                 new[] { "partyId" }),
+            "vault_pair_index" => (
+                "SELECT vaultPairId, currency, status, packSha, sourceRowSha256, loadedAt FROM omegafinal.vault_pair WHERE korenetVaultRef=@p0",
+                new[] { "korenetVaultRef" }),
             "vault_shadow" => (null, null), // handled below — dual-store read
             _ => (null, null)
         };
@@ -336,7 +339,7 @@ public class InternalFabricController : ControllerBase
             return await VaultPairShadow(request, correlationId);
 
         if (sql is null)
-            return BadRequest(new { success = false, error = "unknown_query", correlationId, allowed = new[] { "migration_status", "vault_pair", "journal", "party", "vault_shadow" } });
+            return BadRequest(new { success = false, error = "unknown_query", correlationId, allowed = new[] { "migration_status", "vault_pair", "journal", "party", "vault_shadow", "vault_pair_index" } });
 
         var pvals = paramNames!.Select(n =>
         {
