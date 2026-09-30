@@ -1,15 +1,13 @@
-import time
-
-import os
+import importlib.util
 import json
+import os
 import tempfile
+import time
 from datetime import datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
-import importlib.util
-from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _SCRIPT_DIR = _REPO_ROOT / "scripts"
