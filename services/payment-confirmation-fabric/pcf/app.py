@@ -15,12 +15,14 @@ locally they return honest 5xx/UNKNOWN — never a fabricated confirmation.
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
-from . import engine, pg_source, watch
+from . import engine, nostro, pg_source, watch
 
-app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.0.2")
+app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.0.5")
 
 
 @app.on_event("startup")
@@ -77,8 +79,24 @@ def source_proof(payment_id: str):
 
 
 @app.get("/payments/{payment_id}/nostro")
-def nostro(payment_id: str):
+def nostro_dim(payment_id: str):
     return _dim(_report(payment_id), "nostro")
+
+
+@app.get("/payments/{payment_id}/nostro-expectation")
+def nostro_expectation(payment_id: str):
+    """Expected nostro movement + deterministic match result (§23/§25)."""
+    try:
+        payment, ev = pg_source.collect(payment_id)
+    except Exception as exc:
+        raise HTTPException(503, f"evidence source unavailable: {exc}") from exc
+    exp = nostro.expectation(payment or {})
+    if not exp:
+        raise HTTPException(404, "no trackable expectation (missing UETR/payment)")
+    entries = ev.get("statement_entries", [])
+    state, hit = nostro.match(exp, entries)
+    return {"expectation": asdict(exp), "matchState": state.value,
+            "matchedEntry": hit, "observedEntries": len(entries)}
 
 
 @app.get("/payments/{payment_id}/destination-proof")
