@@ -62,7 +62,7 @@ describe('FNB edge dormant deployment registration', () => {
     expect(spec).toContain('readyzStatus: 200');
     expect(spec).toContain('transportMode: none');
     expect(spec).toContain('immutableImageDigestBinding');
-    expect(spec).toContain('readinessReportsNotReadyWithUnmetRequirements');
+    expect(spec).toContain('readinessReportsDegradedWithUnmetRequirements');
     expect(spec).toContain('noIngressCreated');
     expect(spec).toContain('scriptPath: Scripts/rb_fnb_edge_deploy_001.py');
 
