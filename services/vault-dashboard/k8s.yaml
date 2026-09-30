@@ -60,8 +60,10 @@ spec:
             capabilities:
               drop: ["ALL"]
           env:
+            # Dual-write-enabled KoreNet.API (OmegaFinal__DualWrite=true) —
+            # vault creations here mirror to omegafinal.vault_pair (Stage C).
             - name: KORENET_API_URL
-              value: "http://korenet-api.default.svc.cluster.local:8080"
+              value: "http://korenet-akskoreneet-korenet-api.korenet:8080"
             # Shared Flask portal session secret. All replicas MUST sign the
             # session cookie with the same key so the OAuth `auth_state`
             # round-trip survives load-balanced delivery. korenet_auth.py
@@ -74,8 +76,28 @@ spec:
             - name: KORENET_JWT_SECRET
               valueFrom:
                 secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret-key
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
                   name: korenet-portal-auth
-                  key: KORENET_JWT_SECRET
+                  key: AZURE_CLIENT_ID
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AZURE_CLIENT_SECRET
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AZURE_TENANT_ID
+            - name: KORENET_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_SERVICE_SECRET
           resources:
             requests:
               memory: "128Mi"
