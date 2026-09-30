@@ -54,7 +54,13 @@
     "quorumPolicy",
     "authorizedSigners"
   ],
-  "signatures": [],
+  "signatures": [
+    {
+      "signatureB64": "SQ1M4T82kDvHOFFbaGycTNoBTmsWpAdodHn8LGoNTnKI2vLIGkQHhy9TIpbtM9WwbP2jsZLBQnBBc4XuZBjBBQ==",
+      "signedUtc": "2026-09-30T02:12:07.968725Z",
+      "signerId": "millicent"
+    }
+  ],
   "instructions": [
     "Each witness signs the canonical JSON of canonicalPayloadFields with their Ed25519 PRIVATE key (held only by them, in Key Vault).",
     "Canonicalization is compact-sorted JSON: json.dumps(payload, separators=(',',':'), sort_keys=True) over exactly the canonicalPayloadFields.",
