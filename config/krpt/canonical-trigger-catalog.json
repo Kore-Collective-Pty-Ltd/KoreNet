@@ -1090,6 +1090,108 @@
      "kind": "RECONCILIATION",
      "authorization": "SERVICE",
      "mode": "RECONCILE"
+    },
+    {
+     "id": "KRPT.BRIDGE.NODE.REGISTERED",
+     "kind": "EVENT",
+     "authorization": "SERVICE",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.BRIDGE.NODE.ONLINE",
+     "kind": "EVENT",
+     "authorization": "SERVICE"
+    },
+    {
+     "id": "KRPT.BRIDGE.NODE.DEGRADED",
+     "kind": "ALERT",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.BRIDGE.NODE.OFFLINE",
+     "kind": "ALERT",
+     "risk": "HIGH"
+    },
+    {
+     "id": "KRPT.BRIDGE.BANK.CONNECTED",
+     "kind": "EVENT",
+     "authorization": "SERVICE",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.BRIDGE.BANK.DEGRADED",
+     "kind": "ALERT",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.BRIDGE.BANK.DISCONNECTED",
+     "kind": "ALERT",
+     "risk": "HIGH"
+    },
+    {
+     "id": "KRPT.BRIDGE.ROUTE.AVAILABLE",
+     "kind": "EVENT",
+     "authorization": "SERVICE"
+    },
+    {
+     "id": "KRPT.BRIDGE.ROUTE.UNAVAILABLE",
+     "kind": "ALERT",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.BRIDGE.ROUTE.FAILED",
+     "kind": "ALERT",
+     "risk": "HIGH"
+    },
+    {
+     "id": "KRPT.BRIDGE.MESSAGE.RECEIVED",
+     "kind": "EVENT",
+     "authorization": "SERVICE"
+    },
+    {
+     "id": "KRPT.BRIDGE.MESSAGE.VALIDATED",
+     "kind": "EVENT",
+     "authorization": "SERVICE"
+    },
+    {
+     "id": "KRPT.BRIDGE.MESSAGE.ROUTED",
+     "kind": "EVENT",
+     "authorization": "SERVICE"
+    },
+    {
+     "id": "KRPT.BRIDGE.MESSAGE.FAILED",
+     "kind": "ALERT",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.BRIDGE.MESSAGE.REJECTED",
+     "kind": "ALERT",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.BRIDGE.SETTLEMENT.REQUESTED",
+     "kind": "SAGA",
+     "mode": "PROPOSE"
+    },
+    {
+     "id": "KRPT.BRIDGE.SETTLEMENT.STATUS_CHANGED",
+     "kind": "EVENT",
+     "authorization": "SERVICE"
+    },
+    {
+     "id": "KRPT.BRIDGE.SETTLEMENT.EXCEPTION",
+     "kind": "ESCALATION",
+     "risk": "HIGH"
+    },
+    {
+     "id": "KRPT.BRIDGE.RECONCILIATION.BREAK",
+     "kind": "ESCALATION",
+     "risk": "HIGH"
+    },
+    {
+     "id": "KRPT.BRIDGE.RECONCILIATION.RESOLVED",
+     "kind": "EVENT",
+     "authorization": "SERVICE"
     }
    ]
   },
@@ -3827,7 +3929,7 @@
   {
    "id": "AI",
    "specSection": 61,
-   "description": "Continuous AI/ML learning fabric — learning signals, evaluations, training, model governance and knowledge lifecycle for the OMEGAFINAL cognitive mesh.",
+   "description": "Continuous AI/ML learning fabric \u00e2\u20ac\u201d learning signals, evaluations, training, model governance and knowledge lifecycle for the OMEGAFINAL cognitive mesh.",
    "defaults": {
     "kind": "EVENT",
     "risk": "LOW",
@@ -3837,23 +3939,59 @@
     "dataClassification": "INTERNAL"
    },
    "triggers": [
-    {"id": "KRPT.AI.LEARNING_SIGNAL"},
-    {"id": "KRPT.AI.LEARNING_VALIDATED"},
-    {"id": "KRPT.AI.LEARNING_REJECTED"},
-    {"id": "KRPT.AI.TRAINING_GAP", "kind": "ALERT", "risk": "MEDIUM"},
-    {"id": "KRPT.AI.TRAINING_CREATED"},
-    {"id": "KRPT.AI.EVALUATION_FAILED", "kind": "ALERT", "risk": "MEDIUM"},
-    {"id": "KRPT.AI.EVALUATION_PASSED"},
-    {"id": "KRPT.AI.MODEL_DRIFT", "kind": "ALERT", "risk": "MEDIUM"},
-    {"id": "KRPT.AI.MODEL_CHANGED", "kind": "WORKFLOW", "risk": "HIGH", "authorization": "MAKER_CHECKER", "mode": "APPROVAL_REQUIRED"},
-    {"id": "KRPT.AI.PROMPT_CHANGED", "kind": "WORKFLOW", "risk": "MEDIUM", "authorization": "OPERATOR", "mode": "APPROVAL_REQUIRED"},
-    {"id": "KRPT.AI.KNOWLEDGE_CHANGED"}
+    {
+     "id": "KRPT.AI.LEARNING_SIGNAL"
+    },
+    {
+     "id": "KRPT.AI.LEARNING_VALIDATED"
+    },
+    {
+     "id": "KRPT.AI.LEARNING_REJECTED"
+    },
+    {
+     "id": "KRPT.AI.TRAINING_GAP",
+     "kind": "ALERT",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.AI.TRAINING_CREATED"
+    },
+    {
+     "id": "KRPT.AI.EVALUATION_FAILED",
+     "kind": "ALERT",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.AI.EVALUATION_PASSED"
+    },
+    {
+     "id": "KRPT.AI.MODEL_DRIFT",
+     "kind": "ALERT",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.AI.MODEL_CHANGED",
+     "kind": "WORKFLOW",
+     "risk": "HIGH",
+     "authorization": "MAKER_CHECKER",
+     "mode": "APPROVAL_REQUIRED"
+    },
+    {
+     "id": "KRPT.AI.PROMPT_CHANGED",
+     "kind": "WORKFLOW",
+     "risk": "MEDIUM",
+     "authorization": "OPERATOR",
+     "mode": "APPROVAL_REQUIRED"
+    },
+    {
+     "id": "KRPT.AI.KNOWLEDGE_CHANGED"
+    }
    ]
   },
   {
    "id": "CHAT",
    "specSection": 62,
-   "description": "chat.korenet.cloud conversational surface — Entra login outcomes, sessions and channel health.",
+   "description": "chat.korenet.cloud conversational surface \u00e2\u20ac\u201d Entra login outcomes, sessions and channel health.",
    "defaults": {
     "kind": "EVENT",
     "risk": "LOW",
@@ -3863,16 +4001,28 @@
     "dataClassification": "INTERNAL"
    },
    "triggers": [
-    {"id": "KRPT.CHAT.LOGIN_SUCCESS"},
-    {"id": "KRPT.CHAT.LOGIN_FAILURE", "kind": "ALERT", "risk": "MEDIUM", "auditClassification": "SECURITY"},
-    {"id": "KRPT.CHAT.SESSION_STARTED"},
-    {"id": "KRPT.CHAT.SESSION_ERROR", "kind": "ALERT"}
+    {
+     "id": "KRPT.CHAT.LOGIN_SUCCESS"
+    },
+    {
+     "id": "KRPT.CHAT.LOGIN_FAILURE",
+     "kind": "ALERT",
+     "risk": "MEDIUM",
+     "auditClassification": "SECURITY"
+    },
+    {
+     "id": "KRPT.CHAT.SESSION_STARTED"
+    },
+    {
+     "id": "KRPT.CHAT.SESSION_ERROR",
+     "kind": "ALERT"
+    }
    ]
   },
   {
    "id": "VOICE",
    "specSection": 63,
-   "description": "KoreVoice realtime audio modality — session lifecycle. Voice carries interaction only; it is never an authority channel.",
+   "description": "KoreVoice realtime audio modality \u00e2\u20ac\u201d session lifecycle. Voice carries interaction only; it is never an authority channel.",
    "defaults": {
     "kind": "EVENT",
     "risk": "LOW",
@@ -3882,14 +4032,20 @@
     "dataClassification": "INTERNAL"
    },
    "triggers": [
-    {"id": "KRPT.VOICE.SESSION_STARTED"},
-    {"id": "KRPT.VOICE.SESSION_FAILED", "kind": "ALERT", "risk": "MEDIUM"}
+    {
+     "id": "KRPT.VOICE.SESSION_STARTED"
+    },
+    {
+     "id": "KRPT.VOICE.SESSION_FAILED",
+     "kind": "ALERT",
+     "risk": "MEDIUM"
+    }
    ]
   },
   {
    "id": "RAG",
    "specSection": 64,
-   "description": "Retrieval fabric — index updates and retrieval-quality degradation signals for the knowledge mesh.",
+   "description": "Retrieval fabric \u00e2\u20ac\u201d index updates and retrieval-quality degradation signals for the knowledge mesh.",
    "defaults": {
     "kind": "EVENT",
     "risk": "LOW",
@@ -3899,8 +4055,14 @@
     "dataClassification": "INTERNAL"
    },
    "triggers": [
-    {"id": "KRPT.RAG.QUALITY_DEGRADED", "kind": "ALERT", "risk": "MEDIUM"},
-    {"id": "KRPT.RAG.INDEX_UPDATED"}
+    {
+     "id": "KRPT.RAG.QUALITY_DEGRADED",
+     "kind": "ALERT",
+     "risk": "MEDIUM"
+    },
+    {
+     "id": "KRPT.RAG.INDEX_UPDATED"
+    }
    ]
   }
  ]
