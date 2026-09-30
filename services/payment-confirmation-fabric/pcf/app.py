@@ -99,6 +99,40 @@ def nostro_expectation(payment_id: str):
             "matchedEntry": hit, "observedEntries": len(entries)}
 
 
+@app.get("/nostro/expectations")
+def nostro_expectations(window_h: int = 72, limit: int = 500):
+    """Fleet view: expected vs observed nostro movement for all open payments."""
+    import psycopg2, os
+    raw = next((os.environ.get(e) for e in
+                ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING")), None)
+    if not raw:
+        raise HTTPException(503, "no PG connection string — fail closed")
+    try:
+        conn = psycopg2.connect(pg_source._normalize_dsn(raw),
+                                options="-c default_transaction_read_only=on "
+                                        "-c statement_timeout=30000")
+    except Exception as exc:
+        raise HTTPException(503, f"evidence source unavailable: {exc}") from exc
+    try:
+        payments = pg_source.open_payments(conn, window_h, min(limit, 1000))
+        entries = pg_source.recent_statement_entries(conn)
+    finally:
+        conn.close()
+    out = []
+    for p in payments:
+        exp = nostro.expectation(p)
+        if not exp:
+            continue
+        state, _ = nostro.match(exp, entries)
+        out.append({"koreId": p.get("kore_id"), "uetr": str(p.get("uetr") or ""),
+                    "expectation": asdict(exp), "matchState": state.value})
+    counts = {}
+    for o in out:
+        counts[o["matchState"]] = counts.get(o["matchState"], 0) + 1
+    return {"payments": len(out), "observedEntries": len(entries),
+            "matchStateCounts": counts, "expectations": out}
+
+
 @app.get("/payments/{payment_id}/destination-proof")
 def destination_proof(payment_id: str):
     return _dim(_report(payment_id), "destination", "beneficiary")
