@@ -49,7 +49,7 @@ concurrency:
 jobs:
   mcp-transport:
     name: Genesis MCP HTTP transport
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 15
     defaults:
       run:
@@ -68,7 +68,7 @@ jobs:
 
   canonical:
     name: Block 07 canonical — commitment + orchestrator guards
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -112,7 +112,7 @@ jobs:
 
   module-build:
     name: GenesisBlock07.Module — build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
