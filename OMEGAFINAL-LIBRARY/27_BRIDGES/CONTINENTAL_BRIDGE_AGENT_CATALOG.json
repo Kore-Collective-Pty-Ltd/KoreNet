@@ -1,0 +1,450 @@
+[
+ {
+  "agentId": "admiral-togo",
+  "source": ".github/agents/admiral-togo.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "ananzi",
+  "source": ".github/agents/ananzi.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "anna",
+  "source": ".github/agents/anna.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "automation-architect",
+  "source": ".github/agents/automation-architect.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "autonomous-operator",
+  "source": ".github/agents/autonomous-operator.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "benjii-prime",
+  "source": ".github/agents/benjii-prime.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "bob-the-builder",
+  "source": ".github/agents/bob-the-builder.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "bryan-fury",
+  "source": ".github/agents/bryan-fury.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "builder-agent",
+  "source": ".github/agents/builder-agent.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "bunny",
+  "source": ".github/agents/bunny.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "captain-balto",
+  "source": ".github/agents/captain-balto.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "captain-benton",
+  "source": ".github/agents/captain-benton.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "chain-index-agent",
+  "source": ".github/agents/chain-index-agent.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "copilot-prime",
+  "source": ".github/agents/copilot-prime.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "corridor-agent",
+  "source": ".github/agents/corridor-agent.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "csob-sk-bank",
+  "source": ".github/agents/csob-sk-bank.agent.md",
+  "role": "BANK_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "csob-sk-edge",
+  "source": ".github/agents/csob-sk-edge.agent.md",
+  "role": "BANK_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "csob-sk-rail",
+  "source": ".github/agents/csob-sk-rail.agent.md",
+  "role": "BANK_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "deployer-agent",
+  "source": ".github/agents/deployer-agent.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "emperor-satoshi",
+  "source": ".github/agents/emperor-satoshi.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "eternal-dragon-kingdom",
+  "source": ".github/agents/eternal-dragon-kingdom.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "frontliners",
+  "source": ".github/agents/frontliners.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "graph-agent",
+  "source": ".github/agents/graph-agent.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "hachiko",
+  "source": ".github/agents/hachiko.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "hardkore-team",
+  "source": ".github/agents/hardkore-team.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "hummingbird",
+  "source": ".github/agents/hummingbird.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "hydration-agent",
+  "source": ".github/agents/hydration-agent.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "inspector-gadget",
+  "source": ".github/agents/inspector-gadget.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "invisible-force",
+  "source": ".github/agents/invisible-force.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "invisible-hand",
+  "source": ".github/agents/invisible-hand.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "king-kong",
+  "source": ".github/agents/king-kong.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "kore-ops-01",
+  "source": ".github/agents/kore-ops-01.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "koredoctor",
+  "source": ".github/agents/koredoctor.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "korehq",
+  "source": ".github/agents/korehq.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "koremesh",
+  "source": ".github/agents/koremesh.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "korenet-fleet",
+  "source": ".github/agents/korenet-fleet.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "krypto",
+  "source": ".github/agents/krypto.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "lex",
+  "source": ".github/agents/lex.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "liquidity-agent",
+  "source": ".github/agents/liquidity-agent.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "liquidity-oracle-agent",
+  "source": ".github/agents/liquidity-oracle-agent.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "livinci-codex",
+  "source": ".github/agents/livinci-codex.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "livinci",
+  "source": ".github/agents/livinci.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "lord-vader",
+  "source": ".github/agents/lord-vader.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "mass",
+  "source": ".github/agents/mass.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "morrison",
+  "source": ".github/agents/morrison.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "omegafinal-certification-authority",
+  "source": ".github/agents/omegafinal-certification-authority.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "omegafinal-librarian",
+  "source": ".github/agents/omegafinal-librarian.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "omegafinal-training-director",
+  "source": ".github/agents/omegafinal-training-director.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "orchestrator",
+  "source": ".github/agents/orchestrator.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "quantum-satellite-mesh",
+  "source": ".github/agents/quantum-satellite-mesh.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "sentinel",
+  "source": ".github/agents/sentinel.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "settlement-reconciliation-agent",
+  "source": ".github/agents/settlement-reconciliation-agent.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "smart-contract-auditor",
+  "source": ".github/agents/smart-contract-auditor.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "sniff-sniff",
+  "source": ".github/agents/sniff-sniff.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "sovereign-cloud",
+  "source": ".github/agents/sovereign-cloud.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "the-commander",
+  "source": ".github/agents/the-commander.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "the-dominatrix",
+  "source": ".github/agents/the-dominatrix.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "the-jurist",
+  "source": ".github/agents/the-jurist.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "the-oracle",
+  "source": ".github/agents/the-oracle.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "the-scribe",
+  "source": ".github/agents/the-scribe.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "the-tart",
+  "source": ".github/agents/the-tart.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "tokoloshe",
+  "source": ".github/agents/tokoloshe.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "topology-agent",
+  "source": ".github/agents/topology-agent.agent.md",
+  "role": "NODE_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ },
+ {
+  "agentId": "worker-swarm",
+  "source": ".github/agents/worker-swarm.agent.md",
+  "role": "OPERATIONS_AGENT",
+  "health": "UNKNOWN",
+  "version": "77.7.7"
+ }
+]
