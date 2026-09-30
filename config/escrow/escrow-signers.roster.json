@@ -1,6 +1,6 @@
 {
  "version": 1,
- "description": "Owner-set escrow signers (2026-09-24). One person, one signer id, one non-exportable key. Owner designations 2026-09-29: treasury Zaheer primary / Buddy support; legal Guy primary / Bryan alternate.",
+ "description": "Owner-set escrow signers (2026-09-24). One person, one signer id, one non-exportable key. Owner designations 2026-09-29: treasury Zaheer primary / Buddy support; legal Guy primary / Bryan alternate. Owner designation 2026-09-30: Brett added to the treasury group as support.",
  "signers": [
   {
    "signerId": "bryan@korenet.cloud",
@@ -44,7 +44,8 @@
   {
    "signerId": "brett@korenet.cloud",
    "keyName": "escrow-signing-brett-riley",
-   "entraObjectId": "297c382b-a26c-4cf9-8f92-e234ef8e5eba"
+   "entraObjectId": "297c382b-a26c-4cf9-8f92-e234ef8e5eba",
+   "role": "treasury_support"
   },
   {
    "signerId": "francis@korenet.cloud",

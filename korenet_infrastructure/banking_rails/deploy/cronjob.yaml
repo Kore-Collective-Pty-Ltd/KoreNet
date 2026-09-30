@@ -4,8 +4,8 @@
 #
 # Prerequisites:
 #   1. Build + push image:
-#        az acr build -r korenetsacr -t bank-ledger-puller:7.7.12 \
-#            -f korenet_infrastructure/banking_rails/deploy/Dockerfile .
+#        az acr build -r korenetsacr -t bank-ledger-puller:7.8.3 \
+#            -f banking_rails/deploy/Dockerfile korenet_infrastructure
 #   2. Auth: Workload Identity via a dedicated UAMI federated to
 #        system:serviceaccount:korenet:bank-ledger-puller, holding
 #        Azure Service Bus Data Sender on the korenet-servicebus namespace
@@ -101,6 +101,110 @@ spec:
           objectName: CAPITEC-CLIENT-SECRET
           objectAlias: CAPITEC_CLIENT_SECRET
           objectType: secret
+        - |
+          objectName: investec-client-id
+          objectAlias: INVESTEC_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: investec-client-secret
+          objectAlias: INVESTEC_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: investec-api-key
+          objectAlias: INVESTEC_API_KEY
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-CLIENT-ID
+          objectAlias: STANDARD_BANK_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-CLIENT-SECRET
+          objectAlias: STANDARD_BANK_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: STANDARD-BANK-API-KEY
+          objectAlias: STANDARD_BANK_API_KEY
+          objectType: secret
+        - |
+          objectName: ABSA-CLIENT-ID
+          objectAlias: ABSA_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: ABSA-CLIENT-SECRET
+          objectAlias: ABSA_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: ABSA-API-KEY
+          objectAlias: ABSA_API_KEY
+          objectType: secret
+        - |
+          objectName: NEDBANK-CLIENT-ID
+          objectAlias: NEDBANK_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: NEDBANK-CLIENT-SECRET
+          objectAlias: NEDBANK_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: NEDBANK-API-KEY
+          objectAlias: NEDBANK_API_KEY
+          objectType: secret
+        - |
+          objectName: AFRICAN-BANK-CLIENT-ID
+          objectAlias: AFRICAN_BANK_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: AFRICAN-BANK-CLIENT-SECRET
+          objectAlias: AFRICAN_BANK_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: BIDVEST-CLIENT-ID
+          objectAlias: BIDVEST_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: BIDVEST-CLIENT-SECRET
+          objectAlias: BIDVEST_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: ITHALA-CLIENT-ID
+          objectAlias: ITHALA_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: ITHALA-CLIENT-SECRET
+          objectAlias: ITHALA_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: TYME-BANK-CLIENT-ID
+          objectAlias: TYME_BANK_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: TYME-BANK-CLIENT-SECRET
+          objectAlias: TYME_BANK_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: BANK-ZERO-CLIENT-ID
+          objectAlias: BANK_ZERO_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: BANK-ZERO-CLIENT-SECRET
+          objectAlias: BANK_ZERO_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: CAPITEC-BUSINESS-CLIENT-ID
+          objectAlias: CAPITEC_BUSINESS_CLIENT_ID
+          objectType: secret
+        - |
+          objectName: CAPITEC-BUSINESS-CLIENT-SECRET
+          objectAlias: CAPITEC_BUSINESS_CLIENT_SECRET
+          objectType: secret
+        - |
+          objectName: SERVICE-BUS-CONNECTION-STRING
+          objectAlias: SERVICE_BUS_CONNECTION_STRING
+          objectType: secret
+        - |
+          objectName: pg-connection-string
+          objectAlias: KORENET_PG_CONNECTION_STRING
+          objectType: secret
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -142,7 +246,7 @@ spec:
               type: RuntimeDefault
           containers:
           - name: bank-ledger-puller
-            image: korenetsacr.azurecr.io/bank-ledger-puller:7.7.12
+            image: korenetsacr.azurecr.io/bank-ledger-puller:7.8.3
             imagePullPolicy: Always
             envFrom:
             - configMapRef:
@@ -152,6 +256,10 @@ spec:
               value: "korenet-servicebus.servicebus.windows.net"
             - name: BANK_SECRETS_DIR
               value: "/mnt/bank-secrets"
+            - name: KORENET_MTLS_CLIENT_CERT
+              value: "/mnt/mtls/tls.crt"
+            - name: KORENET_MTLS_CLIENT_KEY
+              value: "/mnt/mtls/tls.key"
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -170,6 +278,9 @@ spec:
             - name: bank-secrets
               mountPath: /mnt/bank-secrets
               readOnly: true
+            - name: mtls
+              mountPath: /mnt/mtls
+              readOnly: true
           volumes:
           - name: tmp
             emptyDir: {}
@@ -179,3 +290,9 @@ spec:
               readOnly: true
               volumeAttributes:
                 secretProviderClass: bank-ledger-puller-credentials
+          # Sovereign PKI client cert (CN=shaun@korenet.cloud) presented on bank
+          # API mTLS handshakes via KORENET_MTLS_CLIENT_CERT/KEY env vars.
+          - name: mtls
+            secret:
+              secretName: shaun-johannes-mtls
+              defaultMode: 0400

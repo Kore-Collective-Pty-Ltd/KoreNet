@@ -201,7 +201,7 @@ def main() -> int:
 
     def sign(row: dict) -> dict:
         escrow_id = row["escrowId"]
-        marker = marker_dir / f"signed-{escrow_id}.json"
+        marker = marker_dir / f"signed-{escrow_id.replace('/', '_')}.json"
         if marker.exists():
             return {**row, "skipped": "already-signed"}
         out = {"escrowId": escrow_id, "steps": {}}
@@ -209,7 +209,8 @@ def main() -> int:
             out["steps"]["treasury"] = _post_signoff(escrow_id, "Treasury_Signer", t_name, t_mail, token)
         if row["needsLegal"]:
             out["steps"]["legal"] = _post_signoff(escrow_id, "Legal_Signer", l_name, l_mail, token)
-        ok = all((s.get("http") == 200 and s.get("body", {}).get("success")) for s in out["steps"].values())
+        ok = all((s.get("http") == 200 and s.get("body", {}).get("success")
+                  and not s.get("body", {}).get("errorMessage")) for s in out["steps"].values())
         out["status"] = "DUAL_SIGNED" if ok and len(out["steps"]) == 2 else \
                         ("PARTIAL" if any(s.get("http") == 200 for s in out["steps"].values()) else "FAILED")
         marker.write_text(json.dumps(out, indent=2, default=str))

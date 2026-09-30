@@ -27,6 +27,24 @@ public interface IKoreChainEscrowContractClient
         string currency,
         string contractAddress,
         CancellationToken ct = default);
+
+    Task<KoreChainEscrowState?> GetEscrowStateAsync(
+        string escrowId,
+        string contractAddress,
+        CancellationToken ct = default);
+}
+
+public class KoreChainEscrowState
+{
+    public string EscrowId { get; set; }
+    public string Depositor { get; set; }
+    public string Beneficiary { get; set; }
+    public string Arbiter { get; set; }
+    public BigInteger Amount { get; set; }
+    public int AssetType { get; set; }
+    public string AssetSymbol { get; set; }
+    public int State { get; set; }
+    public string KoreId { get; set; }
 }
 
 public class KoreChainEscrowLockResult
@@ -241,6 +259,50 @@ public class KoreChainEscrowContractClient : IKoreChainEscrowContractClient
         {
             _logger.LogError(ex, "KoreChain escrow lock failed for koreId {KoreId}", koreId);
             return Fail(contractAddress, $"KoreChain escrow lock exception: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Read-only view call: returns the on-chain escrow state for a bytes32
+    /// escrow id, or null when the escrow does not exist / the call fails.
+    /// </summary>
+    public async Task<KoreChainEscrowState?> GetEscrowStateAsync(
+        string escrowId,
+        string contractAddress,
+        CancellationToken ct = default)
+    {
+        var rpcEndpoint = _configuration["KoreChain:EvmRpcEndpoint"]
+            ?? Environment.GetEnvironmentVariable("KORECHAIN_EVM_RPC_ENDPOINT");
+        if (string.IsNullOrWhiteSpace(rpcEndpoint) || string.IsNullOrWhiteSpace(contractAddress))
+            return null;
+        if (string.IsNullOrWhiteSpace(escrowId) || !escrowId.StartsWith("0x") || escrowId.Length != 66)
+            return null;
+
+        try
+        {
+            var web3 = new Web3(rpcEndpoint);
+            var contract = web3.Eth.GetContract(EscrowAbi, contractAddress);
+            var getEscrow = contract.GetFunction("getEscrow");
+            var data = await getEscrow.CallDeserializingToObjectAsync<GetEscrowOutput>(escrowId.HexToBytes32());
+            if (data == null) return null;
+
+            return new KoreChainEscrowState
+            {
+                EscrowId = escrowId,
+                Depositor = data.Depositor,
+                Beneficiary = data.Beneficiary,
+                Arbiter = data.Arbiter,
+                Amount = data.Amount,
+                AssetType = data.AssetType,
+                AssetSymbol = data.AssetSymbol,
+                State = data.State,
+                KoreId = data.KoreId
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "getEscrow read-back failed for {EscrowId} on {Contract}", escrowId, contractAddress);
+            return null;
         }
     }
 

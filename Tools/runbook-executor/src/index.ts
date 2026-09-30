@@ -1411,6 +1411,7 @@ function batchPayrollDualSignoffRunbook(
     };
   }
 
+  assertHandlerPresent(scriptPath, PAYROLL_DUAL_SIGNOFF_BATCH_RUNBOOK_ID);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -1516,6 +1517,7 @@ function dispatchPayrollSettlementRunbook(
     };
   }
 
+  assertHandlerPresent(scriptPath, PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
