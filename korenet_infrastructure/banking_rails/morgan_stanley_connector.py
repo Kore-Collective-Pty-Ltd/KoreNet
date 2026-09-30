@@ -165,9 +165,12 @@ class MorganStanleyConnector(BankingRailConnector):
     def _ensure_mtls_session(self) -> None:
         if not self._mtls_required():
             return
-        repo_root = Path(__file__).resolve().parents[2]
-        if str(repo_root) not in sys.path:
-            sys.path.insert(0, str(repo_root))
+        # In-image layout: module lives inside the package dir (parents[1]);
+        # repo layout: at repo root (parents[2]). Put both on sys.path.
+        for _p in (Path(__file__).resolve().parents[1],
+                   Path(__file__).resolve().parents[2]):
+            if str(_p) not in sys.path:
+                sys.path.insert(0, str(_p))
         try:
             from korenet_mtls_config import get_mtls_manager  # noqa: WPS433
         except ImportError as exc:
@@ -188,9 +191,12 @@ class MorganStanleyConnector(BankingRailConnector):
 
         if not self._mtls_required():
             return _requests.Session()
-        repo_root = Path(__file__).resolve().parents[2]
-        if str(repo_root) not in sys.path:
-            sys.path.insert(0, str(repo_root))
+        # In-image layout: module lives inside the package dir (parents[1]);
+        # repo layout: at repo root (parents[2]). Put both on sys.path.
+        for _p in (Path(__file__).resolve().parents[1],
+                   Path(__file__).resolve().parents[2]):
+            if str(_p) not in sys.path:
+                sys.path.insert(0, str(_p))
         from korenet_mtls_config import get_mtls_manager  # noqa: WPS433
 
         session = get_mtls_manager().get_session("MORGAN_STANLEY")

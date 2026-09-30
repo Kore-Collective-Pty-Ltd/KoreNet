@@ -41,8 +41,10 @@ KILL_SWITCH_CODE = "FNB-KILL-OVERRIDE-OMEGA"
 
 FNB_BIC = "FIRNZAJJXXX"
 FNB_BRANCH = "250655"
-FNB_AUTH_URL = os.environ.get("FNB_AUTH_URL", "https://api.fnb.co.za/oauth2/token")
-FNB_API_BASE = os.environ.get("FNB_API_BASE", "https://api.fnb.co.za/payments/v1")
+FNB_AUTH_URL = os.environ.get(
+    "FNB_AUTH_URL", "https://api.p.fnb.co.za/apigateway/oauth2/token/v2")
+FNB_API_BASE = os.environ.get(
+    "FNB_API_BASE", "https://api.p.fnb.co.za/apigateway")
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import (
@@ -247,6 +249,60 @@ class FNBConnector(BankingRailConnector):
         except Exception as e:
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
+    def _http_post_json(
+        self, url: str, payload: dict, token: str = "", timeout: int = 15
+    ) -> dict:
+        """POST JSON to a bank endpoint without internal signing.
+
+        Unlike ``_http_post`` this carries no LICK signature — LICK is the
+        fleet-internal contract and is not part of the FNB-issued API spec,
+        and the puller role deliberately holds no LICK key material.
+        """
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-Request-Id": str(uuid.uuid4()),
+            "X-Correlation-Id": str(uuid.uuid4()),
+        }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        mtls_cert = self._resolve_mtls_cert()
+        try:
+            import requests
+
+            kwargs: Dict[str, Any] = {
+                "json": payload,
+                "headers": headers,
+                "timeout": timeout,
+            }
+            if mtls_cert:
+                kwargs["cert"] = mtls_cert
+            resp = requests.post(url, **kwargs)
+            try:
+                body = resp.json()
+            except Exception:
+                body = {"raw": resp.text}
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as _req_exc:
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
+        try:
+            import ssl
+            import urllib.request
+
+            data = json.dumps(payload).encode()
+            req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+            ctx = ssl.create_default_context()
+            if mtls_cert:
+                ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+                body = json.loads(r.read().decode())
+            return {"status_code": r.status, "ok": True, "body": body}
+        except Exception as e:
+            return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
+
     def _http_get(self, url: str, token: str = "", timeout: int = 15) -> dict:
         headers = {
             "X-Sovereign-Version": VERSION,
@@ -300,16 +356,15 @@ class FNBConnector(BankingRailConnector):
         ):
             return
 
-        result = self._http_post_form(
-            FNB_AUTH_URL,
-            {
-                "grant_type": "client_credentials",
-                "client_id": self._client_id,
-                "client_secret": self._client_secret,
-                "scope": "payments accounts balances transfers",
-            },
-            timeout=10,
-        )
+        form = {
+            "grant_type": "client_credentials",
+            "client_id": self._client_id,
+            "client_secret": self._client_secret,
+        }
+        scope = os.environ.get("FNB_OAUTH_SCOPE", "")
+        if scope:
+            form["scope"] = scope
+        result = self._http_post_form(FNB_AUTH_URL, form, timeout=10)
         if not result["ok"]:
             raise ConnectionError(
                 f"FNB auth failed: HTTP {result['status_code']} — {result['body']}"
@@ -383,16 +438,29 @@ class FNBConnector(BankingRailConnector):
         from .bank_ledger_ingestion import statement_from_api
 
         self._authenticate()
-        from urllib.parse import urlencode
 
-        params = {}
-        if since:
-            params["fromDate"] = since
-        if until:
-            params["toDate"] = until
-        query = f"?{urlencode(params)}" if params else ""
-        url = f"{FNB_API_BASE}/accounts/{account}/statement{query}"
-        result = self._http_get(url, token=self._oauth_token or "")
+        # FNB-issued contract (KORE_COLLECTIVE.yaml): POST
+        # {base}/statements/retrieveStatement/v1/ with {accountId, fromDate,
+        # toDate} — ISO yyyy-mm-dd. The REST-style GET path does not exist on
+        # the issued gateway and returns 404.
+        def _as_date(value, fallback: datetime) -> str:
+            if isinstance(value, datetime):
+                return value.date().isoformat()
+            if isinstance(value, str) and value:
+                return value[:10]
+            return fallback.date().isoformat()
+
+        until_dt = datetime.now(timezone.utc)
+        since_dt = until_dt - timedelta(
+            hours=int(os.environ.get("BANK_LEDGER_WINDOW_HOURS", "24"))
+        )
+        payload = {
+            "accountId": str(account),
+            "fromDate": _as_date(since, since_dt),
+            "toDate": _as_date(until, until_dt),
+        }
+        url = f"{FNB_API_BASE}/statements/retrieveStatement/v1/"
+        result = self._http_post_json(url, payload, token=self._oauth_token or "")
         if not result.get("ok"):
             raise ConnectionError(
                 f"FNB statement fetch failed for {account}: "
