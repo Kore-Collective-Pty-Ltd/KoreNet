@@ -438,7 +438,8 @@ def main() -> int:
 
                 cur.execute(
                     "SELECT id, finality_state FROM railsync.canonical_payment "
-                    "WHERE uetr=%s", (uetr,))
+                    "WHERE uetr=%s OR kore_id=%s",
+                    (uetr, f"CSRB-{alloc}"[:64]))
                 existing = cur.fetchone()
                 if existing:
                     pay_id = str(existing[0])
