@@ -147,6 +147,11 @@ spec:
             # Stage C dual-write gate — mirrors VaultRecord saves to omegafinal.vault_pair
             - name: OmegaFinal__DualWrite
               value: {{ .Values.omegaFinal.dualWrite | default false | quote }}
+            # Stage D demote gate — omegafinal.vault_pair authoritative for vault
+            # reads. Set true only by RB-OMEGAFINAL-VAULT-DEMOTE-001 via gitops
+            # (owner envelope + all demote gates green). Rollback = false.
+            - name: OmegaFinal__VaultAuthoritative
+              value: {{ .Values.omegaFinal.vaultAuthoritative | default false | quote }}
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
