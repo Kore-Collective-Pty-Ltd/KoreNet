@@ -1,0 +1,88 @@
+"""Payment Confirmation Fabric — read-only HTTP surface.
+
+GET /health
+GET /payments/{id}/confirmation        full dimensioned report (spec §74)
+GET /payments/{id}/source-proof        source dimension only
+GET /payments/{id}/nostro              nostro dimension only
+GET /payments/{id}/destination-proof   destination + beneficiary dims
+GET /payments/{id}/reconciliation      reconciliation dimension + breaks
+GET /payments/{id}/evidence            raw evidence refs
+
+Shadow-mode: read-only DB access, no writes, no financial authority.
+Errors route to EventBus/Teams via the estate alert path when configured;
+locally they return honest 5xx/UNKNOWN — never a fabricated confirmation.
+"""
+
+from __future__ import annotations
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
+
+from . import engine, pg_source
+
+app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.0.0")
+
+
+def _report(payment_id: str):
+    try:
+        payment, ev = pg_source.collect(payment_id)
+    except Exception as exc:
+        raise HTTPException(503, f"evidence source unavailable: {exc}") from exc
+    return engine.evaluate(payment, ev)
+
+
+def _dim(rep, *names):
+    return {n: {"state": rep.dimensions[n].state,
+                "evidence": [vars(e) for e in rep.dimensions[n].evidence],
+                "exceptions": rep.dimensions[n].exceptions}
+            for n in names}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "service": "payment-confirmation-fabric"}
+
+
+@app.get("/payments/{payment_id}/confirmation")
+def confirmation(payment_id: str):
+    r = _report(payment_id)
+    if not r.dimensions or (r.overall_state == "UNKNOWN" and not r.uetr):
+        raise HTTPException(404, "payment not found")
+    return {
+        "paymentId": r.payment_id, "uetr": r.uetr, "koreId": r.kore_id,
+        "sourceState": r.source_state, "nostroState": r.nostro_state,
+        "settlementState": r.settlement_state, "destinationState": r.destination_state,
+        "beneficiaryState": r.beneficiary_state,
+        "reconciliationState": r.reconciliation_state,
+        "overallState": r.overall_state,
+        "evidenceIds": r.evidence_ids, "exceptions": r.exceptions,
+        "dimensions": _dim(r, "source", "nostro", "settlement",
+                           "destination", "beneficiary", "reconciliation"),
+    }
+
+
+@app.get("/payments/{payment_id}/source-proof")
+def source_proof(payment_id: str):
+    return _dim(_report(payment_id), "source")
+
+
+@app.get("/payments/{payment_id}/nostro")
+def nostro(payment_id: str):
+    return _dim(_report(payment_id), "nostro")
+
+
+@app.get("/payments/{payment_id}/destination-proof")
+def destination_proof(payment_id: str):
+    return _dim(_report(payment_id), "destination", "beneficiary")
+
+
+@app.get("/payments/{payment_id}/reconciliation")
+def reconciliation(payment_id: str):
+    return _dim(_report(payment_id), "reconciliation")
+
+
+@app.get("/payments/{payment_id}/evidence")
+def evidence(payment_id: str):
+    r = _report(payment_id)
+    return {"paymentId": r.payment_id, "evidenceIds": r.evidence_ids,
+            "dimensions": _dim(r, *r.dimensions.keys())}
