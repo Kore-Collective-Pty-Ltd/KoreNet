@@ -25,8 +25,12 @@ public static class UetrSearchServiceRegistration
         // KoreNow UETR Search
         services.AddScoped<KoreNow.Module.Services.IKoreNowUetrSearchService, KoreNow.Module.Services.KoreNowUetrSearchService>();
 
-        // KoreOrchestrator UETR Search
-        services.AddScoped<KoreOrchestrator.Module.Services.IKoreOrchestratorUetrSearchService, KoreOrchestrator.Module.Services.KoreOrchestratorUetrSearchService>();
+        // KoreOrchestrator UETR Search — registered under both the module-local and the
+        // shared KoreNet.Messaging abstraction so every consumer's optional
+        // IKoreOrchestratorUetrSearchService resolves the local impl in-process.
+        services.AddScoped<KoreOrchestrator.Module.Services.KoreOrchestratorUetrSearchService>();
+        services.AddScoped<KoreOrchestrator.Module.Services.IKoreOrchestratorUetrSearchService>(sp => sp.GetRequiredService<KoreOrchestrator.Module.Services.KoreOrchestratorUetrSearchService>());
+        services.AddScoped<KoreNet.Messaging.Abstractions.IKoreOrchestratorUetrSearchService>(sp => sp.GetRequiredService<KoreOrchestrator.Module.Services.KoreOrchestratorUetrSearchService>());
 
         // KorePay UETR Search
         services.AddScoped<KorePay.Module.Services.IKorePayUetrSearchService, KorePay.Module.Services.KorePayUetrSearchService>();

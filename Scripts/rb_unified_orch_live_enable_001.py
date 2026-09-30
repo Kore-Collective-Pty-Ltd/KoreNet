@@ -413,7 +413,7 @@ def write_armed_state(
         "note": "Live-enablement decision anchor. Scribe anchors this hash on "
         "KoreChain; disarm remains a single human step at all times.",
     }
-    envelope_path = REG_DIR / f"KORECHAIN_DECISION_ENVELOPE_{RUNBOOK_ID}_ARMED.json"
+    envelope_path = OUT_DIR / f"KORECHAIN_DECISION_ENVELOPE_{RUNBOOK_ID}_ARMED.json"
     envelope_path.write_text(json.dumps(envelope, indent=2), encoding="utf-8")
 
     emit(
