@@ -16,7 +16,11 @@ All documents are:
 
 Usage:
     source .venv/bin/activate
+<<<<<<< Updated upstream
     python Scripts/sovereignty_proof/generate_sovereignty_proof.py
+=======
+    python scripts/sovereignty_proof/generate_sovereignty_proof.py
+>>>>>>> Stashed changes
 """
 
 from __future__ import annotations

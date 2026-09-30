@@ -207,7 +207,11 @@ def build_registry(repo_root: Path) -> Dict[str, Any]:
         "metadata": {
             "last_updated": datetime.now(timezone.utc).isoformat(),
             "total_registrations": len(ordered),
+<<<<<<< Updated upstream
             "source": "Scripts/backfill_clearstream_registry.py",
+=======
+            "source": "scripts/backfill_clearstream_registry.py",
+>>>>>>> Stashed changes
         },
         "registrations": ordered,
     }
