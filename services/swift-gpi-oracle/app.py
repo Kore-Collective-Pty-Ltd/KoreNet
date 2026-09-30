@@ -42,12 +42,47 @@ DSN_ENV_KEYS = (
 )
 
 
+_ADO_MAP = {
+    "server": "host", "host": "host", "hostname": "host",
+    "port": "port", "database": "dbname", "initial catalog": "dbname",
+    "user id": "user", "username": "user", "user": "user", "uid": "user",
+    "password": "password", "pwd": "password",
+    "sslmode": "sslmode", "ssl mode": "sslmode",
+    "options": "options",
+}
+
+
+def _normalize_dsn(raw: str) -> str:
+    """ADO.NET-style 'Server=x;Database=y;...' -> libpq keyword DSN.
+    Same shape as payment-confirmation-fabric pg_source._normalize_dsn."""
+    raw = raw.strip()
+    if raw.startswith("postgres"):
+        return raw
+    if "=" in raw and ";" not in raw:
+        return raw
+    parts = {}
+    for kv in raw.split(";"):
+        if "=" not in kv:
+            continue
+        k, v = kv.split("=", 1)
+        k = _ADO_MAP.get(k.strip().lower())
+        if k:
+            parts[k] = v.strip()
+    if "sslmode" in parts and parts["sslmode"].lower() == "require":
+        parts["sslmode"] = "require"
+
+    def _q(v: str) -> str:
+        return "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+    return " ".join(f"{k}={_q(v)}" for k, v in parts.items())
+
+
 def _conn():
     raw = next((os.environ.get(k) for k in DSN_ENV_KEYS if os.environ.get(k)), None)
     if not raw:
         raise HTTPException(503, "no PG connection string — fail closed")
     return psycopg2.connect(
-        raw,
+        _normalize_dsn(raw),
         options="-c default_transaction_read_only=on -c statement_timeout=15000",
         cursor_factory=psycopg2.extras.RealDictCursor,
     )
