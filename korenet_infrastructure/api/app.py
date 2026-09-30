@@ -2557,6 +2557,17 @@ def create_app(
     app.include_router(vector_zulu_proxy_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
+
+    # Continental Bridge — OMEGAFINAL umbrella interconnect control plane.
+    # Read-only topology/health/routes; mutations fail closed via KORS gate.
+    from korenet_infrastructure.bridges.continental_bridge.router import (
+        router as continental_bridge_router,
+    )
+
+    app.include_router(
+        continental_bridge_router,
+        dependencies=[Depends(auth_mw.require_auth)],
+    )
     # payment_documentation_router is included WITHOUT a blanket auth dependency so
     # that GET /api/payments/v1/health stays public for CI/CD and ingress probes.
     # Its state-changing POST routes and the document-retrieval GET routes carry
