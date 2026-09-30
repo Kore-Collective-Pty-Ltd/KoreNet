@@ -3,6 +3,7 @@ using KoreNet.API.Services.Fleet;
 using KoreNet.API.Services.Gateway;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Controllers;
 
@@ -20,13 +21,15 @@ public class InternalFabricController : ControllerBase
     private readonly Npgsql.NpgsqlDataSource _dataSource;
     private readonly string? _omegaFinalSqlCs;
     private readonly IConfiguration _configuration;
+    private readonly Fabric.Data.Data.FabricDbContext _fabricDb;
 
     public InternalFabricController(
         ILogger<InternalFabricController> logger,
         IFabricFleetRouteStore routeStore,
         IFabricTransactionStoreQueryService queryService,
         Npgsql.NpgsqlDataSource dataSource,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        Fabric.Data.Data.FabricDbContext fabricDb)
     {
         _logger = logger;
         _routeStore = routeStore;
@@ -34,6 +37,7 @@ public class InternalFabricController : ControllerBase
         _dataSource = dataSource;
         _omegaFinalSqlCs = configuration.GetConnectionString("OmegaFinalSql");
         _configuration = configuration;
+        _fabricDb = fabricDb;
     }
 
     [HttpPost("uv/transition")]
@@ -392,6 +396,50 @@ public class InternalFabricController : ControllerBase
             _logger.LogError(ex, "[InternalFabric] omegafinal.read FAILED query={Query} correlation={CorrelationId}", request.Query, correlationId);
             return StatusCode(500, new { success = false, error = "omegafinal_read_failed", detail = ex.Message, correlationId });
         }
+    }
+
+    /// <summary>
+    /// Re-emits a live vault row through the governed dual-write path: touches
+    /// the source row in Postgres (audit-stamped, no balance/currency change),
+    /// which fires the OmegaFinal mirror interceptor so omegafinal.vault_pair
+    /// converges on the source — including a resolved bankLegRef from the
+    /// vault's active BankAccountPairing. The mirror write is produced by the
+    /// interceptor exactly as for any real vault mutation; nothing is written
+    /// to the mirror directly. Used to repair rows whose mirror fell behind
+    /// (e.g. pre-dual-write pack rows with bankLegRef=NULL).
+    /// </summary>
+    [HttpPost("vault/{vaultId}/reconcile-mirror")]
+    public async Task<IActionResult> ReconcileVaultMirror(string vaultId, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(vaultId))
+            return BadRequest(new { success = false, error = "missing_vault_id" });
+
+        var correlationId = Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
+        var vault = await _fabricDb.Vaults
+            .SingleOrDefaultAsync(v => v.Id == vaultId, ct);
+        if (vault is null)
+            return NotFound(new { success = false, error = "vault_not_found", vaultId, correlationId });
+
+        vault.LastModified = DateTime.UtcNow;
+        vault.AuditTrail =
+            $"{vault.AuditTrail} | {DateTime.UtcNow:O} MIRROR-RECONCILE correlationId={correlationId}";
+        await _fabricDb.SaveChangesAsync(ct);
+
+        _logger.LogInformation(
+            "[InternalFabric] vault reconcile-mirror vault={VaultId} correlation={CorrelationId}",
+            vaultId, correlationId);
+
+        return Ok(new
+        {
+            success = true,
+            failGated = true,
+            vaultId,
+            correlationId,
+            balance = vault.Balance,
+            currency = vault.Currency,
+            mirrored = "via OmegaFinalVaultMirrorInterceptor (dual-write path)",
+            timestamp = DateTime.UtcNow.ToString("O")
+        });
     }
 
     /// <summary>
