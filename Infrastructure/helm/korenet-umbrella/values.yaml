@@ -3518,3 +3518,10 @@ teams-approval-integration:
     minReplicas: 2
     maxReplicas: 6
     targetCPUUtilizationPercentage: 80
+
+# korechain-api subchart: the live pods come from the standalone "korechain-api"
+# release (app.kubernetes.io/instance=korechain-api), not this umbrella release.
+# Pin helmInstance so the rendered korenet-korechain-api Service selects the
+# real endpoints instead of the umbrella's instance label.
+korechain-api:
+  helmInstance: korechain-api
