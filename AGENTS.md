@@ -225,6 +225,11 @@ provisioned live identity. They do not count toward the 53-agent production quor
 | Builder Agent | `.github/agents/builder-agent.agent.md` | Shared runtime; candidate artifacts only; no deployment authority |
 | Deployer Agent | `.github/agents/deployer-agent.agent.md` | Shared runtime; governed runbook adapter; no direct infrastructure mutation tools |
 | Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; shadow mode only |
+| Automation Architect | `.github/agents/automation-architect.agent.md` | Candidate — canonical automation substrate selection; no gated consume or runbook grants |
+| OMEGAFINAL Certification Authority | `.github/agents/omegafinal-certification-authority.agent.md` | Candidate — certification evidence coordination; never self-certifies |
+| OMEGAFINAL Librarian | `.github/agents/omegafinal-librarian.agent.md` | Candidate — OMEGAFINAL Library catalog maintenance; recommends, never alters certified items |
+| OMEGAFINAL Training Director | `.github/agents/omegafinal-training-director.agent.md` | Candidate — curriculum, competency matrix and certification-evidence coordination |
+| Smart Contract Auditor | `.github/agents/smart-contract-auditor.agent.md` | Candidate — contract source/ABI/invariant review; high-risk still requires authorized human review |
 
 ---
 

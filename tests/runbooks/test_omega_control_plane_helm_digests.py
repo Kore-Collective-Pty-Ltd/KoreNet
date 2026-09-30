@@ -49,7 +49,7 @@ def test_orchestrator_renders_probes_on_the_container_http_port():
     documents = list(yaml.safe_load_all(render("koreorchestrator")))
     deployment = next(item for item in documents if item and item["kind"] == "Deployment")
     container = deployment["spec"]["template"]["spec"]["containers"][0]
-    assert next(port for port in container["ports"] if port["name"] == "http")["containerPort"] == 80
+    assert next(port for port in container["ports"] if port["name"] == "http")["containerPort"] == 8080
     for name in ("startupProbe", "livenessProbe", "readinessProbe"):
         probe = container[name]
         assert probe["httpGet"]["port"] == "http"

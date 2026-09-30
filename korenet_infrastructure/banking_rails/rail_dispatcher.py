@@ -655,7 +655,18 @@ class RailDispatcher:
             request.rail_type = rail_override
 
         # Initiate payment
-        response = sender_connector.initiate_payment(request)
+        try:
+            response = sender_connector.initiate_payment(request)
+        except ValueError as exc:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="RAIL_NOT_ALLOWED",
+                status_message=str(exc),
+                error_code="RAIL_NOT_ALLOWED",
+                error_message=str(exc),
+            )
 
         # Record dispatch
         dispatch_record = {
@@ -792,15 +803,9 @@ class RailDispatcher:
                     "source": "banking-rail-dispatcher",
                     "bic": bic,
                     "exceptionType": type(exc).__name__,
-                    "exceptionMessage": str(exc)[:500],
                 }
                 logger.error(json.dumps(failure))
-                try:
-                    _default_publish("korenet-infrastructure-errors", failure)
-                except Exception as pub_exc:  # noqa: BLE001
-                    # Error-reporting is observability, not data: a dead bus must
-                    # not abort the pull cycle for every remaining bank.
-                    logger.error("error-topic publish failed for %s: %s", bic, pub_exc)
+                _default_publish("korenet-infrastructure-errors", failure)
         results = self.ingest_all_ledgers(
             statements, max_workers=max_workers, correlation_id=correlation_id
         )
@@ -844,10 +849,14 @@ class RailDispatcher:
 
     @staticmethod
     def _has_statement_reader(connector: Optional[BankingRailConnector]) -> bool:
+        if connector is None or getattr(connector, "fetch_statement", None) is None:
+            return False
+        # Stubs and duck-typed connectors expose fetch_statement on the
+        # instance only; class-level lookup must not crash on them.
+        class_reader = getattr(type(connector), "fetch_statement", None)
         return (
-            connector is not None
-            and type(connector).fetch_statement
-            is not BankingRailConnector.fetch_statement
+            class_reader is not BankingRailConnector.fetch_statement
+            or class_reader is None
         )
 
     def _statement_connector(self, bic: str) -> Optional[BankingRailConnector]:

@@ -77,6 +77,9 @@ EXCLUDED_DIRS = {
     "Tests",
     "Test",
     "TestResults",
+    # Local-only scratch clone of the repo (git-ignored); scanning it would
+    # double-count every finding.
+    "korenet-fresh",
 }
 
 # C# keywords that a method-signature regex will otherwise match.
