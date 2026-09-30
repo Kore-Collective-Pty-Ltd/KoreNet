@@ -1486,9 +1486,11 @@
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
+          "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
           "Polly": "[8.2.0, )",
           "Polly.Extensions": "[8.2.0, )",
-          "StackExchange.Redis": "[2.7.33, )"
+          "StackExchange.Redis": "[2.7.33, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "korepraetor.module": {

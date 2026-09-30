@@ -29,7 +29,10 @@ RUNBOOK_ID = "sovereign-liquidity-production-deploy-v1"
 EXPECTED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 
 REPO = Path(__file__).resolve().parents[1]
-EVIDENCE = REPO / "evidence" / "sovereign-liquidity"
+EVIDENCE = Path(
+    os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "")
+    or (REPO / "evidence")
+) / "sovereign-liquidity"
 SCRIPTS = REPO / "docs" / "treasury" / "sovereign-liquidity" / "scripts"
 PACK = REPO / "docs" / "treasury" / "sovereign-liquidity"
 
@@ -418,7 +421,7 @@ def _attest_bridge_arm(
 
 
 def _refresh_approval_playbook_report(gate_result: dict[str, Any], correlation_id: str) -> str:
-    report_path = PACK / "APPROVAL_PLAYBOOK_EXECUTION.md"
+    report_path = EVIDENCE / "APPROVAL_PLAYBOOK_EXECUTION.md"
     now = _utcnow()
     gate_rows = "\n".join(
         f"| {g['num']} | {g['label']} | **{g['status']}** |"

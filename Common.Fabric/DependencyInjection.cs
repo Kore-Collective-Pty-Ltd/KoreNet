@@ -70,7 +70,10 @@ namespace Common.Fabric
         {
             services.AddSingleton<IEncryptionService, EncryptionService>();
             services.AddScoped<ILickKeyService, LickKeyService>();
-            services.AddScoped<ILickSigner, LickSigner>();
+            // Singleton: LickSigner is stateless (config-derived key + skew only) and is
+            // consumed by singleton services (ICommandSignatureVerifier, OmegaMasterStateMachine)
+            // — scoped lifetime produced a captive-dependency DI validation failure at startup.
+            services.AddSingleton<ILickSigner, LickSigner>();
 
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
             services.AddScoped<ICISVerificationService, CISVerificationService>();
