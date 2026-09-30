@@ -59,6 +59,16 @@
       "signatureB64": "SQ1M4T82kDvHOFFbaGycTNoBTmsWpAdodHn8LGoNTnKI2vLIGkQHhy9TIpbtM9WwbP2jsZLBQnBBc4XuZBjBBQ==",
       "signedUtc": "2026-09-30T02:12:07.968725Z",
       "signerId": "millicent"
+    },
+    {
+      "signatureB64": "F+ekzQURN2AYuQ0jUId0ozkyIpIsxz8PHkbwxLo+/nQwrSuxzPQj9rhBQCsfCYE+e0GqPf8kxmJ/0T05lvUqBA==",
+      "signedUtc": "2026-09-30T02:14:14.119399Z",
+      "signerId": "brett"
+    },
+    {
+      "signatureB64": "YNAirTp2QkN0R0LwwjYOugCuZWIdxaWtcgiySgu4/uW3ljz3vyYdPgWEiFo4GeaP1+FfbNQJc9ruCS3KHeDIAA==",
+      "signedUtc": "2026-09-30T02:15:12.535183Z",
+      "signerId": "francis-vh"
     }
   ],
   "instructions": [
@@ -70,9 +80,9 @@
     "All three required roles (gbcc-chair, sentinel-witness, scribe) must carry VERIFIED signatures before the arming handler will pass the witness-roles gate."
   ],
   "currentState": {
-    "signaturesPresent": 0,
+    "signaturesPresent": 3,
     "signaturesRequired": 3,
-    "quorumObtained": false
+    "quorumObtained": true
   },
   "registeredUpdatedUtc": "2026-09-30T00:00:00Z"
 }
