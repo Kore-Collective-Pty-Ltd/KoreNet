@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -33,7 +34,7 @@ namespace KoreNet.API.Services
     {
         private const string SourceRef = "\"public\".\"Vaults\"";
 
-        private static readonly ConditionalWeakTable<DbContext, List<(VaultRecord Entity, EntityState State)>> Pending =
+        private static readonly ConditionalWeakTable<DbContext, List<(VaultRecord Entity, EntityState State, string? BankLeg)>> Pending =
             new();
 
         private readonly IConfiguration _configuration;
@@ -54,11 +55,11 @@ namespace KoreNet.API.Services
         {
             if (Enabled && eventData.Context is not null)
             {
-                var touched = new List<(VaultRecord, EntityState)>();
+                var touched = new List<(VaultRecord, EntityState, string?)>();
                 foreach (var e in eventData.Context.ChangeTracker.Entries<VaultRecord>())
                 {
                     if (e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
-                        touched.Add((e.Entity, e.State));
+                        touched.Add((e.Entity, e.State, null));
                 }
                 if (touched.Count > 0)
                     Pending.AddOrUpdate(eventData.Context, touched);
@@ -76,6 +77,17 @@ namespace KoreNet.API.Services
             if (!Pending.TryGetValue(eventData.Context, out var touched) || touched.Count == 0)
                 return saved;
             Pending.Remove(eventData.Context);
+
+            // Resolve each vault's bank leg from its active account pairing so
+            // the mirror row carries bankLegRef/status consistent with the
+            // migration semantics (ACTIVE when a bank leg exists, else ORPHAN).
+            for (var i = 0; i < touched.Count; i++)
+            {
+                if (touched[i].State == EntityState.Deleted)
+                    continue;
+                touched[i] = (touched[i].Entity, touched[i].State,
+                    await ResolveBankLegAsync(eventData.Context, touched[i].Entity.Id, cancellationToken));
+            }
 
             try
             {
@@ -107,13 +119,29 @@ namespace KoreNet.API.Services
             return base.SaveChangesFailedAsync(eventData, cancellationToken);
         }
 
-        private async Task MirrorAsync(List<(VaultRecord Entity, EntityState State)> touched, CancellationToken ct)
+        private static async Task<string?> ResolveBankLegAsync(DbContext context, string vaultId, CancellationToken ct)
+        {
+            var pairing = await context.Set<BankAccountPairing>()
+                .AsNoTracking()
+                .Where(p => p.VaultId == vaultId && p.IsActive)
+                .OrderByDescending(p => p.IsNostroAccount)
+                .ThenByDescending(p => p.LastModified)
+                .Select(p => new { p.NostroAccountReference, p.AccountNumber, p.Id })
+                .FirstOrDefaultAsync(ct);
+            if (pairing is null)
+                return null;
+            return !string.IsNullOrWhiteSpace(pairing.NostroAccountReference) ? pairing.NostroAccountReference
+                : !string.IsNullOrWhiteSpace(pairing.AccountNumber) ? pairing.AccountNumber
+                : pairing.Id;
+        }
+
+        private async Task MirrorAsync(List<(VaultRecord Entity, EntityState State, string? BankLeg)> touched, CancellationToken ct)
         {
             var cs = _configuration.GetConnectionString("OmegaFinalSql")!;
             await using var conn = new SqlConnection(cs);
             await conn.OpenAsync(ct);
 
-            foreach (var (entity, state) in touched)
+            foreach (var (entity, state, bankLeg) in touched)
             {
                 await using var cmd = conn.CreateCommand();
                 cmd.CommandTimeout = 15;
@@ -127,9 +155,11 @@ namespace KoreNet.API.Services
                 }
                 else
                 {
-                    // INSERT writes status=ORPHAN (no bank leg known — reconciled,
-                    // never executed against, matching pack semantics); UPDATE
-                    // preserves the status that banking-state workflow set.
+                    // A resolved bank leg stamps bankLegRef and lifts the row
+                    // to ACTIVE (same semantics the migration pack applied:
+                    // ORPHAN = no bank leg). An unresolved leg leaves any
+                    // existing bankLegRef/status untouched — the mirror never
+                    // demotes a leg it cannot see.
                     // sourceRowSha256 uses the dualwrite| canonical form, which
                     // the Stage D reconciliation gate recomputes to prove a row
                     // flowed through this mirror (pack rows carry pack hashes).
@@ -141,15 +171,18 @@ MERGE omegafinal.vault_pair AS t
 USING (SELECT @id AS vaultPairId) AS s
   ON t.vaultPairId = s.vaultPairId AND t.korenetVaultRef = @ref
 WHEN MATCHED THEN UPDATE SET
-    currency = @ccy, openingBalance = @bal, sourceRowSha256 = @hash
+    currency = @ccy, openingBalance = @bal, sourceRowSha256 = @hash,
+    bankLegRef = COALESCE(@leg, t.bankLegRef),
+    status = CASE WHEN @leg IS NOT NULL AND t.status = 'ORPHAN' THEN 'ACTIVE' ELSE t.status END
 WHEN NOT MATCHED THEN INSERT
     (vaultPairId, bankLegRef, korenetVaultRef, currency, openingBalance, status, sourceRowSha256, packSha)
-    VALUES (@id, NULL, @ref, @ccy, @bal, 'ORPHAN', @hash, @hash);";
+    VALUES (@id, @leg, @ref, @ccy, @bal, CASE WHEN @leg IS NULL THEN 'ORPHAN' ELSE 'ACTIVE' END, @hash, @hash);";
                     cmd.Parameters.AddWithValue("@id", entity.Id);
                     cmd.Parameters.AddWithValue("@ref", SourceRef);
                     cmd.Parameters.AddWithValue("@ccy", (object?)entity.Currency ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@bal", (decimal)entity.Balance);
                     cmd.Parameters.AddWithValue("@hash", RowHash(entity));
+                    cmd.Parameters.AddWithValue("@leg", (object?)bankLeg ?? DBNull.Value);
                 }
 
                 var n = await cmd.ExecuteNonQueryAsync(ct);
