@@ -26,9 +26,8 @@ OUTPUT
   either the sig file or the whole updated document.)
 
 NOTE
-  Your signature is OPTIONAL (board-witness role) â€” it counts toward the
-  quorum but is not one of the three required roles. You sign as
-  Francis van Heerden. Sign in with your francis@korenet.cloud account.
+  Your signature is REQUIRED — you hold the sentinel-witness role on
+  this log. Without it the arming gate cannot pass.
 
 REQUIREMENTS
 - Any Windows machine + a browser. No Python/Node/az needed.
