@@ -376,7 +376,7 @@ generate_korevault_manifests() {
 
   mkdir -p "$MANIFEST_DIR"
 
-  
+
 
   cat <<YAML > "$MANIFEST_DIR/korevault-api-deployment.yaml"
 
@@ -936,7 +936,7 @@ run_e2e() {
 
   API_SVC="korenet-korevault-api.${NS}.svc.cluster.local:80"
 
-  
+
 
   PI_JSON=$(kubectl -n "${NS}" exec -it deployment/korenet-korevault-api --\
 
@@ -1099,4 +1099,3 @@ echo "- Compatible with KoreNet's monitoring and observability stack"
 
 
 exit 0
-

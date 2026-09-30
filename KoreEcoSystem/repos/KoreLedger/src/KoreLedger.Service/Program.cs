@@ -113,4 +113,3 @@ record PostEntryRequest(
     string? Narrative = null);
 
 record SetCreditLimitRequest(decimal Limit);
-

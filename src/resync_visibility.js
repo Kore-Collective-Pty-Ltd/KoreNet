@@ -41,7 +41,7 @@ async function clearAdministrativeHolds(pid, uetr) {
   const exists = await db.tableExists('public', 'account_holds');
   if (!exists) return { cleared: 0, skipped: true };
   const result = await db.result(`
-    UPDATE account_holds 
+    UPDATE account_holds
     SET active=false, cleared_by='resync', cleared_at=now()
     WHERE pid=$1 AND uetr=$2 AND active=true AND regulatory=false
   `, [pid, uetr], r => r.rowCount);
@@ -117,4 +117,3 @@ async function resync(pid, uetr, dda, amount, currency) {
 
 const { pid, uetr, dda, amount, currency } = args;
 resync(args.pid, args.uetr, args.dda, args.amount || 0, args.currency || 'USD');
-

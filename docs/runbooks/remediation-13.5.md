@@ -135,4 +135,3 @@ TLS/HTTP2/gRPC hardening (GitOps)
   - kubectl get ingress -A -o yaml | grep -n 'secretName: wildcardcloudcert'
 
   - curl -k https://api.korenet.cloud/health (HTTP2/TLS)
-
