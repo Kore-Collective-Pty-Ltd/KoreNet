@@ -172,6 +172,10 @@ spec:
         spec:
           serviceAccountName: mcp-runbook-executor-sa
           restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            fsGroup: 1000
           containers:
             - name: verdict
               image: korenetsacr.azurecr.io/mcp/runbook-executor:genesis.16

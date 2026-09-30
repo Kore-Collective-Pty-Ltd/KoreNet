@@ -39,10 +39,14 @@ def _report(payment_id: str):
 
 
 def _dim(rep, *names):
-    return {n: {"state": rep.dimensions[n].state,
-                "evidence": [vars(e) for e in rep.dimensions[n].evidence],
-                "exceptions": rep.dimensions[n].exceptions}
-            for n in names}
+    return {
+        n: {
+            "state": rep.dimensions[n].state,
+            "evidence": [vars(e) for e in rep.dimensions[n].evidence],
+            "exceptions": rep.dimensions[n].exceptions,
+        }
+        for n in names
+    }
 
 
 @app.get("/health")
@@ -61,15 +65,27 @@ def confirmation(payment_id: str):
     if not r.dimensions or (r.overall_state == "UNKNOWN" and not r.uetr):
         raise HTTPException(404, "payment not found")
     return {
-        "paymentId": r.payment_id, "uetr": r.uetr, "koreId": r.kore_id,
-        "sourceState": r.source_state, "nostroState": r.nostro_state,
-        "settlementState": r.settlement_state, "destinationState": r.destination_state,
+        "paymentId": r.payment_id,
+        "uetr": r.uetr,
+        "koreId": r.kore_id,
+        "sourceState": r.source_state,
+        "nostroState": r.nostro_state,
+        "settlementState": r.settlement_state,
+        "destinationState": r.destination_state,
         "beneficiaryState": r.beneficiary_state,
         "reconciliationState": r.reconciliation_state,
         "overallState": r.overall_state,
-        "evidenceIds": r.evidence_ids, "exceptions": r.exceptions,
-        "dimensions": _dim(r, "source", "nostro", "settlement",
-                           "destination", "beneficiary", "reconciliation"),
+        "evidenceIds": r.evidence_ids,
+        "exceptions": r.exceptions,
+        "dimensions": _dim(
+            r,
+            "source",
+            "nostro",
+            "settlement",
+            "destination",
+            "beneficiary",
+            "reconciliation",
+        ),
     }
 
 
@@ -96,23 +112,36 @@ def nostro_expectation(payment_id: str):
     entries = ev.get("statement_entries", [])
     state, hit = nostro.match(exp, entries)
     dexp = nostro.destination_expectation(payment or {})
-    return {"expectation": asdict(exp), "matchState": state.value,
-            "matchedEntry": hit, "observedEntries": len(entries),
-            "destinationExpectation": asdict(dexp) if dexp else None}
+    return {
+        "expectation": asdict(exp),
+        "matchState": state.value,
+        "matchedEntry": hit,
+        "observedEntries": len(entries),
+        "destinationExpectation": asdict(dexp) if dexp else None,
+    }
 
 
 @app.get("/nostro/expectations")
 def nostro_expectations(window_h: int = 72, limit: int = 500):
     """Fleet view: expected vs observed nostro movement for all open payments."""
-    import psycopg2, os
-    raw = next((os.environ.get(e) for e in
-                ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING")), None)
+    import os
+
+    import psycopg2
+
+    raw = next(
+        (
+            os.environ.get(e)
+            for e in ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING")
+        ),
+        None,
+    )
     if not raw:
         raise HTTPException(503, "no PG connection string — fail closed")
     try:
-        conn = psycopg2.connect(pg_source._normalize_dsn(raw),
-                                options="-c default_transaction_read_only=on "
-                                        "-c statement_timeout=30000")
+        conn = psycopg2.connect(
+            pg_source._normalize_dsn(raw),
+            options="-c default_transaction_read_only=on " "-c statement_timeout=30000",
+        )
     except Exception as exc:
         raise HTTPException(503, f"evidence source unavailable: {exc}") from exc
     try:
@@ -121,6 +150,7 @@ def nostro_expectations(window_h: int = 72, limit: int = 500):
     finally:
         conn.close()
     from datetime import date
+
     today = date.today().isoformat()
     out = []
     for p in payments:
@@ -128,20 +158,32 @@ def nostro_expectations(window_h: int = 72, limit: int = 500):
         if not exp:
             continue
         state, _ = nostro.match(exp, entries)
-        overdue = (state == nostro.MatchState.UNMATCHED_EXPECTED
-                   and bool(exp.value_date_expected)
-                   and exp.value_date_expected < today)
-        out.append({"koreId": p.get("kore_id"), "uetr": str(p.get("uetr") or ""),
-                    "expectation": asdict(exp), "matchState": state.value,
-                    "overdue": overdue})
+        overdue = (
+            state == nostro.MatchState.UNMATCHED_EXPECTED
+            and bool(exp.value_date_expected)
+            and exp.value_date_expected < today
+        )
+        out.append(
+            {
+                "koreId": p.get("kore_id"),
+                "uetr": str(p.get("uetr") or ""),
+                "expectation": asdict(exp),
+                "matchState": state.value,
+                "overdue": overdue,
+            }
+        )
     counts = {}
     overdue_n = 0
     for o in out:
         counts[o["matchState"]] = counts.get(o["matchState"], 0) + 1
         overdue_n += 1 if o["overdue"] else 0
-    return {"payments": len(out), "observedEntries": len(entries),
-            "overdueExpectations": overdue_n,
-            "matchStateCounts": counts, "expectations": out}
+    return {
+        "payments": len(out),
+        "observedEntries": len(entries),
+        "overdueExpectations": overdue_n,
+        "matchStateCounts": counts,
+        "expectations": out,
+    }
 
 
 @app.get("/payments/{payment_id}/destination-proof")
@@ -157,5 +199,8 @@ def reconciliation(payment_id: str):
 @app.get("/payments/{payment_id}/evidence")
 def evidence(payment_id: str):
     r = _report(payment_id)
-    return {"paymentId": r.payment_id, "evidenceIds": r.evidence_ids,
-            "dimensions": _dim(r, *r.dimensions.keys())}
+    return {
+        "paymentId": r.payment_id,
+        "evidenceIds": r.evidence_ids,
+        "dimensions": _dim(r, *r.dimensions.keys()),
+    }

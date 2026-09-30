@@ -25,11 +25,11 @@ from fastapi.staticfiles import StaticFiles
 
 from .agents import AgentRegistry
 from .brain import BrainFabric, twin_presence_id
-from .entra_auth import EntraTokenValidator
 from .claim_provenance import enforce as enforce_claim_provenance
 from .cognitive import CognitiveClient, CognitiveError
 from .config import get_settings
 from .connectors import ConnectorStore
+from .entra_auth import EntraTokenValidator
 from .eventbus import EventBusClient
 from .files import FileStore
 from .llm import ChatMessage, LlmClient, resolve_model_request
@@ -205,7 +205,8 @@ async def _entra_auth_mw(request: Request, call_next):
             path=request.url.path,
         )
         await eventbus.publish_event(
-            "KRPT.CHAT.LOGIN_FAILURE", {"reason": "missing_bearer", "path": request.url.path}
+            "KRPT.CHAT.LOGIN_FAILURE",
+            {"reason": "missing_bearer", "path": request.url.path},
         )
         return JSONResponse(
             status_code=401,

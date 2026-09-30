@@ -31,8 +31,8 @@ never 500s the page. No external dependencies.
 
 from __future__ import annotations
 
-import json
 import importlib.util
+import json
 import os
 import re
 import tempfile
@@ -148,7 +148,9 @@ def register_ux(
 
     if enable_benjii_search and "benjii_search_bar" not in app.blueprints:
         module_path = Path(__file__).with_name("benjii_search_bar.py")
-        spec = importlib.util.spec_from_file_location("kore_ux_benjii_search", module_path)
+        spec = importlib.util.spec_from_file_location(
+            "kore_ux_benjii_search", module_path
+        )
         if spec is None or spec.loader is None:
             raise RuntimeError("Benjii search module could not be loaded")
         module = importlib.util.module_from_spec(spec)
@@ -165,24 +167,34 @@ def register_ux(
     @app.route("/static/kore-ux.css")
     @app.route("/benjii-search/widget.css")
     def _kore_ux_css():  # pragma: no cover - static bytes
-        if request.path.startswith("/benjii-search/") and "benjii_search_bar" in app.blueprints:
+        if (
+            request.path.startswith("/benjii-search/")
+            and "benjii_search_bar" in app.blueprints
+        ):
             return app.view_functions["benjii_search_bar.widget_css"]()
-        return Response(_CSS, mimetype="text/css",
-                        headers={"Cache-Control": "public, max-age=3600"})
+        return Response(
+            _CSS, mimetype="text/css", headers={"Cache-Control": "public, max-age=3600"}
+        )
 
     @app.route("/static/kore-ux.js")
     @app.route("/benjii-search/widget.js")
     def _kore_ux_js():  # pragma: no cover - static bytes
-        if request.path.startswith("/benjii-search/") and "benjii_search_bar" in app.blueprints:
+        if (
+            request.path.startswith("/benjii-search/")
+            and "benjii_search_bar" in app.blueprints
+        ):
             return app.view_functions["benjii_search_bar.widget_js"]()
-        return Response(_JS, mimetype="application/javascript",
-                        headers={"Cache-Control": "public, max-age=3600"})
+        return Response(
+            _JS,
+            mimetype="application/javascript",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
 
     # -- HTML injection -----------------------------------------------------
     _TAG = (
         '<link rel="stylesheet" href="/static/kore-ux.css">'
         '<script>(function(){try{var p=localStorage.getItem("kore-theme");'
-        'if(!p){var m=document.cookie.match(/(?:^|; )kore_theme=([^;]+)/);'
+        "if(!p){var m=document.cookie.match(/(?:^|; )kore_theme=([^;]+)/);"
         'p=m?decodeURIComponent(m[1]):"system";}'
         'var e=p==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;'
         'document.documentElement.setAttribute("data-theme",e);'
@@ -220,7 +232,9 @@ def register_ux(
             limit = 8
         limit = max(1, min(limit, 50))
         if len(q) < 2 or not search_provider:
-            return jsonify({"results": [], "provider_available": search_provider is not None})
+            return jsonify(
+                {"results": [], "provider_available": search_provider is not None}
+            )
         try:
             return jsonify({"results": list(search_provider(q, limit))[:limit]})
         except Exception:
@@ -233,12 +247,15 @@ def register_ux(
                 return list(notification_provider())
             except Exception:
                 return []
-        return [{
-            "id": "welcome", "severity": "info",
-            "title": f"Welcome to {service_name}",
-            "body": "Press ⌘K to search, ? for shortcuts.",
-            "timestamp": _now_iso(),
-        }]
+        return [
+            {
+                "id": "welcome",
+                "severity": "info",
+                "title": f"Welcome to {service_name}",
+                "body": "Press ⌘K to search, ? for shortcuts.",
+                "timestamp": _now_iso(),
+            }
+        ]
 
     @app.route("/api/portal/notifications")
     def _kore_ux_notifs():
@@ -278,12 +295,15 @@ def register_ux(
             return jsonify({"ok": False, "error": "id_required"}), 400
         favs = [f for f in data.get("favorites", []) if f.get("id") != fid]
         if request.method == "POST":
-            favs.insert(0, {
-                "id": fid,
-                "title": str(payload.get("title") or fid)[:200],
-                "href": str(payload.get("href") or "")[:500],
-                "added": _now_iso(),
-            })
+            favs.insert(
+                0,
+                {
+                    "id": fid,
+                    "title": str(payload.get("title") or fid)[:200],
+                    "href": str(payload.get("href") or "")[:500],
+                    "added": _now_iso(),
+                },
+            )
         data["favorites"] = favs[:100]
         store.write(viewer, data)
         return jsonify({"ok": True, "favorites": data["favorites"]})

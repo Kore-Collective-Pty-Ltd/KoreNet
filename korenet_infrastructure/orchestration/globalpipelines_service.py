@@ -166,9 +166,7 @@ async def readiness() -> JSONResponse:
     # or reroute. 503 only when the orchestrator itself is not doing its job
     # (startup failure, not running, or has never completed a cycle).
     fatal = (
-        startup_error is not None
-        or not status["running"]
-        or status["cycle_count"] == 0
+        startup_error is not None or not status["running"] or status["cycle_count"] == 0
     )
     degraded_checks: dict[str, object] = {}
     if not status["publication_healthy"]:
@@ -185,7 +183,9 @@ async def readiness() -> JSONResponse:
 
     payload = {
         "ready": not fatal,
-        "status": "not-ready" if fatal else ("degraded" if degraded_checks else "ready"),
+        "status": (
+            "not-ready" if fatal else ("degraded" if degraded_checks else "ready")
+        ),
         "service": "globalpipelines",
         "shadowMode": True,
         "initializing": not status["running"] and startup_error is None,

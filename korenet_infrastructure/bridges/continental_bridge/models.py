@@ -1,8 +1,9 @@
 """Continental Bridge domain models — canonical types for the bridge estate."""
+
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
@@ -30,6 +31,7 @@ class HealthState(str, Enum):
 
 class CapabilityState(str, Enum):
     """Explicit capability truth — never inferred, never fabricated."""
+
     SUPPORTED = "SUPPORTED"
     UNSUPPORTED = "UNSUPPORTED"
     NOT_CONFIGURED = "NOT_CONFIGURED"
@@ -53,6 +55,7 @@ class NodeType(str, Enum):
 class SettlementState(str, Enum):
     """External settlement truth. Internal ledger finality is NOT
     external settlement — states are never promoted without evidence."""
+
     REQUESTED = "REQUESTED"
     VALIDATED = "VALIDATED"
     AUTHORIZED = "AUTHORIZED"
@@ -86,6 +89,7 @@ class RetryClass(str, Enum):
 @dataclass
 class MessageEnvelope:
     """Canonical bridge message envelope."""
+
     messageId: str = field(default_factory=lambda: str(uuid.uuid4()))
     messageType: str = ""
     version: str = "1.0"
@@ -133,7 +137,9 @@ class BankCapability:
     operationalState: CapabilityState = CapabilityState.UNKNOWN
 
     def supports(self, capability: str) -> bool:
-        return capability in self.supportedProtocols or capability in self.supportedRails
+        return (
+            capability in self.supportedProtocols or capability in self.supportedRails
+        )
 
 
 @dataclass

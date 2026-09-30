@@ -32,14 +32,22 @@ DISABLE_ENV = "RUNBOOK_DISABLE_CSRB_DISBURSEMENT"
 
 PAIRING_PATH = os.environ.get(
     "CSRB_VAULT_PAIRING_PATH",
-    str(Path(__file__).resolve().parent.parent
-        / "config" / "vaults" / "csrb-currency-vault-pairing.v1.yaml"),
+    str(
+        Path(__file__).resolve().parent.parent
+        / "config"
+        / "vaults"
+        / "csrb-currency-vault-pairing.v1.yaml"
+    ),
 )
 
 REGISTER_PATH = os.environ.get(
     "CSRB_REGISTER_PATH",
-    str(Path(__file__).resolve().parent.parent
-        / "config" / "blockchain" / "csrb-allocation-register.v1.json"),
+    str(
+        Path(__file__).resolve().parent.parent
+        / "config"
+        / "blockchain"
+        / "csrb-allocation-register.v1.json"
+    ),
 )
 EVIDENCE_DIR = Path(os.environ.get("KORENET_EVIDENCE_DIR", ".tmp/evidence"))
 PAYROLL_EXTRACT = os.environ.get("PAYROLL_ROSTER_EXTRACT")  # path to CRM roster JSON
@@ -51,8 +59,11 @@ def _verify_seal(doc: dict, label: str) -> None:
     seal = doc.get("seal") or {}
     if not str(seal.get("status", "")).startswith("SEALED"):
         raise SystemExit(f"FAIL-CLOSED: {label} is not sealed — refuse to disburse")
-    canon = json.dumps({k: v for k, v in doc.items() if k != "seal"},
-                       sort_keys=True, separators=(",", ":"))
+    canon = json.dumps(
+        {k: v for k, v in doc.items() if k != "seal"},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
     if hashlib.sha256(canon.encode()).hexdigest() != seal.get("sha256"):
         raise SystemExit(f"FAIL-CLOSED: {label} sha256 mismatch — tampered or amended")
 
@@ -60,6 +71,7 @@ def _verify_seal(doc: dict, label: str) -> None:
 def _load_register() -> dict:
     reg = json.loads(Path(REGISTER_PATH).read_text(encoding="utf-8"))
     _verify_seal(reg, "register")
+
     # Sealed layers merge in after v1.0 — never mutate the sealed files.
     # Dedupe by allocation id; latest layer wins so amended beneficiaries
     # fully shadow the earlier records (same semantics as the letter set).
@@ -74,10 +86,12 @@ def _load_register() -> dict:
 
     merged = {a["id"]: a for a in reg.get("allocations", []) if a.get("id")}
 
-    additions_path = Path(os.environ.get(
-        "CSRB_ADDITIONS_PATH",
-        str(Path(REGISTER_PATH).with_name("csrb-allocation-register.v1.1.json")),
-    ))
+    additions_path = Path(
+        os.environ.get(
+            "CSRB_ADDITIONS_PATH",
+            str(Path(REGISTER_PATH).with_name("csrb-allocation-register.v1.1.json")),
+        )
+    )
     if additions_path.is_file():
         additions = json.loads(additions_path.read_text(encoding="utf-8"))
         _verify_seal(additions, "v1.1 additions")
@@ -89,16 +103,22 @@ def _load_register() -> dict:
     # All sealed amendment layers, applied in version order — each must
     # reference the base register seal; latest layer wins on ID collision.
     amend_paths = sorted(
-        Path(REGISTER_PATH).parent.glob("csrb-allocation-register.v1.*-amendments.json"),
+        Path(REGISTER_PATH).parent.glob(
+            "csrb-allocation-register.v1.*-amendments.json"
+        ),
         key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)[:2]],
     )
     for amend_path in amend_paths:
         amend = json.loads(amend_path.read_text(encoding="utf-8"))
         _verify_seal(amend, amend_path.name)
         if amend.get("amends") != (reg.get("seal") or {}).get("sha256"):
-            raise SystemExit(f"FAIL-CLOSED: {amend_path.name} does not reference this register seal")
+            raise SystemExit(
+                f"FAIL-CLOSED: {amend_path.name} does not reference this register seal"
+            )
         _merge(amend.get("allocations", []))
-        reg.setdefault("appliedAmendments", {})[amend_path.name] = (amend.get("seal") or {}).get("sha256")
+        reg.setdefault("appliedAmendments", {})[amend_path.name] = (
+            amend.get("seal") or {}
+        ).get("sha256")
 
     reg["allocations"] = sorted(merged.values(), key=lambda e: e["id"])
     return reg
@@ -116,8 +136,9 @@ def _load_pairings() -> dict:
     if not path.is_file():
         return {}
     doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    return {p["allocationId"]: p for p in doc.get("pairings", [])
-            if p.get("allocationId")}
+    return {
+        p["allocationId"]: p for p in doc.get("pairings", []) if p.get("allocationId")
+    }
 
 
 def _is_executable(entry: dict) -> tuple[bool, str]:
@@ -150,36 +171,65 @@ def main() -> int:
     for entry in allocations:
         ok, why = _is_executable(entry)
         if not ok:
-            skipped.append({"id": entry.get("id"), "beneficiary": entry.get("beneficiary"), "reason": why})
+            skipped.append(
+                {
+                    "id": entry.get("id"),
+                    "beneficiary": entry.get("beneficiary"),
+                    "reason": why,
+                }
+            )
             continue
         pairing = pairings.get(entry.get("id"))
-        if (pairing is None or not pairing.get("vaultId")
-                or str(pairing["vaultId"]).startswith(("UNPAIRED", "PENDING"))):
-            skipped.append({"id": entry.get("id"), "beneficiary": entry.get("beneficiary"),
-                            "reason": "no vault pairing on record"})
+        if (
+            pairing is None
+            or not pairing.get("vaultId")
+            or str(pairing["vaultId"]).startswith(("UNPAIRED", "PENDING"))
+        ):
+            skipped.append(
+                {
+                    "id": entry.get("id"),
+                    "beneficiary": entry.get("beneficiary"),
+                    "reason": "no vault pairing on record",
+                }
+            )
             continue
-        plan.append({
-            "allocationId": entry.get("id"),
-            "beneficiary": entry.get("beneficiary"),
-            "amount": entry.get("amount"),
-            "currency": entry.get("currency"),
-            **({"currencySplit": entry["currencySplit"]} if entry.get("currencySplit") else {}),
-            "receivingVault": pairing["vaultId"],
-            "pairedWallet": pairing.get("pairedWallet")
-                            or f"{pairing.get('bic', 'UNROUTED')}-PAIRED-{entry.get('id')}",
-            "vaultBank": pairing.get("bank"),
-            "vaultPairingRef": pairing.get("pairingRef"),
-            "instruction": "vault-credit + paired-wallet-funding",
-            "priority": "URGENT" if "URGENT" in str(entry.get("priority", "")) else "STANDARD",
-        })
+        plan.append(
+            {
+                "allocationId": entry.get("id"),
+                "beneficiary": entry.get("beneficiary"),
+                "amount": entry.get("amount"),
+                "currency": entry.get("currency"),
+                **(
+                    {"currencySplit": entry["currencySplit"]}
+                    if entry.get("currencySplit")
+                    else {}
+                ),
+                "receivingVault": pairing["vaultId"],
+                "pairedWallet": pairing.get("pairedWallet")
+                or f"{pairing.get('bic', 'UNROUTED')}-PAIRED-{entry.get('id')}",
+                "vaultBank": pairing.get("bank"),
+                "vaultPairingRef": pairing.get("pairingRef"),
+                "instruction": "vault-credit + paired-wallet-funding",
+                "priority": (
+                    "URGENT"
+                    if "URGENT" in str(entry.get("priority", ""))
+                    else "STANDARD"
+                ),
+            }
+        )
 
     # payroll roster-derived amount
     payroll = [a for a in allocations if "COMPUTED" in str(a.get("amount"))]
     if payroll and PAYROLL_EXTRACT and Path(PAYROLL_EXTRACT).exists():
         roster = json.loads(Path(PAYROLL_EXTRACT).read_text(encoding="utf-8"))
-        plan.append({"allocationId": payroll[0]["id"], "computedFrom": "CRM roster",
-                     "headcount": len(roster) if isinstance(roster, list) else "unknown",
-                     "priority": "URGENT"})
+        plan.append(
+            {
+                "allocationId": payroll[0]["id"],
+                "computedFrom": "CRM roster",
+                "headcount": len(roster) if isinstance(roster, list) else "unknown",
+                "priority": "URGENT",
+            }
+        )
 
     result = {
         "runbook": RUNBOOK_ID,
