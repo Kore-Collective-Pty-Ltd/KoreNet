@@ -6,7 +6,7 @@ global:
     vaultUri: "https://koreconfigsa.vault.azure.net"
 
 image:
-  registry: korenetsaacr.azurecr.io
+  registry: korenetsacr.azurecr.io
   pullPolicy: Always
   tag: "7.7.7"
 
@@ -76,5 +76,5 @@ config:
     minRollingSlaScoreToStayExecutionEnabled: "90"
 
 serviceBus:
-  connectionStringSecretName: korenet-servicebus-connection
-  connectionStringSecretKey: connectionString
+  connectionStringSecretName: korenet-secrets
+  connectionStringSecretKey: ServiceBus__ConnectionString
