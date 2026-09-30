@@ -132,7 +132,7 @@ spec:
             sizeLimit: 16Mi
       containers:
         - name: fnb-agent-node
-          image: korenetsacr.azurecr.io/fnb-agent-node:1.1.0
+          image: korenetsacr.azurecr.io/fnb-agent-node:1.1.3
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -213,6 +213,18 @@ spec:
                 secretKeyRef:
                   name: fnb-agent-node-secrets
                   key: vaultReference
+                  optional: true
+            - name: FNB_INWARD_CONFIRMATION_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: fnb-agent-node-config
+                  key: FNB_INWARD_CONFIRMATION_URL
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: iciWebhookSecret
                   optional: true
           volumeMounts:
             - name: tmp
