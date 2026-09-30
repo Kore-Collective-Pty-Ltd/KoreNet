@@ -21,6 +21,33 @@ import psycopg2.extras
 
 _CONN_ENV = ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING")
 
+# ADO.NET-style connstrings (Host=;Database=;Username=;Password=;Ssl Mode=)
+# must be normalised to libpq keyword format for psycopg2.
+_ADO_MAP = {"host": "host", "server": "host", "port": "port",
+            "database": "dbname", "username": "user", "user id": "user",
+            "userid": "user", "password": "password", "pwd": "password",
+            "ssl mode": "sslmode", "sslmode": "sslmode",
+            "trust server certificate": "trust_server_certificate"}
+
+
+def _normalize_dsn(raw: str) -> str:
+    raw = raw.strip()
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return raw
+    parts = {}
+    for kv in raw.split(";"):
+        if "=" not in kv:
+            continue
+        k, v = kv.split("=", 1)
+        k = _ADO_MAP.get(k.strip().lower())
+        if k:
+            parts[k] = v.strip()
+    if "sslmode" in parts and parts["sslmode"].lower() == "require":
+        parts["sslmode"] = "require"
+    def _q(v: str) -> str:
+        return "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'"
+    return " ".join(f"{k}={_q(v)}" for k, v in parts.items() if v)
+
 PAYMENT_SQL = """
 SELECT * FROM railsync.canonical_payment
 WHERE uetr::text = %(key)s OR kore_id = %(key)s OR id::text = %(key)s
@@ -55,8 +82,9 @@ def collect(key: str) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]]]:
     dsn = next((os.environ[e] for e in _CONN_ENV if os.environ.get(e)), None)
     if not dsn:
         raise RuntimeError("no PG connection string in env — fail closed")
-    conn = psycopg2.connect(dsn, options="-c default_transaction_read_only=on "
-                                          "-c statement_timeout=15000")
+    conn = psycopg2.connect(_normalize_dsn(dsn),
+                            options="-c default_transaction_read_only=on "
+                                    "-c statement_timeout=15000")
     try:
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
         cur.execute(PAYMENT_SQL, {"key": key})
