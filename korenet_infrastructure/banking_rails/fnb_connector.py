@@ -21,6 +21,7 @@ import hmac
 import json
 import logging
 import os
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
@@ -347,6 +348,13 @@ class FNBConnector(BankingRailConnector):
     # Authentication
     # ------------------------------------------------------------------
 
+    @staticmethod
+    def _transient(result: dict) -> bool:
+        """Transport drops (status 0) and gateway 5xx are worth retrying;
+        4xx auth/contract errors are definitive — never retried."""
+        status = result.get("status_code") or 0
+        return status == 0 or status >= 500
+
     def _authenticate(self) -> None:
         """Obtain OAuth2 access token from FNB API."""
         if (
@@ -365,6 +373,16 @@ class FNBConnector(BankingRailConnector):
         if scope:
             form["scope"] = scope
         result = self._http_post_form(FNB_AUTH_URL, form, timeout=10)
+        for attempt in range(3):
+            if result["ok"] or not self._transient(result):
+                break
+            logger.warning(
+                "FNB auth transient failure (HTTP %s) — retry %d/3",
+                result.get("status_code"),
+                attempt + 1,
+            )
+            time.sleep(2 * (attempt + 1))
+            result = self._http_post_form(FNB_AUTH_URL, form, timeout=10)
         if not result["ok"]:
             raise ConnectionError(
                 f"FNB auth failed: HTTP {result['status_code']} — {result['body']}"
@@ -461,6 +479,18 @@ class FNBConnector(BankingRailConnector):
         }
         url = f"{FNB_API_BASE}/statements/retrieveStatement/v1/"
         result = self._http_post_json(url, payload, token=self._oauth_token or "")
+        for attempt in range(3):
+            if result.get("ok") or not self._transient(result):
+                break
+            logger.warning(
+                "FNB statement fetch transient failure (HTTP %s) — retry %d/3",
+                result.get("status_code"),
+                attempt + 1,
+            )
+            time.sleep(2 * (attempt + 1))
+            result = self._http_post_json(
+                url, payload, token=self._oauth_token or ""
+            )
         if not result.get("ok"):
             raise ConnectionError(
                 f"FNB statement fetch failed for {account}: "
