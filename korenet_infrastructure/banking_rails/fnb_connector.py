@@ -145,14 +145,20 @@ class FNBConnector(BankingRailConnector):
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": VERSION,
         }
+        mtls_cert = self._resolve_mtls_cert()
         try:
             from urllib.parse import urlencode
 
             import requests
 
-            resp = requests.post(
-                url, data=urlencode(form_data), headers=headers, timeout=timeout
-            )
+            kwargs: Dict[str, Any] = {
+                "data": urlencode(form_data),
+                "headers": headers,
+                "timeout": timeout,
+            }
+            if mtls_cert:
+                kwargs["cert"] = mtls_cert
+            resp = requests.post(url, **kwargs)
             try:
                 body = resp.json()
             except Exception:
@@ -164,12 +170,16 @@ class FNBConnector(BankingRailConnector):
                 _req_exc,
             )
         try:
+            import ssl
             import urllib.parse
             import urllib.request
 
             data = urllib.parse.urlencode(form_data).encode()
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            ctx = ssl.create_default_context()
+            if mtls_cert:
+                ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -200,10 +210,18 @@ class FNBConnector(BankingRailConnector):
         bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
+        mtls_cert = self._resolve_mtls_cert()
         try:
             import requests
 
-            resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+            kwargs: Dict[str, Any] = {
+                "json": payload,
+                "headers": headers,
+                "timeout": timeout,
+            }
+            if mtls_cert:
+                kwargs["cert"] = mtls_cert
+            resp = requests.post(url, **kwargs)
             try:
                 body = resp.json()
             except Exception:
@@ -215,11 +233,15 @@ class FNBConnector(BankingRailConnector):
                 _req_exc,
             )
         try:
+            import ssl
             import urllib.request
 
             data = json.dumps(payload).encode()
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            ctx = ssl.create_default_context()
+            if mtls_cert:
+                ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -233,10 +255,14 @@ class FNBConnector(BankingRailConnector):
         bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
+        mtls_cert = self._resolve_mtls_cert()
         try:
             import requests
 
-            resp = requests.get(url, headers=headers, timeout=timeout)
+            kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout}
+            if mtls_cert:
+                kwargs["cert"] = mtls_cert
+            resp = requests.get(url, **kwargs)
             try:
                 body = resp.json()
             except Exception:
@@ -248,10 +274,14 @@ class FNBConnector(BankingRailConnector):
                 _req_exc,
             )
         try:
+            import ssl
             import urllib.request
 
             req = urllib.request.Request(url, headers=headers, method="GET")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            ctx = ssl.create_default_context()
+            if mtls_cert:
+                ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:

@@ -120,12 +120,13 @@ def test_health_is_up_even_when_unprovisioned():
     assert response.json()["status"] == "ok"
 
 
-def test_readyz_fails_closed_and_names_the_gaps():
+def test_readyz_reports_degraded_and_names_the_gaps():
     edge_app._config = _config()
     response = TestClient(edge_app.app).get("/readyz")
-    assert response.status_code == 503
+    assert response.status_code == 200
     body = response.json()
-    assert body["status"] == "not-ready"
+    assert body["status"] == "degraded"
+    assert body["degraded"] is True
     assert body["transportConfigured"] is False
     assert body["transportMode"] == "none"
     assert body["unmetRequirements"]
@@ -147,6 +148,8 @@ def test_proxy_refuses_with_503_and_marks_not_forwarded():
     # a refusal must never look like a settled transfer
     assert "transferId" not in body
     assert "status" not in body
+    # and it must signal the universal-settlement reroute path
+    assert body["reroute"]["via"] == "universal-settlement"
 
 
 def test_load_config_defaults_are_failclosed(monkeypatch):
