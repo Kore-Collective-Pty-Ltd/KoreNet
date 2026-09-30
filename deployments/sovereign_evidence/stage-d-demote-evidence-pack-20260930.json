@@ -1,0 +1,99 @@
+{
+ "record": "stage-d-demote-evidence-pack",
+ "version": "0.2.0",
+ "correlationId": "STAGED-EVIDENCE-20260930",
+ "capturedAt": "2026-09-30T05:30:00Z",
+ "supersedes": "stage-d-demote-evidence-pack-20260929.json (0.1.0-scaffold)",
+ "migrationManifestSha256": "7830a4e4597b9bce60bf0e11d95bbef8c972e6757d1b74bc9c506f62e607dc64",
+ "stage": "D_DEMOTE — omegafinal.vault_pair becomes authoritative for the vault domain; public.\"Vaults\" demotes to read-replica/archive",
+ "gateSpec": "config/blockchain/omegafinal-vault-cutover.v1.yaml stages.D_DEMOTE",
+ "executingRunbook": {
+  "runbookId": "RB-OMEGAFINAL-VAULT-DEMOTE-001",
+  "specPath": "docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml",
+  "handler": "Scripts/rb_omegafinal_vault_demote_001.py",
+  "dispatch": "Tools/runbook-executor/src/index.ts — dispatchOmegaFinalVaultDemoteRunbook",
+  "status": "REGISTERED — handler re-verifies every gate itself, fail-closed"
+ },
+ "gateRequirements": {
+  "ownerSignOff": {
+   "status": "RECEIVED-CHAT",
+   "detail": "Owner instructed 'run stage d'; for the record the executing runbook requires the RS256 approval envelope + exact confirmation phrase at execution time"
+  },
+  "regulatorVisibleEvidencePack": {
+   "status": "SCAFFOLD",
+   "detail": "This document tracks verified state only. completeness.attested remains false until a human signs the pack."
+  },
+  "stageCCleanReconciliationWindow": {
+   "status": "NOT_STARTED",
+   "detail": "DualWrite live since 2026-09-29 ~10:33Z. Zero mirror writes observed as of 2026-09-30 — public.\"Vaults\" last write 2026-09-29 09:19:59Z (pre-dates DualWrite). Mirror traffic requires an authenticated vault mutation via the app write path (VaultHandler/VaultController); direct SQL bypasses the EF interceptor and would create drift."
+  },
+  "stageAExitGate": {
+   "status": "IN_PROGRESS",
+   "detail": "Spec: 7 consecutive days verdict=MATCH, zero STRUCTURAL_DRIFT. Recorded: live shadow 1111/1111 MATCH once (2026-09-29). Daily verdict file deployments/sovereign_evidence/omegafinal-stage-a-daily-verdicts.json — accumulation starts when the daily shadow-scan job writes it; earliest possible window close ~2026-10-07."
+  }
+ },
+ "verifiedFacts": {
+  "postgresSource": {
+   "table": "public.\"Vaults\" (korenet_fabric)",
+   "rows": 1111,
+   "lastWriteUtc": "2026-09-29T09:19:59Z",
+   "writesSinceDualWrite": 0,
+   "verifiedAt": "2026-09-30T05:25Z in-cluster via psycopg2"
+  },
+  "omegafinalMirror": {
+   "store": "KoreNetLedgerDb on koresql0001",
+   "vault_pair": 1933,
+   "statusBreakdown": {"ORPHAN": 1928, "ACTIVE": 5},
+   "double_entry_journal": {"total": 15875, "status": "MIGRATED_UNPAIRED"},
+   "party_record": 59409,
+   "bank_confirmation": 1136,
+   "packSha": "7830a4e4597b9bce60bf0e11d95bbef8c972e6757d1b74bc9c506f62e607dc64",
+   "packCorrelation": "OMEGAFINAL-EXEC-20260929-V3",
+   "verifiedAt": "2026-09-30T04:5xZ via internal/omegafinal/read migration_status"
+  },
+  "liveShadow": "1111/1111 MATCH, zero structural drift (2026-09-29, recorded in cutover doc currentState)",
+  "liveFlags": {
+   "OmegaFinal__DualServe": "true",
+   "OmegaFinal__DualWrite": "true",
+   "OmegaFinal__VaultAuthoritative": "unset — set only by RB-OMEGAFINAL-VAULT-DEMOTE-001 after all gates pass"
+  },
+  "stage12": {
+   "runbookId": "RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE",
+   "state": "ARMED 2026-09-30T03:26:59Z",
+   "correlationId": "bff7253c-c415-4e01-9390-6690d6c3e843",
+   "armingRecordSha256Prefix": "d9f5029d71a6b327",
+   "note": "Stage 12 arming is a separate ceremony — it does NOT satisfy the Stage D gate"
+  },
+  "deployments": {
+   "korenet/korenet-akskoreneet-korenet-api": "korenetsacr.azurecr.io/korenet-api@77.7.50-dualwrite — DualServe+DualWrite live",
+   "korenet-copilot/mcp-runbook-executor": "korenetsacr.azurecr.io/mcp/runbook-executor:genesis.15 (digest d74263c6) — genesis.16 pending to ship demote handler"
+  },
+  "codeChangesThisPack": [
+   "KoreNet.API/Controllers/VaultListController.cs — OmegaFinal:VaultAuthoritative serve path (currency+balance, X-Data-Source: omegafinal-authoritative)",
+   "KoreNet.API/Controllers/InternalFabricController.cs — vault_pair_index whitelisted read (vaultPairId+currency+status+packSha+sourceRowSha256+loadedAt)",
+   "Scripts/rb_omegafinal_vault_demote_001.py — demote handler",
+   "Tools/runbook-executor/src/index.ts — RB-OMEGAFINAL-VAULT-DEMOTE-001 registration + dispatch",
+   "Tools/runbook-executor/Dockerfile — Stage D COPY block"
+  ]
+ },
+ "demotionMechanics": {
+  "mechanism": "kubectl set env deployment/korenet-akskoreneet-korenet-api OmegaFinal__VaultAuthoritative=true (ns korenet, executor SA has patch rights via mcp-runbook-executor-deployer)",
+  "readPathEffect": "GET /api/v1/vaults serves vault_pair unconditionally on mappable filters (currency+balance); PG still receives dual-write mirrors (hot replica)",
+  "rollback": "kubectl set env OmegaFinal__VaultAuthoritative- — revert, no data rebuild needed",
+  "deferredToLaterStage": "Writer audit/revocation on public.\"Vaults\" (spec gate), FabricDataClient gRPC consumers, journal pairing"
+ },
+ "blockingItems": [
+  "Stage C window: no traffic yet — needs authenticated vault writes through the app path, then a sustained clean reconcile",
+  "Stage A 7-day MATCH clock — earliest ~2026-10-07 if the daily verdict file records from today",
+  "Writer audit on public.\"Vaults\" (spec gate)",
+  "Regulator pack completeness sign-off (completeness.attested:true by a human)",
+  "korenet-api image rebuild to ship VaultAuthoritative + vault_pair_index (additive, inert until flags set)",
+  "executor genesis.16 build to ship the demote handler"
+ ],
+ "completeness": {
+  "attested": false,
+  "attestedBy": null,
+  "note": "Fail-closed: the demote handler requires attested:true + attestedBy before it will flip VaultAuthoritative."
+ },
+ "honesty": "This pack records verified state only. Nothing in it asserts readiness to demote."
+}

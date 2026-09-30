@@ -130,6 +130,9 @@ namespace KoreNet.API.Services
                     // INSERT writes status=ORPHAN (no bank leg known — reconciled,
                     // never executed against, matching pack semantics); UPDATE
                     // preserves the status that banking-state workflow set.
+                    // sourceRowSha256 uses the dualwrite| canonical form, which
+                    // the Stage D reconciliation gate recomputes to prove a row
+                    // flowed through this mirror (pack rows carry pack hashes).
                     cmd.CommandText = @"
 MERGE omegafinal.vault_pair AS t
 USING (SELECT @id AS vaultPairId) AS s
