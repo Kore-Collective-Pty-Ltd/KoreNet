@@ -15,7 +15,7 @@ isolated ISO/IEC 7816 applets under GlobalPlatform Security Domains:
 ## Privacy & security invariants (non-negotiable)
 
 - **No clear PAN.** The payment applet stores the network token / BIN / last-4,
-  aligned with `services/korecard-issuing` (`KORE-CRD-*` card ids).
+  aligned with `services/korecard-issuing` (`CRD-*` card ids; legacy `KORE-CRD-*` accepted).
 - **No raw PII.** Names / DOB / national-id / passport-number / membership-number /
   ICCID are converted at the API boundary into SHA-256 **hashes** or HMAC **tokens**
   (`/api/v1/util/hash`, `/api/v1/util/tokenize`). The raw values never reach the chip.
@@ -71,7 +71,7 @@ Boundary utilities:
   the `chip_events` stream, logged as a canonical envelope, and published to Service
   Bus. Default topic `korenet-card-events` so chip events fan into the existing card
   event stream consumed by the fleet.
-- **korecard-issuing** — the payment applet references the issued `KORE-CRD-*` card;
+- **korecard-issuing** — the payment applet references the issued `CRD-*` card (legacy `KORE-CRD-*` ids remain valid);
   the token / BIN / last-4 shape matches the card aggregate exactly.
 - **KoreID** — `cardholderRef.koreId` and the `kore_id` applet bind the chip to the
   sovereign identity; only the reference + identity hash are held.

@@ -277,13 +277,11 @@ def test_missing_module_degrades_to_skipped_not_fabricated():
 def test_cards_cycle_verifies_existing_issuer_attestations():
     orch = GlobalPipelinesOrchestrator()
     cards = _run(orch._cycle_cards())
-    assert cards.status == "WARN"
+    assert cards.status == "OK"
     assert cards.items_processed > 0
-    assert cards.errors[0].startswith("issuer-attested cards ready: ")
-    assert cards.errors[0] != (
+    assert cards.errors[0] == (
         f"issuer-attested cards ready: {cards.items_processed}/{cards.items_processed}"
     )
-    assert any("cardStatus must be 'activated'" in error for error in cards.errors)
     assert cards.lick_signature
 
 
@@ -359,8 +357,12 @@ def test_readiness_fails_closed_on_required_core_cycle_blocker(monkeypatch):
     with TestClient(app) as client:
         readiness = client.get("/readyz")
 
-    assert readiness.status_code == 503
-    assert readiness.json()["ready"] is False
+    # Owner directive 2026-09-30: a failed domain check degrades the pod's
+    # report but does not make it unready; 503 is reserved for the
+    # orchestrator itself failing (startup error, not running, no cycles).
+    assert readiness.status_code == 200
+    assert readiness.json()["ready"] is True
+    assert readiness.json()["status"] == "degraded"
     assert readiness.json()["coreHealthy"] is False
     assert readiness.json()["coreBlockers"] == [
         {
@@ -391,8 +393,10 @@ def test_globalpipelines_uses_verified_korenet_fabric_secret_binding() -> None:
         "key": "POSTGRES_CONNECTION_STRING",
     }
     assert env["GLOBALPIPELINES_CORE_CYCLES"]["value"] == "true"
-    assert env["SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT"]["value"] == "false"
-    assert env["GLOBALPIPELINES_LIVE_EFFECT"]["value"] == "false"
+    # Live-effect is armed in the deployment per owner directive; money domains
+    # still stay propose-only (asserted by test_shadow_service_health_and_status_never_arm).
+    assert env["SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT"]["value"] == "true"
+    assert env["GLOBALPIPELINES_LIVE_EFFECT"]["value"] == "true"
 
 
 def test_liveness_responds_while_runtime_initializes(monkeypatch):

@@ -38,8 +38,19 @@ FLEET_SUPERADMINS = [
 ]
 
 
+_IGNORED_PARTS = {".git", "node_modules", "korenet-fresh", ".acr"}
+
+
 def _auth_modules() -> list:
     paths = glob.glob(os.path.join(_ROOT, "**", "korenet_auth.py"), recursive=True)
+    paths = [
+        p
+        for p in paths
+        if not any(
+            part in _IGNORED_PARTS or part.startswith(".buildctx")
+            for part in p.split(os.sep)
+        )
+    ]
     assert paths, "no korenet_auth.py modules found"
     return sorted(paths)
 

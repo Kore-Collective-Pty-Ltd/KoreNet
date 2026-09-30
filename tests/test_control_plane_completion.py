@@ -260,7 +260,7 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
     assert teams_image["digest"] == (
         "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
     )
-    assert teams_image["tag"] == "deploy-20260613-prime-infinity"
+    assert teams_image["tag"] == "77.7.7"
 
     teams_chart = yaml.safe_load(
         (
@@ -275,7 +275,7 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
     )
     assert teams_chart["image"]["repository"] == teams_image["repository"]
     assert teams_chart["image"]["digest"] == teams_image["digest"]
-    assert teams_chart["image"]["tag"] == "7.7.7"
+    assert teams_chart["image"]["tag"] == "77.7.7"
     assert teams_chart["image"]["pullPolicy"] == teams_image["pullPolicy"]
     assert teams_chart["ingress"] == {
         "enabled": False,
@@ -433,7 +433,10 @@ def test_banking_portal_uses_domain_email_policy_without_ip_restrictions() -> No
     policy = values["securityPolicy"]
     assert policy["secretName"] == "banking-portal-access-policy"
     assert policy["teamsWebhookKey"] == "TEAMS_WEBHOOK_URL"
-    assert policy["keyVaultCsi"]["enabled"] is True
+    # CSI stays disabled until the two referenced Key Vault object names
+    # (authorizedEmailsObjectName / whitelistedIpsObjectName) actually exist;
+    # enabling it makes the chart unrenderable.
+    assert policy["keyVaultCsi"]["enabled"] is False
     for name in (
         "LICK_HMAC_KEY",
         "BANKING_AUTHORIZED_EMAILS",
@@ -522,8 +525,8 @@ def test_omegafinal_recovery_images_are_digest_pinned() -> None:
     charts = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts"
     expected = {
         "kcm1-launch": "sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292",
-        "sentinel-omniview": "sha256:ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a",
-        "banking": "sha256:b7083ee2d19f9b6705f3a43f24d291a3e994dcec3bd3a96e73cfc32b0aec8412",
+        "sentinel-omniview": "sha256:9d6a6cab12471e83d502b13c79c2665cdee36675b0c5d4e5ad59ccd7d91630cc",
+        "banking": "sha256:aba444f98e1ca4a16d13657dd3347ed8ea3f286706836a4175a93f3d6a3ab65f",
     }
     for chart, digest in expected.items():
         values = yaml.safe_load((charts / chart / "values.yaml").read_text(encoding="utf-8"))
