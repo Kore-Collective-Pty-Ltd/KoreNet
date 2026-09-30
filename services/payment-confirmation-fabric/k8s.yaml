@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pcf
-          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.1
+          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.4
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -46,6 +46,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+                  optional: true
+            - name: PCF_WATCH_ENABLED
+              value: "true"
+            - name: PCF_WATCH_INTERVAL_S
+              value: "120"
+            - name: SERVICE_BUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICE_BUS_CONNECTION_STRING
                   optional: true
           readinessProbe:
             httpGet:
