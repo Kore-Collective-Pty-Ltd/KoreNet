@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
@@ -33,6 +35,18 @@ from typing import Any, Callable, Mapping, Sequence
 logger = logging.getLogger("korenet.banking_rails.ledger_ingestion")
 
 BANKING_RAIL_EVENTS_TOPIC = "banking-rail-events"
+
+# Per-bank agent intake endpoints — JSON map of BIC -> POST url
+# (``BANK_AGENT_INTAKE_URLS``). When a BIC is mapped, each observed statement
+# entry is forwarded to that bank's agent-node ledger-event intake, which
+# canonicalises it into the shadow ledger, feeds the ledger-sync worker, and
+# invokes the inward-confirmation callback. Unmapped banks only publish events.
+try:
+    BANK_AGENT_INTAKE_URLS: dict[str, str] = json.loads(
+        os.environ.get("BANK_AGENT_INTAKE_URLS", "") or "{}"
+    )
+except json.JSONDecodeError:
+    BANK_AGENT_INTAKE_URLS = {}
 
 # Two-decimal money quantum (minor units). Instruments requiring more precision
 # must raise rather than silently truncate.
@@ -304,6 +318,7 @@ class IngestionResult:
     balanced: bool
     correlation_id: str
     error: str | None = None
+    entries_forwarded: int = 0
 
     @property
     def ok(self) -> bool:
@@ -323,6 +338,48 @@ def _default_publish(topic: str, payload: Mapping[str, Any]) -> None:
     acknowledgement = bus.publish(topic, dict(payload))
     if not isinstance(acknowledgement, dict) or acknowledgement.get("status") != "OK":
         raise RuntimeError("Statement event publication was not acknowledged")
+
+
+def _forward_to_bank_agent(
+    url: str, payload: Mapping[str, Any], correlation_id: str
+) -> bool:
+    """POST a raw bank-observed entry to a bank agent's ledger-event intake.
+
+    The agent canonicalises the event into its shadow ledger, feeds the
+    ledger-sync worker, and invokes the inward-confirmation callback. Returns
+    False on refusal or transport failure — never raises; the caller reports.
+    """
+    body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode(
+        "utf-8"
+    )
+    request = urllib.request.Request(
+        url,
+        data=body,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "X-Correlation-Id": correlation_id,
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as resp:
+            if not 200 <= resp.status < 300:
+                logger.warning(
+                    "bank-agent forward refused | url=%s status=%s corr=%s",
+                    url,
+                    resp.status,
+                    correlation_id,
+                )
+                return False
+            return True
+    except Exception as exc:  # noqa: BLE001 - transport failure reported, not raised
+        logger.warning(
+            "bank-agent forward failed | url=%s error=%s corr=%s",
+            url,
+            exc,
+            correlation_id,
+        )
+        return False
 
 
 class BankLedgerIngestor:
@@ -380,7 +437,8 @@ class BankLedgerIngestor:
                 error=error,
             )
 
-        credits = debits = 0
+        credits = debits = forwarded = 0
+        agent_url = BANK_AGENT_INTAKE_URLS.get(bic)
         for entry in statement.entries:
             event_type = (
                 "BankCreditObserved" if entry.is_credit else "BankDebitObserved"
@@ -409,6 +467,41 @@ class BankLedgerIngestor:
                     "timestamp": _utcnow_iso(),
                 },
             )
+            if agent_url and not _forward_to_bank_agent(
+                agent_url,
+                {
+                    "direction": "CREDIT" if entry.is_credit else "DEBIT",
+                    "accountId": statement.account,
+                    "amount": str(entry.amount),
+                    "currency": entry.currency,
+                    "valueDate": entry.value_date,
+                    "bankTransactionId": entry.entry_ref,
+                    "endToEndId": entry.uetr,
+                    "uetr": entry.uetr,
+                    "externalReference": statement.statement_id,
+                    "bankState": "BOOK",
+                    "eventTimestamp": _utcnow_iso(),
+                    "correlationId": correlation_id,
+                },
+                correlation_id,
+            ):
+                self._safe_publish(
+                    BANKING_RAIL_EVENTS_TOPIC,
+                    {
+                        "eventType": "BankAgentForwardFailed",
+                        "bic": bic,
+                        "bankName": bank_name,
+                        "statementId": statement.statement_id,
+                        "entryRef": entry.entry_ref,
+                        "reason": "AGENT_LEDGER_EVENT_INTAKE_REFUSED",
+                        "correlationId": correlation_id,
+                        "severity": "HIGH",
+                        "source": "bank-ledger-ingestion",
+                        "timestamp": _utcnow_iso(),
+                    },
+                )
+            elif agent_url:
+                forwarded += 1
 
         # Statement-level summary event last (after entries are observed).
         self._safe_publish(
@@ -433,13 +526,14 @@ class BankLedgerIngestor:
         )
 
         logger.info(
-            "ledger ingested | bank=%s bic=%s statement=%s entries=%d (C%d/D%d) corr=%s",
+            "ledger ingested | bank=%s bic=%s statement=%s entries=%d (C%d/D%d) agentFwd=%d corr=%s",
             bank_name,
             bic,
             statement.statement_id,
             len(statement.entries),
             credits,
             debits,
+            forwarded,
             correlation_id,
         )
         return IngestionResult(
@@ -451,6 +545,7 @@ class BankLedgerIngestor:
             debits=debits,
             balanced=True,
             correlation_id=correlation_id,
+            entries_forwarded=forwarded,
         )
 
     def _safe_publish(self, topic: str, payload: Mapping[str, Any]) -> None:
