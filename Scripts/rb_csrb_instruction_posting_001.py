@@ -55,24 +55,33 @@ def _dsn() -> str:
     pw = os.environ.get("KORENET_PG_PASS", "")
     port = int(os.environ.get("KORENET_PG_PORT", "5432"))
     if not (user and pw):
-        raise SystemExit("FAIL-CLOSED: no write DSN (KORENET_VAULT_DB_DSN / "
-                         "KORENET_PG_CONNECTION_STRING / KORENET_PG_* unset)")
-    return f"host={host} port={port} dbname={db} user={user} password={pw} sslmode=require"
+        raise SystemExit(
+            "FAIL-CLOSED: no write DSN (KORENET_VAULT_DB_DSN / "
+            "KORENET_PG_CONNECTION_STRING / KORENET_PG_* unset)"
+        )
+    return (
+        f"host={host} port={port} dbname={db} user={user} password={pw} sslmode=require"
+    )
 
 
 def _emit_plan(source_corr: str, anchor: str) -> dict:
     env = dict(os.environ)
     env["KORENET_RUNBOOK_PARAMETERS"] = json.dumps(
-        {"execute": True, "genesisAnchor": anchor})
+        {"execute": True, "genesisAnchor": anchor}
+    )
     env["KORENET_CORRELATION_ID"] = source_corr
     proc = subprocess.run(
         [sys.executable, str(EMITTER)],
-        capture_output=True, text=True, env=env, timeout=600,
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=600,
         cwd=str(Path(__file__).resolve().parent.parent),
     )
     if proc.returncode != 0:
-        raise SystemExit(f"FAIL-CLOSED: plan emission failed: "
-                         f"{proc.stderr.strip()[-2000:]}")
+        raise SystemExit(
+            f"FAIL-CLOSED: plan emission failed: " f"{proc.stderr.strip()[-2000:]}"
+        )
     plan = json.loads(proc.stdout)
     if plan.get("mode") != "EXECUTE":
         raise SystemExit("FAIL-CLOSED: emitted plan is not EXECUTE mode")
@@ -85,13 +94,25 @@ def main() -> int:
     parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
     run_corr = os.environ.get("KORENET_CORRELATION_ID", "unknown")
     intent = parameters.get("executionIntentObject") or {}
-    if intent.get("runbookId") != RUNBOOK_ID or \
-            intent.get("requestedAction") != REQUESTED_ACTION or \
-            intent.get("movesMoney") is not True:
-        raise SystemExit("FAIL-CLOSED: executionIntentObject does not bind this posting")
+    if (
+        intent.get("runbookId") != RUNBOOK_ID
+        or intent.get("requestedAction") != REQUESTED_ACTION
+        or intent.get("movesMoney") is not True
+    ):
+        raise SystemExit(
+            "FAIL-CLOSED: executionIntentObject does not bind this posting"
+        )
     if parameters.get("execute") is not True:
-        print(json.dumps({"runbook": RUNBOOK_ID, "correlationId": run_corr,
-                          "status": "DRY_RUN", "posted": 0}))
+        print(
+            json.dumps(
+                {
+                    "runbook": RUNBOOK_ID,
+                    "correlationId": run_corr,
+                    "status": "DRY_RUN",
+                    "posted": 0,
+                }
+            )
+        )
         return 0
 
     source_corr = str(parameters.get("sourceCorrelationId") or "").strip()
@@ -115,6 +136,7 @@ def main() -> int:
             rows.append(row)
 
     import psycopg2  # in-pod dependency (seed_all_vaults uses it)
+
     inserted, conflicts, failed = 0, 0, []
     conn = psycopg2.connect(_dsn())
     try:

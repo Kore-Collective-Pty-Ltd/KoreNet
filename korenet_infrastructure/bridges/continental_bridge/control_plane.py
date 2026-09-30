@@ -14,6 +14,7 @@ Responsibilities (per OMEGAFINAL bridge mandate):
 All mutation paths raise KorsGateRequired — the control plane is
 read-only for callers without a governed execution envelope.
 """
+
 from __future__ import annotations
 
 import fnmatch
@@ -61,28 +62,48 @@ class ContinentalBridgeControlPlane:
         out: Dict[str, Dict[str, Any]] = {}
         for r in self.registry.regions():
             out[r["region"]] = {
-                "region": r["region"], "countries": r.get("countries", []),
+                "region": r["region"],
+                "countries": r.get("countries", []),
                 "institutions": r.get("institutions", []),
-                "nodes": {"HEALTHY": 0, "DEGRADED": 0, "OFFLINE": 0,
-                          "UNKNOWN": 0, "NOT_CONFIGURED": 0},
+                "nodes": {
+                    "HEALTHY": 0,
+                    "DEGRADED": 0,
+                    "OFFLINE": 0,
+                    "UNKNOWN": 0,
+                    "NOT_CONFIGURED": 0,
+                },
                 "health": HealthState.UNKNOWN.value,
             }
         for n in nodes:
             ns_region = None
             # region resolution: institution catalog -> node namespace hints
             for r in out.values():
-                if any(i in n["nodeId"].lower() for i in
-                       (x.lower() for x in r["institutions"])):
+                if any(
+                    i in n["nodeId"].lower()
+                    for i in (x.lower() for x in r["institutions"])
+                ):
                     ns_region = r["region"]
                     break
             key = ns_region or "GLOBAL"
-            out.setdefault(key, {"region": key, "countries": [],
-                                 "institutions": [],
-                                 "nodes": {s.value: 0 for s in
-                                           (HealthState.HEALTHY, HealthState.DEGRADED,
-                                            HealthState.OFFLINE, HealthState.UNKNOWN,
-                                            HealthState.NOT_CONFIGURED)},
-                                 "health": HealthState.UNKNOWN.value})
+            out.setdefault(
+                key,
+                {
+                    "region": key,
+                    "countries": [],
+                    "institutions": [],
+                    "nodes": {
+                        s.value: 0
+                        for s in (
+                            HealthState.HEALTHY,
+                            HealthState.DEGRADED,
+                            HealthState.OFFLINE,
+                            HealthState.UNKNOWN,
+                            HealthState.NOT_CONFIGURED,
+                        )
+                    },
+                    "health": HealthState.UNKNOWN.value,
+                },
+            )
             h = n.get("health", "UNKNOWN")
             if h in out[key]["nodes"]:
                 out[key]["nodes"][h] += 1
@@ -103,22 +124,27 @@ class ContinentalBridgeControlPlane:
     # ------------------------------------------------------------------
     # Route resolution — structured chain, no free-text routing
     # ------------------------------------------------------------------
-    def resolve_route(self, source: str, destination: str,
-                      required_capability: Optional[str] = None) -> Dict[str, Any]:
+    def resolve_route(
+        self, source: str, destination: str, required_capability: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Resolve a candidate route. Returns resolution chain + verdict.
         Never fabricates a route: no evidence -> ROUTE_UNAVAILABLE."""
         routes = self.registry.routes()
         candidates = [
-            r for r in routes
+            r
+            for r in routes
             if (r.get("destination", "") or "").upper() == destination.upper()
-            and (not required_capability
-                 or required_capability in (r.get("capabilities") or [])
-                 or required_capability in (r.get("supportedRails") or []))
+            and (
+                not required_capability
+                or required_capability in (r.get("capabilities") or [])
+                or required_capability in (r.get("supportedRails") or [])
+            )
         ]
         if not candidates:
             return {
                 "verdict": "ROUTE_UNAVAILABLE",
-                "source": source, "destination": destination,
+                "source": source,
+                "destination": destination,
                 "requiredCapability": required_capability,
                 "candidates": 0,
                 "detail": "No registered route to destination with required capability.",
@@ -126,27 +152,36 @@ class ContinentalBridgeControlPlane:
         chain = []
         for r in candidates:
             bank = self.registry.bank(str(r.get("destination", "")))
-            chain.append({
-                "routeId": r.get("routeId"),
-                "chain": {
-                    "source": source, "identity": "ENTRA+KOREID",
-                    "policy": "KORS", "capability": required_capability or "ANY",
-                    "region": r.get("region"), "country": r.get("country"),
-                    "institution": r.get("destination"),
-                    "node": r.get("nodeId") or "UNSPECIFIED",
-                    "agent": r.get("agentId") or "UNSPECIFIED",
-                    "connector": r.get("connectorId") or "UNRESOLVED",
-                    "destination": destination,
-                },
-                "rail": r.get("rail"), "swift": r.get("swift"),
-                "currency": r.get("currency"), "status": r.get("status"),
-                "bankRecord": bank,
-            })
+            chain.append(
+                {
+                    "routeId": r.get("routeId"),
+                    "chain": {
+                        "source": source,
+                        "identity": "ENTRA+KOREID",
+                        "policy": "KORS",
+                        "capability": required_capability or "ANY",
+                        "region": r.get("region"),
+                        "country": r.get("country"),
+                        "institution": r.get("destination"),
+                        "node": r.get("nodeId") or "UNSPECIFIED",
+                        "agent": r.get("agentId") or "UNSPECIFIED",
+                        "connector": r.get("connectorId") or "UNRESOLVED",
+                        "destination": destination,
+                    },
+                    "rail": r.get("rail"),
+                    "swift": r.get("swift"),
+                    "currency": r.get("currency"),
+                    "status": r.get("status"),
+                    "bankRecord": bank,
+                }
+            )
         return {
             "verdict": "ROUTE_CANDIDATES_FOUND",
-            "source": source, "destination": destination,
+            "source": source,
+            "destination": destination,
             "requiredCapability": required_capability,
-            "candidates": len(chain), "routes": chain,
+            "candidates": len(chain),
+            "routes": chain,
         }
 
     # ------------------------------------------------------------------
@@ -162,19 +197,21 @@ class ContinentalBridgeControlPlane:
             "totalNodes": len(nodes),
             "byHealth": by_health,
             "rule": "Unknown nodes never autojoin production. Registration "
-                    "requires identity + certificate + capability declaration "
-                    "+ KORS policy grant.",
+            "requires identity + certificate + capability declaration "
+            "+ KORS policy grant.",
         }
 
-    def register_node(self, node: Dict[str, Any],
-                      kors_envelope: Optional[Dict[str, Any]] = None) -> None:
+    def register_node(
+        self, node: Dict[str, Any], kors_envelope: Optional[Dict[str, Any]] = None
+    ) -> None:
         """Gated: production node registration requires a KORS envelope."""
         if not kors_envelope:
             raise KorsGateRequired("NODE_REGISTRATION")
         raise KorsGateRequired("NODE_REGISTRATION")  # executor-side path only
 
-    def activate_route(self, route_id: str,
-                       kors_envelope: Optional[Dict[str, Any]] = None) -> None:
+    def activate_route(
+        self, route_id: str, kors_envelope: Optional[Dict[str, Any]] = None
+    ) -> None:
         if not kors_envelope:
             raise KorsGateRequired("ROUTE_ACTIVATION")
         raise KorsGateRequired("ROUTE_ACTIVATION")
@@ -186,8 +223,12 @@ class ContinentalBridgeControlPlane:
         gaps = self.registry.gap_analysis()
         bridges = self.registry.bridges()
         unhealthy = [
-            {"bridgeId": b["bridgeId"], "name": b["name"],
-             "status": b["status"], "health": b["health"]}
+            {
+                "bridgeId": b["bridgeId"],
+                "name": b["name"],
+                "status": b["status"],
+                "health": b["health"],
+            }
             for b in bridges
             if b["status"] in ("MISSING", "BROKEN", "BLOCKED")
         ]
@@ -197,8 +238,11 @@ class ContinentalBridgeControlPlane:
             "overall": (
                 HealthState.DEGRADED.value
                 if unhealthy or duplicates
-                else (HealthState.HEALTHY.value if self.registry.configured
-                      else HealthState.NOT_CONFIGURED.value)
+                else (
+                    HealthState.HEALTHY.value
+                    if self.registry.configured
+                    else HealthState.NOT_CONFIGURED.value
+                )
             ),
             "unhealthy": unhealthy,
             "duplicates": duplicates,

@@ -311,9 +311,7 @@ class RailDispatcher:
                 continue  # Already initialized above
 
             if bic == "NEDSZAJJ":
-                factory = lambda: NedbankConnector(
-                    rail_type=BankingRailType.SAMOS_RTGS
-                )
+                factory = lambda: NedbankConnector(rail_type=BankingRailType.SAMOS_RTGS)
             elif bic == "CBZAZAJJ":
                 factory = lambda: TymeBankConnector(
                     rail_type=BankingRailType.SAMOS_RTGS
@@ -445,9 +443,7 @@ class RailDispatcher:
                     rail_type=BankingRailType.FEDWIRE
                 )
             elif ca_cls is not None:
-                intl_factory = lambda cls=ca_cls: cls(
-                    rail_type=BankingRailType.LYNX
-                )
+                intl_factory = lambda cls=ca_cls: cls(rail_type=BankingRailType.LYNX)
             else:
                 intl_factory = lambda bic=intl_bic, info=intl_info: (
                     InternationalConnector(
@@ -544,9 +540,7 @@ class RailDispatcher:
         _register("ABSAZAJJXXX", absa_connector, absa_connected, "ABSA Bank")
 
         # Initialize FNB
-        fnb_connector = _safe_construct(
-            FNBConnector, "First National Bank (FNB)"
-        )
+        fnb_connector = _safe_construct(FNBConnector, "First National Bank (FNB)")
         fnb_connected = (
             _safe_connect(fnb_connector, credentials, "First National Bank (FNB)")
             if fnb_connector is not None
@@ -729,7 +723,9 @@ class RailDispatcher:
             if self.get_connector(bic) is None:
                 try:
                     self._connectors[bic] = connector_type()
-                except Exception as exc:  # noqa: BLE001 - isolate per-connector failures
+                except (
+                    Exception
+                ) as exc:  # noqa: BLE001 - isolate per-connector failures
                     logger.critical(
                         "FAIL-GATE [RailDispatcher]: statement connector %s "
                         "construction failed — %s",
@@ -738,16 +734,29 @@ class RailDispatcher:
                     )
         return list(self._connectors)
 
-    def ingest_all_ledgers(self, statements_by_bic, *, max_workers=16, correlation_id=None):
+    def ingest_all_ledgers(
+        self, statements_by_bic, *, max_workers=16, correlation_id=None
+    ):
         """Publish statement observations through the existing ingestion service."""
         from .bank_ledger_ingestion import ingest_ledgers_parallel
 
         connectors = {bic: self.get_connector(bic) for bic in statements_by_bic}
         return ingest_ledgers_parallel(
-            connectors, statements_by_bic, max_workers=max_workers, correlation_id=correlation_id
+            connectors,
+            statements_by_bic,
+            max_workers=max_workers,
+            correlation_id=correlation_id,
         )
 
-    def pull_and_ingest_all(self, accounts_by_bic, *, since=None, until=None, max_workers=16, correlation_id=None):
+    def pull_and_ingest_all(
+        self,
+        accounts_by_bic,
+        *,
+        since=None,
+        until=None,
+        max_workers=16,
+        correlation_id=None,
+    ):
         """Fetch configured statements, distinguishing unavailable readers from errors."""
         from .bank_ledger_ingestion import BankStatement, _default_publish
 
@@ -760,8 +769,13 @@ class RailDispatcher:
                 continue
             try:
                 statement = connector.fetch_statement(account, since=since, until=until)
-                if not isinstance(statement, BankStatement) or statement.account != account:
-                    raise ValueError("Returned statement does not match the requested account")
+                if (
+                    not isinstance(statement, BankStatement)
+                    or statement.account != account
+                ):
+                    raise ValueError(
+                        "Returned statement does not match the requested account"
+                    )
                 statements[bic] = statement
             except NotImplementedError:
                 skipped.append(bic)
@@ -786,15 +800,15 @@ class RailDispatcher:
                 except Exception as pub_exc:  # noqa: BLE001
                     # Error-reporting is observability, not data: a dead bus must
                     # not abort the pull cycle for every remaining bank.
-                    logger.error(
-                        "error-topic publish failed for %s: %s", bic, pub_exc
-                    )
+                    logger.error("error-topic publish failed for %s: %s", bic, pub_exc)
         results = self.ingest_all_ledgers(
             statements, max_workers=max_workers, correlation_id=correlation_id
         )
         return results, skipped, errors
 
-    def pull_and_ingest_accounts(self, accounts, *, since=None, until=None, max_workers=16, correlation_id=None):
+    def pull_and_ingest_accounts(
+        self, accounts, *, since=None, until=None, max_workers=16, correlation_id=None
+    ):
         """Retain each account's outcome even when several share the same BIC."""
         accounts = list(accounts)
         labels = [label for _, _, label in accounts]
@@ -804,7 +818,10 @@ class RailDispatcher:
         results, skipped, errors = [], [], {}
         for bic, account, label in accounts:
             pulled, unavailable, failed = self.pull_and_ingest_all(
-                {bic: account}, since=since, until=until, max_workers=max_workers,
+                {bic: account},
+                since=since,
+                until=until,
+                max_workers=max_workers,
                 correlation_id=correlation_id,
             )
             results.extend(pulled)
@@ -847,7 +864,11 @@ class RailDispatcher:
             return connector
         prefix = bic[:8] if len(bic) >= 8 else bic
         for reg_bic, alt in self._connectors.items():
-            if reg_bic != bic and reg_bic.startswith(prefix) and self._has_statement_reader(alt):
+            if (
+                reg_bic != bic
+                and reg_bic.startswith(prefix)
+                and self._has_statement_reader(alt)
+            ):
                 return alt
         return connector
 

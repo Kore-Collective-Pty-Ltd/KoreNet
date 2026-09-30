@@ -49,7 +49,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 
 REQUEST_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "docs", "runbooks", "registration",
+    "docs",
+    "runbooks",
+    "registration",
     "QUORUM_REQUEST_RB-MASTER-SOVEREIGN-ARMED-V1.json",
 )  # default; override at runtime with --request <path>
 KEY_ENV = "SOVEREIGN_SIGNING_KEY"
@@ -120,13 +122,21 @@ def _provision_kv_key(signer: str, vault: str) -> int:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(seed_b64)
-        proc = _az([
-            "keyvault", "secret", "set",
-            "--vault-name", vault,
-            "--name", _kv_secret_name(signer),
-            "--file", path,
-            "--output", "none",
-        ])
+        proc = _az(
+            [
+                "keyvault",
+                "secret",
+                "set",
+                "--vault-name",
+                vault,
+                "--name",
+                _kv_secret_name(signer),
+                "--file",
+                path,
+                "--output",
+                "none",
+            ]
+        )
     finally:
         try:
             os.remove(path)
@@ -135,7 +145,10 @@ def _provision_kv_key(signer: str, vault: str) -> int:
     del seed_b64
 
     if proc.returncode != 0:
-        print(f"ERROR provisioning KV key for '{signer}': {proc.stderr.strip()}", file=sys.stderr)
+        print(
+            f"ERROR provisioning KV key for '{signer}': {proc.stderr.strip()}",
+            file=sys.stderr,
+        )
         return proc.returncode
 
     # Publish the public key into the signer's authorizedSigners entry. Because
@@ -151,13 +164,17 @@ def _provision_kv_key(signer: str, vault: str) -> int:
             break
     if changed and doc.get("signatures"):
         doc["signatures"] = []
-        print("WARNING: public key changed -> invalidated prior signature(s). All signers must re-sign.")
+        print(
+            "WARNING: public key changed -> invalidated prior signature(s). All signers must re-sign."
+        )
     doc["registeredUpdatedUtc"] = _utc()
     _refresh_state(doc)
     _save(doc)
 
-    print(f"Provisioned Ed25519 keypair: private in Key Vault secret '{_kv_secret_name(signer)}', "
-          f"public key published for '{signer}'.")
+    print(
+        f"Provisioned Ed25519 keypair: private in Key Vault secret '{_kv_secret_name(signer)}', "
+        f"public key published for '{signer}'."
+    )
     return 0
 
 
@@ -167,15 +184,26 @@ def _get_signing_key(signer: str, vault: Optional[str]) -> Optional[str]:
         return key
     if not vault:
         return None
-    proc = _az([
-        "keyvault", "secret", "show",
-        "--vault-name", vault,
-        "--name", _kv_secret_name(signer),
-        "--query", "value",
-        "--output", "tsv",
-    ])
+    proc = _az(
+        [
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            vault,
+            "--name",
+            _kv_secret_name(signer),
+            "--query",
+            "value",
+            "--output",
+            "tsv",
+        ]
+    )
     if proc.returncode != 0:
-        print(f"ERROR fetching KV key for '{signer}': {proc.stderr.strip()}", file=sys.stderr)
+        print(
+            f"ERROR fetching KV key for '{signer}': {proc.stderr.strip()}",
+            file=sys.stderr,
+        )
         return None
     return proc.stdout.strip()
 
@@ -183,7 +211,10 @@ def _get_signing_key(signer: str, vault: Optional[str]) -> Optional[str]:
 def cmd_register(args: argparse.Namespace) -> int:
     signer = args.signer.strip().lower()
     if not SIGNER_ID_RE.match(signer):
-        print("ERROR: signer id must be 2-63 chars, lowercase alphanumeric or hyphen.", file=sys.stderr)
+        print(
+            "ERROR: signer id must be 2-63 chars, lowercase alphanumeric or hyphen.",
+            file=sys.stderr,
+        )
         return 2
 
     doc = _load()
@@ -194,12 +225,16 @@ def cmd_register(args: argparse.Namespace) -> int:
     if signer in _authorized_ids(doc):
         print(f"Signer '{signer}' is already registered.")
     else:
-        doc.setdefault("authorizedSigners", []).append({"signerId": signer, "role": args.role})
+        doc.setdefault("authorizedSigners", []).append(
+            {"signerId": signer, "role": args.role}
+        )
         invalidated = len(doc.get("signatures", []))
         if invalidated:
             doc["signatures"] = []
-            print(f"WARNING: signer set changed -> invalidated {invalidated} prior signature(s). "
-                  "All signers must re-sign.")
+            print(
+                f"WARNING: signer set changed -> invalidated {invalidated} prior signature(s). "
+                "All signers must re-sign."
+            )
         doc["registeredUpdatedUtc"] = _utc()
         _refresh_state(doc)
         _save(doc)
@@ -207,7 +242,10 @@ def cmd_register(args: argparse.Namespace) -> int:
 
     if args.provision_key:
         if not args.vault:
-            print("ERROR: --provision-key requires --vault <keyvault-name>.", file=sys.stderr)
+            print(
+                "ERROR: --provision-key requires --vault <keyvault-name>.",
+                file=sys.stderr,
+            )
             return 2
         rc = _provision_kv_key(signer, args.vault)
         if rc != 0:
@@ -225,13 +263,17 @@ def cmd_revoke(args: argparse.Namespace) -> int:
     if signer not in _authorized_ids(doc):
         print(f"Signer '{signer}' is not registered.")
         return 0
-    doc["authorizedSigners"] = [s for s in doc.get("authorizedSigners", []) if s.get("signerId") != signer]
+    doc["authorizedSigners"] = [
+        s for s in doc.get("authorizedSigners", []) if s.get("signerId") != signer
+    ]
     invalidated = len(doc.get("signatures", []))
     doc["signatures"] = []
     doc["registeredUpdatedUtc"] = _utc()
     _refresh_state(doc)
     _save(doc)
-    print(f"Revoked signer '{signer}'. Invalidated {invalidated} signature(s); remaining signers must re-sign.")
+    print(
+        f"Revoked signer '{signer}'. Invalidated {invalidated} signature(s); remaining signers must re-sign."
+    )
     print(f"Authorized signers: {_authorized_ids(doc)}")
     return 0
 
@@ -240,40 +282,60 @@ def cmd_sign(args: argparse.Namespace) -> int:
     signer = args.signer.strip().lower()
     doc = _load()
     if signer not in _authorized_ids(doc):
-        print(f"ERROR: '{signer}' is not a registered signer. Run 'register' first. "
-              f"Authorized: {_authorized_ids(doc)}", file=sys.stderr)
+        print(
+            f"ERROR: '{signer}' is not a registered signer. Run 'register' first. "
+            f"Authorized: {_authorized_ids(doc)}",
+            file=sys.stderr,
+        )
         return 2
 
     key_b64 = _get_signing_key(signer, args.vault)
     if not key_b64:
-        print(f"ERROR: no signing key. Set {KEY_ENV} or pass --vault <keyvault-name>.", file=sys.stderr)
+        print(
+            f"ERROR: no signing key. Set {KEY_ENV} or pass --vault <keyvault-name>.",
+            file=sys.stderr,
+        )
         return 2
 
     pub_published = next(
-        (s.get("publicKey") for s in doc.get("authorizedSigners", []) if s.get("signerId") == signer),
+        (
+            s.get("publicKey")
+            for s in doc.get("authorizedSigners", [])
+            if s.get("signerId") == signer
+        ),
         None,
     )
     if not pub_published:
-        print(f"ERROR: '{signer}' has no published public key. Run register --provision-key first.", file=sys.stderr)
+        print(
+            f"ERROR: '{signer}' has no published public key. Run register --provision-key first.",
+            file=sys.stderr,
+        )
         return 2
 
     try:
         priv = Ed25519PrivateKey.from_private_bytes(base64.b64decode(key_b64))
     except (ValueError, Exception) as exc:  # noqa: BLE001
-        print(f"ERROR: invalid Ed25519 private key for '{signer}': {exc}", file=sys.stderr)
+        print(
+            f"ERROR: invalid Ed25519 private key for '{signer}': {exc}", file=sys.stderr
+        )
         return 2
 
     # Sanity-check the private key matches the published public key.
     derived_pub = base64.b64encode(priv.public_key().public_bytes_raw()).decode("ascii")
     if derived_pub != pub_published:
-        print(f"ERROR: private key for '{signer}' does not match published public key.", file=sys.stderr)
+        print(
+            f"ERROR: private key for '{signer}' does not match published public key.",
+            file=sys.stderr,
+        )
         return 2
 
     signature_b64 = base64.b64encode(priv.sign(_canonical_message(doc))).decode("ascii")
     del priv, key_b64
 
     sigs = [s for s in doc.get("signatures", []) if s.get("signerId") != signer]
-    sigs.append({"signerId": signer, "signatureB64": signature_b64, "signedUtc": _utc()})
+    sigs.append(
+        {"signerId": signer, "signatureB64": signature_b64, "signedUtc": _utc()}
+    )
     doc["signatures"] = sigs
     _refresh_state(doc)
     _save(doc)
@@ -282,9 +344,13 @@ def cmd_sign(args: argparse.Namespace) -> int:
     required = int(doc.get("quorumPolicy", {}).get("quorumSize", 3))
     print(f"Signed as '{signer}'. Signatures: {len(distinct)}/{required}.")
     if doc["currentState"]["quorumObtained"]:
-        print("QUORUM REACHED. (Armed gate still requires PNR Armed + kill-switch clear + confirmation phrase.)")
+        print(
+            "QUORUM REACHED. (Armed gate still requires PNR Armed + kill-switch clear + confirmation phrase.)"
+        )
     else:
-        print(f"Still required from: {[s for s in _authorized_ids(doc) if s not in distinct]}")
+        print(
+            f"Still required from: {[s for s in _authorized_ids(doc) if s not in distinct]}"
+        )
     return 0
 
 
@@ -302,20 +368,28 @@ def cmd_status(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sovereign quorum registration + signing CLI")
+    parser = argparse.ArgumentParser(
+        description="Sovereign quorum registration + signing CLI"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     def _add_request(p: argparse.ArgumentParser) -> None:
         p.add_argument(
             "--request",
             help="Path to the QUORUM_REQUEST_*.json to operate on "
-                 "(default: the master runbook registration).",
+            "(default: the master runbook registration).",
         )
 
     p_reg = sub.add_parser("register", help="Register a named signer")
-    p_reg.add_argument("--signer", required=True, help="Signer id (lowercase alphanumeric/hyphen)")
+    p_reg.add_argument(
+        "--signer", required=True, help="Signer id (lowercase alphanumeric/hyphen)"
+    )
     p_reg.add_argument("--role", default="sovereign-signer", help="Signer role label")
-    p_reg.add_argument("--provision-key", action="store_true", help="Generate + store the signer's KV key")
+    p_reg.add_argument(
+        "--provision-key",
+        action="store_true",
+        help="Generate + store the signer's KV key",
+    )
     p_reg.add_argument("--vault", help="Key Vault name (required with --provision-key)")
     _add_request(p_reg)
     p_reg.set_defaults(func=cmd_register)
@@ -327,7 +401,9 @@ def main() -> int:
 
     p_sign = sub.add_parser("sign", help="Sign your slot")
     p_sign.add_argument("--signer", required=True)
-    p_sign.add_argument("--vault", help="Key Vault to fetch the signing key from (if not in env)")
+    p_sign.add_argument(
+        "--vault", help="Key Vault to fetch the signing key from (if not in env)"
+    )
     _add_request(p_sign)
     p_sign.set_defaults(func=cmd_sign)
 

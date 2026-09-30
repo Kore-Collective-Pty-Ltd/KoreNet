@@ -39,12 +39,12 @@ class ExpectedMovement:
     """What the nostro SHOULD show for this payment (§23)."""
 
     uetr: str
-    direction: str                    # DEBIT (outbound) / CREDIT (inbound)
+    direction: str  # DEBIT (outbound) / CREDIT (inbound)
     currency: str
     gross_amount: str
     value_date_expected: Optional[str]
-    correspondent: Optional[str]      # payee BIC for outbound
-    account: Optional[str]            # nostro_account_id / receiving account
+    correspondent: Optional[str]  # payee BIC for outbound
+    account: Optional[str]  # nostro_account_id / receiving account
     reference: str
 
 
@@ -59,15 +59,24 @@ def expectation(payment: Dict[str, Any]) -> Optional[ExpectedMovement]:
         return None
     return ExpectedMovement(
         uetr=str(uetr),
-        direction="DEBIT" if str(payment.get("direction", "OUT")).upper()
-                  in ("OUT", "OUTBOUND", "DEBIT") else "CREDIT",
+        direction=(
+            "DEBIT"
+            if str(payment.get("direction", "OUT")).upper()
+            in ("OUT", "OUTBOUND", "DEBIT")
+            else "CREDIT"
+        ),
         currency=str(payment.get("currency") or ""),
-        gross_amount=str(payment.get("expected_gross_amount")
-                         or payment.get("expected_net_amount") or ""),
+        gross_amount=str(
+            payment.get("expected_gross_amount")
+            or payment.get("expected_net_amount")
+            or ""
+        ),
         value_date_expected=str(payment.get("value_date_expected") or "")[:10] or None,
         correspondent=payment.get("payee_bic") or payment.get("payer_bic"),
-        account=str(payment.get("nostro_account_id") or
-                    payment.get("receiving_account") or "") or None,
+        account=str(
+            payment.get("nostro_account_id") or payment.get("receiving_account") or ""
+        )
+        or None,
         reference=str(uetr),
     )
 
@@ -83,10 +92,13 @@ def destination_expectation(payment: Dict[str, Any]) -> Optional[ExpectedMovemen
         uetr=str(uetr),
         direction="CREDIT",
         currency=str(payment.get("currency") or ""),
-        gross_amount=str(payment.get("expected_net_amount")
-                         or payment.get("expected_gross_amount") or ""),
+        gross_amount=str(
+            payment.get("expected_net_amount")
+            or payment.get("expected_gross_amount")
+            or ""
+        ),
         value_date_expected=str(payment.get("value_date_expected") or "")[:10] or None,
-        correspondent=payment.get("payee_bic"),     # beneficiary's bank
+        correspondent=payment.get("payee_bic"),  # beneficiary's bank
         account=str(payment.get("payee_account") or "") or None,
         reference=str(uetr),
     )
@@ -99,8 +111,9 @@ def _num(v) -> Optional[Decimal]:
         return None
 
 
-def match(expected: ExpectedMovement,
-          actual_entries: List[Dict[str, Any]]) -> tuple[MatchState, Optional[Dict]]:
+def match(
+    expected: ExpectedMovement, actual_entries: List[Dict[str, Any]]
+) -> tuple[MatchState, Optional[Dict]]:
     """Match one expectation against observed statement entries (§25/§27).
 
     Returns (state, matched_entry|None). Deterministic UETR match first;
@@ -109,14 +122,16 @@ def match(expected: ExpectedMovement,
     if not actual_entries:
         return MatchState.UNMATCHED_EXPECTED, None
 
-    uetr_hits = [e for e in actual_entries
-                 if str(e.get("uetr") or "") == expected.uetr]
+    uetr_hits = [e for e in actual_entries if str(e.get("uetr") or "") == expected.uetr]
     if not uetr_hits:
         # secondary: narrative / references carrying the UETR
-        uetr_hits = [e for e in actual_entries
-                     if expected.uetr in str(e.get("narrative") or "")
-                     or expected.uetr in str(e.get("account_servicer_reference") or "")
-                     or expected.uetr in str(e.get("account_owner_reference") or "")]
+        uetr_hits = [
+            e
+            for e in actual_entries
+            if expected.uetr in str(e.get("narrative") or "")
+            or expected.uetr in str(e.get("account_servicer_reference") or "")
+            or expected.uetr in str(e.get("account_owner_reference") or "")
+        ]
     if not uetr_hits:
         return MatchState.UNMATCHED_EXPECTED, None
     if len(uetr_hits) > 1:
@@ -136,7 +151,7 @@ def match(expected: ExpectedMovement,
         if diff == 0:
             pass
         elif diff > 0 and diff <= exp_amt * Decimal("0.005"):
-            return MatchState.FEE_VARIANCE, e     # within 0.5% → likely fees
+            return MatchState.FEE_VARIANCE, e  # within 0.5% → likely fees
         else:
             return MatchState.AMOUNT_BREAK, e
 
@@ -148,6 +163,6 @@ def match(expected: ExpectedMovement,
     want_dir = "D" if expected.direction == "DEBIT" else "C"
     act_dir = str(e.get("credit_debit") or "").upper()
     if act_dir and not act_dir.startswith(want_dir):
-        return MatchState.PARTIAL_MATCH, e      # UETR matched, direction differs
+        return MatchState.PARTIAL_MATCH, e  # UETR matched, direction differs
 
     return MatchState.MATCHED, e

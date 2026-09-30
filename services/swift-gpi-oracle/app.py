@@ -43,11 +43,20 @@ DSN_ENV_KEYS = (
 
 
 _ADO_MAP = {
-    "server": "host", "host": "host", "hostname": "host",
-    "port": "port", "database": "dbname", "initial catalog": "dbname",
-    "user id": "user", "username": "user", "user": "user", "uid": "user",
-    "password": "password", "pwd": "password",
-    "sslmode": "sslmode", "ssl mode": "sslmode",
+    "server": "host",
+    "host": "host",
+    "hostname": "host",
+    "port": "port",
+    "database": "dbname",
+    "initial catalog": "dbname",
+    "user id": "user",
+    "username": "user",
+    "user": "user",
+    "uid": "user",
+    "password": "password",
+    "pwd": "password",
+    "sslmode": "sslmode",
+    "ssl mode": "sslmode",
     "options": "options",
 }
 
@@ -118,48 +127,79 @@ def gpi_status(uetr: str):
 
         # 1-3: direct bank-side evidence tables
         try:
-            r = _row(cur, """
+            r = _row(
+                cur,
+                """
                 SELECT payment_id, ack_ref, bank_name, ack_at, message_type
                 FROM settlement.bank_ack WHERE payment_id::text = %(u)s
-                ORDER BY created_at DESC LIMIT 1""", {"u": uetr})
+                ORDER BY created_at DESC LIMIT 1""",
+                {"u": uetr},
+            )
             if r:
-                return _credited(uetr, "bank_ack", r.get("ack_ref") or "", r,
-                                 confirmed_at=r.get("ack_at"))
+                return _credited(
+                    uetr,
+                    "bank_ack",
+                    r.get("ack_ref") or "",
+                    r,
+                    confirmed_at=r.get("ack_at"),
+                )
         except Exception as e:
-            conn.rollback(); errors.append(f"bank_ack: {e}")
+            conn.rollback()
+            errors.append(f"bank_ack: {e}")
 
         try:
-            r = _row(cur, """
+            r = _row(
+                cur,
+                """
                 SELECT uetr, bank_reference, amount, currency, bank_name, captured_at
                 FROM settlement.inward_confirmations WHERE uetr::text = %(u)s
-                ORDER BY captured_at DESC LIMIT 1""", {"u": uetr})
+                ORDER BY captured_at DESC LIMIT 1""",
+                {"u": uetr},
+            )
             if r:
-                return _credited(uetr, "inward_confirmation",
-                                 r.get("bank_reference") or "", r,
-                                 confirmed_at=r.get("captured_at"))
+                return _credited(
+                    uetr,
+                    "inward_confirmation",
+                    r.get("bank_reference") or "",
+                    r,
+                    confirmed_at=r.get("captured_at"),
+                )
         except Exception as e:
-            conn.rollback(); errors.append(f"inward_confirmations: {e}")
+            conn.rollback()
+            errors.append(f"inward_confirmations: {e}")
 
         try:
-            r = _row(cur, """
+            r = _row(
+                cur,
+                """
                 SELECT payment_id, clearing_ref, settlement_amount, settlement_currency,
                        clearing_system AS bank_name, confirmed_at, status
                 FROM settlement.settlement_confirmation WHERE payment_id::text = %(u)s
-                ORDER BY created_at DESC LIMIT 1""", {"u": uetr})
+                ORDER BY created_at DESC LIMIT 1""",
+                {"u": uetr},
+            )
             if r:
-                return _credited(uetr, "settlement_confirmation",
-                                 r.get("clearing_ref") or "",
-                                 {"amount": r.get("settlement_amount"),
-                                  "currency": r.get("settlement_currency"),
-                                  "bank_name": r.get("bank_name")},
-                                 confirmed_at=r.get("confirmed_at"))
+                return _credited(
+                    uetr,
+                    "settlement_confirmation",
+                    r.get("clearing_ref") or "",
+                    {
+                        "amount": r.get("settlement_amount"),
+                        "currency": r.get("settlement_currency"),
+                        "bank_name": r.get("bank_name"),
+                    },
+                    confirmed_at=r.get("confirmed_at"),
+                )
         except Exception as e:
-            conn.rollback(); errors.append(f"settlement_confirmation: {e}")
+            conn.rollback()
+            errors.append(f"settlement_confirmation: {e}")
 
         # 4: statement-entry evidence (MT940/camt.053 lines pulled by bank-ledger-puller)
         try:
             like = f"%{uetr}%"
-            r = _row(cur, """
+            r = _row(
+                cur,
+                """
                 SELECT uetr, amount, currency, narrative, account,
                        account_servicer_reference, account_owner_reference, created_at
                 FROM settlement.inward_statement_entries
@@ -167,37 +207,58 @@ def gpi_status(uetr: str):
                    OR narrative ILIKE %(like)s
                    OR account_servicer_reference ILIKE %(like)s
                    OR account_owner_reference ILIKE %(like)s
-                ORDER BY created_at DESC LIMIT 1""", {"u": uetr, "like": like})
+                ORDER BY created_at DESC LIMIT 1""",
+                {"u": uetr, "like": like},
+            )
             if r:
-                return _credited(uetr, "bank_statement",
-                                 r.get("account_servicer_reference")
-                                 or r.get("account_owner_reference") or "", r)
+                return _credited(
+                    uetr,
+                    "bank_statement",
+                    r.get("account_servicer_reference")
+                    or r.get("account_owner_reference")
+                    or "",
+                    r,
+                )
         except Exception as e:
-            conn.rollback(); errors.append(f"inward_statement_entries: {e}")
+            conn.rollback()
+            errors.append(f"inward_statement_entries: {e}")
 
         # 5: railsync canonical payment fully reconciled/posted
         try:
-            r = _row(cur, """
+            r = _row(
+                cur,
+                """
                 SELECT uetr, expected_net_amount, currency, payee_bic,
                        payee_name, finality_state, nostro_posted, value_date_actual
                 FROM railsync.canonical_payment
                 WHERE uetr::text = %(u)s
                   AND (nostro_posted OR finality_state IN ('END_TO_END_RECONCILED','CLOSED'))
-                ORDER BY updated_at DESC LIMIT 1""", {"u": uetr})
+                ORDER BY updated_at DESC LIMIT 1""",
+                {"u": uetr},
+            )
             if r:
-                return _credited(uetr, "canonical_reconciled", "",
-                                 {"amount": r.get("expected_net_amount"),
-                                  "currency": r.get("currency"),
-                                  "bank_name": r.get("payee_bic")},
-                                 confirmed_at=r.get("value_date_actual"))
+                return _credited(
+                    uetr,
+                    "canonical_reconciled",
+                    "",
+                    {
+                        "amount": r.get("expected_net_amount"),
+                        "currency": r.get("currency"),
+                        "bank_name": r.get("payee_bic"),
+                    },
+                    confirmed_at=r.get("value_date_actual"),
+                )
         except Exception as e:
-            conn.rollback(); errors.append(f"canonical_payment: {e}")
+            conn.rollback()
+            errors.append(f"canonical_payment: {e}")
 
         # 6: escrow-lock basis (option A) — the on-chain escrow lock + vault
         #    debit + dual sign-off IS the credit evidence for KoreNet-internal
         #    escrow settlements. Void-flagged rows never qualify.
         try:
-            r = _row(cur, """
+            r = _row(
+                cur,
+                """
                 SELECT "EscrowId", "Uetr", "BankInstructionReference", "Amount", "Currency",
                        "BeneficiaryBankName", "BeneficiaryAccountNumber", "FinalStatus",
                        "VaultDebitSucceeded", "SwiftDispatchSucceeded", "TreasurySignedAt"
@@ -207,25 +268,38 @@ def gpi_status(uetr: str):
                   AND "VaultDebitSucceeded" = TRUE
                   AND "TreasurySignature" IS NOT NULL AND "TreasurySignature" <> ''
                   AND "LegalSignature" IS NOT NULL AND "LegalSignature" <> ''
-                LIMIT 1""", {"u": uetr})
+                LIMIT 1""",
+                {"u": uetr},
+            )
             if r:
-                return _credited(uetr, "escrow_lock",
-                                 r.get("BankInstructionReference") or "",
-                                 {"amount": r.get("Amount"),
-                                  "currency": r.get("Currency"),
-                                  "bank_name": r.get("BeneficiaryBankName"),
-                                  "beneficiary_account": r.get("BeneficiaryAccountNumber")},
-                                 confirmed_at=r.get("TreasurySignedAt"),
-                                 extra={"escrowId": r.get("EscrowId"),
-                                        "swiftDispatched": r.get("SwiftDispatchSucceeded")})
+                return _credited(
+                    uetr,
+                    "escrow_lock",
+                    r.get("BankInstructionReference") or "",
+                    {
+                        "amount": r.get("Amount"),
+                        "currency": r.get("Currency"),
+                        "bank_name": r.get("BeneficiaryBankName"),
+                        "beneficiary_account": r.get("BeneficiaryAccountNumber"),
+                    },
+                    confirmed_at=r.get("TreasurySignedAt"),
+                    extra={
+                        "escrowId": r.get("EscrowId"),
+                        "swiftDispatched": r.get("SwiftDispatchSucceeded"),
+                    },
+                )
         except Exception as e:
-            conn.rollback(); errors.append(f"EscrowSettlements: {e}")
+            conn.rollback()
+            errors.append(f"EscrowSettlements: {e}")
 
         return {
             "uetr": uetr,
             "credited": False,
             "creditBasis": "none",
-            "bankReference": "", "bankName": "", "amount": 0, "currency": "",
+            "bankReference": "",
+            "bankName": "",
+            "amount": 0,
+            "currency": "",
             "confirmedAt": None,
             "evidenceErrors": errors,
         }
@@ -243,11 +317,15 @@ def _credited(uetr, basis, bank_ref, r, confirmed_at=None, extra=None):
         "amount": _f(r.get("amount") or r.get("Amount")) or 0,
         "currency": r.get("currency") or r.get("Currency") or "",
         "beneficiaryAccount": r.get("beneficiary_account")
-                              or r.get("BeneficiaryAccountNumber") or "",
-        "confirmedAt": (confirmed_at or r.get("created_at")
-                        or datetime.now(timezone.utc)).isoformat()
-                       if isinstance(confirmed_at or r.get("created_at"), datetime)
-                       else str(confirmed_at or r.get("created_at") or ""),
+        or r.get("BeneficiaryAccountNumber")
+        or "",
+        "confirmedAt": (
+            (
+                confirmed_at or r.get("created_at") or datetime.now(timezone.utc)
+            ).isoformat()
+            if isinstance(confirmed_at or r.get("created_at"), datetime)
+            else str(confirmed_at or r.get("created_at") or "")
+        ),
     }
     if extra:
         out.update(extra)
