@@ -10,7 +10,7 @@ import type { ApprovalReceiptSigner } from './approvalAcceptanceReceipt';
 import { checkPnrPreflight, type PreflightConfig } from './pnrPreflight';
 
 export const FABRIC_AMOUNT_MIGRATION_ID = 'RB-FABRICDB-AMOUNT-MIGRATE-001';
-export const FABRIC_AMOUNT_MIGRATION_SHA256 = 'f11b50009b815606d2d97d1f20094a269cc351136be8a5d0a418fa3a920cd8cc';
+export const FABRIC_AMOUNT_MIGRATION_SHA256 = '57ff92999164403c2a6b0801125213868f825c315d8a89f839dc7e2bcf77020f';
 export const FABRIC_AMOUNT_MIGRATION_NAME = '20260918000002_ShadowLedgerAmountNumeric';
 const artifactPath = `Fabric.Data/Migrations/${FABRIC_AMOUNT_MIGRATION_NAME}.sql`;
 const advisoryLockKey = 7140778;

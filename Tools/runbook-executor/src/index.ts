@@ -601,6 +601,11 @@ const MASTER_SOVEREIGN_ARMABLE_ALLOWED_PARAMS = new Set([
   'executionIntentObject',
   'dryRun',
 ]);
+const OMEGAFINAL_VAULT_DEMOTE_RUNBOOK_ID = 'RB-OMEGAFINAL-VAULT-DEMOTE-001';
+const OMEGAFINAL_VAULT_DEMOTE_ALLOWED_PARAMS = new Set([
+  'executionIntentObject',
+  'dryRun',
+]);
 const UNIFIED_ORCH_LIVE_ENABLE_RUNBOOK_ID = 'RB-UNIFIED-ORCH-LIVE-ENABLE-001';
 const UNIFIED_ORCH_LIVE_ENABLE_ALLOWED_PARAMS = new Set([
   'executionIntentObject',
@@ -1769,6 +1774,54 @@ function dispatchMasterSovereignArmableRunbook(
     .parse(parameters['executionIntentObject']);
   if (parameters['dryRun'] === true) {
     throw new Error('dryRun is not supported by the arming handler — the gate evaluation is the handler');
+  }
+
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchOmegaFinalVaultDemoteRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const runbookId = OMEGAFINAL_VAULT_DEMOTE_RUNBOOK_ID;
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_omegafinal_vault_demote_001.py');
+  if (confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${runbookId}`) {
+    throw new Error('OmegaFinal vault demote confirmation phrase mismatch');
+  }
+  if (Object.keys(parameters).some((key) => !OMEGAFINAL_VAULT_DEMOTE_ALLOWED_PARAMS.has(key))) {
+    throw new Error('Unsupported omegafinal vault demote parameters');
+  }
+  z.object({
+    runbookId: z.literal(runbookId),
+    requestedAction: z.literal('DEMOTE_VAULT_POSTGRES'),
+    verificationOnly: z.literal(false),
+    movesMoney: z.literal(false),
+    executeMode: z.literal(true),
+  })
+    .strict()
+    .parse(parameters['executionIntentObject']);
+  if (parameters['dryRun'] === true) {
+    throw new Error('dryRun is not supported by the demote handler — the gate evaluation is the handler');
   }
 
   assertHandlerPresent(scriptPath, runbookId);
@@ -5524,6 +5577,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to Scripts/rb_master_sovereign_armable_001.py. The handler re-verifies every arming gate itself (spec ships un-armed, Ed25519 quorum re-verify, gbcc-chair+sentinel-witness+scribe witness log, shadow evidence, golive readiness, live PNR armed + kill-switch clear, executeMode=true via intent) and refuses fail-closed on any failure. Arming writes an immutable arming record + KoreChain decision envelope and emits EventBus events; it moves no money.',
+  },
+  {
+    runbookId: OMEGAFINAL_VAULT_DEMOTE_RUNBOOK_ID,
+    title: 'OMEGAFINAL Vault-Domain Postgres Demote (Stage D)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_OMEGAFINAL_VAULT_DEMOTE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['dryRun'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to Scripts/rb_omegafinal_vault_demote_001.py. Implements the D_DEMOTE gate of config/blockchain/omegafinal-vault-cutover.v1.yaml. The handler re-verifies every gate itself: spec ships un-demoted/fail-closed, cutover spec Stage D still gated, 7-day Stage A MATCH window evidence, live Stage C dual-write reconciliation (PG vs omegafinal.vault_pair via the whitelisted internal read endpoint — an empty post-activation write set is a FAIL), regulator evidence pack completeness + attestation, golive readiness, live PNR armed + kill-switch clear, executeMode=true via intent. Demote flips OmegaFinal__VaultAuthoritative on korenet-api (kubectl set env, rollout wait), writes a demotion record + KoreChain decision envelope, and emits omegafinal.vault.demote.* events. PG is never dropped or write-starved; rollback is the flag revert.',
   },
   {
     runbookId: TRUSTED_AUTHORITY_REGISTRY_ROTATE_RUNBOOK_ID,
@@ -13972,6 +14045,33 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review issuer, certificate, ingress, HTTPS, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === OMEGAFINAL_VAULT_DEMOTE_RUNBOOK_ID) {
+      const dispatched = dispatchOmegaFinalVaultDemoteRunbook(
+        corrId,
+        confirmationPhrase,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        const diagnostic = dispatched.stderrTail
+          ? ` stderrTail=${dispatched.stderrTail.slice(0, 300)}`
+          : ` stdoutTail=${dispatched.stdoutTail.slice(0, 300)}`;
+        throw new Error(
+          `[RUNBOOK] ${OMEGAFINAL_VAULT_DEMOTE_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}).${diagnostic}`
         );
       }
     } else if (runbookId === MASTER_SOVEREIGN_FULL_STACK_ARMABLE_RUNBOOK_ID) {
