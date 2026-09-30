@@ -17,6 +17,7 @@ from typing import Optional
 logger = logging.getLogger("pcf.events")
 
 _TOPIC = os.environ.get("PCF_CONFIRMATION_TOPIC", "payment.confirmation.events")
+_NOSTRO_TOPIC = os.environ.get("PCF_NOSTRO_TOPIC", "nostro.events")
 
 
 def _msg_id(uetr: str, dim_states: str) -> str:
@@ -25,19 +26,48 @@ def _msg_id(uetr: str, dim_states: str) -> str:
 
 class EventPublisher:
     def __init__(self) -> None:
-        self._sender = None
+        self._senders = {}
         conn = os.environ.get("SERVICE_BUS_CONNECTION_STRING")
         if not conn:
             logger.warning("SERVICE_BUS_CONNECTION_STRING absent — events disabled (fail-closed)")
             return
         try:
             from azure.servicebus import ServiceBusClient
-            client = ServiceBusClient.from_connection_string(conn)
-            self._sender = client.get_topic_sender(_TOPIC)
-            self._client = client
+            self._client = ServiceBusClient.from_connection_string(conn)
+            for t in (_TOPIC, _NOSTRO_TOPIC):
+                self._senders[t] = self._client.get_topic_sender(t)
         except Exception as exc:  # pragma: no cover
             logger.error("service bus init failed: %s", exc)
-            self._sender = None
+            self._senders = {}
+
+    @property
+    def _sender(self):
+        return self._senders.get(_TOPIC)
+
+    def emit_nostro(self, report, prev_nostro: Optional[str]) -> bool:
+        """krpt.nostro.* event on a nostro-dimension transition."""
+        sender = self._senders.get(_NOSTRO_TOPIC)
+        if not sender:
+            return False
+        uetr = str(report.uetr or report.payment_id)
+        body = {
+            "eventType": f"krpt.nostro.{report.nostro_state.lower()}",
+            "paymentId": report.payment_id, "uetr": report.uetr,
+            "nostroState": report.nostro_state,
+            "evidenceIds": [e for e in report.evidence_ids if "nostro" in e or "statement" in e],
+            "exceptions": report.exceptions,
+        }
+        try:
+            from azure.servicebus import ServiceBusMessage
+            sender.send_messages(ServiceBusMessage(
+                json.dumps(body, default=str),
+                message_id=_msg_id(uetr + ":nostro", report.nostro_state),
+                correlation_id=uetr, subject="krpt.nostro.transition",
+                application_properties={"previousNostroState": prev_nostro or "none"}))
+            return True
+        except Exception as exc:  # pragma: no cover
+            logger.error("nostro emit failed for %s: %s", uetr, exc)
+            return False
 
     def emit_transition(self, payment: dict, prev_hash: Optional[str],
                         report) -> bool:

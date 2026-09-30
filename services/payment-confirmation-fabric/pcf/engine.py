@@ -14,6 +14,7 @@ from .models import (
     EvidenceRef, NostroState, OverallState, ReconciliationState,
     SettlementState, SourceState,
 )
+from .nostro import MatchState, expectation, match
 
 _AUTH = "AUTHORITATIVE_BANK_LEDGER"
 _RAIL = "RAIL_EVIDENCE"
@@ -95,14 +96,36 @@ def evaluate(payment: Dict[str, Any], ev: Dict[str, List[Dict[str, Any]]]) -> Co
         nos.state = NostroState.NOSTRO_BREAK.value
         nos.exceptions += [f"reconciliation_break:{b.get('id')}" for b in breaks]
         exceptions.append("nostro reconciliation break open")
-    elif payment and payment.get("nostro_posted"):
-        nos.state = NostroState.NOSTRO_MATCHED.value
-        nos.evidence.append(EvidenceRef(
-            evidence_id=f"railsync.canonical_payment:{payment.get('id')}:nostro",
-            source="railsync.canonical_payment", authority="OPERATIONAL_PROJECTION",
-            proves="nostro_matched", captured_at=str(payment.get("updated_at") or "")))
-    elif payment and not acks:
-        nos.state = NostroState.NOSTRO_NOT_SEEN.value
+    else:
+        exp = expectation(payment) if payment else None
+        stmt = ev.get("statement_entries", [])
+        if exp and stmt:
+            mstate, hit = match(exp, stmt)
+            if mstate == MatchState.MATCHED:
+                nos.state = NostroState.NOSTRO_MATCHED.value
+                nos.evidence.append(_eref("nostro", hit,
+                                          "settlement.inward_statement_entries",
+                                          "nostro_matched"))
+            elif mstate == MatchState.DUPLICATE:
+                nos.state = NostroState.NOSTRO_BREAK.value
+                nos.exceptions.append("duplicate nostro entry")
+            elif mstate in (MatchState.AMOUNT_BREAK, MatchState.CURRENCY_BREAK,
+                            MatchState.VALUE_DATE_BREAK, MatchState.FEE_VARIANCE):
+                nos.state = NostroState.NOSTRO_BREAK.value
+                nos.exceptions.append(f"nostro {mstate.value.lower()}")
+                nos.evidence.append(_eref("nostro-break", hit,
+                                          "settlement.inward_statement_entries",
+                                          mstate.value.lower()))
+            else:
+                nos.state = NostroState.NOSTRO_NOT_SEEN.value
+        elif payment and payment.get("nostro_posted"):
+            nos.state = NostroState.NOSTRO_MATCHED.value
+            nos.evidence.append(EvidenceRef(
+                evidence_id=f"railsync.canonical_payment:{payment.get('id')}:nostro",
+                source="railsync.canonical_payment", authority="OPERATIONAL_PROJECTION",
+                proves="nostro_matched", captured_at=str(payment.get("updated_at") or "")))
+        elif payment and not acks:
+            nos.state = NostroState.NOSTRO_NOT_SEEN.value
     dims["nostro"] = nos
 
     # ---- DESTINATION ------------------------------------------------------
