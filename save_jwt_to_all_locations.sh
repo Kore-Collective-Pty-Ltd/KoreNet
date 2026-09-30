@@ -138,4 +138,3 @@ echo ""
 echo "🧪 To verify:"
 echo "   ./verify_jwt_auth.sh"
 echo ""
-

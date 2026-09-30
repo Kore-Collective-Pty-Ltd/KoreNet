@@ -2,16 +2,16 @@
 
 ## Payment Details
 
-**Amount:** $25,000,000.00 USD  
-**Beneficiary:** Wells Fargo Account Holder  
-**Account:** 1301599765  
-**Routing:** 121000248  
-**SWIFT:** WFBIUS6SXXX  
-**Address:** 18306 DRIFTWOOD DRIVE E, LAKE TAPPS WA 98391  
-**Bank Address:** 1408 Lake Tapps Pkwy SE Ste 101, Auburn, WA 98092  
+**Amount:** $25,000,000.00 USD
+**Beneficiary:** Wells Fargo Account Holder
+**Account:** 1301599765
+**Routing:** 121000248
+**SWIFT:** WFBIUS6SXXX
+**Address:** 18306 DRIFTWOOD DRIVE E, LAKE TAPPS WA 98391
+**Bank Address:** 1408 Lake Tapps Pkwy SE Ste 101, Auburn, WA 98092
 
-**Source:** JP Morgan Chase 250B Vault (JPMC-VAULT-250B-USD)  
-**Settlement:** T+0 Flash Settlement  
+**Source:** JP Morgan Chase 250B Vault (JPMC-VAULT-250B-USD)
+**Settlement:** T+0 Flash Settlement
 
 ## E2E Integration Components
 
@@ -135,8 +135,8 @@ Comprehensive documentation generation with 8 sections:
 
 ## Execution Status
 
-**Script Created:** ✅ Complete  
-**Authentication:** ⚠️ Requires Azure Key Vault access for LICK HMAC key  
+**Script Created:** ✅ Complete
+**Authentication:** ⚠️ Requires Azure Key Vault access for LICK HMAC key
 **Recommended Execution Method:** Server-side via kubectl/AKS or gRPC Fabric
 
 ## Next Steps for Execution
@@ -156,4 +156,3 @@ Due to Azure Key Vault authentication issues, recommended execution approaches:
 3. **Direct API with Production Secrets**
    - Fetch LICK HMAC key from Azure Key Vault using service principal
    - Execute script with both JWT token and LICK key set as environment variables
-

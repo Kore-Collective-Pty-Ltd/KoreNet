@@ -59,4 +59,3 @@ namespace KoreNet.Configuration
         public bool EnableCircuitBreaker { get; set; } = true;
     }
 }
-

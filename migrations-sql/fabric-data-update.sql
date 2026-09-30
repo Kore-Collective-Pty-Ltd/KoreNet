@@ -985,7 +985,7 @@ BEGIN
                         WHEN "AuthorizedSigners" IS NULL OR "AuthorizedSigners" = '' THEN ARRAY[]::text[]
                         ELSE string_to_array("AuthorizedSigners", ',')
                     END;
-                
+
     END IF;
 END $EF$;
 
@@ -999,7 +999,7 @@ BEGIN
                         WHEN "PairedWallets" IS NULL OR "PairedWallets" = '' THEN ARRAY[]::text[]
                         ELSE string_to_array("PairedWallets", ',')
                     END;
-                
+
     END IF;
 END $EF$;
 
@@ -1013,7 +1013,7 @@ BEGIN
                         WHEN "IssuedCards" IS NULL OR "IssuedCards" = '' THEN ARRAY[]::text[]
                         ELSE string_to_array("IssuedCards", ',')
                     END;
-                
+
     END IF;
 END $EF$;
 
@@ -1023,12 +1023,12 @@ BEGIN
 
                     ALTER TABLE "Vaults"
                     ALTER COLUMN "AuthorizedSigners" SET DEFAULT ARRAY[]::text[];
-                    
+
                     UPDATE "Vaults" SET "AuthorizedSigners" = ARRAY[]::text[] WHERE "AuthorizedSigners" IS NULL;
-                    
+
                     ALTER TABLE "Vaults"
                     ALTER COLUMN "AuthorizedSigners" SET NOT NULL;
-                
+
     END IF;
 END $EF$;
 
@@ -1038,12 +1038,12 @@ BEGIN
 
                     ALTER TABLE "Vaults"
                     ALTER COLUMN "PairedWallets" SET DEFAULT ARRAY[]::text[];
-                    
+
                     UPDATE "Vaults" SET "PairedWallets" = ARRAY[]::text[] WHERE "PairedWallets" IS NULL;
-                    
+
                     ALTER TABLE "Vaults"
                     ALTER COLUMN "PairedWallets" SET NOT NULL;
-                
+
     END IF;
 END $EF$;
 
@@ -1053,12 +1053,12 @@ BEGIN
 
                     ALTER TABLE "Vaults"
                     ALTER COLUMN "IssuedCards" SET DEFAULT ARRAY[]::text[];
-                    
+
                     UPDATE "Vaults" SET "IssuedCards" = ARRAY[]::text[] WHERE "IssuedCards" IS NULL;
-                    
+
                     ALTER TABLE "Vaults"
                     ALTER COLUMN "IssuedCards" SET NOT NULL;
-                
+
     END IF;
 END $EF$;
 
@@ -16777,4 +16777,3 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
-
