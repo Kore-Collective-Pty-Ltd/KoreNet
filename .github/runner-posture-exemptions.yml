@@ -236,3 +236,36 @@ exemptions:
     (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
     diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
     is identified and remediated. Revert to ubuntu-latest once resolved.
+- file: .github/workflows/ci.yml
+  job: format-hooks
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/ci.yml
+  job: register-audit
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/ci.yml
+  job: fleet-option3-verify
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/ci.yml
+  job: korebank-ledger-tests
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/ci.yml
+  job: test
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/ci.yml
+  job: security-scan
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/ci.yml
+  job: build-push-images
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/ci.yml
+  job: deploy
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/genesis-block07-canonical-ci.yml
+  job: mcp-transport
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/genesis-block07-canonical-ci.yml
+  job: canonical
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
+- file: .github/workflows/genesis-block07-canonical-ci.yml
+  job: module-build
+  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
