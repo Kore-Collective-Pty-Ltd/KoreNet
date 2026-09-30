@@ -133,4 +133,3 @@ spec:
     targetPort: 5021
 
   type: ClusterIP
-

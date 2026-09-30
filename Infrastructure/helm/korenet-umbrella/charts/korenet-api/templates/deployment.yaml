@@ -449,6 +449,14 @@ spec:
               value: {{ .Values.standardBankCredentials.trustedTopology.reference | quote }}
             {{- end }}
             {{- end }}
+            {{- if .Values.capitecBankCredentials.trustedTopology.enabled }}
+            - name: CapitecApi__TrustedTopology
+              value: "true"
+            {{- if .Values.capitecBankCredentials.trustedTopology.reference }}
+            - name: CapitecApi__TrustedTopologyReference
+              value: {{ .Values.capitecBankCredentials.trustedTopology.reference | quote }}
+            {{- end }}
+            {{- end }}
             {{- if .Values.bankTopology.apNumber }}
             - name: KORENET_AP_NUMBER
               value: {{ .Values.bankTopology.apNumber | quote }}

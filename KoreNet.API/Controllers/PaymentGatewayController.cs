@@ -775,7 +775,7 @@ namespace KoreNet.API.Controllers
 
         public string VerificationHash { get; set; } = string.Empty;
 
-    
+
 
 
 
@@ -790,4 +790,3 @@ namespace KoreNet.API.Controllers
 #endregion
 
 }
-

@@ -21,9 +21,9 @@ Created comprehensive E2E payment script with full integration of KoreOrchestrat
 
 ## Payment Configuration
 
-**Amount:** $25,000,000.00 USD  
-**Source:** JP Morgan Chase 250B Vault (JPMC-VAULT-250B-USD)  
-**Settlement:** T+0 Flash Settlement  
+**Amount:** $25,000,000.00 USD
+**Source:** JP Morgan Chase 250B Vault (JPMC-VAULT-250B-USD)
+**Settlement:** T+0 Flash Settlement
 
 **Beneficiary Details:**
 - Name: Wells Fargo Account Holder
@@ -35,10 +35,10 @@ Created comprehensive E2E payment script with full integration of KoreOrchestrat
 
 ## Authentication Status
 
-✅ **JWT Token:** Generated from production JWT secret (koreconfigsa/JWT-API-KEY)  
-✅ **LICK HMAC Key:** Retrieved from Azure Key Vault (koreconfigsa/KORE-LICK-HMAC-KEY)  
-✅ **API Connectivity:** https://api.korenet.cloud/health returns 200 OK  
-⚠️ **API Endpoints:** Escrow workflow endpoints not yet deployed  
+✅ **JWT Token:** Generated from production JWT secret (koreconfigsa/JWT-API-KEY)
+✅ **LICK HMAC Key:** Retrieved from Azure Key Vault (koreconfigsa/KORE-LICK-HMAC-KEY)
+✅ **API Connectivity:** https://api.korenet.cloud/health returns 200 OK
+⚠️ **API Endpoints:** Escrow workflow endpoints not yet deployed
 
 ## Execution Status
 
@@ -65,4 +65,3 @@ Deploy a bastion pod in AKS cluster for server-side execution with kubectl acces
 1. `execute_25m_usd_wells_fargo_e2e_comprehensive.py` - Main payment script (1,093 lines)
 2. `wells_fargo_25m_e2e_payment_summary.md` - Payment configuration summary
 3. `wells_fargo_25m_e2e_execution_report.md` - This execution report
-

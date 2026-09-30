@@ -126,4 +126,3 @@ KoreNet confirms that the payment referenced by MT103 `FT25267EMIRATES5M` for US
 If you want I can now:
 - Produce the raw MT103 text file for `FT25267EMIRATES5M` and attach it to this pack, or
 - Compute and insert the exact SHA-256 ledger hashes and digital signatures if you grant access to the ledger JSONs or approve pulling them from KoreNet API.
-

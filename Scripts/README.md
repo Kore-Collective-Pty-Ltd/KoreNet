@@ -79,4 +79,3 @@ Install optional deps for Key Vault support:
 Security notes:
 - The script writes temporary PEM/PFX files only when required and attempts to remove them at the end of the run. Still prefer executing this script in a secure environment and grant minimal access to Key Vault (least privilege).
 - Do not commit PFX or secret values into source control.
-

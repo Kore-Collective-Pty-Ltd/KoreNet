@@ -69,4 +69,3 @@ async function postCustomerHard({ pid, uetr, dda, amount, currency }) {
 }
 
 module.exports = { postCustomerHard };
-

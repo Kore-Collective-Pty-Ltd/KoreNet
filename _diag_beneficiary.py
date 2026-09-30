@@ -22,4 +22,3 @@ except urllib.error.HTTPError as e:
 except Exception as ex:
     print("Call1 Exception:", ex)
     traceback.print_exc()
-
