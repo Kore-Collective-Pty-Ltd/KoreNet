@@ -70,6 +70,8 @@ EVIDENCE_SQL = {
            OR e.narrative ILIKE %(uetr_like)s
            OR e.account_servicer_reference ILIKE %(uetr_like)s
            OR e.account_owner_reference ILIKE %(uetr_like)s
+           OR (%(acct)s <> '' AND e.account = %(acct)s
+               AND e.created_at > now() - interval '14 days')
         ORDER BY e.created_at DESC LIMIT 50""",
     "breaks": """
         SELECT * FROM railsync.reconciliation_break
@@ -131,7 +133,9 @@ def collect(key: str, conn=None) -> Tuple[Dict[str, Any], Dict[str, List[Dict[st
         ev: Dict[str, List[Dict[str, Any]]] = {}
         if uetr:
             ctx = {"uetr": uetr, "uetr_like": f"%{uetr}%",
-                   "pid": str(payment.get("id") or "")}
+                   "pid": str(payment.get("id") or ""),
+                   "acct": str(payment.get("nostro_account_id") or
+                               payment.get("receiving_account") or "")}
             for kind, sql in EVIDENCE_SQL.items():
                 try:
                     cur.execute(sql, ctx)
