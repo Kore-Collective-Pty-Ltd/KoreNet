@@ -455,6 +455,11 @@ COPY docs/runbooks/tools/golive_readiness_check.py ./docs/runbooks/tools/golive_
 COPY docs/runbooks/tools/verify_quorum.py ./docs/runbooks/tools/verify_quorum.py
 COPY docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json ./docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json
 COPY KoreNet.API/Fleet/fleet-sovereign-control-planes.json ./KoreNet.API/Fleet/fleet-sovereign-control-planes.json
+COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
+COPY docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml ./docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml
+COPY docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json ./docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json
+COPY korenet_infrastructure/orchestration/__init__.py ./korenet_infrastructure/orchestration/__init__.py
+COPY korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py ./korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py
 
 COPY --from=runtime-payload /payload/ ./
 COPY --from=runtime-payload-2 /payload/ ./
