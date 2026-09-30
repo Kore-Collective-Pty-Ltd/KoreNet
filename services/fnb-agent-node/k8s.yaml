@@ -39,6 +39,10 @@ data:
   # NON-SECRET configuration only. No credential, key, secret, connection string
   # or banking authentication material may ever appear in this ConfigMap.
   FNB_ENVIRONMENT: "production"
+  # The FNB gateway hostname (api.p.fnb.co.za/apigateway) does not identify the
+  # environment it serves — KORE_COLLECTIVE.yaml declares one gateway — so the
+  # endpoint's environment must be declared explicitly and must match above.
+  FNB_ENDPOINT_ENVIRONMENT: "production"
   KORENET_REGION: "southafricanorth"
   FNB_PROTOCOL: "https"
   FNB_API_VERSION: "v1"
