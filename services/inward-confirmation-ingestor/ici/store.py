@@ -196,8 +196,8 @@ class PostgresStore:
             "(statement_id, line_number, value_date, entry_date, credit_debit, "
             " is_reversal, amount, currency, transaction_type, "
             " account_owner_reference, account_servicer_reference, supplementary, "
-            " narrative, uetr) "
-            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+            " narrative, uetr, account) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
             "ON CONFLICT (statement_id, line_number) DO NOTHING"
         )
         with self._connect() as conn:
@@ -247,6 +247,7 @@ class PostgresStore:
                             entry.supplementary,
                             entry.narrative,
                             entry.uetr,
+                            stmt.account,
                         ),
                     )
             conn.commit()
