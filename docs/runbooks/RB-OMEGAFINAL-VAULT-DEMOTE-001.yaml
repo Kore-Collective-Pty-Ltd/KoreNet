@@ -1,0 +1,89 @@
+runbookId: RB-OMEGAFINAL-VAULT-DEMOTE-001
+title: OMEGAFINAL Vault-Domain PostgreSQL Demote (Stage D)
+version: 1.0.0
+status: REGISTERED
+registeredAt: 2026-09-30
+risk: CRITICAL
+mode: shadowMode
+failClosed: true
+movesMoney: false
+setsCustomerVisible: false
+demoted: false
+executeMode: false
+
+cutoverSpec: config/blockchain/omegafinal-vault-cutover.v1.yaml
+implementsStage: D_DEMOTE
+
+intent:
+  description: >
+    Demote PostgreSQL public."Vaults" to read-replica/archive for the vault
+    domain and make omegafinal.vault_pair (KoreNetLedgerDb, koresql0001)
+    authoritative. The handler re-verifies every gate itself and refuses
+    fail-closed on any failure. Demotion flips OmegaFinal:VaultAuthoritative
+    on the korenet-api deployment; PG keeps receiving dual-write mirrors so
+    rollback is a flag revert plus delta replay, never a data rebuild.
+  requestedAction: DEMOTE_VAULT_POSTGRES
+  approval:
+    required: true
+    envelope: RS256 single-use approval envelope (executor-enforced)
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-OMEGAFINAL-VAULT-DEMOTE-001"
+
+gates:
+  onAnyGateFail: FAIL_CLOSED
+  sequence:
+    - id: policy-parse
+      description: This spec must ship demoted:false / executeMode:false /
+        failClosed:true / mode:shadowMode. A pre-demoted spec is refused.
+    - id: cutover-spec
+      description: config/blockchain/omegafinal-vault-cutover.v1.yaml must
+        still mark Stage D gated (not already executed) and Stages A/B/C live.
+    - id: stage-a-window
+      description: >
+        deployments/sovereign_evidence/omegafinal-stage-a-daily-verdicts.json
+        must contain >=7 consecutive UTC-day entries with verdict=MATCH and
+        zero STRUCTURAL_DRIFT. The file is appended by the daily shadow-scan
+        job; the handler validates structure, dates, and contiguity itself.
+    - id: stage-c-reconciliation
+      description: >
+        Live reconciliation, verified at execution time: DualWrite flag on,
+        omegafinal.vault_pair rows loaded after the Stage C activation
+        timestamp reconcile drift-free against their public."Vaults" source
+        rows, and a full structural scan (vault_id + currency) matches.
+        An empty post-activation write set is a FAIL — the window cannot be
+        declared clean on zero traffic.
+    - id: regulator-evidence-pack
+      description: >
+        The Stage D evidence pack must exist, parse, carry the migration
+        manifest hash, and assert completeness (gateRequirements all PASS +
+        completeness.attested:true with attestedBy).
+    - id: golive-readiness
+      description: golive_readiness_check.py exit 0 (control planes + PNR)
+    - id: pnr-armed
+      description: live PNR preflight state=Armed at execution time
+    - id: kill-switch
+      description: killSwitchArmed=false — refuse otherwise, always
+
+demote:
+  mechanism: >
+    kubectl set env on the live korenet-api deployment(s):
+    OmegaFinal__VaultAuthoritative=true, then rollout status wait.
+    VaultListController then serves vault_pair unconditionally (currency and
+    balance) with X-Data-Source: omegafinal-authoritative. DualWrite stays
+    enabled so PG remains a hot replica for the domain.
+  evidence: >
+    Writes DEMOTION_RECORD_RB-OMEGAFINAL-VAULT-DEMOTE-001_<tag>_<ts>.json +
+    a KoreChain decision envelope to deployments/sovereign_evidence/
+    (env override KORENET_SOVEREIGN_EVIDENCE_DIR) and emits
+    omegafinal.vault.demote.* events.
+  rollback: >
+    kubectl set env OmegaFinal__VaultAuthoritative- (unset) reverts reads to
+    the DualServe/PG path. PG was never write-starved, so no delta replay is
+    needed for reads; if PG were demoted deeper in a later stage, replay
+    delta per cutover spec.
+
+constraints:
+  - No financial execution. Vault domain reads/writes only.
+  - omegafinal ORPHAN vault_pair rows remain inert.
+  - public."Vaults" is not dropped, truncated, or write-revoked by this runbook;
+    the deeper writer-audit demotion is a later, separate gate.
+  - Every gate failure emits omegafinal.vault.demote.refused with detail.
