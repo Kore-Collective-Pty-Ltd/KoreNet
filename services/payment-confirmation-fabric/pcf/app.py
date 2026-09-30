@@ -18,9 +18,14 @@ from __future__ import annotations
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
-from . import engine, pg_source
+from . import engine, pg_source, watch
 
-app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.0.0")
+app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.0.2")
+
+
+@app.on_event("startup")
+def _start_watch():
+    watch.start()
 
 
 def _report(payment_id: str):
@@ -41,6 +46,11 @@ def _dim(rep, *names):
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "payment-confirmation-fabric"}
+
+
+@app.get("/watch/status")
+def watch_status():
+    return watch.status()
 
 
 @app.get("/payments/{payment_id}/confirmation")
