@@ -144,6 +144,13 @@ namespace Common.Fabric
                 services.TryAddSingleton<IKoreEventHubPublisher, NoopKoreEventHubPublisher>();
                 services.TryAddScoped<IMessageBus, MessageBus>();
             }
+            // Durable audit persistence: only register when a FabricDb connection string is
+            // configured — NpgsqlAuditPersistence throws without it, and hosts that haven't
+            // provisioned the DB must keep the log-only fallback rather than crash on resolve.
+            if (!string.IsNullOrWhiteSpace(config.GetConnectionString("FabricDb")))
+            {
+                services.TryAddSingleton<Audit.IAuditPersistence, Audit.NpgsqlAuditPersistence>();
+            }
             services.AddScoped<IAuditTrail, AuditTrail>();
             services.AddScoped<IKoreIdService, KoreIdService>();
             services.AddScoped<IKoreIdDisplayGenerator, KoreIdDisplayGenerator>();
