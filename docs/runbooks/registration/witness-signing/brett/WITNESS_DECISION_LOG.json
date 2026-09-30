@@ -16,7 +16,7 @@
       "sentinel-witness",
       "scribe"
     ],
-    "note": "GO-LIVE witness decision log for RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE, per its armingGateSequence (sovereign signer + GBCC chair + Sentinel witness + Scribe). All three witness roles must sign, bound to the shadow-rehearsal attestationEvidenceHash and the sovereign quorum request. gbcc-chair and sentinel-witness are independent human authorities (not sovereign-pool signers); scribe records/anchors. The executing agent is NOT a signer and holds no keys. Signing this does NOT arm anything; arming remains fail-closed behind PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase + the bound dispatch handler. Additional optional signers francis-vh (Francis van Heerden, francis@korenet.cloud) and francis-m (Francis Maiden, francis@urbanhub.africa) hold role board-witness: their signatures are valid and count toward quorumSize but are not among requiredRoles."
+    "note": "GO-LIVE witness decision log for RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE, per its armingGateSequence (sovereign signer + GBCC chair + Sentinel witness + Scribe). All three witness roles must sign, bound to the shadow-rehearsal attestationEvidenceHash and the sovereign quorum request. gbcc-chair and sentinel-witness are independent human authorities (not sovereign-pool signers); scribe records/anchors. The executing agent is NOT a signer and holds no keys. Signing this does NOT arm anything; arming remains fail-closed behind PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase + the bound dispatch handler. Role reassignment 2026-09-30 by owner instruction: francis-vh (Francis van Heerden) now holds required role sentinel-witness and francis-m (Francis Maiden) now holds required role scribe, replacing corne and millicent in those required slots. corne and millicent remain authorized signers and may attest optionally. Because authorizedSigners is part of the canonical payload, all signatures collected before this change were invalidated and must be re-collected."
   },
   "authorizedSigners": [
     {
@@ -36,12 +36,12 @@
     },
     {
       "signerId": "francis-vh",
-      "role": "board-witness",
+      "role": "sentinel-witness",
       "publicKey": "8/iDyVhg1WPQvWCvFdyrAHsVWgd+azGHk7e1ZS5Q1GY="
     },
     {
       "signerId": "francis-m",
-      "role": "board-witness",
+      "role": "scribe",
       "publicKey": "aBk6wP0Uw4O1czFo0bHsz4F9IVEqifwhVTkVk7mX1+U="
     }
   ],
