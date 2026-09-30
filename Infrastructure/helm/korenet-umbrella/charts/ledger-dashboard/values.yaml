@@ -7,7 +7,7 @@ replicaCount: 1
 # on the digest the serving pod runs until that is resolved deliberately.
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.50-dualwrite"
+  tag: "77.7.53-vaultpair"
   digest: "sha256:32745fdf39603e8ba82e93052d35888514fa8b1c7a78b747d6d151e6c782aa63"
   pullPolicy: Always
 
