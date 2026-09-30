@@ -1344,6 +1344,14 @@ jobs:
             context: portals/card-pairing-portal
             dockerfile: portals/card-pairing-portal/Dockerfile
             image: korenet/card-pairing-portal
+          - service: korenet-ops-workers
+            context: .
+            dockerfile: src/KoreNet.Ops.Workers/Dockerfile
+            image: korenet-ops-workers
+          - service: korenet-ops-dashboard
+            context: .
+            dockerfile: src/KoreNet.Ops.Dashboard/Dockerfile
+            image: korenet-ops-dashboard
 
     steps:
       - name: Checkout repository
