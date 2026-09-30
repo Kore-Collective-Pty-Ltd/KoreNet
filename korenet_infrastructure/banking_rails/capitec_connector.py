@@ -15,6 +15,7 @@ Capitec Bank:
 
 import hashlib
 import logging
+import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
@@ -37,7 +38,11 @@ CAPITEC_BRANCH = "470010"
 CAPITEC_LEGACY_BRANCH_ALIASES = {
     "450105": CAPITEC_BRANCH,
 }
-CAPITEC_API_BASE = "https://api.capitecbank.co.za/open-banking/v1"
+CAPITEC_API_BASE = os.environ.get(
+    "CAPITEC_API_BASE",
+    os.environ.get("CAPITEC_H2H_API_BASE_URL",
+                   "https://api.capitecbank.co.za/open-banking/v1"),
+)
 
 # Capitec account number format: 10 digits
 CAPITEC_ACCOUNT_LENGTH = 10
@@ -91,8 +96,10 @@ class CapitecConnector(SARailConnector):
         # the OAuth cascade fires with garbage and the failure surfaces as an
         # opaque bank error instead of an explicit skip.
         sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
-        client_id = os.environ.get("CAPITEC_CLIENT_ID", "")
-        client_secret = os.environ.get("CAPITEC_CLIENT_SECRET", "")
+        client_id = (os.environ.get("CAPITEC_CLIENT_ID", "")
+                     or os.environ.get("CAPITEC_BUSINESS_CLIENT_ID", ""))
+        client_secret = (os.environ.get("CAPITEC_CLIENT_SECRET", "")
+                         or os.environ.get("CAPITEC_BUSINESS_CLIENT_SECRET", ""))
         if client_id in sentinels or client_secret in sentinels:
             raise NotImplementedError(
                 "Capitec statement retrieval requires CAPITEC_CLIENT_ID/CAPITEC_CLIENT_SECRET"
