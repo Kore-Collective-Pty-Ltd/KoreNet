@@ -222,12 +222,14 @@ func fetchSeed(signer, token string) []byte {
 
 // ---------- main ----------
 
-// parseArgs returns (signerID, requestPath). Positional args: the first .json
-// path is the request document; any other positional is the signer id.
-// --request <path> is the explicit equivalent for the JSON path.
-func parseArgs(exeDir string) (string, string) {
+// parseArgs returns (signerID, requestPath, keyfilePath). Positional args: the
+// first .json path is the request document; any other positional is the signer
+// id. Flags: --request <path>, --keyfile <path> (local seed file; skips the
+// Entra/Key Vault fetch entirely).
+func parseArgs(exeDir string) (string, string, string) {
 	signer := ""
 	reqPath := ""
+	keyfile := ""
 	args := os.Args[1:]
 	for i := 0; i < len(args); i++ {
 		a := args[i]
@@ -238,6 +240,15 @@ func parseArgs(exeDir string) (string, string) {
 			}
 			i++
 			reqPath = args[i]
+		case a == "--keyfile" || a == "-k":
+			if i+1 >= len(args) {
+				die("--keyfile requires a path")
+			}
+			i++
+			keyfile = args[i]
+		case a == "--help" || a == "-h":
+			fmt.Println("usage: SIGN-<id>.exe [signerId] [<document>.json] [--request <path>] [--keyfile <path>]")
+			os.Exit(0)
 		case strings.HasPrefix(a, "-"):
 			die("unknown flag: %s", a)
 		case strings.HasSuffix(strings.ToLower(a), ".json"):
@@ -262,7 +273,7 @@ func parseArgs(exeDir string) (string, string) {
 	if reqPath == "" {
 		reqPath = filepath.Join(exeDir, requestFile)
 	}
-	return signer, reqPath
+	return signer, reqPath, keyfile
 }
 
 func main() {
@@ -273,7 +284,7 @@ func main() {
 			exeDir = cwd
 		}
 	}
-	signer, reqPath := parseArgs(exeDir)
+	signer, reqPath, keyfile := parseArgs(exeDir)
 	if len(signer) < 2 {
 		die("invalid signer id")
 	}
@@ -317,8 +328,38 @@ func main() {
 	fmt.Printf("Witness signer: %s\n", signer)
 	fmt.Printf("Document      : %s\n", reqPath)
 
-	token := deviceCodeAuth(clientID)
-	seed := fetchSeed(signer, token)
+	var seed []byte
+	switch {
+	case keyfile != "":
+		// Local seed file — brett/corne hold July-issued .key files; skips
+		// Entra sign-in and Key Vault entirely.
+		kb, err := os.ReadFile(keyfile)
+		if err != nil {
+			die("cannot read keyfile %s: %v", keyfile, err)
+		}
+		content := strings.TrimSpace(string(kb))
+		// .key files are written as raw base64 OR JSON {"privateKeyB64": "..."}
+		if strings.HasPrefix(content, "{") {
+			var kd map[string]any
+			if json.Unmarshal([]byte(content), &kd) == nil {
+				for _, k := range []string{"privateKeyB64", "seedB64", "seed", "privateKey"} {
+					if v, ok := kd[k].(string); ok {
+						content = v
+						break
+					}
+				}
+			}
+		}
+		seed, err = base64.StdEncoding.DecodeString(content)
+		if err != nil || len(seed) != 32 {
+			die("keyfile is not a 32-byte base64 Ed25519 seed")
+		}
+		fmt.Println("  Key source  : local keyfile")
+	default:
+		token := deviceCodeAuth(clientID)
+		seed = fetchSeed(signer, token)
+		fmt.Println("  Key source  : Key Vault")
+	}
 
 	priv := ed25519.NewKeyFromSeed(seed)
 	derivedPub := base64.StdEncoding.EncodeToString(priv.Public().(ed25519.PublicKey))
