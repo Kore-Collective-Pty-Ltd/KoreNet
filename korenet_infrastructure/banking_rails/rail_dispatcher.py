@@ -778,6 +778,7 @@ class RailDispatcher:
                     "source": "banking-rail-dispatcher",
                     "bic": bic,
                     "exceptionType": type(exc).__name__,
+                    "exceptionMessage": str(exc)[:500],
                 }
                 logger.error(json.dumps(failure))
                 try:
