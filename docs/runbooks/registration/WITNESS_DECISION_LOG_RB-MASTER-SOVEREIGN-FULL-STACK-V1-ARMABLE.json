@@ -54,7 +54,18 @@
     "quorumPolicy",
     "authorizedSigners"
   ],
-  "signatures": [],
+  "signatures": [
+    {
+      "signatureB64": "7E4ek4xYJa6zRjGGtdxWjaVHkvS4NZD9L/BWSuRTFV3vkXQQPs0XtLuW9Wi0kAgr3UopAwT4rPY/aYdpXl7rBw==",
+      "signedUtc": "2026-09-30T01:22:58.714995Z",
+      "signerId": "francis-vh"
+    },
+    {
+      "signatureB64": "HikSuQYTmoXHydo3IhT4aQzcpaynYaJosJCTXMXkEOJFVJcrJqNkSg5HRpOpmHvDCNUi9cITdTE6QAY2cdE4CA==",
+      "signedUtc": "2026-09-30T01:26:40.755220Z",
+      "signerId": "brett"
+    }
+  ],
   "instructions": [
     "Each witness signs the canonical JSON of canonicalPayloadFields with their Ed25519 PRIVATE key (held only by them, in Key Vault).",
     "Canonicalization is compact-sorted JSON: json.dumps(payload, separators=(',',':'), sort_keys=True) over exactly the canonicalPayloadFields.",
