@@ -122,7 +122,9 @@ def validate_intent(intent: Any) -> None:
         raise RuntimeError("executionIntentObject must be an object")
     extra = set(intent) - set(EXPECTED_INTENT)
     if extra:
-        raise RuntimeError(f"executionIntentObject has unsupported keys: {sorted(extra)}")
+        raise RuntimeError(
+            f"executionIntentObject has unsupported keys: {sorted(extra)}"
+        )
     for key, want in EXPECTED_INTENT.items():
         if intent.get(key) != want:
             raise RuntimeError(
@@ -207,12 +209,14 @@ def resolve_jwt() -> str:
         return base64.urlsafe_b64encode(b).decode()
 
     def b64(obj: dict) -> str:
-        return base64_urlsafe(
-            json.dumps(obj, separators=(",", ":")).encode()
-        ).rstrip("=")
+        return base64_urlsafe(json.dumps(obj, separators=(",", ":")).encode()).rstrip(
+            "="
+        )
 
     signing_input = f"{b64(header)}.{b64(payload)}"
-    sig = base64_urlsafe(_hmac.new(key, signing_input.encode(), hashlib.sha256).digest())
+    sig = base64_urlsafe(
+        _hmac.new(key, signing_input.encode(), hashlib.sha256).digest()
+    )
     return f"{signing_input}.{sig}"
 
 
@@ -243,8 +247,12 @@ def build_settlement_request(
             "accountNumber": acct,
             "accountName": str(row.get("destinationAccountHolder") or emp_id),
             "accountHolderName": str(row.get("destinationAccountHolder") or emp_id),
-            "bankName": str(row.get("destinationBankName") or row.get("bank_name") or ""),
-            "branchCode": str(row.get("destinationBranchCode") or row.get("bankBranch") or ""),
+            "bankName": str(
+                row.get("destinationBankName") or row.get("bank_name") or ""
+            ),
+            "branchCode": str(
+                row.get("destinationBranchCode") or row.get("bankBranch") or ""
+            ),
             "swiftCode": str(row.get("bic") or row.get("swift_bic") or ""),
             "currency": str(row.get("currency") or currency).upper(),
             "contact": {"email": str(row.get("email") or "")},
@@ -260,14 +268,19 @@ def build_settlement_request(
             "contractType": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
             "multisigRequired": 2,
             "signerRoles": ["Treasury_Signer", "Legal_Signer"],
-            "releaseConditions": [f"PAYROLL_APPROVED:{emp_id}", f"PAY_PERIOD:{pay_period}"],
+            "releaseConditions": [
+                f"PAYROLL_APPROVED:{emp_id}",
+                f"PAY_PERIOD:{pay_period}",
+            ],
         },
     }
 
 
-def post_settlement(base: str, token: str, body: Dict[str, Any], timeout: int = 120) -> Dict[str, Any]:
-    import urllib.request
+def post_settlement(
+    base: str, token: str, body: Dict[str, Any], timeout: int = 120
+) -> Dict[str, Any]:
     import urllib.error
+    import urllib.request
 
     req = urllib.request.Request(
         f"{base.rstrip('/')}/api/universal/settlement",
@@ -280,7 +293,10 @@ def post_settlement(base: str, token: str, body: Dict[str, Any], timeout: int = 
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return {"httpStatus": resp.status, "body": json.loads(resp.read().decode("utf-8"))}
+            return {
+                "httpStatus": resp.status,
+                "body": json.loads(resp.read().decode("utf-8")),
+            }
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:2000]
         return {"httpStatus": exc.code, "body": None, "errorBody": detail}
@@ -327,7 +343,9 @@ def main() -> int:
 
     execute = params.get("execute") is True
     currency = str(params.get("currency") or "ZAR").upper()
-    pay_period = str(params.get("payPeriod") or datetime.now(timezone.utc).strftime("%Y-%m"))
+    pay_period = str(
+        params.get("payPeriod") or datetime.now(timezone.utc).strftime("%Y-%m")
+    )
     employee_ids = params.get("employeeIds") or None
     if employee_ids is not None and not isinstance(employee_ids, list):
         return fail("employeeIds must be a list")
@@ -345,7 +363,11 @@ def main() -> int:
         payable = [r for r in payable if employee_id_of(r) in wanted]
 
     if max_per is not None:
-        over = [employee_id_of(r) for r in payable if float(r.get("amount") or 0) > float(max_per)]
+        over = [
+            employee_id_of(r)
+            for r in payable
+            if float(r.get("amount") or 0) > float(max_per)
+        ]
         if over:
             return fail("employees exceed maxAmountPerEmployee", {"employees": over})
 
@@ -415,7 +437,11 @@ def main() -> int:
         try:
             resp = post_settlement(base, token, body)
         except Exception as exc:
-            resp = {"httpStatus": None, "body": None, "errorBody": f"dispatch exception: {exc}"}
+            resp = {
+                "httpStatus": None,
+                "body": None,
+                "errorBody": f"dispatch exception: {exc}",
+            }
         ok = (
             resp.get("httpStatus") == 200
             and isinstance(resp.get("body"), dict)
@@ -434,7 +460,8 @@ def main() -> int:
             eb = resp["body"]
             result["escrowResult"] = {
                 "success": eb.get("success"),
-                "escrowId": (eb.get("escrow") or {}).get("escrowId") or (eb.get("result") or {}).get("escrowId"),
+                "escrowId": (eb.get("escrow") or {}).get("escrowId")
+                or (eb.get("result") or {}).get("escrowId"),
                 "error": eb.get("error"),
             }
         if resp.get("errorBody"):
@@ -442,7 +469,9 @@ def main() -> int:
         if ok:
             # Marker is written only after a confirmed 2xx dispatch — re-runs skip it.
             try:
-                marker_path(pay_period, emp).write_text(json.dumps(result, indent=2), encoding="utf-8")
+                marker_path(pay_period, emp).write_text(
+                    json.dumps(result, indent=2), encoding="utf-8"
+                )
             except OSError as exc:
                 result["dispatched"] = False
                 result["errorBody"] = f"marker write failed: {exc}"
@@ -468,7 +497,9 @@ def main() -> int:
 
     evidence = {
         **plan,
-        "status": "DISPATCHED_WITH_FAILURES" if failures else "DISPATCHED_PENDING_SIGNOFF",
+        "status": (
+            "DISPATCHED_WITH_FAILURES" if failures else "DISPATCHED_PENDING_SIGNOFF"
+        ),
         "dispatched": len(results) - failures,
         "failed": failures,
         "results": results,

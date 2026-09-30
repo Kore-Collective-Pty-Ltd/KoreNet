@@ -23,8 +23,10 @@ import sys
 import psycopg2
 
 TARGETS = {
-    "uetrs": ("4e16f4e5-dd90-59e3-a990-a5fee01f07ba",
-              "db4c684e-7e4e-5ea8-bd4a-74beea131c5b"),
+    "uetrs": (
+        "4e16f4e5-dd90-59e3-a990-a5fee01f07ba",
+        "db4c684e-7e4e-5ea8-bd4a-74beea131c5b",
+    ),
     "account": "420929371",
     "amount_zar": "1100000000000",
 }
@@ -42,46 +44,69 @@ def main():
     found = False
 
     sections = [
-        ("settlement.bank_ack (by UETR)",
-         "SELECT * FROM settlement.bank_ack WHERE payment_id::text = ANY(%s)",
-         [list(TARGETS["uetrs"])]),
-        ("settlement.bank_ack (Standard Bank, last 48h)",
-         "SELECT * FROM settlement.bank_ack WHERE created_at > now() - interval '48 hours' "
-         "AND (bank_name ILIKE '%%standard%%' OR swift ILIKE 'SBZA%%')", []),
-        ("settlement.inward_confirmations (by UETR)",
-         "SELECT * FROM settlement.inward_confirmations WHERE uetr::text = ANY(%s)",
-         [list(TARGETS["uetrs"])]),
-        ("settlement.inward_confirmations (Standard Bank / acct, last 48h)",
-         "SELECT * FROM settlement.inward_confirmations WHERE captured_at > now() - interval '48 hours' "
-         "AND (bank_name ILIKE '%%standard%%' OR swift ILIKE 'SBZA%%' OR bank_reference ILIKE %s)",
-         ["%420929371%"]),
-        ("settlement.inward_statements (acct 420929371)",
-         "SELECT id, statement_reference, account, bank_name, swift, closing_balance, "
-         "closing_balance_date, currency, captured_at FROM settlement.inward_statements "
-         "WHERE account ILIKE %s ORDER BY captured_at DESC LIMIT 10",
-         ["%420929371%"]),
-        ("settlement.inward_statement_entries (acct 420929371, R1.1T credits)",
-         "SELECT e.* FROM settlement.inward_statement_entries e "
-         "JOIN settlement.inward_statements s ON s.id = e.statement_id "
-         "WHERE s.account ILIKE %s AND e.credit_debit = 'C' "
-         "ORDER BY e.created_at DESC LIMIT 20",
-         ["%420929371%"]),
-        ("settlement.settlement_confirmation (by payment UETR)",
-         "SELECT * FROM settlement.settlement_confirmation WHERE payment_id::text = ANY(%s)",
-         [list(TARGETS["uetrs"])]),
-        ("railsync.canonical_payment (current instruction state)",
-         "SELECT kore_id, uetr, currency, expected_gross_amount, classification, "
-         "finality_state, rail_sync_state, updated_at FROM railsync.canonical_payment "
-         "WHERE uetr::text = ANY(%s)",
-         [list(TARGETS["uetrs"])]),
+        (
+            "settlement.bank_ack (by UETR)",
+            "SELECT * FROM settlement.bank_ack WHERE payment_id::text = ANY(%s)",
+            [list(TARGETS["uetrs"])],
+        ),
+        (
+            "settlement.bank_ack (Standard Bank, last 48h)",
+            "SELECT * FROM settlement.bank_ack WHERE created_at > now() - interval '48 hours' "
+            "AND (bank_name ILIKE '%%standard%%' OR swift ILIKE 'SBZA%%')",
+            [],
+        ),
+        (
+            "settlement.inward_confirmations (by UETR)",
+            "SELECT * FROM settlement.inward_confirmations WHERE uetr::text = ANY(%s)",
+            [list(TARGETS["uetrs"])],
+        ),
+        (
+            "settlement.inward_confirmations (Standard Bank / acct, last 48h)",
+            "SELECT * FROM settlement.inward_confirmations WHERE captured_at > now() - interval '48 hours' "
+            "AND (bank_name ILIKE '%%standard%%' OR swift ILIKE 'SBZA%%' OR bank_reference ILIKE %s)",
+            ["%420929371%"],
+        ),
+        (
+            "settlement.inward_statements (acct 420929371)",
+            "SELECT id, statement_reference, account, bank_name, swift, closing_balance, "
+            "closing_balance_date, currency, captured_at FROM settlement.inward_statements "
+            "WHERE account ILIKE %s ORDER BY captured_at DESC LIMIT 10",
+            ["%420929371%"],
+        ),
+        (
+            "settlement.inward_statement_entries (acct 420929371, R1.1T credits)",
+            "SELECT e.* FROM settlement.inward_statement_entries e "
+            "JOIN settlement.inward_statements s ON s.id = e.statement_id "
+            "WHERE s.account ILIKE %s AND e.credit_debit = 'C' "
+            "ORDER BY e.created_at DESC LIMIT 20",
+            ["%420929371%"],
+        ),
+        (
+            "settlement.settlement_confirmation (by payment UETR)",
+            "SELECT * FROM settlement.settlement_confirmation WHERE payment_id::text = ANY(%s)",
+            [list(TARGETS["uetrs"])],
+        ),
+        (
+            "railsync.canonical_payment (current instruction state)",
+            "SELECT kore_id, uetr, currency, expected_gross_amount, classification, "
+            "finality_state, rail_sync_state, updated_at FROM railsync.canonical_payment "
+            "WHERE uetr::text = ANY(%s)",
+            [list(TARGETS["uetrs"])],
+        ),
     ]
 
     for title, sql, params in sections:
         rows = q(cur, sql, params)
         print(f"\n=== {title}: {len(rows)} row(s)")
         for r in rows[:10]:
-            print("   ", {k: str(v)[:80] for k, v in r.items()
-                          if k != "raw_payload" and v is not None})
+            print(
+                "   ",
+                {
+                    k: str(v)[:80]
+                    for k, v in r.items()
+                    if k != "raw_payload" and v is not None
+                },
+            )
         if rows and "canonical_payment" not in title:
             found = True
 

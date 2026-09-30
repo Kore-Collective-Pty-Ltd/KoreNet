@@ -1,4 +1,5 @@
 """Continental Bridge control-plane tests."""
+
 from __future__ import annotations
 
 import json
@@ -46,8 +47,14 @@ def test_gap_analysis_has_no_fake_green(registry):
     assert statuses.get("BRG-CONTINENTAL") in {"MISSING", "PARTIAL", "EXISTING"}
     for b in registry.bridges():
         assert b["status"] in {
-            "EXISTING", "PARTIAL", "DUPLICATE", "OBSOLETE",
-            "BROKEN", "MISSING", "NOT_REQUIRED", "BLOCKED",
+            "EXISTING",
+            "PARTIAL",
+            "DUPLICATE",
+            "OBSOLETE",
+            "BROKEN",
+            "MISSING",
+            "NOT_REQUIRED",
+            "BLOCKED",
         }
 
 
@@ -94,7 +101,12 @@ def test_settlement_states_separate_internal_from_external():
 def test_health_never_overstates(plane):
     h = plane.health()
     assert h["overall"] in {
-        "HEALTHY", "DEGRADED", "OFFLINE", "UNKNOWN", "NOT_CONFIGURED", "MAINTENANCE",
+        "HEALTHY",
+        "DEGRADED",
+        "OFFLINE",
+        "UNKNOWN",
+        "NOT_CONFIGURED",
+        "MAINTENANCE",
     }
     # registry currently has unresolved gaps -> cannot be HEALTHY
     assert h["overall"] in {"DEGRADED", "NOT_CONFIGURED", "UNKNOWN"}

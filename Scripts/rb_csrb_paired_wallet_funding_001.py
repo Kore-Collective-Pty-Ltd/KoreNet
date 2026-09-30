@@ -55,8 +55,8 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.request import Request, urlopen
 from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import korenet_cluster_keys as keys  # noqa: E402
@@ -76,55 +76,80 @@ INFRA_BASE = os.environ.get(
 # INSTRUCTION_RECORDED for authorised bank-side placement — the deployed
 # estate exposes no cross-border execution endpoint.
 LANES = {
-    "ZAR": {"mode": "dispatch", "endpoint": "/api/v1/samos/submit",
-            "sourceVault": "FNB_ZAR_NOMFC_PRIMARY",
-            "sourceBankBic": "FIRNZAJJ", "destinationBankBic": "IVESZAJJ",
-            "sourceAccountId": "62792142095", "destinationAccountId": "50023258486",
-            "sourceBranch": "250655", "destinationBranch": "580105",
-            "receiverBank": "Investec Bank Ltd",
-            "rail": "RTGS_SAMOS",
-            "pairing": "INVESTEC-VAULT-PAIRING-001"},
-    "USD": {"mode": "instruct",
-            "sourceVault": "CITIUS33_USD_CORRIDOR",
-            "sourceBankBic": "CITIUS33", "destinationBankBic": "CHASUS33",
-            "sourceAccountId": "10958274", "destinationAccountId": "595097828",
-            "receiverBank": "JPMorgan Chase Bank N.A.",
-            "rail": "FEDWIRE",
-            "pairing": "PAIR-CHASUS33"},
-    "GBP": {"mode": "instruct",
-            "sourceVault": "CITIUS33_USD_CORRIDOR",
-            "sourceBankBic": "CITIUS33", "destinationBankBic": "BARCGB22",
-            "sourceAccountId": "10958274", "destinationAccountId": "90212744887707",
-            "receiverBank": "Barclays Bank PLC",
-            "rail": "SWIFT",
-            "pairing": "PAIR-BARCGB22"},
-    "EUR": {"mode": "instruct",
-            "sourceVault": "CITIUS33_USD_CORRIDOR",
-            "sourceBankBic": "CITIUS33", "destinationBankBic": "ABNANL2A",
-            "sourceAccountId": "10958274", "destinationAccountId": "487256901234",
-            "receiverBank": "ABN AMRO Bank N.V.",
-            "rail": "SWIFT",
-            "pairing": "PAIR-ABNANL2A"},
+    "ZAR": {
+        "mode": "dispatch",
+        "endpoint": "/api/v1/samos/submit",
+        "sourceVault": "FNB_ZAR_NOMFC_PRIMARY",
+        "sourceBankBic": "FIRNZAJJ",
+        "destinationBankBic": "IVESZAJJ",
+        "sourceAccountId": "62792142095",
+        "destinationAccountId": "50023258486",
+        "sourceBranch": "250655",
+        "destinationBranch": "580105",
+        "receiverBank": "Investec Bank Ltd",
+        "rail": "RTGS_SAMOS",
+        "pairing": "INVESTEC-VAULT-PAIRING-001",
+    },
+    "USD": {
+        "mode": "instruct",
+        "sourceVault": "CITIUS33_USD_CORRIDOR",
+        "sourceBankBic": "CITIUS33",
+        "destinationBankBic": "CHASUS33",
+        "sourceAccountId": "10958274",
+        "destinationAccountId": "595097828",
+        "receiverBank": "JPMorgan Chase Bank N.A.",
+        "rail": "FEDWIRE",
+        "pairing": "PAIR-CHASUS33",
+    },
+    "GBP": {
+        "mode": "instruct",
+        "sourceVault": "CITIUS33_USD_CORRIDOR",
+        "sourceBankBic": "CITIUS33",
+        "destinationBankBic": "BARCGB22",
+        "sourceAccountId": "10958274",
+        "destinationAccountId": "90212744887707",
+        "receiverBank": "Barclays Bank PLC",
+        "rail": "SWIFT",
+        "pairing": "PAIR-BARCGB22",
+    },
+    "EUR": {
+        "mode": "instruct",
+        "sourceVault": "CITIUS33_USD_CORRIDOR",
+        "sourceBankBic": "CITIUS33",
+        "destinationBankBic": "ABNANL2A",
+        "sourceAccountId": "10958274",
+        "destinationAccountId": "487256901234",
+        "receiverBank": "ABN AMRO Bank N.V.",
+        "rail": "SWIFT",
+        "pairing": "PAIR-ABNANL2A",
+    },
     # UST = varchar(3) code for USDT. On-chain ERC20 delivery to the bound
     # KoreSafe vault deposit address (keygen 2026-09-26, keys in koreconfigsa).
-    "UST": {"mode": "crypto",
-            "apiBase": os.environ.get(
-                "KORENET_API_INTERNAL_URL",
-                "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"),
-            "endpoint": "/api/Transfer/liquidity-bridge-crypto-transfer",
-            "sourceBridge": "MASTER-WALLET-PROD-20250923",
-            "sourceVault": "CSRB-USDT-ALLOC-169",
-            "destinationBankBic": "UNROUTED",
-            "destinationAccountId": "0xcB03db4c504Ef877d431E8E94545dD55e57d530E",
-            "receiverBank": "KoreSafe KC USDT Vault",
-            "network": "ERC20", "chain": "ethereum-mainnet",
-            "asset": "USDT",
-            "rail": "ERC20_ETHEREUM",
-            "pairing": "KORESAFE-KC-USDT-VAULT-001"},
+    "UST": {
+        "mode": "crypto",
+        "apiBase": os.environ.get(
+            "KORENET_API_INTERNAL_URL",
+            "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080",
+        ),
+        "endpoint": "/api/Transfer/liquidity-bridge-crypto-transfer",
+        "sourceBridge": "MASTER-WALLET-PROD-20250923",
+        "sourceVault": "CSRB-USDT-ALLOC-169",
+        "destinationBankBic": "UNROUTED",
+        "destinationAccountId": "0xcB03db4c504Ef877d431E8E94545dD55e57d530E",
+        "receiverBank": "KoreSafe KC USDT Vault",
+        "network": "ERC20",
+        "chain": "ethereum-mainnet",
+        "asset": "USDT",
+        "rail": "ERC20_ETHEREUM",
+        "pairing": "KORESAFE-KC-USDT-VAULT-001",
+    },
 }
 
-FUNDED_CLASSES = {"FUNDING_INSTRUCTION_RECORDED",
-                  "VISIBLE_AND_SPENDABLE", "SETTLED_IN_PAIRED_WALLET"}
+FUNDED_CLASSES = {
+    "FUNDING_INSTRUCTION_RECORDED",
+    "VISIBLE_AND_SPENDABLE",
+    "SETTLED_IN_PAIRED_WALLET",
+}
 SETTLED_STATUSES = {"FINAL_SETTLED", "SETTLED"}
 
 
@@ -140,14 +165,17 @@ def _dsn() -> str:
     port = int(os.environ.get("KORENET_PG_PORT", "5432"))
     if not (user and pw):
         raise SystemExit("FAIL-CLOSED: no write DSN resolvable")
-    return f"host={host} port={port} dbname={db} user={user} password={pw} sslmode=require"
+    return (
+        f"host={host} port={port} dbname={db} user={user} password={pw} sslmode=require"
+    )
 
 
 def _post(path: str, body: dict) -> dict:
     url = path if path.startswith("http") else INFRA_BASE + path
-    hdrs = keys.auth_headers(body, scope="settlement:execute rails:execute transfers:execute")
-    req = Request(url, data=json.dumps(body).encode(),
-                  headers=hdrs, method="POST")
+    hdrs = keys.auth_headers(
+        body, scope="settlement:execute rails:execute transfers:execute"
+    )
+    req = Request(url, data=json.dumps(body).encode(), headers=hdrs, method="POST")
     try:
         with urlopen(req, timeout=60) as r:
             return {"http": r.status, "body": json.loads(r.read() or b"{}")}
@@ -165,10 +193,14 @@ def main() -> int:
     parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
     run_corr = os.environ.get("KORENET_CORRELATION_ID", "unknown")
     intent = parameters.get("executionIntentObject") or {}
-    if (intent.get("runbookId") != RUNBOOK_ID
-            or intent.get("requestedAction") != REQUESTED_ACTION
-            or intent.get("movesMoney") is not True):
-        raise SystemExit("FAIL-CLOSED: executionIntentObject does not bind this runbook")
+    if (
+        intent.get("runbookId") != RUNBOOK_ID
+        or intent.get("requestedAction") != REQUESTED_ACTION
+        or intent.get("movesMoney") is not True
+    ):
+        raise SystemExit(
+            "FAIL-CLOSED: executionIntentObject does not bind this runbook"
+        )
 
     source_corr = str(parameters.get("sourceCorrelationId") or "").strip()
     if not source_corr:
@@ -179,6 +211,7 @@ def main() -> int:
         raise SystemExit("FAIL-CLOSED: allocationIds must be a list")
 
     import psycopg2
+
     conn = psycopg2.connect(_dsn())
     try:
         with conn.cursor() as cur:
@@ -188,7 +221,8 @@ def main() -> int:
                 "status, classification, is_spendable, settlement_reference "
                 "FROM public.vault_forced_credits "
                 "WHERE correlation_id LIKE %s ORDER BY correlation_id",
-                (f"{source_corr}:%",))
+                (f"{source_corr}:%",),
+            )
             rows = cur.fetchall()
     finally:
         pass
@@ -218,8 +252,14 @@ def main() -> int:
 
     if parameters.get("execute") is not True:
         for r in rows[:10]:
-            result["rows"].append({"correlationId": r[2], "amount": str(r[3]),
-                                   "currency": r[4], "classification": r[9]})
+            result["rows"].append(
+                {
+                    "correlationId": r[2],
+                    "amount": str(r[3]),
+                    "currency": r[4],
+                    "classification": r[9],
+                }
+            )
         if len(rows) > 10:
             result["truncated"] = len(rows) - 10
         print(json.dumps(result, indent=2))
@@ -232,16 +272,35 @@ def main() -> int:
             "UPDATE public.vault_forced_credits "
             "SET classification='IN_VAULT_ONLY', updated_at=now() "
             "WHERE correlation_id = ANY(%s) AND classification='CSRB_DISBURSEMENT'",
-            ([r[2] for r in rows],))
+            ([r[2] for r in rows],),
+        )
         result["leg1VaultCredit"]["reclassified"] = cur.rowcount
 
     for r in rows:
-        row_id, vault_id, corr, amount, currency, ben, bank, bic, status, cls, spendable, settle_ref = r
+        (
+            row_id,
+            vault_id,
+            corr,
+            amount,
+            currency,
+            ben,
+            bank,
+            bic,
+            status,
+            cls,
+            spendable,
+            settle_ref,
+        ) = r
         alloc = corr.split(":")[-1]
-        entry = {"allocationId": alloc, "correlationId": corr,
-                 "amount": str(amount), "currency": currency,
-                 "pairedBank": bank, "pairedBic": bic,
-                 "priorClassification": cls}
+        entry = {
+            "allocationId": alloc,
+            "correlationId": corr,
+            "amount": str(amount),
+            "currency": currency,
+            "pairedBank": bank,
+            "pairedBic": bic,
+            "priorClassification": cls,
+        }
 
         if cls in FUNDED_CLASSES:
             entry["outcome"] = "alreadyFunded"
@@ -261,7 +320,8 @@ def main() -> int:
                         "    is_spendable=true, visibility_status='VISIBLE', "
                         "    settled_at=now(), updated_at=now() "
                         "WHERE id=%s",
-                        (row_id,))
+                        (row_id,),
+                    )
                 entry["outcome"] = "postedOnSettlementEvidence"
                 entry["settlementReference"] = settle_ref
                 result["leg2Funding"]["dispatched"] += 1
@@ -291,7 +351,8 @@ def main() -> int:
                     "UPDATE public.vault_forced_credits "
                     "SET beneficiary_account_number=%s, updated_at=now() "
                     "WHERE id=%s",
-                    (to_addr, row_id))
+                    (to_addr, row_id),
+                )
             body = {
                 "sourceBridge": lane["sourceBridge"],
                 "fromVaultId": vault_id,
@@ -309,18 +370,34 @@ def main() -> int:
             resp = _post(lane["apiBase"] + lane["endpoint"], body)
             b = resp["body"] if isinstance(resp["body"], dict) else {}
             status = str(b.get("status") or "").upper()
-            tx = (b.get("blockchainTxId") or b.get("txHash")
-                  or b.get("transactionHash") or b.get("hash")
-                  or b.get("transferId") or b.get("id") or "")
-            ok = (resp["http"] in (200, 201, 202)
-                  and b.get("success", True)
-                  and status not in ("REJECTED", "FAILED", "ERROR"))
-            entry["dispatch"] = {"endpoint": lane["endpoint"], "uetr": uetr,
-                                 "toAddress": to_addr, "network": lane["network"],
-                                 "http": resp["http"], "response": b}
+            tx = (
+                b.get("blockchainTxId")
+                or b.get("txHash")
+                or b.get("transactionHash")
+                or b.get("hash")
+                or b.get("transferId")
+                or b.get("id")
+                or ""
+            )
+            ok = (
+                resp["http"] in (200, 201, 202)
+                and b.get("success", True)
+                and status not in ("REJECTED", "FAILED", "ERROR")
+            )
+            entry["dispatch"] = {
+                "endpoint": lane["endpoint"],
+                "uetr": uetr,
+                "toAddress": to_addr,
+                "network": lane["network"],
+                "http": resp["http"],
+                "response": b,
+            }
             if ok and tx:
                 settled = status in SETTLED_STATUSES or status in (
-                    "COMPLETED", "CONFIRMED", "SUCCESS")
+                    "COMPLETED",
+                    "CONFIRMED",
+                    "SUCCESS",
+                )
                 with conn, conn.cursor() as cur:
                     if settled:
                         cur.execute(
@@ -330,23 +407,30 @@ def main() -> int:
                             "    is_spendable=true, visibility_status='VISIBLE', "
                             "    settlement_reference=%s, uetr=%s, "
                             "    settled_at=now(), updated_at=now() WHERE id=%s",
-                            (str(tx)[:255], uetr, row_id))
+                            (str(tx)[:255], uetr, row_id),
+                        )
                     else:
                         cur.execute(
                             "UPDATE public.vault_forced_credits "
                             "SET classification='IN_TRANSIT_TO_PAIRED_WALLET', "
                             "    settlement_reference=%s, uetr=%s, updated_at=now() "
                             "WHERE id=%s",
-                            (str(tx)[:255], uetr, row_id))
-                entry["outcome"] = ("postedOnSettlementEvidence" if settled
-                                    else "dispatched")
+                            (str(tx)[:255], uetr, row_id),
+                        )
+                entry["outcome"] = (
+                    "postedOnSettlementEvidence" if settled else "dispatched"
+                )
                 entry["settlementReference"] = str(tx)
                 result["leg2Funding"]["dispatched"] += 1
             else:
                 entry["outcome"] = "railRejected"
                 result["leg2Funding"]["failed"].append(
-                    {"allocationId": alloc, "http": resp["http"],
-                     "error": json.dumps(resp["body"])[:400]})
+                    {
+                        "allocationId": alloc,
+                        "http": resp["http"],
+                        "error": json.dumps(resp["body"])[:400],
+                    }
+                )
             result["rows"].append(entry)
             continue
 
@@ -372,24 +456,37 @@ def main() -> int:
             }
             resp = _post(lane["endpoint"], body)
             status = str(resp["body"].get("status") or "").upper()
-            ok = (resp["http"] in (200, 201, 202)
-                  and resp["body"].get("success", True)
-                  and status not in ("REJECTED", "FAILED", "ERROR"))
-            entry["dispatch"] = {"endpoint": lane["endpoint"], "uetr": uetr,
-                                 "pairing": lane["pairing"],
-                                 "http": resp["http"], "response": resp["body"]}
+            ok = (
+                resp["http"] in (200, 201, 202)
+                and resp["body"].get("success", True)
+                and status not in ("REJECTED", "FAILED", "ERROR")
+            )
+            entry["dispatch"] = {
+                "endpoint": lane["endpoint"],
+                "uetr": uetr,
+                "pairing": lane["pairing"],
+                "http": resp["http"],
+                "response": resp["body"],
+            }
             if ok:
                 b = resp["body"]
                 rail_body = b.get("rail") if isinstance(b.get("rail"), dict) else {}
-                ref = (b.get("bankAck") or b.get("ackReference")
-                       or b.get("paymentId") or b.get("PaymentId")
-                       or rail_body.get("settlement_reference")
-                       or rail_body.get("rail_payment_id") or "")
-                obs_uetr = str(b.get("uetr") or b.get("Uetr")
-                               or rail_body.get("uetr") or uetr)
-                settled = (status in SETTLED_STATUSES
-                           or str(rail_body.get("status") or "").upper()
-                           in SETTLED_STATUSES)
+                ref = (
+                    b.get("bankAck")
+                    or b.get("ackReference")
+                    or b.get("paymentId")
+                    or b.get("PaymentId")
+                    or rail_body.get("settlement_reference")
+                    or rail_body.get("rail_payment_id")
+                    or ""
+                )
+                obs_uetr = str(
+                    b.get("uetr") or b.get("Uetr") or rail_body.get("uetr") or uetr
+                )
+                settled = (
+                    status in SETTLED_STATUSES
+                    or str(rail_body.get("status") or "").upper() in SETTLED_STATUSES
+                )
                 with conn, conn.cursor() as cur:
                     if settled:
                         cur.execute(
@@ -401,16 +498,19 @@ def main() -> int:
                             "    settlement_reference=%s, uetr=%s, "
                             "    settled_at=now(), updated_at=now() "
                             "WHERE id=%s",
-                            (str(ref)[:255], obs_uetr, row_id))
+                            (str(ref)[:255], obs_uetr, row_id),
+                        )
                     else:
                         cur.execute(
                             "UPDATE public.vault_forced_credits "
                             "SET classification='IN_TRANSIT_TO_PAIRED_WALLET', "
                             "    settlement_reference=%s, uetr=%s, updated_at=now() "
                             "WHERE id=%s",
-                            (str(ref)[:255], obs_uetr, row_id))
-                entry["outcome"] = ("postedOnSettlementEvidence" if settled
-                                    else "dispatched")
+                            (str(ref)[:255], obs_uetr, row_id),
+                        )
+                entry["outcome"] = (
+                    "postedOnSettlementEvidence" if settled else "dispatched"
+                )
                 entry["settlementReference"] = str(ref)
                 result["leg2Funding"]["dispatched"] += 1
             elif status == "REJECTED":
@@ -421,8 +521,12 @@ def main() -> int:
             else:
                 entry["outcome"] = "railRejected"
                 result["leg2Funding"]["failed"].append(
-                    {"allocationId": alloc, "http": resp["http"],
-                     "error": json.dumps(resp["body"])[:400]})
+                    {
+                        "allocationId": alloc,
+                        "http": resp["http"],
+                        "error": json.dumps(resp["body"])[:400],
+                    }
+                )
 
         if lane["mode"] == "instruct" or fallback_to_instruct:
             # record canonical payment for bank placement
@@ -432,14 +536,16 @@ def main() -> int:
                 # evidence, not a gate, since placement is bank-side.
                 cur.execute(
                     'SELECT count(*) FROM public."BankAccountPairings" '
-                    "WHERE \"VaultId\"=%s AND \"IsActive\"",
-                    (f"{lane['destinationBankBic']}_CORRIDOR",))
+                    'WHERE "VaultId"=%s AND "IsActive"',
+                    (f"{lane['destinationBankBic']}_CORRIDOR",),
+                )
                 entry["destinationPairingActive"] = bool(cur.fetchone()[0])
 
                 cur.execute(
                     "SELECT id, finality_state FROM railsync.canonical_payment "
                     "WHERE uetr=%s OR kore_id=%s",
-                    (uetr, f"CSRB-{alloc}"[:64]))
+                    (uetr, f"CSRB-{alloc}"[:64]),
+                )
                 existing = cur.fetchone()
                 if existing:
                     pay_id = str(existing[0])
@@ -474,30 +580,39 @@ def main() -> int:
                            'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
                         RETURNING id
                         """,
-                        {"kore": f"CSRB-{alloc}"[:64], "uetr": uetr,
-                         "corridor": f"{lane['sourceBankBic']}-{lane['destinationBankBic']}"[:20],
-                         "amt": float(amount), "cur": currency,
-                         "payer_id": lane["sourceVault"],
-                         "payer_name": f"KoreNet Sovereign Hub ({lane['sourceBankBic']})",
-                         "payer_acct": lane["sourceAccountId"],
-                         "payer_bic": lane["sourceBankBic"],
-                         "payee_id": vault_id,
-                         "payee_name": f"{ben} — paired wallet ({lane['receiverBank']})",
-                         "payee_acct": lane["destinationAccountId"],
-                         "payee_bic": lane["destinationBankBic"],
-                         "rail": lane["rail"],
-                         "nostro": f"{lane['sourceVault']}-{lane['sourceAccountId']}",
-                         "meta": json.dumps({
-                             "runbookId": RUNBOOK_ID,
-                             "correlationId": corr,
-                             "sourceCorrelationId": source_corr,
-                             "allocationId": alloc,
-                             "vaultId": vault_id,
-                             "pairing": lane["pairing"],
-                             "placementMode": "authorised-operator-at-bank",
-                             "bankInstructionSent": False,
-                             "evidenceContract": "bank-confirmation-before-spendable",
-                         })})
+                        {
+                            "kore": f"CSRB-{alloc}"[:64],
+                            "uetr": uetr,
+                            "corridor": f"{lane['sourceBankBic']}-{lane['destinationBankBic']}"[
+                                :20
+                            ],
+                            "amt": float(amount),
+                            "cur": currency,
+                            "payer_id": lane["sourceVault"],
+                            "payer_name": f"KoreNet Sovereign Hub ({lane['sourceBankBic']})",
+                            "payer_acct": lane["sourceAccountId"],
+                            "payer_bic": lane["sourceBankBic"],
+                            "payee_id": vault_id,
+                            "payee_name": f"{ben} — paired wallet ({lane['receiverBank']})",
+                            "payee_acct": lane["destinationAccountId"],
+                            "payee_bic": lane["destinationBankBic"],
+                            "rail": lane["rail"],
+                            "nostro": f"{lane['sourceVault']}-{lane['sourceAccountId']}",
+                            "meta": json.dumps(
+                                {
+                                    "runbookId": RUNBOOK_ID,
+                                    "correlationId": corr,
+                                    "sourceCorrelationId": source_corr,
+                                    "allocationId": alloc,
+                                    "vaultId": vault_id,
+                                    "pairing": lane["pairing"],
+                                    "placementMode": "authorised-operator-at-bank",
+                                    "bankInstructionSent": False,
+                                    "evidenceContract": "bank-confirmation-before-spendable",
+                                }
+                            ),
+                        },
+                    )
                     pay_id = str(cur.fetchone()[0])
 
                 cur.execute(
@@ -505,7 +620,8 @@ def main() -> int:
                     "SET classification='FUNDING_INSTRUCTION_RECORDED', "
                     "    settlement_reference=%s, uetr=%s, updated_at=now() "
                     "WHERE id=%s",
-                    (f"CP:{pay_id}", uetr, row_id))
+                    (f"CP:{pay_id}", uetr, row_id),
+                )
 
             entry["outcome"] = "instructionRecorded"
             entry["canonicalPaymentId"] = pay_id

@@ -51,7 +51,10 @@ REQUESTED_ACTION = "REPAIR_UNPAIRED_JOURNAL_ENTRIES_FROM_MASTER_VAULT"
 EVIDENCE_DIR = Path(os.environ.get("KORENET_EVIDENCE_DIR", ".tmp/evidence"))
 MIGRATION_PACK_GLOB = os.environ.get(
     "OMEGAFINAL_MIGRATION_PACK_GLOB",
-    os.path.join(os.environ.get("KORENET_EVIDENCE_DIR", "/var/lib/runbook-executor/evidence"), "omegafinal-migration-*.json"),
+    os.path.join(
+        os.environ.get("KORENET_EVIDENCE_DIR", "/var/lib/runbook-executor/evidence"),
+        "omegafinal-migration-*.json",
+    ),
 )
 VAULT_ID_TARGET_WIDTH = 64
 
@@ -107,44 +110,67 @@ def canonical(obj) -> bytes:
 # amount_expr is a column list tried in order; cents columns are /100.
 SOURCE_TABLES = {
     '"public"."ShadowLedgerEntries"': {
-        "conn": "fabric", "table": 'public."ShadowLedgerEntries"',
-        "id_cols": ["EntryId"], "amount_cols": ["Amount"], "ccy_col": "Currency",
+        "conn": "fabric",
+        "table": 'public."ShadowLedgerEntries"',
+        "id_cols": ["EntryId"],
+        "amount_cols": ["Amount"],
+        "ccy_col": "Currency",
         "amount_is_cents": False,
     },
     '"ledger"."ledger_accounts"': {
-        "conn": "fabric", "table": "ledger.ledger_accounts",
+        "conn": "fabric",
+        "table": "ledger.ledger_accounts",
         "id_cols": ["id", "account_id"],
         "amount_cols": ["available_balance_cents", "balance_cents"],
-        "ccy_col": "currency", "amount_is_cents": True,
+        "ccy_col": "currency",
+        "amount_is_cents": True,
     },
     'korenet_crm.public."crm_payments"': {
-        "conn": "crm", "table": 'public."crm_payments"',
-        "id_cols": ["id"], "amount_cols": ["amount"], "ccy_col": "currency",
+        "conn": "crm",
+        "table": 'public."crm_payments"',
+        "id_cols": ["id"],
+        "amount_cols": ["amount"],
+        "ccy_col": "currency",
         "amount_is_cents": False,
     },
     'korenet_crm.public."crm_revenue_records"': {
-        "conn": "crm", "table": 'public."crm_revenue_records"',
-        "id_cols": ["id"], "amount_cols": ["amount"], "ccy_col": "currency",
+        "conn": "crm",
+        "table": 'public."crm_revenue_records"',
+        "id_cols": ["id"],
+        "amount_cols": ["amount"],
+        "ccy_col": "currency",
         "amount_is_cents": False,
     },
     'korenet_crm.public."crm_overdrafts"': {
-        "conn": "crm", "table": 'public."crm_overdrafts"',
-        "id_cols": ["id"], "amount_cols": ["utilized_amount"], "ccy_col": "currency",
+        "conn": "crm",
+        "table": 'public."crm_overdrafts"',
+        "id_cols": ["id"],
+        "amount_cols": ["utilized_amount"],
+        "ccy_col": "currency",
         "amount_is_cents": False,
     },
     'korenet_crm.public."crm_card_fund_settlements"': {
-        "conn": "crm", "table": 'public."crm_card_fund_settlements"',
-        "id_cols": ["id"], "amount_cols": ["amount"], "ccy_col": "currency",
+        "conn": "crm",
+        "table": 'public."crm_card_fund_settlements"',
+        "id_cols": ["id"],
+        "amount_cols": ["amount"],
+        "ccy_col": "currency",
         "amount_is_cents": False,
     },
     'korenet_crm.public."crm_card_loads"': {
-        "conn": "crm", "table": 'public."crm_card_loads"',
-        "id_cols": ["id"], "amount_cols": ["amount_usd"], "ccy_col": "currency",
+        "conn": "crm",
+        "table": 'public."crm_card_loads"',
+        "id_cols": ["id"],
+        "amount_cols": ["amount_usd"],
+        "ccy_col": "currency",
         "amount_is_cents": False,
     },
     'korenet_crm.public."crm_card_loads_archive_20260919"': {
-        "conn": "crm", "table": 'public."crm_card_loads_archive_20260919"',
-        "id_cols": ["id"], "amount_cols": ["amount_usd"], "ccy_col": "currency",
+        "conn": "crm",
+        "table": 'public."crm_card_loads_archive_20260919"',
+        "id_cols": ["id"],
+        "amount_cols": ["amount_usd"],
+        "ccy_col": "currency",
         "amount_is_cents": False,
     },
 }
@@ -215,7 +241,9 @@ def resolve_unrepairable(entries, conns):
                         sha_index = {}
                 found = sha_index.get(sha)
             if found is None:
-                e["reason"] = "source row not found (changed or deleted since migration)"
+                e["reason"] = (
+                    "source row not found (changed or deleted since migration)"
+                )
                 still_missing.append(e)
                 continue
             amount = None
@@ -273,10 +301,13 @@ def main() -> int:
     pack_path = packs[-1]
     pack = json.loads(open(pack_path, encoding="utf-8").read())
     journal = [
-        e for e in pack.get("structures", {}).get("double_entry_journal", [])
+        e
+        for e in pack.get("structures", {}).get("double_entry_journal", [])
         if e.get("status") == "MIGRATED_UNPAIRED"
     ]
-    logger.info("migration pack %s — %d unpaired journal entries", pack_path, len(journal))
+    logger.info(
+        "migration pack %s — %d unpaired journal entries", pack_path, len(journal)
+    )
 
     conn = psycopg2.connect(dsn)
     conn.autocommit = False
@@ -299,11 +330,17 @@ def main() -> int:
             if current < VAULT_ID_TARGET_WIDTH:
                 if execute:
                     cur.execute(
-                        f'ALTER TABLE {schema}.{table} ALTER COLUMN {col} '
-                        f'TYPE varchar({VAULT_ID_TARGET_WIDTH})'
+                        f"ALTER TABLE {schema}.{table} ALTER COLUMN {col} "
+                        f"TYPE varchar({VAULT_ID_TARGET_WIDTH})"
                     )
-                widened.append({"table": f"{schema}.{table}", "col": col,
-                                "from": current, "to": VAULT_ID_TARGET_WIDTH})
+                widened.append(
+                    {
+                        "table": f"{schema}.{table}",
+                        "col": col,
+                        "from": current,
+                        "to": VAULT_ID_TARGET_WIDTH,
+                    }
+                )
         logger.info("phase1 widen: %s", widened or "already >=64")
 
         # ── Phase 2: vault gap fill (all vaults, no length cap) ───────────
@@ -316,24 +353,76 @@ def main() -> int:
                 cents = int(round(float(balance) * 100))
                 acct = f"VAULT-{vault_id}"
                 src = f"SEED-PROVENANCE-{ccy}"
-                meta = json.dumps({"repair": True, "runbook": RUNBOOK_ID,
-                                   "correlationId": correlation_id})
-                cur.execute(INSERT_ACCOUNT_SQL,
-                            (acct, "VAULT", f"Vault {vault_id}", ccy, cents, cents,
-                             vault_id, meta, acct))
-                cur.execute(INSERT_ACCOUNT_SQL,
-                            (src, "SEED_PROVENANCE",
-                             f"Seed provenance {ccy}", ccy, -cents, -cents,
-                             None, meta, src))
+                meta = json.dumps(
+                    {
+                        "repair": True,
+                        "runbook": RUNBOOK_ID,
+                        "correlationId": correlation_id,
+                    }
+                )
+                cur.execute(
+                    INSERT_ACCOUNT_SQL,
+                    (
+                        acct,
+                        "VAULT",
+                        f"Vault {vault_id}",
+                        ccy,
+                        cents,
+                        cents,
+                        vault_id,
+                        meta,
+                        acct,
+                    ),
+                )
+                cur.execute(
+                    INSERT_ACCOUNT_SQL,
+                    (
+                        src,
+                        "SEED_PROVENANCE",
+                        f"Seed provenance {ccy}",
+                        ccy,
+                        -cents,
+                        -cents,
+                        None,
+                        meta,
+                        src,
+                    ),
+                )
                 ref = f"SEED-{vault_id}-{ccy}"
-                cur.execute(INSERT_ENTRY_SQL,
-                            (f"{ref}-CR", acct, "CREDIT", cents, ccy, cents,
-                             f"Seed credit {vault_id}", ref, ref, vault_id,
-                             meta, f"{ref}-CR"))
-                cur.execute(INSERT_ENTRY_SQL,
-                            (f"{ref}-DR", src, "DEBIT", cents, ccy, -cents,
-                             f"Seed debit provenance {ccy}", ref, ref, None,
-                             meta, f"{ref}-DR"))
+                cur.execute(
+                    INSERT_ENTRY_SQL,
+                    (
+                        f"{ref}-CR",
+                        acct,
+                        "CREDIT",
+                        cents,
+                        ccy,
+                        cents,
+                        f"Seed credit {vault_id}",
+                        ref,
+                        ref,
+                        vault_id,
+                        meta,
+                        f"{ref}-CR",
+                    ),
+                )
+                cur.execute(
+                    INSERT_ENTRY_SQL,
+                    (
+                        f"{ref}-DR",
+                        src,
+                        "DEBIT",
+                        cents,
+                        ccy,
+                        -cents,
+                        f"Seed debit provenance {ccy}",
+                        ref,
+                        ref,
+                        None,
+                        meta,
+                        f"{ref}-DR",
+                    ),
+                )
                 vault_pairs_posted += 1
 
         # ── Phase 3: unpaired journal repair from master vault ────────────
@@ -342,38 +431,58 @@ def main() -> int:
         if execute:
             # per-currency repair contra accounts (balance 0 — provenance legs
             # carry the amounts on their own entries, same pattern as phase 2)
-            for ccy in sorted({str(e.get("currency")) for e in journal
-                               if e.get("currency")}):
+            for ccy in sorted(
+                {str(e.get("currency")) for e in journal if e.get("currency")}
+            ):
                 acct = repair_account(ccy)
-                meta = json.dumps({"repair": True, "contra": True,
-                                   "backedBy": f"KV-MASTER-{ccy}-500B",
-                                   "runbook": RUNBOOK_ID,
-                                   "correlationId": correlation_id})
-                cur.execute(INSERT_ACCOUNT_SQL,
-                            (acct, "MASTER_VAULT_REPAIR",
-                             f"Master vault repair contra {ccy}", ccy,
-                             0, 0, None, meta, acct))
+                meta = json.dumps(
+                    {
+                        "repair": True,
+                        "contra": True,
+                        "backedBy": f"KV-MASTER-{ccy}-500B",
+                        "runbook": RUNBOOK_ID,
+                        "correlationId": correlation_id,
+                    }
+                )
+                cur.execute(
+                    INSERT_ACCOUNT_SQL,
+                    (
+                        acct,
+                        "MASTER_VAULT_REPAIR",
+                        f"Master vault repair contra {ccy}",
+                        ccy,
+                        0,
+                        0,
+                        None,
+                        meta,
+                        acct,
+                    ),
+                )
 
         for e in journal:
             amount = e.get("amount")
             ccy = e.get("currency")
             jid = e.get("journalId") or e.get("sourceRowSha256", "")[:24]
             if amount in (None, "") or not ccy or str(ccy) == "None":
-                unrepairable.append({
-                    "journalId": e.get("journalId"),
-                    "sourceTable": e.get("sourceTable"),
-                    "sourceRowSha256": e.get("sourceRowSha256"),
-                    "reason": "missing amount and/or currency — cannot repair without fabricating value",
-                })
+                unrepairable.append(
+                    {
+                        "journalId": e.get("journalId"),
+                        "sourceTable": e.get("sourceTable"),
+                        "sourceRowSha256": e.get("sourceRowSha256"),
+                        "reason": "missing amount and/or currency — cannot repair without fabricating value",
+                    }
+                )
                 continue
             cents = int(round(float(amount) * 100))
             if cents == 0:
-                unrepairable.append({
-                    "journalId": e.get("journalId"),
-                    "sourceTable": e.get("sourceTable"),
-                    "sourceRowSha256": e.get("sourceRowSha256"),
-                    "reason": "zero amount — no leg to balance",
-                })
+                unrepairable.append(
+                    {
+                        "journalId": e.get("journalId"),
+                        "sourceTable": e.get("sourceTable"),
+                        "sourceRowSha256": e.get("sourceRowSha256"),
+                        "reason": "zero amount — no leg to balance",
+                    }
+                )
                 continue
             if not execute:
                 repaired += 1
@@ -381,26 +490,65 @@ def main() -> int:
             ref = f"REPAIR-{jid}-{ccy}"
             src_acct = f"MIGRATED-{jid}"
             ccy = str(ccy)
-            meta = json.dumps({
-                "repair": True, "runbook": RUNBOOK_ID,
-                "correlationId": correlation_id,
-                "sourceTable": e.get("sourceTable"),
-                "sourceRowSha256": e.get("sourceRowSha256"),
-                "journalId": e.get("journalId"),
-            })
+            meta = json.dumps(
+                {
+                    "repair": True,
+                    "runbook": RUNBOOK_ID,
+                    "correlationId": correlation_id,
+                    "sourceTable": e.get("sourceTable"),
+                    "sourceRowSha256": e.get("sourceRowSha256"),
+                    "journalId": e.get("journalId"),
+                }
+            )
             # migrated source account + master-vault repair leg, balanced pair
-            cur.execute(INSERT_ACCOUNT_SQL,
-                        (src_acct, "MIGRATED_SOURCE",
-                         f"Migrated source {jid}", ccy, 0, 0,
-                         None, meta, src_acct))
-            cur.execute(INSERT_ENTRY_SQL,
-                        (f"{ref}-CR", src_acct, "CREDIT", cents, ccy, cents,
-                         f"Repair credit for unpaired journal {jid}",
-                         ref, ref, None, meta, f"{ref}-CR"))
-            cur.execute(INSERT_ENTRY_SQL,
-                        (f"{ref}-DR", repair_account(ccy), "DEBIT", cents, ccy, -cents,
-                         f"Master-vault repair debit for journal {jid}",
-                         ref, ref, None, meta, f"{ref}-DR"))
+            cur.execute(
+                INSERT_ACCOUNT_SQL,
+                (
+                    src_acct,
+                    "MIGRATED_SOURCE",
+                    f"Migrated source {jid}",
+                    ccy,
+                    0,
+                    0,
+                    None,
+                    meta,
+                    src_acct,
+                ),
+            )
+            cur.execute(
+                INSERT_ENTRY_SQL,
+                (
+                    f"{ref}-CR",
+                    src_acct,
+                    "CREDIT",
+                    cents,
+                    ccy,
+                    cents,
+                    f"Repair credit for unpaired journal {jid}",
+                    ref,
+                    ref,
+                    None,
+                    meta,
+                    f"{ref}-CR",
+                ),
+            )
+            cur.execute(
+                INSERT_ENTRY_SQL,
+                (
+                    f"{ref}-DR",
+                    repair_account(ccy),
+                    "DEBIT",
+                    cents,
+                    ccy,
+                    -cents,
+                    f"Master-vault repair debit for journal {jid}",
+                    ref,
+                    ref,
+                    None,
+                    meta,
+                    f"{ref}-DR",
+                ),
+            )
             repaired += 1
 
         # ── Phase 3b: resolve "unrepairable" rows from live source rows ───
@@ -416,7 +564,8 @@ def main() -> int:
             resolved_map, still_missing = resolve_unrepairable(unrepairable, conns)
             logger.info(
                 "phase3b: %d resolved from source rows, %d truly missing",
-                len(resolved_map), len(still_missing),
+                len(resolved_map),
+                len(still_missing),
             )
             unrepairable_by_sha = {e.get("sourceRowSha256"): e for e in unrepairable}
             for sha, (amount, ccy, rid) in resolved_map.items():
@@ -426,48 +575,98 @@ def main() -> int:
                 if cents == 0:
                     # source row genuinely carries zero value — nothing to
                     # balance, so no leg is posted, but the entry is resolved
-                    resolved_zero.append({
-                        "journalId": e.get("journalId"),
-                        "sourceTable": e.get("sourceTable"),
-                        "sourceRowSha256": sha,
-                        "resolvedId": rid,
-                        "resolvedAmount": 0,
-                        "resolvedCurrency": ccy,
-                    })
+                    resolved_zero.append(
+                        {
+                            "journalId": e.get("journalId"),
+                            "sourceTable": e.get("sourceTable"),
+                            "sourceRowSha256": sha,
+                            "resolvedId": rid,
+                            "resolvedAmount": 0,
+                            "resolvedCurrency": ccy,
+                        }
+                    )
                     continue
                 if execute:
                     ref = f"REPAIR-{sha[:24]}-{ccy}"
                     src_acct = f"MIGRATED-{sha[:24]}"
-                    meta = json.dumps({
-                        "repair": True, "runbook": RUNBOOK_ID,
-                        "correlationId": correlation_id,
-                        "sourceTable": e.get("sourceTable"),
-                        "sourceRowSha256": sha,
-                        "journalId": e.get("journalId"),
-                        "resolvedFromSource": True,
-                        "resolvedAmount": amount,
-                        "resolvedCurrency": ccy,
-                    })
-                    cur.execute(INSERT_ACCOUNT_SQL,
-                                (repair_account(ccy), "MASTER_VAULT_REPAIR",
-                                 f"Master vault repair contra {ccy}", ccy,
-                                 0, 0, None, meta, repair_account(ccy)))
-                    cur.execute(INSERT_ACCOUNT_SQL,
-                                (src_acct, "MIGRATED_SOURCE",
-                                 f"Migrated source {jid}", ccy, 0, 0,
-                                 None, meta, src_acct))
-                    cur.execute(INSERT_ENTRY_SQL,
-                                (f"{ref}-CR", src_acct, "CREDIT", cents, ccy, cents,
-                                 f"Repair credit for unpaired journal {jid} (source-resolved)",
-                                 ref, ref, None, meta, f"{ref}-CR"))
-                    cur.execute(INSERT_ENTRY_SQL,
-                                (f"{ref}-DR", repair_account(ccy), "DEBIT", cents, ccy, -cents,
-                                 f"Master-vault repair debit for journal {jid}",
-                                 ref, ref, None, meta, f"{ref}-DR"))
+                    meta = json.dumps(
+                        {
+                            "repair": True,
+                            "runbook": RUNBOOK_ID,
+                            "correlationId": correlation_id,
+                            "sourceTable": e.get("sourceTable"),
+                            "sourceRowSha256": sha,
+                            "journalId": e.get("journalId"),
+                            "resolvedFromSource": True,
+                            "resolvedAmount": amount,
+                            "resolvedCurrency": ccy,
+                        }
+                    )
+                    cur.execute(
+                        INSERT_ACCOUNT_SQL,
+                        (
+                            repair_account(ccy),
+                            "MASTER_VAULT_REPAIR",
+                            f"Master vault repair contra {ccy}",
+                            ccy,
+                            0,
+                            0,
+                            None,
+                            meta,
+                            repair_account(ccy),
+                        ),
+                    )
+                    cur.execute(
+                        INSERT_ACCOUNT_SQL,
+                        (
+                            src_acct,
+                            "MIGRATED_SOURCE",
+                            f"Migrated source {jid}",
+                            ccy,
+                            0,
+                            0,
+                            None,
+                            meta,
+                            src_acct,
+                        ),
+                    )
+                    cur.execute(
+                        INSERT_ENTRY_SQL,
+                        (
+                            f"{ref}-CR",
+                            src_acct,
+                            "CREDIT",
+                            cents,
+                            ccy,
+                            cents,
+                            f"Repair credit for unpaired journal {jid} (source-resolved)",
+                            ref,
+                            ref,
+                            None,
+                            meta,
+                            f"{ref}-CR",
+                        ),
+                    )
+                    cur.execute(
+                        INSERT_ENTRY_SQL,
+                        (
+                            f"{ref}-DR",
+                            repair_account(ccy),
+                            "DEBIT",
+                            cents,
+                            ccy,
+                            -cents,
+                            f"Master-vault repair debit for journal {jid}",
+                            ref,
+                            ref,
+                            None,
+                            meta,
+                            f"{ref}-DR",
+                        ),
+                    )
                 resolved_via_source += 1
             unrepairable = [
-                e for e in unrepairable
-                if e.get("sourceRowSha256") not in resolved_map
+                e for e in unrepairable if e.get("sourceRowSha256") not in resolved_map
             ]
 
         if execute:
@@ -510,7 +709,9 @@ def main() -> int:
     if execute:
         EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
         digest = hashlib.sha256(out.encode()).hexdigest()
-        (EVIDENCE_DIR / f"journal-repair-{digest[:16]}.json").write_text(out, encoding="utf-8")
+        (EVIDENCE_DIR / f"journal-repair-{digest[:16]}.json").write_text(
+            out, encoding="utf-8"
+        )
         print(f"[evidence] journal-repair-{digest[:16]}", file=sys.stderr)
     return 0
 

@@ -18,7 +18,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-ANCHOR_PACK = REPO / "deployments/sovereign_evidence/block07-sovereign-genesis-6114a122c1d3.json"
+ANCHOR_PACK = (
+    REPO / "deployments/sovereign_evidence/block07-sovereign-genesis-6114a122c1d3.json"
+)
 ANCHOR_SHA256 = "6114a122c1d3a216b1dcdda4ab78a7515b0f4b6581d9ddb81f10f161e49abe0c"
 
 
@@ -32,7 +34,11 @@ def canonical_digest(payload: dict) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--institution", required=True)
-    ap.add_argument("--type", required=True, help="attestation_type, e.g. INVESTEC_NOSTRO_BLOCK07_GENESIS")
+    ap.add_argument(
+        "--type",
+        required=True,
+        help="attestation_type, e.g. INVESTEC_NOSTRO_BLOCK07_GENESIS",
+    )
     ap.add_argument("--jurisdiction", default="ZA")
     ap.add_argument("--nostro-account", default="")
     ap.add_argument("--out-dir", required=True)
@@ -46,7 +52,9 @@ def main() -> int:
         "canonical_sha256_evidence": ANCHOR_SHA256,
         "anchor_file": str(ANCHOR_PACK.relative_to(REPO)),
         "anchor_file_sha256": hashlib.sha256(ANCHOR_PACK.read_bytes()).hexdigest(),
-        "korenet_role": "SOVEREIGN_NOSTRO_ANCHOR" if "NOSTRO" in args.type else "SOVEREIGN_ATTESTOR",
+        "korenet_role": (
+            "SOVEREIGN_NOSTRO_ANCHOR" if "NOSTRO" in args.type else "SOVEREIGN_ATTESTOR"
+        ),
         "issued_for_signature_at": datetime.now(timezone.utc).isoformat(),
         "signing_scheme": "EIP-191/personal_sign over keccak256(canonicalJSON(this payload, digest field excluded))",
     }
@@ -57,7 +65,9 @@ def main() -> int:
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "attestation-payload.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    (out / "attestation-payload.json").write_text(
+        json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+    )
 
     readme = f"""ATTESTATION SIGNING INSTRUCTIONS — {args.institution}
 =====================================================
@@ -82,7 +92,16 @@ signer, and anchor the attestation on KoreChain (chainId 7777) under your
 institution's name. Your private key never leaves your custody.
 """
     (out / "INSTRUCTIONS.txt").write_text(readme, encoding="utf-8")
-    print(json.dumps({"outDir": str(out), "digest": payload["digest"], "institution": args.institution}, indent=2))
+    print(
+        json.dumps(
+            {
+                "outDir": str(out),
+                "digest": payload["digest"],
+                "institution": args.institution,
+            },
+            indent=2,
+        )
+    )
     return 0
 
 
