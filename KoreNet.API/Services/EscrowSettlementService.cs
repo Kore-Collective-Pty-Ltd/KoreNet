@@ -21,6 +21,7 @@ namespace KoreNet.API.Services
         Task<EscrowSettlementResult> InitiateEscrowSettlementAsync(EscrowSettlementRequest request, CancellationToken ct = default);
         Task<BankCreditConfirmation> MonitorBankCreditConfirmationAsync(string uetr, int timeoutMinutes = 120, CancellationToken ct = default);
         Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(string escrowId, BankCreditConfirmation bankConfirmation, CancellationToken ct = default);
+        Task<BankLegDispatchResult> DispatchBankLegAsync(string escrowId, CancellationToken ct = default);
         Task<ClientPortalUpdate> UpdateClientPortalAsync(string escrowId, bool fundsVisible, bool spendable, CancellationToken ct = default);
         Task<EscrowRollbackResult> ExecuteRollbackAsync(EscrowRollbackRequest request, CancellationToken ct = default);
         Task<SignOffResult> ExecuteSignOffAsync(SignOffRequest request, CancellationToken ct = default);
@@ -897,9 +898,108 @@ namespace KoreNet.API.Services
             return holdId;
         }
 
-        private async Task SendToTreasuryQueueAsync(
-            string escrowId, 
-            BankPaymentInstruction instruction, 
+        /// <summary>
+        /// Dispatch the bank leg for an escrow that was locked without a SWIFT
+        /// instruction (e.g. universal-settlement-path escrow-locks rebuilt into
+        /// EscrowSettlements). Composes the MT103 + transfer from the persisted
+        /// row, requires dual sign-off, and is idempotent on SwiftDispatchSucceeded.
+        /// </summary>
+        public async Task<BankLegDispatchResult> DispatchBankLegAsync(
+            string escrowId,
+            CancellationToken ct = default)
+        {
+            var settlement = await _dbContext.EscrowSettlements
+                .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
+            if (settlement is null)
+            {
+                throw new InvalidOperationException($"Bank leg dispatch failed: settlement '{escrowId}' not found");
+            }
+            if (settlement.SwiftDispatchSucceeded)
+            {
+                return new BankLegDispatchResult
+                {
+                    EscrowId = escrowId,
+                    Uetr = settlement.Uetr ?? string.Empty,
+                    Dispatched = false,
+                    Skipped = true,
+                    Reason = "SWIFT leg already dispatched"
+                };
+            }
+            if (settlement.FinalStatus != "INITIATED_AWAITING_BANK_CONFIRMATION")
+            {
+                throw new InvalidOperationException(
+                    $"Bank leg dispatch refused: settlement '{escrowId}' status '{settlement.FinalStatus}' is not dispatchable");
+            }
+            if (string.IsNullOrEmpty(settlement.TreasurySignature) ||
+                string.IsNullOrEmpty(settlement.LegalSignature))
+            {
+                throw new InvalidOperationException(
+                    $"Bank leg dispatch failed: settlement '{escrowId}' lacks dual sign-off — the bank leg must not fire unsigned");
+            }
+
+            var uetr = string.IsNullOrWhiteSpace(settlement.Uetr)
+                ? $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssfff}"
+                : settlement.Uetr;
+            var koreId = string.IsNullOrWhiteSpace(settlement.BankInstructionReference)
+                ? _koreIdService.GenerateKoreId(KoreIdType.Message)
+                : settlement.BankInstructionReference;
+
+            var instruction = new BankPaymentInstruction
+            {
+                PaymentType = "High-value RTGS / Wire",
+                Amount = settlement.Amount,
+                Currency = settlement.Currency ?? string.Empty,
+                Beneficiary = new BeneficiaryDetails
+                {
+                    AccountNumber = settlement.BeneficiaryAccountNumber ?? string.Empty,
+                    AccountName = settlement.BeneficiaryAccountName ?? string.Empty,
+                    BankName = settlement.BeneficiaryBankName ?? string.Empty,
+                    RoutingNumber = settlement.BeneficiaryRoutingNumber ?? string.Empty,
+                    SwiftCode = settlement.BeneficiaryRoutingNumber ?? string.Empty
+                },
+                ValueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                Uetr = uetr,
+                KoreId = koreId,
+                Purpose = settlement.Purpose ?? string.Empty,
+                RequiredApprovals = new List<string> { "Treasury_Signer", "Legal_Signer" }
+            };
+
+            var transferResult = await SendToTreasuryQueueAsync(escrowId, instruction, ct);
+
+            settlement.Uetr = uetr;
+            settlement.BankInstructionReference = koreId;
+            settlement.SwiftDispatchSucceeded = transferResult.Success;
+            settlement.UpdatedAt = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync(ct);
+
+            await _auditTrail.LogAsync("EscrowBankLegDispatched", new
+            {
+                escrowId,
+                uetr,
+                koreId,
+                transferExecuted = transferResult.Success,
+                errorMessage = transferResult.ErrorMessage,
+                dispatchedAt = DateTime.UtcNow
+            });
+
+            if (!transferResult.Success)
+            {
+                throw new InvalidOperationException(
+                    $"Bank leg dispatch failed for '{escrowId}': {transferResult.ErrorMessage}");
+            }
+
+            return new BankLegDispatchResult
+            {
+                EscrowId = escrowId,
+                Uetr = uetr,
+                KoreId = koreId,
+                Dispatched = true
+            };
+        }
+
+        private async Task<SwiftTransferResult> SendToTreasuryQueueAsync(
+            string escrowId,
+            BankPaymentInstruction instruction,
             CancellationToken ct)
         {
             _logger.LogInformation("PRODUCTION: Generating REAL SWIFT MT103 for {Amount} {Currency} to {Beneficiary}",
@@ -933,6 +1033,7 @@ namespace KoreNet.API.Services
             });
 
             _logger.LogInformation("PRODUCTION: SWIFT MT103 dispatched successfully. UETR: {UETR}", instruction.Uetr);
+            return transferResult;
         }
 
         private async Task<BankCreditConfirmation> CheckBankCreditStatusAsync(
