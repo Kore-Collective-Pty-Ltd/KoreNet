@@ -4,7 +4,7 @@
 #
 # Prerequisites:
 #   1. Build + push image:
-#        az acr build -r korenetsacr -t bank-ledger-puller:7.8.8 \
+#        az acr build -r korenetsacr -t bank-ledger-puller:7.8.9 \
 #            -f banking_rails/deploy/Dockerfile korenet_infrastructure
 #   2. Auth: Workload Identity via a dedicated UAMI federated to
 #        system:serviceaccount:korenet:bank-ledger-puller, holding
@@ -327,6 +327,15 @@ spec:
           objectName: CSOB-SK-SWIFT
           objectAlias: CSOB_SK_SWIFT
           objectType: secret
+        # --- superadmin mTLS PEM (content hydrated into env by puller) ---
+        - |
+          objectName: bryan-korenet-superadmin-mtls-cert
+          objectAlias: KORENET_SUPERADMIN_MTLS_CERT
+          objectType: secret
+        - |
+          objectName: bryan-korenet-superadmin-mtls-key
+          objectAlias: KORENET_SUPERADMIN_MTLS_KEY
+          objectType: secret
         - |
           objectName: SERVICE-BUS-CONNECTION-STRING
           objectAlias: SERVICE_BUS_CONNECTION_STRING
@@ -376,7 +385,7 @@ spec:
               type: RuntimeDefault
           containers:
           - name: bank-ledger-puller
-            image: korenetsacr.azurecr.io/bank-ledger-puller:7.8.8
+            image: korenetsacr.azurecr.io/bank-ledger-puller:7.8.9
             imagePullPolicy: Always
             envFrom:
             - configMapRef:
