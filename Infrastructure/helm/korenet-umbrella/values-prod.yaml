@@ -213,7 +213,7 @@ globalmeshDashboard:
     tag: "77.7.7"
     pullPolicy: Always
   ingress:
-    enabled: true
+    enabled: false
     className: nginx
     hosts:
       - host: "globalmesh.korenet.cloud"
