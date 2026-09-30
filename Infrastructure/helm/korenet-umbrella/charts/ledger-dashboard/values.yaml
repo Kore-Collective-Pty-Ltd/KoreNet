@@ -65,6 +65,30 @@ serviceAccount:
 # or signing configuration is absent (Program.cs PRODUCTION-ENFORCEMENT gates),
 # so every key below is required for the container to reach a listening state.
 env:
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_JWT_SECRET
+        optional: true
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_LICK_KEY
+        optional: true
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+        optional: true
+  - name: POSTGRES_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-password
+        optional: true
   - name: FABRIC_LEDGER_API_URL
     value: "http://fabric-data:8081/api/v1/ledger"
   - name: KORENET_JWT_ISSUER
