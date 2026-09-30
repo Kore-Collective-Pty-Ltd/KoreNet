@@ -33,18 +33,6 @@ ingress:
         - governance.korenet.cloud
 
 env:
-  - name: VECTOR_ZULU_JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-api-vector-zulu-credentials
-        key: VECTOR_ZULU_JWT_SECRET
-        optional: true
-  - name: VECTOR_ZULU_LICK_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-api-vector-zulu-credentials
-        key: VECTOR_ZULU_LICK_KEY
-        optional: true
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
