@@ -58,8 +58,27 @@ REPO_ROOT = Path(os.getenv("REPO_ROOT") or Path(__file__).resolve().parents[1])
 TOOLS_DIR = REPO_ROOT / "docs" / "runbooks" / "tools"
 REG_DIR = REPO_ROOT / "docs" / "runbooks" / "registration"
 EVIDENCE_DIR = REPO_ROOT / "docs" / "runbooks" / "evidence"
-OUT_DIR = Path(os.getenv("KORENET_SOVEREIGN_EVIDENCE_DIR")
-               or (REPO_ROOT / "deployments" / "sovereign_evidence"))
+def _resolve_out_dir() -> Path:
+    configured = os.getenv("KORENET_SOVEREIGN_EVIDENCE_DIR")
+    candidate = Path(configured) if configured else (
+        REPO_ROOT / "deployments" / "sovereign_evidence")
+    try:
+        candidate.mkdir(parents=True, exist_ok=True)
+        probe = candidate / ".write-probe"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+        return candidate
+    except OSError:
+        # Image filesystems are read-only; durable evidence flows through the
+        # emitted events regardless, so a writable temp dir is a valid home
+        # for the file copies.
+        import tempfile
+        fallback = Path(tempfile.gettempdir()) / "korenet-sovereign-evidence"
+        fallback.mkdir(parents=True, exist_ok=True)
+        return fallback
+
+
+OUT_DIR = _resolve_out_dir()
 
 RUNBOOK_YAML = REPO_ROOT / "docs" / "runbooks" / f"{RUNBOOK_ID}.yaml"
 QUORUM_FILE = REG_DIR / f"QUORUM_REQUEST_{RUNBOOK_ID}.json"
@@ -327,7 +346,6 @@ def write_armed_state(correlation_id: str, gates: List[Dict[str, Any]],
                       parameters_sha256: str) -> Path:
     """Persist the immutable arming record + KoreChain decision envelope."""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    REG_DIR.mkdir(parents=True, exist_ok=True)
 
     arming = {
         "schema": "korenet.arming.record/v1",
@@ -372,7 +390,7 @@ def write_armed_state(correlation_id: str, gates: List[Dict[str, Any]],
         "note": "Arming decision anchor. Scribe anchors this hash on KoreChain; "
                 "disarm remains a single human step at all times.",
     }
-    envelope_path = REG_DIR / f"KORECHAIN_DECISION_ENVELOPE_{RUNBOOK_ID}_ARMED.json"
+    envelope_path = OUT_DIR / f"KORECHAIN_DECISION_ENVELOPE_{RUNBOOK_ID}_ARMED.json"
     envelope_path.write_text(json.dumps(envelope, indent=2), encoding="utf-8")
 
     emit("INFO", "master.sovereign.armable.armed",
