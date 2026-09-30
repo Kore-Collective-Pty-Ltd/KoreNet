@@ -6,29 +6,33 @@ You are a required witness signer for runbook
 RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE (stage-12 go-live arming).
 Your Ed25519 signature attests to the witness decision log.
 
-WHAT TO DO — double-click mode
-1. Double-click SIGN-corne.exe  (Windows may show SmartScreen — click
-   "More info" -> "Run anyway". The exe is unsigned; that is expected.)
-   It signs the WITNESS_DECISION_LOG.json sitting next to the exe.
-2. A window shows a device code. Open https://microsoft.com/devicelogin
-   in any browser and enter the code.
-3. Sign in with your @korenet.cloud Microsoft 365 account.
-4. Done — it writes signer/corne.sig.json next to the document and updates
-   the document's signatures[] in place.
-5. Send signer/corne.sig.json (or the updated JSON) back to ops.
+OPTION A — sign with your existing .key file (recommended; this is the
+same key you used for the RB-SENTINEL-ARM-001 ceremony):
 
-WHAT TO DO — command-line mode (sign a document anywhere)
-   SIGN-corne.exe <path-to-document.json>
-   SIGN-corne.exe --request <path-to-document.json>
-The document does not need to live next to the exe — pass its path.
-The .sig.json is written into a signer/ folder next to THAT document.
+   SIGN-corne.exe WITNESS_DECISION_LOG.json --keyfile corne.key
+
+  Where corne.key is the private-key file issued to you in July
+  (keep it secret — never email it). The .sig.json output lands in a
+  signer/ folder next to the document.
+
+OPTION B — Microsoft 365 sign-in (only once your Key Vault seed exists):
+
+   Double-click SIGN-corne.exe, or run:  SIGN-corne.exe <doc>.json
+  Device code -> https://microsoft.com/devicelogin -> sign in with your
+  @korenet.cloud account. NOTE: this requires an admin to provision
+  'sovereign-signing-key-corne' in vault 'koreconfigsa' AND grant you
+  'Key Vault Secrets User' on it — currently NOT provisioned for you.
+  If you no longer hold your .key file, tell the administrator and a
+  fresh seed will be provisioned + your registered public key updated
+  (safe: the witness log is still unsigned).
+
+OUTPUT
+  signer/corne.sig.json  — send this back to ops. It contains only your
+  signature, never your private key.
 
 REQUIREMENTS
-- Any Windows machine with internet access. No Python/Node/az needed.
-- Your Entra account must have 'Key Vault Secrets User' (or secrets get)
-  on vault 'koreconfigsa' secret 'sovereign-signing-key-corne'.
-- If your org blocks the built-in app id, set KORE_SIGNER_CLIENT_ID to the
-  approved public-client app id before running.
+- Any Windows machine. No Python/Node/az needed.
+- SmartScreen may warn (unsigned exe): More info -> Run anyway.
 
 WHAT THE EXE NEVER DOES
 - Never prints, saves, or transmits your private key.
