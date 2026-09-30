@@ -118,18 +118,27 @@ def nostro_expectations(window_h: int = 72, limit: int = 500):
         entries = pg_source.recent_statement_entries(conn)
     finally:
         conn.close()
+    from datetime import date
+    today = date.today().isoformat()
     out = []
     for p in payments:
         exp = nostro.expectation(p)
         if not exp:
             continue
         state, _ = nostro.match(exp, entries)
+        overdue = (state == nostro.MatchState.UNMATCHED_EXPECTED
+                   and bool(exp.value_date_expected)
+                   and exp.value_date_expected < today)
         out.append({"koreId": p.get("kore_id"), "uetr": str(p.get("uetr") or ""),
-                    "expectation": asdict(exp), "matchState": state.value})
+                    "expectation": asdict(exp), "matchState": state.value,
+                    "overdue": overdue})
     counts = {}
+    overdue_n = 0
     for o in out:
         counts[o["matchState"]] = counts.get(o["matchState"], 0) + 1
+        overdue_n += 1 if o["overdue"] else 0
     return {"payments": len(out), "observedEntries": len(entries),
+            "overdueExpectations": overdue_n,
             "matchStateCounts": counts, "expectations": out}
 
 
