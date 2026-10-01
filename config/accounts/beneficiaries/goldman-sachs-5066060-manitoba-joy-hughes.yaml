@@ -1,14 +1,18 @@
-# Beneficiary Linked Account — Goldman Sachs Bank USA, account of 5066060 Manitoba Ltd.
+# Beneficiary Linked Account — KoreNet sovereign nostro at Goldman Sachs Bank USA.
 # Destination for ALLOC-178 (Joy Hughes — USD 2,000,000,000, CSRB allocation, register v1.12)
-# Custodian of the receiving vault: 5066060 Manitoba Ltd. (Joy Hughes, sole Director)
+# Amended per owner directive 2026-10-02: delivery is into a KoreNet sovereign
+# nostro account held AT Goldman Sachs (account owner: KoreNet Sovereign
+# Treasury), nostro-paired to the Goldman nostro position on KoreNet books
+# (config/vaults/omega777-goldman-sachs-nostro-pairing.yaml). This is NOT a
+# customer account in the name of 5066060 Manitoba Ltd. — the entity remains
+# custodian of the receiving vault allocation only.
 # Authority: Resolution of Sole Director — Articles of Revival, The Corporations Act (Manitoba)
 #            ref: "Res auth revival.pdf" (corporation dissolved 2013-06-21, revival filed Oct 2024)
-# Account coordinates PENDING — fail-closed until Goldman Sachs issues them.
-# Linked: 2026-10-01  |  Approved by: Sovereign Authority (Bryan Maiden)
+# Nostro coordinates PENDING — fail-closed until Goldman Sachs issues them.
 
 beneficiaryId: BEN-GSLT-5066060-MANITOBA
 beneficiaryRef: GSLTUS33-5066060MB-JOY-HUGHES
-status: PENDING-ACCOUNT-OPENING
+status: PENDING-NOSTRO-ACCOUNT-ISSUANCE
 onboardedAt: "2026-10-01T00:00:00Z"
 approvedAt: "2026-10-01T00:00:00Z"
 approvalAuthority: SOVEREIGN_TREASURY_OPS
@@ -33,15 +37,17 @@ custodianship:
   custodianRole: VAULT_CUSTODIAN
 
 account:
-  accountNumber: "PENDING-ACCOUNT-OPENING"
-  accountName: "5066060 Manitoba Ltd."
-  accountType: "Treasury Custody Account"
-  accountClass: BENEFICIARY_PAYOUT
+  accountNumber: "PENDING-NOSTRO-ACCOUNT-ISSUANCE"
+  accountName: "KoreNet Sovereign Nostro at Goldman Sachs Bank USA"
+  accountOwner: "KoreNet Sovereign Treasury"
+  accountType: "Sovereign Nostro"
+  accountClass: NOSTRO
   currency: USD
   bankName: "Goldman Sachs Bank USA"
   swiftCode: GSLTUS33
   country: US
   bic: GSLTUS33XXX
+  nostroRef: NOSTRO-KORENET-AT-GS-USD-001
 
 trustProfile:
   trusted: true
@@ -58,10 +64,11 @@ trustProfile:
     - FedACH
 
 vaultMapping:
-  vaultId: CSRB-USD-ALLOC-178-GS
-  pairingId: GSLTUS33-PAIRED-ALLOC-178
+  vaultId: OMEGA777-NOSTRO-GSLTUS33-USD
+  pairingId: OMEGA777-GS-NOSTRO-PAIRING-001
   treasuryAccountId: PENDING
-  vaultPairingRef: config/vaults/goldman-sachs-treasury-vault-pairing.yaml
+  vaultPairingRef: config/vaults/omega777-goldman-sachs-nostro-pairing.yaml
+  corridorPairingRef: config/vaults/goldman-sachs-treasury-vault-pairing.yaml
 
 treaty:
   treatyManifestRef: config/sovereign/payroll-employee-treaty-manifest.json

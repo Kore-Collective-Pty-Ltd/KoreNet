@@ -1,6 +1,11 @@
 # Goldman Sachs Bank USA (GSLTUS33) treasury vault pairing - hub CITIUS33_USD_CORRIDOR sovereign origin
 # Created per owner directive 2026-10-01 for ALLOC-178 (Joy Hughes, 2B USD)
-# Receiving account to be opened in the name of 5066060 Manitoba Ltd. (vault custodian)
+# Amended per owner directive 2026-10-02: receiving vault is a KoreNet
+# SOVEREIGN NOSTRO at Goldman Sachs (account owner: KoreNet Sovereign
+# Treasury), nostro-paired to the GS nostro position on KoreNet books —
+# see config/vaults/omega777-goldman-sachs-nostro-pairing.yaml.
+# NOT a customer account in the name of 5066060 Manitoba Ltd.; the entity
+# remains vault custodian for the allocation only.
 # Account coordinates are PENDING - fail-closed until the bank issues them.
 version: "1.0.0"
 pairingId: PAIR-GSLTUS33
@@ -20,12 +25,16 @@ vaults:
 
   - vault_id: GSLTUS33_CORRIDOR
     currency: USD
-    role: settlement_corridor
-    state: PENDING-ACCOUNT-OPENING
+    role: nostro_corridor
+    state: PENDING-NOSTRO-ACCOUNT-ISSUANCE
     swift_bic: GSLTUS33
     bank_name: Goldman Sachs Bank USA
-    account_ref: "PENDING-ACCOUNT-OPENING-5066060-MANITOBA"
-    account_name: "5066060 Manitoba Ltd."
+    account_ref: "PENDING-NOSTRO-ACCOUNT-ISSUANCE"
+    account_name: "KoreNet Sovereign Nostro at Goldman Sachs Bank USA"
+    account_owner_bic: KORENET
+    nostro_ref: NOSTRO-KORENET-AT-GS-USD-001
+    nostro_vault_ref: OMEGA777-NOSTRO-GSLTUS33-USD
+    nostro_pairing_ref: config/vaults/omega777-goldman-sachs-nostro-pairing.yaml
     treasury_account_id: PENDING
     custodian_entity: "5066060 Manitoba Ltd."
     custodian_jurisdiction: CA-MB
