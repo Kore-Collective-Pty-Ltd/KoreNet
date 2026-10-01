@@ -498,7 +498,7 @@ def execute_production_deploy(
         EVIDENCE / "pools",
         EVIDENCE / "bridges",
     ]
-    missing_dirs = [str(p.relative_to(REPO)) for p in required_dirs if not p.is_dir()]
+    missing_dirs = [str(p) for p in required_dirs if not p.is_dir()]
     if missing_dirs:
         raise RuntimeError(f"Evidence scaffold incomplete: {missing_dirs}")
     for dep in (korechain_path, lockmint_path, korebtc_path):
