@@ -217,6 +217,8 @@ env:
     value: mainnet
   - name: KORECHAIN_CHAIN_ID
     value: "7777"
+  # Supersonic + sync tuning applied live on the node; codified here so Argo
+  # converges instead of stripping them on every sync.
   - name: SUPERSONIC_ENABLED
     value: 'true'
   - name: SUPERSONIC_PARALLEL_PROCESSING
