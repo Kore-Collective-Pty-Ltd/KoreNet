@@ -1,8 +1,9 @@
 # OMEGA777 sovereign nostro vault — KoreNet nostro held at Goldman Sachs,
 # cross-paired to the Goldman Sachs nostro position on KoreNet books.
 # Owner instruction 2026-10-02: ALLOC-178 (Joy Hughes, 2B USD) settles into a
-# KoreNet sovereign nostro at GSLTUS33 — NOT a customer account in the name of
-# 5066060 Manitoba Ltd. The nostro↔nostro pairing mirrors the
+# KoreNet sovereign nostro at GSLTUS33, then onward via GS book transfer to
+# the 5066060 Manitoba Ltd. custody account at GS — BOTH accounts required.
+# The nostro↔nostro pairing mirrors the
 # FNB<->Standard Bank cross-pair pattern (observe/reconcile scope on the
 # counterparty leg; settlement only via the KoreNet-owned nostro leg).
 # All bank-side values are registry declarations — evidence_state
@@ -30,6 +31,9 @@ vaults:
     custodian_entity: "5066060 Manitoba Ltd."
     custodian_authority: "Resolution of Sole Director (Joy Hughes) - Articles of Revival, The Corporations Act (Manitoba)"
     treaty_ref: sovereign/payroll/EMP-406077
+    onward_custody_account_ref: "PENDING-ACCOUNT-OPENING-5066060-MANITOBA"
+    onward_custody_account_name: "5066060 Manitoba Ltd."
+    onward_rail: GS_BOOK_TRANSFER
     ssi_ref: PENDING-GS-ISSUANCE
     swift_bic: GSLTUS33
     bank_name: Goldman Sachs Bank USA
