@@ -147,7 +147,7 @@ deployment-orchestrator:
     # Azure Service Bus - no in-cluster RabbitMQ
     azureServiceBus: korenet-servicebus.servicebus.windows.net
     # Azure Cache for Redis
-    redisMaster: korenet-redis.redis.cache.windows.net
+    redisMaster: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
     # Azure PostgreSQL Flexible Server
     postgres: korenetprog.postgres.database.azure.com
     korechainApi: korechain-api.default.svc.cluster.local
@@ -315,8 +315,8 @@ deployment-orchestrator:
     # Legacy RabbitMQ disabled - using Azure Service Bus
     rabbitmqEnabled: false
   redis:
-    # Azure Cache for Redis - korenet-redis.redis.cache.windows.net
-    host: korenet-redis.redis.cache.windows.net
+    # Azure Cache for Redis - redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    host: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
     port: 6380
     ssl: true
     # Password sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
@@ -921,6 +921,8 @@ koreorchestrator:
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
     tag: "77.7.7"
+genesisblock07:
+  enabled: true
 extensions:
   enabled: true
   replicaCount: 1
@@ -2243,7 +2245,7 @@ messaging:
     enabled: false
   redis:
     enabled: true
-    host: korenet-redis.redis.cache.windows.net
+    host: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
     port: 6380
     ssl: true
     channels:
