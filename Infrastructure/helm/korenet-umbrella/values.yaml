@@ -2858,6 +2858,8 @@ balkc-ledger:
 treasury-dashboard-build:
   enabled: true
   replicaCount: 0
+  autoscaling:
+    enabled: false
   image:
     repository: korenetsacr.azurecr.io/treasury-dashboard-build
     tag: "77.7.7"
@@ -2895,6 +2897,8 @@ morrison:
 migration-runner:
   enabled: true
   replicaCount: 0
+  autoscaling:
+    enabled: false
   image:
     repository: korenetsacr.azurecr.io/migration-runner
     tag: "77.7.7"
