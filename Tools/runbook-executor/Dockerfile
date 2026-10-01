@@ -358,7 +358,7 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml psycopg2-binary eth-account==0.13.7
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml psycopg2-binary eth-account==0.13.7 PyJWT reportlab
 
 RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 
@@ -470,6 +470,22 @@ COPY deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json .
 COPY deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260930.json ./deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260930.json
 COPY korenet_infrastructure/orchestration/__init__.py ./korenet_infrastructure/orchestration/__init__.py
 COPY korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py ./korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py
+# RB-GODMODE-ORCH-DRYVERIFY-001 / -PRODVERIFY-002 + RB-MASTER-VAULT-SYNC-001 handlers.
+# Same fail-closed contract: handlers re-verify gates themselves; PRODVERIFY
+# rejects dryRun and fails on stub/mock output (anti-stub guard in index.ts).
+COPY Scripts/execute_godmode_autonomous_orchestrator.py ./Scripts/execute_godmode_autonomous_orchestrator.py
+COPY Scripts/master_vault_hydrate_topology.py ./Scripts/master_vault_hydrate_topology.py
+COPY Scripts/korenet_lick_client.py ./Scripts/korenet_lick_client.py
+# RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1 handler - fail-closed; live ops
+# still require exact confirmation phrase + dryRun=false inside the script.
+COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute_customer_visible_full_stack_go_live_v1.py
+# sovereign-liquidity-production-deploy-v1 handler + its phase scripts and the
+# KoreChain deployment manifests it wires the address registry from.
+COPY Scripts/execute_sovereign_liquidity_production_deploy_v1.py ./Scripts/execute_sovereign_liquidity_production_deploy_v1.py
+COPY docs/treasury/sovereign-liquidity/scripts/ ./docs/treasury/sovereign-liquidity/scripts/
+COPY KoreNet.Blockchain/deployments/korechain-production-20260611.json ./KoreNet.Blockchain/deployments/korechain-production-20260611.json
+COPY KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json ./KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json
+COPY KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json ./KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json
 
 COPY --from=runtime-payload /payload/ ./
 COPY --from=runtime-payload-2 /payload/ ./
