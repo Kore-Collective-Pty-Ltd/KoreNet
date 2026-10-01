@@ -17,8 +17,16 @@ podSecurityContext:
   runAsUser: 1000
   runAsGroup: 1000
   fsGroup: 1000
+  runAsNonRoot: false
 securityContext:
+  allowPrivilegeEscalation: true
   capabilities:
+    add:
+    - SETUID
+    - SETGID
+    - CHOWN
+    - FOWNER
+    - DAC_OVERRIDE
     drop:
     - ALL
   readOnlyRootFilesystem: false
@@ -38,8 +46,15 @@ resources:
   requests:
     cpu: 8000m
     memory: 32Gi
-nodeSelector: {}
-tolerations: []
+nodeSelector:
+  workload: bitcoin
+tolerations:
+- effect: NoSchedule
+  key: dedicated
+  operator: Equal
+  value: bitcoin-core
+updateStrategy:
+  type: OnDelete
 affinity: {}
 persistence:
   enabled: true
