@@ -2,13 +2,13 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.53-vaultpair"
-nameOverride: ""
-fullnameOverride: ""
+  tag: 77.7.53-vaultpair
+nameOverride: ''
+fullnameOverride: ''
 serviceAccount:
   create: true
   annotations: {}
-  name: ""
+  name: ''
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
@@ -30,10 +30,10 @@ ingress:
   enabled: true
   className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
   - host: nostro.korenet.cloud
     paths:
@@ -51,47 +51,152 @@ resources:
     cpu: 100m
     memory: 128Mi
 imagePullSecrets:
-  - name: acr-secret
+- name: acr-secret
 podLabels: {}
 nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: Production
-  - name: NOSTRO_MANAGEMENT_ENABLED
-    value: "true"
-  - name: FABRIC_DATA_API_ENDPOINT
-    value: "https://fabric.korenet.cloud/api/v1"
-  - name: KORECHAIN_API_ENDPOINT
-    value: "https://api.korenet.cloud/api/v1/korechain"
-  - name: ASPNETCORE_URLS
-    value: http://+:8080
-  - name: GRPC_PORT
-    value: "50051"
-  - name: FABRIC_GRPC_ENDPOINT
-    value: https://fabric.korenet.cloud:443
-  - name: LICK_ENDPOINT
-    value: http://lick.korenet.svc:80
-  - name: UV_ENDPOINT
-    value: http://uv.korenet.svc:80
-  - name: SENTINEL_ENDPOINT
-    value: http://sentinel.korenet.svc:80
-  - name: KORECHAIN_ENDPOINT
-    value: http://korechain-api.korenet.svc:80
-  - name: TREASURY_ENDPOINT
-    value: http://treasury.korenet.svc:80
-  - name: ESCROW_ENDPOINT
-    value: http://escrow.korenet.svc:80
-  - name: ULL_ENDPOINT
-    value: http://ull.korenet.svc:80
-  - name: COMPLIANCE_ENDPOINT
-    value: http://compliance.korenet.svc:80
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: storage-connection-string
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: NOSTRO_MANAGEMENT_ENABLED
+  value: 'true'
+- name: FABRIC_DATA_API_ENDPOINT
+  value: https://fabric.korenet.cloud/api/v1
+- name: KORECHAIN_API_ENDPOINT
+  value: https://api.korenet.cloud/api/v1/korechain
+- name: ASPNETCORE_URLS
+  value: http://+:8080
+- name: GRPC_PORT
+  value: '50051'
+- name: FABRIC_GRPC_ENDPOINT
+  value: https://fabric.korenet.cloud:443
+- name: LICK_ENDPOINT
+  value: http://lick.korenet.svc:80
+- name: UV_ENDPOINT
+  value: http://uv.korenet.svc:80
+- name: SENTINEL_ENDPOINT
+  value: http://sentinel.korenet.svc:80
+- name: KORECHAIN_ENDPOINT
+  value: http://korechain-api.korenet.svc:80
+- name: TREASURY_ENDPOINT
+  value: http://treasury.korenet.svc:80
+- name: ESCROW_ENDPOINT
+  value: http://escrow.korenet.svc:80
+- name: ULL_ENDPOINT
+  value: http://ull.korenet.svc:80
+- name: COMPLIANCE_ENDPOINT
+  value: http://compliance.korenet.svc:80
+- name: Azure__Storage__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: storage-connection-string
+- name: VECTOR_ZULU_JWT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: korenet-api-vector-zulu-credentials
+      key: VECTOR_ZULU_JWT_SECRET
+- name: VECTOR_ZULU_LICK_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-api-vector-zulu-credentials
+      key: VECTOR_ZULU_LICK_KEY
+- name: ConnectionStrings__Redis
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: REDIS_CONNECTION_STRING
+- name: SERVICEBUS_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: SERVICEBUS_CONNECTION_STRING
+- name: AZURE_SERVICEBUS_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: SERVICEBUS_CONNECTION_STRING
+- name: AzureServiceBus__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: SERVICEBUS_CONNECTION_STRING
+- name: ConnectionStrings__ServiceBus
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: SERVICEBUS_CONNECTION_STRING
+- name: JWT__SecretKey
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: jwt-secret
+- name: DATABASE_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: database-connection-string
+- name: ConnectionStrings__FabricDb
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: database-connection-string
+- name: ENCRYPTION_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: encryption-key
+- name: HMAC_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: UNIVERSAL_LICK_HMAC_KEY
+- name: AZURE_TENANT_ID
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: azure-tenant-id
+- name: AZURE_CLIENT_ID
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: azure-client-id
+- name: AZURE_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: MicrosoftGraph__ClientSecret
+- name: POSTGRES_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: postgres-connection-string
+- name: ConnectionStrings__PostgresConnection
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: postgres-connection-string
+- name: MicrosoftGraph__TenantId
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: MicrosoftGraph__TenantId
+- name: MicrosoftGraph__ClientId
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: MicrosoftGraph__ClientId
+- name: MicrosoftGraph__ClientSecret
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: MicrosoftGraph__ClientSecret
+- name: LICK__HmacKey
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: UNIVERSAL_LICK_HMAC_KEY
 livenessProbe: {}
 readinessProbe:
   httpGet:
