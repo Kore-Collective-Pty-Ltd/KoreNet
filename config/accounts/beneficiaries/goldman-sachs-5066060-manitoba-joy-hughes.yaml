@@ -100,9 +100,12 @@ trustProfile:
 vaultMapping:
   vaultId: OMEGA777-NOSTRO-GSLTUS33-USD
   pairingId: OMEGA777-GS-NOSTRO-PAIRING-001
+  escrowVaultId: CSRB-USD-ALLOC-178-ESCROW
+  escrowType: JOINT    # KoreNet Sovereign Treasury x 5066060 Manitoba Ltd. (Joy Hughes)
   treasuryAccountId: PENDING
   vaultPairingRef: config/vaults/omega777-goldman-sachs-nostro-pairing.yaml
   corridorPairingRef: config/vaults/goldman-sachs-treasury-vault-pairing.yaml
+  treasuryNostroPairingRef: config/vaults/omega777-citibank-treasury-nostro-pairing.yaml
 
 treaty:
   treatyManifestRef: config/sovereign/payroll-employee-treaty-manifest.json
