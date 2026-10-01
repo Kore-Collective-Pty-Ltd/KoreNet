@@ -1699,12 +1699,15 @@ pairings:
   state: PAIRED-PENDING-CEREMONY
 - allocationId: ALLOC-178
   beneficiary: Joy Hughes
-  amount: '1000000000'
+  amount: '2000000000'
   currency: USD
-  vaultId: CSRB-USD-ALLOC-178
-  bank: JPMorgan Chase Bank N.A.
-  bic: CHASUS33
-  pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
+  vaultId: CSRB-USD-ALLOC-178-GS
+  bank: Goldman Sachs Bank USA
+  bic: GSLTUS33
+  pairingRef: config/vaults/goldman-sachs-treasury-vault-pairing.yaml
+  custodianEntity: 5066060 Manitoba Ltd.
+  accountName: 5066060 Manitoba Ltd.
+  treatyRef: sovereign/payroll/EMP-406077
   state: PAIRED-PENDING-CEREMONY
 - allocationId: ALLOC-179
   beneficiary: Jonathan Adams
