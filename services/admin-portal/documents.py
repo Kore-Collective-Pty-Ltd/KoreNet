@@ -423,6 +423,8 @@ _FEATURES = [
 
 def register_documents(app: Flask, store: Optional[_Store] = None) -> _Store:
     """Mount the full documents feature set onto ``app``."""
+    if "documents_home" in app.view_functions:
+        return store or _STORE
     st = store or _STORE
 
     @app.route("/documents", methods=["GET"])

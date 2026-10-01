@@ -18,6 +18,7 @@ podSecurityContext:
   runAsGroup: 1000
   runAsNonRoot: false
   fsGroup: 1000
+  runAsNonRoot: false
 securityContext:
   # Capabilities required for datadir/file ownership ops; patched live 2026-09-26,
   # codified here so Argo converges without stripping them.
@@ -56,6 +57,8 @@ tolerations:
     operator: Equal
     value: bitcoin-core
     effect: NoSchedule
+updateStrategy:
+  type: OnDelete
 affinity: {}
 persistence:
   enabled: true
