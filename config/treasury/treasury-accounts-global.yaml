@@ -216,7 +216,7 @@ treasuryAccounts:
     status: "ACTIVE"
     accountType: "REGIONAL_TREASURY"
     custodianBank: "Emirates NBD"
-    custodianSwift: "ABORAEAD"
+    custodianSwift: "EBILAEAD"
     limits:
       minimumReserve: 20000000
       maximumBalance: 999999999999
