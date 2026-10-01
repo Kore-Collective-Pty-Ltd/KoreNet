@@ -8,6 +8,13 @@ metadata:
 spec:
   serviceName: {{ include "korebtc-node.fullname" . }}-headless
   replicas: {{ .Values.replicaCount }}
+  podManagementPolicy: {{ .Values.podManagementPolicy | default "OrderedReady" }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 10 }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  updateStrategy:
+    {{- toYaml (.Values.updateStrategy | default (dict "type" "RollingUpdate" "rollingUpdate" (dict "partition" 0))) | nindent 4 }}
   selector:
     matchLabels:
       {{- include "korebtc-node.selectorLabels" . | nindent 6 }}

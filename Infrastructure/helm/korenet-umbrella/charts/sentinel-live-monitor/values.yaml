@@ -114,7 +114,7 @@ env:
   - name: AZURE_SERVICEBUS_PORT
     value: '5671'
   - name: REDIS_HOST
-    value: korenet-redis.redis.cache.windows.net
+    value: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
   - name: REDIS_PORT
     value: '6380'
   - name: REDIS_SSL
