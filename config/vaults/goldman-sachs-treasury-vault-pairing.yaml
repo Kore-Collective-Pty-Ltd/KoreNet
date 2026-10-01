@@ -1,0 +1,47 @@
+# Goldman Sachs Bank USA (GSLTUS33) treasury vault pairing - hub CITIUS33_USD_CORRIDOR sovereign origin
+# Created per owner directive 2026-10-01 for ALLOC-178 (Joy Hughes, 2B USD)
+# Receiving account to be opened in the name of 5066060 Manitoba Ltd. (vault custodian)
+# Account coordinates are PENDING - fail-closed until the bank issues them.
+version: "1.0.0"
+pairingId: PAIR-GSLTUS33
+parentPairingId: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_GOLDMAN_SACHS
+corridorId: GSLTUS33_CORRIDOR
+swiftBic: GSLTUS33
+
+vaults:
+  - vault_id: CITIUS33_USD_CORRIDOR
+    currency: USD
+    role: sovereign_hub
+    state: ACTIVE
+    swift_bic: CITIUS33
+    account_ref: "10958274"
+
+  - vault_id: GSLTUS33_CORRIDOR
+    currency: USD
+    role: settlement_corridor
+    state: PENDING-ACCOUNT-OPENING
+    swift_bic: GSLTUS33
+    bank_name: Goldman Sachs Bank USA
+    account_ref: "PENDING-ACCOUNT-OPENING-5066060-MANITOBA"
+    account_name: "5066060 Manitoba Ltd."
+    treasury_account_id: PENDING
+    custodian_entity: "5066060 Manitoba Ltd."
+    custodian_jurisdiction: CA-MB
+    custodian_authority: "Resolution of Sole Director (Joy Hughes) - Articles of Revival, The Corporations Act (Manitoba)"
+    treaty_ref: "sovereign/payroll/EMP-406077"
+    liquidity_pool_id: POOL-GSLTUS33
+    rails:
+      - FEDWIRE
+      - SWIFT
+      - FedACH
+
+hubToCorridor:
+  pairing_id: PAIR-GSLTUS33
+  from_vault_id: CITIUS33_USD_CORRIDOR
+  to_vault_id: GSLTUS33_CORRIDOR
+  direction: HUB_TO_CORRIDOR
+  settlement_mode: T+0
+  sender_bic: CITIUS33
+  receiver_bic: GSLTUS33
