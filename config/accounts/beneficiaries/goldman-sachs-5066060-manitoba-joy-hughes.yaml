@@ -1,0 +1,80 @@
+# Beneficiary Linked Account — Goldman Sachs Bank USA, account of 5066060 Manitoba Ltd.
+# Destination for ALLOC-178 (Joy Hughes — USD 2,000,000,000, CSRB allocation, register v1.12)
+# Custodian of the receiving vault: 5066060 Manitoba Ltd. (Joy Hughes, sole Director)
+# Authority: Resolution of Sole Director — Articles of Revival, The Corporations Act (Manitoba)
+#            ref: "Res auth revival.pdf" (corporation dissolved 2013-06-21, revival filed Oct 2024)
+# Account coordinates PENDING — fail-closed until Goldman Sachs issues them.
+# Linked: 2026-10-01  |  Approved by: Sovereign Authority (Bryan Maiden)
+
+beneficiaryId: BEN-GSLT-5066060-MANITOBA
+beneficiaryRef: GSLTUS33-5066060MB-JOY-HUGHES
+status: PENDING-ACCOUNT-OPENING
+onboardedAt: "2026-10-01T00:00:00Z"
+approvedAt: "2026-10-01T00:00:00Z"
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  entityName: "5066060 Manitoba Ltd."
+  entityJurisdiction: "CA-MB"
+  entityStatus: REVIVAL-FILED          # dissolved 2013-06-21; Articles of Revival per resolution
+  soleDirector: "Joy Hughes"
+  beneficiaryName: "Joy Hughes"
+  role: "CSRB Allocation Beneficiary"
+  employeeId: EMP-406077              # payroll treaty manifest
+  allocationId: ALLOC-178
+  kycStatus: PENDING                  # entity revival + GS onboarding outstanding
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+
+custodianship:
+  vaultCustodian: "5066060 Manitoba Ltd."
+  custodianAuthority: "Resolution of Sole Director (Joy Hughes) — Articles of Revival"
+  authorityEvidence: "Res auth revival.pdf"
+  custodianRole: VAULT_CUSTODIAN
+
+account:
+  accountNumber: "PENDING-ACCOUNT-OPENING"
+  accountName: "5066060 Manitoba Ltd."
+  accountType: "Treasury Custody Account"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: USD
+  bankName: "Goldman Sachs Bank USA"
+  swiftCode: GSLTUS33
+  country: US
+  bic: GSLTUS33XXX
+
+trustProfile:
+  trusted: true
+  approvedPayout: true
+  payoutCategory: CSRB_ALLOCATION
+  maxSingleTransaction: 2000000000
+  allowedPurposeCodes:
+    - INTC    # Intra-Company / book transfer
+    - TREA    # Treasury transfer
+    - CASH    # Cash management transfer
+  allowedRails:
+    - FEDWIRE
+    - SWIFT
+    - FedACH
+
+vaultMapping:
+  vaultId: CSRB-USD-ALLOC-178-GS
+  pairingId: GSLTUS33-PAIRED-ALLOC-178
+  treasuryAccountId: PENDING
+  vaultPairingRef: config/vaults/goldman-sachs-treasury-vault-pairing.yaml
+
+treaty:
+  treatyManifestRef: config/sovereign/payroll-employee-treaty-manifest.json
+  sovereignId: sovereign/payroll/EMP-406077
+  jurisdiction: INTL
+  custodianTreaty: "Company custody per Resolution of Sole Director — revival authority"
+
+ledgerSync:
+  syncTargets:
+    - ULL
+    - UBL
+    - CoreLedger
+    - KoreLedger
+    - BeneficiaryLedger
+    - ComplianceLedger
+  visibilityState: PENDING_CUSTODY_CEREMONY
