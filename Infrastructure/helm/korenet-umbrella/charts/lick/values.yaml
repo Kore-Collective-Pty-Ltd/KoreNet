@@ -289,7 +289,7 @@ autoRecovery:
     secretName: korenet-secrets
     sslMode: require
   redis:
-    host: korenet-redis.redis.cache.windows.net
+    host: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
     port: '6380'
     secretName: korenet-secrets
     ssl: true
