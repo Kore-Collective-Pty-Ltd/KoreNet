@@ -15,6 +15,12 @@ spec:
     spec:
       containers:
         - name: {{ .Chart.Name }}
+          {{- with .Values.command }}
+          command: {{ . | toJson }}
+          {{- end }}
+          {{- with .Values.args }}
+          args: {{ . | toJson }}
+          {{- end }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
