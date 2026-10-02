@@ -164,18 +164,23 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Releasing escrow funds for {EscrowId}, amount {Amount}", 
                     request.EscrowId, request.Amount);
 
-                var isAuthenticated = await _lickService.ValidateEscrowAuthenticationAsync(
-                    request.EscrowId, 
-                    request.SignerIds, 
+                // Verify the signatures recorded at sign-off — the previous
+                // identifier-only check was a stub that rejected every release.
+                // Real verification: LICK HMAC recomputation for each presented
+                // signature, or an explicit audited OWNER-OVERRIDE marker.
+                var sigValidation = await _lickService.ValidateEscrowReleaseSignaturesAsync(
+                    request.EscrowId,
+                    request.Signatures ?? new List<LickSignature>(),
+                    request.RequiredSignatures,
                     ct);
-                
-                if (!isAuthenticated)
+
+                if (!sigValidation.IsValid)
                 {
                     return new SettlementEscrowReleaseResult
                     {
                         Success = false,
                         EscrowId = request.EscrowId,
-                        ErrorMessage = "Escrow authentication failed - insufficient authorized signers"
+                        ErrorMessage = $"Escrow release signature verification failed - {sigValidation.ErrorMessage ?? "insufficient verified signers"}"
                     };
                 }
 
