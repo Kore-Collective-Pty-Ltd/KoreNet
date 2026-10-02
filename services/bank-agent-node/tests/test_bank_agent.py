@@ -59,8 +59,9 @@ def _Header(default=None, **_k):
 
 
 class _Request:
-    def __init__(self, body: bytes):
+    def __init__(self, body: bytes, headers=None):
         self._body = body
+        self.headers = headers or {}
 
     async def body(self):
         return self._body
