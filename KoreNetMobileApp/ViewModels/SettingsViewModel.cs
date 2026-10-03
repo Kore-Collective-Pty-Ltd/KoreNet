@@ -7,6 +7,7 @@ namespace KoreNetMobileApp.ViewModels;
 public partial class SettingsViewModel : ObservableObject
 {
     private readonly IAuthenticationService _authService;
+    private readonly IServiceProvider _services;
 
     [ObservableProperty]
     private bool _isBusy;
@@ -26,9 +27,10 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _buildVariant = "Release";
 
-    public SettingsViewModel(IAuthenticationService authService)
+    public SettingsViewModel(IAuthenticationService authService, IServiceProvider services)
     {
         _authService = authService;
+        _services = services;
         LoadUserInfo();
         LoadBuildVariant();
     }
@@ -66,18 +68,13 @@ public partial class SettingsViewModel : ObservableObject
             var success = await _authService.LogoutAsync();
             if (success)
             {
-                await ShowAlert("Logged out successfully");
-                try
-                {
-                    await Shell.Current.GoToAsync("//login");
-                }
-                catch (Exception)
-                {
-                    // No login route exists yet (enrolment/login UI is
-                    // outstanding work — see readiness report). Fall back to
-                    // the shell root so logout can't strand the user.
-                    await Shell.Current.GoToAsync("//dashboard");
-                }
+                // Swap the root window back to the login screen.
+                if (Application.Current?.Windows.Count > 0)
+                    Application.Current.Windows[0].Page = _services.GetRequiredService<Views.LoginPage>();
+            }
+            else
+            {
+                await ShowAlert("Logout did not complete — your session may still be active on the server.");
             }
         }
         catch (Exception ex)
@@ -122,11 +119,9 @@ public partial class SettingsViewModel : ObservableObject
         }
     }
 
-    private async Task ShowAlert(string message)
+    private static Task ShowAlert(string message)
     {
-        if (Application.Current?.MainPage != null)
-        {
-            await Application.Current.MainPage.DisplayAlert("Settings", message, "OK");
-        }
+        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+        return page is null ? Task.CompletedTask : page.DisplayAlertAsync("Settings", message, "OK");
     }
 }
