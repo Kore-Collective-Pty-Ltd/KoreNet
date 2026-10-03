@@ -20,24 +20,24 @@ Status legend: ✅ implemented · ◐ partial · ❌ not implemented · ⚠ back
 
 | Capability | Mobile UI | API surface | Production ready | Gap / action |
 |---|---|---|---|---|
-| Login/session | ◐ (no login page yet) | ✅ login/refresh/logout | ◐ | login page + enrolment flow |
-| Biometrics/passkeys | ❌ | ⚠ | ❌ | gated — backend support needed |
+| Login/session | ✅ LoginPage + auth-gated startup | ✅ login/refresh/logout | ◐ | MFA + enrolment flow |
+| Biometrics/passkeys | ✅ Android step-up prompt | ⚠ | ◐ | ⚠ device verify; passkeys outstanding |
 | Device enrolment/LICK | ❌ | ✅ signing impl | ◐ | ⚠ key-issuance endpoint |
 | Organisations/entity switch | ❌ | ✅ `organisations` | ◐ | UI + acting-entity headers |
-| Accounts view | ❌ | ✅ `accounts` | ◐ | UI screen |
+| Accounts view | ✅ AccountsPage | ✅ `accounts` | ◐ | provenance on balances |
 | Vaults | ✅ list/detail | ✅ CRUD+fund | ◐ | provenance on balances |
-| Payments | ✅ composer/list | ✅ create/list/get | ◐ | fee/FX preview, review sheet |
-| Payment approval | ◐ service | ✅ decision endpoint | ◐ | approval centre UI |
+| Payments | ✅ composer/list/detail | ✅ create/list/get | ◐ | fee/FX preview, review sheet |
+| Payment approval | ✅ Approval Centre | ✅ decision endpoint | ◐ | biometric gate on decisions |
 | Transfers | ✅ | ✅ | ◐ | same as payments |
-| Beneficiaries | ❌ | ✅ service | ◐ | UI + verification flow |
-| Ledger explorer | ❌ | ✅ `ledger/entries` | ◐ | UI + filters |
-| Universal settlement | ❌ | ✅ `settlement/instructions` | ◐ | UI + lifecycle viz |
-| Confirmations (4-evidence) | ❌ | ✅ `confirmations/payments` | ◐ | UI |
-| Reconciliation centre | ❌ | ✅ `reconciliation/exceptions` | ◐ | UI |
+| Beneficiaries | ✅ BeneficiariesPage | ✅ service | ◐ | verification flow |
+| Ledger explorer | ✅ LedgerExplorerPage | ✅ `ledger/entries` | ◐ | ⚠ live backend verify |
+| Universal settlement | ✅ SettlementPage | ✅ `settlement/instructions` | ◐ | ⚠ live backend verify |
+| Confirmations (4-evidence) | ✅ quadrants on detail | ✅ `confirmations/payments` | ◐ | ⚠ live backend verify |
+| Reconciliation centre | ✅ ReconciliationPage | ✅ `reconciliation/exceptions` | ◐ | ⚠ live backend verify |
 | Nostro dashboard | ❌ | ⚠ not wired | ❌ | backend endpoint unknown |
 | ISO 20022 view | ❌ | ⚠ | ❌ | backend endpoint unknown |
 | Treasury workspace | ❌ | ⚠ | ❌ | backend endpoint unknown |
-| Documents/receipts | ◐ internal PDF | ✅ download | ◐ | document centre UI |
+| Documents/receipts | ✅ DocumentsPage + server download | ✅ `documents` | ◐ | ⚠ live backend verify |
 | Bulk payments/payroll | ❌ | ⚠ | ❌ | backend endpoint unknown |
 | QR payments | ❌ | ⚠ | ❌ | camera permission reserved |
 | Notifications | ❌ | ❌ | ❌ | push infra unchosen |
