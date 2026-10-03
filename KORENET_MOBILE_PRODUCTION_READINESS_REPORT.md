@@ -49,12 +49,15 @@ observability endpoints) must be verified before any financial release.
 | `dotnet test` (KoreNetMobileApp.Tests) | ✅ 79/79 passing |
 | `GET api.korenet.cloud/health` | ✅ 200 `Healthy` — postgres/redis healthy, `production_mode`, `banking_features_enabled`, `ai_risk_gates` all on |
 | `POST id.korenet.cloud/api/v1/auth/login` | ✅ live — `{username, password}` required; invalid creds → `{"detail":"Invalid credentials"}` |
-| `POST id.korenet.cloud/api/v1/auth/refresh` | ✅ live — `refresh_token` as query param |
+| `POST id.korenet.cloud/api/v1/auth/refresh` | ✅ live — `refresh_token` as query param (⚠ per-replica tokens: refresh fails when LB lands on a different pod — fixed in source via `auth_tokens` persistence, pending deploy) |
 | `GET api.korenet.cloud/api/v1/vaults`, `…/settlements` | ✅ 200 — paginated envelopes |
 | Full `/api/v1` surface probe (~40 routes) | ✅ accounts, organisations, payments, transfers, beneficiaries, approvals, confirmations, settlement, reconciliation, documents, escrow, `chain/*`, `observability/*`, `mobile/config`, `devices/enroll`, `notifications`, `push/register`, `workflows/execute` — all exist, `401`/`403` gated |
 | `sentinelapi.korenet.cloud` | ✅ 200 — "KoreNet Tenant Portal" 7.7.12, healthy; `/api/sentinel/events` exists (500 anon); `/api/portal/*` + tenant feeds in spec but 404 anon; **`/api/krpt/trigger` 404 — not hosted here** |
 | Assumed unprefixed routes (`accounts`, `organisations`, `ledger/entries`, `vault/list`, `payments/list`, `blockchain/*`) | ❌ 404 — client realigned to `/api/v1` + `chain/*` |
-| Authenticated mobile session (login → token → protected call) | ⛔ not yet demonstrated — no approved test credentials |
+| Dedicated mobile user `mobile-bryan` (VIEWER) | ✅ provisioned 2026-10-03 via LICK-signed `POST /api/v1/auth/users`; login verified 15/15 across all `id.*` backends; password in `koreconfigsa/Bryan-KoreNet-Mobile-Password` |
+| Linked-system-user model + `POST /api/v1/auth/mobile-users` | ✅ implemented in source + 20 backend tests green; **not yet deployed** (image build + rollout is a gated live deploy) |
+| `id.*` → `api.*` token acceptance | ❌ **platform defect found**: `id.*` signs with `korenet-secrets/JWT__SecretKey`, `api.*` validates with `korenet-secrets/korenet-jwt-secret` — different values; verified a correctly-claimed token signed with the api-side key passes the .NET ZeroTrust gate (requires `iss`, `aud`, `auth_time`; `mfa_verified` for high-risk paths) |
+| Authenticated mobile session (login → token → protected call) | ⚠ **partial**: login + token verified at `id.*`; `api.*` protected routes blocked by the key-mismatch defect above |
 | No `Environment.GetEnvironmentVariable` config reads | ✅ grep-verified |
 | No KeyVault/DefaultAzureCredential on device | ✅ removed (+ packages) |
 | No fabricated status/evidence paths | ✅ grep-verified |
@@ -116,9 +119,11 @@ binary never carried them), on-device verification of the biometric step-up.
 
 ## 5. External dependencies outstanding
 
-1. **Approved test credentials + authenticated contract run** — login returns
-   a real token; protected `401`/`403` routes must be exercised with it before
-   any screen is called verified.
+1. **Cross-plane JWT trust (new, blocking)** — `api.*` must trust tokens issued
+   by `id.*`: align `korenet-secrets/JWT__SecretKey` ↔ `korenet-jwt-secret`
+   (or add both keys to .NET `IssuerSigningKeys`) **and** deploy the FastAPI
+   image emitting `iss`/`aud`/`auth_time`. Both verified required by live
+   probing; see `docs/mobile/runbooks/mobile-user-provisioning.md`.
 2. Backend emission of `provenance` blocks on balances/statuses/evidence.
 3. Backend honouring of `Idempotency-Key` on all mutation endpoints.
 4. Device enrolment + LICK key issuance endpoint — until issued, LICK-signed
@@ -132,6 +137,10 @@ binary never carried them), on-device verification of the biometric step-up.
    `sentinelapi.korenet.cloud` — SentinelMobileApp's default URL is wrong for
    KRPT).
 8. iOS signing host for enabling the iOS target.
+9. Deploy `korenet-infrastructure-fastapi` image with the linked-user +
+   persistence changes (`auth.py`, `app.py`, `pg_database.py`) so
+   `/api/v1/auth/mobile-users`, durable users/refresh tokens, and the link
+   metadata go live.
 
 ## 6. Remaining work before release consideration
 

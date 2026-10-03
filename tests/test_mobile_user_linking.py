@@ -1,0 +1,281 @@
+"""
+Tests for linked system users on mobile principals.
+
+Covers the provisioning contract in korenet_infrastructure/services/auth.py:
+- mobile users must link to an existing, active system user (fail-closed)
+- mobile roles are restricted to VIEWER/OPERATOR
+- token claims carry principal_type / linked_sub / tenant_id
+- account expiry is enforced at login and refresh
+- revocation records revoked_at and blocks auth
+- auth user records persist and reload via KoreNetPGDatabase
+"""
+
+import json
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from korenet_infrastructure.services.auth import (
+    AuthenticationError,
+    KoreNetAuth,
+    Permission,
+    Role,
+)
+from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+
+
+@pytest.fixture()
+def engine() -> KoreNetAuth:
+    return KoreNetAuth(secret_key="test-secret")
+
+
+@pytest.fixture()
+def system_user(engine: KoreNetAuth):
+    return engine.create_user(
+        username="svc-settlement-ops",
+        password="sys-pass-1",
+        role=Role.OPERATOR,
+        principal_type="system",
+    )
+
+
+def test_create_mobile_user_links_system_principal(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="mobile-bryan",
+        password="pass-1234",
+        email="bryan@korenet.cloud",
+        role=Role.VIEWER,
+        linked_system_user_id=system_user.user_id,
+        tenant_id="korenet-prod",
+        allowed_entities=["ent-za-001"],
+        created_by="admin",
+    )
+    assert mobile.principal_type == "mobile"
+    assert mobile.linked_system_user_id == system_user.user_id
+    assert mobile.tenant_id == "korenet-prod"
+    assert mobile.allowed_entities == ["ent-za-001"]
+    assert mobile.device_enrollment_required is True
+    assert mobile.created_by == "admin"
+
+
+def test_mobile_user_requires_link(engine):
+    with pytest.raises(AuthenticationError):
+        engine.create_mobile_user(
+            username="mobile-x",
+            password="pass-1234",
+            linked_system_user_id="",
+        )
+
+
+def test_mobile_user_rejects_unknown_link(engine):
+    with pytest.raises(AuthenticationError):
+        engine.create_mobile_user(
+            username="mobile-x",
+            password="pass-1234",
+            linked_system_user_id="does-not-exist",
+        )
+    denied = [e for e in engine.get_events() if e.event_type == "MOBILE_USER_DENIED"]
+    assert denied, "expected a MOBILE_USER_DENIED audit event"
+
+
+def test_mobile_user_rejects_inactive_link(engine, system_user):
+    engine.deactivate_user(system_user.user_id)
+    with pytest.raises(AuthenticationError):
+        engine.create_mobile_user(
+            username="mobile-x",
+            password="pass-1234",
+            linked_system_user_id=system_user.user_id,
+        )
+
+
+@pytest.mark.parametrize("role", [Role.ADMIN, Role.API_CLIENT, Role.AUDITOR])
+def test_mobile_user_role_allowlist(engine, system_user, role):
+    with pytest.raises(AuthenticationError):
+        engine.create_mobile_user(
+            username=f"mobile-{role.value.lower()}",
+            password="pass-1234",
+            linked_system_user_id=system_user.user_id,
+            role=role,
+        )
+
+
+def test_mobile_user_accepts_username_link(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="mobile-y",
+        password="pass-1234",
+        linked_system_user_id="svc-settlement-ops",
+    )
+    assert mobile.linked_system_user_id == system_user.user_id
+
+
+def test_mobile_user_token_claims(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="mobile-claims",
+        password="pass-1234",
+        linked_system_user_id=system_user.user_id,
+        tenant_id="tenant-9",
+    )
+    tokens = engine.generate_token_pair(mobile)
+    payload = engine.validate_token(tokens["access_token"])
+    assert payload.principal_type == "mobile"
+    assert payload.linked_sub == system_user.user_id
+    assert payload.tenant_id == "tenant-9"
+    assert payload.device_enrollment_required is True
+
+
+def test_expired_mobile_user_cannot_login(engine, system_user):
+    past = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    mobile = engine.create_mobile_user(
+        username="mobile-expired",
+        password="pass-1234",
+        linked_system_user_id=system_user.user_id,
+        expires_at=past,
+    )
+    with pytest.raises(AuthenticationError, match="expired"):
+        engine.authenticate(mobile.username, "pass-1234")
+
+
+def test_expired_mobile_user_cannot_refresh(engine, system_user):
+    future = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
+    mobile = engine.create_mobile_user(
+        username="mobile-exp-later",
+        password="pass-1234",
+        linked_system_user_id=system_user.user_id,
+        expires_at=future,
+    )
+    tokens = engine.generate_token_pair(mobile)
+    mobile.expires_at = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+    with pytest.raises(AuthenticationError, match="expired"):
+        engine.refresh_access_token(tokens["refresh_token"])
+
+
+def test_deactivation_records_revoked_at_and_blocks_login(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="mobile-revoke",
+        password="pass-1234",
+        linked_system_user_id=system_user.user_id,
+    )
+    assert engine.deactivate_user(mobile.user_id) is True
+    assert mobile.revoked_at
+    with pytest.raises(AuthenticationError):
+        engine.authenticate("mobile-revoke", "pass-1234")
+
+
+def test_to_dict_never_exposes_credentials(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="mobile-safe",
+        password="pass-1234",
+        linked_system_user_id=system_user.user_id,
+    )
+    body = json.dumps(mobile.to_dict())
+    assert mobile.password_hash not in body
+    assert mobile.password_salt not in body
+    assert mobile.api_key not in body
+
+
+def test_user_record_round_trip(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="mobile-record",
+        password="pass-1234",
+        linked_system_user_id=system_user.user_id,
+        allowed_entities=["e1", "e2"],
+    )
+    restored = engine._users and engine.get_user(mobile.user_id)
+    record = restored.to_record()
+    clone = type(restored).from_record(record)
+    assert clone.user_id == mobile.user_id
+    assert clone.principal_type == "mobile"
+    assert clone.linked_system_user_id == system_user.user_id
+    assert clone.allowed_entities == ["e1", "e2"]
+    assert clone.password_hash == mobile.password_hash
+    assert clone.role == Role.VIEWER
+
+
+def test_auth_persistence_round_trip(system_user):
+    db = KoreNetPGDatabase(database="korenet_auth_test")
+    assert not db._pg_available  # volatile store in test env
+    engine1 = KoreNetAuth(secret_key="s", database=db)
+    engine1.create_user(
+        username="persist-sys",
+        password="p",
+        role=Role.OPERATOR,
+        principal_type="system",
+    )
+    sys_user = engine1.get_user_by_username("persist-sys")
+    engine1.create_mobile_user(
+        username="persist-mobile",
+        password="p",
+        linked_system_user_id=sys_user.user_id,
+    )
+    engine2 = KoreNetAuth(secret_key="s", database=db)
+    reloaded = engine2.get_user_by_username("persist-mobile")
+    assert reloaded is not None
+    assert reloaded.principal_type == "mobile"
+    assert reloaded.linked_system_user_id == sys_user.user_id
+    assert reloaded.is_active
+
+
+def test_tokens_carry_issuer_and_audience(engine, system_user):
+    import base64 as _b64
+    mobile = engine.create_mobile_user(
+        username="mobile-claims-iss",
+        password="pass-1234",
+        linked_system_user_id=system_user.user_id,
+    )
+    tokens = engine.generate_token_pair(mobile)
+    claims = json.loads(
+        _b64.urlsafe_b64decode(tokens["access_token"].split(".")[1] + "==")
+    )
+    assert claims["iss"] == "korenet.cloud"
+    assert claims["aud"] == "api.korenet.cloud"
+    # .NET ZeroTrust continuous-auth requires a recent auth_time claim
+    assert claims["auth_time"] == str(claims["iat"])
+
+
+def test_refresh_token_survives_restart(system_user):
+    db = KoreNetPGDatabase(database="korenet_auth_test_rt")
+    engine1 = KoreNetAuth(secret_key="s", database=db)
+    sys_user = engine1.create_user(
+        username="rt-sys", password="p", role=Role.OPERATOR, principal_type="system"
+    )
+    mobile = engine1.create_mobile_user(
+        username="rt-mobile", password="p", linked_system_user_id=sys_user.user_id
+    )
+    tokens = engine1.generate_token_pair(mobile)
+    engine2 = KoreNetAuth(secret_key="s", database=db)
+    rotated = engine2.refresh_access_token(tokens["refresh_token"])
+    assert rotated["access_token"]
+    # rotated-on-engine2 token is itself refreshable on a third replica
+    engine3 = KoreNetAuth(secret_key="s", database=db)
+    rotated2 = engine3.refresh_access_token(rotated["refresh_token"])
+    assert rotated2["access_token"]
+
+
+def test_revoked_refresh_stays_revoked_across_replicas(system_user):
+    db = KoreNetPGDatabase(database="korenet_auth_test_rv")
+    engine1 = KoreNetAuth(secret_key="s", database=db)
+    sys_user = engine1.create_user(
+        username="rv-sys", password="p", role=Role.OPERATOR, principal_type="system"
+    )
+    mobile = engine1.create_mobile_user(
+        username="rv-mobile", password="p", linked_system_user_id=sys_user.user_id
+    )
+    tokens = engine1.generate_token_pair(mobile)
+    engine1.revoke_token(tokens["refresh_token"])
+    engine2 = KoreNetAuth(secret_key="s", database=db)
+    with pytest.raises(AuthenticationError):
+        engine2.refresh_access_token(tokens["refresh_token"])
+
+
+def test_duplicate_username_rejected(engine, system_user):
+    engine.create_mobile_user(
+        username="dup-mobile",
+        password="pass-1234",
+        linked_system_user_id=system_user.user_id,
+    )
+    with pytest.raises(AuthenticationError):
+        engine.create_mobile_user(
+            username="dup-mobile",
+            password="pass-1234",
+            linked_system_user_id=system_user.user_id,
+        )
