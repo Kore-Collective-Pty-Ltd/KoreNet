@@ -69,7 +69,7 @@ public sealed class KoreNetApiClient
     {
         var correlationId = _correlationIds.NewCorrelationId();
         CorrelationId = correlationId;
-        var url = $"{_config.ApiBaseUrl.TrimEnd('/')}/{path.TrimStart('/')}";
+        var url = ResolveUrl(path);
         var refreshed = false;
         var attempt = 0;
 
@@ -165,7 +165,7 @@ public sealed class KoreNetApiClient
             idempotencyKey = await _idempotencyKeys.GetOrCreateKeyAsync(idempotencyScope, cancellationToken);
         }
 
-        var url = $"{_config.ApiBaseUrl.TrimEnd('/')}/{path.TrimStart('/')}";
+        var url = ResolveUrl(path);
         var attempt = 0;
         var refreshed = false;
 
@@ -280,6 +280,18 @@ public sealed class KoreNetApiClient
         bool Retry(HttpMethod m, int a, string? idemKey) =>
             ApiRetryPolicy.ShouldRetry(m, a, hasIdempotencyKey: idemKey is not null);
     }
+
+    /// <summary>
+    /// Resolves a request path to a URL. Relative paths are bound to the
+    /// configured API base; absolute URLs (e.g. the Sentinel/tenant-portal
+    /// host) pass through unchanged so they share the same auth, correlation,
+    /// idempotency and LICK pipeline.
+    /// </summary>
+    private string ResolveUrl(string path) =>
+        path.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+            ? path
+            : $"{_config.ApiBaseUrl.TrimEnd('/')}/{path.TrimStart('/')}";
 
     private async Task<bool> RefreshSingleFlightAsync(CancellationToken cancellationToken)
     {

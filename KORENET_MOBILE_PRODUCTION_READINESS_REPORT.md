@@ -50,9 +50,10 @@ observability endpoints) must be verified before any financial release.
 | `GET api.korenet.cloud/health` | ✅ 200 `Healthy` — postgres/redis healthy, `production_mode`, `banking_features_enabled`, `ai_risk_gates` all on |
 | `POST id.korenet.cloud/api/v1/auth/login` | ✅ live — `{username, password}` required; invalid creds → `{"detail":"Invalid credentials"}` |
 | `POST id.korenet.cloud/api/v1/auth/refresh` | ✅ live — `refresh_token` as query param |
-| `GET api.korenet.cloud/api/v1/vaults` | ✅ 200 — paginated envelope `{totalCount,page,pageSize,vaults[]}` with `vaultId`/`vaultName`/`owner` |
-| Protected routes (`payments`, `transfers/create`, `escrow/create`, `approvals/pending`, `documents`, `auth/refresh`, `auth/logout`) | ✅ exist — `401`/`403` under zero-trust policy; unverified for real data |
-| Assumed unprefixed routes (`accounts`, `organisations`, `documents`, `ledger/entries`, `user/profile`, `vault/list`, `payments/list`) | ❌ 404 — client realigned to `/api/v1` |
+| `GET api.korenet.cloud/api/v1/vaults`, `…/settlements` | ✅ 200 — paginated envelopes |
+| Full `/api/v1` surface probe (~40 routes) | ✅ accounts, organisations, payments, transfers, beneficiaries, approvals, confirmations, settlement, reconciliation, documents, escrow, `chain/*`, `observability/*`, `mobile/config`, `devices/enroll`, `notifications`, `push/register`, `workflows/execute` — all exist, `401`/`403` gated |
+| `sentinelapi.korenet.cloud` | ✅ 200 — "KoreNet Tenant Portal" 7.7.12, healthy; `/api/sentinel/events` exists (500 anon); `/api/portal/*` + tenant feeds in spec but 404 anon; **`/api/krpt/trigger` 404 — not hosted here** |
+| Assumed unprefixed routes (`accounts`, `organisations`, `ledger/entries`, `vault/list`, `payments/list`, `blockchain/*`) | ❌ 404 — client realigned to `/api/v1` + `chain/*` |
 | Authenticated mobile session (login → token → protected call) | ⛔ not yet demonstrated — no approved test credentials |
 | No `Environment.GetEnvironmentVariable` config reads | ✅ grep-verified |
 | No KeyVault/DefaultAzureCredential on device | ✅ removed (+ packages) |
@@ -125,10 +126,11 @@ binary never carried them), on-device verification of the biometric step-up.
 5. Observability endpoints (`observability/*`) for ledger sync, metrics,
    personas, events, traces.
 6. Orchestrator `workflows/execute` endpoint for cross-module workflows.
-7. Confirmation of remaining canonical paths: `accounts`, `organisations`,
-   `ledgerentries`/`ledger-entries`, `settlement/*`, `reconciliation/*`,
-   `blockchain/*`, `user/profile`, `auth/logout` contract — these returned
-   `404` or could not be authenticated in the probe.
+7. Remaining ambiguities: canonical profile path (`user/profile` vs
+   `users/profile` vs `me`), org spelling, payload shapes for all gated
+   routes, and where the KRPT trigger surface actually lives (it is not on
+   `sentinelapi.korenet.cloud` — SentinelMobileApp's default URL is wrong for
+   KRPT).
 8. iOS signing host for enabling the iOS target.
 
 ## 6. Remaining work before release consideration
@@ -144,8 +146,10 @@ store assets.
 - Reworked app source under `KoreNetMobileApp/` (API layer, models, services,
   viewmodels, wiring, manifest) — aligned to the verified `/api/v1` +
   `id.korenet.cloud` surface
-- `KoreNetMobileApp.Tests/` — 79 passing unit tests incl. wire-shape contract
+- `KoreNetMobileApp.Tests/` — 83 passing unit tests incl. wire-shape contract
   tests for the verified envelopes
+- `ISentinelApiService` — read-only tenant-portal client on the shared
+  auth/correlation/idempotency pipeline (absolute-URL support added)
 - `docs/mobile/` — architecture, setup, environments, authentication,
   payments, settlement, reconciliation, provenance, security, testing,
   release, troubleshooting, feature-map, runbook

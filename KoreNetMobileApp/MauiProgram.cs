@@ -44,6 +44,7 @@ public static class MauiProgram
         // ---- API layer (single choke point) ----
         builder.Services.AddSingleton<KoreNetApiClient>();
         builder.Services.AddSingleton<IKoreNetApiService, KoreNetApiService>();
+        builder.Services.AddSingleton<ISentinelApiService, SentinelApiService>();
 
         // ---- Acting entity (multi-org context) ----
         builder.Services.AddSingleton<IActingEntityService, ActingEntityService>();
