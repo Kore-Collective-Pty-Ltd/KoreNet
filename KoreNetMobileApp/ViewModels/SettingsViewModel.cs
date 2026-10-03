@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KoreNetMobileApp.Services;
@@ -8,6 +9,8 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly IAuthenticationService _authService;
     private readonly IServiceProvider _services;
+    private readonly IActingEntityService _entity;
+    private readonly Configuration.MobileEnvironmentConfig _env;
 
     [ObservableProperty]
     private bool _isBusy;
@@ -22,17 +25,62 @@ public partial class SettingsViewModel : ObservableObject
     private string _userRole = string.Empty;
 
     [ObservableProperty]
-    private string _appVersion = "7.7.7";
+    private string _appVersion = AppInfo.VersionString;
 
     [ObservableProperty]
     private string _buildVariant = "Release";
 
-    public SettingsViewModel(IAuthenticationService authService, IServiceProvider services)
+    [ObservableProperty]
+    private string _environment = string.Empty;
+
+    [ObservableProperty]
+    private string _activeEntity = "None";
+
+    public ObservableCollection<Models.OrganisationContext> Organisations { get; } = new();
+
+    [ObservableProperty]
+    private Models.OrganisationContext? _selectedOrganisation;
+
+    public SettingsViewModel(IAuthenticationService authService, IServiceProvider services,
+        IActingEntityService entity, Configuration.MobileEnvironmentConfig env)
     {
         _authService = authService;
         _services = services;
+        _entity = entity;
+        _env = env;
+        _environment = env.Environment.ToString();
+        _entity.EntityChanged += (_, _) => RefreshEntityState();
         LoadUserInfo();
         LoadBuildVariant();
+        _ = LoadOrganisationsAsync();
+    }
+
+    private void RefreshEntityState()
+    {
+        Organisations.Clear();
+        foreach (var o in _entity.Organisations) Organisations.Add(o);
+        ActiveEntity = _entity.Current?.LegalName ?? "None";
+        SelectedOrganisation = _entity.Current;
+    }
+
+    private async Task LoadOrganisationsAsync()
+    {
+        var error = await _entity.LoadOrganisationsAsync();
+        RefreshEntityState();
+        if (error is not null)
+            ActiveEntity = "Unavailable";
+    }
+
+    partial void OnSelectedOrganisationChanged(Models.OrganisationContext? value)
+    {
+        if (value is null || value.Id == _entity.CurrentEntityId) return;
+        _ = SwitchEntityAsync(value);
+    }
+
+    private async Task SwitchEntityAsync(Models.OrganisationContext org)
+    {
+        var ok = await _entity.SelectAsync(org.Id);
+        if (!ok) await ShowAlert($"You are not entitled to act as {org.LegalName}.");
     }
 
     private async void LoadUserInfo()
