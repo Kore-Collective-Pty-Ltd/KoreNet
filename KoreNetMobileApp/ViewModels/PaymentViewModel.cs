@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KoreNetMobileApp.Models;
 using KoreNetMobileApp.Services;
+using KoreNetMobileApp.Services.Api;
 
 namespace KoreNetMobileApp.ViewModels;
 
@@ -12,6 +13,10 @@ public partial class PaymentViewModel : ObservableObject
     private readonly IVaultService _vaultService;
     private readonly IAuthenticationService _authService;
     private readonly IPdfGenerationService _pdfService;
+
+    // Stable per composer session: the idempotency scope derives from it, so a
+    // retry, double-tap or process restart cannot duplicate the instruction.
+    private PaymentDraft _draft = new();
 
     [ObservableProperty]
     private bool _isBusy;
@@ -39,7 +44,8 @@ public partial class PaymentViewModel : ObservableObject
     public ObservableCollection<string> Currencies { get; } = new() { "EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
     public ObservableCollection<string> PaymentTypes { get; } = new() { "Transfer", "Payment", "Withdrawal", "Deposit" };
 
-    public PaymentViewModel(IPaymentService paymentService, IVaultService vaultService, IAuthenticationService authService, IPdfGenerationService pdfService)
+    public PaymentViewModel(IPaymentService paymentService, IVaultService vaultService,
+        IAuthenticationService authService, IPdfGenerationService pdfService)
     {
         _paymentService = paymentService;
         _vaultService = vaultService;
@@ -59,23 +65,12 @@ public partial class PaymentViewModel : ObservableObject
             IsSuperAdmin = user?.IsSuperAdmin ?? false;
 
             var payments = await _paymentService.GetAllPaymentsAsync();
-
             Payments.Clear();
-            foreach (var payment in payments)
-            {
-                Payments.Add(payment);
-            }
+            foreach (var payment in payments) Payments.Add(payment);
 
             var vaults = await _vaultService.GetAllVaultsAsync();
             Vaults.Clear();
-            foreach (var vault in vaults)
-            {
-                Vaults.Add(vault);
-            }
-        }
-        catch (Exception ex)
-        {
-            await ShowAlert($"Error loading payments: {ex.Message}");
+            foreach (var vault in vaults) Vaults.Add(vault);
         }
         finally
         {
@@ -95,44 +90,37 @@ public partial class PaymentViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            var payment = await _paymentService.CreatePaymentAsync(
-                SelectedVaultId,
-                ToAddress,
-                Amount,
-                SelectedCurrency,
-                PaymentType
-            );
-
-            if (payment != null)
+            _draft = _draft with
             {
-                Payments.Insert(0, payment);
+                FromVaultId = SelectedVaultId,
+                ToAddress = ToAddress,
+                Amount = Amount,
+                Currency = SelectedCurrency,
+                PaymentType = PaymentType
+            };
 
-                var kipPath = await _pdfService.GenerateComprehensiveKipPackAsync(payment);
-                if (!string.IsNullOrEmpty(kipPath))
-                {
-                    await ShowAlert($"Payment created with KIP pack: {Path.GetFileName(kipPath)}");
-                    await Share.RequestAsync(new ShareFileRequest
-                    {
-                        Title = "Share KIP Pack",
-                        File = new ShareFile(kipPath)
-                    });
-                }
-                else
-                {
-                    await ShowAlert("Payment created successfully");
-                }
+            var result = await _paymentService.CreatePaymentAsync(_draft);
 
+            if (result.Success && result.Data != null)
+            {
+                Payments.Insert(0, result.Data);
+                await ShowAlert("Payment submitted. Status will update as the backend confirms each stage.");
+
+                // Fresh draft identity for the next payment — previous scope is done.
+                _draft = new PaymentDraft();
                 ToAddress = string.Empty;
                 Amount = 0;
             }
+            else if (result.Error?.Kind == ApiErrorKind.Indeterminate)
+            {
+                // The instruction may already exist server-side. Resubmitting
+                // the same draft scope is safe; a NEW scope would duplicate it.
+                await ShowAlert(result.Error.UserMessage + $"\n\nReference: {result.Error.ReferenceId}");
+            }
             else
             {
-                await ShowAlert("Failed to create payment");
+                await ShowAlert(result.Error?.UserMessage ?? "Payment could not be submitted.");
             }
-        }
-        catch (Exception ex)
-        {
-            await ShowAlert($"Error creating payment: {ex.Message}");
         }
         finally
         {
@@ -141,26 +129,24 @@ public partial class PaymentViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DownloadPaymentPdf(Payment payment)
+    private async Task DownloadPaymentRecord(Payment payment)
     {
-        if (string.IsNullOrEmpty(payment.PdfUrl)) return;
-
         IsBusy = true;
         try
         {
-            var pdfPath = await _pdfService.GeneratePaymentProofPdfAsync(payment);
+            var pdfPath = await _pdfService.GeneratePaymentSummaryPdfAsync(payment);
             if (!string.IsNullOrEmpty(pdfPath))
             {
                 await Share.RequestAsync(new ShareFileRequest
                 {
-                    Title = "Share Payment Proof",
+                    Title = "Share payment record (internal copy)",
                     File = new ShareFile(pdfPath)
                 });
             }
-        }
-        catch (Exception ex)
-        {
-            await ShowAlert($"Error downloading PDF: {ex.Message}");
+            else
+            {
+                await ShowAlert("Record could not be generated.");
+            }
         }
         finally
         {
@@ -169,10 +155,7 @@ public partial class PaymentViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task RefreshPayments()
-    {
-        await LoadPayments();
-    }
+    private async Task RefreshPayments() => await LoadPayments();
 
     private async Task ShowAlert(string message)
     {
