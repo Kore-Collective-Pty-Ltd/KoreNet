@@ -39,14 +39,24 @@ public interface IKoreNetApiService
     // Confirmation, settlement & reconciliation
     Task<ApiResult<PaymentConfirmation>> GetPaymentConfirmationAsync(string paymentId,
         CancellationToken cancellationToken = default);
+    Task<ApiResult<List<PaymentConfirmation>>> GetConfirmationsListAsync(
+        CancellationToken cancellationToken = default);
     Task<ApiResult<SettlementRecord>> GetSettlementStatusAsync(string instructionId,
+        CancellationToken cancellationToken = default);
+    /// <summary>Verified route (200 anonymous). Settlement records list.</summary>
+    Task<ApiResult<List<SettlementRecord>>> GetSettlementsAsync(
+        CancellationToken cancellationToken = default);
+    Task<ApiResult<SettlementRecord>> GetSettlementByIdAsync(string settlementId,
         CancellationToken cancellationToken = default);
     Task<ApiResult<List<ReconciliationRecord>>> GetReconciliationExceptionsAsync(
         CancellationToken cancellationToken = default);
 
-    // Blockchain
+    // Blockchain — verified under `chain/*` (401 gated); `blockchain/*` is 404
     Task<ApiResult<List<BlockchainTransaction>>> GetBlockchainTransactionsAsync(string network,
         CancellationToken cancellationToken = default);
+    Task<ApiResult<BlockchainTransaction>> GetChainTransactionAsync(string transactionId,
+        CancellationToken cancellationToken = default);
+    Task<ApiResult<List<string>>> GetChainNetworksAsync(CancellationToken cancellationToken = default);
     Task<ApiResult<BlockchainTransaction>> SendBlockchainTransactionAsync(string network,
         string fromAddress, string toAddress, decimal amount, string idempotencyScope,
         CancellationToken cancellationToken = default);
@@ -69,4 +79,18 @@ public interface IKoreNetApiService
     // Documents
     Task<ApiResult<List<DocumentDescriptor>>> GetDocumentsAsync(CancellationToken cancellationToken = default);
     Task<byte[]?> DownloadDocumentAsync(string documentUrl, CancellationToken cancellationToken = default);
+
+    // Mobile platform — verified route names (all auth-gated: 401)
+    Task<ApiResult<MobileConfigResponse>> GetRemoteConfigAsync(CancellationToken cancellationToken = default);
+    Task<ApiResult<DeviceEnrolmentResponse>> EnrollDeviceAsync(DeviceEnrolmentRequest request,
+        string idempotencyScope, CancellationToken cancellationToken = default);
+    Task<ApiResult<DeviceEnrolmentResponse>> GetDeviceEnrolmentStatusAsync(
+        CancellationToken cancellationToken = default);
+    Task<ApiResult<List<KoreNotification>>> GetNotificationsAsync(CancellationToken cancellationToken = default);
+    Task<ApiResult<object>> RegisterPushTokenAsync(PushRegistration registration,
+        string idempotencyScope, CancellationToken cancellationToken = default);
+
+    // Orchestration — POST /api/v1/workflows/execute (401 gated)
+    Task<ApiResult<WorkflowExecutionResult>> ExecuteWorkflowAsync(WorkflowExecutionRequest request,
+        string idempotencyScope, CancellationToken cancellationToken = default);
 }

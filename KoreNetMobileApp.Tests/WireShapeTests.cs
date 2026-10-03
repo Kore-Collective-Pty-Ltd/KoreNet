@@ -114,4 +114,61 @@ public class WireShapeTests
         Assert.NotNull(response);
         Assert.Equal(string.Empty, response!.EffectiveToken);
     }
+
+    [Fact]
+    public void MobileConfig_ParsesFeatureFlagsEnvelope()
+    {
+        const string json = """
+        { "featureFlags": { "Payments": true, "KoreAgent": false }, "maintenanceMode": false }
+        """;
+
+        var config = JsonSerializer.Deserialize<MobileConfigResponse>(json, Options);
+
+        Assert.NotNull(config);
+        Assert.True(config!.FeatureFlags["Payments"]);
+        Assert.False(config.FeatureFlags["KoreAgent"]);
+        Assert.Equal(false, config.MaintenanceMode);
+    }
+
+    [Fact]
+    public void MobileConfig_PreservesUnknownFields()
+    {
+        const string json = """{ "featureFlags": {}, "futureField": 42 }""";
+
+        var config = JsonSerializer.Deserialize<MobileConfigResponse>(json, Options);
+
+        Assert.NotNull(config);
+        Assert.NotNull(config!.Extra);
+        Assert.Equal(42, config.Extra!["futureField"].GetInt32());
+    }
+
+    [Fact]
+    public void SentinelEvent_TolerantlyParsesPartialShape()
+    {
+        const string json = """
+        { "id": "evt-1", "severity": "high", "unknownField": "x" }
+        """;
+
+        var evt = JsonSerializer.Deserialize<SentinelEvent>(json, Options);
+
+        Assert.NotNull(evt);
+        Assert.Equal("evt-1", evt!.Id);
+        Assert.Equal("high", evt.Severity);
+        Assert.NotNull(evt.Extra);
+    }
+
+    [Fact]
+    public void DeviceEnrolmentRequest_SerializesContract()
+    {
+        var json = JsonSerializer.Serialize(new DeviceEnrolmentRequest
+        {
+            DeviceId = "dev-1",
+            Platform = "android",
+            PublicKey = "pk"
+        });
+
+        using var doc = JsonDocument.Parse(json);
+        Assert.Equal("dev-1", doc.RootElement.GetProperty("deviceId").GetString());
+        Assert.Equal("android", doc.RootElement.GetProperty("platform").GetString());
+    }
 }
