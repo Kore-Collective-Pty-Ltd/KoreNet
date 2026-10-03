@@ -1,0 +1,130 @@
+# KoreNet Mobile — Production Readiness Report
+
+Date: 2026-10-03 · Scope: `KoreNetMobileApp/` (.NET MAUI, `net10.0-android`)
+Reviewer classification per master spec §75.
+
+---
+
+## 1. Executive summary
+
+The app was a thin MAUI skeleton: ten screens, env-var configuration that
+cannot work on-device, a Key Vault client that can never authenticate on a
+mobile device, no idempotency, and — critically — **five independent places
+that fabricated financial/operational state**: a "KIP pack" PDF asserting
+completed KYC/AML and blockchain anchors, a quantum-ledger screen with
+invented metrics and "fund flow VERIFIED" traces, a module-health screen
+showing every service online with random latencies, cross-module "workflow
+execution" returning synthetic COMPLETED/SETTLED results, and an approval
+path that simply wrote `Status="Approved"` back to the API.
+
+Those fabrications are removed and replaced with a real architectural
+foundation: a single typed API client (auth + refresh, correlation, LICK
+signing, idempotency, read-only retry), a canonical payment-status model, a
+provenance contract that can never collapse internal records into bank
+confirmation, compiled per-environment configuration, feature flags, a unit
+test suite (60 tests, all passing), and full `docs/mobile/` documentation.
+
+**Verdict: NOT production-ready.** The foundation is now sound, but the app
+still lacks the majority of the functional surface (login screen, accounts,
+beneficiaries, approvals UI, ledger explorer, settlement view, document
+centre, notifications), iOS is not enabled, and several backend dependencies
+(provenance emission, idempotency-key honouring, device enrolment, observability
+endpoints) must be verified before any financial release.
+
+## 2. Verified this pass
+
+| Check | Result |
+|---|---|
+| `dotnet build -f net10.0-android -c Debug` | ✅ 0 errors, 0 warnings |
+| `dotnet test` (KoreNetMobileApp.Tests) | ✅ 60/60 passing |
+| No `Environment.GetEnvironmentVariable` config reads | ✅ grep-verified |
+| No KeyVault/DefaultAzureCredential on device | ✅ removed (+ packages) |
+| No fabricated status/evidence paths | ✅ grep-verified |
+| Mutations carry `Idempotency-Key` | ✅ enforced in client |
+| Client-settable lifecycle fields | ✅ stripped (Status/CreatedAt not sent) |
+| Android manifest hardened | ✅ no cleartext, no backup, trimmed permissions |
+
+## 3. Status by area
+
+| Area | Status | Notes |
+|---|---|---|
+| Architecture & API layer | **COMPLETE** | `KoreNetApiClient` is the single choke point |
+| Canonical status model | **COMPLETE** | tested; unknown wire values → `Unknown` |
+| Provenance model | **COMPLETE — EXTERNAL DEPENDENCY OUTSTANDING** | client contract done; backend must emit `provenance` blocks |
+| Idempotency | **COMPLETE — EXTERNAL DEPENDENCY OUTSTANDING** | client enforced; backend must honour header |
+| Auth/session | **PARTIAL** | login+refresh+single-flight done; no login UI, no biometrics/MFA/enrolment |
+| Error model | **COMPLETE** | classified, referenced, Indeterminate ≠ failure |
+| Retry policy | **COMPLETE** | reads only; mutations never auto-retried |
+| LICK signing | **PARTIAL** | impl + fail-closed done; enrolment endpoint outstanding |
+| Payments | **PARTIAL** | safe submission done; composer review/fee preview/beneficiaries not built |
+| Transfers | **PARTIAL** | same as payments |
+| Vaults | **PARTIAL** | CRUD done; provenance-labelled balances pending backend |
+| Ledger explorer | **PARTIAL** | typed API done; no UI |
+| Settlement view | **PARTIAL** | API surface done; no UI |
+| Reconciliation | **PARTIAL** | API surface done; no UI |
+| Approvals | **PARTIAL** | decision endpoint done; approval centre UI not built |
+| Documents | **PARTIAL** | server download done; document centre UI not built |
+| Observability screens | **PARTIAL** | real probes/traces wired; endpoint availability unverified |
+| Feature flags | **PARTIAL** | local+remote; remote signing outstanding |
+| iOS | **NOT IMPLEMENTED** | files exist; target disabled (needs macOS signing) |
+| Push notifications | **NOT IMPLEMENTED** | infra unchosen |
+| KoreAgent | **NOT IMPLEMENTED** | backend unknown |
+| Beneficiaries | **PARTIAL** | API surface done; no UI |
+| Treasury/nostro/ISO 20022/bulk/QR/analytics | **NOT IMPLEMENTED** | backend endpoints to be confirmed before building UI |
+| CI/CD mobile pipeline | **NOT IMPLEMENTED** | no pipeline file exists for this app |
+| E2E tests | **NOT IMPLEMENTED** | critical journeys listed in testing.md |
+| Contract tests | **NOT IMPLEMENTED** | schema drift currently → parse error |
+| Certificate pinning | **NOT IMPLEMENTED** | gated on pin-rotation runbook |
+| Root/jailbreak telemetry | **NOT IMPLEMENTED** | |
+| Screenshot protection | **NOT IMPLEMENTED** | FLAG_SECURE on sensitive screens |
+| App-store assets | **NOT IMPLEMENTED** | pending per store-submission-status.json |
+
+## 4. Security posture
+
+Fixed: unsigned-request bug class (empty LICK key), Key Vault dead client,
+fabricated evidence documents, client-side approval writes, over-broad
+permissions, silent catch-and-null returns hiding failures.
+
+Open release-gating items: device enrolment flow, certificate pinning
+decision, biometric step-up, signed remote config, secrets audit of git
+history for this path (env-var keys were read but never committed — the
+binary never carried them).
+
+## 5. External dependencies outstanding
+
+1. Backend emission of `provenance` blocks on balances/statuses/evidence.
+2. Backend honouring of `Idempotency-Key` on all mutation endpoints.
+3. Device enrolment + LICK key issuance endpoint.
+4. Observability endpoints (`observability/*`) for ledger sync, metrics,
+   personas, events, traces.
+5. Orchestrator `workflows/execute` endpoint for cross-module workflows.
+6. Confirmation of which estate endpoints are canonical (payment orchestrator,
+   confirmation service, settlement, reconciliation) per §73 — current paths
+   follow the existing app's conventions.
+7. iOS signing host for enabling the iOS target.
+
+## 6. Remaining work before release consideration
+
+Priority order: login/enrolment UX → provenance-wired balances/accounts →
+approval centre → payment confirmation/settlement views → document centre →
+notifications → reconciliation centre → treasury/nostro/ISO views (pending
+§5.7 canonical endpoint confirmation) → iOS → E2E suite → CI/CD → store
+assets.
+
+## 7. Delivered artefacts
+
+- Reworked app source under `KoreNetMobileApp/` (API layer, models, services,
+  viewmodels, wiring, manifest)
+- `KoreNetMobileApp.Tests/` — 60 passing unit tests
+- `docs/mobile/` — architecture, setup, environments, authentication,
+  payments, settlement, reconciliation, provenance, security, testing,
+  release, troubleshooting, feature-map, runbook
+- This report
+
+## 8. What was verified vs. reported
+
+Builds and unit tests verified locally. **No live backend calls were
+verified** — no production-like KoreNet API was reachable from this workspace
+during this pass; all endpoint paths are conventions to confirm against the
+deployed estate (dependency §5.6). Nothing in this report claims external
+bank connectivity was tested.
