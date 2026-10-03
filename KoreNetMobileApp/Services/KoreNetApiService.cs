@@ -1,4 +1,5 @@
-﻿using KoreNetMobileApp.Models;
+﻿using System.Text.Json;
+using KoreNetMobileApp.Models;
 using KoreNetMobileApp.Services.Api;
 
 namespace KoreNetMobileApp.Services;
@@ -26,20 +27,21 @@ public class KoreNetApiService : IKoreNetApiService
     public Task<ApiResult<List<KoreAccount>>> GetAccountsAsync(CancellationToken cancellationToken = default) =>
         _client.GetAsync<List<KoreAccount>>("accounts", cancellationToken);
 
-    public Task<ApiResult<List<Vault>>> GetVaultsAsync(CancellationToken cancellationToken = default) =>
-        _client.GetAsync<List<Vault>>("vault/list", cancellationToken);
+    /// <summary>Verified route (200, paginated envelope).</summary>
+    public Task<ApiResult<VaultListResponse>> GetVaultsAsync(CancellationToken cancellationToken = default) =>
+        _client.GetAsync<VaultListResponse>("vaults", cancellationToken);
 
-    public Task<ApiResult<Vault>> GetVaultByIdAsync(Guid vaultId, CancellationToken cancellationToken = default) =>
-        _client.GetAsync<Vault>($"vault/{vaultId}", cancellationToken);
+    public Task<ApiResult<Vault>> GetVaultByIdAsync(string vaultId, CancellationToken cancellationToken = default) =>
+        _client.GetAsync<Vault>($"vaults/{Uri.EscapeDataString(vaultId)}", cancellationToken);
 
     public Task<ApiResult<Vault>> CreateVaultAsync(string name, string currency, string idempotencyScope,
         CancellationToken cancellationToken = default) =>
-        _client.PostAsync<Vault>("vault/create", new { name, currency }, idempotencyScope,
+        _client.PostAsync<Vault>("vaults/create", new { name, currency }, idempotencyScope,
             requireLick: true, cancellationToken);
 
-    public Task<ApiResult<object>> FundVaultAsync(Guid vaultId, decimal amount, string currency,
+    public Task<ApiResult<object>> FundVaultAsync(string vaultId, decimal amount, string currency,
         string idempotencyScope, CancellationToken cancellationToken = default) =>
-        _client.PostAsync<object>($"vault/{vaultId}/fund", new { amount, currency }, idempotencyScope,
+        _client.PostAsync<object>($"vaults/{Uri.EscapeDataString(vaultId)}/fund", new { amount, currency }, idempotencyScope,
             requireLick: true, cancellationToken);
 
     public Task<ApiResult<List<LedgerEntry>>> GetLedgerEntriesAsync(LedgerKind? ledger = null,
@@ -50,11 +52,13 @@ public class KoreNetApiService : IKoreNetApiService
         if (!string.IsNullOrEmpty(correlationId)) query.Add($"correlationId={Uri.EscapeDataString(correlationId)}");
         if (!string.IsNullOrEmpty(uetr)) query.Add($"uetr={Uri.EscapeDataString(uetr)}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : string.Empty;
-        return _client.GetAsync<List<LedgerEntry>>($"ledger/entries{suffix}", cancellationToken);
+        // Verified route family exists under `ledgerentries`/`ledger-entries`
+        // (zero-trust gated); keep both filter params.
+        return GetListAsync<LedgerEntry>($"ledgerentries{suffix}", "entries", "ledgerEntries", cancellationToken);
     }
 
     public Task<ApiResult<List<Payment>>> GetPaymentsAsync(CancellationToken cancellationToken = default) =>
-        _client.GetAsync<List<Payment>>("payments/list", cancellationToken);
+        GetListAsync<Payment>("payments", "payments", "items", cancellationToken);
 
     public Task<ApiResult<Payment>> GetPaymentByIdAsync(Guid paymentId, CancellationToken cancellationToken = default) =>
         _client.GetAsync<Payment>($"payments/{paymentId}", cancellationToken);
@@ -94,20 +98,20 @@ public class KoreNetApiService : IKoreNetApiService
             transfer.Currency,
             transfer.Network
         };
-        return _client.PostAsync<Transfer>("transfer/create", instruction, idempotencyScope,
+        return _client.PostAsync<Transfer>("transfers/create", instruction, idempotencyScope,
             requireLick: true, cancellationToken);
     }
 
     public Task<ApiResult<List<Beneficiary>>> GetBeneficiariesAsync(CancellationToken cancellationToken = default) =>
-        _client.GetAsync<List<Beneficiary>>("beneficiaries", cancellationToken);
+        GetListAsync<Beneficiary>("beneficiaries", "beneficiaries", "items", cancellationToken);
 
     public Task<ApiResult<Beneficiary>> CreateBeneficiaryAsync(Beneficiary beneficiary, string idempotencyScope,
         CancellationToken cancellationToken = default) =>
-        _client.PostAsync<Beneficiary>("beneficiaries", beneficiary, idempotencyScope,
+        _client.PostAsync<Beneficiary>("beneficiaries/create", beneficiary, idempotencyScope,
             requireLick: true, cancellationToken);
 
     public Task<ApiResult<List<ApprovalItem>>> GetPendingApprovalsAsync(CancellationToken cancellationToken = default) =>
-        _client.GetAsync<List<ApprovalItem>>("approvals/pending", cancellationToken);
+        GetListAsync<ApprovalItem>("approvals/pending", "approvals", "items", cancellationToken);
 
     public Task<ApiResult<ApprovalItem>> DecideApprovalAsync(string approvalId, bool approve, string? comment,
         string idempotencyScope, CancellationToken cancellationToken = default) =>
@@ -124,7 +128,7 @@ public class KoreNetApiService : IKoreNetApiService
 
     public Task<ApiResult<List<ReconciliationRecord>>> GetReconciliationExceptionsAsync(
         CancellationToken cancellationToken = default) =>
-        _client.GetAsync<List<ReconciliationRecord>>("reconciliation/exceptions", cancellationToken);
+        GetListAsync<ReconciliationRecord>("reconciliation/exceptions", "exceptions", "items", cancellationToken);
 
     public Task<ApiResult<List<BlockchainTransaction>>> GetBlockchainTransactionsAsync(string network,
         CancellationToken cancellationToken = default) =>
@@ -176,7 +180,74 @@ public class KoreNetApiService : IKoreNetApiService
             idempotencyScope, requireLick: true, cancellationToken);
 
     public Task<ApiResult<List<DocumentDescriptor>>> GetDocumentsAsync(CancellationToken cancellationToken = default) =>
-        _client.GetAsync<List<DocumentDescriptor>>("documents", cancellationToken);
+        GetListAsync<DocumentDescriptor>("documents", "documents", "items", cancellationToken);
+
+    /// <summary>
+    /// Tolerant list fetch: the estate returns some lists bare and others in a
+    /// paginated envelope. Accepts a bare array, a named envelope key, or the
+    /// first array-valued property — never fabricates entries on mismatch.
+    /// </summary>
+    private async Task<ApiResult<List<T>>> GetListAsync<T>(string path,
+        string envelopeKey1, string envelopeKey2, CancellationToken cancellationToken)
+    {
+        var result = await _client.GetAsync<System.Text.Json.JsonElement>(path, cancellationToken);
+        if (!result.Success)
+            return ApiResult<List<T>>.Fail(result.Error!);
+
+        var el = result.Data;
+        System.Text.Json.JsonElement array = default;
+        var found = false;
+
+        if (el.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            array = el;
+            found = true;
+        }
+        else if (el.ValueKind == System.Text.Json.JsonValueKind.Object)
+        {
+            foreach (var key in new[] { envelopeKey1, envelopeKey2, "data", "results" })
+            {
+                if (el.TryGetProperty(key, out var inner)
+                    && inner.ValueKind == System.Text.Json.JsonValueKind.Array)
+                {
+                    array = inner;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+            {
+                foreach (var prop in el.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind == System.Text.Json.JsonValueKind.Array)
+                    {
+                        array = prop.Value;
+                        found = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!found)
+            return ApiResult<List<T>>.Fail(new KoreNetError(
+                ApiErrorKind.Server,
+                $"List endpoint {path} returned no recognisable array.",
+                "Received an unexpected response from KoreNet services."));
+
+        try
+        {
+            var items = array.Deserialize<List<T>>(new System.Text.Json.JsonSerializerOptions
+            { PropertyNameCaseInsensitive = true }) ?? new List<T>();
+            return ApiResult<List<T>>.Ok(items);
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            return ApiResult<List<T>>.Fail(new KoreNetError(ApiErrorKind.Server,
+                $"List endpoint {path} parse failure: {ex.Message}",
+                "Received an unexpected response from KoreNet services."));
+        }
+    }
 
     /// <summary>Download a server-issued document (receipt/statement/evidence).</summary>
     public async Task<byte[]?> DownloadDocumentAsync(string documentUrl, CancellationToken cancellationToken = default)

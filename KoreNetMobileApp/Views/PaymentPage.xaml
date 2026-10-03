@@ -15,7 +15,7 @@
             <Label Text="From Vault" />
             <Picker ItemsSource="{Binding Vaults}"
                     ItemDisplayBinding="{Binding Name}"
-                    SelectedItem="{Binding SelectedVaultId}" />
+                    SelectedItem="{Binding SelectedVault}" />
 
             <Label Text="To Address" />
             <Entry Text="{Binding ToAddress}" Placeholder="Enter destination address" />
