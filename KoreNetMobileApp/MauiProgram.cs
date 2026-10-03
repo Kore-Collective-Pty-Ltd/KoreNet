@@ -35,8 +35,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<IAuthenticationService, AuthenticationService>();
 #if ANDROID
         builder.Services.AddSingleton<IBiometricService, Platforms.Android.BiometricService>();
+        builder.Services.AddSingleton<IDeviceIntegrityService, Platforms.Android.DeviceIntegrityService>();
 #else
         builder.Services.AddSingleton<IBiometricService, BiometricService>();
+        builder.Services.AddSingleton<IDeviceIntegrityService, DeviceIntegrityService>();
 #endif
 
         // ---- API layer (single choke point) ----
