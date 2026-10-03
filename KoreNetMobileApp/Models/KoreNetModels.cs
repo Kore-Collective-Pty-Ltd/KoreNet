@@ -173,17 +173,5 @@ public class AuthenticationResponse
     public UserProfile? User { get; set; }
 }
 
-public class ApiResponse<T>
-{
-    [JsonPropertyName("success")]
-    public bool Success { get; set; }
-    
-    [JsonPropertyName("data")]
-    public T? Data { get; set; }
-    
-    [JsonPropertyName("message")]
-    public string? Message { get; set; }
-    
-    [JsonPropertyName("errors")]
-    public List<string>? Errors { get; set; }
-}
+// ApiResponse<T> removed — all API calls now return ApiResult<T>
+// (Services/Api/ApiResult.cs) with classified errors and correlation refs.
