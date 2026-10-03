@@ -165,11 +165,9 @@ public partial class TransferViewModel : ObservableObject
         await LoadTransfers();
     }
 
-    private async Task ShowAlert(string message)
+    private static Task ShowAlert(string message)
     {
-        if (Application.Current?.MainPage != null)
-        {
-            await Application.Current.MainPage.DisplayAlert("Transfers", message, "OK");
-        }
+        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+        return page is null ? Task.CompletedTask : page.DisplayAlertAsync("Transfers", message, "OK");
     }
 }

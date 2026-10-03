@@ -130,6 +130,10 @@ public sealed record DataProvenance
     /// <summary>Convenience: does this provenance represent on-chain truth?</summary>
     public bool IsBlockchainEvidence =>
         SourceSystem == ProvenanceSource.BlockchainRpc && Verified;
+
+    /// <summary>Bindable short label — same contract as ProvenanceDisplay.ToLabel.</summary>
+    [JsonIgnore]
+    public string DisplayLabel => ProvenanceDisplay.ToLabel(this);
 }
 
 public static class ProvenanceDisplay

@@ -67,5 +67,6 @@ public interface IKoreNetApiService
         CancellationToken cancellationToken = default);
 
     // Documents
+    Task<ApiResult<List<DocumentDescriptor>>> GetDocumentsAsync(CancellationToken cancellationToken = default);
     Task<byte[]?> DownloadDocumentAsync(string documentUrl, CancellationToken cancellationToken = default);
 }
