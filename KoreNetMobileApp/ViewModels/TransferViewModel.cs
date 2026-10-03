@@ -13,6 +13,7 @@ public partial class TransferViewModel : ObservableObject
     private readonly IAuthenticationService _authService;
     private readonly IPdfGenerationService _pdfService;
     private readonly IEscrowService _escrowService;
+    private string _draftScope = $"transfer-create:{Guid.NewGuid():N}";
 
     [ObservableProperty]
     private bool _isBusy;
@@ -108,12 +109,10 @@ public partial class TransferViewModel : ObservableObject
                 ToAddress = ToAddress,
                 Amount = Amount,
                 Currency = SelectedCurrency,
-                Network = SelectedNetwork,
-                Status = "Pending",
-                CreatedAt = DateTime.UtcNow
+                Network = SelectedNetwork
             };
 
-            var response = await _apiService.CreateTransferAsync(transfer);
+            var response = await _apiService.CreateTransferAsync(transfer, _draftScope);
 
             if (response.Success && response.Data != null)
             {
@@ -121,31 +120,33 @@ public partial class TransferViewModel : ObservableObject
 
                 if (UseEscrow)
                 {
-                    await _escrowService.CreateEscrowAsync(response.Data.Id, Amount, SelectedCurrency);
+                    await _escrowService.CreateEscrowAsync(response.Data.Id, Amount, SelectedCurrency,
+                        $"escrow-create:{response.Data.Id}");
                 }
 
-                var pdfPath = await _pdfService.GenerateTransferProofPdfAsync(response.Data);
+                var pdfPath = await _pdfService.GenerateTransferSummaryPdfAsync(response.Data);
                 if (!string.IsNullOrEmpty(pdfPath))
                 {
-                    await ShowAlert($"Transfer created with proof: {Path.GetFileName(pdfPath)}");
                     await Share.RequestAsync(new ShareFileRequest
                     {
-                        Title = "Share Transfer Proof",
+                        Title = "Share transfer record (internal copy)",
                         File = new ShareFile(pdfPath)
                     });
                 }
-                else
-                {
-                    await ShowAlert("Transfer created successfully");
-                }
 
+                await ShowAlert("Transfer submitted. Status will update as the backend confirms each stage.");
+
+                _draftScope = $"transfer-create:{Guid.NewGuid():N}";
                 ToAddress = string.Empty;
                 ToVaultId = null;
                 Amount = 0;
             }
             else
             {
-                await ShowAlert($"Failed to create transfer: {response.Message}");
+                var error = response.Error;
+                await ShowAlert(error is not null
+                    ? $"{error.UserMessage}\n\nReference: {error.ReferenceId}"
+                    : "Transfer could not be submitted.");
             }
         }
         catch (Exception ex)
