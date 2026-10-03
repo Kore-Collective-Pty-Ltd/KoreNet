@@ -19,9 +19,9 @@ Status semantics observed:
 | `GET /health` | api | 200 | `Healthy`; postgres+redis healthy; `production_mode`, `banking_features_enabled`, `ai_risk_gates` on |
 | `GET /health` | id | 200 | |
 | `POST /api/v1/auth/login` | id | live | JSON `{username, password}`; invalid creds → `{"detail":"Invalid credentials"}`; verified 2026-10-03 with `mobile-bryan` (VIEWER) → `{user, access_token, refresh_token, token_type, expires_in}` |
-| `POST /api/v1/auth/refresh?refresh_token=` | id | live | refresh_token is a **query param**, not JSON; ⚠ per-pod refresh-token store — `Refresh token not recognized` when LB hits a different replica (fixed in source via `auth_tokens` persistence, pending deploy) |
+| `POST /api/v1/auth/refresh?refresh_token=` | id | live | refresh_token is a **query param**, not JSON; verified 4/4 consecutive 200s across replicas post-deploy (`auth_tokens` persistence) |
 | `POST /api/v1/auth/users` | id | live | `user:manage` (LICK-signed or ADMIN JWT); `{username,password,email,role}` → `user.to_dict()` |
-| `POST /api/v1/auth/mobile-users` | id | **source only** | linked-system-user contract; requires `linked_system_user_id` resolving to an active system principal; roles restricted to VIEWER/OPERATOR — pending deploy |
+| `POST /api/v1/auth/mobile-users` | id | live | deployed `7.7.9-mobile-users` 2026-10-03; linked-system-user contract — `linked_system_user_id` must resolve to an active system principal; roles restricted to VIEWER/OPERATOR |
 | `GET /api/v1/auth/users` / `auth/events` / `auth/dashboard` | id | live | auth-gated |
 | `GET /api/v1/vaults` | api | 200 | envelope `{totalCount,page,pageSize,vaults[]}`; fields `vaultId,vaultName,balance,currency,owner,issuedCards,pairedWallets,createdAt` |
 
@@ -57,6 +57,28 @@ All under `api.korenet.cloud/api/v1`:
 
 `403` responses prove the route exists — the denial is policy (LICK signing,
 acting entity, or role). Do not render these as empty success states.
+
+## Post-authentication truth (2026-10-03, `mobile-bryan` VIEWER token)
+
+After JWT alignment, identity tokens pass .NET ZeroTrust to the FastAPI
+upstream. Authenticated probing revealed the *earlier "401 = exists"*
+assumption was wrong — nginx 401 gated everything regardless of path. Real
+upstream results:
+
+| Route | Authed result | Meaning |
+|---|---|---|
+| `GET /api/v1/vaults` | 200 | real data |
+| `GET /api/v1/payments` | 403 `zero-trust policy` | high-risk op requires `mfa_verified` — fail-closed, correct |
+| `GET /api/v1/accounts`, `/documents`, `/chain/transactions`, `/notifications`, `/mobile/config`, `/reconciliation/exceptions`, `/ledgerentries`, `/approvals/pending`, `/observability/health` | 404 `{"detail":"Not Found"}` | **not upstream routes** — different paths (or .NET-side only) |
+| `GET /api/v1/beneficiaries` | 405 | route exists, POST-only (+`GET /beneficiaries/dashboard`) |
+| `POST /api/v1/auth/logout` | 404 | **no logout endpoint exists** — revocation = user deactivation |
+
+Verified upstream paths (from `korenet_infrastructure/api/app.py`):
+`/api/v1/payments{,/initiate,/{kore_id}}`,
+`/api/v1/observability/{metrics,traces,alerts,slos,grafana,dashboard}`,
+`/api/v1/reconciliation/{execute,runs,schedules,discrepancies,dashboard}`,
+`/api/v1/notifications/{send,templates,history,dashboard}`,
+`/api/v1/beneficiaries` POST + `/beneficiaries/dashboard`.
 
 ## Verified open (200 anonymous)
 
