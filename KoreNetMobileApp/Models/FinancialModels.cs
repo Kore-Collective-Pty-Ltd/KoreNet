@@ -19,7 +19,7 @@ public sealed class LedgerEntry
     [JsonPropertyName("koreId")] public string? KoreId { get; set; }
     [JsonPropertyName("ledger")] public LedgerKind Ledger { get; set; } = LedgerKind.Unknown;
     [JsonPropertyName("accountRef")] public string? AccountRef { get; set; }
-    [JsonPropertyName("vaultId")] public Guid? VaultId { get; set; }
+    [JsonPropertyName("vaultId")] public string? VaultId { get; set; }
     [JsonPropertyName("amount")] public decimal Amount { get; set; }
     [JsonPropertyName("currency")] public string Currency { get; set; } = string.Empty;
     [JsonPropertyName("direction")] public string? Direction { get; set; }
@@ -139,7 +139,7 @@ public sealed class ReconciliationRecord
 public sealed record PaymentDraft
 {
     public string DraftId { get; init; } = Guid.NewGuid().ToString("N");
-    public Guid FromVaultId { get; init; }
+    public string FromVaultId { get; init; } = string.Empty;
     public string ToAddress { get; init; } = string.Empty;
     public decimal Amount { get; init; }
     public string Currency { get; init; } = "USD";

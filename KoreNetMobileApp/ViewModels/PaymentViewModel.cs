@@ -22,7 +22,7 @@ public partial class PaymentViewModel : ObservableObject
     private bool _isBusy;
 
     [ObservableProperty]
-    private Guid _selectedVaultId;
+    private Vault? _selectedVault;
 
     [ObservableProperty]
     private string _toAddress = string.Empty;
@@ -85,14 +85,14 @@ public partial class PaymentViewModel : ObservableObject
     [RelayCommand]
     private async Task CreatePayment()
     {
-        if (SelectedVaultId == Guid.Empty || string.IsNullOrWhiteSpace(ToAddress) || Amount <= 0)
+        if (SelectedVault is null || string.IsNullOrWhiteSpace(ToAddress) || Amount <= 0)
         {
             await ShowAlert("Please fill in all required fields");
             return;
         }
 
         // Review-before-submit: show exactly what will be sent before signing.
-        var vaultName = Vaults.FirstOrDefault(v => v.Id == SelectedVaultId)?.Name ?? "Selected vault";
+        var vaultName = SelectedVault.Name;
         var page = Application.Current?.Windows.FirstOrDefault()?.Page;
         if (page is null) return;
         var confirmed = await page.DisplayAlertAsync(
@@ -106,7 +106,7 @@ public partial class PaymentViewModel : ObservableObject
         {
             _draft = _draft with
             {
-                FromVaultId = SelectedVaultId,
+                FromVaultId = SelectedVault.VaultId,
                 ToAddress = ToAddress,
                 Amount = Amount,
                 Currency = SelectedCurrency,

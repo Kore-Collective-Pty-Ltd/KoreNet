@@ -35,23 +35,28 @@ public class AuthenticationService : IAuthenticationService
         _config = config;
     }
 
+    /// <summary>
+    /// Verified contract (probe 2026-10-03): POST {identity}/auth/login with
+    /// JSON {username, password}; response carries access_token or token plus
+    /// optional refresh_token. The identity host is separate from the API host.
+    /// </summary>
     public async Task<AuthenticationResponse?> LoginAsync(string email, string password)
     {
         var response = await _httpClient.PostAsJsonAsync(
-            $"{_config.ApiBaseUrl}/auth/login",
-            new AuthenticationRequest { Email = email, Password = password },
+            $"{_config.IdentityBaseUrl}/auth/login",
+            new AuthenticationRequest { Username = email, Password = password },
             _jsonOptions);
 
         if (!response.IsSuccessStatusCode) return null;
 
         var authResponse = await response.Content.ReadFromJsonAsync<AuthenticationResponse>(_jsonOptions);
-        if (authResponse is null) return null;
+        if (authResponse is null || string.IsNullOrEmpty(authResponse.EffectiveToken)) return null;
 
-        _currentToken = authResponse.Token;
+        _currentToken = authResponse.EffectiveToken;
         _refreshToken = authResponse.RefreshToken;
         _currentUser = authResponse.User;
 
-        await SecureStorage.SetAsync(TokenKey, authResponse.Token);
+        await SecureStorage.SetAsync(TokenKey, authResponse.EffectiveToken);
         if (!string.IsNullOrEmpty(authResponse.RefreshToken))
             await SecureStorage.SetAsync(RefreshKey, authResponse.RefreshToken);
 
@@ -66,7 +71,7 @@ public class AuthenticationService : IAuthenticationService
             var token = await GetTokenAsync();
             if (!string.IsNullOrEmpty(token))
             {
-                using var request = new HttpRequestMessage(HttpMethod.Post, $"{_config.ApiBaseUrl}/auth/logout");
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{_config.IdentityBaseUrl}/auth/logout");
                 request.Headers.Authorization = new("Bearer", token);
                 await _httpClient.SendAsync(request);
             }
@@ -143,18 +148,20 @@ public class AuthenticationService : IAuthenticationService
             }
             if (string.IsNullOrEmpty(refreshToken)) return false;
 
+            // Verified contract: refresh_token travels as a query parameter.
             var response = await _httpClient.PostAsJsonAsync(
-                $"{_config.ApiBaseUrl}/auth/refresh", new { refreshToken }, _jsonOptions);
+                $"{_config.IdentityBaseUrl}/auth/refresh?refresh_token={Uri.EscapeDataString(refreshToken)}",
+                new { }, _jsonOptions);
             if (!response.IsSuccessStatusCode) return false;
 
             var authResponse = await response.Content.ReadFromJsonAsync<AuthenticationResponse>(_jsonOptions);
-            if (authResponse is null) return false;
+            if (authResponse is null || string.IsNullOrEmpty(authResponse.EffectiveToken)) return false;
 
-            _currentToken = authResponse.Token;
+            _currentToken = authResponse.EffectiveToken;
             _refreshToken = authResponse.RefreshToken ?? refreshToken;
             _currentUser = authResponse.User ?? _currentUser;
 
-            await SecureStorage.SetAsync(TokenKey, authResponse.Token);
+            await SecureStorage.SetAsync(TokenKey, authResponse.EffectiveToken);
             if (!string.IsNullOrEmpty(authResponse.RefreshToken))
                 await SecureStorage.SetAsync(RefreshKey, authResponse.RefreshToken);
 

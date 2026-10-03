@@ -20,10 +20,10 @@ public class VaultService : IVaultService
     public async Task<List<Vault>> GetAllVaultsAsync(CancellationToken cancellationToken = default)
     {
         var result = await _apiService.GetVaultsAsync(cancellationToken);
-        return result.Success && result.Data != null ? result.Data : new List<Vault>();
+        return result.Success && result.Data?.Vaults != null ? result.Data.Vaults : new List<Vault>();
     }
 
-    public async Task<Vault?> GetVaultByIdAsync(Guid vaultId, CancellationToken cancellationToken = default)
+    public async Task<Vault?> GetVaultByIdAsync(string vaultId, CancellationToken cancellationToken = default)
     {
         var result = await _apiService.GetVaultByIdAsync(vaultId, cancellationToken);
         return result.Success ? result.Data : null;
@@ -33,12 +33,12 @@ public class VaultService : IVaultService
         CancellationToken cancellationToken = default) =>
         _apiService.CreateVaultAsync(name, currency, idempotencyScope, cancellationToken);
 
-    public Task<ApiResult<object>> FundVaultAsync(Guid vaultId, decimal amount, string currency,
+    public Task<ApiResult<object>> FundVaultAsync(string vaultId, decimal amount, string currency,
         string idempotencyScope, CancellationToken cancellationToken = default) =>
         _apiService.FundVaultAsync(vaultId, amount, currency, idempotencyScope, cancellationToken);
 
     /// <summary>Null = unavailable; never a fabricated balance.</summary>
-    public async Task<decimal?> GetVaultBalanceAsync(Guid vaultId, CancellationToken cancellationToken = default)
+    public async Task<decimal?> GetVaultBalanceAsync(string vaultId, CancellationToken cancellationToken = default)
     {
         var vault = await GetVaultByIdAsync(vaultId, cancellationToken);
         return vault?.Balance;
