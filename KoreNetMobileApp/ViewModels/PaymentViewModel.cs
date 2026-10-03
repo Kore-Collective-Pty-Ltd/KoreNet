@@ -91,6 +91,16 @@ public partial class PaymentViewModel : ObservableObject
             return;
         }
 
+        // Review-before-submit: show exactly what will be sent before signing.
+        var vaultName = Vaults.FirstOrDefault(v => v.Id == SelectedVaultId)?.Name ?? "Selected vault";
+        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+        if (page is null) return;
+        var confirmed = await page.DisplayAlertAsync(
+            "Review payment",
+            $"From: {vaultName}\nTo: {ToAddress}\nAmount: {Amount:N2} {SelectedCurrency}\nType: {PaymentType}\n\nSubmitting creates an instruction the backend will process. Approvals may still be required.",
+            "Submit", "Cancel");
+        if (!confirmed) return;
+
         IsBusy = true;
         try
         {
