@@ -22,6 +22,7 @@ public sealed class KoreNetApiClient
     public const string CorrelationHeader = "X-Correlation-ID";
     public const string TraceHeader = "x-sentinel-trace";
     public const string IdempotencyHeader = "Idempotency-Key";
+    public const string ActingEntityHeader = "X-Acting-Entity";
 
     private readonly HttpClient _httpClient;
     private readonly IAuthenticationService _authService;
@@ -29,6 +30,7 @@ public sealed class KoreNetApiClient
     private readonly ICorrelationIdProvider _correlationIds;
     private readonly LickSigner _lickSigner;
     private readonly IIdempotencyKeyProvider _idempotencyKeys;
+    private readonly IActingEntityService? _actingEntity;
     private readonly ILogger<KoreNetApiClient>? _logger;
     private readonly JsonSerializerOptions _json = new() { PropertyNameCaseInsensitive = true };
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
@@ -40,7 +42,8 @@ public sealed class KoreNetApiClient
         ICorrelationIdProvider correlationIds,
         LickSigner lickSigner,
         IIdempotencyKeyProvider idempotencyKeys,
-        ILogger<KoreNetApiClient>? logger = null)
+        ILogger<KoreNetApiClient>? logger = null,
+        IActingEntityService? actingEntity = null)
     {
         _httpClient = httpClient;
         _authService = authService;
@@ -48,6 +51,7 @@ public sealed class KoreNetApiClient
         _correlationIds = correlationIds;
         _lickSigner = lickSigner;
         _idempotencyKeys = idempotencyKeys;
+        _actingEntity = actingEntity;
         _logger = logger;
     }
 
@@ -75,6 +79,8 @@ public sealed class KoreNetApiClient
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.TryAddWithoutValidation(CorrelationHeader, correlationId);
             request.Headers.TryAddWithoutValidation(TraceHeader, correlationId);
+            if (_actingEntity?.CurrentEntityId is { } actingEntity)
+                request.Headers.TryAddWithoutValidation(ActingEntityHeader, actingEntity);
             var token = await _authService.GetTokenAsync();
             if (!string.IsNullOrEmpty(token))
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -171,6 +177,8 @@ public sealed class KoreNetApiClient
             request.Headers.TryAddWithoutValidation(TraceHeader, correlationId);
             if (idempotencyKey is not null)
                 request.Headers.TryAddWithoutValidation(IdempotencyHeader, idempotencyKey);
+            if (_actingEntity?.CurrentEntityId is { } actingEntity)
+                request.Headers.TryAddWithoutValidation(ActingEntityHeader, actingEntity);
 
             var token = await _authService.GetTokenAsync();
             if (!string.IsNullOrEmpty(token))

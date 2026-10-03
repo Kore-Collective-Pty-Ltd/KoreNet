@@ -43,6 +43,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<KoreNetApiClient>();
         builder.Services.AddSingleton<IKoreNetApiService, KoreNetApiService>();
 
+        // ---- Acting entity (multi-org context) ----
+        builder.Services.AddSingleton<IActingEntityService, ActingEntityService>();
+
         // ---- Feature flags ----
         builder.Services.AddSingleton<IFeatureFlagService, FeatureFlagService>();
 
