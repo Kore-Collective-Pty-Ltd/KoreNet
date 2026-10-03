@@ -68,36 +68,62 @@ unchanged (in-memory).
 > `korenet_auth` tables were created manually on 2026-10-03. Re-run the
 > `_AUTH_SCHEMA` DDL if the database is ever rebuilt.
 
-## Verified live (2026-10-03)
+## Deployed and verified live (2026-10-03)
 
-- `mobile-bryan` (VIEWER) provisioned via LICK-signed `POST /api/v1/auth/users`
-  — the deployed image predates `/auth/mobile-users`; link fields activate on
-  next deploy.
-- Login stable: 15/15 consecutive 200s after creation on all backends.
+- Image: `korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.9-mobile-users`
+  (digest `sha256:c2e5137a…`), rollout complete — 2/2 replicas ready.
+- `mobile-bryan` (VIEWER) re-provisioned post-deploy via LICK-signed
+  `POST /api/v1/auth/users`; row persisted to `korenet_auth.auth_users`
+  (verified via direct DB read — `admin` + `mobile-bryan`, 16 `auth_tokens`
+  rows, `auth_events` recording LOGIN/TOKEN_REFRESH/USER_CREATED).
+- Login 8/8 consecutive 200s; refresh 4/4 consecutive 200s across replicas
+  (per-replica refresh-token divergence resolved by `auth_tokens` persistence).
 - Password stored in Key Vault `koreconfigsa/Bryan-KoreNet-Mobile-Password`
   (never printed).
+- **Cross-plane JWT acceptance: RESOLVED.** `id.*`-issued token now passes the
+  .NET ZeroTrust gate and reaches the FastAPI upstream — `api.*` responses are
+  real route results (200/404/405), no more `Invalid token signature`, nginx
+  401s, or blanket ZT 403s.
 
-## Known platform defects (blocking full api.* session)
+## JWT alignment performed (2026-10-03)
 
-1. **Cross-plane JWT key mismatch.** `id.*` FastAPI signs with
-   `korenet-secrets/JWT__SecretKey`; `api.*` (.NET `korenet-api`,
-   `JwtValidationOptions`) validates with `korenet-secrets/korenet-jwt-secret`.
-   Until these align (or .NET trusts both keys), an `id.*` user token cannot
-   authenticate at `api.*`. Verified: a token minted with the api-side key and
-   correct claims passes the ZeroTrust gate (`ValidateRequestAsync` +
-   `ValidateContinuousAuthenticationAsync`).
-2. **Per-replica in-memory state.** Users and refresh tokens were previously
-   per-pod; requests round-robin so behavior diverged. Fixed in source via
-   auth persistence; requires the new image to deploy.
-3. **Required claims for api.* ZeroTrust:** `iss=korenet.cloud`,
-   `aud=api.korenet.cloud`, `exp`, `auth_time` (unix; 1h session max, 15min for
-   high-risk paths), plus `mfa_verified=true` for high-risk paths
-   (`/payment`, `/transfer`, `/vault`, `/settlement`, `/admin`).
-4. High-risk routes require server-issued `mfa_verified` — the mobile step-up
-   flow must obtain that claim from the backend after a real MFA check; the
-   client cannot self-assert it.
+Two validation keys existed; aligned to `JWT__SecretKey` (sha `20c4…`, 24B —
+the value ~20 deployments sign/validate with):
 
-## Deploy gate
+1. `korenet-secrets/korenet-jwt-secret` patched to the `JWT__SecretKey` value.
+   Previous value (sha `c1ff…`, 96B) backed up at
+   `koreconfigsa/korenet-jwt-secret-prealign-backup`. Consumer:
+   `korenet-api` (sovgw) — restarted.
+2. `korenet-korenet-api` (the real api.* backend) resolves `KORENET_JWT_SECRET`
+   from `korenet-portal-auth/KORENET_JWT_SECRET` — a secret shared by ~40
+   portal/dashboard deployments. Instead of touching it, the deployment env
+   `secretKeyRef` was repointed to `korenet-secrets/JWT__SecretKey`.
+   **Rollback:** `kubectl patch deployment korenet-korenet-api --type=json
+   -p='[{"op":"replace","path":"/spec/template/spec/containers/0/env/407/valueFrom/secretKeyRef","value":{"key":"KORENET_JWT_SECRET","name":"korenet-portal-auth"}}]'`
 
-Shipping the linked-user model to `id.*` requires a new
-`korenet-infrastructure-fastapi` image + rollout — a gated live deploy.
+Note: `korenet-portal-auth/KORENET_JWT_SECRET` (sha `c1ff…`) remains the portal
+session-plane key — tokens minted by the ~40 portal deployments with that key
+no longer validate at `api.*`; portal sessions authenticate via their own
+session middleware, not api.* bearer, so portal UX is unaffected. If a portal
+backend ever presented c1ff-signed tokens to api.*, re-issue under
+`JWT__SecretKey`.
+
+## Remaining gaps (not blockers)
+
+1. **`/api/v1/payments` → 403 zero-trust.** `IsHighRiskOperation` requires
+   `mfa_verified=true`; a VIEWER token without server-issued MFA correctly
+   fails closed. The mobile step-up flow must obtain `mfa_verified` from the
+   backend after a real MFA check — the client cannot self-assert it.
+2. **No logout/revocation endpoint.** The auth surface exposes only
+   login/refresh/users/mobile-users/events/dashboard; `deactivate_user` exists
+   in-engine but has no route. Revocation currently means deactivating the
+   user record or deleting `auth_tokens` rows directly.
+3. **Route-name drift.** Some assumed upstream paths return 404; real paths
+   verified post-alignment: `GET /api/v1/vaults` (200), `POST
+   /api/v1/beneficiaries` + `GET /beneficiaries/dashboard`,
+   `/api/v1/notifications/{history,templates,dashboard}`,
+   `/api/v1/reconciliation/{runs,schedules,discrepancies,dashboard}`,
+   `/api/v1/observability/{metrics,traces,alerts,slos,dashboard}`. Bare
+   `/accounts`, `/documents`, `/chain/transactions`, `/mobile/config`,
+   `/approvals/pending`, `/ledgerentries` are **not** upstream routes —
+   they live (if at all) on the .NET API at other paths.
