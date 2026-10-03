@@ -170,3 +170,18 @@ public sealed class OrganisationContext
     [JsonPropertyName("jurisdiction")] public string? Jurisdiction { get; set; }
     [JsonPropertyName("roles")] public List<string> Roles { get; set; } = new();
 }
+
+/// <summary>A server-issued document (statement, receipt, evidence pack, certificate).</summary>
+public sealed class DocumentDescriptor
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("name")] public string Name { get; set; } = string.Empty;
+    [JsonPropertyName("kind")] public string? Kind { get; set; }
+    [JsonPropertyName("subjectRef")] public string? SubjectRef { get; set; }
+    [JsonPropertyName("downloadUrl")] public string DownloadUrl { get; set; } = string.Empty;
+    [JsonPropertyName("issuedAt")] public DateTimeOffset? IssuedAt { get; set; }
+    [JsonPropertyName("authoritative")] public bool Authoritative { get; set; }
+    [JsonPropertyName("provenance")] public DataProvenance? Provenance { get; set; }
+
+    [JsonIgnore] public string ProvenanceLabel => ProvenanceDisplay.ToLabel(Provenance);
+}

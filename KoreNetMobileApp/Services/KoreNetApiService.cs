@@ -175,6 +175,9 @@ public class KoreNetApiService : IKoreNetApiService
         _client.PostAsync<object>($"payments/{paymentId}/approve", null,
             idempotencyScope, requireLick: true, cancellationToken);
 
+    public Task<ApiResult<List<DocumentDescriptor>>> GetDocumentsAsync(CancellationToken cancellationToken = default) =>
+        _client.GetAsync<List<DocumentDescriptor>>("documents", cancellationToken);
+
     /// <summary>Download a server-issued document (receipt/statement/evidence).</summary>
     public async Task<byte[]?> DownloadDocumentAsync(string documentUrl, CancellationToken cancellationToken = default)
     {
