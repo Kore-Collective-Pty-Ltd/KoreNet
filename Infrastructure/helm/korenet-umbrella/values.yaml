@@ -442,6 +442,8 @@ escrow:
   enabled: true
 korechain-validators:
   enabled: true
+  ingress:
+    enabled: false
 korebridge:
   enabled: true
 cardtokenvault:
@@ -453,6 +455,8 @@ fabric-data:
   enabled: false
 korenet-data:
   enabled: true
+  ingress:
+    enabled: false
 koreid:
   enabled: true
 koredoctor:
@@ -470,6 +474,8 @@ inspectorgadget:
   image:
     repository: korenetsacr.azurecr.io/inspectorgadget
     tag: "77.7.7"
+  ingress:
+    enabled: false
 koretunnel:
   enabled: true
 korevault-master:
@@ -500,10 +506,14 @@ korevaultdao:
   enabled: true
 sentinelcli:
   enabled: true
+  ingress:
+    enabled: false
 lick:
   enabled: true
 licksovereign:
   enabled: true
+  ingress:
+    enabled: false
 stablecoin:
   enabled: true
 tokenization:
@@ -556,8 +566,13 @@ koreiso20022-module:
   image:
     repository: korenetsacr.azurecr.io/koreiso20022-module
     tag: "77.7.7"
+  ingress:
+    enabled: false
 fleet-persona-modules:
   enabled: true
+  modules:
+    banking-module:
+      ingressHost: ""
 watchdog:
   enabled: true
 apikoremesh:
@@ -901,6 +916,8 @@ benjii:
 cardportal:
   enabled: true
   workloadEnabled: false
+  ingress:
+    enabled: false
 vip:
   enabled: true
 admin:
@@ -921,6 +938,8 @@ koreorchestrator:
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
     tag: "77.7.7"
+  ingress:
+    enabled: false
 genesisblock07:
   enabled: true
 extensions:
@@ -1052,7 +1071,7 @@ omniview:
     httpPort: 80
     targetPort: 8080
   ingress:
-    enabled: true
+    enabled: false
     className: nginx
     hosts:
     - host: omniview.korenet.cloud
@@ -1705,6 +1724,8 @@ kma:
     - hosts:
       - kma.korenet.cloud
       secretName: wildcardcloudcert-fullchain
+  grpcIngress:
+    enabled: false
   features:
     moneyVisibility: true
     infinityPull: true
@@ -1816,7 +1837,7 @@ international-receptors:
       port: 50051
       targetPort: 50051
   ingress:
-    enabled: true
+    enabled: false
     className: nginx
     hosts:
     - host: international-receptors.korenet.cloud
@@ -2317,7 +2338,7 @@ omnifinal-mx:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.53-vaultpair"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -2364,7 +2385,7 @@ global-restriction-revocation:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.53-vaultpair"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -2604,7 +2625,7 @@ bank-onboarding:
     port: 8080
     grpcPort: 50051
   ingress:
-    enabled: true
+    enabled: false
     className: nginx
     hosts:
     - host: bank.korenet.cloud
@@ -3533,3 +3554,204 @@ teams-approval-integration:
 # real endpoints instead of the umbrella's instance label.
 korechain-api:
   helmInstance: korechain-api
+
+# KSSCP sovereign control plane — trust anchor, delegated-authority fabric,
+# evidence graph and omega-finality services. Internal ClusterIP components;
+# fail-closed. Images must be published to korenetsacr before enabling.
+ksscp-functions:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/ksscp-functions
+    tag: "77.7.7"
+  service:
+    type: ClusterIP
+    port: 80
+  ksscp:
+    registryStore: postgres
+    eventsTopic: ksscp-events
+
+ksscp-sidecar:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/ksscp-sidecar
+    tag: "77.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ksscp:
+    pairingManifestPath: /etc/ksscp/pairing-manifest.json
+    heartbeatSeconds: 60
+  pairingManifest: ""
+
+# ── Ingress host arbitration (owner directive 2026-10-03) ────────────────────
+# `default` is the authoritative estate. These overrides stop the korenet-
+# namespace umbrella release from claiming hostnames that `default` already
+# serves. Workloads keep running; unique korenet-side hosts are untouched.
+# korenet-api keeps its 12 unique bank/openbanking hosts and the path-
+# complementary sovereignExternal routes; only its api.korenet.cloud
+# catch-all is removed. alie keeps alie.korenet.cloud, drops liquidity.
+acquisition-bond:
+  ingress:
+    enabled: false
+  grpcIngress:
+    enabled: false
+benjii-dashboard:
+  ingress:
+    enabled: false
+compliance-dashboard:
+  ingress:
+    enabled: false
+dex-dashboard:
+  ingress:
+    enabled: false
+gbcc:
+  ingress:
+    enabled: false
+genesis-reconcile:
+  ingress:
+    enabled: false
+grandmaster:
+  ingress:
+    enabled: false
+  grpcIngress:
+    enabled: false
+itt-dashboard:
+  ingress:
+    enabled: false
+jpm:
+  ingress:
+    enabled: false
+  grpcIngress:
+    enabled: false
+jpm-primeval-source:
+  ingress:
+    enabled: false
+  grpcIngress:
+    enabled: false
+kore-jpm-callback-unifier:
+  ingress:
+    enabled: false
+kore-jpm-gateway-v2:
+  ingress:
+    enabled: false
+kore-jpm-ledger-oracle:
+  ingress:
+    enabled: false
+kore-jpm-liquidity-turbine:
+  ingress:
+    enabled: false
+kore-jpm-regulator-hologram:
+  ingress:
+    enabled: false
+kore-jpm-simulator-multiverse:
+  ingress:
+    enabled: false
+kore-jpm-visibility-godmode:
+  ingress:
+    enabled: false
+kors-golive:
+  ingress:
+    enabled: false
+ledger-dashboard:
+  ingress:
+    enabled: false
+omegaomega-korenet-portal:
+  ingress:
+    enabled: false
+onboarding-portal:
+  ingress:
+    enabled: false
+orchestration:
+  ingress:
+    enabled: false
+payment-reconciliation:
+  ingress:
+    enabled: false
+paylockx-monitor:
+  ingress:
+    enabled: false
+auth:
+  ingress:
+    enabled: false
+frontend-server:
+  ingress:
+    enabled: false
+alie:
+  ingress:
+    hosts:
+    - host: alie.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    tls:
+    - hosts:
+      - alie.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+korenet-api:
+  ingress:
+    hosts:
+    - host: api-origin.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: openbanking.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: fnb.korenet.cloud
+      paths:
+      - path: /api
+        pathType: Prefix
+    - host: boa.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: dstar.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: nvc.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: bhb.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: jpm.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: barclays.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: eib.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: fidelity.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: jpmorgan.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    tls:
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+      - api-origin.korenet.cloud
+      - openbanking.korenet.cloud
+      - fnb.korenet.cloud
+      - boa.korenet.cloud
+      - dstar.bank.korenet.cloud
+      - nvc.bank.korenet.cloud
+      - bhb.bank.korenet.cloud
+      - jpm.bank.korenet.cloud
+      - jpmorgan.bank.korenet.cloud
+      - barclays.bank.korenet.cloud
+      - eib.bank.korenet.cloud
+      - fidelity.bank.korenet.cloud
