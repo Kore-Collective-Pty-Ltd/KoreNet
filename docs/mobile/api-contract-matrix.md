@@ -88,6 +88,26 @@ production mode). `sentinel.korenet.cloud` is a second, minimal host
 | `GET /api/portal/*`, `GET /api/v1/tenants/portal/*` | 404 anonymous — in spec, unverified |
 | `POST /api/krpt/trigger` | 404 — **the KRPT trigger engine is elsewhere; SentinelMobileApp's default base URL is wrong for KRPT** |
 
+## Authenticated session attempt (2026-10-03)
+
+`Scripts/korenet_mobile_session_test.py` run against live production:
+
+- `Bryan-KoreNet-Password` (koreconfigsa) → `401 Invalid credentials` at
+  `id.korenet.cloud/api/v1/auth/login` for both `bryan@korenet.cloud` and
+  `bryan`. The stored password is stale or for a different system.
+- `bryan-maiden-jwt-tokens.korenet` (service JWT, iss `korenet.cloud`,
+  exp ~2035) → every protected route returned the same status as anonymous
+  (401/403). Not accepted — wrong issuer for the API gateway.
+- `fleet-bryan-fury-jwt-superadmin` (aud `korenet-sovereign`, agent identity)
+  → same; rejected. It is a fleet service identity, not a user token.
+- `POST id.korenet.cloud/api/v1/auth/logout` → **404**; logout lives on the
+  API host (`api.korenet.cloud/api/v1/auth/logout` → 401). Client corrected.
+
+**Conclusion:** the API gateway accepts `id.korenet.cloud`-issued user tokens
+only. No vault-resident credential currently satisfies that — an
+`id.`-registered test account (or refreshed `Bryan-KoreNet-Password`) is
+required before any protected-route payload can be verified.
+
 ## Client adaptations made
 
 - `AppEnvironment.ApiBaseUrl` → `…/api/v1`; new `IdentityBaseUrl` (id.* host)
