@@ -76,7 +76,7 @@ public partial class VaultViewModel : ObservableObject
             var startDate = DateTime.UtcNow.AddMonths(-1);
             var endDate = DateTime.UtcNow;
 
-            var pdfPath = await _pdfService.GenerateVaultStatementPdfAsync(SelectedVault, startDate, endDate);
+            var pdfPath = await _pdfService.GenerateVaultSummaryPdfAsync(SelectedVault, startDate, endDate);
             
             if (!string.IsNullOrEmpty(pdfPath))
             {
