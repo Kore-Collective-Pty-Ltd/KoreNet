@@ -38,7 +38,7 @@ verified before any financial release.
 | Check | Result |
 |---|---|
 | `dotnet build -f net10.0-android -c Debug` | ✅ 0 errors, 0 warnings |
-| `dotnet test` (KoreNetMobileApp.Tests) | ✅ 60/60 passing |
+| `dotnet test` (KoreNetMobileApp.Tests) | ✅ 74/74 passing (Debug + Release) |
 | No `Environment.GetEnvironmentVariable` config reads | ✅ grep-verified |
 | No KeyVault/DefaultAzureCredential on device | ✅ removed (+ packages) |
 | No fabricated status/evidence paths | ✅ grep-verified |
@@ -55,11 +55,13 @@ verified before any financial release.
 | Provenance model | **COMPLETE — EXTERNAL DEPENDENCY OUTSTANDING** | client contract done; backend must emit `provenance` blocks |
 | Idempotency | **COMPLETE — EXTERNAL DEPENDENCY OUTSTANDING** | client enforced; backend must honour header |
 | Auth/session | **PARTIAL** | login screen + session restore + logout→login window swap done; MFA/enrolment outstanding |
+| Entity switching | **PARTIAL** | org list + `X-Acting-Entity` on every request; unverified vs. live backend |
+| Deep links | **PARTIAL** | `korenet://payment/{id}` etc. routed post-auth, references re-fetched server-side |
 | Error model | **COMPLETE** | classified, referenced, Indeterminate ≠ failure |
 | Retry policy | **COMPLETE** | reads only; mutations never auto-retried |
 | LICK signing | **PARTIAL** | impl + fail-closed done; enrolment endpoint outstanding |
 | Biometric step-up | **PARTIAL** | Android BiometricPrompt wired (Class-3/device-credential); gates approval decisions; not yet verified on device |
-| Payments | **PARTIAL** | safe submission + detail view (lifecycle timeline, evidence quadrants, receipt path) done; composer review/fee preview outstanding |
+| Payments | **PARTIAL** | safe submission + review-before-submit + detail view (lifecycle timeline, evidence quadrants, receipt path) done; fee/FX preview outstanding |
 | Transfers | **PARTIAL** | same as payments |
 | Vaults | **PARTIAL** | CRUD done; provenance-labelled balances pending backend |
 | Accounts | **PARTIAL** | accounts screen with provenance-labelled balances; unverified vs. live backend |
@@ -76,7 +78,7 @@ verified before any financial release.
 | Push notifications | **NOT IMPLEMENTED** | infra unchosen |
 | KoreAgent | **NOT IMPLEMENTED** | backend unknown |
 | Treasury/nostro/ISO 20022/bulk/QR/analytics | **NOT IMPLEMENTED** | backend endpoints to be confirmed before building UI |
-| CI/CD mobile pipeline | **NOT IMPLEMENTED** | no pipeline file exists for this app |
+| CI/CD mobile pipeline | **PARTIAL** | `build-korenet-mobile-app.yml` fixed (pwsh shell bug), runs unit tests + Release APK; manual dispatch only (hosted-runner billing off); no signing/Distribution step |
 | E2E tests | **NOT IMPLEMENTED** | critical journeys listed in testing.md |
 | Contract tests | **NOT IMPLEMENTED** | schema drift currently → parse error |
 | Certificate pinning | **NOT IMPLEMENTED** | gated on pin-rotation runbook |
