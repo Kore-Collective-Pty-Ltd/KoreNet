@@ -31,8 +31,13 @@ public static class MauiProgram
         builder.Services.AddSingleton<LickSigner>();
         builder.Services.AddSingleton<IIdempotencyKeyProvider>(_ => IdempotencyStore.Create());
 
-        // ---- Identity ----
+        // ---- Identity & device ----
         builder.Services.AddSingleton<IAuthenticationService, AuthenticationService>();
+#if ANDROID
+        builder.Services.AddSingleton<IBiometricService, Platforms.Android.BiometricService>();
+#else
+        builder.Services.AddSingleton<IBiometricService, BiometricService>();
+#endif
 
         // ---- API layer (single choke point) ----
         builder.Services.AddSingleton<KoreNetApiClient>();
@@ -63,6 +68,15 @@ public static class MauiProgram
         builder.Services.AddTransient<OrchestrationDashboardViewModel>();
         builder.Services.AddTransient<ModuleHealthDashboardViewModel>();
         builder.Services.AddTransient<QuantumLedgerViewModel>();
+        builder.Services.AddTransient<LoginViewModel>();
+        builder.Services.AddTransient<AccountsViewModel>();
+        builder.Services.AddTransient<ApprovalsViewModel>();
+        builder.Services.AddTransient<BeneficiariesViewModel>();
+        builder.Services.AddTransient<LedgerExplorerViewModel>();
+        builder.Services.AddTransient<SettlementViewModel>();
+        builder.Services.AddTransient<ReconciliationViewModel>();
+        builder.Services.AddTransient<DocumentsViewModel>();
+        builder.Services.AddTransient<PaymentDetailViewModel>();
 
         // ---- Pages ----
         builder.Services.AddTransient<MainPage>();
@@ -75,6 +89,16 @@ public static class MauiProgram
         builder.Services.AddTransient<OrchestrationDashboardPage>();
         builder.Services.AddTransient<ModuleHealthDashboardPage>();
         builder.Services.AddTransient<QuantumLedgerPage>();
+        builder.Services.AddTransient<LoginPage>();
+        builder.Services.AddTransient<AccountsPage>();
+        builder.Services.AddTransient<ApprovalsPage>();
+        builder.Services.AddTransient<BeneficiariesPage>();
+        builder.Services.AddTransient<LedgerExplorerPage>();
+        builder.Services.AddTransient<SettlementPage>();
+        builder.Services.AddTransient<ReconciliationPage>();
+        builder.Services.AddTransient<DocumentsPage>();
+        builder.Services.AddTransient<PaymentDetailPage>();
+        builder.Services.AddTransient<AppShell>();
 
 #if DEBUG
         builder.Logging.AddDebug();

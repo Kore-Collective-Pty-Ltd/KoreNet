@@ -20,7 +20,7 @@
 		<ApplicationId>cloud.korenet.mobile</ApplicationId>
 		<ApplicationTitle>KoreNet</ApplicationTitle>
 
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
 		
 		<!-- Disable AOT compilation entirely to resolve Microsoft.Build dependency conflicts -->
 		<RunAOTCompilation>false</RunAOTCompilation>
@@ -97,6 +97,7 @@
 		<PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.19.1" />
 		<PackageReference Include="itext7" Version="9.1.0" />
 		<PackageReference Include="itext7.bouncy-castle-adapter" Version="9.1.0" />
+		<PackageReference Include="Xamarin.AndroidX.Biometric" Version="1.1.0.33" />
 	</ItemGroup>
 
 
