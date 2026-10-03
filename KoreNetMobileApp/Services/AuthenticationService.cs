@@ -71,7 +71,8 @@ public class AuthenticationService : IAuthenticationService
             var token = await GetTokenAsync();
             if (!string.IsNullOrEmpty(token))
             {
-                using var request = new HttpRequestMessage(HttpMethod.Post, $"{_config.IdentityBaseUrl}/auth/logout");
+                // Logout lives on the API host (verified 401), not the identity host (404).
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{_config.ApiBaseUrl}/auth/logout");
                 request.Headers.Authorization = new("Bearer", token);
                 await _httpClient.SendAsync(request);
             }
