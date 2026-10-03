@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
+             x:Class="KoreNetMobileApp.Views.SettlementPage"
+             x:DataType="viewmodel:SettlementViewModel"
+             Title="Settlement">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="12" Padding="15">
+
+            <Label Text="Settlement Status" FontSize="24" FontAttributes="Bold" />
+            <Label Text="Instruction accepted, ledger posted, settlement initiated, settlement completed and beneficiary credited are distinct states."
+                   FontSize="12" TextColor="Gray" />
+
+            <Entry Text="{Binding InstructionId}" Placeholder="Instruction or settlement reference" />
+            <Button Text="Lookup" Command="{Binding LookupCommand}" BackgroundColor="#0066CC" TextColor="White" />
+
+            <Label Text="{Binding ErrorMessage}" TextColor="#B00020" FontSize="13"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmpty}}" />
+
+            <Frame IsVisible="{Binding HasRecord}" Padding="15">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="{Binding Record.InstructionId, StringFormat='Instruction: {0}'}" FontAttributes="Bold" />
+                    <Label Text="{Binding Record.SettlementId, StringFormat='Settlement: {0}'}" />
+                    <Label Text="{Binding Record.Source, StringFormat='Source: {0}'}" FontSize="13" />
+                    <Label Text="{Binding Record.Destination, StringFormat='Destination: {0}'}" FontSize="13" />
+                    <Label Text="{Binding Record.Amount, StringFormat='{0:N2}'}" FontSize="18" FontAttributes="Bold" />
+                    <Label Text="{Binding Record.Asset}" FontSize="12" />
+                    <Label Text="{Binding Record.Mechanism, StringFormat='Mechanism: {0}'}" FontSize="12" />
+                    <Label Text="{Binding Record.Status, StringFormat='Status: {0}'}" FontSize="14" FontAttributes="Bold" TextColor="#0066CC" />
+                    <Label Text="{Binding Record.ReconciliationStatus, StringFormat='Reconciliation: {0}'}" FontSize="12" />
+                    <Label Text="{Binding Record.Uetr, StringFormat='UETR: {0}'}" FontSize="11" TextColor="Gray" />
+                    <Label Text="{Binding Record.Evidence, StringFormat='Evidence: {0}'}" FontSize="11" TextColor="Gray" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Label Text="Transitions" FontSize="16" FontAttributes="Bold" IsVisible="{Binding HasRecord}" />
+            <CollectionView ItemsSource="{Binding Transitions}" IsVisible="{Binding HasRecord}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:StatusTransition">
+                        <Frame Padding="10" Margin="4">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding CanonicalStatus}" FontAttributes="Bold" />
+                                <Label Text="{Binding OccurredAt, StringFormat='{0:yyyy-MM-dd HH:mm:ss}'}" FontSize="12" TextColor="Gray" />
+                                <Label Text="{Binding ResponsibleSystem, StringFormat='Source: {0}'}" FontSize="11" TextColor="Gray" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
