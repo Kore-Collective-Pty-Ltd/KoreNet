@@ -18,8 +18,11 @@ Status semantics observed:
 |---|---|---|---|
 | `GET /health` | api | 200 | `Healthy`; postgres+redis healthy; `production_mode`, `banking_features_enabled`, `ai_risk_gates` on |
 | `GET /health` | id | 200 | |
-| `POST /api/v1/auth/login` | id | live | JSON `{username, password}`; invalid creds → `{"detail":"Invalid credentials"}` |
-| `POST /api/v1/auth/refresh?refresh_token=` | id | live | refresh_token is a **query param**, not JSON |
+| `POST /api/v1/auth/login` | id | live | JSON `{username, password}`; invalid creds → `{"detail":"Invalid credentials"}`; verified 2026-10-03 with `mobile-bryan` (VIEWER) → `{user, access_token, refresh_token, token_type, expires_in}` |
+| `POST /api/v1/auth/refresh?refresh_token=` | id | live | refresh_token is a **query param**, not JSON; ⚠ per-pod refresh-token store — `Refresh token not recognized` when LB hits a different replica (fixed in source via `auth_tokens` persistence, pending deploy) |
+| `POST /api/v1/auth/users` | id | live | `user:manage` (LICK-signed or ADMIN JWT); `{username,password,email,role}` → `user.to_dict()` |
+| `POST /api/v1/auth/mobile-users` | id | **source only** | linked-system-user contract; requires `linked_system_user_id` resolving to an active system principal; roles restricted to VIEWER/OPERATOR — pending deploy |
+| `GET /api/v1/auth/users` / `auth/events` / `auth/dashboard` | id | live | auth-gated |
 | `GET /api/v1/vaults` | api | 200 | envelope `{totalCount,page,pageSize,vaults[]}`; fields `vaultId,vaultName,balance,currency,owner,issuedCards,pairedWallets,createdAt` |
 
 ## Exists but protected (401/403)

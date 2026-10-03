@@ -207,6 +207,17 @@ def _b64url_decode(s: str) -> bytes:
     return base64.urlsafe_b64decode(s)
 
 
+# Roles a mobile-client principal may hold. Mobile users are least-privilege
+# by construction: ADMIN, API_CLIENT and AUDITOR can never be provisioned as
+# mobile principals through create_mobile_user.
+MOBILE_ALLOWED_ROLES: Set[Role] = {Role.VIEWER, Role.OPERATOR}
+
+# Principal types recorded on User.principal_type
+PRINCIPAL_HUMAN = "human"
+PRINCIPAL_MOBILE = "mobile"
+PRINCIPAL_SYSTEM = "system"
+
+
 @dataclass
 class User:
     """Authenticated user."""
@@ -221,6 +232,18 @@ class User:
     is_active: bool = True
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     last_login: str = ""
+    # Linked-identity fields. A mobile principal must always resolve to an
+    # authoritative system user record; the link is explicit, never inferred
+    # from username or email.
+    principal_type: str = PRINCIPAL_HUMAN
+    linked_system_user_id: str = ""
+    tenant_id: str = ""
+    allowed_entities: List[str] = field(default_factory=list)
+    device_enrollment_required: bool = False
+    created_by: str = ""
+    expires_at: str = ""
+    last_device_id: str = ""
+    revoked_at: str = ""
 
     def has_permission(self, perm: Permission) -> bool:
         """Check if user has a specific permission."""
@@ -228,6 +251,19 @@ class User:
         if self.permissions:
             return perm in self.permissions
         return perm in ROLE_PERMISSIONS.get(self.role, set())
+
+    def is_expired(self, now: Optional[datetime] = None) -> bool:
+        """True when expires_at is set and has passed. Unparseable expiry is
+        treated as expired (fail-closed)."""
+        if not self.expires_at:
+            return False
+        try:
+            expiry = datetime.fromisoformat(self.expires_at.replace("Z", "+00:00"))
+        except ValueError:
+            return True
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=timezone.utc)
+        return (now or datetime.now(timezone.utc)) > expiry
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -238,7 +274,81 @@ class User:
             "is_active": self.is_active,
             "created_at": self.created_at,
             "last_login": self.last_login,
+            "principal_type": self.principal_type,
+            "linked_system_user_id": self.linked_system_user_id,
+            "tenant_id": self.tenant_id,
+            "allowed_entities": list(self.allowed_entities),
+            "device_enrollment_required": self.device_enrollment_required,
+            "created_by": self.created_by,
+            "expires_at": self.expires_at,
+            "last_device_id": self.last_device_id,
+            "revoked_at": self.revoked_at,
         }
+
+    def to_record(self) -> Dict[str, Any]:
+        """Full serialization for auth_users.data — includes credential fields.
+        Never returned from an API surface."""
+        return {
+            "user_id": self.user_id,
+            "username": self.username,
+            "email": self.email,
+            "role": self.role.value,
+            "permissions": sorted(p.value for p in self.permissions),
+            "password_hash": self.password_hash,
+            "password_salt": self.password_salt,
+            "api_key": self.api_key,
+            "is_active": self.is_active,
+            "created_at": self.created_at,
+            "last_login": self.last_login,
+            "principal_type": self.principal_type,
+            "linked_system_user_id": self.linked_system_user_id,
+            "tenant_id": self.tenant_id,
+            "allowed_entities": list(self.allowed_entities),
+            "device_enrollment_required": self.device_enrollment_required,
+            "created_by": self.created_by,
+            "expires_at": self.expires_at,
+            "last_device_id": self.last_device_id,
+            "revoked_at": self.revoked_at,
+        }
+
+    @classmethod
+    def from_record(cls, record: Dict[str, Any]) -> "User":
+        """Rehydrate a User from an auth_users.data record."""
+        try:
+            role = Role(record.get("role") or "VIEWER")
+        except ValueError:
+            role = Role.VIEWER
+        perms: Set[Permission] = set()
+        for p in record.get("permissions") or []:
+            try:
+                perms.add(Permission(p))
+            except ValueError:
+                continue
+        entities = record.get("allowed_entities") or []
+        return cls(
+            user_id=record.get("user_id") or str(uuid.uuid4()),
+            username=record.get("username", ""),
+            email=record.get("email", ""),
+            role=role,
+            permissions=perms,
+            password_hash=record.get("password_hash", ""),
+            password_salt=record.get("password_salt", ""),
+            api_key=record.get("api_key", ""),
+            is_active=bool(record.get("is_active", True)),
+            created_at=record.get("created_at", ""),
+            last_login=record.get("last_login", ""),
+            principal_type=record.get("principal_type") or PRINCIPAL_HUMAN,
+            linked_system_user_id=record.get("linked_system_user_id", ""),
+            tenant_id=record.get("tenant_id", ""),
+            allowed_entities=list(entities),
+            device_enrollment_required=bool(
+                record.get("device_enrollment_required", False)
+            ),
+            created_by=record.get("created_by", ""),
+            expires_at=record.get("expires_at", ""),
+            last_device_id=record.get("last_device_id", ""),
+            revoked_at=record.get("revoked_at", ""),
+        )
 
 
 @dataclass
@@ -252,6 +362,10 @@ class TokenPayload:
     exp: int = 0           # expiration (epoch)
     jti: str = ""          # token ID
     token_type: str = "access"  # access or refresh
+    principal_type: str = ""        # human | mobile | system
+    linked_sub: str = ""            # linked system user_id (mobile principals)
+    tenant_id: str = ""             # tenant scope
+    device_enrollment_required: bool = False
 
 
 @dataclass
@@ -302,17 +416,86 @@ class KoreNetAuth:
         secret_key: str = "",
         access_token_ttl: int = 3600,
         refresh_token_ttl: int = 86400,
+        database: Any = None,
     ) -> None:
         self._secret_key = (secret_key or "").strip() or resolve_jwt_secret()
         self._secret_key_bytes = jwt_secret_key_bytes(self._secret_key)
         self._access_token_ttl = access_token_ttl
         self._refresh_token_ttl = refresh_token_ttl
+        self._db = database
         self._users: Dict[str, User] = {}
         self._api_keys: Dict[str, str] = {}  # api_key -> user_id
         self._revoked_tokens: Set[str] = set()
         self._refresh_tokens: Dict[str, str] = {}  # jti -> user_id
         self._events: List[AuthEvent] = []
+        self._load_users()
         logger.info("KoreNetAuth initialized")
+
+    # --- Persistence (auth_users / auth_events) ---
+
+    def _load_users(self) -> None:
+        """Rehydrate users from the auth_users table at boot."""
+        if self._db is None:
+            return
+        try:
+            rows = self._db.get_auth_users(limit=10000)
+        except Exception as exc:
+            logger.warning("auth_users load failed (in-memory only): %s", exc)
+            return
+        for row in rows:
+            raw = row.get("data")
+            if isinstance(raw, str):
+                try:
+                    record = json.loads(raw)
+                except (json.JSONDecodeError, TypeError):
+                    record = {}
+            elif isinstance(raw, dict):
+                record = raw
+            else:
+                record = {}
+            # In-memory dev store merges user_data into the row directly.
+            merged = {**row, **record}
+            user = User.from_record(merged)
+            if not user.user_id:
+                continue
+            self._users[user.user_id] = user
+            if user.api_key:
+                self._api_keys[user.api_key] = user.user_id
+        if self._users:
+            logger.info("Loaded %d auth user(s) from persistence", len(self._users))
+        # Rehydrate unrevoked refresh tokens so refresh works across replicas
+        # and survives pod restarts.
+        try:
+            now = datetime.now(timezone.utc).isoformat()
+            for t in self._db.get_auth_tokens(limit=10000):
+                if t.get("revoked"):
+                    continue
+                if t.get("token_type", "refresh") != "refresh":
+                    continue
+                expires = t.get("expires_at") or ""
+                if expires and expires < now:
+                    continue
+                user_id = t.get("user_id") or ""
+                if user_id:
+                    self._refresh_tokens[str(t["token_id"])] = user_id
+        except Exception as exc:
+            logger.warning("auth_tokens load failed (refresh is per-replica): %s", exc)
+
+    def _persist_user(self, user: User) -> None:
+        if self._db is None:
+            return
+        try:
+            self._db.save_auth_user(user.user_id, user.to_record())
+        except Exception as exc:
+            logger.warning("auth user persist failed for %s: %s", user.username, exc)
+
+    def _persist_event(self, event: AuthEvent) -> None:
+        if self._db is None:
+            return
+        try:
+            self._db.save_auth_event(event.to_dict())
+        except Exception as exc:
+            logger.warning("auth event persist failed: %s", exc)
 
     # --- User management ---
 
@@ -322,12 +505,29 @@ class KoreNetAuth:
         password: str,
         email: str = "",
         role: Role = Role.VIEWER,
+        principal_type: str = PRINCIPAL_HUMAN,
+        linked_system_user_id: str = "",
+        tenant_id: str = "",
+        allowed_entities: Optional[List[str]] = None,
+        device_enrollment_required: bool = False,
+        created_by: str = "",
+        expires_at: str = "",
     ) -> User:
         """Create a new user."""
+        username = (username or "").strip()
+        if not username:
+            raise AuthenticationError("Username is required")
+        if not password:
+            raise AuthenticationError("Password is required")
         # Check for duplicate username
         for u in self._users.values():
             if u.username == username:
                 raise AuthenticationError(f"Username '{username}' already exists")
+        # Check for duplicate email when one is supplied
+        if email:
+            for u in self._users.values():
+                if u.email and u.email == email:
+                    raise AuthenticationError(f"Email '{email}' already in use")
 
         salt = secrets.token_hex(16)
         pw_hash = _hash_password(password, salt)
@@ -340,12 +540,91 @@ class KoreNetAuth:
             password_hash=pw_hash,
             password_salt=salt,
             api_key=api_key,
+            principal_type=principal_type,
+            linked_system_user_id=linked_system_user_id,
+            tenant_id=(tenant_id or "").strip(),
+            allowed_entities=list(allowed_entities or []),
+            device_enrollment_required=device_enrollment_required,
+            created_by=(created_by or "").strip(),
+            expires_at=(expires_at or "").strip(),
         )
         self._users[user.user_id] = user
         self._api_keys[api_key] = user.user_id
+        self._persist_user(user)
 
-        self._log_event("USER_CREATED", user.user_id, username, True)
+        self._log_event(
+            "USER_CREATED",
+            user.user_id,
+            username,
+            True,
+            f"role={role.value}; principal_type={principal_type}; created_by={created_by}",
+        )
         logger.info("User created: %s (role=%s)", username, role.value)
+        return user
+
+    def create_mobile_user(
+        self,
+        username: str,
+        password: str,
+        linked_system_user_id: str,
+        email: str = "",
+        role: Role = Role.VIEWER,
+        tenant_id: str = "",
+        allowed_entities: Optional[List[str]] = None,
+        device_enrollment_required: bool = True,
+        expires_at: str = "",
+        created_by: str = "",
+    ) -> User:
+        """Provision a mobile principal linked to an existing system user.
+
+        A mobile user is never a standalone identity — it must resolve to an
+        active system principal (``linked_system_user_id``), is restricted to
+        least-privilege roles, and defaults to requiring device enrollment.
+        """
+        if role not in MOBILE_ALLOWED_ROLES:
+            raise AuthenticationError(
+                f"Role {role.value} is not permitted for mobile users. "
+                f"Allowed: {sorted(r.value for r in MOBILE_ALLOWED_ROLES)}"
+            )
+        linked_ref = (linked_system_user_id or "").strip()
+        if not linked_ref:
+            raise AuthenticationError(
+                "linked_system_user_id is required for mobile users"
+            )
+        linked_user = self.get_user(linked_ref) or self.get_user_by_username(linked_ref)
+        if linked_user is None:
+            self._log_event(
+                "MOBILE_USER_DENIED", "", username, False,
+                f"linked system user '{linked_ref}' not found",
+            )
+            raise AuthenticationError(
+                f"Linked system user '{linked_ref}' not found"
+            )
+        if not linked_user.is_active:
+            self._log_event(
+                "MOBILE_USER_DENIED", "", username, False,
+                f"linked system user '{linked_ref}' inactive",
+            )
+            raise AuthenticationError(
+                f"Linked system user '{linked_ref}' is inactive"
+            )
+        user = self.create_user(
+            username=username,
+            password=password,
+            email=email,
+            role=role,
+            principal_type=PRINCIPAL_MOBILE,
+            linked_system_user_id=linked_user.user_id,
+            tenant_id=tenant_id,
+            allowed_entities=allowed_entities,
+            device_enrollment_required=device_enrollment_required,
+            created_by=created_by,
+            expires_at=expires_at,
+        )
+        self._log_event(
+            "MOBILE_USER_CREATED", user.user_id, username, True,
+            f"linked_system_user_id={linked_user.user_id}; created_by={created_by}",
+        )
         return user
 
     def get_user(self, user_id: str) -> Optional[User]:
@@ -369,6 +648,8 @@ class KoreNetAuth:
         if not user:
             return False
         user.is_active = False
+        user.revoked_at = datetime.now(timezone.utc).isoformat()
+        self._persist_user(user)
         self._log_event("USER_DEACTIVATED", user_id, user.username, True)
         return True
 
@@ -385,12 +666,17 @@ class KoreNetAuth:
             self._log_event("AUTH_FAIL", user.user_id, username, False, "Account disabled")
             raise AuthenticationError("Account is disabled")
 
+        if user.is_expired():
+            self._log_event("AUTH_FAIL", user.user_id, username, False, "Account expired")
+            raise AuthenticationError("Account has expired")
+
         pw_hash = _hash_password(password, user.password_salt)
         if not hmac.compare_digest(pw_hash, user.password_hash):
             self._log_event("AUTH_FAIL", user.user_id, username, False, "Wrong password")
             raise AuthenticationError("Invalid credentials")
 
         user.last_login = datetime.now(timezone.utc).isoformat()
+        self._persist_user(user)
         self._log_event("LOGIN", user.user_id, username, True)
         return user
 
@@ -429,10 +715,29 @@ class KoreNetAuth:
             exp=now + ttl,
             jti=jti,
             token_type=token_type,
+            principal_type=user.principal_type,
+            linked_sub=user.linked_system_user_id,
+            tenant_id=user.tenant_id,
+            device_enrollment_required=user.device_enrollment_required,
         )
 
         if token_type == "refresh":
             self._refresh_tokens[jti] = user.user_id
+            if self._db is not None:
+                try:
+                    self._db.save_auth_token(
+                        jti,
+                        {
+                            "user_id": user.user_id,
+                            "token_type": "refresh",
+                            "expires_at": datetime.fromtimestamp(
+                                payload.exp, timezone.utc
+                            ).isoformat(),
+                            "revoked": False,
+                        },
+                    )
+                except Exception as exc:
+                    logger.warning("refresh token persist failed: %s", exc)
 
         return self._encode_jwt(payload)
 
@@ -476,10 +781,17 @@ class KoreNetAuth:
         user = self._users.get(user_id)
         if not user or not user.is_active:
             raise AuthenticationError("Account is disabled")
+        if user.is_expired():
+            raise AuthenticationError("Account has expired")
 
         # Revoke old refresh token (rotation)
         self._revoked_tokens.add(payload.jti)
         del self._refresh_tokens[payload.jti]
+        if self._db is not None:
+            try:
+                self._db.revoke_auth_token(payload.jti)
+            except Exception as exc:
+                logger.warning("refresh token revoke persist failed: %s", exc)
 
         # Generate new token pair
         self._log_event("TOKEN_REFRESH", user.user_id, user.username, True)
@@ -492,6 +804,11 @@ class KoreNetAuth:
             self._revoked_tokens.add(payload.jti)
             if payload.jti in self._refresh_tokens:
                 del self._refresh_tokens[payload.jti]
+            if self._db is not None:
+                try:
+                    self._db.revoke_auth_token(payload.jti)
+                except Exception:
+                    pass
             return True
         except Exception:
             return False
@@ -527,14 +844,23 @@ class KoreNetAuth:
         header = {"alg": "HS256", "typ": "JWT"}
         header_b64 = _b64url_encode(json.dumps(header).encode())
         payload_dict = {
+            "iss": JWT_ISSUER,
+            "aud": JWT_AUDIENCE,
             "sub": payload.sub,
             "username": payload.username,
             "role": payload.role,
             "permissions": payload.permissions,
             "iat": payload.iat,
             "exp": payload.exp,
+            # Session-freshness claim required by the .NET ZeroTrust
+            # continuous-auth gate (rejects tokens without a recent auth_time).
+            "auth_time": str(payload.iat),
             "jti": payload.jti,
             "token_type": payload.token_type,
+            "principal_type": payload.principal_type,
+            "linked_sub": payload.linked_sub,
+            "tenant_id": payload.tenant_id,
+            "device_enrollment_required": payload.device_enrollment_required,
         }
         payload_b64 = _b64url_encode(json.dumps(payload_dict).encode())
         signing_input = f"{header_b64}.{payload_b64}"
@@ -601,6 +927,12 @@ class KoreNetAuth:
                     exp=exp,
                     jti=str(decoded.get("jti", "")),
                     token_type=decoded.get("token_type", "access"),
+                    principal_type=str(decoded.get("principal_type", "")),
+                    linked_sub=str(decoded.get("linked_sub", "")),
+                    tenant_id=str(decoded.get("tenant_id", "")),
+                    device_enrollment_required=bool(
+                        decoded.get("device_enrollment_required", False)
+                    ),
                 )
             except Exception as ex:
                 last_err = ex
@@ -643,6 +975,12 @@ class KoreNetAuth:
             exp=payload_dict.get("exp", 0),
             jti=payload_dict.get("jti", ""),
             token_type=payload_dict.get("token_type", "access"),
+            principal_type=payload_dict.get("principal_type", ""),
+            linked_sub=payload_dict.get("linked_sub", ""),
+            tenant_id=payload_dict.get("tenant_id", ""),
+            device_enrollment_required=bool(
+                payload_dict.get("device_enrollment_required", False)
+            ),
         )
 
     # --- Audit logging ---
@@ -664,6 +1002,7 @@ class KoreNetAuth:
             details=details,
         )
         self._events.append(event)
+        self._persist_event(event)
 
     def get_events(self, limit: int = 100) -> List[AuthEvent]:
         """Get recent auth events."""
