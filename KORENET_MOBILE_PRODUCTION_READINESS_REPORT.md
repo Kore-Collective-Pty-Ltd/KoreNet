@@ -24,12 +24,14 @@ provenance contract that can never collapse internal records into bank
 confirmation, compiled per-environment configuration, feature flags, a unit
 test suite (60 tests, all passing), and full `docs/mobile/` documentation.
 
-**Verdict: NOT production-ready.** The foundation is now sound, but the app
-still lacks the majority of the functional surface (login screen, accounts,
-beneficiaries, approvals UI, ledger explorer, settlement view, document
-centre, notifications), iOS is not enabled, and several backend dependencies
-(provenance emission, idempotency-key honouring, device enrolment, observability
-endpoints) must be verified before any financial release.
+**Verdict: NOT production-ready.** The foundation is sound and the core
+functional surface now exists (login, accounts, approval centre,
+beneficiaries, ledger explorer, payment detail with lifecycle + evidence
+quadrants, settlement lookup, reconciliation exceptions, document centre,
+command-centre dashboard), but no live backend call has been verified, iOS is
+not enabled, and several backend dependencies (provenance emission,
+idempotency-key honouring, device enrolment, observability endpoints) must be
+verified before any financial release.
 
 ## 2. Verified this pass
 
@@ -52,43 +54,47 @@ endpoints) must be verified before any financial release.
 | Canonical status model | **COMPLETE** | tested; unknown wire values → `Unknown` |
 | Provenance model | **COMPLETE — EXTERNAL DEPENDENCY OUTSTANDING** | client contract done; backend must emit `provenance` blocks |
 | Idempotency | **COMPLETE — EXTERNAL DEPENDENCY OUTSTANDING** | client enforced; backend must honour header |
-| Auth/session | **PARTIAL** | login+refresh+single-flight done; no login UI, no biometrics/MFA/enrolment |
+| Auth/session | **PARTIAL** | login screen + session restore + logout→login window swap done; MFA/enrolment outstanding |
 | Error model | **COMPLETE** | classified, referenced, Indeterminate ≠ failure |
 | Retry policy | **COMPLETE** | reads only; mutations never auto-retried |
 | LICK signing | **PARTIAL** | impl + fail-closed done; enrolment endpoint outstanding |
-| Payments | **PARTIAL** | safe submission done; composer review/fee preview/beneficiaries not built |
+| Biometric step-up | **PARTIAL** | Android BiometricPrompt wired (Class-3/device-credential); gates approval decisions; not yet verified on device |
+| Payments | **PARTIAL** | safe submission + detail view (lifecycle timeline, evidence quadrants, receipt path) done; composer review/fee preview outstanding |
 | Transfers | **PARTIAL** | same as payments |
 | Vaults | **PARTIAL** | CRUD done; provenance-labelled balances pending backend |
-| Ledger explorer | **PARTIAL** | typed API done; no UI |
-| Settlement view | **PARTIAL** | API surface done; no UI |
-| Reconciliation | **PARTIAL** | API surface done; no UI |
-| Approvals | **PARTIAL** | decision endpoint done; approval centre UI not built |
-| Documents | **PARTIAL** | server download done; document centre UI not built |
+| Accounts | **PARTIAL** | accounts screen with provenance-labelled balances; unverified vs. live backend |
+| Ledger explorer | **PARTIAL** | filterable explorer UI (ledger kind, correlationId, UETR); unverified vs. live backend |
+| Settlement view | **PARTIAL** | instruction lookup + record + transitions UI; unverified vs. live backend |
+| Reconciliation | **PARTIAL** | exceptions UI (state, confidence, ledger-vs-statement); unverified vs. live backend |
+| Approvals | **PARTIAL** | approval centre UI + biometric-gated decide; unverified vs. live backend |
+| Beneficiaries | **PARTIAL** | list + create + cooling-off display; unverified vs. live backend |
+| Documents | **PARTIAL** | document centre UI + raw-byte download; unverified vs. live backend |
+| Screenshot protection | **PARTIAL** | FLAG_SECURE on payment detail + documents; extend policy as needed |
 | Observability screens | **PARTIAL** | real probes/traces wired; endpoint availability unverified |
 | Feature flags | **PARTIAL** | local+remote; remote signing outstanding |
 | iOS | **NOT IMPLEMENTED** | files exist; target disabled (needs macOS signing) |
 | Push notifications | **NOT IMPLEMENTED** | infra unchosen |
 | KoreAgent | **NOT IMPLEMENTED** | backend unknown |
-| Beneficiaries | **PARTIAL** | API surface done; no UI |
 | Treasury/nostro/ISO 20022/bulk/QR/analytics | **NOT IMPLEMENTED** | backend endpoints to be confirmed before building UI |
 | CI/CD mobile pipeline | **NOT IMPLEMENTED** | no pipeline file exists for this app |
 | E2E tests | **NOT IMPLEMENTED** | critical journeys listed in testing.md |
 | Contract tests | **NOT IMPLEMENTED** | schema drift currently → parse error |
 | Certificate pinning | **NOT IMPLEMENTED** | gated on pin-rotation runbook |
 | Root/jailbreak telemetry | **NOT IMPLEMENTED** | |
-| Screenshot protection | **NOT IMPLEMENTED** | FLAG_SECURE on sensitive screens |
 | App-store assets | **NOT IMPLEMENTED** | pending per store-submission-status.json |
 
 ## 4. Security posture
 
 Fixed: unsigned-request bug class (empty LICK key), Key Vault dead client,
 fabricated evidence documents, client-side approval writes, over-broad
-permissions, silent catch-and-null returns hiding failures.
+permissions, silent catch-and-null returns hiding failures, missing login
+route crash, unhandled exceptions in load paths, minSdk raised to 23 for
+BiometricPrompt support.
 
 Open release-gating items: device enrolment flow, certificate pinning
-decision, biometric step-up, signed remote config, secrets audit of git
+decision, signed remote config, secrets audit of git
 history for this path (env-var keys were read but never committed — the
-binary never carried them).
+binary never carried them), on-device verification of the biometric step-up.
 
 ## 5. External dependencies outstanding
 
@@ -105,11 +111,11 @@ binary never carried them).
 
 ## 6. Remaining work before release consideration
 
-Priority order: login/enrolment UX → provenance-wired balances/accounts →
-approval centre → payment confirmation/settlement views → document centre →
-notifications → reconciliation centre → treasury/nostro/ISO views (pending
-§5.7 canonical endpoint confirmation) → iOS → E2E suite → CI/CD → store
-assets.
+Priority order: live-backend verification of every new screen against a
+production-like environment → device enrolment + MFA → provenance-wired
+account detail and balances → notifications → treasury/nostro/ISO views
+(pending §5.7 canonical endpoint confirmation) → iOS → E2E suite → CI/CD →
+store assets.
 
 ## 7. Delivered artefacts
 
