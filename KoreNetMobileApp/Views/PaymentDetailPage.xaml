@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
+             x:Class="KoreNetMobileApp.Views.PaymentDetailPage"
+             x:DataType="viewmodel:PaymentDetailViewModel"
+             Title="Payment Detail">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="12" Padding="15">
+
+            <Label Text="{Binding ErrorMessage}" TextColor="#B00020" FontSize="13"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmpty}}" />
+
+            <VerticalStackLayout IsVisible="{Binding HasPayment}" Spacing="12">
+
+                <Frame Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{Binding Payment.Type}" FontSize="18" FontAttributes="Bold" />
+                            <Label Grid.Column="1" Text="{Binding Status.DisplayName}"
+                                   FontSize="14" FontAttributes="Bold" TextColor="#0066CC" />
+                        </Grid>
+                        <Label Text="{Binding Payment.Amount, StringFormat='{0:N2}'}" FontSize="24" FontAttributes="Bold" />
+                        <Label Text="{Binding Payment.Currency}" FontSize="14" />
+                        <Label Text="{Binding Payment.ToAddress, StringFormat='To: {0}'}" FontSize="13" />
+                        <Label Text="{Binding Payment.KoreId, StringFormat='KoreID: {0}'}" FontSize="12" TextColor="Gray" />
+                        <Label Text="{Binding Payment.CreatedAt, StringFormat='Created: {0:yyyy-MM-dd HH:mm:ss} UTC'}"
+                               FontSize="12" TextColor="Gray" />
+                        <!-- Provenance of the record itself -->
+                        <Label Text="{Binding ProvenanceLabel}" FontSize="12" TextColor="#0066CC" />
+                        <Label Text="{Binding Status.Definition}" FontSize="12" TextColor="Gray"
+                               IsVisible="{Binding Status, Converter={StaticResource IsNotNullConverter}}" />
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Evidence quadrants — source / destination / settlement / reconciliation are separate claims -->
+                <Label Text="Evidence" FontSize="16" FontAttributes="Bold" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                    <Frame Padding="10">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="Source evidence" FontSize="12" FontAttributes="Bold" />
+                            <Label Text="{Binding Confirmation.SourceEvidence.DisplayLabel, FallbackValue='Not available', TargetNullValue='Not available'}"
+                                   FontSize="11" />
+                        </VerticalStackLayout>
+                    </Frame>
+                    <Frame Grid.Column="1" Padding="10">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="Destination evidence" FontSize="12" FontAttributes="Bold" />
+                            <Label Text="{Binding Confirmation.DestinationEvidence.DisplayLabel, FallbackValue='Not available', TargetNullValue='Not available'}"
+                                   FontSize="11" />
+                        </VerticalStackLayout>
+                    </Frame>
+                    <Frame Grid.Row="1" Padding="10">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="Settlement evidence" FontSize="12" FontAttributes="Bold" />
+                            <Label Text="{Binding Confirmation.SettlementEvidence.DisplayLabel, FallbackValue='Not available', TargetNullValue='Not available'}"
+                                   FontSize="11" />
+                        </VerticalStackLayout>
+                    </Frame>
+                    <Frame Grid.Row="1" Grid.Column="1" Padding="10">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="Reconciliation evidence" FontSize="12" FontAttributes="Bold" />
+                            <Label Text="{Binding Confirmation.ReconciliationEvidence.DisplayLabel, FallbackValue='Not available', TargetNullValue='Not available'}"
+                                   FontSize="11" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </Grid>
+                <Label Text="{Binding Confirmation.Uetr, StringFormat='UETR: {0}'}" FontSize="11" TextColor="Gray"
+                       IsVisible="{Binding Confirmation, Converter={StaticResource IsNotNullConverter}}" />
+
+                <Label Text="Lifecycle" FontSize="16" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding Timeline}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="model:StatusTransition">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Padding="4">
+                                <BoxView WidthRequest="3" Color="#0066CC" VerticalOptions="Fill" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="{Binding CanonicalStatus}" FontAttributes="Bold" FontSize="13" />
+                                    <Label Text="{Binding OccurredAt, StringFormat='{0:yyyy-MM-dd HH:mm:ss}'}"
+                                           FontSize="11" TextColor="Gray" />
+                                    <Label Text="{Binding ResponsibleSystem}" FontSize="11" TextColor="Gray" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Button Text="Receipt / Record" Command="{Binding DownloadReceiptCommand}"
+                        BackgroundColor="#00AA66" TextColor="White" />
+            </VerticalStackLayout>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
