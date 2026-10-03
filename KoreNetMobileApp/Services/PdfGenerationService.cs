@@ -67,9 +67,9 @@ public class PdfGenerationService : IPdfGenerationService
     public async Task<string?> GenerateVaultSummaryPdfAsync(Vault vault, DateTime startDate, DateTime endDate)
     {
         return await RenderAsync(
-            $"vault_record_{vault.KoreId ?? vault.Id.ToString()}_{DateTime.UtcNow:yyyyMMddHHmmss}.pdf",
+            $"vault_record_{vault.KoreId ?? vault.VaultId}_{DateTime.UtcNow:yyyyMMddHHmmss}.pdf",
             "KoreNet Vault Record",
-            vault.KoreId ?? vault.Id.ToString(),
+            vault.KoreId ?? vault.VaultId,
             doc =>
             {
                 doc.Add(new Paragraph($"Period: {startDate:yyyy-MM-dd} to {endDate:yyyy-MM-dd}")
@@ -77,7 +77,7 @@ public class PdfGenerationService : IPdfGenerationService
                 doc.Add(new Paragraph("\n"));
                 doc.Add(new Paragraph("Vault Information").SetFontSize(16));
                 doc.Add(new Paragraph($"KoreID: {vault.KoreId ?? "N/A"}"));
-                doc.Add(new Paragraph($"Vault ID: {vault.Id}"));
+                doc.Add(new Paragraph($"Vault ID: {vault.VaultId}"));
                 doc.Add(new Paragraph($"Vault Name: {vault.Name}"));
                 doc.Add(new Paragraph($"Balance (KoreNet ledger): {vault.Balance:N2} {vault.Currency}"));
                 doc.Add(new Paragraph($"Status: {vault.Status}"));

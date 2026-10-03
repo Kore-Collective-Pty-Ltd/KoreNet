@@ -28,17 +28,32 @@ test suite (60 tests, all passing), and full `docs/mobile/` documentation.
 functional surface now exists (login, accounts, approval centre,
 beneficiaries, ledger explorer, payment detail with lifecycle + evidence
 quadrants, settlement lookup, reconciliation exceptions, document centre,
-command-centre dashboard), but no live backend call has been verified, iOS is
-not enabled, and several backend dependencies (provenance emission,
-idempotency-key honouring, device enrolment, observability endpoints) must be
-verified before any financial release.
+command-centre dashboard). The production API has since been probed directly:
+`api.korenet.cloud/health` returns `Healthy` (production mode on, banking
+features on) and `id.korenet.cloud/api/v1/auth/login` is a live endpoint
+accepting `{username, password}` JSON. The client was realigned to the
+verified surface — `/api/v1` route base, separate identity host, the real
+`vaults` envelope (`vaultId`/`vaultName`/`owner`, string IDs), and the
+`refresh_token` query-parameter contract. What remains unverified is an
+**authenticated end-to-end session**: no approved credentials were available
+to this pass, so every protected route (`401`/`403` observed) is still
+unproven for real data. iOS is not enabled, and several backend dependencies
+(provenance emission, idempotency-key honouring, device enrolment,
+observability endpoints) must be verified before any financial release.
 
 ## 2. Verified this pass
 
 | Check | Result |
 |---|---|
 | `dotnet build -f net10.0-android -c Debug` | ✅ 0 errors, 0 warnings |
-| `dotnet test` (KoreNetMobileApp.Tests) | ✅ 74/74 passing (Debug + Release) |
+| `dotnet test` (KoreNetMobileApp.Tests) | ✅ 79/79 passing |
+| `GET api.korenet.cloud/health` | ✅ 200 `Healthy` — postgres/redis healthy, `production_mode`, `banking_features_enabled`, `ai_risk_gates` all on |
+| `POST id.korenet.cloud/api/v1/auth/login` | ✅ live — `{username, password}` required; invalid creds → `{"detail":"Invalid credentials"}` |
+| `POST id.korenet.cloud/api/v1/auth/refresh` | ✅ live — `refresh_token` as query param |
+| `GET api.korenet.cloud/api/v1/vaults` | ✅ 200 — paginated envelope `{totalCount,page,pageSize,vaults[]}` with `vaultId`/`vaultName`/`owner` |
+| Protected routes (`payments`, `transfers/create`, `escrow/create`, `approvals/pending`, `documents`, `auth/refresh`, `auth/logout`) | ✅ exist — `401`/`403` under zero-trust policy; unverified for real data |
+| Assumed unprefixed routes (`accounts`, `organisations`, `documents`, `ledger/entries`, `user/profile`, `vault/list`, `payments/list`) | ❌ 404 — client realigned to `/api/v1` |
+| Authenticated mobile session (login → token → protected call) | ⛔ not yet demonstrated — no approved test credentials |
 | No `Environment.GetEnvironmentVariable` config reads | ✅ grep-verified |
 | No KeyVault/DefaultAzureCredential on device | ✅ removed (+ packages) |
 | No fabricated status/evidence paths | ✅ grep-verified |
@@ -80,7 +95,7 @@ verified before any financial release.
 | Treasury/nostro/ISO 20022/bulk/QR/analytics | **NOT IMPLEMENTED** | backend endpoints to be confirmed before building UI |
 | CI/CD mobile pipeline | **PARTIAL** | `build-korenet-mobile-app.yml` fixed (pwsh shell bug), runs unit tests + Release APK; manual dispatch only (hosted-runner billing off); no signing/Distribution step |
 | E2E tests | **NOT IMPLEMENTED** | critical journeys listed in testing.md |
-| Contract tests | **NOT IMPLEMENTED** | schema drift currently → parse error |
+| Contract tests | **PARTIAL** | wire-shape tests pin verified envelopes (vaults, auth); HTTP contract suite outstanding |
 | Certificate pinning | **NOT IMPLEMENTED** | gated on pin-rotation runbook |
 | Root/jailbreak telemetry | **PARTIAL** | su/test-keys/root-manager signals surfaced in Settings; not yet emitted to backend telemetry |
 | App-store assets | **NOT IMPLEMENTED** | pending per store-submission-status.json |
@@ -100,16 +115,21 @@ binary never carried them), on-device verification of the biometric step-up.
 
 ## 5. External dependencies outstanding
 
-1. Backend emission of `provenance` blocks on balances/statuses/evidence.
-2. Backend honouring of `Idempotency-Key` on all mutation endpoints.
-3. Device enrolment + LICK key issuance endpoint.
-4. Observability endpoints (`observability/*`) for ledger sync, metrics,
+1. **Approved test credentials + authenticated contract run** — login returns
+   a real token; protected `401`/`403` routes must be exercised with it before
+   any screen is called verified.
+2. Backend emission of `provenance` blocks on balances/statuses/evidence.
+3. Backend honouring of `Idempotency-Key` on all mutation endpoints.
+4. Device enrolment + LICK key issuance endpoint — until issued, LICK-signed
+   mutations fail closed (by design).
+5. Observability endpoints (`observability/*`) for ledger sync, metrics,
    personas, events, traces.
-5. Orchestrator `workflows/execute` endpoint for cross-module workflows.
-6. Confirmation of which estate endpoints are canonical (payment orchestrator,
-   confirmation service, settlement, reconciliation) per §73 — current paths
-   follow the existing app's conventions.
-7. iOS signing host for enabling the iOS target.
+6. Orchestrator `workflows/execute` endpoint for cross-module workflows.
+7. Confirmation of remaining canonical paths: `accounts`, `organisations`,
+   `ledgerentries`/`ledger-entries`, `settlement/*`, `reconciliation/*`,
+   `blockchain/*`, `user/profile`, `auth/logout` contract — these returned
+   `404` or could not be authenticated in the probe.
+8. iOS signing host for enabling the iOS target.
 
 ## 6. Remaining work before release consideration
 
@@ -122,8 +142,10 @@ store assets.
 ## 7. Delivered artefacts
 
 - Reworked app source under `KoreNetMobileApp/` (API layer, models, services,
-  viewmodels, wiring, manifest)
-- `KoreNetMobileApp.Tests/` — 60 passing unit tests
+  viewmodels, wiring, manifest) — aligned to the verified `/api/v1` +
+  `id.korenet.cloud` surface
+- `KoreNetMobileApp.Tests/` — 79 passing unit tests incl. wire-shape contract
+  tests for the verified envelopes
 - `docs/mobile/` — architecture, setup, environments, authentication,
   payments, settlement, reconciliation, provenance, security, testing,
   release, troubleshooting, feature-map, runbook
@@ -131,8 +153,14 @@ store assets.
 
 ## 8. What was verified vs. reported
 
-Builds and unit tests verified locally. **No live backend calls were
-verified** — no production-like KoreNet API was reachable from this workspace
-during this pass; all endpoint paths are conventions to confirm against the
-deployed estate (dependency §5.6). Nothing in this report claims external
-bank connectivity was tested.
+Builds and unit tests verified locally. **The production API is reachable and
+was probed directly** (2026-10-03): health endpoint healthy, identity login
+endpoint live with the `{username, password}` contract, `api/v1/vaults`
+returning real data, protected routes correctly gating with `401`/`403`, and
+formerly-assumed routes correctly `404`ing — the client has been realigned to
+all of this. What is **not** verified is an authenticated session end-to-end:
+no approved credentials existed for this pass, so the token response shape,
+protected-route payloads, refresh/logout behaviour under a live session, and
+every screen's real data path remain pending §5.1. Nothing in this report
+claims external bank connectivity was tested; `vaults` data is KoreNet ledger
+state, never bank-confirmed custody.
