@@ -19,10 +19,10 @@ public partial class TransferViewModel : ObservableObject
     private bool _isBusy;
 
     [ObservableProperty]
-    private Guid _fromVaultId;
+    private Vault? _fromVault;
 
     [ObservableProperty]
-    private Guid? _toVaultId;
+    private Vault? _toVault;
 
     [ObservableProperty]
     private string _toAddress = string.Empty;
@@ -87,13 +87,13 @@ public partial class TransferViewModel : ObservableObject
     [RelayCommand]
     private async Task CreateTransfer()
     {
-        if (FromVaultId == Guid.Empty || Amount <= 0)
+        if (FromVault is null || Amount <= 0)
         {
             await ShowAlert("Please fill in all required fields");
             return;
         }
 
-        if (ToVaultId == null && string.IsNullOrWhiteSpace(ToAddress))
+        if (ToVault is null && string.IsNullOrWhiteSpace(ToAddress))
         {
             await ShowAlert("Please specify destination vault or address");
             return;
@@ -104,8 +104,8 @@ public partial class TransferViewModel : ObservableObject
         {
             var transfer = new Transfer
             {
-                FromVaultId = FromVaultId,
-                ToVaultId = ToVaultId,
+                FromVaultId = FromVault.VaultId,
+                ToVaultId = ToVault?.VaultId,
                 ToAddress = ToAddress,
                 Amount = Amount,
                 Currency = SelectedCurrency,
@@ -138,7 +138,7 @@ public partial class TransferViewModel : ObservableObject
 
                 _draftScope = $"transfer-create:{Guid.NewGuid():N}";
                 ToAddress = string.Empty;
-                ToVaultId = null;
+                ToVault = null;
                 Amount = 0;
             }
             else
