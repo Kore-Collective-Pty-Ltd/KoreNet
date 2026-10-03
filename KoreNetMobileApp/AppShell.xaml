@@ -10,38 +10,32 @@
     <ShellContent
         Title="Dashboard"
         ContentTemplate="{DataTemplate local:DashboardPage}"
-        Route="dashboard"
-        Icon="dashboard.png" />
+        Route="dashboard" />
 
     <ShellContent
         Title="Vaults"
         ContentTemplate="{DataTemplate local:VaultPage}"
-        Route="vaults"
-        Icon="vault.png" />
+        Route="vaults" />
 
     <ShellContent
         Title="Payments"
         ContentTemplate="{DataTemplate local:PaymentPage}"
-        Route="payments"
-        Icon="payment.png" />
+        Route="payments" />
 
     <ShellContent
         Title="Transfers"
         ContentTemplate="{DataTemplate local:TransferPage}"
-        Route="transfers"
-        Icon="transfer.png" />
+        Route="transfers" />
 
     <ShellContent
         Title="Blockchain"
         ContentTemplate="{DataTemplate local:BlockchainPage}"
-        Route="blockchain"
-        Icon="blockchain.png" />
+        Route="blockchain" />
 
     <ShellContent
         Title="Settings"
         ContentTemplate="{DataTemplate local:SettingsPage}"
-        Route="settings"
-        Icon="settings.png" />
+        Route="settings" />
 
     <ShellContent
         Title="Orchestration"
