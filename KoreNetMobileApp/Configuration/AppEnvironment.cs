@@ -28,6 +28,9 @@ public sealed class MobileEnvironmentConfig
     public required AppEnvironment Environment { get; init; }
     public required string ApiBaseUrl { get; init; }
 
+    /// <summary>Identity service base URL (id.* host) — verified live 2026-10-03.</summary>
+    public required string IdentityBaseUrl { get; init; }
+
     /// <summary>
     /// Whether LICK request signing is mandatory for calls that declare they
     /// need it. Fail-closed: in non-development environments a missing key
@@ -45,42 +48,48 @@ public sealed class MobileEnvironmentConfig
         AppEnvironment.Local => new MobileEnvironmentConfig
         {
             Environment = environment,
-            ApiBaseUrl = "https://localhost:7001/api",
+            ApiBaseUrl = "https://localhost:7001/api/v1",
+            IdentityBaseUrl = "https://localhost:7001/api/v1",
             RequireLickSignature = false,
             RemoteConfigUrl = null
         },
         AppEnvironment.Development => new MobileEnvironmentConfig
         {
             Environment = environment,
-            ApiBaseUrl = "https://api.dev.korenet.cloud/api",
+            ApiBaseUrl = "https://api.dev.korenet.cloud/api/v1",
+            IdentityBaseUrl = "https://id.dev.korenet.cloud/api/v1",
             RequireLickSignature = true,
             RemoteConfigUrl = "https://api.dev.korenet.cloud/api/mobile/config"
         },
         AppEnvironment.Integration => new MobileEnvironmentConfig
         {
             Environment = environment,
-            ApiBaseUrl = "https://api.int.korenet.cloud/api",
+            ApiBaseUrl = "https://api.int.korenet.cloud/api/v1",
+            IdentityBaseUrl = "https://id.int.korenet.cloud/api/v1",
             RequireLickSignature = true,
             RemoteConfigUrl = "https://api.int.korenet.cloud/api/mobile/config"
         },
         AppEnvironment.Uat => new MobileEnvironmentConfig
         {
             Environment = environment,
-            ApiBaseUrl = "https://api.uat.korenet.cloud/api",
+            ApiBaseUrl = "https://api.uat.korenet.cloud/api/v1",
+            IdentityBaseUrl = "https://id.uat.korenet.cloud/api/v1",
             RequireLickSignature = true,
             RemoteConfigUrl = "https://api.uat.korenet.cloud/api/mobile/config"
         },
         AppEnvironment.Staging => new MobileEnvironmentConfig
         {
             Environment = environment,
-            ApiBaseUrl = "https://api.staging.korenet.cloud/api",
+            ApiBaseUrl = "https://api.staging.korenet.cloud/api/v1",
+            IdentityBaseUrl = "https://id.staging.korenet.cloud/api/v1",
             RequireLickSignature = true,
             RemoteConfigUrl = "https://api.staging.korenet.cloud/api/mobile/config"
         },
         AppEnvironment.Production => new MobileEnvironmentConfig
         {
             Environment = environment,
-            ApiBaseUrl = "https://api.korenet.cloud/api",
+            ApiBaseUrl = "https://api.korenet.cloud/api/v1",
+            IdentityBaseUrl = "https://id.korenet.cloud/api/v1",
             RequireLickSignature = true,
             RemoteConfigUrl = "https://api.korenet.cloud/api/mobile/config"
         },

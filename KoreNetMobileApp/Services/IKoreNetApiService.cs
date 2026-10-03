@@ -11,11 +11,11 @@ public interface IKoreNetApiService
 
     // Accounts, vaults & ledger
     Task<ApiResult<List<KoreAccount>>> GetAccountsAsync(CancellationToken cancellationToken = default);
-    Task<ApiResult<List<Vault>>> GetVaultsAsync(CancellationToken cancellationToken = default);
-    Task<ApiResult<Vault>> GetVaultByIdAsync(Guid vaultId, CancellationToken cancellationToken = default);
+    Task<ApiResult<VaultListResponse>> GetVaultsAsync(CancellationToken cancellationToken = default);
+    Task<ApiResult<Vault>> GetVaultByIdAsync(string vaultId, CancellationToken cancellationToken = default);
     Task<ApiResult<Vault>> CreateVaultAsync(string name, string currency, string idempotencyScope,
         CancellationToken cancellationToken = default);
-    Task<ApiResult<object>> FundVaultAsync(Guid vaultId, decimal amount, string currency,
+    Task<ApiResult<object>> FundVaultAsync(string vaultId, decimal amount, string currency,
         string idempotencyScope, CancellationToken cancellationToken = default);
     Task<ApiResult<List<LedgerEntry>>> GetLedgerEntriesAsync(LedgerKind? ledger = null,
         string? correlationId = null, string? uetr = null, CancellationToken cancellationToken = default);
