@@ -67,7 +67,17 @@ public partial class SettingsViewModel : ObservableObject
             if (success)
             {
                 await ShowAlert("Logged out successfully");
-                await Shell.Current.GoToAsync("//login");
+                try
+                {
+                    await Shell.Current.GoToAsync("//login");
+                }
+                catch (Exception)
+                {
+                    // No login route exists yet (enrolment/login UI is
+                    // outstanding work — see readiness report). Fall back to
+                    // the shell root so logout can't strand the user.
+                    await Shell.Current.GoToAsync("//dashboard");
+                }
             }
         }
         catch (Exception ex)
