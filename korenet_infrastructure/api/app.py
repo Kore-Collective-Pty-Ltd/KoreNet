@@ -2451,10 +2451,15 @@ def create_app(
     fx_engine = MultiCurrencySettlementEngine()
 
     # Feature 8: Authentication & Authorization
+    # Persistence: users and audit events survive pod restarts via the
+    # auth_users / auth_events tables (get_database(module="auth")). When no
+    # connection string is configured the database falls back to its volatile
+    # dev store and behavior is unchanged.
     auth_engine = KoreNetAuth(
         secret_key=os.environ.get("KORENET_JWT_SECRET")
         or os.environ.get("JWT__SecretKey")
         or "",
+        database=get_database(module="auth"),
     )
     # Create default admin user if none exists
     if not auth_engine.list_users():
@@ -4021,6 +4026,38 @@ def create_app(
             description="Role (ADMIN, OPERATOR, VIEWER, API_CLIENT, AUDITOR)",
         )
 
+    class CreateMobileUserRequest(BaseModel):
+        """Mobile user provisioning request.
+
+        A mobile principal is never standalone: it must be linked to an
+        existing, active KoreNet system user it acts on behalf of.
+        """
+
+        username: str = Field(..., description="Mobile username")
+        password: str = Field(..., description="Initial password")
+        email: str = Field(default="", description="Email")
+        role: str = Field(
+            default="VIEWER",
+            description="Mobile role — VIEWER or OPERATOR only (least privilege)",
+        )
+        linked_system_user_id: str = Field(
+            ...,
+            description="user_id or username of the KoreNet system principal this mobile user acts for",
+        )
+        tenant_id: str = Field(default="", description="Tenant scope")
+        allowed_entities: List[str] = Field(
+            default_factory=list,
+            description="Entity IDs this principal may act on behalf of (empty = no entity scope granted)",
+        )
+        device_enrollment_required: bool = Field(
+            default=True,
+            description="Require device enrollment before the account is treated as fully activated",
+        )
+        expires_at: str = Field(
+            default="",
+            description="Optional ISO-8601 account expiry / review date",
+        )
+
     @app.post("/api/v1/auth/login", tags=["Authentication"])
     def auth_login(request: LoginRequest) -> Dict[str, Any]:
         """Authenticate and get JWT token pair."""
@@ -4064,6 +4101,41 @@ def create_app(
                 password=request.password,
                 email=request.email,
                 role=role,
+            )
+            return user.to_dict()
+        except AuthenticationError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @app.post("/api/v1/auth/mobile-users", tags=["Authentication"])
+    async def create_mobile_user(
+        request: CreateMobileUserRequest,
+        caller: Dict[str, Any] = Depends(auth_mw.require_permission("user:manage")),
+    ) -> Dict[str, Any]:
+        """Provision a mobile user linked to an existing system principal.
+
+        Least-privilege: only VIEWER and OPERATOR roles are permitted; the
+        linked system user must already exist and be active. The caller's
+        identity is recorded as created_by for audit.
+        """
+        try:
+            role = Role(request.role)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid role: {request.role}. Valid: {[r.value for r in Role]}",
+            )
+        try:
+            user = auth_engine.create_mobile_user(
+                username=request.username,
+                password=request.password,
+                email=request.email,
+                role=role,
+                linked_system_user_id=request.linked_system_user_id,
+                tenant_id=request.tenant_id,
+                allowed_entities=request.allowed_entities,
+                device_enrollment_required=request.device_enrollment_required,
+                expires_at=request.expires_at,
+                created_by=str(caller.get("username", "")),
             )
             return user.to_dict()
         except AuthenticationError as e:
