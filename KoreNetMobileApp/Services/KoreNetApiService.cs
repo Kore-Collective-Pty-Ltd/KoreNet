@@ -122,18 +122,43 @@ public class KoreNetApiService : IKoreNetApiService
         CancellationToken cancellationToken = default) =>
         _client.GetAsync<PaymentConfirmation>($"confirmations/payments/{Uri.EscapeDataString(paymentId)}", cancellationToken);
 
+    /// <summary>Verified route family (403 = exists, policy-gated).</summary>
+    public Task<ApiResult<List<PaymentConfirmation>>> GetConfirmationsListAsync(
+        CancellationToken cancellationToken = default) =>
+        GetListAsync<PaymentConfirmation>("confirmations", "confirmations", "items", cancellationToken);
+
     public Task<ApiResult<SettlementRecord>> GetSettlementStatusAsync(string instructionId,
         CancellationToken cancellationToken = default) =>
         _client.GetAsync<SettlementRecord>($"settlement/instructions/{Uri.EscapeDataString(instructionId)}", cancellationToken);
+
+    /// <summary>Verified route (200 anonymous). Never claim settlement is proven from this — it is KoreNet-side state.</summary>
+    public Task<ApiResult<List<SettlementRecord>>> GetSettlementsAsync(
+        CancellationToken cancellationToken = default) =>
+        GetListAsync<SettlementRecord>("settlements", "settlements", "items", cancellationToken);
+
+    public Task<ApiResult<SettlementRecord>> GetSettlementByIdAsync(string settlementId,
+        CancellationToken cancellationToken = default) =>
+        _client.GetAsync<SettlementRecord>($"settlements/{Uri.EscapeDataString(settlementId)}", cancellationToken);
 
     public Task<ApiResult<List<ReconciliationRecord>>> GetReconciliationExceptionsAsync(
         CancellationToken cancellationToken = default) =>
         GetListAsync<ReconciliationRecord>("reconciliation/exceptions", "exceptions", "items", cancellationToken);
 
+    /// <summary>
+    /// Verified family: chain data lives under `chain/*` (401 = gated).
+    /// `blockchain/*` returned 404 in the probe.
+    /// </summary>
     public Task<ApiResult<List<BlockchainTransaction>>> GetBlockchainTransactionsAsync(string network,
         CancellationToken cancellationToken = default) =>
-        _client.GetAsync<List<BlockchainTransaction>>(
-            $"blockchain/transactions?network={Uri.EscapeDataString(network)}", cancellationToken);
+        GetListAsync<BlockchainTransaction>(
+            $"chain/transactions?network={Uri.EscapeDataString(network)}", "transactions", "items", cancellationToken);
+
+    public Task<ApiResult<BlockchainTransaction>> GetChainTransactionAsync(string transactionId,
+        CancellationToken cancellationToken = default) =>
+        _client.GetAsync<BlockchainTransaction>($"chain/transactions/{Uri.EscapeDataString(transactionId)}", cancellationToken);
+
+    public Task<ApiResult<List<string>>> GetChainNetworksAsync(CancellationToken cancellationToken = default) =>
+        GetListAsync<string>("chain/networks", "networks", "items", cancellationToken);
 
     /// <summary>
     /// Broadcast request. Only a response containing a real transaction hash
@@ -142,14 +167,25 @@ public class KoreNetApiService : IKoreNetApiService
     public Task<ApiResult<BlockchainTransaction>> SendBlockchainTransactionAsync(string network,
         string fromAddress, string toAddress, decimal amount, string idempotencyScope,
         CancellationToken cancellationToken = default) =>
-        _client.PostAsync<BlockchainTransaction>("blockchain/send",
+        _client.PostAsync<BlockchainTransaction>("chain/send",
             new { network, fromAddress, toAddress, amount }, idempotencyScope,
             requireLick: true, cancellationToken);
 
-    public Task<ApiResult<int>> GetConfirmationsAsync(string network, string transactionHash,
-        CancellationToken cancellationToken = default) =>
-        _client.GetAsync<int>($"blockchain/{Uri.EscapeDataString(network)}/confirmations/{Uri.EscapeDataString(transactionHash)}",
+    public async Task<ApiResult<int>> GetConfirmationsAsync(string network, string transactionHash,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _client.GetAsync<JsonElement>(
+            $"chain/confirmations/{Uri.EscapeDataString(transactionHash)}?network={Uri.EscapeDataString(network)}",
             cancellationToken);
+        if (!result.Success) return ApiResult<int>.Fail(result.Error!);
+        var el = result.Data;
+        if (el.ValueKind == JsonValueKind.Number && el.TryGetInt32(out var n))
+            return ApiResult<int>.Ok(n);
+        if (el.ValueKind == JsonValueKind.Object && el.TryGetProperty("confirmations", out var c) && c.TryGetInt32(out n))
+            return ApiResult<int>.Ok(n);
+        return ApiResult<int>.Fail(new KoreNetError(ApiErrorKind.Server,
+            "Unparseable confirmations response", "Received an unexpected response from KoreNet services."));
+    }
 
     public Task<ApiResult<object>> CreateEscrowAsync(Guid transactionId, decimal amount, string currency,
         string idempotencyScope, CancellationToken cancellationToken = default) =>
@@ -255,4 +291,39 @@ public class KoreNetApiService : IKoreNetApiService
         var result = await _client.GetBytesAsync(documentUrl, cancellationToken);
         return result.Success ? result.Data : null;
     }
+
+    // ---------- Mobile platform (routes verified auth-gated 2026-10-03) ----------
+
+    public Task<ApiResult<MobileConfigResponse>> GetRemoteConfigAsync(CancellationToken cancellationToken = default) =>
+        _client.GetAsync<MobileConfigResponse>("mobile/config", cancellationToken);
+
+    /// <summary>
+    /// Device enrolment — the path that provisions this device's LICK signing
+    /// key. Until enrolment succeeds, LICK-protected mutations fail closed.
+    /// </summary>
+    public Task<ApiResult<DeviceEnrolmentResponse>> EnrollDeviceAsync(DeviceEnrolmentRequest request,
+        string idempotencyScope, CancellationToken cancellationToken = default) =>
+        _client.PostAsync<DeviceEnrolmentResponse>("devices/enroll", request, idempotencyScope,
+            requireLick: false, cancellationToken);
+
+    public Task<ApiResult<DeviceEnrolmentResponse>> GetDeviceEnrolmentStatusAsync(
+        CancellationToken cancellationToken = default) =>
+        _client.GetAsync<DeviceEnrolmentResponse>("devices/enroll/status", cancellationToken);
+
+    public Task<ApiResult<List<KoreNotification>>> GetNotificationsAsync(CancellationToken cancellationToken = default) =>
+        GetListAsync<KoreNotification>("notifications", "notifications", "items", cancellationToken);
+
+    public Task<ApiResult<object>> RegisterPushTokenAsync(PushRegistration registration,
+        string idempotencyScope, CancellationToken cancellationToken = default) =>
+        _client.PostAsync<object>("push/register", registration, idempotencyScope,
+            requireLick: false, cancellationToken);
+
+    /// <summary>
+    /// Cross-module orchestration. State-changing: always idempotency-scoped
+    /// and LICK-signed; the caller must surface Indeterminate outcomes honestly.
+    /// </summary>
+    public Task<ApiResult<WorkflowExecutionResult>> ExecuteWorkflowAsync(WorkflowExecutionRequest request,
+        string idempotencyScope, CancellationToken cancellationToken = default) =>
+        _client.PostAsync<WorkflowExecutionResult>("workflows/execute", request, idempotencyScope,
+            requireLick: true, cancellationToken);
 }

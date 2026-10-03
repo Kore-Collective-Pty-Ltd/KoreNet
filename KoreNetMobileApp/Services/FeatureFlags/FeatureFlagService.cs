@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 using KoreNetMobileApp.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -86,8 +87,20 @@ public sealed class FeatureFlagService : IFeatureFlagService
 
         try
         {
-            var remote = await _httpClient.GetFromJsonAsync<Dictionary<string, bool>>(
+            // The endpoint is auth-gated (401) and may return either a bare
+            // flag map or the {featureFlags:{…}} envelope — accept both, fail
+            // to compiled defaults on any other shape.
+            var json = await _httpClient.GetFromJsonAsync<System.Text.Json.JsonElement>(
                 _config.RemoteConfigUrl, cancellationToken);
+            Dictionary<string, bool>? remote = null;
+            if (json.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                if (json.TryGetProperty("featureFlags", out var inner)
+                    && inner.ValueKind == System.Text.Json.JsonValueKind.Object)
+                    remote = inner.Deserialize<Dictionary<string, bool>>();
+                else
+                    remote = json.Deserialize<Dictionary<string, bool>>();
+            }
             if (remote is null) return;
 
             foreach (var (name, enabled) in remote)
