@@ -72,6 +72,10 @@ public partial class PaymentViewModel : ObservableObject
             Vaults.Clear();
             foreach (var vault in vaults) Vaults.Add(vault);
         }
+        catch (Exception ex)
+        {
+            await ShowAlert($"Could not load payments: {ex.Message}");
+        }
         finally
         {
             IsBusy = false;
@@ -157,11 +161,16 @@ public partial class PaymentViewModel : ObservableObject
     [RelayCommand]
     private async Task RefreshPayments() => await LoadPayments();
 
-    private async Task ShowAlert(string message)
+    [RelayCommand]
+    private async Task ViewDetails(Payment payment)
     {
-        if (Application.Current?.MainPage != null)
-        {
-            await Application.Current.MainPage.DisplayAlert("Payments", message, "OK");
-        }
+        if (payment is null) return;
+        await Shell.Current.GoToAsync($"paymentdetail?paymentId={payment.Id}");
+    }
+
+    private static Task ShowAlert(string message)
+    {
+        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+        return page is null ? Task.CompletedTask : page.DisplayAlertAsync("Payments", message, "OK");
     }
 }

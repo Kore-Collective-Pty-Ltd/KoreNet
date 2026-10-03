@@ -21,9 +21,16 @@ public class Vault
     
     [JsonPropertyName("status")]
     public string Status { get; set; } = "Active";
-    
+
+    [JsonPropertyName("provenance")]
+    public DataProvenance? Provenance { get; set; }
+
     [JsonPropertyName("createdAt")]
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>Source-labelled balance provenance — e.g. "KoreNet ledger", never bare "confirmed".</summary>
+    [JsonIgnore]
+    public string ProvenanceLabel => ProvenanceDisplay.ToLabel(Provenance);
 }
 
 public class Payment
@@ -54,9 +61,22 @@ public class Payment
     
     [JsonPropertyName("createdAt")]
     public DateTime CreatedAt { get; set; }
-    
+
     [JsonPropertyName("pdfUrl")]
     public string? PdfUrl { get; set; }
+
+    [JsonPropertyName("provenance")]
+    public DataProvenance? Provenance { get; set; }
+
+    [JsonPropertyName("transitions")]
+    public List<StatusTransition> Transitions { get; set; } = new();
+
+    /// <summary>Canonical lifecycle status mapped from the backend wire value.</summary>
+    [JsonIgnore]
+    public PaymentStatusDescriptor StatusInfo => PaymentStatusCatalog.Describe(PaymentStatusCatalog.FromWire(Status));
+
+    [JsonIgnore]
+    public string ProvenanceLabel => ProvenanceDisplay.ToLabel(Provenance);
 }
 
 public class Transfer
@@ -90,9 +110,15 @@ public class Transfer
     
     [JsonPropertyName("transactionHash")]
     public string? TransactionHash { get; set; }
-    
+
+    [JsonPropertyName("transitions")]
+    public List<StatusTransition> Transitions { get; set; } = new();
+
     [JsonPropertyName("createdAt")]
     public DateTime CreatedAt { get; set; }
+
+    [JsonIgnore]
+    public PaymentStatusDescriptor StatusInfo => PaymentStatusCatalog.Describe(PaymentStatusCatalog.FromWire(Status));
 }
 
 public class BlockchainTransaction
