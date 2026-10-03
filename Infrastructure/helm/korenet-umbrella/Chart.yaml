@@ -1492,3 +1492,11 @@ dependencies:
   version: 1.0.0
   repository: file://./charts/teams-approval-integration
   condition: teams-approval-integration.enabled
+- name: ksscp-functions
+  version: 7.7.7
+  repository: file://./charts/ksscp-functions
+  condition: ksscp-functions.enabled
+- name: ksscp-sidecar
+  version: 7.7.7
+  repository: file://./charts/ksscp-sidecar
+  condition: ksscp-sidecar.enabled
