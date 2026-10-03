@@ -24,32 +24,69 @@ Status semantics observed:
 
 ## Exists but protected (401/403)
 
-| Route | Host | Observed |
-|---|---|---|
-| `GET /api/v1/payments` | api | 403 |
-| `POST /api/v1/payments/create` | api | 403 |
-| `POST /api/v1/vaults/create` | api | 403 |
-| `POST /api/v1/transfers/create` | api | 401 |
-| `POST /api/v1/escrow/create` | api | 401 |
-| `GET /api/v1/approvals/pending` | api | 403 |
-| `GET /api/v1/reconciliation/exceptions` | api | 403 |
-| `GET /api/v1/documents` (list surface) | api | 401 |
-| `POST /api/v1/auth/refresh`, `/api/v1/auth/logout` | api/id | 401 |
+All under `api.korenet.cloud/api/v1`:
+
+| Route | Observed |
+|---|---|
+| `GET accounts` | 401 |
+| `GET organisations`, `GET organizations` | 401 (both spellings handled) |
+| `GET user/profile`, `GET users/profile`, `GET me` | 401 (ambiguous which is canonical) |
+| `GET payments` / `POST payments/create` | 403 |
+| `GET payments/{id}` / `POST payments/{id}/approve` | 403 |
+| `POST transfers/create` | 401 |
+| `POST vaults/create`, `GET vaults/{id}`, `POST vaults/{id}/fund` | 403 |
+| `GET beneficiaries`, `POST beneficiaries/create` | 401 |
+| `GET approvals/pending`, `POST approvals/{id}/decision` | 403 |
+| `GET ledgerentries`, `GET ledger-entries` | 403 |
+| `GET confirmations`, `GET confirmations/payments/{id}` | 403 |
+| `GET settlement/instructions/{id}`, `GET settlement/status/{id}` | 403 |
+| `GET settlements/{id}` | 403 |
+| `GET reconciliation/exceptions` | 403 |
+| `GET documents`, `GET documents/list` | 401 |
+| `POST escrow/create`, `GET escrow/{id}/status`, `POST escrow/{id}/release`, `POST escrow/{id}/refund` | 401 |
+| `GET chain/transactions`, `POST chain/send`, `POST chain/broadcast`, `GET chain/confirmations/{hash}`, `GET chain/networks`, `GET chain/transactions/{id}` | 401 |
+| `GET observability/health|metrics|events|traces|ledger-sync` | 401 |
+| `GET mobile/config` | 401 |
+| `POST devices/enroll`, `GET devices/enroll/status` | 401 |
+| `GET notifications`, `POST push/register` | 401 |
+| `POST workflows/execute` | 401 |
+| `GET openapi.json` | 401 — spec itself is auth-gated |
 
 `403` responses prove the route exists — the denial is policy (LICK signing,
 acting entity, or role). Do not render these as empty success states.
+
+## Verified open (200 anonymous)
+
+| Route | Result |
+|---|---|
+| `GET /api/v1/vaults` | paginated envelope |
+| `GET /api/v1/settlements` | open list |
 
 ## Does not exist (404 in probe)
 
 | Assumed route | Correction |
 |---|---|
-| `accounts` (unprefixed) | needs `/api/v1/…` confirmation |
-| `organisations` (unprefixed) | needs confirmation |
-| `documents` (unprefixed) | `/api/v1/documents*` returns 401 — exists under v1 |
-| `ledger/entries` (unprefixed) | client now calls `ledgerentries` under v1 — unverified |
-| `user/profile` | unverified — profile is currently decoded from JWT claims |
-| `vault/list`, `payments/list` (unprefixed) | replaced by `v1/vaults`, `v1/payments` |
-| `/auth/logout` (unprefixed) | replaced by `v1/auth/logout` — still unverified under auth |
+| `blockchain/transactions`, `blockchain/transaction` | family lives under `chain/*` |
+| `ledger/entries` (nested) | use `ledgerentries` / `ledger-entries` |
+| `/v1/*` without `/api` prefix | base is `/api/v1` |
+| `/api/krpt/trigger` on sentinelapi | KRPT trigger surface not hosted there |
+| `/api/portal/notifications`, `/api/v1/tenants/portal/*` on sentinelapi | in OpenAPI spec but 404 anonymous — unverified |
+
+## Sentinel / tenant-portal host (sentinelapi.korenet.cloud)
+
+Separate host — "KoreNet Tenant Portal" 7.7.12, healthy (postgres+redis,
+production mode). `sentinel.korenet.cloud` is a second, minimal host
+(dashboard service — bare `Healthy`, no OpenAPI).
+
+| Route | Observed |
+|---|---|
+| `GET /health`, `GET /api/health`, `GET /healthz` | 200 — `{"status":"ok","version":"7.7.12"}` |
+| `GET /` | 200 |
+| `GET /docs`, `GET /openapi.json` | 200 — full spec served |
+| `GET /api/sentinel/events` | 500 — exists; auth/param dependent |
+| `GET /sentinel` | 303 → sign-in (cookie-auth page) |
+| `GET /api/portal/*`, `GET /api/v1/tenants/portal/*` | 404 anonymous — in spec, unverified |
+| `POST /api/krpt/trigger` | 404 — **the KRPT trigger engine is elsewhere; SentinelMobileApp's default base URL is wrong for KRPT** |
 
 ## Client adaptations made
 
@@ -68,8 +105,11 @@ acting entity, or role). Do not render these as empty success states.
 ## Pending (authenticated run required)
 
 - Real token response shape from a successful login
-- `accounts`, `organisations`, `beneficiaries`, `settlement/*`, `blockchain/*`,
-  `ledgerentries` canonical paths and payloads under a live session
+- Payload shapes for every 401/403 route (names verified; bodies not)
+- Canonical profile path among `user/profile`, `users/profile`, `me`
+- Canonical org path among `organisations`/`organizations`
 - Logout semantics under a live session
 - Idempotency-Key and LICK header acceptance server-side
 - `provenance` block emission
+- Where the KRPT trigger engine actually lives (not on sentinelapi)
+- Sentinel portal feeds under authenticated session (spec vs deployed version)
