@@ -82,7 +82,7 @@ verified before any financial release.
 | E2E tests | **NOT IMPLEMENTED** | critical journeys listed in testing.md |
 | Contract tests | **NOT IMPLEMENTED** | schema drift currently → parse error |
 | Certificate pinning | **NOT IMPLEMENTED** | gated on pin-rotation runbook |
-| Root/jailbreak telemetry | **NOT IMPLEMENTED** | |
+| Root/jailbreak telemetry | **PARTIAL** | su/test-keys/root-manager signals surfaced in Settings; not yet emitted to backend telemetry |
 | App-store assets | **NOT IMPLEMENTED** | pending per store-submission-status.json |
 
 ## 4. Security posture
