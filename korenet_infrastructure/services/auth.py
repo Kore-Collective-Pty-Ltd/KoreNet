@@ -428,6 +428,7 @@ class KoreNetAuth:
         self._revoked_tokens: Set[str] = set()
         self._refresh_tokens: Dict[str, str] = {}  # jti -> user_id
         self._events: List[AuthEvent] = []
+        self._last_state_load: float = 0.0
         self._load_users()
         logger.info("KoreNetAuth initialized")
 
@@ -480,6 +481,23 @@ class KoreNetAuth:
                     self._refresh_tokens[str(t["token_id"])] = user_id
         except Exception as exc:
             logger.warning("auth_tokens load failed (refresh is per-replica): %s", exc)
+        self._last_state_load = time.time()
+
+    def _maybe_refresh_state(self) -> None:
+        """Reload users + refresh tokens from the DB on a lookup miss.
+
+        Multiple replicas AND multiple uvicorn workers each hold in-memory
+        state; without this, a principal created on worker A is invisible to
+        worker B until restart. Throttled so a miss costs at most one DB read
+        every few seconds per process.
+        """
+        if self._db is None:
+            return
+        now = time.time()
+        if now - self._last_state_load < 5.0:
+            return
+        self._last_state_load = now
+        self._load_users()
 
     def _persist_user(self, user: User) -> None:
         if self._db is None:
@@ -629,10 +647,18 @@ class KoreNetAuth:
 
     def get_user(self, user_id: str) -> Optional[User]:
         """Get user by ID."""
-        return self._users.get(user_id)
+        user = self._users.get(user_id)
+        if user is None:
+            self._maybe_refresh_state()
+            user = self._users.get(user_id)
+        return user
 
     def get_user_by_username(self, username: str) -> Optional[User]:
         """Get user by username."""
+        for user in self._users.values():
+            if user.username == username:
+                return user
+        self._maybe_refresh_state()
         for user in self._users.values():
             if user.username == username:
                 return user
@@ -775,6 +801,10 @@ class KoreNetAuth:
             raise AuthenticationError("Not a refresh token")
 
         user_id = self._refresh_tokens.get(payload.jti)
+        if not user_id:
+            # The issuing worker/replica may differ — check persisted state.
+            self._maybe_refresh_state()
+            user_id = self._refresh_tokens.get(payload.jti)
         if not user_id:
             raise AuthenticationError("Refresh token not recognized")
 
