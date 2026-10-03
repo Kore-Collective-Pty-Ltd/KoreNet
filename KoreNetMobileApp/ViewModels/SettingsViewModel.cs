@@ -10,6 +10,7 @@ public partial class SettingsViewModel : ObservableObject
     private readonly IAuthenticationService _authService;
     private readonly IServiceProvider _services;
     private readonly IActingEntityService _entity;
+    private readonly IDeviceIntegrityService _deviceIntegrity;
     private readonly Configuration.MobileEnvironmentConfig _env;
 
     [ObservableProperty]
@@ -41,14 +42,23 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private Models.OrganisationContext? _selectedOrganisation;
 
+    [ObservableProperty]
+    private string _deviceIntegrityText = "Checking…";
+
     public SettingsViewModel(IAuthenticationService authService, IServiceProvider services,
-        IActingEntityService entity, Configuration.MobileEnvironmentConfig env)
+        IActingEntityService entity, IDeviceIntegrityService deviceIntegrity,
+        Configuration.MobileEnvironmentConfig env)
     {
         _authService = authService;
         _services = services;
         _entity = entity;
+        _deviceIntegrity = deviceIntegrity;
         _env = env;
         _environment = env.Environment.ToString();
+        var signals = _deviceIntegrity.DetectSignals();
+        DeviceIntegrityText = signals.Count == 0
+            ? "No risk signals detected"
+            : $"Risk signals: {string.Join(", ", signals)}";
         _entity.EntityChanged += (_, _) => RefreshEntityState();
         LoadUserInfo();
         LoadBuildVariant();
