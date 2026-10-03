@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <!-- Test sources -->
-    <Compile Include="**/*.cs" />
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
 
     <!-- App sources under test (pure C#, platform-free) -->
     <Compile Include="..\KoreNetMobileApp\Models\Provenance.cs" />
