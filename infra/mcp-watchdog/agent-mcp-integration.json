@@ -431,16 +431,16 @@
       "healthEndpoint": "https://mcp-foundry-toolkit.korenet.cloud/health",
       "applyToAgents": "all"
     },
-    "postgres-mcp": {
+    "sql-mcp": {
       "type": "http",
-      "url": "https://mcp-postgres.korenet.cloud/mcp",
+      "url": "https://mcp-sql.korenet.cloud/mcp",
       "tools": [
-        "postgres.query",
-        "postgres.listSchemas",
-        "postgres.listTables",
-        "postgres.describeTable"
+        "sql.query",
+        "sql.listSchemas",
+        "sql.listTables",
+        "sql.describeTable"
       ],
-      "healthEndpoint": "https://mcp-postgres.korenet.cloud/health",
+      "healthEndpoint": "https://mcp-sql.korenet.cloud/health",
       "applyToAgents": "all"
     },
     "sentinel-mcp": {
@@ -489,7 +489,7 @@
         "memory",
         "sequential-thinking",
         "fabric-proxy-mcp",
-        "postgres-mcp",
+        "sql-mcp",
         "redis-mcp"
       ]
     },
@@ -526,7 +526,7 @@
         "memory",
         "sequential-thinking",
         "fabric-proxy-mcp",
-        "postgres-mcp",
+        "sql-mcp",
         "redis-mcp"
       ]
     },
@@ -543,7 +543,7 @@
         "memory",
         "sequential-thinking",
         "fabric-proxy-mcp",
-        "postgres-mcp",
+        "sql-mcp",
         "redis-mcp"
       ]
     },
@@ -567,7 +567,7 @@
         "memory",
         "sequential-thinking",
         "fabric-proxy-mcp",
-        "postgres-mcp",
+        "sql-mcp",
         "redis-mcp"
       ]
     },
