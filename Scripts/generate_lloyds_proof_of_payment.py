@@ -51,14 +51,8 @@ def build_lloyds_proof_of_payment_pdf(
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import (
-        KeepTogether,
-        Paragraph,
-        SimpleDocTemplate,
-        Spacer,
-        Table,
-        TableStyle,
-    )
+    from reportlab.platypus import (KeepTogether, Paragraph, SimpleDocTemplate,
+                                    Spacer, Table, TableStyle)
 
     lloyds_green = colors.HexColor("#006A4D")
     lloyds_dark = colors.HexColor("#003B2B")

@@ -74,11 +74,7 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from execute_investec_account_closures_marjorie_bingham_attorneys_trust import (  # noqa: E402
-    API_BASE_URL,
-    API_ROOT,
-    _post,
-    make_headers,
-)
+    API_BASE_URL, API_ROOT, _post, make_headers)
 
 logging.basicConfig(
     level=logging.INFO,

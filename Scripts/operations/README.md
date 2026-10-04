@@ -222,7 +222,7 @@ See `example_settlement.json` for a complete reference. Key fields:
    ```bash
    # Configure kubectl for KoreNet AKS cluster
    az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
-   
+
    # Verify access
    kubectl get ns korenet
    kubectl get deployments -n korenet
@@ -240,7 +240,7 @@ See `example_settlement.json` for a complete reference. Key fields:
    # Generate superadmin JWT token
    cd /home/ubuntu/repos/KoreNet
    python3 Scripts/generate_superadmin_jwt.py
-   
+
    # Export token
    export KORENET_PROD_TOKEN="<generated-token>"
    ```
