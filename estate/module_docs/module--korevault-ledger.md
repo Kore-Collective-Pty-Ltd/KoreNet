@@ -1,6 +1,6 @@
 # korevault-ledger
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T20:33:49.004945+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T21:27:07.639875+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | edge |
 | Family | KoreVault |
 | Path | `charts/korevault-ledger` |
-| Files / size | 4 / 3261 B |
+| Files / size | 4 / 3223 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | custody-treasury, ledger-chain-bridge |
