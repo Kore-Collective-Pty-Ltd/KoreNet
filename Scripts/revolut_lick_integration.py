@@ -13,19 +13,11 @@ LICK Forms Implemented:
 6. LICK Fund Dissolution - Rollback authorization with signature verification
 
 Usage:
-<<<<<<< Updated upstream
     python3 Scripts/revolut_lick_integration.py --operation transfer --amount 150000 --currency EUR
     python3 Scripts/revolut_lick_integration.py --operation fx --from-currency USD --to-currency EUR --amount 100000
     python3 Scripts/revolut_lick_integration.py --operation accounts
     python3 Scripts/revolut_lick_integration.py --operation health
     python3 Scripts/revolut_lick_integration.py --operation all-lick-demo
-=======
-    python3 scripts/revolut_lick_integration.py --operation transfer --amount 150000 --currency EUR
-    python3 scripts/revolut_lick_integration.py --operation fx --from-currency USD --to-currency EUR --amount 100000
-    python3 scripts/revolut_lick_integration.py --operation accounts
-    python3 scripts/revolut_lick_integration.py --operation health
-    python3 scripts/revolut_lick_integration.py --operation all-lick-demo
->>>>>>> Stashed changes
 
 Author: KoreNet LICK Integration System
 """
@@ -37,24 +29,24 @@ import json
 import os
 import sys
 import uuid
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # PDF generation
 try:
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import letter, A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
     )
 
     REPORTLAB_AVAILABLE = True
