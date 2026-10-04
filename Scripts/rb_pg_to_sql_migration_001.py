@@ -1,0 +1,1257 @@
+"""RB-PG-TO-SQL-MIGRATION-001 — OmegaFinal DC8: PostgreSQL -> Azure SQL
+domain data migration.
+
+Copies declared source tables from PostgreSQL (READ ONLY) into the EF-owned
+Azure SQL target surface. Copy only — this runbook never cuts authority,
+never writes to Postgres, never issues DDL (schemas are
+db/azure-sql/001_schemas.sql, tables are KoreNetSqlDbContext migrations or
+generated consolidation DDL under db/azure-sql/).
+
+Sources may span many databases on the source server: each spec entry may
+carry sourceDb; a pooled read-only connection is opened per database. The
+hand-declared DOMAIN_MIGRATIONS may be extended with a generated spec via
+parameters.specFile (repo-relative path to a consolidated.spec.json);
+duplicate (sourceDb, source, target) entries are dropped.
+
+Fail-closed doctrine (A42):
+- money travels as Decimal; float-sourced values are copied via exact repr
+  AND recorded as DATA_QUALITY exceptions — never rounded or re-derived
+- identifiers are never regenerated; deterministic source keys are reused
+- rows that cannot satisfy target constraints are exceptions, not repairs
+- settlement rows may claim FINAL/ACKNOWLEDGED only with a linked bank
+  acknowledgement (target check constraint enforces; we never bypass)
+- internally generated acknowledgements carry is_internally_generated=1
+
+execute=false (default) emits a full migration plan JSON to stdout and
+touches nothing. execute=true performs the gated copy with a commit per
+table (natural-key dedup makes every table idempotent for retry) and emits
+a hash-addressed evidence pack under KORENET_EVIDENCE_DIR.
+
+Required env:
+  KORENET_RUNBOOK_PARAMETERS  JSON (executionIntentObject, domain, execute,
+                              backupEvidenceSha256, schemaReadinessEvidenceSha256,
+                              targetServer, targetDatabase, correlationId,
+                              idempotencyKey, evidenceDir)
+  KORENET_PG_CONNECTION_STRING   source (session forced read-only)
+  KORENET_SQL_CONNECTION_STRING  target ODBC string (or Entra az-token path)
+  KORENET_CORRELATION_ID
+  KORENET_EVIDENCE_DIR
+"""
+
+import hashlib
+import itertools
+import json
+import os
+import struct
+import subprocess
+import sys
+import time
+import urllib.parse
+from datetime import datetime, timezone, date, timedelta
+from decimal import Decimal
+from pathlib import Path
+
+RUNBOOK_ID = "RB-PG-TO-SQL-MIGRATION-001"
+REQUESTED_ACTION = "MIGRATE_POSTGRES_TO_SQL"
+DISABLE_ENV = "KORENET_DISABLE_RB_PG_TO_SQL_MIGRATION_001"
+
+BATCH_SIZE = 500
+PG_STATEMENT_TIMEOUT_MS = 600000
+
+# Check-constraint vocabularies owned by the EF model
+# (src/KoreNet.AzureSql). A value outside the list is a row-level exception —
+# the row is skipped and reported, never coerced.
+TARGET_ENUMS = {
+    "tier": {"DEFENSIBLE", "UNPOSTED", "IMPLAUSIBLE", "UNCLASSIFIED"},
+    "charge_bearer": {"OUR", "SHA", "BEN"},
+    "side": {"CREDIT", "DEBIT"},
+    "direction": {"DEBIT", "CREDIT"},
+    "purpose": {"SAFEGUARDING", "OPERATIONAL", "SETTLEMENT", "NOSTRO", "SUSPENSE", "FEE"},
+    "state": {"PENDING", "SUBMITTED", "ACKNOWLEDGED", "FINAL", "REJECTED", "RETURNED",
+              "OPEN", "INVESTIGATING", "RESOLVED", "WRITTEN_OFF"},
+    "outcome": {"INGESTED", "NO_STATEMENT", "UNBALANCED", "PARSE_FAILED",
+                "TRANSPORT_FAILED", "NOT_CONFIGURED"},
+    "provenance": {"EXTERNAL_BANK", "EXTERNAL_PROVIDER", "INTERNAL_GENERATED", "DERIVED"},
+    "reporting_state": {"CODE_DEFINED", "RESOURCE_DISCOVERED", "RESOURCE_PROVISIONED",
+                        "RESOURCE_HEALTHY", "RESOURCE_CERTIFIED",
+                        "BLOCKED_BY_EXTERNAL_DEPENDENCY"},
+    "signer_kind": {"HUMAN", "AUTOMATED"},
+    "severity": {"BLOCKING", "HIGH", "MEDIUM", "LOW"},
+    "compliance_status": {"PENDING", "PASS", "FAIL", "ERROR"},
+}
+
+# settlement.payment.current_state -> settlement.settlements.state when bank
+# acknowledgement evidence is NOT linked. FINAL/ACKNOWLEDGED are unreachable
+# without ack evidence — never manufactured.
+SETTLEMENT_STATE_FALLBACK = {
+    "SETTLED": "SUBMITTED",
+    "SETTLED_INTERNAL": "SUBMITTED",
+    "SUBMITTED": "SUBMITTED",
+    "PENDING": "PENDING",
+    "REJECTED": "REJECTED",
+    "RETURNED": "RETURNED",
+}
+SETTLEMENT_STATE_WITH_ACK = {
+    "SETTLED": "FINAL",
+    "SETTLED_INTERNAL": "FINAL",
+    "ACKNOWLEDGED": "ACKNOWLEDGED",
+}
+
+
+def fail(message: str) -> None:
+    print(json.dumps({"status": "FAILED", "error": message}), file=sys.stderr)
+    raise SystemExit(2)
+
+
+def canonical(obj) -> bytes:
+    return json.dumps(obj, sort_keys=True, default=str, allow_nan=False).encode("utf-8")
+
+
+def sha256(obj) -> str:
+    return hashlib.sha256(canonical(obj)).hexdigest()
+
+
+def _row_key_value(v):
+    """Deterministic per-value normalisation for row identity hashing —
+    bytea hex (memory addresses in str() would differ run to run), temporal
+    isoformat, exact numerics, recursive containers."""
+    if isinstance(v, (bytes, bytearray, memoryview)):
+        return "0x" + bytes(v).hex()
+    if isinstance(v, (datetime, date)):
+        return v.isoformat()
+    if isinstance(v, Decimal):
+        return str(v)
+    if isinstance(v, float):
+        return repr(v)
+    if isinstance(v, dict):
+        return {str(k): _row_key_value(x)
+                for k, x in sorted(v.items(), key=lambda i: str(i[0]))}
+    if isinstance(v, (list, tuple)):
+        return [_row_key_value(x) for x in v]
+    return v
+
+
+def row_digest(row) -> str:
+    norm = {str(k): _row_key_value(v) for k, v in row.items()}
+    return hashlib.sha256(canonical(norm)).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Declared domain migrations. Every table pair is explicit — nothing is
+# crawled, nothing is guessed. `candidates` lists are resolved against the
+# real source schema at run time; the first existing column wins and the
+# resolution is recorded in the evidence pack.
+# ---------------------------------------------------------------------------
+
+DOMAIN_MIGRATIONS = {
+    "PAYMENT_LIFECYCLE": [
+        {
+            "source": "railsync.canonical_payment",
+            "target": "payments.payment_instructions",
+            "naturalKey": ["idempotency_key"],
+            "candidates": {
+                "idempotency_key": ["idempotency_key", "uetr", "id"],
+                "uetr": ["uetr"],
+                "kore_id": ["kore_id"],
+                "end_to_end_id": ["end_to_end_id"],
+                "instruction_id": ["instruction_id", "id"],
+                "external_reference": ["external_reference", "reference"],
+                "status": ["status", "payment_status", "current_state"],
+                "instruction_type": ["instruction_type", "payment_type", "rail"],
+                "amount": ["amount", "expected_net_amount", "expected_gross_amount"],
+                "currency": ["currency"],
+                "settlement_amount": ["settlement_amount"],
+                "settlement_currency": ["settlement_currency"],
+                "charge_bearer": ["charge_bearer"],
+                "debtor_account": ["debtor_account", "ordering_account_id", "payer_account"],
+                "debtor_name": ["debtor_name", "payer_name"],
+                "debtor_bic": ["debtor_bic", "ordering_bic", "payer_bic"],
+                "creditor_account": ["creditor_account", "receiving_account", "payee_account"],
+                "creditor_name": ["creditor_name", "beneficiary_name", "payee_name"],
+                "creditor_bic": ["creditor_bic", "beneficiary_bic", "payee_bic"],
+                "clearing_rail": ["clearing_rail", "rail"],
+                "remittance_information": ["remittance_information", "remittance", "narrative"],
+                "value_date": ["value_date", "value_date_expected"],
+                "correlation_id": ["correlation_id"],
+                "created_at": ["created_at"],
+                "created_by": ["created_by", "initiated_by"],
+                "source_system": ["source_system"],
+            },
+            "literals": {
+                "instruction_type": "MIGRATED",
+                "tier": "UNCLASSIFIED",
+                "charge_bearer": "SHA",
+                "status": "MIGRATED",
+                "created_by": "pg-sql-migration",
+            },
+            "computed": {"correlation_id": "correlation_fallback"},
+        },
+    ],
+    "SETTLEMENT_STATE": [
+        {
+            "source": "settlement.inward_statements",
+            "target": "settlement.bank_statements",
+            "naturalKey": ["bank_bic", "statement_id"],
+            "candidates": {
+                "statement_id": ["statement_id", "statement_reference", "statement_number"],
+                "account_identifier": ["account_identifier", "account", "account_id"],
+                "account_name": ["account_name", "bank_name"],
+                "currency": ["currency"],
+                "opening_balance": ["opening_balance"],
+                "closing_balance": ["closing_balance"],
+                "credit_total": ["credit_total"],
+                "debit_total": ["debit_total"],
+                "entry_count": ["entry_count"],
+                "statement_date": ["statement_date", "closing_balance_date"],
+                "period_from": ["period_from", "opening_balance_date"],
+                "period_to": ["period_to", "closing_balance_date"],
+                "collected_at": ["collected_at", "captured_at", "created_at", "ingested_at"],
+                "correlation_id": ["correlation_id"],
+            },
+            "literals": {
+                "source_channel": "PG_MIGRATION",
+                "source_format": "POSTGRES_ROW",
+                "source_file_name": "settlement.inward_statements",
+                "balanced": 0,
+            },
+            "computed": {
+                "source_sha256": "row_sha256",
+                "bank_bic": "coalesce:swift,bank_name",
+                "correlation_id": "correlation_fallback",
+            },
+        },
+        {
+            "source": "settlement.inward_statement_entries",
+            "target": "settlement.bank_statement_entries",
+            "naturalKey": ["statement_pk", "entry_ref"],
+            "candidates": {
+                "entry_ref": ["entry_ref", "entry_reference", "reference", "id"],
+                "amount": ["amount"],
+                "currency": ["currency"],
+                "value_date": ["value_date"],
+                "booking_date": ["booking_date"],
+                "counterparty": ["counterparty", "counter_party", "counterparty_name"],
+                "counterparty_account": ["counterparty_account", "counterparty_acct"],
+                "remittance": ["remittance", "narrative", "remittance_information"],
+                "uetr": ["uetr"],
+                "end_to_end_id": ["end_to_end_id"],
+                "bank_reference": ["bank_reference", "account_servicer_reference",
+                                  "account_owner_reference"],
+            },
+            "literals": {},
+            # credit_debit carries ISO 20022 codes -> target CREDIT/DEBIT vocab
+            "computed": {"side": "map:credit_debit|{\"CRDT\": \"CREDIT\", \"DBIT\": \"DEBIT\", \"C\": \"CREDIT\", \"D\": \"DEBIT\", \"CREDIT\": \"CREDIT\", \"DEBIT\": \"DEBIT\"}"},
+            "parentKey": {
+                "column": "statement_pk",
+                "parentTarget": "settlement.bank_statements",
+                "childSourceJoin": ["statement_id"],
+                # child.statement_id carries the parent SOURCE row's `id`
+                # (uuid), not the natural key — resolve via a two-hop map:
+                # src id -> src natural key -> target surrogate pk.
+                "parentSourceJoin": ["id"],
+                "parentKeyColumns": ["statement_id"],
+            },
+        },
+        {
+            "source": "settlement.bank_ack",
+            "target": "settlement.bank_acknowledgements",
+            "naturalKey": ["bank_bic", "bank_reference"],
+            "candidates": {
+                "bank_reference": ["bank_reference", "instruction_ref", "reference",
+                                    "bank_ref", "stmt_ref"],
+                "message_type": ["message_type", "msg_type"],
+                "status": ["ack_status", "status"],
+                "reason_code": ["reason_code", "reason"],
+                "acknowledged_amount": ["acknowledged_amount", "amount"],
+                "currency": ["currency"],
+                "uetr": ["uetr", "payment_id"],
+                "end_to_end_id": ["end_to_end_id"],
+                "bank_timestamp": ["bank_timestamp", "acknowledged_at", "created_at"],
+                "correlation_id": ["correlation_id"],
+            },
+            "literals": {
+                "message_type": "MIGRATED",
+                "source_channel": "PG_MIGRATION",
+            },
+            "computed": {
+                "source_sha256": "row_sha256",
+                "bank_bic": "coalesce:swift,bank_name",
+                "bank_reference": "internal_ref_fallback",
+                "is_internally_generated": "internal_ack_flag",
+                "correlation_id": "correlation_fallback",
+            },
+        },
+        {
+            "source": "settlement.inward_confirmations",
+            "target": "settlement.bank_acknowledgements",
+            "naturalKey": ["bank_bic", "bank_reference"],
+            "candidates": {
+                "bank_reference": ["bank_reference", "statement_ref", "instruction_ref",
+                                    "reference", "id"],
+                "message_type": ["message_type", "source", "msg_type"],
+                "status": ["ack_status", "status"],
+                "reason_code": ["reason_code", "reason"],
+                "acknowledged_amount": ["acknowledged_amount", "amount"],
+                "currency": ["currency"],
+                "uetr": ["uetr"],
+                "end_to_end_id": ["end_to_end_id"],
+                "bank_timestamp": ["bank_timestamp", "captured_at", "created_at"],
+                "correlation_id": ["correlation_id"],
+            },
+            "literals": {"source_channel": "PG_MIGRATION"},
+            "computed": {
+                "source_sha256": "row_sha256",
+                "bank_bic": "coalesce:swift,bank_name",
+                "bank_reference": "internal_ref_fallback",
+                "is_internally_generated": "internal_ack_flag",
+                "message_type": "confirmation_msg_type",
+                "correlation_id": "correlation_fallback",
+            },
+        },
+        {
+            "source": "settlement.payment",
+            "target": "settlement.settlements",
+            "naturalKey": ["settlement_reference"],
+            "candidates": {
+                "settlement_reference": ["settlement_reference", "reference", "id"],
+                "amount": ["amount"],
+                "currency": ["currency"],
+                "submitted_at": ["submitted_at", "created_at"],
+                "acknowledged_at": ["acknowledged_at"],
+                "became_final_at": ["became_final_at", "final_at", "settled_at"],
+                "correlation_id": ["correlation_id"],
+                "created_at": ["created_at"],
+                "last_error": ["last_error", "error"],
+            },
+            "literals": {},
+            "computed": {
+                "state": "settlement_state_map",
+                "instruction_pk": "instruction_pk_remap",
+                "acknowledgement_pk": "ack_pk_remap",
+            },
+            "parentKey": None,  # handled by computed remaps above
+        },
+    ],
+    "LEDGER_ENTRIES": [
+        {
+            "source": "ledger.ledger_accounts",
+            "target": "ledger.accounts",
+            "naturalKey": ["account_code"],
+            "candidates": {
+                "account_code": ["account_code", "code", "account_id", "ledger_account_code"],
+                "account_name": ["account_name", "name", "title"],
+                "currency": ["currency"],
+                "kore_id": ["kore_id"],
+                "beneficial_owner": ["beneficial_owner", "owner_id", "owner"],
+                "opened_at": ["opened_at", "created_at"],
+                "closed_at": ["closed_at"],
+            },
+            "literals": {"purpose": "OPERATIONAL"},
+            # Declared source account_type -> target purpose vocabulary map
+            # (auditable in columnResolution). Anything unmapped surfaces as
+            # an ENUM_MISMATCH exception rather than being coerced silently.
+            "computed": {
+                "is_active": "active_flag",
+                "purpose": "map:account_type|{\"NOSTRO\": \"NOSTRO\", \"NOSTRO_CLIENT\": \"NOSTRO\", \"VAULT\": \"OPERATIONAL\", \"MASTER_VAULT_REPAIR\": \"OPERATIONAL\", \"SEED_SOURCE\": \"SUSPENSE\", \"SEED_PROVENANCE\": \"SUSPENSE\", \"ESCROW_PENDING\": \"SUSPENSE\", \"MASTER\": \"OPERATIONAL\", \"BENEFICIARY\": \"OPERATIONAL\", \"MIGRATED_SOURCE\": \"OPERATIONAL\", \"FEE\": \"FEE\", \"SETTLEMENT\": \"SETTLEMENT\", \"SUSPENSE\": \"SUSPENSE\", \"OPERATIONAL\": \"OPERATIONAL\", \"SAFEGUARDING\": \"SAFEGUARDING\"}",
+            },
+        },
+        # ShadowLedgerEntries -> ledger.journal_* is declared BLOCKED in the
+        # spec: double-entry pairing needs an account-resolution policy, and
+        # the raw shadow surface needs its own shadow_ledger tables. Reported
+        # in the plan; never guessed.
+    ],
+    "RECONCILIATION_STATE": [
+        {
+            "source": "railsync.reconciliation_break",
+            "target": "reconciliation.breaks",
+            "naturalKey": ["break_reference"],
+            "candidates": {
+                "break_reference": ["break_reference", "break_id", "reference", "id"],
+                "break_type": ["break_type", "type", "category"],
+                "state": ["state", "status"],
+                "severity": ["severity"],
+                "internal_amount": ["internal_amount", "expected_amount", "our_amount"],
+                "external_amount": ["external_amount", "actual_amount", "bank_amount"],
+                "variance": ["variance", "amount_variance", "difference"],
+                "currency": ["currency"],
+                "opened_at": ["opened_at", "created_at"],
+                "first_escalated_at": ["first_escalated_at", "last_escalated_at"],
+                "closed_at": ["closed_at", "resolved_at"],
+                "resolution": ["resolution", "resolution_notes"],
+                "assigned_to": ["assigned_to", "owner_queue", "resolved_by"],
+                "correlation_id": ["correlation_id"],
+            },
+            "literals": {
+                "break_type": "MIGRATED",
+                "state": "OPEN",
+                "severity": "MEDIUM",
+            },
+            "computed": {"detail": "json_detail", "correlation_id": "correlation_fallback"},
+        },
+    ],
+}
+
+# Columns SQL Server generates itself — never supplied by the copy.
+IDENTITY_SUFFIX = ("_pk",)
+
+
+# ---------------------------------------------------------------------------
+# Connections
+# ---------------------------------------------------------------------------
+
+def _pg_base_params(raw: str) -> dict:
+    """Parse either DSN shape into psycopg2 kwargs (dbname filled later)."""
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        u = urllib.parse.urlparse(raw)
+        return {
+            "host": u.hostname, "port": u.port or 5432,
+            "user": urllib.parse.unquote(u.username or ""),
+            "password": urllib.parse.unquote(u.password or ""),
+            "dbname": (u.path or "").lstrip("/") or None,
+            "sslmode": "require",
+        }
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    return {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+
+
+def connect_postgres(raw: str, dbname: str = None):
+    """Source session, forced read-only. dbname overrides the DSN's database —
+    the consolidated migration fans out across many source databases on the
+    same server from one connection string."""
+    try:
+        import psycopg2
+    except ImportError:
+        fail("psycopg2 is not installed")
+    if dbname is None and (
+            raw.startswith(("postgres://", "postgresql://")) or ";" not in raw):
+        conn = psycopg2.connect(raw)
+    else:
+        params = _pg_base_params(raw)
+        if dbname:
+            params["dbname"] = dbname
+        conn = psycopg2.connect(**params)
+    conn.set_session(readonly=True)
+    with conn.cursor() as cur:
+        cur.execute(f"SET statement_timeout = {PG_STATEMENT_TIMEOUT_MS}")
+    return conn
+
+
+def _datetimeoffset_converter(raw):
+    """pyodbc lacks SQL_SS_TIMESTAMPOFFSET (-155) support in some builds;
+    wire format is 'YYYY-MM-DD HH:MM:SS[.ffffff] +HH:MM'. Instant preserved."""
+    if raw is None:
+        return None
+    if isinstance(raw, (bytes, bytearray)):
+        for enc in ("utf-8", "utf-16-le"):
+            try:
+                s = raw.decode(enc)
+                break
+            except UnicodeDecodeError:
+                s = None
+        if s is None:
+            return bytes(raw)
+    else:
+        s = str(raw)
+    s = s.strip()
+    date_part, _, off = s.rpartition(" ")
+    try:
+        dt = datetime.fromisoformat(date_part)
+    except ValueError:
+        return s
+    if off:
+        try:
+            sign = 1 if off[0] == "+" else -1
+            hh, mm = off[1:].split(":")
+            dt = dt - sign * timedelta(hours=int(hh), minutes=int(mm))
+        except (ValueError, IndexError):
+            pass
+    return dt
+
+
+def connect_sql(parameters: dict):
+    """Target: KORENET_SQL_CONNECTION_STRING when present; otherwise the
+    Entra-token ODBC path used by db/azure-sql/apply_sql.py."""
+    import pyodbc  # noqa: F401 — imported late so plan tooling degrades cleanly
+
+    raw = os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+    if raw:
+        conn = pyodbc.connect(raw, autocommit=False)
+        conn.timeout = 300
+        conn.add_output_converter(-155, _datetimeoffset_converter)
+        return conn
+
+    server = parameters.get("targetServer", "korenet-sql-san-prod.database.windows.net")
+    database = parameters.get("targetDatabase", "KoreNetProd")
+    tok = subprocess.run(
+        ["az", "account", "get-access-token", "--resource",
+         "https://database.windows.net/", "--query", "accessToken", "-o", "tsv"],
+        capture_output=True, shell=True,
+    )
+    if tok.returncode != 0:
+        fail("KORENET_SQL_CONNECTION_STRING unset and az Entra token failed")
+    blob = tok.stdout.decode().strip().encode("utf-16-le")
+    packed = struct.pack(f"<I{len(blob)}s", len(blob), blob)
+    cs = ("Driver={ODBC Driver 17 for SQL Server};"
+          f"Server=tcp:{server},1433;Database={database};"
+          "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=60;")
+    conn = pyodbc.connect(cs, attrs_before={1256: packed}, autocommit=False)
+    conn.timeout = 300
+    conn.add_output_converter(-155, _datetimeoffset_converter)
+    return conn
+
+
+# ---------------------------------------------------------------------------
+# Schema resolution
+# ---------------------------------------------------------------------------
+
+def pg_columns(pg_conn, schema: str, table: str):
+    with pg_conn.cursor() as cur:
+        cur.execute(
+            "SELECT column_name, is_nullable, data_type "
+            "FROM information_schema.columns "
+            "WHERE table_schema=%s AND table_name=%s ORDER BY ordinal_position",
+            (schema, table),
+        )
+        return {r[0]: {"nullable": r[1] == "YES", "type": r[2]} for r in cur.fetchall()}
+
+
+def sql_columns(sql_conn, schema: str, table: str):
+    cur = sql_conn.cursor()
+    cur.execute(
+        "SELECT c.COLUMN_NAME, c.IS_NULLABLE, c.DATA_TYPE, "
+        "COLUMNPROPERTY(OBJECT_ID(QUOTENAME(?)+'.'+QUOTENAME(?)), "
+        "             c.COLUMN_NAME, 'IsIdentity') AS IS_IDENTITY, "
+        "CASE WHEN EXISTS (SELECT 1 FROM sys.default_constraints dc "
+        "  JOIN sys.columns sc ON sc.object_id = dc.parent_object_id "
+        "  AND sc.column_id = dc.parent_column_id "
+        "  WHERE dc.parent_object_id = OBJECT_ID(QUOTENAME(?)+'.'+QUOTENAME(?)) "
+        "  AND sc.name = c.COLUMN_NAME) THEN 1 ELSE 0 END AS HAS_DEFAULT, "
+        "c.CHARACTER_MAXIMUM_LENGTH "
+        "FROM INFORMATION_SCHEMA.COLUMNS c "
+        "WHERE c.TABLE_SCHEMA=? AND c.TABLE_NAME=? ORDER BY c.ORDINAL_POSITION",
+        (schema, table, schema, table, schema, table),
+    )
+    return {
+        r[0]: {"nullable": r[1] == "YES", "type": r[2],
+               "identity": bool(r[3]), "has_default": bool(r[4]),
+               "max_length": r[5]}
+        for r in cur.fetchall()
+    }
+
+
+def resolve_map(spec: dict, src_cols: dict, tgt_cols: dict):
+    """target col -> (source col | literal | computed). Unmapped REQUIRED
+    target cols (not null, no default, not identity) are REQUIRED_GAP — the
+    table is blocked, never partially filled."""
+    mapping, literals, computed, gaps = {}, {}, {}, []
+    renames = spec.get("candidates", {})
+    for tcol, meta in tgt_cols.items():
+        if meta["identity"] or tcol.endswith(IDENTITY_SUFFIX):
+            continue
+        src = None
+        for cand in renames.get(tcol, []):
+            if cand in src_cols:
+                src = cand
+                break
+        if src is None and tcol in src_cols:
+            src = tcol
+        if src is not None:
+            mapping[tcol] = src
+        elif tcol in spec.get("computed", {}):
+            computed[tcol] = spec["computed"][tcol]
+        elif tcol in spec.get("literals", {}):
+            literals[tcol] = spec["literals"][tcol]
+        elif not meta["nullable"] and not meta["has_default"]:
+            gaps.append(tcol)
+    return mapping, literals, computed, gaps
+
+
+# ---------------------------------------------------------------------------
+# Row materialisation
+# ---------------------------------------------------------------------------
+
+MONEY_TYPES = {"decimal", "numeric", "money", "smallmoney"}
+
+
+def to_param(value, tgt_meta, col, exceptions, row_id):
+    """Convert a psycopg2 value for a pyodbc parameter. Float-sourced money is
+    preserved via exact repr and reported — A42: never silently re-round."""
+    if value is None:
+        return None
+    if isinstance(value, float):
+        if tgt_meta.get("type") in MONEY_TYPES:
+            exceptions.append({
+                "row": row_id, "column": col, "type": "DATA_QUALITY",
+                "detail": "float-sourced money value copied as exact repr; "
+                          "source column is float8 — review before cutover"})
+            return Decimal(str(value))
+        return value
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, sort_keys=True, default=str)
+    if isinstance(value, Decimal):
+        return value
+    if isinstance(value, datetime):
+        if value.tzinfo is not None:
+            return value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value
+    if isinstance(value, date):
+        return value
+    if isinstance(value, (bytes, bytearray, memoryview)):
+        return bytes(value)
+    if isinstance(value, str):
+        ml = tgt_meta.get("max_length")
+        if ml and ml > 0 and len(value) > ml:
+            exceptions.append({
+                "row": row_id, "column": col, "type": "TRUNCATED",
+                "detail": f"value truncated from {len(value)} to {ml} chars to "
+                          f"fit target column"})
+            return value[:ml]
+        return value
+    return value
+
+
+def materialise(spec, row, resolved, tgt_cols, ctx, exceptions):
+    """Build the target column -> parameter dict for one source row."""
+    out = {}
+    mapping, literals, computed, _ = resolved
+    row_id = str(row.get("id") or row.get("statement_id") or sha256(row)[:12])
+    for tcol, scol in mapping.items():
+        out[tcol] = row.get(scol)
+    for tcol, val in literals.items():
+        if tcol not in out or out[tcol] in (None, ""):
+            out[tcol] = val
+    for tcol, kind in computed.items():
+        if kind == "row_sha256":
+            out[tcol] = row_digest(row)
+        elif kind == "internal_ref_fallback":
+            if tcol not in out or out[tcol] in (None, ""):
+                ref = next((row.get(c) for c in
+                            ("ack_ref", "bank_reference", "related_reference",
+                             "reference", "instruction_ref", "stmt_ref")
+                            if row.get(c) not in (None, "")), None)
+                if ref is not None:
+                    out[tcol] = ref
+                else:
+                    out[tcol] = f"MIG-INTERNAL-{row_id}"
+                    exceptions.append({
+                        "row": row_id, "column": tcol, "type": "INTERNAL_REFERENCE",
+                        "detail": "no bank-issued reference in source; labelled "
+                                  "internally generated"})
+        elif kind == "correlation_fallback":
+            # deterministic migration correlation id — traceable in the
+            # evidence pack; source rows carry no correlation column
+            out[tcol] = f"MIG-{sha256(row)[:32]}"
+        elif kind.startswith("coalesce:"):
+            out[tcol] = next(
+                (row.get(c) for c in kind[9:].split(",")
+                 if row.get(c) not in (None, "")),
+                None)
+        elif kind == "active_flag":
+            out[tcol] = 1 if str(row.get("status") or "").upper() in (
+                "ACTIVE", "ENABLED", "OPEN") else 0
+        elif kind == "internal_ack_flag":
+            ack = str(row.get("ack_status") or row.get("source") or "").upper()
+            vbc = row.get("verifiedBankCredit")
+            out[tcol] = 1 if ("INTERNAL" in ack
+                              or (vbc is not None
+                                  and str(vbc).lower() == "false"
+                                  and "CREDITED" not in ack)) else 0
+        elif kind.startswith("map:"):
+            # map:SOURCE_COL|{...}: declared source->target vocabulary
+            # translation; unmapped values materialise as None and are then
+            # caught by the enum/nullability checks as declared exceptions.
+            src_part, _, map_json = kind[4:].partition("|")
+            src_val = row.get(src_part.strip())
+            mapped = json.loads(map_json).get(str(src_val))
+            if mapped is None:
+                # Sentinel outside any target vocabulary -> the enum/nullable
+                # checks below skip the row and record the unmapped value.
+                out[tcol] = f"UNMAPPED:{src_val}"
+            else:
+                out[tcol] = mapped
+        elif kind == "confirmation_msg_type":
+            out[tcol] = str(row.get("source") or "MIGRATED")[:32]
+        elif kind == "json_detail":
+            meta = row.get("metadata_json")
+            out[tcol] = json.dumps(meta, sort_keys=True, default=str) if meta is not None else None
+        elif kind in ("settlement_state_map", "instruction_pk_remap", "ack_pk_remap"):
+            pass  # resolved in the settlement-specific pass below
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Table copy
+# ---------------------------------------------------------------------------
+
+def _flush(sql_conn, tgt_schema, tgt_table, tcols_order, insert_rows, result):
+    """One executemany batch; caller clears the list after. Row buffers stay
+    bounded so multi-million-row tables stream rather than materialise."""
+    col_list = ", ".join(f"[{c}]" for c in tcols_order)
+    marks = ", ".join("?" for _ in tcols_order)
+    sql = f"INSERT INTO [{tgt_schema}].[{tgt_table}] ({col_list}) VALUES ({marks})"
+    ins_cur = sql_conn.cursor()
+    try:
+        ins_cur.fast_executemany = True
+    except Exception:
+        pass
+    ins_cur.executemany(sql, insert_rows)
+    ins_cur.close()
+    result["inserted"] += len(insert_rows)
+    insert_rows.clear()
+
+
+def copy_table(pg_for, sql_conn, spec, execute, ctx):
+    """pg_for(sourceDb) -> pooled read-only psycopg2 connection; spec may name
+    a sourceDb outside the DSN's own database."""
+    pg_conn = pg_for(spec.get("sourceDb"))
+    # fresh read txn per table — a long-lived transaction accumulates
+    # AccessShare locks on every scanned table and deadlocks against live
+    # writers taking AccessExclusive (seen against crm-portal DDL)
+    try:
+        pg_conn.rollback()
+    except Exception:
+        pass
+    src_schema, src_table = spec["source"].split(".", 1)
+    tgt_schema, tgt_table = spec["target"].split(".", 1)
+    exceptions = []
+    result = {"source": spec["source"], "target": spec["target"],
+              "status": "PLANNED", "sourceRows": 0, "inserted": 0,
+              "alreadyPresent": 0, "exceptions": exceptions}
+
+    src_cols = pg_columns(pg_conn, src_schema, src_table)
+    if not src_cols:
+        result["status"] = "BLOCKED_SOURCE_MISSING"
+        return result
+    tgt_cols = sql_columns(sql_conn, tgt_schema, tgt_table)
+    if not tgt_cols:
+        result["status"] = "BLOCKED_NO_TARGET_TABLE"
+        return result
+
+    resolved = resolve_map(spec, src_cols, tgt_cols)
+    if resolved[3]:
+        result["status"] = "BLOCKED_REQUIRED_GAP"
+        result["requiredGaps"] = resolved[3]
+        return result
+    result["columnResolution"] = {"map": resolved[0], "literals": resolved[1],
+                                  "computed": list(resolved[2].keys())}
+
+    # natural-key columns must resolve or dedupe is impossible
+    for nk in spec["naturalKey"]:
+        if nk not in resolved[0] and nk not in resolved[1] and nk not in resolved[2]:
+            if nk == (spec.get("parentKey") or {}).get("column"):
+                continue  # supplied by parent remap
+            result["status"] = "BLOCKED_NATURAL_KEY_UNRESOLVED"
+            result["missingNaturalKey"] = nk
+            return result
+
+    with pg_conn.cursor() as cur:
+        cur.execute(f'SELECT COUNT(*) FROM "{src_schema}"."{src_table}"')
+        result["sourceRows"] = cur.fetchone()[0]
+
+    # Parent remap data: natural-key -> target surrogate for this run's
+    # parents. Read-only, so it is built in plan mode too — a plan that can't
+    # resolve parents would misreport the child table as unfeasible.
+    parent_map = {}
+    pk = spec.get("parentKey")
+    if pk:
+        cache_key = f"{pk['parentTarget']}|{'/'.join(pk['childSourceJoin'])}"
+        parent_map = ctx["keymaps"].get(cache_key)
+        if parent_map is None:
+            parent_map = {}
+            psch, ptb = pk["parentTarget"].split(".", 1)
+            ptcols = sql_columns(sql_conn, psch, ptb)
+            join_cols = pk["parentKeyColumns"]
+            psj = pk.get("parentSourceJoin")
+            # target keymap: parent key-column tuple -> surrogate pk
+            tgt_by_nk = build_keymap(sql_conn, pk["parentTarget"], join_cols)
+            # For every spec feeding the parent target, resolve the source
+            # columns that produce the parent's natural key, then key
+            # parent_map by the values the child actually carries.
+            pspecs = [s for spec_list in ctx["migrations"].values()
+                      for s in spec_list if s["target"] == pk["parentTarget"]]
+            for pspec in pspecs:
+                pssch, pstb = pspec["source"].split(".", 1)
+                ppg = pg_for(pspec.get("sourceDb"))
+                psrc_cols = pg_columns(ppg, pssch, pstb)
+                if not psrc_cols:
+                    continue
+                pmap, plits, _pcomp, _g = resolve_map(pspec, psrc_cols, ptcols)
+                nk_src = []
+                for jc in join_cols:
+                    if jc in pmap:
+                        nk_src.append(("col", pmap[jc]))
+                    elif jc in plits:
+                        nk_src.append(("lit", plits[jc]))
+                    else:
+                        nk_src.append(None)
+                if any(s is None for s in nk_src):
+                    continue
+                cur3 = ppg.cursor()
+                if psj:
+                    # Two-hop: child carries parent source join cols (e.g. a
+                    # source-side surrogate id); map them through the parent
+                    # source row's natural key to the target surrogate pk.
+                    sel = [f'"{c}"' for c in psj]
+                    sel += [f'"{s[1]}"' for s in nk_src if s[0] == "col"]
+                    cur3.execute(f'SELECT {", ".join(sel)} '
+                                 f'FROM "{pssch}"."{pstb}"')
+                    for prow in cur3.fetchall():
+                        jkey = tuple(str(v) for v in prow[:len(psj)])
+                        vals, ci = [], len(psj)
+                        for kind, v in nk_src:
+                            vals.append(str(prow[ci]) if kind == "col" else v)
+                            if kind == "col":
+                                ci += 1
+                        # plan mode: target is empty, surrogate -1 means
+                        # "resolvable once parents copy" — never inserted.
+                        parent_map[jkey] = tgt_by_nk.get(
+                            tuple(vals), None if execute else -1)
+                else:
+                    # Direct: child carries the parent natural-key values.
+                    sel = ", ".join(f'"{s[1]}"' for s in nk_src
+                                    if s[0] == "col")
+                    cur3.execute(f'SELECT DISTINCT {sel} '
+                                 f'FROM "{pssch}"."{pstb}"')
+                    for prow in cur3.fetchall():
+                        vals, ci = [], 0
+                        for kind, v in nk_src:
+                            vals.append(str(prow[ci]) if kind == "col" else v)
+                            if kind == "col":
+                                ci += 1
+                        parent_map.setdefault(
+                            tuple(vals),
+                            tgt_by_nk.get(tuple(vals), None if execute else -1))
+                cur3.close()
+            ctx["keymaps"][cache_key] = parent_map
+
+    tcols_order = [c for c in tgt_cols
+                   if c in resolved[0] or c in resolved[1] or c in resolved[2]
+                   or (pk and c == pk["column"])]
+
+    # Settlement-specific remaps (instruction_pk / acknowledgement_pk / state)
+    is_settlement = spec["target"] == "settlement.settlements"
+
+    # Load existing natural keys for idempotency
+    cur = sql_conn.cursor()
+    nk_cols = spec["naturalKey"]
+    if execute:
+        sel = ", ".join(f"[{c}]" for c in nk_cols)
+        cur.execute(f"SELECT {sel} FROM [{tgt_schema}].[{tgt_table}]")
+        existing = {sha256([str(v) for v in r]) for r in cur.fetchall()}
+    else:
+        existing = set()
+
+    cur = pg_conn.cursor(name=f"mig_{src_schema}_{src_table}")
+    cur.itersize = 5000
+    try:
+        cur.execute(f'SELECT * FROM "{src_schema}"."{src_table}"')
+        # named (server-side) cursors populate .description lazily — only
+        # after the first row is fetched
+        first = cur.fetchone()
+        colnames = [d[0] for d in cur.description]
+        rows = (dict(zip(colnames, r)) for r in
+                itertools.chain([first] if first else [], cur))
+
+        insert_rows = []
+        for row in rows:
+            out = materialise(spec, row, resolved, tgt_cols, ctx, exceptions)
+
+            if pk:
+                join_key = tuple(str(row.get(c)) for c in pk["childSourceJoin"])
+                new_pk = parent_map.get(join_key)
+                if new_pk is None:
+                    exceptions.append({
+                        "row": join_key, "column": pk["column"],
+                        "type": "PARENT_UNRESOLVED",
+                        "detail": "no migrated parent row matches the child join key"})
+                    continue
+                out[pk["column"]] = new_pk
+
+            if is_settlement:
+                # instruction_pk via canonical_payment uetr -> payment_instructions
+                uetr = str(row.get("uetr") or "")
+                ins_pk = ctx["keymaps"].get("payments.payment_instructions", {}).get((uetr,))
+                out["instruction_pk"] = ins_pk
+                if ins_pk is None:
+                    exceptions.append({
+                        "row": str(row.get("id")), "column": "instruction_pk",
+                        "type": "PARENT_UNRESOLVED",
+                        "detail": f"no migrated payment_instructions row for uetr {uetr}"})
+                    continue
+                # acknowledgement via bank_ack payment_id/uetr ->
+                # bank_acknowledgements (uetr-keyed map built in main)
+                ack_by_uetr = ctx["keymaps"].get(
+                    "settlement.bank_acknowledgements_by_uetr", {})
+                ack_pk = ack_by_uetr.get(uetr) if uetr else None
+                out["acknowledgement_pk"] = ack_pk
+                src_state = str(row.get("current_state") or row.get("status") or "").upper()
+                if ack_pk is not None:
+                    out["state"] = SETTLEMENT_STATE_WITH_ACK.get(src_state, "ACKNOWLEDGED")
+                    if out["state"] == "FINAL" and out.get("became_final_at") is None:
+                        out["became_final_at"] = row.get("created_at") or datetime.now(timezone.utc)
+                else:
+                    mapped = SETTLEMENT_STATE_FALLBACK.get(src_state, "PENDING")
+                    out["state"] = mapped
+                    if src_state in ("SETTLED", "SETTLED_INTERNAL"):
+                        exceptions.append({
+                            "row": str(row.get("id")), "column": "state",
+                            "type": "DATA_QUALITY",
+                            "detail": f"source claimed {src_state} without linked "
+                                      "bank acknowledgement; migrated as SUBMITTED "
+                                      "(target forbids FINAL without evidence)"})
+
+            # required-field guard — a NULL in a NOT NULL no-default target
+            # column must fail closed per row (auditable), never abort the
+            # whole batch at the driver
+            missing_required = [c for c in tcols_order
+                                if not tgt_cols[c].get("nullable")
+                                and not tgt_cols[c].get("identity")
+                                and not tgt_cols[c].get("has_default")
+                                and out.get(c) is None]
+            if missing_required:
+                exceptions.append({
+                    "row": row_id(row), "column": ",".join(missing_required),
+                    "type": "REQUIRED_FIELD_NULL",
+                    "detail": "required target column(s) resolved to NULL; "
+                              "row skipped fail-closed"})
+                continue
+
+            # enum validation — wrong vocab => exception, never coercion.
+            # TARGET_ENUMS are check-constraint vocabularies owned by the
+            # declared EF surface; generated verbatim targets carry no such
+            # checks so their values pass through unfettered.
+            bad_enum = False
+            for col, allowed in (TARGET_ENUMS.items()
+                                 if spec.get("_declared") else ()):
+                v = out.get(col)
+                if v is not None and str(v).upper() not in allowed:
+                    exceptions.append({
+                        "row": row_id(row), "column": col, "type": "ENUM_MISMATCH",
+                        "detail": f"value {v!r} not in target vocabulary; row skipped"})
+                    bad_enum = True
+                    break
+            if bad_enum:
+                continue
+
+            # natural-key overflow: truncating a key column would corrupt
+            # dedup identity (two distinct keys could fold to one) — skip
+            # the row fail-closed instead of silently narrowing it
+            nk_overflow = [c for c in nk_cols
+                           if isinstance(out.get(c), str)
+                           and tgt_cols[c].get("max_length")
+                           and tgt_cols[c]["max_length"] > 0
+                           and len(out[c]) > tgt_cols[c]["max_length"]]
+            if nk_overflow:
+                exceptions.append({
+                    "row": row_id(row), "column": ",".join(nk_overflow),
+                    "type": "KEY_OVERFLOW",
+                    "detail": "natural-key value exceeds bounded target "
+                              "length; row skipped fail-closed"})
+                continue
+
+            # natural-key dedup must compare the STORED form: apply the same
+            # parameter conversion (truncation etc.) to key columns, else a
+            # truncated key never matches `existing` and inserts a duplicate
+            for c in nk_cols:
+                out[c] = to_param(out.get(c), tgt_cols[c], c, exceptions, row_id(row))
+            nk_digest = sha256([str(out.get(c)) for c in nk_cols])
+            if execute:
+                if nk_digest in existing:
+                    result["alreadyPresent"] += 1
+                    continue
+                params = [to_param(out.get(c), tgt_cols[c], c, exceptions, nk_digest)
+                          for c in tcols_order]
+                insert_rows.append(params)
+                existing.add(nk_digest)
+                if len(insert_rows) >= BATCH_SIZE:
+                    _flush(sql_conn, tgt_schema, tgt_table, tcols_order,
+                           insert_rows, result)
+            else:
+                pass  # plan mode: counting only
+
+        if execute and insert_rows:
+            _flush(sql_conn, tgt_schema, tgt_table, tcols_order,
+                   insert_rows, result)
+    finally:
+        cur.close()
+
+    result["status"] = "COPIED" if execute else "PLANNED"
+    return result
+
+
+def row_id(row):
+    return str(row.get("id") or row.get("statement_id") or sha256(row)[:12])
+
+
+def canonical_digest(pg_conn, sql_conn, spec, resolved):
+    """Reconciliation digest: canonical sha256 over mapped columns, both sides."""
+    src_schema, src_table = spec["source"].split(".", 1)
+    tgt_schema, tgt_table = spec["target"].split(".", 1)
+    mapping = resolved[0]
+    scols = [mapping[c] for c in sorted(mapping)]
+    with pg_conn.cursor() as cur:
+        cur.execute(f'SELECT {", ".join(chr(34)+c+chr(34) for c in scols)} '
+                    f'FROM "{src_schema}"."{src_table}" ORDER BY 1')
+        src_rows = [tuple(str(v) for v in r) for r in cur.fetchall()]
+    tcols = [c for c in sorted(mapping)]
+    cur = sql_conn.cursor()
+    cur.execute(f"SELECT {', '.join('[' + c + ']' for c in tcols)} "
+                f"FROM [{tgt_schema}].[{tgt_table}] ORDER BY 1")
+    tgt_rows = [tuple(str(v) for v in r) for r in cur.fetchall()]
+    return {
+        "sourceRows": len(src_rows), "targetRows": len(tgt_rows),
+        "sourceSha256": hashlib.sha256(canonical(src_rows)).hexdigest(),
+        "targetSha256": hashlib.sha256(canonical(tgt_rows)).hexdigest(),
+        "match": len(src_rows) == len(tgt_rows)
+                 and hashlib.sha256(canonical(src_rows)).hexdigest()
+                 == hashlib.sha256(canonical(tgt_rows)).hexdigest(),
+    }
+
+
+def build_keymap(sql_conn, target, key_cols, pk_col=None):
+    """natural-key tuple -> surrogate pk (or natural tuple when no surrogate)."""
+    sch, tb = target.split(".", 1)
+    tcols = sql_columns(sql_conn, sch, tb)
+    pk = pk_col or next((c for c in tcols if tcols[c]["identity"]), None)
+    cur = sql_conn.cursor()
+    sel = [pk] + list(key_cols) if pk else list(key_cols)
+    cur.execute(f"SELECT {', '.join('[' + c + ']' for c in sel)} FROM [{sch}].[{tb}]")
+    return {tuple(str(v) for v in r[1:]): r[0] for r in cur.fetchall()} if pk else {}
+
+
+def main() -> None:
+    if os.environ.get(DISABLE_ENV) == "true":
+        fail(f"runbook is disabled by {DISABLE_ENV}")
+
+    parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
+    intent = parameters.get("executionIntentObject") or {}
+    expected = {"runbookId": RUNBOOK_ID, "requestedAction": REQUESTED_ACTION,
+                "verificationOnly": False, "movesMoney": False}
+    if any(intent.get(k) != v for k, v in expected.items()):
+        fail("executionIntentObject mismatch")
+
+    for req in ("backupEvidenceSha256", "schemaReadinessEvidenceSha256",
+                    "correlationId", "idempotencyKey"):
+        if not parameters.get(req):
+            fail(f"{req} is required")
+
+    # Merged migration map: hand-declared domains plus any generated specFile
+    # (consolidated.spec.json). Duplicate (sourceDb, source, target) entries
+    # are dropped so a generated entry never replays a declared one.
+    migrations = {d: [dict(s, _declared=True) for s in specs]
+                  for d, specs in DOMAIN_MIGRATIONS.items()}
+    spec_file = parameters.get("specFile")
+    if spec_file:
+        path = spec_file if os.path.isabs(spec_file) else os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            spec_file)
+        try:
+            doc = json.loads(Path(path).read_text())
+        except Exception as e:
+            fail(f"specFile {spec_file!r} unreadable: {e}")
+        seen = {(s.get("sourceDb"), s["source"], s["target"])
+                for sp in migrations.values() for s in sp}
+        added = 0
+        for d, specs in (doc.get("domains") or {}).items():
+            bucket = migrations.setdefault(d, [])
+            for s in specs:
+                key = (s.get("sourceDb"), s["source"], s["target"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                bucket.append(s)
+                added += 1
+        print(json.dumps({"specFile": spec_file, "generatedSpecsAdded": added}))
+
+    domain = parameters.get("domain")
+    if domain == "ALL":
+        domains = list(migrations)
+    elif domain in migrations:
+        domains = [domain]
+    else:
+        fail(f"unknown domain {domain!r}; expected one of {list(migrations)} or ALL")
+
+    execute = parameters.get("execute") is True
+    correlation_id = parameters.get("correlationId") or os.environ.get("KORENET_CORRELATION_ID", "")
+    evidence_dir = parameters.get("evidenceDir") or os.environ.get(
+        "KORENET_EVIDENCE_DIR", "deployments/sovereign_evidence")
+
+    raw_pg = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw_pg:
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
+
+    ctx = {"keymaps": {}, "correlationId": correlation_id,
+           "idempotencyKey": parameters["idempotencyKey"],
+           "migrations": migrations}
+    report = {"runbookId": RUNBOOK_ID, "requestedAction": REQUESTED_ACTION,
+              "correlationId": correlation_id, "execute": execute,
+              "startedAt": datetime.now(timezone.utc).isoformat(),
+              "backupEvidenceSha256": parameters["backupEvidenceSha256"],
+              "schemaReadinessEvidenceSha256": parameters["schemaReadinessEvidenceSha256"],
+              "specFile": spec_file,
+              "tables": [], "reconciliation": {}, "exceptions": []}
+
+    # Source pool: one read-only psycopg2 connection per sourceDb, opened
+    # lazily. Specs without sourceDb use the DSN's own database.
+    default_db = _pg_base_params(raw_pg).get("dbname")
+    pg_pool = {}
+
+    def pg_for(source_db=None):
+        key = source_db or default_db
+        if key not in pg_pool:
+            pg_pool[key] = connect_postgres(raw_pg, dbname=source_db)
+            report.setdefault("sourceDatabases", []).append(key)
+        return pg_pool[key]
+
+    sql_conn = connect_sql(parameters)
+    try:
+        # Keymaps the settlement domain needs, built before its copy runs.
+        if "PAYMENT_LIFECYCLE" in domains or "SETTLEMENT_STATE" in domains:
+            try:
+                ctx["keymaps"]["payments.payment_instructions"] = build_keymap(
+                    sql_conn, "payments.payment_instructions", ["uetr"])
+            except Exception:
+                ctx["keymaps"]["payments.payment_instructions"] = {}
+        if "SETTLEMENT_STATE" in domains:
+            try:
+                cur = sql_conn.cursor()
+                cur.execute("SELECT acknowledgement_pk, uetr "
+                            "FROM [settlement].[bank_acknowledgements] "
+                            "WHERE uetr IS NOT NULL")
+                ctx["keymaps"]["settlement.bank_acknowledgements_by_uetr"] = {
+                    str(u): p for p, u in cur.fetchall()}
+            except Exception:
+                ctx["keymaps"]["settlement.bank_acknowledgements_by_uetr"] = {}
+
+        for d in domains:
+            for spec in migrations[d]:
+                res = None
+                # deadlock/retry: a live source writer can cycle against our
+                # AccessShare locks. Abort, roll back both ends, retry fresh —
+                # safe because the SQL transaction only commits after a
+                # table completes and copy_table rebuilds all state per call.
+                last_err = None
+                for attempt in range(3):
+                    try:
+                        res = copy_table(pg_for, sql_conn, spec, execute, ctx)
+                        break
+                    except Exception as e:
+                        pgcode = getattr(e, "pgcode", "")
+                        if pgcode not in ("40P01", "55P03"):
+                            raise
+                        last_err = str(e)[:300]
+                        try:
+                            sql_conn.rollback()
+                            pg_for(spec.get("sourceDb")).rollback()
+                        except Exception:
+                            pass
+                        time.sleep(2 ** attempt)
+                if res is None:
+                    res = {"source": spec["source"], "target": spec["target"],
+                           "status": "BLOCKED_DEADLOCK",
+                           "detail": last_err, "exceptions": []}
+                res["domain"] = d
+                report["tables"].append(res)
+                if execute and res["status"] == "COPIED":
+                    # per-table transaction boundary — a dead socket or abort
+                    # must not strand earlier tables; natural-key dedup makes
+                    # every table idempotent for retry
+                    sql_conn.commit()
+                    pconn = pg_for(spec.get("sourceDb"))
+                    resolved = resolve_map(
+                        spec, pg_columns(pconn, *spec["source"].split(".", 1)),
+                        sql_columns(sql_conn, *spec["target"].split(".", 1)))
+                    # refresh parent keymaps after each parent copy
+                    pk = spec.get("parentKey")
+                    if pk:
+                        pass
+                    if spec["target"] == "settlement.bank_statements":
+                        ctx["keymaps"][spec["target"]] = build_keymap(
+                            sql_conn, spec["target"], spec["naturalKey"])
+                    if spec["target"] == "payments.payment_instructions":
+                        # settlements join on uetr — keep the map uetr-keyed
+                        ctx["keymaps"][spec["target"]] = build_keymap(
+                            sql_conn, spec["target"], ["uetr"])
+                    if spec["target"] == "settlement.bank_acknowledgements":
+                        cur5 = sql_conn.cursor()
+                        cur5.execute(
+                            "SELECT acknowledgement_pk, uetr "
+                            "FROM [settlement].[bank_acknowledgements] "
+                            "WHERE uetr IS NOT NULL")
+                        ctx["keymaps"]["settlement.bank_acknowledgements_by_uetr"] = {
+                            str(u): p for p, u in cur5.fetchall()}
+                    # stale child-join maps for this parent must be rebuilt
+                    for k in list(ctx["keymaps"]):
+                        if k.startswith(spec["target"] + "|"):
+                            ctx["keymaps"].pop(k)
+                    report["reconciliation"][spec["target"]] = canonical_digest(
+                        pconn, sql_conn, spec, resolved)
+
+        blocked = [t for t in report["tables"] if t["status"].startswith("BLOCKED")]
+        exc = [e for t in report["tables"] for e in t["exceptions"]]
+        report["exceptions"] = exc
+        report["blockedTables"] = [f"{t['source']}->{t['target']}: {t['status']}"
+                                   for t in blocked]
+        recon_fail = [k for k, v in report["reconciliation"].items() if not v["match"]]
+        report["reconciliationSummary"] = {
+            "tablesChecked": len(report["reconciliation"]),
+            "matched": len(report["reconciliation"]) - len(recon_fail),
+            "mismatched": recon_fail,
+            "result": "PASS" if not recon_fail else "FAIL",
+        }
+        report["status"] = "APPLIED" if execute else "PLAN"
+        report["completedAt"] = datetime.now(timezone.utc).isoformat()
+    except Exception as exc:
+        if execute:
+            try:
+                sql_conn.rollback()
+            except Exception:
+                pass
+        import traceback
+        traceback.print_exc(file=sys.stderr)
+        report["status"] = "UNKNOWN"
+        report["error"] = str(exc)[:500]
+        report["completedAt"] = datetime.now(timezone.utc).isoformat()
+        report["note"] = ("outcome UNKNOWN; reconcile target by natural key "
+                          "before retry — never assume rollback")
+        _emit(report, evidence_dir)
+        fail(f"migration failed: {str(exc)[:300]}")
+    finally:
+        for c in pg_pool.values():
+            try:
+                c.close()
+            except Exception:
+                pass
+        try:
+            sql_conn.close()
+        except Exception:
+            pass
+
+    _emit(report, evidence_dir)
+    print(json.dumps(report, indent=1, default=str))
+
+
+def _emit(report: dict, evidence_dir: str):
+    doc = canonical(report)
+    digest = hashlib.sha256(doc).hexdigest()
+    path = Path(evidence_dir)
+    path.mkdir(parents=True, exist_ok=True)
+    out = path / f"pg-sql-migration-{digest[:16]}.json"
+    out.write_bytes(doc)
+    report["evidencePack"] = {"file": str(out), "sha256": digest}
+
+
+if __name__ == "__main__":
+    main()

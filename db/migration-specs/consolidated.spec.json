@@ -1,0 +1,3614 @@
+{
+ "generatedAt": "2026-10-03T18:30:51.068598+00:00",
+ "generator": "Scripts/generate_consolidation_spec.py",
+ "note": "GENERATED \u2014 verbatim column mapping, naturalKey=source PK (or _migration_key row_sha256 where no PK). Do not hand-edit; regenerate instead.",
+ "domains": {
+  "KORENET": [
+   {
+    "sourceDb": "korenet",
+    "source": "public.__ef_migrations_history",
+    "target": "korenet.__ef_migrations_history",
+    "naturalKey": [
+     "migration_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet",
+    "source": "public.vaults",
+    "target": "korenet.vaults",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   }
+  ],
+  "ARMING": [
+   {
+    "sourceDb": "korenet_arming",
+    "source": "public.arming_history",
+    "target": "arming.arming_history",
+    "naturalKey": [
+     "history_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_arming",
+    "source": "public.arming_state",
+    "target": "arming.arming_state",
+    "naturalKey": [
+     "component"
+    ],
+    "candidates": {}
+   }
+  ],
+  "AUTH": [
+   {
+    "sourceDb": "korenet_auth",
+    "source": "public.auth_events",
+    "target": "auth.auth_events",
+    "naturalKey": [
+     "event_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_auth",
+    "source": "public.auth_tokens",
+    "target": "auth.auth_tokens",
+    "naturalKey": [
+     "token_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_auth",
+    "source": "public.auth_users",
+    "target": "auth.auth_users",
+    "naturalKey": [
+     "user_id"
+    ],
+    "candidates": {}
+   }
+  ],
+  "BRAIN": [
+   {
+    "sourceDb": "korenet_brain",
+    "source": "genesis_block.anchors",
+    "target": "brain_genesis_block.anchors",
+    "naturalKey": [
+     "anchor_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_brain",
+    "source": "knowledge_graph.edges",
+    "target": "brain_knowledge_graph.edges",
+    "naturalKey": [
+     "edge_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_brain",
+    "source": "knowledge_graph.nodes",
+    "target": "brain_knowledge_graph.nodes",
+    "naturalKey": [
+     "node_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_brain",
+    "source": "memory_fabric.memories",
+    "target": "brain_memory_fabric.memories",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_brain",
+    "source": "memory_fabric.memory_audit",
+    "target": "brain_memory_fabric.memory_audit",
+    "naturalKey": [
+     "audit_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_brain",
+    "source": "presence_mesh.events",
+    "target": "brain_presence_mesh.events",
+    "naturalKey": [
+     "event_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_brain",
+    "source": "presence_mesh.presence",
+    "target": "brain_presence_mesh.presence",
+    "naturalKey": [
+     "agent_id"
+    ],
+    "candidates": {}
+   }
+  ],
+  "CRM": [
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.__ef_migrations_history",
+    "target": "crm.__ef_migrations_history",
+    "naturalKey": [
+     "migration_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_accounts",
+    "target": "crm.crm_accounts",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_audit_trail",
+    "target": "crm.crm_audit_trail",
+    "naturalKey": [
+     "audit_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_bank_entities",
+    "target": "crm.crm_bank_entities",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_banking_accounts",
+    "target": "crm.crm_banking_accounts",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_beneficiaries",
+    "target": "crm.crm_beneficiaries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_benefit_schemes",
+    "target": "crm.crm_benefit_schemes",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_card_fund_settlements",
+    "target": "crm.crm_card_fund_settlements",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_card_loads",
+    "target": "crm.crm_card_loads",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_card_loads_archive_20260919",
+    "target": "crm.crm_card_loads_archive_20260919",
+    "naturalKey": [
+     "_migration_key"
+    ],
+    "candidates": {},
+    "computed": {
+     "_migration_key": "row_sha256"
+    }
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_cards",
+    "target": "crm.crm_cards",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_case_events",
+    "target": "crm.crm_case_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_cases",
+    "target": "crm.crm_cases",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_contacts",
+    "target": "crm.crm_contacts",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_corridor_links",
+    "target": "crm.crm_corridor_links",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_crypto_transactions",
+    "target": "crm.crm_crypto_transactions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_emergency_payroll_cases",
+    "target": "crm.crm_emergency_payroll_cases",
+    "naturalKey": [
+     "case_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_employee_benefits",
+    "target": "crm.crm_employee_benefits",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_enterprise_sovereign_ncd",
+    "target": "crm.crm_enterprise_sovereign_ncd",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_essl_records",
+    "target": "crm.crm_essl_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_institution_branches",
+    "target": "crm.crm_institution_branches",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_institutions",
+    "target": "crm.crm_institutions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_instruments",
+    "target": "crm.crm_instruments",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_liquidity_positions",
+    "target": "crm.crm_liquidity_positions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_m365_sync_log",
+    "target": "crm.crm_m365_sync_log",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_m365_users",
+    "target": "crm.crm_m365_users",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_nostro_accounts",
+    "target": "crm.crm_nostro_accounts",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_notes",
+    "target": "crm.crm_notes",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_overdrafts",
+    "target": "crm.crm_overdrafts",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_payments",
+    "target": "crm.crm_payments",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_payroll_employees",
+    "target": "crm.crm_payroll_employees",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_payroll_mt199_log",
+    "target": "crm.crm_payroll_mt199_log",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_payroll_runs",
+    "target": "crm.crm_payroll_runs",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_payroll_settings",
+    "target": "crm.crm_payroll_settings",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_pipeline_deals",
+    "target": "crm.crm_pipeline_deals",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_pipeline_stages",
+    "target": "crm.crm_pipeline_stages",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_pnr_go_live_state",
+    "target": "crm.crm_pnr_go_live_state",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_rails",
+    "target": "crm.crm_rails",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_revenue_records",
+    "target": "crm.crm_revenue_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_schema_migrations",
+    "target": "crm.crm_schema_migrations",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_tags",
+    "target": "crm.crm_tags",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_toggles",
+    "target": "crm.crm_toggles",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_topology_edges",
+    "target": "crm.crm_topology_edges",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_topology_nodes",
+    "target": "crm.crm_topology_nodes",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_treasuries",
+    "target": "crm.crm_treasuries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_vaults",
+    "target": "crm.crm_vaults",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_vostro_accounts",
+    "target": "crm.crm_vostro_accounts",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.crm_wallets",
+    "target": "crm.crm_wallets",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.metadata",
+    "target": "crm.metadata",
+    "naturalKey": [
+     "key"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.ncd_audit_log",
+    "target": "crm.ncd_audit_log",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.ncd_instrument_registry",
+    "target": "crm.ncd_instrument_registry",
+    "naturalKey": [
+     "ncd_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.ncd_instrument_revisions",
+    "target": "crm.ncd_instrument_revisions",
+    "naturalKey": [
+     "revision_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.persistence_schema_migrations",
+    "target": "crm.persistence_schema_migrations",
+    "naturalKey": [
+     "migration_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.scaffold_service_audit",
+    "target": "crm.scaffold_service_audit",
+    "naturalKey": [
+     "audit_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_crm",
+    "source": "public.scaffold_service_records",
+    "target": "crm.scaffold_service_records",
+    "naturalKey": [
+     "service_name",
+     "item_id"
+    ],
+    "candidates": {}
+   }
+  ],
+  "ENTITIES": [
+   {
+    "sourceDb": "korenet_entities",
+    "source": "public.__ef_migrations_history",
+    "target": "entities.__ef_migrations_history",
+    "naturalKey": [
+     "migration_id"
+    ],
+    "candidates": {}
+   }
+  ],
+  "FABRIC": [
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "card_issuance.card_issuance_audit_events",
+    "target": "card_issuance.card_issuance_audit_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "card_issuance.issued_cards",
+    "target": "card_issuance.issued_cards",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "card_issuance.limits_profiles",
+    "target": "card_issuance.limits_profiles",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "card_issuance.vault_instrument_bindings",
+    "target": "card_issuance.vault_instrument_bindings",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "executor_persistence.artifacts",
+    "target": "executor_persistence.artifacts",
+    "naturalKey": [
+     "tenant_id",
+     "correlation_id",
+     "name"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "executor_persistence.migrations",
+    "target": "executor_persistence.migrations",
+    "naturalKey": [
+     "migration_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "executor_persistence.operation_claims",
+    "target": "executor_persistence.operation_claims",
+    "naturalKey": [
+     "tenant_id",
+     "runbook_id",
+     "reference_sha256"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "executor_persistence.runs",
+    "target": "executor_persistence.runs",
+    "naturalKey": [
+     "tenant_id",
+     "correlation_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "executor_persistence.schema_version",
+    "target": "executor_persistence.schema_version",
+    "naturalKey": [
+     "singleton"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "fabric_migration.receipts",
+    "target": "fabric_migration.receipts",
+    "naturalKey": [
+     "migration_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "finality.payment_finality",
+    "target": "finality.payment_finality",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_audit.genesis_audit_entries",
+    "target": "genesis_audit.genesis_audit_entries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_core.genesis_runs",
+    "target": "genesis_core.genesis_runs",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_core.genesis_section_results",
+    "target": "genesis_core.genesis_section_results",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_finalization.account_records",
+    "target": "genesis_finalization.account_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_finalization.corridor_records",
+    "target": "genesis_finalization.corridor_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_finalization.institution_records",
+    "target": "genesis_finalization.institution_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_finalization.liquidity_routes",
+    "target": "genesis_finalization.liquidity_routes",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_finalization.signatory_records",
+    "target": "genesis_finalization.signatory_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_finalization.toggle_records",
+    "target": "genesis_finalization.toggle_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_finalization.treasury_profiles",
+    "target": "genesis_finalization.treasury_profiles",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_finalization.vault_hydration_events",
+    "target": "genesis_finalization.vault_hydration_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_finalization.vault_records",
+    "target": "genesis_finalization.vault_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_ledger.ledger_merge_jobs",
+    "target": "genesis_ledger.ledger_merge_jobs",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_ledger.ledger_sync_events",
+    "target": "genesis_ledger.ledger_sync_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_remediation.payment_remediation_tasks",
+    "target": "genesis_remediation.payment_remediation_tasks",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_reports.genesis_reports",
+    "target": "genesis_reports.genesis_reports",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "genesis_topology.topology_graph_entries",
+    "target": "genesis_topology.topology_graph_entries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "globalpipelines.cycle_state",
+    "target": "globalpipelines.cycle_state",
+    "naturalKey": [
+     "correlation_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "kore_control.autonomy_latch",
+    "target": "kore_control.autonomy_latch",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "kore_control.settlement_supersession",
+    "target": "kore_control.settlement_supersession",
+    "naturalKey": [
+     "duplicate_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "ledger.account_balances",
+    "target": "ledger.account_balances",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "ledger.genesis_anchors",
+    "target": "ledger.genesis_anchors",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "ledger.ledger_entries",
+    "target": "ledger.ledger_entries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "ledger_finality.transactions",
+    "target": "ledger_finality.transactions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "ops.bank_profile",
+    "target": "ops.bank_profile",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "ops.sentinel_rule",
+    "target": "ops.sentinel_rule",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "ops.txn_state",
+    "target": "ops.txn_state",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "ops.txn_state_history",
+    "target": "ops.txn_state_history",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "payments_sa.clearing_confirmations",
+    "target": "payments_sa.clearing_confirmations",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "payments_sa.idempotency_keys",
+    "target": "payments_sa.idempotency_keys",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "payments_sa.outbox_messages",
+    "target": "payments_sa.outbox_messages",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "payments_sa.transactions",
+    "target": "payments_sa.transactions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "payments_sa.visibility_state_log",
+    "target": "payments_sa.visibility_state_log",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.BankAccountPairings",
+    "target": "fabric.BankAccountPairings",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.BankConsents",
+    "target": "fabric.BankConsents",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.BlackscreenAttestations",
+    "target": "fabric.BlackscreenAttestations",
+    "naturalKey": [
+     "AttestationId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.CardIssuerRegistrations",
+    "target": "fabric.CardIssuerRegistrations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.CardNetworkRegistrations",
+    "target": "fabric.CardNetworkRegistrations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.CardRecords",
+    "target": "fabric.CardRecords",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.CardTransactions",
+    "target": "fabric.CardTransactions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.CardVaultPairings",
+    "target": "fabric.CardVaultPairings",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.EscrowSettlements",
+    "target": "escrow.EscrowSettlements",
+    "naturalKey": [
+     "EscrowId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.FundingSourceConfigs",
+    "target": "fabric.FundingSourceConfigs",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.FundingSourceRegistrations",
+    "target": "fabric.FundingSourceRegistrations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.IssuerProcessorRegistrations",
+    "target": "fabric.IssuerProcessorRegistrations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.KoreGuidRegistry",
+    "target": "fabric.KoreGuidRegistry",
+    "naturalKey": [
+     "DisplayId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.LinkedBankAccounts",
+    "target": "fabric.LinkedBankAccounts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.MastercardNetworkRouting",
+    "target": "fabric.MastercardNetworkRouting",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.ShadowLedgerEntries",
+    "target": "fabric.ShadowLedgerEntries",
+    "naturalKey": [
+     "EntryId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.StagedTransactions",
+    "target": "fabric.StagedTransactions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.ThreeDSecureEnrollments",
+    "target": "fabric.ThreeDSecureEnrollments",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.TreasuryRecipients",
+    "target": "fabric.TreasuryRecipients",
+    "naturalKey": [
+     "RecipientId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.TreasuryReservations",
+    "target": "fabric.TreasuryReservations",
+    "naturalKey": [
+     "ReservationId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.TreasuryTransfers",
+    "target": "fabric.TreasuryTransfers",
+    "naturalKey": [
+     "TransferId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.TreasuryWhitelistedWallets",
+    "target": "fabric.TreasuryWhitelistedWallets",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.ULLSnapshots",
+    "target": "fabric.ULLSnapshots",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.UllBroadcasts",
+    "target": "fabric.UllBroadcasts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.VaultBalances",
+    "target": "fabric.VaultBalances",
+    "naturalKey": [
+     "VaultId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.Vaults",
+    "target": "fabric.Vaults",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.__ef_migrations_history",
+    "target": "fabric.__ef_migrations_history",
+    "naturalKey": [
+     "migration_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.anna_registration_queue",
+    "target": "fabric.anna_registration_queue",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.approval_steps",
+    "target": "fabric.approval_steps",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.approvals",
+    "target": "fabric.approvals",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.approvals_audit",
+    "target": "fabric.approvals_audit",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.asset_risk_scores",
+    "target": "fabric.asset_risk_scores",
+    "naturalKey": [
+     "score_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.audit_events",
+    "target": "fabric.audit_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.audit_ledger_reanchor",
+    "target": "fabric.audit_ledger_reanchor",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.audit_trail",
+    "target": "fabric.audit_trail",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.bankserv_settlement_confirmations",
+    "target": "fabric.bankserv_settlement_confirmations",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.beneficiaries",
+    "target": "fabric.beneficiaries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.bic_directory",
+    "target": "fabric.bic_directory",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.bond_issuances",
+    "target": "fabric.bond_issuances",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.bond_records",
+    "target": "fabric.bond_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.canonical_payment_rail_sync_state",
+    "target": "fabric.canonical_payment_rail_sync_state",
+    "naturalKey": [
+     "rail_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.card_events",
+    "target": "fabric.card_events",
+    "naturalKey": [
+     "aggregate_id",
+     "version"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.credit_audit",
+    "target": "fabric.credit_audit",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.credit_lines",
+    "target": "fabric.credit_lines",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.crypto_wallets",
+    "target": "fabric.crypto_wallets",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.entities",
+    "target": "fabric.entities",
+    "naturalKey": [
+     "EntityId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.entity_audit_trail",
+    "target": "fabric.entity_audit_trail",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.entity_credential_maps",
+    "target": "fabric.entity_credential_maps",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.entity_credentials",
+    "target": "fabric.entity_credentials",
+    "naturalKey": [
+     "CredentialId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.fabric_institution_topologies",
+    "target": "fabric.fabric_institution_topologies",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.fx_rates",
+    "target": "fabric.fx_rates",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.global_deployment_runs",
+    "target": "fabric.global_deployment_runs",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.governance_actions",
+    "target": "fabric.governance_actions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.instrument_registry",
+    "target": "fabric.instrument_registry",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_asset_full",
+    "target": "fabric.kore_asset_full",
+    "naturalKey": [
+     "code"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_bic_koreid",
+    "target": "fabric.kore_bic_koreid",
+    "naturalKey": [
+     "bic"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_currency",
+    "target": "fabric.kore_currency",
+    "naturalKey": [
+     "code"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_id_anchors",
+    "target": "fabric.kore_id_anchors",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_id_type",
+    "target": "fabric.kore_id_type",
+    "naturalKey": [
+     "code"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_message_type",
+    "target": "fabric.kore_message_type",
+    "naturalKey": [
+     "code"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_network",
+    "target": "fabric.kore_network",
+    "naturalKey": [
+     "code"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_network_current",
+    "target": "fabric.kore_network_current",
+    "naturalKey": [
+     "code"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_network_full",
+    "target": "fabric.kore_network_full",
+    "naturalKey": [
+     "current_code"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_operation_type",
+    "target": "fabric.kore_operation_type",
+    "naturalKey": [
+     "code"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_treasury",
+    "target": "fabric.kore_treasury",
+    "naturalKey": [
+     "code"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.kore_treasury_full",
+    "target": "fabric.kore_treasury_full",
+    "naturalKey": [
+     "code"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.ledger_sync_status",
+    "target": "fabric.ledger_sync_status",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.linked_bank_accounts",
+    "target": "fabric.linked_bank_accounts",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.member_accounts",
+    "target": "fabric.member_accounts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.metadata",
+    "target": "fabric.metadata",
+    "naturalKey": [
+     "key"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.mirror_nostro_sync",
+    "target": "fabric.mirror_nostro_sync",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.ncd_issuances",
+    "target": "fabric.ncd_issuances",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.network_members",
+    "target": "fabric.network_members",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.nostro_accounts",
+    "target": "fabric.nostro_accounts",
+    "naturalKey": [
+     "nostro_account_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.nostro_ledger",
+    "target": "fabric.nostro_ledger",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.nostro_payment_authorizations",
+    "target": "fabric.nostro_payment_authorizations",
+    "naturalKey": [
+     "authorization_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.nostro_transactions",
+    "target": "fabric.nostro_transactions",
+    "naturalKey": [
+     "transaction_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.onboarding_cases",
+    "target": "fabric.onboarding_cases",
+    "naturalKey": [
+     "case_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.onboarding_state_events",
+    "target": "fabric.onboarding_state_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.peoples_bank_networks",
+    "target": "fabric.peoples_bank_networks",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.persistence_schema_migrations",
+    "target": "fabric.persistence_schema_migrations",
+    "naturalKey": [
+     "migration_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.rail_sync_ledger",
+    "target": "fabric.rail_sync_ledger",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.reconciliation_reports",
+    "target": "fabric.reconciliation_reports",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.regulatory_restrictions",
+    "target": "fabric.regulatory_restrictions",
+    "naturalKey": [
+     "restriction_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.retro_ops_idempotency",
+    "target": "fabric.retro_ops_idempotency",
+    "naturalKey": [
+     "idempotency_key"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.sa_channel_sync_log",
+    "target": "fabric.sa_channel_sync_log",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.settlement_transactions",
+    "target": "fabric.settlement_transactions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.sovereign_override_registry",
+    "target": "fabric.sovereign_override_registry",
+    "naturalKey": [
+     "override_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.sovereign_vaults",
+    "target": "fabric.sovereign_vaults",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.tbill_issuances",
+    "target": "fabric.tbill_issuances",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.tenant_credentials",
+    "target": "fabric.tenant_credentials",
+    "naturalKey": [
+     "CredentialId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.tenant_provisions",
+    "target": "fabric.tenant_provisions",
+    "naturalKey": [
+     "TenantId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.transaction_legs",
+    "target": "fabric.transaction_legs",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.transactions",
+    "target": "fabric.transactions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.uetr_sync_ledger",
+    "target": "fabric.uetr_sync_ledger",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.uv_sync_ledger",
+    "target": "fabric.uv_sync_ledger",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.vault_balances",
+    "target": "fabric.vault_balances",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.vault_forced_credits",
+    "target": "fabric.vault_forced_credits",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.vaults",
+    "target": "fabric.korenet_fabric_vaults",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "public.vectormesh_embeddings",
+    "target": "fabric.vectormesh_embeddings",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "railsync.bank_agent_node",
+    "target": "railsync.bank_agent_node",
+    "naturalKey": [
+     "node_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "railsync.bank_ledger_sync",
+    "target": "railsync.bank_ledger_sync",
+    "naturalKey": [
+     "sync_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "railsync.bank_node_readiness",
+    "target": "railsync.bank_node_readiness",
+    "naturalKey": [
+     "readiness_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "railsync.bank_reconciliation",
+    "target": "railsync.bank_reconciliation",
+    "naturalKey": [
+     "reconciliation_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "railsync.bank_shadow_ledger",
+    "target": "railsync.bank_shadow_ledger",
+    "naturalKey": [
+     "shadow_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "railsync.bank_vault_binding",
+    "target": "railsync.bank_vault_binding",
+    "naturalKey": [
+     "binding_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "reconcile.reconcile_corridor_configuration",
+    "target": "reconcile.reconcile_corridor_configuration",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "settlement.posting_visibility",
+    "target": "settlement.posting_visibility",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "settlement_authority.settlement_authority_bank_acks",
+    "target": "settlement_authority.settlement_authority_bank_acks",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "teams.teams_approval",
+    "target": "teams.teams_approval",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "teams.teams_case",
+    "target": "teams.teams_case",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_fabric",
+    "source": "verification_core.__ef_migrations_history",
+    "target": "verification_core.__ef_migrations_history",
+    "naturalKey": [
+     "MigrationId"
+    ],
+    "candidates": {}
+   }
+  ],
+  "GSSC": [
+   {
+    "sourceDb": "korenet_gssc",
+    "source": "gssc.SystemicIndices",
+    "target": "gssc.SystemicIndices",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   }
+  ],
+  "ONBOARDING": [
+   {
+    "sourceDb": "korenet_onboarding",
+    "source": "public.metadata",
+    "target": "onboarding.metadata",
+    "naturalKey": [
+     "key"
+    ],
+    "candidates": {}
+   }
+  ],
+  "PAYMENTS": [
+   {
+    "sourceDb": "korenet_payments",
+    "source": "public.case_events",
+    "target": "payments.case_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_payments",
+    "source": "public.cases",
+    "target": "payments.cases",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_payments",
+    "source": "public.sa_compliance_basis",
+    "target": "payments.sa_compliance_basis",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_payments",
+    "source": "public.sa_compliance_flags",
+    "target": "payments.sa_compliance_flags",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   }
+  ],
+  "PERSISTENCE": [
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.__ef_migrations_history",
+    "target": "persistence.__ef_migrations_history",
+    "naturalKey": [
+     "migration_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.dispatch_history",
+    "target": "persistence.dispatch_history",
+    "naturalKey": [
+     "dispatch_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.identifier_sync_ledger",
+    "target": "persistence.identifier_sync_ledger",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.ledger_sync_status",
+    "target": "persistence.ledger_sync_status",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.metadata",
+    "target": "persistence.metadata",
+    "naturalKey": [
+     "key"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.persistence_schema_migrations",
+    "target": "persistence.persistence_schema_migrations",
+    "naturalKey": [
+     "migration_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.rail_sync_ledger",
+    "target": "persistence.rail_sync_ledger",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.state_history",
+    "target": "persistence.state_history",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.transaction_payment_references",
+    "target": "persistence.transaction_payment_references",
+    "naturalKey": [
+     "kore_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.transaction_settlement_parties",
+    "target": "persistence.transaction_settlement_parties",
+    "naturalKey": [
+     "kore_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.transactions",
+    "target": "persistence.transactions",
+    "naturalKey": [
+     "kore_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.uetr_sync_ledger",
+    "target": "persistence.uetr_sync_ledger",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_persistence",
+    "source": "public.uv_sync_ledger",
+    "target": "persistence.uv_sync_ledger",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   }
+  ],
+  "RECONCILE": [
+   {
+    "sourceDb": "korenet_reconcile",
+    "source": "reconcile.reconcile_corridor_configuration",
+    "target": "reconcile.korenet_reconcile_reconcile_corridor_configuration",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   }
+  ],
+  "TOPOLOGY": [
+   {
+    "sourceDb": "korenet_topology",
+    "source": "public.metadata",
+    "target": "topology.metadata",
+    "naturalKey": [
+     "key"
+    ],
+    "candidates": {}
+   }
+  ],
+  "KOREOPS": [
+   {
+    "sourceDb": "koreops",
+    "source": "public.cards",
+    "target": "koreops.cards",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   }
+  ],
+  "MLG_ANOMALY_HUNT": [
+   {
+    "sourceDb": "mlg_anomaly_hunt",
+    "source": "public.mlg_accounts",
+    "target": "mlg_anomaly_hunt.mlg_accounts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "mlg_anomaly_hunt",
+    "source": "public.mlg_cases",
+    "target": "mlg_anomaly_hunt.mlg_cases",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "mlg_anomaly_hunt",
+    "source": "public.mlg_credits",
+    "target": "mlg_anomaly_hunt.mlg_credits",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "mlg_anomaly_hunt",
+    "source": "public.mlg_detection_runs",
+    "target": "mlg_anomaly_hunt.mlg_detection_runs",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "mlg_anomaly_hunt",
+    "source": "public.mlg_rejections",
+    "target": "mlg_anomaly_hunt.mlg_rejections",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "mlg_anomaly_hunt",
+    "source": "public.mlg_status_events",
+    "target": "mlg_anomaly_hunt.mlg_status_events",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "mlg_anomaly_hunt",
+    "source": "public.mlg_transactions",
+    "target": "mlg_anomaly_hunt.mlg_transactions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   }
+  ]
+ },
+ "classification": {
+  "telemetry": [
+   "korenet_fabric.public.bank_deployments",
+   "korenet_fabric.readiness_audit.readiness_audit_entries",
+   "korenet_fabric.readiness_core.__ef_migrations_history",
+   "korenet_fabric.readiness_core.domain_readiness_results",
+   "korenet_fabric.readiness_core.readiness_check_results",
+   "korenet_fabric.readiness_core.readiness_runs",
+   "korenet_fabric.readiness_exceptions.remediation_records",
+   "korenet_fabric.readiness_reports.readiness_reports"
+  ],
+  "empty": [
+   "korenet.card_issuance.card_stock_batches",
+   "korenet.card_issuance.card_stock_items",
+   "korenet.card_issuance.issued_cards",
+   "korenet.card_issuance.limits_profiles",
+   "korenet.card_issuance.vault_instrument_bindings",
+   "korenet.card_issuance.virtual_card_mirrors",
+   "korenet.card_issuance.card_issuance_audit_events",
+   "korenet.public.EscrowSettlements",
+   "korenet.public.TransactionErrorLogs",
+   "korenet.public.BankConsents",
+   "korenet.public.LinkedBankAccounts",
+   "korenet.public.overdraft_facilities",
+   "korenet.public.overdraft_drawdowns",
+   "korenet.public.overdraft_releases",
+   "korenet.public.overdraft_extensions",
+   "korenet.public.overdraft_courtesy_deposits",
+   "korenet.public.overdraft_audit_log",
+   "korenet_accounts.public.__EFMigrationsHistory",
+   "korenet_accounts_orchestrator.public.bank_case_locks",
+   "korenet_accounts_orchestrator.public.bank_cases",
+   "korenet_api.public.EscrowSettlements",
+   "korenet_api.public.TransactionErrorLogs",
+   "korenet_api.public.BankConsents",
+   "korenet_api.public.LinkedBankAccounts",
+   "korenet_approvals.public.approval_steps",
+   "korenet_approvals.public.approvals",
+   "korenet_approvals.public.approvals_audit",
+   "korenet_bankserv.public.bankserv_batches",
+   "korenet_bankserv.public.bankserv_files",
+   "korenet_bankserv.public.bankserv_items",
+   "korenet_bankserv.public.bankserv_returns",
+   "korenet_bankserv.public.bankserv_settlement_confirmations",
+   "korenet_brain.genesis_block.snapshots",
+   "korenet_brain.economic_brain.signals",
+   "korenet_brain.economic_brain.analyses",
+   "korenet_brain.economic_brain.policy_violations",
+   "korenet_brain.dream_fabric.cycles",
+   "korenet_brain.coord_mesh.agents",
+   "korenet_brain.coord_mesh.tasks",
+   "korenet_brain.coord_mesh.proposals",
+   "korenet_brain.coord_mesh.votes",
+   "korenet_brain.intent_mesh.intents",
+   "korenet_brain.intent_mesh.preferences",
+   "korenet_brain.sim_lab.scenarios",
+   "korenet_brain.sim_lab.runs",
+   "korenet_card_orchestrator.public.cards",
+   "korenet_card_orchestrator.public.card_transactions",
+   "korenet_cards.public.__EFMigrationsHistory",
+   "korenet_cases.public.case_events",
+   "korenet_cases.public.cases",
+   "korenet_cases.public.evidence_exports",
+   "korenet_channel.public.sa_balance_snapshots",
+   "korenet_channel.public.sa_channel_sync_log",
+   "korenet_clearing.public.sa_clearing_reconciliation_log",
+   "korenet_clearing.public.sa_mismatch_cases",
+   "korenet_compliance.public.sa_compliance_basis",
+   "korenet_compliance.public.sa_compliance_flags",
+   "korenet_credit_recon.public.__EFMigrationsHistory",
+   "korenet_credit_reconciliation.public.blockchain_transactions",
+   "korenet_credit_reconciliation.public.credit_audit",
+   "korenet_credit_reconciliation.public.reconciliation_reports",
+   "korenet_credit_reconciliation.public.vault_balances",
+   "korenet_crm.public.crm_interactions",
+   "korenet_crm.public.crm_relationships",
+   "korenet_crm.public.crm_beneficiary_links",
+   "korenet_crm.public.overdraft_facilities",
+   "korenet_crm.public.overdraft_drawdowns",
+   "korenet_crm.public.overdraft_releases",
+   "korenet_crm.public.overdraft_extensions",
+   "korenet_crm.public.overdraft_courtesy_deposits",
+   "korenet_crm.public.overdraft_audit_log",
+   "korenet_crm.public.ncd_global_isin_registry",
+   "korenet_entities.public.entity_profiles",
+   "korenet_entities.public.entity_accounts",
+   "korenet_entities.public.internet_banking_profiles",
+   "korenet_entities.public.internet_banking_account_bindings",
+   "korenet_entities.public.vault_pairings",
+   "korenet_entities.public.credit_lines",
+   "korenet_fabric.teams.teams_approval_decision",
+   "korenet_fabric.teams.teams_audit_log",
+   "korenet_fabric.teams.teams_escalation_pack",
+   "korenet_fabric.public.treasury_ops_contacts",
+   "korenet_fabric.public.treasury_ops_outreach_logs",
+   "korenet_fabric.public.Identities",
+   "korenet_fabric.public.Values",
+   "korenet_fabric.public.Sequences",
+   "korenet_fabric.public.KoreIdTypes",
+   "korenet_fabric.public.KoreTreasuries",
+   "korenet_fabric.public.KoreNetworks",
+   "korenet_fabric.public.KoreNetworkCurrents",
+   "korenet_fabric.public.KoreCurrencies",
+   "korenet_fabric.public.KoreSequences",
+   "korenet_fabric.public.TreasuryPidCodes",
+   "korenet_fabric.public.ProductionUsers",
+   "korenet_fabric.public.UserMigrationHistory",
+   "korenet_fabric.public.MigrationNotifications",
+   "korenet_fabric.public.card_transactions",
+   "korenet_fabric.public.CISRecords",
+   "korenet_fabric.public.CISOfficers",
+   "korenet_fabric.public.CISDocuments",
+   "korenet_fabric.public.CISBiometrics",
+   "korenet_fabric.public.ULLComplianceBroadcasts",
+   "korenet_fabric.public.UccFilings",
+   "korenet_fabric.public.credit_line_transactions",
+   "korenet_fabric.public.audit_visibility_repairs",
+   "korenet_fabric.public.krpt_triggers",
+   "korenet_fabric.public.krpt_events",
+   "korenet_fabric.public.krpt_queue",
+   "korenet_fabric.public.krpt_archive",
+   "korenet_fabric.public.sentinel_operators",
+   "korenet_fabric.public.audit_sentinel_operators",
+   "korenet_fabric.public.sentinel_live_monitor_states",
+   "korenet_fabric.public.sentinel_live_monitor_alerts",
+   "korenet_fabric.public.sentinel_live_monitor_artifacts",
+   "korenet_fabric.public.sentinel_live_monitor_recoveries",
+   "korenet_fabric.public.sentinel_live_monitor_downstream_systems",
+   "korenet_fabric.public.sentinel_live_monitor_authority_chain_links",
+   "korenet_fabric.public.crypto_balances",
+   "korenet_fabric.public.crypto_deposit_addresses",
+   "korenet_fabric.public.crypto_exchange_quotes",
+   "korenet_fabric.public.crypto_staking_records",
+   "korenet_fabric.public.crypto_transactions",
+   "korenet_fabric.dashboard.transaction_case",
+   "korenet_fabric.dashboard.escalation_event",
+   "korenet_fabric.card_issuance.card_stock_batches",
+   "korenet_fabric.card_issuance.card_stock_items",
+   "korenet_fabric.card_issuance.virtual_card_mirrors",
+   "korenet_fabric.railsync.artifact_link",
+   "korenet_fabric.ledger.liquidity_states",
+   "korenet_fabric.railsync.external_event",
+   "korenet_fabric.ledger.evidence_bundles",
+   "korenet_fabric.ledger.forensic_events",
+   "korenet_fabric.ops.event_inbox",
+   "korenet_fabric.ops.event_dedupe",
+   "korenet_fabric.ops.bank_feed_cursor",
+   "korenet_fabric.ops.sentinel_rule_execution",
+   "korenet_fabric.ops.approval_request",
+   "korenet_fabric.ops.approval_step",
+   "korenet_fabric.ops.approval_audit_hash",
+   "korenet_fabric.ops.evidence_pack",
+   "korenet_fabric.ops.notification_outbox",
+   "korenet_fabric.ops.escalation_record",
+   "korenet_fabric.public.Transactions",
+   "korenet_fabric.public.Confirmations",
+   "korenet_fabric.public.nostro_audit_logs",
+   "korenet_fabric.public.ComplianceChecks",
+   "korenet_fabric.public.BridgeTransactions",
+   "korenet_fabric.railsync.reconciliation_break",
+   "korenet_fabric.railsync.idempotency_key",
+   "korenet_fabric.railsync.evidence_bundle",
+   "korenet_fabric.railsync.reversal",
+   "korenet_fabric.settlement.payment_state_transition",
+   "korenet_fabric.settlement.post_settlement_trigger",
+   "korenet_fabric.settlement.post_settlement_escalation",
+   "korenet_fabric.settlement.settlement_confirmation",
+   "korenet_fabric.invariants.acknowledgement_events",
+   "korenet_fabric.invariants.axiomatic_state_machines",
+   "korenet_fabric.treasury.ledger_truth_event",
+   "korenet_fabric.settlement_authority.settlement_authority_audit_hashes",
+   "korenet_fabric.settlement_authority.settlement_authority_events",
+   "korenet_fabric.settlement_authority.settlement_authority_evidence_packs",
+   "korenet_fabric.settlement_authority.settlement_authority_force_release_notices",
+   "korenet_fabric.settlement_authority.settlement_authority_ledger_exposures",
+   "korenet_fabric.invariants.foundational_invariants",
+   "korenet_fabric.settlement_authority.settlement_authority_posting_assertions",
+   "korenet_fabric.settlement_authority.settlement_authority_regulator_cases",
+   "korenet_fabric.settlement_authority.settlement_authority_sentinel_escalations",
+   "korenet_fabric.settlement_authority.settlement_authority_withdrawal_plan_steps",
+   "korenet_fabric.settlement_authority.settlement_authority_withdrawal_plans",
+   "korenet_fabric.invariants.convergence_obligations",
+   "korenet_fabric.invariants.invariant_violations",
+   "korenet_fabric.treasury.shadow_ledger_mapping",
+   "korenet_fabric.treasury.treasury_override_posting",
+   "korenet_fabric.treasury.sentinel_enforcement_action",
+   "korenet_fabric.treasury.forensic_regulator_pack",
+   "korenet_fabric.treasury_crypto.treasury_crypto_audit_trail",
+   "korenet_fabric.treasury_crypto.treasury_crypto_payment_intents",
+   "korenet_fabric.treasury_crypto.treasury_crypto_approval_records",
+   "korenet_fabric.treasury_crypto.treasury_crypto_fedwire_details",
+   "korenet_fabric.treasury_crypto.treasury_crypto_liquidity_credits",
+   "korenet_fabric.treasury_crypto.treasury_crypto_state_transitions",
+   "korenet_fabric.treasury_crypto.treasury_crypto_market_orders",
+   "korenet_fabric.sa_visibility.audit_records",
+   "korenet_fabric.sa_visibility.samos_reconciliations",
+   "korenet_fabric.sa_visibility.suspense_detections",
+   "korenet_fabric.sa_visibility.visibility_entries",
+   "korenet_fabric.sa_visibility.state_transitions",
+   "korenet_fabric.ledger_finality.state_transitions",
+   "korenet_fabric.ledger_finality.posting_attestations",
+   "korenet_fabric.ledger_finality.hard_sla_clock_entries",
+   "korenet_fabric.ledger_finality.regulator_bundles",
+   "korenet_fabric.ledger_finality.narrative_locks",
+   "korenet_fabric.ledger_finality.replay_settlement_records",
+   "korenet_fabric.ledger_finality.spendability_tests",
+   "korenet_fabric.ledger_finality.pattern_trackers",
+   "korenet_fabric.ledger_finality.pattern_exposure_reports",
+   "korenet_fabric.ledger_finality.violation_events",
+   "korenet_fabric.ledger_finality.auto_action_logs",
+   "korenet_fabric.payments_sa.compliance_events",
+   "korenet_fabric.payments_sa.sa_remediation_runs",
+   "korenet_fabric.public.sa_gl_suspense",
+   "korenet_fabric.public.sa_gl_balance_runs",
+   "korenet_fabric.public.bankserv_files",
+   "korenet_fabric.public.bankserv_batches",
+   "korenet_fabric.public.bankserv_items",
+   "korenet_fabric.public.bankserv_returns",
+   "korenet_fabric.public.sa_clearing_reconciliation_log",
+   "korenet_fabric.public.sa_mismatch_cases",
+   "korenet_fabric.public.sa_compliance_flags",
+   "korenet_fabric.public.sa_compliance_basis",
+   "korenet_fabric.public.sa_prefunding_events",
+   "korenet_fabric.public.sa_balance_snapshots",
+   "korenet_fabric.public.sa_visibility_transition_errors",
+   "korenet_fabric.public.case_events",
+   "korenet_fabric.public.evidence_exports",
+   "korenet_fabric.public.sa_liquidity_state",
+   "korenet_fabric.public.asset_applications",
+   "korenet_fabric.public.asset_audit_log",
+   "korenet_fabric.public.asset_capability_contracts",
+   "korenet_fabric.public.asset_dissolution_records",
+   "korenet_fabric.public.asset_integrations",
+   "korenet_fabric.public.asset_liquidity_events",
+   "korenet_fabric.public.asset_liquidity_profiles",
+   "korenet_fabric.public.asset_monetisation_records",
+   "korenet_fabric.public.asset_monitoring_events",
+   "korenet_fabric.public.asset_reporting_subscriptions",
+   "korenet_fabric.public.asset_tokenisation_records",
+   "korenet_fabric.public.assets",
+   "korenet_fabric.public.compliance_policies",
+   "korenet_fabric.public.config_map_entries",
+   "korenet_fabric.public.country_application_audit_events",
+   "korenet_fabric.public.country_application_documents",
+   "korenet_fabric.public.country_application_state_transitions",
+   "korenet_fabric.public.country_applications",
+   "korenet_fabric.public.credential_lifecycle_entries",
+   "korenet_fabric.public.bank_applications",
+   "korenet_fabric.public.entity_applications",
+   "korenet_fabric.public.entity_metrics_snapshots",
+   "korenet_fabric.public.entity_security_events",
+   "korenet_fabric.public.governance_audit_logs",
+   "korenet_fabric.public.kingdom_application_audit_events",
+   "korenet_fabric.public.kingdom_application_documents",
+   "korenet_fabric.public.kingdom_application_state_transitions",
+   "korenet_fabric.public.kingdom_applications",
+   "korenet_fabric.public.module_registrations",
+   "korenet_fabric.public.nation_compliance_evidence",
+   "korenet_fabric.public.nation_report_subscriptions",
+   "korenet_fabric.public.nation_sovereign_audit_log",
+   "korenet_fabric.public.nation_tenant_credentials",
+   "korenet_fabric.public.nation_tenant_modules",
+   "korenet_fabric.public.nation_tenant_roles",
+   "korenet_fabric.public.nation_tenants",
+   "korenet_fabric.public.onboarding_approvals",
+   "korenet_fabric.public.onboarding_artifacts",
+   "korenet_fabric.public.onboarding_tasks",
+   "korenet_fabric.public.optimization_recommendations",
+   "korenet_fabric.public.orchestration_events",
+   "korenet_fabric.public.partners",
+   "korenet_fabric.public.partner_audit_trail",
+   "korenet_fabric.public.partner_metrics_snapshots",
+   "korenet_fabric.public.partner_sync_events",
+   "korenet_fabric.public.partner_applications",
+   "korenet_fabric.public.platform_audit_trail",
+   "korenet_fabric.public.playbook_audit_entries",
+   "korenet_fabric.public.playbook_documents",
+   "korenet_fabric.public.rail_maturity_scores",
+   "korenet_fabric.public.rail_provisions",
+   "korenet_fabric.public.reliability_events",
+   "korenet_fabric.public.report_artifacts",
+   "korenet_fabric.public.report_subscriptions",
+   "korenet_fabric.public.risk_assessments",
+   "korenet_fabric.public.security_events",
+   "korenet_fabric.public.sentinel_chat_conversations",
+   "korenet_fabric.public.sentinel_chat_messages",
+   "korenet_fabric.public.settlement_configurations",
+   "korenet_fabric.public.sre_metrics_snapshots",
+   "korenet_fabric.public.sre_slo_definitions",
+   "korenet_fabric.public.threat_defense_events",
+   "korenet_fabric.public.validation_gate_results",
+   "korenet_fabric.public.zero_trust_policies",
+   "korenet_fabric.public.bank_application_audit_events",
+   "korenet_fabric.public.bank_application_documents",
+   "korenet_fabric.public.entity_governance_policies",
+   "korenet_fabric.public.bank_application_state_transitions",
+   "korenet_fabric.public.entity_compliance_mappings",
+   "korenet_fabric.public.entity_config_versions",
+   "korenet_fabric.public.entity_risk_assessments",
+   "korenet_fabric.public.entity_integrations",
+   "korenet_fabric.public.entity_application_audit_events",
+   "korenet_fabric.public.entity_application_documents",
+   "korenet_fabric.public.entity_application_state_transitions",
+   "korenet_fabric.public.partner_verification_results",
+   "korenet_fabric.public.entity_verification_results",
+   "korenet_fabric.public.partner_application_audit_events",
+   "korenet_fabric.public.partner_application_documents",
+   "korenet_fabric.public.partner_application_state_transitions",
+   "korenet_fabric.public.partner_credentials",
+   "korenet_fabric.public.partner_compliance_mappings",
+   "korenet_fabric.public.partner_integrations",
+   "korenet_fabric.public.partner_maturity_scores",
+   "korenet_fabric.public.partner_risk_assessments",
+   "korenet_fabric.public.bank_onboarding_cross_integration_events",
+   "korenet_fabric.public.bank_onboarding_lick_signatures",
+   "korenet_fabric.public.bank_onboarding_monitoring_events",
+   "korenet_fabric.public.asset_network_tokens",
+   "korenet_fabric.public.bank_onboarding_orchestration_steps",
+   "korenet_fabric.public.bank_onboarding_uv_checks",
+   "korenet_fabric.public.bank_onboarding_validation_gates",
+   "korenet_fabric.public.nation_onboarding_cross_integration_events",
+   "korenet_fabric.public.nation_onboarding_lick_signatures",
+   "korenet_fabric.public.nation_onboarding_monitoring_events",
+   "korenet_fabric.public.nation_onboarding_orchestration_steps",
+   "korenet_fabric.public.nation_onboarding_uv_checks",
+   "korenet_fabric.public.nation_onboarding_validation_gates",
+   "korenet_fabric.public.partner_cross_integration_events",
+   "korenet_fabric.public.partner_validation_gates",
+   "korenet_fabric.public.partner_lick_signatures",
+   "korenet_fabric.public.partner_monitoring_events",
+   "korenet_fabric.public.partner_orchestration_steps",
+   "korenet_fabric.public.partner_uv_checks",
+   "korenet_fabric.reconciliation.sa_reconciliation_runs",
+   "korenet_fabric.public.TreasuryPaymentIntents",
+   "korenet_fabric.public.TreasuryApprovalRecords",
+   "korenet_fabric.public.TreasuryFedwireDetails",
+   "korenet_fabric.public.TreasuryLiquidityCredits",
+   "korenet_fabric.public.TreasuryMarketOrders",
+   "korenet_fabric.public.TreasuryCryptoWithdrawals",
+   "korenet_fabric.public.TreasuryCryptoPurchaseAuditTrail",
+   "korenet_fabric.public.sentinel_inbound_transitions",
+   "korenet_fabric.public.sentinel_inbound_evidence",
+   "korenet_fabric.public.sentinel_inbound_narratives",
+   "korenet_fabric.public.sentinel_narrative_changes",
+   "korenet_fabric.public.sentinel_inbound_escalations",
+   "korenet_fabric.public.sentinel_bank_ledger_inferences",
+   "korenet_fabric.public.sentinel_shadow_mode_detections",
+   "korenet_fabric.public.card_network_bins",
+   "korenet_fabric.public.credential_registry",
+   "korenet_fabric.public.swift_bic_configurations",
+   "korenet_fabric.public.SentinelDetectionRules",
+   "korenet_fabric.public.SovereignRepositoryEntries",
+   "korenet_fabric.public.AuditHashChains",
+   "korenet_fabric.public.AuditBlocks",
+   "korenet_fabric.public.LedgerEntries",
+   "korenet_fabric.public.ChainCheckpoints",
+   "korenet_fabric.public.CapitalImpact",
+   "korenet_fabric.public.StressTestResult",
+   "korenet_fabric.public.InstitutionalIdentities",
+   "korenet_fabric.public.AuthorizedSignatories",
+   "korenet_fabric.public.RoleAssignments",
+   "korenet_fabric.public.SigningMandates",
+   "korenet_fabric.public.LiquidityFacilities",
+   "korenet_fabric.public.AgeingBucket",
+   "korenet_fabric.public.CounterpartyExposures",
+   "korenet_fabric.public.FacilityDrawdowns",
+   "korenet_fabric.public.LiquidityDeposits",
+   "korenet_fabric.public.SentinelAlerts",
+   "korenet_fabric.public.AlertEvidence",
+   "korenet_fabric.public.SoarActions",
+   "korenet_fabric.public.SigningSessions",
+   "korenet_fabric.public.SignatureRecords",
+   "korenet_fabric.public.AuditEntries",
+   "korenet_fabric.public.AuditRecord",
+   "korenet_fabric.public.EntryApproval",
+   "korenet_fabric.public.PromotionHistory",
+   "korenet_fabric.public.capital_rules",
+   "korenet_fabric.public.correspondent_relationships",
+   "korenet_fabric.public.oversight_appointments",
+   "korenet_fabric.public.payout_automation_rules",
+   "korenet_fabric.public.arbitration_courts",
+   "korenet_fabric.public.arbitration_rulings",
+   "korenet_fabric.public.arbitrators",
+   "korenet_fabric.public.disputes",
+   "korenet_fabric.public.audit_authorities",
+   "korenet_fabric.public.audit_engagements",
+   "korenet_fabric.public.audit_reports",
+   "korenet_fabric.public.forensic_investigations",
+   "korenet_fabric.public.governance_audits",
+   "korenet_fabric.public.central_banks",
+   "korenet_fabric.public.licenses",
+   "korenet_fabric.public.lolr_facilities",
+   "korenet_fabric.public.monetary_policy_decisions",
+   "korenet_fabric.public.resolution_actions",
+   "korenet_fabric.public.supervisory_actions",
+   "korenet_fabric.public.commonwealth_reserves",
+   "korenet_fabric.public.liquidity_backstop_drawdowns",
+   "korenet_fabric.public.proof_of_reserves",
+   "korenet_fabric.public.reserve_assets",
+   "korenet_fabric.public.reserve_rebalancings",
+   "korenet_fabric.public.custodial_trusts",
+   "korenet_fabric.public.beneficial_ownerships",
+   "korenet_fabric.public.rehypothecation_controls",
+   "korenet_fabric.public.title_registrations",
+   "korenet_fabric.public.vault_attestations",
+   "korenet_fabric.public.network_agreements",
+   "korenet_fabric.public.network_services",
+   "korenet_fabric.public.network_settlements",
+   "korenet_fabric.public.sovereign_daos",
+   "korenet_fabric.public.chambers",
+   "korenet_fabric.public.constitutional_events",
+   "korenet_fabric.public.emergency_frameworks",
+   "korenet_fabric.public.governance_proposals",
+   "korenet_fabric.public.sovereign_treasuries",
+   "korenet_fabric.public.budgets",
+   "korenet_fabric.public.reserve_allocations",
+   "korenet_fabric.public.sovereign_guarantees",
+   "korenet_fabric.public.treasury_transactions",
+   "korenet_fabric.public.standards_authorities",
+   "korenet_fabric.public.auditor_accreditations",
+   "korenet_fabric.public.certifications",
+   "korenet_fabric.public.conformity_assessments",
+   "korenet_fabric.public.standards",
+   "korenet_fabric.public.systemic_insurance_funds",
+   "korenet_fabric.public.default_waterfalls",
+   "korenet_fabric.public.insurance_claims",
+   "korenet_fabric.public.insurance_contributions",
+   "korenet_fabric.public.insurance_coverages",
+   "korenet_fabric.public.waterfall_executions",
+   "korenet_fabric.public.waterfall_tier_executions",
+   "korenet_fabric.public.enforcement_actions",
+   "korenet_fabric.public.ruling_orders",
+   "korenet_fabric.public.dispute_documents",
+   "korenet_fabric.public.dispute_hearings",
+   "korenet_fabric.public.dispute_submissions",
+   "korenet_fabric.public.audit_findings",
+   "korenet_fabric.public.audit_team_members",
+   "korenet_fabric.public.audit_evidences",
+   "korenet_fabric.public.forensic_access_requests",
+   "korenet_fabric.public.governance_controls",
+   "korenet_fabric.public.license_conditions",
+   "korenet_fabric.public.license_reviews",
+   "korenet_fabric.public.lolr_drawdowns",
+   "korenet_fabric.public.lolr_repayments",
+   "korenet_fabric.public.affected_creditors",
+   "korenet_fabric.public.resolution_milestones",
+   "korenet_fabric.public.supervisory_findings",
+   "korenet_fabric.public.proof_of_reserves_asset_lines",
+   "korenet_fabric.public.asset_valuations",
+   "korenet_fabric.public.rebalancing_trades",
+   "korenet_fabric.public.rehypothecation_events",
+   "korenet_fabric.public.title_encumbrances",
+   "korenet_fabric.public.title_transfers",
+   "korenet_fabric.public.vault_attestation_lines",
+   "korenet_fabric.public.agreement_signatures",
+   "korenet_fabric.public.member_contacts",
+   "korenet_fabric.public.settlement_instructions",
+   "korenet_fabric.public.settlement_positions",
+   "korenet_fabric.public.chamber_members",
+   "korenet_fabric.public.chamber_votes",
+   "korenet_fabric.public.proposal_amendments",
+   "korenet_fabric.public.budget_line_items",
+   "korenet_fabric.public.budget_transfers",
+   "korenet_fabric.public.guarantee_events",
+   "korenet_fabric.public.accreditation_reviews",
+   "korenet_fabric.public.certification_audits",
+   "korenet_fabric.public.certification_conditions",
+   "korenet_fabric.public.requirement_assessments",
+   "korenet_fabric.public.standard_requirements",
+   "korenet_fabric.public.waterfall_tier_configs",
+   "korenet_fabric.public.claim_documents",
+   "korenet_fabric.public.claim_payments",
+   "korenet_fabric.public.coverage_conditions",
+   "korenet_fabric.public.blockchain_transactions",
+   "korenet_fabric.public.health_check_history",
+   "korenet_fabric.public.service_metrics",
+   "korenet_fabric.public.system_health_snapshots",
+   "korenet_fabric.public.TransactionErrorLogs",
+   "korenet_fabric.public.liquidity_pools",
+   "korenet_fabric.public.reserve_pools",
+   "korenet_fabric.public.vault_reserve_backing",
+   "korenet_fabric.reconcile.reconcile_transaction",
+   "korenet_fabric.reconcile.reconcile_duplicate_guard",
+   "korenet_fabric.reconcile.reconcile_leg",
+   "korenet_fabric.reconcile.reconcile_poll_run",
+   "korenet_fabric.reconcile.reconcile_evidence",
+   "korenet_fabric.reconcile.reconcile_incident",
+   "korenet_fabric.reconcile.reconcile_incident_history",
+   "korenet_fabric.verification_core.verification_runs",
+   "korenet_fabric.verification_core.verification_section_results",
+   "korenet_fabric.verification_checks.verification_check_entries",
+   "korenet_fabric.verification_audit.verification_audit_entries",
+   "korenet_fabric.verification_reports.verification_reports",
+   "korenet_fabric.readiness_exceptions.readiness_exceptions",
+   "korenet_fabric.gssc.SystemicDecisions",
+   "korenet_fabric.gssc.SystemicDirectives",
+   "korenet_fabric.gssc.SystemicEvidencePackets",
+   "korenet_fabric.gssc.SystemicIncidents",
+   "korenet_fabric.gssc.SystemicIndices",
+   "korenet_fabric.gssc.SystemicModes",
+   "korenet_fabric.gssc.SystemicSignals",
+   "korenet_fabric.public.treasury_policy_limits",
+   "korenet_fabric.public.strategic_capital_allocations",
+   "korenet_fabric.public.settlement_attempts",
+   "korenet_fabric.public.execution_log",
+   "korenet_fabric.public.OpenBankingPayments",
+   "korenet_fabric.public.payment_mirror_tranches",
+   "korenet_fabric.settlement.payment_status_view",
+   "korenet_fabric.public.ledger_entries",
+   "korenet_fabric.public.SatoshiSettlementTransactions",
+   "korenet_fabric.public.SatoshiSettlementEvents",
+   "korenet_fabric.public.SatoshiIdempotencyCache",
+   "korenet_fabric.public.KoreNationGenesisContexts",
+   "korenet_fabric.public.KoreNationGenesisTransitions",
+   "korenet_fabric.public.KoreNationGenesisParticipants",
+   "korenet_fabric.public.KoreNationGenesisIdempotencyCache",
+   "korenet_fabric.public.KoreNetNodes",
+   "korenet_fabric.public.KoreNetSessions",
+   "korenet_fabric.public.KoreNetCorridors",
+   "korenet_fabric.public.KoreNetConnectivityIdempotencyCache",
+   "korenet_fabric.public.UnifiedAuditEntries",
+   "korenet_fabric.public.LedgerFrozenKoreIds",
+   "korenet_fabric.public.TreasuryBypassRequests",
+   "korenet_fabric.public.TreasuryBypassResults",
+   "korenet_fabric.public.PasaRailSyncStates",
+   "korenet_fabric.public.PasaRailCrossingStates",
+   "korenet_fabric.public.PasaBridgeSubmissionStates",
+   "korenet_fabric.public.CreditLineGovernanceRules",
+   "korenet_fabric.public.BridgeCreditApprovals",
+   "korenet_fabric.public.SettlementProvenTimes",
+   "korenet_fabric.public.genesis_anchors",
+   "korenet_fabric.public.AfricanRailCrossingStates",
+   "korenet_fabric.public.GatewayOverrides",
+   "korenet_fabric.public.genesis_audit_logs",
+   "korenet_fabric.public.Participants",
+   "korenet_fabric.public.Treaties",
+   "korenet_fabric.public.TreatySignatures",
+   "korenet_fabric.sentinel_internal.pattern_tracker",
+   "korenet_fabric.sentinel.sentinel_transaction",
+   "korenet_fabric.sentinel_internal.divergence_record",
+   "korenet_fabric.sentinel.external_observation",
+   "korenet_fabric.sentinel.incident_pack",
+   "korenet_fabric.sentinel.expected_evidence",
+   "korenet_fabric.sentinel.transaction_state_transition",
+   "korenet_fabric.sentinel.escalation_task",
+   "korenet_fabric.sentinel.sentinel_event",
+   "korenet_fabric.public.ledger_records",
+   "korenet_fabric.koreid_control.forced_settlement_attempts",
+   "korenet_fabric.public.kore_sequence",
+   "korenet_fabric.public.kore_guid_registry",
+   "korenet_fabric.public.kore_id_extended",
+   "korenet_fabric.public.overdraft_facilities",
+   "korenet_fabric.public.overdraft_drawdowns",
+   "korenet_fabric.public.overdraft_releases",
+   "korenet_fabric.public.overdraft_extensions",
+   "korenet_fabric.public.overdraft_courtesy_deposits",
+   "korenet_fabric.public.overdraft_audit_log",
+   "korenet_fabric.public.sovereign_backfill_ledger",
+   "korenet_fabric.public.chip_events",
+   "korenet_fabric.tier_one.workspace_records",
+   "korenet_fabric.settlement.inward_system_acks",
+   "korenet_fabric.tier_one.workspace_events",
+   "korenet_fabric.public.retro_ops_idempotency_locks",
+   "korenet_fabric.public.fabric_ledger_entries",
+   "korenet_fabric.public.fabric_ledger_transactions",
+   "korenet_fabric.public.fabric_ledger_audit_entries",
+   "korenet_fabric.public.fabric_ledger_reconciliations",
+   "korenet_fabric.public.fabric_crypto_relay_withdrawals",
+   "korenet_fabric.public.VaultOwnershipSnapshots",
+   "korenet_fabric.public.settlement_windows",
+   "korenet_fabric.executor_persistence.evidence_exports",
+   "korenet_fabric.executor_persistence.historical_evidence",
+   "korenet_fabric.public.cases",
+   "korenet_fabric.public.treasury_clearing_movements",
+   "korenet_fabric.public.treasury_clearing_instructions",
+   "korenet_fabric.public.treasury_settlement_queue",
+   "korenet_fabric.teams.teams_card_nonce",
+   "korenet_fabric.teams.teams_approval_outbox",
+   "korenet_fabric.public.treasury_vault_entitlements",
+   "korenet_fabric.public.treasury_vault_beneficiaries",
+   "korenet_fabric.public.ksscp_registry",
+   "korenet_fabric.public.sentinel_inbound_incidents",
+   "korenet_fabric.public.sentinel_live_fire_actions",
+   "korenet_fabric.public.sentinel_regulator_briefings",
+   "korenet_fabric.public.sentinel_submissions",
+   "korenet_fabric.public.sentinel_inbound_signals",
+   "korenet_fabric.public.sentinel_shadow_mode_states",
+   "korenet_fabric.public.sentinel_live_fire_states",
+   "korenet_fabric.public.SentinelCases",
+   "korenet_fabric.public.SentinelTimers",
+   "korenet_fabric.public.SentinelEscalationEvents",
+   "korenet_fabric.finality.booking_instruction",
+   "korenet_fabric.finality.payment_finality_transition",
+   "korenet_fabric.finality.reconciliation_record",
+   "korenet_fabric.finality.sentinel_alert",
+   "korenet_finality.finality.payment_finality",
+   "korenet_finality.finality.booking_instruction",
+   "korenet_finality.finality.payment_finality_transition",
+   "korenet_finality.finality.reconciliation_record",
+   "korenet_finality.finality.sentinel_alert",
+   "korenet_glcontrol.public.sa_gl_balance_runs",
+   "korenet_glcontrol.public.sa_gl_suspense",
+   "korenet_gssc.gssc.SystemicDecisions",
+   "korenet_gssc.gssc.SystemicDirectives",
+   "korenet_gssc.gssc.SystemicEvidencePackets",
+   "korenet_gssc.gssc.SystemicIncidents",
+   "korenet_gssc.gssc.SystemicModes",
+   "korenet_gssc.gssc.SystemicSignals",
+   "korenet_gssc.public.__EFMigrationsHistory",
+   "korenet_ledger.public.SentinelDetectionRules",
+   "korenet_ledger.public.SovereignRepositoryEntries",
+   "korenet_ledger.public.AuditHashChains",
+   "korenet_ledger.public.AuditBlocks",
+   "korenet_ledger.public.ChainCheckpoints",
+   "korenet_ledger.public.CapitalImpact",
+   "korenet_ledger.public.LedgerEntries",
+   "korenet_ledger.public.StressTestResult",
+   "korenet_ledger.public.InstitutionalIdentities",
+   "korenet_ledger.public.AuthorizedSignatories",
+   "korenet_ledger.public.RoleAssignments",
+   "korenet_ledger.public.SigningMandates",
+   "korenet_ledger.public.LiquidityFacilities",
+   "korenet_ledger.public.AgeingBucket",
+   "korenet_ledger.public.CounterpartyExposures",
+   "korenet_ledger.public.FacilityDrawdowns",
+   "korenet_ledger.public.LiquidityDeposits",
+   "korenet_ledger.public.SentinelAlerts",
+   "korenet_ledger.public.AlertEvidence",
+   "korenet_ledger.public.SoarActions",
+   "korenet_ledger.public.SigningSessions",
+   "korenet_ledger.public.SignatureRecords",
+   "korenet_ledger.public.AuditEntries",
+   "korenet_ledger.public.AuditRecord",
+   "korenet_ledger.public.EntryApproval",
+   "korenet_ledger.public.PromotionHistory",
+   "korenet_ledger_finality.ledger_finality.transactions",
+   "korenet_ledger_finality.ledger_finality.state_transitions",
+   "korenet_ledger_finality.ledger_finality.posting_attestations",
+   "korenet_ledger_finality.ledger_finality.hard_sla_clock_entries",
+   "korenet_ledger_finality.ledger_finality.regulator_bundles",
+   "korenet_ledger_finality.ledger_finality.narrative_locks",
+   "korenet_ledger_finality.ledger_finality.replay_settlement_records",
+   "korenet_ledger_finality.ledger_finality.spendability_tests",
+   "korenet_ledger_finality.ledger_finality.pattern_exposure_reports",
+   "korenet_ledger_finality.ledger_finality.violation_events",
+   "korenet_ledger_finality.ledger_finality.auto_action_logs",
+   "korenet_ledger_finality.ledger_finality.pattern_trackers",
+   "korenet_mlg_anomaly.public.mlg_correlations",
+   "korenet_mlg_anomaly.public.mlg_detection_runs",
+   "korenet_mlg_anomaly.public.mlg_ingestion_jobs",
+   "korenet_mlg_anomaly.public.mlg_accounts",
+   "korenet_mlg_anomaly.public.mlg_transactions",
+   "korenet_mlg_anomaly.public.mlg_cases",
+   "korenet_mlg_anomaly.public.mlg_credits",
+   "korenet_mlg_anomaly.public.mlg_notifications",
+   "korenet_mlg_anomaly.public.mlg_rejections",
+   "korenet_mlg_anomaly.public.mlg_status_events",
+   "korenet_mlg_anomaly.public.mlg_case_timeline_events",
+   "korenet_mlg_anomaly.public.mlg_evidence_artifacts",
+   "korenet_onboarding.public.bank_onboarding",
+   "korenet_onboarding.public.onboarding_checklists",
+   "korenet_payment_finality.finality.payment_finality",
+   "korenet_payment_finality.finality.booking_instruction",
+   "korenet_payment_finality.finality.payment_finality_transition",
+   "korenet_payment_finality.finality.reconciliation_record",
+   "korenet_payment_finality.finality.sentinel_alert",
+   "korenet_payments.public.bankserv_returns",
+   "korenet_payments.public.sa_gl_suspense",
+   "korenet_payments.public.sa_gl_balance_runs",
+   "korenet_payments.public.evidence_exports",
+   "korenet_payments.public.sa_balance_snapshots",
+   "korenet_payments.public.bankserv_files",
+   "korenet_payments.public.bankserv_batches",
+   "korenet_payments.public.bankserv_items",
+   "korenet_payments.public.sa_prefunding_events",
+   "korenet_payments.public.sa_visibility_transition_errors",
+   "korenet_payments.public.sa_clearing_reconciliation_log",
+   "korenet_payments.public.sa_mismatch_cases",
+   "korenet_payments.public.approvals",
+   "korenet_payments.public.approval_steps",
+   "korenet_payments.public.approvals_audit",
+   "korenet_payments.public.bankserv_settlement_confirmations",
+   "korenet_payments.public.sa_liquidity_state",
+   "korenet_payments.payments_sa.clearing_confirmations",
+   "korenet_payments.payments_sa.compliance_events",
+   "korenet_payments.payments_sa.idempotency_keys",
+   "korenet_payments.payments_sa.outbox_messages",
+   "korenet_payments.payments_sa.transactions",
+   "korenet_payments.payments_sa.visibility_state_log",
+   "korenet_persistence.public.bank_slips",
+   "korenet_persistence.public.bic_validations",
+   "korenet_reconcile.reconcile.reconcile_transaction",
+   "korenet_reconcile.reconcile.reconcile_duplicate_guard",
+   "korenet_reconcile.reconcile.reconcile_leg",
+   "korenet_reconcile.reconcile.reconcile_poll_run",
+   "korenet_reconcile.reconcile.reconcile_evidence",
+   "korenet_reconcile.reconcile.reconcile_incident",
+   "korenet_reconcile.reconcile.reconcile_incident_history",
+   "korenet_sentinel.sentinel_internal.pattern_tracker",
+   "korenet_sentinel.sentinel.sentinel_transaction",
+   "korenet_sentinel.sentinel.external_observation",
+   "korenet_sentinel.sentinel_internal.divergence_record",
+   "korenet_sentinel.sentinel.incident_pack",
+   "korenet_sentinel.sentinel.expected_evidence",
+   "korenet_sentinel.sentinel.transaction_state_transition",
+   "korenet_sentinel.sentinel.escalation_task",
+   "korenet_sentinel.sentinel.sentinel_event",
+   "korenet_sentinel_escalation.public.__EFMigrationsHistory",
+   "korenet_sentinel_inbound.public.sentinel_bank_ledger_inferences",
+   "korenet_sentinel_inbound.public.sentinel_inbound_signals",
+   "korenet_sentinel_inbound.public.sentinel_live_fire_actions",
+   "korenet_sentinel_inbound.public.sentinel_live_fire_states",
+   "korenet_sentinel_inbound.public.sentinel_shadow_mode_detections",
+   "korenet_sentinel_inbound.public.sentinel_shadow_mode_states",
+   "korenet_sentinel_inbound.public.sentinel_inbound_incidents",
+   "korenet_sentinel_inbound.public.sentinel_inbound_escalations",
+   "korenet_sentinel_inbound.public.sentinel_inbound_evidence",
+   "korenet_sentinel_inbound.public.sentinel_inbound_narratives",
+   "korenet_sentinel_inbound.public.sentinel_inbound_transitions",
+   "korenet_sentinel_inbound.public.sentinel_regulator_briefings",
+   "korenet_sentinel_inbound.public.sentinel_submissions",
+   "korenet_sentinel_inbound.public.sentinel_narrative_changes",
+   "korenet_sentinel_worker.public.escalation_event_log",
+   "korenet_sentinel_worker.public.payment_visibility_state",
+   "korenet_sovereign.public.capital_rules",
+   "korenet_sovereign.public.correspondent_relationships",
+   "korenet_sovereign.public.oversight_appointments",
+   "korenet_sovereign.public.payout_automation_rules",
+   "korenet_sovereign.public.arbitration_courts",
+   "korenet_sovereign.public.arbitration_rulings",
+   "korenet_sovereign.public.arbitrators",
+   "korenet_sovereign.public.disputes",
+   "korenet_sovereign.public.audit_authorities",
+   "korenet_sovereign.public.audit_engagements",
+   "korenet_sovereign.public.audit_reports",
+   "korenet_sovereign.public.forensic_investigations",
+   "korenet_sovereign.public.governance_audits",
+   "korenet_sovereign.public.central_banks",
+   "korenet_sovereign.public.licenses",
+   "korenet_sovereign.public.lolr_facilities",
+   "korenet_sovereign.public.monetary_policy_decisions",
+   "korenet_sovereign.public.resolution_actions",
+   "korenet_sovereign.public.supervisory_actions",
+   "korenet_sovereign.public.commonwealth_reserves",
+   "korenet_sovereign.public.liquidity_backstop_drawdowns",
+   "korenet_sovereign.public.proof_of_reserves",
+   "korenet_sovereign.public.reserve_assets",
+   "korenet_sovereign.public.reserve_rebalancings",
+   "korenet_sovereign.public.custodial_trusts",
+   "korenet_sovereign.public.beneficial_ownerships",
+   "korenet_sovereign.public.rehypothecation_controls",
+   "korenet_sovereign.public.title_registrations",
+   "korenet_sovereign.public.vault_attestations",
+   "korenet_sovereign.public.peoples_bank_networks",
+   "korenet_sovereign.public.network_agreements",
+   "korenet_sovereign.public.network_members",
+   "korenet_sovereign.public.network_services",
+   "korenet_sovereign.public.network_settlements",
+   "korenet_sovereign.public.sovereign_daos",
+   "korenet_sovereign.public.chambers",
+   "korenet_sovereign.public.constitutional_events",
+   "korenet_sovereign.public.emergency_frameworks",
+   "korenet_sovereign.public.governance_proposals",
+   "korenet_sovereign.public.sovereign_treasuries",
+   "korenet_sovereign.public.budgets",
+   "korenet_sovereign.public.reserve_allocations",
+   "korenet_sovereign.public.sovereign_guarantees",
+   "korenet_sovereign.public.treasury_transactions",
+   "korenet_sovereign.public.standards_authorities",
+   "korenet_sovereign.public.auditor_accreditations",
+   "korenet_sovereign.public.certifications",
+   "korenet_sovereign.public.conformity_assessments",
+   "korenet_sovereign.public.standards",
+   "korenet_sovereign.public.systemic_insurance_funds",
+   "korenet_sovereign.public.default_waterfalls",
+   "korenet_sovereign.public.insurance_claims",
+   "korenet_sovereign.public.insurance_contributions",
+   "korenet_sovereign.public.insurance_coverages",
+   "korenet_sovereign.public.waterfall_executions",
+   "korenet_sovereign.public.waterfall_tier_executions",
+   "korenet_sovereign.public.enforcement_actions",
+   "korenet_sovereign.public.ruling_orders",
+   "korenet_sovereign.public.dispute_documents",
+   "korenet_sovereign.public.dispute_hearings",
+   "korenet_sovereign.public.dispute_submissions",
+   "korenet_sovereign.public.audit_findings",
+   "korenet_sovereign.public.audit_team_members",
+   "korenet_sovereign.public.audit_evidences",
+   "korenet_sovereign.public.forensic_access_requests",
+   "korenet_sovereign.public.governance_controls",
+   "korenet_sovereign.public.license_conditions",
+   "korenet_sovereign.public.license_reviews",
+   "korenet_sovereign.public.lolr_drawdowns",
+   "korenet_sovereign.public.lolr_repayments",
+   "korenet_sovereign.public.affected_creditors",
+   "korenet_sovereign.public.resolution_milestones",
+   "korenet_sovereign.public.supervisory_findings",
+   "korenet_sovereign.public.proof_of_reserves_asset_lines",
+   "korenet_sovereign.public.asset_valuations",
+   "korenet_sovereign.public.rebalancing_trades",
+   "korenet_sovereign.public.rehypothecation_events",
+   "korenet_sovereign.public.title_encumbrances",
+   "korenet_sovereign.public.title_transfers",
+   "korenet_sovereign.public.vault_attestation_lines",
+   "korenet_sovereign.public.agreement_signatures",
+   "korenet_sovereign.public.member_accounts",
+   "korenet_sovereign.public.member_contacts",
+   "korenet_sovereign.public.settlement_instructions",
+   "korenet_sovereign.public.settlement_positions",
+   "korenet_sovereign.public.chamber_members",
+   "korenet_sovereign.public.chamber_votes",
+   "korenet_sovereign.public.proposal_amendments",
+   "korenet_sovereign.public.budget_line_items",
+   "korenet_sovereign.public.budget_transfers",
+   "korenet_sovereign.public.guarantee_events",
+   "korenet_sovereign.public.accreditation_reviews",
+   "korenet_sovereign.public.certification_audits",
+   "korenet_sovereign.public.certification_conditions",
+   "korenet_sovereign.public.requirement_assessments",
+   "korenet_sovereign.public.standard_requirements",
+   "korenet_sovereign.public.waterfall_tier_configs",
+   "korenet_sovereign.public.claim_documents",
+   "korenet_sovereign.public.claim_payments",
+   "korenet_sovereign.public.coverage_conditions",
+   "korenet_topology.public.corridors",
+   "korenet_treasury.public.sa_liquidity_state",
+   "korenet_treasury.public.sa_prefunding_events",
+   "korenet_visibility.public.sa_visibility_transition_errors",
+   "korenet_watchdog.public.health_check_history",
+   "korenet_watchdog.public.service_metrics",
+   "korenet_watchdog.public.system_health_snapshots",
+   "koreops.public.BankAccountPairings",
+   "koreops.public.BridgeTransactions",
+   "koreops.public.CISBiometrics",
+   "koreops.public.CISDocuments",
+   "koreops.public.CISOfficers",
+   "koreops.public.CISRecords",
+   "koreops.public.CardIssuerRegistrations",
+   "koreops.public.CardNetworkRegistrations",
+   "koreops.public.CardTransactions",
+   "koreops.public.CardVaultPairings",
+   "koreops.public.ComplianceChecks",
+   "koreops.public.FundingSourceRegistrations",
+   "koreops.public.Identities",
+   "koreops.public.IssuerProcessorRegistrations",
+   "koreops.public.KoreCurrencies",
+   "koreops.public.KoreGuidRegistry",
+   "koreops.public.KoreIdTypes",
+   "koreops.public.KoreNetworkCurrents",
+   "koreops.public.KoreNetworks",
+   "koreops.public.KoreSequences",
+   "koreops.public.KoreTreasuries",
+   "koreops.public.MastercardNetworkRouting",
+   "koreops.public.MigrationNotifications",
+   "koreops.public.ProductionUsers",
+   "koreops.public.Sequences",
+   "koreops.public.StagedTransactions",
+   "koreops.public.ThreeDSecureEnrollments",
+   "koreops.public.TreasuryCryptoPurchaseAuditTrail",
+   "koreops.public.TreasuryCryptoWithdrawals",
+   "koreops.public.TreasuryFedwireDetails",
+   "koreops.public.TreasuryLiquidityCredits",
+   "koreops.public.TreasuryMarketOrders",
+   "koreops.public.TreasuryPaymentIntents",
+   "koreops.public.TreasuryPidCodes",
+   "koreops.public.TreasuryRecipients",
+   "koreops.public.TreasuryReservations",
+   "koreops.public.TreasuryTransfers",
+   "koreops.public.TreasuryWhitelistedWallets",
+   "koreops.public.ULLComplianceBroadcasts",
+   "koreops.public.ULLSnapshots",
+   "koreops.public.UccFilings",
+   "koreops.public.UllBroadcasts",
+   "koreops.public.UserMigrationHistory",
+   "koreops.public.Values",
+   "koreops.public.Vaults",
+   "koreops.public.approval_steps",
+   "koreops.public.approvals",
+   "koreops.public.approvals_audit",
+   "koreops.public.asset_applications",
+   "koreops.public.asset_audit_log",
+   "koreops.public.asset_capability_contracts",
+   "koreops.public.asset_dissolution_records",
+   "koreops.public.asset_integrations",
+   "koreops.public.asset_liquidity_events",
+   "koreops.public.asset_liquidity_profiles",
+   "koreops.public.asset_monetisation_records",
+   "koreops.public.asset_monitoring_events",
+   "koreops.public.asset_network_tokens",
+   "koreops.public.asset_reporting_subscriptions",
+   "koreops.public.asset_risk_scores",
+   "koreops.public.asset_tokenisation_records",
+   "koreops.public.assets",
+   "koreops.public.audit_ledger_reanchor",
+   "koreops.public.audit_sentinel_operators",
+   "koreops.public.audit_visibility_repairs",
+   "koreops.public.bank_application_documents",
+   "koreops.public.bank_application_state_transitions",
+   "koreops.public.bank_onboarding_cross_integration_events",
+   "koreops.public.bank_onboarding_lick_signatures",
+   "koreops.public.bank_onboarding_monitoring_events",
+   "koreops.public.bank_onboarding_orchestration_steps",
+   "koreops.public.bank_onboarding_uv_checks",
+   "koreops.public.bank_onboarding_validation_gates",
+   "koreops.public.bankserv_batches",
+   "koreops.public.bankserv_files",
+   "koreops.public.bankserv_items",
+   "koreops.public.bankserv_returns",
+   "koreops.public.bankserv_settlement_confirmations",
+   "koreops.public.beneficiaries",
+   "koreops.public.bond_records",
+   "koreops.public.card_transactions",
+   "koreops.public.case_events",
+   "koreops.public.cases",
+   "koreops.public.compliance_policies",
+   "koreops.public.config_map_entries",
+   "koreops.public.country_application_audit_events",
+   "koreops.public.country_application_documents",
+   "koreops.public.country_application_state_transitions",
+   "koreops.public.country_applications",
+   "koreops.public.credential_lifecycle_entries",
+   "koreops.public.credit_line_transactions",
+   "koreops.public.credit_lines",
+   "koreops.public.crypto_balances",
+   "koreops.public.crypto_deposit_addresses",
+   "koreops.public.crypto_exchange_quotes",
+   "koreops.public.crypto_staking_records",
+   "koreops.public.crypto_transactions",
+   "koreops.public.crypto_wallets",
+   "koreops.public.entities",
+   "koreops.public.entity_application_audit_events",
+   "koreops.public.entity_application_documents",
+   "koreops.public.entity_application_state_transitions",
+   "koreops.public.entity_audit_trail",
+   "koreops.public.entity_compliance_mappings",
+   "koreops.public.entity_config_versions",
+   "koreops.public.entity_credentials",
+   "koreops.public.entity_governance_policies",
+   "koreops.public.entity_integrations",
+   "koreops.public.entity_metrics_snapshots",
+   "koreops.public.entity_risk_assessments",
+   "koreops.public.entity_security_events",
+   "koreops.public.entity_verification_results",
+   "koreops.public.evidence_exports",
+   "koreops.public.governance_audit_logs",
+   "koreops.public.kingdom_application_audit_events",
+   "koreops.public.kingdom_application_documents",
+   "koreops.public.kingdom_application_state_transitions",
+   "koreops.public.kingdom_applications",
+   "koreops.public.kore_id_anchors",
+   "koreops.public.krpt_archive",
+   "koreops.public.krpt_events",
+   "koreops.public.krpt_queue",
+   "koreops.public.krpt_triggers",
+   "koreops.public.mirror_nostro_sync",
+   "koreops.public.module_registrations",
+   "koreops.public.nation_compliance_evidence",
+   "koreops.public.nation_onboarding_cross_integration_events",
+   "koreops.public.nation_onboarding_lick_signatures",
+   "koreops.public.nation_onboarding_monitoring_events",
+   "koreops.public.nation_onboarding_orchestration_steps",
+   "koreops.public.nation_onboarding_uv_checks",
+   "koreops.public.nation_onboarding_validation_gates",
+   "koreops.public.nation_report_subscriptions",
+   "koreops.public.nation_sovereign_audit_log",
+   "koreops.public.nation_tenant_credentials",
+   "koreops.public.nation_tenant_modules",
+   "koreops.public.nation_tenant_roles",
+   "koreops.public.nation_tenants",
+   "koreops.public.nostro_accounts",
+   "koreops.public.nostro_audit_logs",
+   "koreops.public.nostro_ledger",
+   "koreops.public.nostro_payment_authorizations",
+   "koreops.public.nostro_transactions",
+   "koreops.public.onboarding_approvals",
+   "koreops.public.onboarding_artifacts",
+   "koreops.public.onboarding_cases",
+   "koreops.public.onboarding_state_events",
+   "koreops.public.onboarding_tasks",
+   "koreops.public.optimization_recommendations",
+   "koreops.public.orchestration_events",
+   "koreops.public.partner_application_documents",
+   "koreops.public.partner_application_state_transitions",
+   "koreops.public.partner_audit_trail",
+   "koreops.public.partner_credentials",
+   "koreops.public.partner_cross_integration_events",
+   "koreops.public.partner_integrations",
+   "koreops.public.partner_lick_signatures",
+   "koreops.public.partner_maturity_scores",
+   "koreops.public.partner_metrics_snapshots",
+   "koreops.public.partner_monitoring_events",
+   "koreops.public.partner_orchestration_steps",
+   "koreops.public.partner_risk_assessments",
+   "koreops.public.partner_sync_events",
+   "koreops.public.partner_uv_checks",
+   "koreops.public.partner_validation_gates",
+   "koreops.public.partner_verification_results",
+   "koreops.public.partners",
+   "koreops.public.platform_audit_trail",
+   "koreops.public.playbook_audit_entries",
+   "koreops.public.playbook_documents",
+   "koreops.public.rail_maturity_scores",
+   "koreops.public.rail_provisions",
+   "koreops.public.regulatory_restrictions",
+   "koreops.public.reliability_events",
+   "koreops.public.report_artifacts",
+   "koreops.public.report_subscriptions",
+   "koreops.public.risk_assessments",
+   "koreops.public.sa_balance_snapshots",
+   "koreops.public.sa_channel_sync_log",
+   "koreops.public.sa_clearing_reconciliation_log",
+   "koreops.public.sa_compliance_basis",
+   "koreops.public.sa_compliance_flags",
+   "koreops.public.sa_gl_balance_runs",
+   "koreops.public.sa_gl_suspense",
+   "koreops.public.sa_liquidity_state",
+   "koreops.public.sa_mismatch_cases",
+   "koreops.public.sa_prefunding_events",
+   "koreops.public.sa_visibility_transition_errors",
+   "koreops.public.security_events",
+   "koreops.public.sentinel_bank_ledger_inferences",
+   "koreops.public.sentinel_chat_conversations",
+   "koreops.public.sentinel_chat_messages",
+   "koreops.public.sentinel_inbound_evidence",
+   "koreops.public.sentinel_inbound_narratives",
+   "koreops.public.sentinel_inbound_signals",
+   "koreops.public.sentinel_inbound_transitions",
+   "koreops.public.sentinel_live_fire_actions",
+   "koreops.public.sentinel_live_fire_states",
+   "koreops.public.sentinel_live_monitor_alerts",
+   "koreops.public.sentinel_live_monitor_artifacts",
+   "koreops.public.sentinel_live_monitor_authority_chain_links",
+   "koreops.public.sentinel_live_monitor_downstream_systems",
+   "koreops.public.sentinel_live_monitor_recoveries",
+   "koreops.public.sentinel_live_monitor_states",
+   "koreops.public.sentinel_operators",
+   "koreops.public.sentinel_regulator_briefings",
+   "koreops.public.sentinel_shadow_mode_detections",
+   "koreops.public.sentinel_shadow_mode_states",
+   "koreops.public.sentinel_submissions",
+   "koreops.public.settlement_configurations",
+   "koreops.public.settlement_transactions",
+   "koreops.public.sre_metrics_snapshots",
+   "koreops.public.sre_slo_definitions",
+   "koreops.public.tenant_credentials",
+   "koreops.public.tenant_provisions",
+   "koreops.public.threat_defense_events",
+   "koreops.public.treasury_ops_contacts",
+   "koreops.public.treasury_ops_outreach_logs",
+   "koreops.public.validation_gate_results",
+   "koreops.public.vault_forced_credits",
+   "koreops.public.vaults",
+   "koreops.public.zero_trust_policies",
+   "koreops.public.Transactions",
+   "koreops.public.Confirmations",
+   "koreops.public.TreasuryApprovalRecords",
+   "koreops.public.bank_applications",
+   "koreops.public.bank_application_audit_events",
+   "koreops.public.entity_applications",
+   "koreops.public.partner_applications",
+   "koreops.public.partner_application_audit_events",
+   "koreops.public.partner_compliance_mappings",
+   "koreops.public.sentinel_inbound_incidents",
+   "koreops.public.sentinel_inbound_escalations",
+   "koreops.public.sentinel_narrative_changes",
+   "koreops.public.CardRecords",
+   "koreops.card_issuance.card_issuance_audit_events",
+   "koreops.card_issuance.issued_cards",
+   "koreops.card_issuance.limits_profiles",
+   "koreops.card_issuance.vault_instrument_bindings",
+   "koreops.card_issuance.virtual_card_mirrors",
+   "koreops.card_issuance.card_stock_batches",
+   "koreops.card_issuance.card_stock_items",
+   "koreops.dashboard.escalation_event",
+   "koreops.dashboard.transaction_case",
+   "koreops.finality.booking_instruction",
+   "koreops.finality.__EFMigrationsHistory",
+   "koreops.finality.payment_finality",
+   "koreops.finality.reconciliation_record",
+   "koreops.finality.sentinel_alert",
+   "koreops.finality.payment_finality_transition",
+   "koreops.invariants.acknowledgement_events",
+   "koreops.invariants.axiomatic_state_machines",
+   "koreops.invariants.foundational_invariants",
+   "koreops.invariants.invariant_violations",
+   "koreops.invariants.convergence_obligations",
+   "koreops.kors.__EFMigrationsHistory",
+   "koreops.ledger.evidence_bundles",
+   "koreops.ledger.genesis_anchors",
+   "koreops.ledger.ledger_accounts",
+   "koreops.ledger.ledger_entries",
+   "koreops.ledger.liquidity_states",
+   "koreops.ledger.forensic_events",
+   "koreops.ledger.account_balances",
+   "koreops.ledger_finality.auto_action_logs",
+   "koreops.ledger_finality.hard_sla_clock_entries",
+   "koreops.ledger_finality.narrative_locks",
+   "koreops.ledger_finality.pattern_exposure_reports",
+   "koreops.ledger_finality.pattern_trackers",
+   "koreops.ledger_finality.posting_attestations",
+   "koreops.ledger_finality.regulator_bundles",
+   "koreops.ledger_finality.replay_settlement_records",
+   "koreops.ledger_finality.spendability_tests",
+   "koreops.ledger_finality.state_transitions",
+   "koreops.ledger_finality.violation_events",
+   "koreops.ledger_finality.transactions",
+   "koreops.ops.approval_request",
+   "koreops.ops.approval_step",
+   "koreops.ops.bank_feed_cursor",
+   "koreops.ops.bank_profile",
+   "koreops.ops.escalation_record",
+   "koreops.ops.event_dedupe",
+   "koreops.ops.event_inbox",
+   "koreops.ops.evidence_pack",
+   "koreops.ops.notification_outbox",
+   "koreops.ops.sentinel_rule",
+   "koreops.ops.txn_state",
+   "koreops.ops.txn_state_history",
+   "koreops.ops.approval_audit_hash",
+   "koreops.ops.sentinel_rule_execution",
+   "koreops.payments_sa.clearing_confirmations",
+   "koreops.payments_sa.compliance_events",
+   "koreops.payments_sa.idempotency_keys",
+   "koreops.payments_sa.outbox_messages",
+   "koreops.payments_sa.sa_remediation_runs",
+   "koreops.payments_sa.transactions",
+   "koreops.payments_sa.visibility_state_log",
+   "koreops.railsync.canonical_payment",
+   "koreops.railsync.evidence_bundle",
+   "koreops.railsync.external_event",
+   "koreops.railsync.idempotency_key",
+   "koreops.railsync.reconciliation_break",
+   "koreops.railsync.reversal",
+   "koreops.railsync.artifact_link",
+   "koreops.reconciliation.sa_reconciliation_runs",
+   "koreops.sa_visibility.audit_records",
+   "koreops.sa_visibility.samos_reconciliations",
+   "koreops.sa_visibility.state_transitions",
+   "koreops.sa_visibility.suspense_detections",
+   "koreops.sa_visibility.visibility_entries",
+   "koreops.sentinel.ExpectedEvidences",
+   "koreops.sentinel.ExternalObservations",
+   "koreops.sentinel.IncidentPacks",
+   "koreops.sentinel.SentinelEvents",
+   "koreops.sentinel.StateTransitions",
+   "koreops.sentinel.Transactions",
+   "koreops.sentinel.__EFMigrationsHistory",
+   "koreops.sentinel.EscalationTasks",
+   "koreops.sentinel_internal.divergence_record",
+   "koreops.sentinel_internal.pattern_tracker",
+   "koreops.settlement.payment_state_transition",
+   "koreops.settlement.payment_status_view",
+   "koreops.settlement.post_settlement_escalation",
+   "koreops.settlement.post_settlement_trigger",
+   "koreops.settlement.posting_visibility",
+   "koreops.settlement.settlement_confirmation",
+   "koreops.settlement.payment",
+   "koreops.settlement.bank_ack",
+   "koreops.settlement_authority.settlement_authority_audit_hashes",
+   "koreops.settlement_authority.settlement_authority_bank_acks",
+   "koreops.settlement_authority.settlement_authority_events",
+   "koreops.settlement_authority.settlement_authority_evidence_packs",
+   "koreops.settlement_authority.settlement_authority_force_release_notices",
+   "koreops.settlement_authority.settlement_authority_ledger_exposures",
+   "koreops.settlement_authority.settlement_authority_posting_assertions",
+   "koreops.settlement_authority.settlement_authority_regulator_cases",
+   "koreops.settlement_authority.settlement_authority_sentinel_escalations",
+   "koreops.settlement_authority.settlement_authority_withdrawal_plan_steps",
+   "koreops.settlement_authority.settlement_authority_withdrawal_plans",
+   "koreops.teams.teams_approval_decision",
+   "koreops.teams.teams_audit_log",
+   "koreops.teams.teams_escalation_pack",
+   "koreops.teams.teams_case",
+   "koreops.teams.teams_approval",
+   "koreops.treasury.forensic_regulator_pack",
+   "koreops.treasury.sentinel_enforcement_action",
+   "koreops.treasury.shadow_ledger_mapping",
+   "koreops.treasury.treasury_override_posting",
+   "koreops.treasury.ledger_truth_event",
+   "koreops.treasury_crypto.treasury_crypto_audit_trail",
+   "koreops.treasury_crypto.treasury_crypto_fedwire_details",
+   "koreops.treasury_crypto.treasury_crypto_liquidity_credits",
+   "koreops.treasury_crypto.treasury_crypto_market_orders",
+   "koreops.treasury_crypto.treasury_crypto_payment_intents",
+   "koreops.treasury_crypto.treasury_crypto_state_transitions",
+   "koreops.treasury_crypto.treasury_crypto_approval_records",
+   "ledger_finality.ledger_finality.transactions",
+   "ledger_finality.ledger_finality.state_transitions",
+   "ledger_finality.ledger_finality.posting_attestations",
+   "ledger_finality.ledger_finality.hard_sla_clock_entries",
+   "ledger_finality.ledger_finality.regulator_bundles",
+   "ledger_finality.ledger_finality.narrative_locks",
+   "ledger_finality.ledger_finality.replay_settlement_records",
+   "ledger_finality.ledger_finality.spendability_tests",
+   "ledger_finality.ledger_finality.pattern_exposure_reports",
+   "ledger_finality.ledger_finality.violation_events",
+   "ledger_finality.ledger_finality.auto_action_logs",
+   "ledger_finality.ledger_finality.pattern_trackers",
+   "mlg_anomaly_hunt.public.mlg_correlations",
+   "mlg_anomaly_hunt.public.mlg_ingestion_jobs",
+   "mlg_anomaly_hunt.public.mlg_notifications",
+   "mlg_anomaly_hunt.public.mlg_case_timeline_events",
+   "mlg_anomaly_hunt.public.mlg_evidence_artifacts"
+  ],
+  "alreadyMigrated": [
+   "korenet_fabric.ledger.ledger_accounts",
+   "korenet_fabric.railsync.canonical_payment",
+   "korenet_fabric.settlement.bank_ack",
+   "korenet_fabric.settlement.inward_confirmations",
+   "korenet_fabric.settlement.inward_statement_entries",
+   "korenet_fabric.settlement.inward_statements",
+   "korenet_fabric.settlement.payment"
+  ],
+  "noPrimaryKey": [
+   "korenet_crm.public.crm_card_loads_archive_20260919"
+  ],
+  "efBookkeeping": [
+   "korenet.public.__EFMigrationsHistory",
+   "korenet_accounts_orchestrator.public.__EFMigrationsHistory",
+   "korenet_api.public.__EFMigrationsHistory",
+   "korenet_approvals.public.__EFMigrationsHistory",
+   "korenet_bankserv.public.__EFMigrationsHistory",
+   "korenet_card_orchestrator.public.__EFMigrationsHistory",
+   "korenet_cases.public.__EFMigrationsHistory",
+   "korenet_channel.public.__EFMigrationsHistory",
+   "korenet_clearing.public.__EFMigrationsHistory",
+   "korenet_compliance.public.__EFMigrationsHistory",
+   "korenet_credit_reconciliation.public.__EFMigrationsHistory",
+   "korenet_fabric.finality.__EFMigrationsHistory",
+   "korenet_fabric.gssc.__EFMigrationsHistory",
+   "korenet_fabric.kors.__EFMigrationsHistory",
+   "korenet_fabric.ledger.__EFMigrationsHistory",
+   "korenet_fabric.ledger_finality.__EFMigrationsHistory",
+   "korenet_fabric.public.__EFMigrationsHistory",
+   "korenet_fabric.sentinel.__EFMigrationsHistory",
+   "korenet_finality.finality.__EFMigrationsHistory",
+   "korenet_glcontrol.public.__EFMigrationsHistory",
+   "korenet_gssc.gssc.__EFMigrationsHistory",
+   "korenet_ledger.public.__EFMigrationsHistory",
+   "korenet_ledger_finality.ledger_finality.__EFMigrationsHistory",
+   "korenet_mlg_anomaly.public.__EFMigrationsHistory",
+   "korenet_payment_finality.finality.__EFMigrationsHistory",
+   "korenet_payments.public.__EFMigrationsHistory",
+   "korenet_reconcile.public.__EFMigrationsHistory",
+   "korenet_sentinel.public.__EFMigrationsHistory",
+   "korenet_sentinel_inbound.public.__EFMigrationsHistory",
+   "korenet_sentinel_worker.public.__EFMigrationsHistory",
+   "korenet_sovereign.public.__EFMigrationsHistory",
+   "korenet_treasury.public.__EFMigrationsHistory",
+   "korenet_visibility.public.__EFMigrationsHistory",
+   "korenet_watchdog.public.__EFMigrationsHistory",
+   "koreops.ledger_finality.__EFMigrationsHistory",
+   "koreops.public.__EFMigrationsHistory",
+   "ledger_finality.ledger_finality.__EFMigrationsHistory",
+   "mlg_anomaly_hunt.public.__EFMigrationsHistory"
+  ],
+  "collisions": [
+   {
+    "source": "korenet_fabric.public.vaults",
+    "kept": "korenet_fabric.public.Vaults",
+    "renamedTo": "fabric.korenet_fabric_vaults"
+   },
+   {
+    "source": "korenet_reconcile.reconcile.reconcile_corridor_configuration",
+    "kept": "korenet_fabric.reconcile.reconcile_corridor_configuration",
+    "renamedTo": "reconcile.korenet_reconcile_reconcile_corridor_configuration"
+   }
+  ]
+ },
+ "skippedDatabases": [
+  "blockscout (blob tier)"
+ ]
+}
