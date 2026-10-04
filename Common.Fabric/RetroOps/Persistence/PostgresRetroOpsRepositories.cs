@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.RetroOps.Guards;
 using Common.Fabric.RetroOps.Models;
 using Common.Fabric.RetroOps.Watchdog;
-using Npgsql;
+using KoreNet.Common.Persistence;
 
 namespace Common.Fabric.RetroOps.Persistence;
 
@@ -15,6 +16,8 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
     private readonly string _connectionString;
     private readonly SemaphoreSlim _initializationGate = new(1, 1);
     private bool _initialized;
+
+    private static bool SqlServer => KoreDb.IsSqlServer(KoreDb.Provider());
 
     public PostgresOpsRunRepository(string connectionString)
     {
@@ -36,7 +39,35 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
                 return;
             }
 
-            const string sql = """
+            var sql = SqlServer
+                ? """
+                IF OBJECT_ID(N'dbo.retro_ops_run_records', 'U') IS NULL
+                CREATE TABLE dbo.retro_ops_run_records (
+                    run_id nvarchar(450) PRIMARY KEY,
+                    config_hash nvarchar(max) NOT NULL,
+                    operator_id nvarchar(max) NOT NULL,
+                    approver_id nvarchar(max) NULL,
+                    created_at datetime2 NOT NULL,
+                    armed_at datetime2 NULL,
+                    executed_at datetime2 NULL,
+                    completed_at datetime2 NULL,
+                    status nvarchar(450) NOT NULL,
+                    environment nvarchar(max) NOT NULL,
+                    config_json nvarchar(max) NOT NULL,
+                    updated_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME()
+                );
+
+                IF OBJECT_ID(N'dbo.retro_ops_run_approvals', 'U') IS NULL
+                CREATE TABLE dbo.retro_ops_run_approvals (
+                    run_id nvarchar(450) PRIMARY KEY,
+                    config_hash nvarchar(max) NOT NULL,
+                    approver_id nvarchar(max) NOT NULL,
+                    approved_at datetime2 NOT NULL,
+                    approval_type nvarchar(max) NOT NULL,
+                    updated_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME()
+                );
+                """
+                : """
                 CREATE TABLE IF NOT EXISTS retro_ops_run_records (
                     run_id TEXT PRIMARY KEY,
                     config_hash TEXT NOT NULL,
@@ -62,9 +93,9 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
                 );
                 """;
 
-            await using var connection = new NpgsqlConnection(_connectionString);
+            await using var connection = KoreDb.CreateResolved(_connectionString);
             await connection.OpenAsync(cancellationToken);
-            await using var command = new NpgsqlCommand(sql, connection);
+            await using var command = connection.Command(sql);
             await command.ExecuteNonQueryAsync(cancellationToken);
             _initialized = true;
         }
@@ -78,7 +109,24 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        const string sql = """
+        var sql = SqlServer
+            ? """
+            MERGE dbo.retro_ops_run_records AS t
+            USING (SELECT @run_id AS run_id) AS s
+            ON t.run_id = s.run_id
+            WHEN MATCHED THEN UPDATE SET
+                config_hash = @config_hash, operator_id = @operator_id, approver_id = @approver_id,
+                created_at = @created_at, armed_at = @armed_at, executed_at = @executed_at,
+                completed_at = @completed_at, status = @status, environment = @environment,
+                config_json = @config_json, updated_at = SYSUTCDATETIME()
+            WHEN NOT MATCHED THEN INSERT (
+                run_id, config_hash, operator_id, approver_id, created_at, armed_at,
+                executed_at, completed_at, status, environment, config_json, updated_at)
+                VALUES (
+                @run_id, @config_hash, @operator_id, @approver_id, @created_at, @armed_at,
+                @executed_at, @completed_at, @status, @environment, @config_json, SYSUTCDATETIME());
+            """
+            : """
             INSERT INTO retro_ops_run_records (
                 run_id, config_hash, operator_id, approver_id, created_at, armed_at,
                 executed_at, completed_at, status, environment, config_json, updated_at)
@@ -99,9 +147,9 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
                 updated_at = NOW()
             """;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = connection.Command(sql);
         AddRunRecordParameters(command, record);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
@@ -110,7 +158,14 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        const string sql = """
+        var sql = SqlServer
+            ? """
+            SELECT TOP 1 run_id, config_hash, operator_id, approver_id, created_at, armed_at,
+                   executed_at, completed_at, status, environment, config_json
+            FROM dbo.retro_ops_run_records
+            WHERE run_id = @run_id
+            """
+            : """
             SELECT run_id, config_hash, operator_id, approver_id, created_at, armed_at,
                    executed_at, completed_at, status, environment, config_json
             FROM retro_ops_run_records
@@ -118,10 +173,10 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
             LIMIT 1
             """;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
-        command.Parameters.AddWithValue("run_id", runId);
+        await using var command = connection.Command(sql);
+        command.AddParam("run_id", runId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
         return await reader.ReadAsync(cancellationToken)
@@ -146,7 +201,19 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        const string sql = """
+        var sql = SqlServer
+            ? """
+            MERGE dbo.retro_ops_run_approvals AS t
+            USING (SELECT @run_id AS run_id) AS s
+            ON t.run_id = s.run_id
+            WHEN MATCHED THEN UPDATE SET
+                config_hash = @config_hash, approver_id = @approver_id,
+                approved_at = @approved_at, approval_type = @approval_type,
+                updated_at = SYSUTCDATETIME()
+            WHEN NOT MATCHED THEN INSERT (run_id, config_hash, approver_id, approved_at, approval_type, updated_at)
+                VALUES (@run_id, @config_hash, @approver_id, @approved_at, @approval_type, SYSUTCDATETIME());
+            """
+            : """
             INSERT INTO retro_ops_run_approvals (run_id, config_hash, approver_id, approved_at, approval_type, updated_at)
             VALUES (@run_id, @config_hash, @approver_id, @approved_at, @approval_type, NOW())
             ON CONFLICT (run_id) DO UPDATE SET
@@ -157,14 +224,14 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
                 updated_at = NOW()
             """;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
-        command.Parameters.AddWithValue("run_id", approval.RunId);
-        command.Parameters.AddWithValue("config_hash", approval.ConfigHash);
-        command.Parameters.AddWithValue("approver_id", approval.ApproverId);
-        command.Parameters.AddWithValue("approved_at", approval.ApprovedAt);
-        command.Parameters.AddWithValue("approval_type", approval.ApprovalType);
+        await using var command = connection.Command(sql);
+        command.AddParam("run_id", approval.RunId);
+        command.AddParam("config_hash", approval.ConfigHash);
+        command.AddParam("approver_id", approval.ApproverId);
+        command.AddParam("approved_at", approval.ApprovedAt);
+        command.AddParam("approval_type", approval.ApprovalType);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
@@ -172,17 +239,23 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        const string sql = """
+        var sql = SqlServer
+            ? """
+            SELECT TOP 1 run_id, config_hash, approver_id, approved_at, approval_type
+            FROM dbo.retro_ops_run_approvals
+            WHERE run_id = @run_id
+            """
+            : """
             SELECT run_id, config_hash, approver_id, approved_at, approval_type
             FROM retro_ops_run_approvals
             WHERE run_id = @run_id
             LIMIT 1
             """;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
-        command.Parameters.AddWithValue("run_id", runId);
+        await using var command = connection.Command(sql);
+        command.AddParam("run_id", runId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
         return await reader.ReadAsync(cancellationToken)
@@ -197,19 +270,19 @@ public sealed class PostgresOpsRunRepository : IOpsRunRepository
             : null;
     }
 
-    private static void AddRunRecordParameters(NpgsqlCommand command, OpsRunRecord record)
+    private static void AddRunRecordParameters(DbCommand command, OpsRunRecord record)
     {
-        command.Parameters.AddWithValue("run_id", record.RunId);
-        command.Parameters.AddWithValue("config_hash", record.ConfigHash);
-        command.Parameters.AddWithValue("operator_id", record.OperatorId);
-        command.Parameters.AddWithValue("approver_id", (object?)record.ApproverId ?? DBNull.Value);
-        command.Parameters.AddWithValue("created_at", record.CreatedAt);
-        command.Parameters.AddWithValue("armed_at", (object?)record.ArmedAt ?? DBNull.Value);
-        command.Parameters.AddWithValue("executed_at", (object?)record.ExecutedAt ?? DBNull.Value);
-        command.Parameters.AddWithValue("completed_at", (object?)record.CompletedAt ?? DBNull.Value);
-        command.Parameters.AddWithValue("status", record.Status);
-        command.Parameters.AddWithValue("environment", record.Environment);
-        command.Parameters.AddWithValue("config_json", record.ConfigJson);
+        command.AddParam("run_id", record.RunId);
+        command.AddParam("config_hash", record.ConfigHash);
+        command.AddParam("operator_id", record.OperatorId);
+        command.AddParam("approver_id", (object?)record.ApproverId ?? DBNull.Value);
+        command.AddParam("created_at", record.CreatedAt);
+        command.AddParam("armed_at", (object?)record.ArmedAt ?? DBNull.Value);
+        command.AddParam("executed_at", (object?)record.ExecutedAt ?? DBNull.Value);
+        command.AddParam("completed_at", (object?)record.CompletedAt ?? DBNull.Value);
+        command.AddParam("status", record.Status);
+        command.AddParam("environment", record.Environment);
+        command.AddParam("config_json", record.ConfigJson);
     }
 }
 
@@ -219,6 +292,8 @@ public sealed class PostgresTransactionRepository : ITransactionRepository
     private readonly SemaphoreSlim _initializationGate = new(1, 1);
     private bool _initialized;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+    private static bool SqlServer => KoreDb.IsSqlServer(KoreDb.Provider());
 
     public PostgresTransactionRepository(string connectionString)
     {
@@ -240,7 +315,35 @@ public sealed class PostgresTransactionRepository : ITransactionRepository
                 return;
             }
 
-            const string sql = """
+            var sql = SqlServer
+                ? """
+                IF OBJECT_ID(N'dbo.retro_ops_transactions', 'U') IS NULL
+                CREATE TABLE dbo.retro_ops_transactions (
+                    tx_id nvarchar(450) PRIMARY KEY,
+                    uetr nvarchar(max) NULL,
+                    original_release_ts datetime2 NULL,
+                    amount decimal(18, 2) NULL,
+                    currency nvarchar(max) NULL,
+                    status nvarchar(450) NOT NULL,
+                    visibility_status nvarchar(450) NOT NULL,
+                    vault_id nvarchar(max) NULL,
+                    beneficiary_account nvarchar(max) NULL,
+                    beneficiary_name nvarchar(max) NULL,
+                    originator_account nvarchar(max) NULL,
+                    originator_name nvarchar(max) NULL,
+                    swift_code nvarchar(max) NULL,
+                    metadata_json nvarchar(max) NOT NULL DEFAULT '{}',
+                    updated_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME()
+                );
+
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_retro_ops_transactions_updated_at' AND object_id = OBJECT_ID('dbo.retro_ops_transactions'))
+                CREATE INDEX ix_retro_ops_transactions_updated_at
+                    ON dbo.retro_ops_transactions (updated_at);
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_retro_ops_transactions_status' AND object_id = OBJECT_ID('dbo.retro_ops_transactions'))
+                CREATE INDEX ix_retro_ops_transactions_status
+                    ON dbo.retro_ops_transactions (status, visibility_status);
+                """
+                : """
                 CREATE TABLE IF NOT EXISTS retro_ops_transactions (
                     tx_id TEXT PRIMARY KEY,
                     uetr TEXT NULL,
@@ -265,9 +368,9 @@ public sealed class PostgresTransactionRepository : ITransactionRepository
                     ON retro_ops_transactions (status, visibility_status);
                 """;
 
-            await using var connection = new NpgsqlConnection(_connectionString);
+            await using var connection = KoreDb.CreateResolved(_connectionString);
             await connection.OpenAsync(cancellationToken);
-            await using var command = new NpgsqlCommand(sql, connection);
+            await using var command = connection.Command(sql);
             await command.ExecuteNonQueryAsync(cancellationToken);
             _initialized = true;
         }
@@ -281,7 +384,18 @@ public sealed class PostgresTransactionRepository : ITransactionRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        const string sql = """
+        var sql = SqlServer
+            ? """
+            SELECT tx_id, uetr, original_release_ts, amount, currency, status, visibility_status,
+                   vault_id, beneficiary_account, beneficiary_name, originator_account,
+                   originator_name, swift_code, metadata_json
+            FROM dbo.retro_ops_transactions
+            WHERE updated_at <= @older_than
+              AND status NOT IN ('completed', 'reconciled', 'settled')
+              AND visibility_status NOT IN ('reconciled', 'visible')
+            ORDER BY updated_at ASC
+            """
+            : """
             SELECT tx_id, uetr, original_release_ts, amount, currency, status, visibility_status,
                    vault_id, beneficiary_account, beneficiary_name, originator_account,
                    originator_name, swift_code, metadata_json
@@ -294,10 +408,10 @@ public sealed class PostgresTransactionRepository : ITransactionRepository
 
         var results = new List<RetroOpsTransaction>();
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
-        command.Parameters.AddWithValue("older_than", olderThan);
+        await using var command = connection.Command(sql);
+        command.AddParam("older_than", olderThan);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
         while (await reader.ReadAsync(cancellationToken))
@@ -312,7 +426,15 @@ public sealed class PostgresTransactionRepository : ITransactionRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        const string sql = """
+        var sql = SqlServer
+            ? """
+            SELECT TOP 1 tx_id, uetr, original_release_ts, amount, currency, status, visibility_status,
+                   vault_id, beneficiary_account, beneficiary_name, originator_account,
+                   originator_name, swift_code, metadata_json
+            FROM dbo.retro_ops_transactions
+            WHERE tx_id = @tx_id
+            """
+            : """
             SELECT tx_id, uetr, original_release_ts, amount, currency, status, visibility_status,
                    vault_id, beneficiary_account, beneficiary_name, originator_account,
                    originator_name, swift_code, metadata_json
@@ -321,10 +443,10 @@ public sealed class PostgresTransactionRepository : ITransactionRepository
             LIMIT 1
             """;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
-        command.Parameters.AddWithValue("tx_id", txId);
+        await using var command = connection.Command(sql);
+        command.AddParam("tx_id", txId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
         return await reader.ReadAsync(cancellationToken) ? MapTransaction(reader) : null;
@@ -334,7 +456,18 @@ public sealed class PostgresTransactionRepository : ITransactionRepository
     {
         await EnsureTablesExistAsync(cancellationToken);
 
-        const string sql = """
+        var sql = SqlServer
+            ? """
+            MERGE dbo.retro_ops_transactions AS t
+            USING (SELECT @tx_id AS tx_id) AS s
+            ON t.tx_id = s.tx_id
+            WHEN MATCHED THEN UPDATE SET
+                status = @status, visibility_status = @visibility_status,
+                updated_at = SYSUTCDATETIME()
+            WHEN NOT MATCHED THEN INSERT (tx_id, status, visibility_status, updated_at)
+                VALUES (@tx_id, @status, @visibility_status, SYSUTCDATETIME());
+            """
+            : """
             INSERT INTO retro_ops_transactions (tx_id, status, visibility_status, updated_at)
             VALUES (@tx_id, @status, @visibility_status, NOW())
             ON CONFLICT (tx_id) DO UPDATE SET
@@ -343,16 +476,16 @@ public sealed class PostgresTransactionRepository : ITransactionRepository
                 updated_at = NOW()
             """;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
-        command.Parameters.AddWithValue("tx_id", txId);
-        command.Parameters.AddWithValue("status", status);
-        command.Parameters.AddWithValue("visibility_status", visibilityStatus);
+        await using var command = connection.Command(sql);
+        command.AddParam("tx_id", txId);
+        command.AddParam("status", status);
+        command.AddParam("visibility_status", visibilityStatus);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    private static RetroOpsTransaction MapTransaction(NpgsqlDataReader reader)
+    private static RetroOpsTransaction MapTransaction(DbDataReader reader)
     {
         var metadataJson = reader.IsDBNull(13) ? null : reader.GetString(13);
         var metadata = string.IsNullOrWhiteSpace(metadataJson)

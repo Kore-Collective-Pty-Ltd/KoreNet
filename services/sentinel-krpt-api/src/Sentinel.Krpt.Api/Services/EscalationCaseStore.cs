@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using Npgsql;
 using System.Text.Json;
 using Sentinel.Krpt.Api.Models;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace Sentinel.Krpt.Api.Services;
 
@@ -64,12 +66,12 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
-                SELECT kore_id, data_json FROM sentinel_escalation_cases WHERE kore_id = @kore_id", conn);
-            cmd.Parameters.AddWithValue("kore_id", koreId);
+            await using var cmd = conn.Command(KoreDb.Sql(@"
+                SELECT kore_id, data_json FROM sentinel_escalation_cases WHERE kore_id = @kore_id", null, null));
+            cmd.AddParam("kore_id", koreId);
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             if (await reader.ReadAsync(ct))
@@ -97,13 +99,13 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.Sql(@"
                 SELECT kore_id, data_json FROM sentinel_escalation_cases 
-                ORDER BY updated_at DESC LIMIT @take", conn);
-            cmd.Parameters.AddWithValue("take", take);
+                ORDER BY updated_at DESC LIMIT @take", null, null));
+            cmd.AddParam("take", take);
 
             var results = new List<EscalationCase>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -133,13 +135,13 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.Sql(@"
                 SELECT kore_id, data_json FROM sentinel_escalation_cases 
-                WHERE tier = @tier ORDER BY updated_at DESC", conn);
-            cmd.Parameters.AddWithValue("tier", tier);
+                WHERE tier = @tier ORDER BY updated_at DESC", null, null));
+            cmd.AddParam("tier", tier);
 
             var results = new List<EscalationCase>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -169,13 +171,13 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.Sql(@"
                 SELECT kore_id, data_json FROM sentinel_escalation_cases 
-                WHERE state = @state ORDER BY updated_at DESC", conn);
-            cmd.Parameters.AddWithValue("state", state.ToString());
+                WHERE state = @state ORDER BY updated_at DESC", null, null));
+            cmd.AddParam("state", state.ToString());
 
             var results = new List<EscalationCase>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -209,26 +211,35 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
             var json = JsonSerializer.Serialize(escalationCase);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.IsSqlServer(KoreDb.Provider())
+                ? @"
+                MERGE dbo.sentinel_escalation_cases AS t
+                USING (SELECT @kore_id AS kore_id) AS s
+                ON t.kore_id = s.kore_id
+                WHEN MATCHED THEN UPDATE SET
+                    tier = @tier, state = @state, data_json = @data_json, updated_at = @updated_at
+                WHEN NOT MATCHED THEN INSERT (kore_id, tier, state, data_json, created_at, updated_at)
+                    VALUES (@kore_id, @tier, @state, @data_json, @created_at, @updated_at);"
+                : @"
                 INSERT INTO sentinel_escalation_cases (kore_id, tier, state, data_json, created_at, updated_at)
                 VALUES (@kore_id, @tier, @state, @data_json::jsonb, @created_at, @updated_at)
                 ON CONFLICT (kore_id) DO UPDATE SET
                     tier = @tier,
                     state = @state,
                     data_json = @data_json::jsonb,
-                    updated_at = @updated_at", conn);
+                    updated_at = @updated_at");
 
-            cmd.Parameters.AddWithValue("kore_id", escalationCase.KoreId);
-            cmd.Parameters.AddWithValue("tier", escalationCase.Tier);
-            cmd.Parameters.AddWithValue("state", escalationCase.State.ToString());
-            cmd.Parameters.AddWithValue("data_json", json);
-            cmd.Parameters.AddWithValue("created_at", escalationCase.CreatedAt);
-            cmd.Parameters.AddWithValue("updated_at", escalationCase.UpdatedAt);
+            cmd.AddParam("kore_id", escalationCase.KoreId);
+            cmd.AddParam("tier", escalationCase.Tier);
+            cmd.AddParam("state", escalationCase.State.ToString());
+            cmd.AddParam("data_json", json);
+            cmd.AddParam("created_at", escalationCase.CreatedAt);
+            cmd.AddParam("updated_at", escalationCase.UpdatedAt);
 
             await cmd.ExecuteNonQueryAsync(ct);
             _logger?.LogDebug("Saved case {KoreId} to PostgreSQL", escalationCase.KoreId);
@@ -250,12 +261,12 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
-                DELETE FROM sentinel_escalation_cases WHERE kore_id = @kore_id", conn);
-            cmd.Parameters.AddWithValue("kore_id", koreId);
+            await using var cmd = conn.Command(KoreDb.Sql(@"
+                DELETE FROM sentinel_escalation_cases WHERE kore_id = @kore_id", null, null));
+            cmd.AddParam("kore_id", koreId);
 
             await cmd.ExecuteNonQueryAsync(ct);
             _logger?.LogDebug("Deleted case {KoreId} from PostgreSQL", koreId);
