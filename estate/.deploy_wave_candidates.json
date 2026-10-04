@@ -1,0 +1,319 @@
+[
+ {
+  "kind": "fleet-agent",
+  "name": "emperor-satoshi",
+  "path": ".github/agents/emperor-satoshi.agent.md",
+  "repos": [
+   "emperor-satoshi"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "BridgeDeployment.Module",
+  "path": "BridgeDeployment.Module",
+  "repos": [
+   "bridgedeployment"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "CardManagementPortal.Module",
+  "path": "CardManagementPortal.Module",
+  "repos": [
+   "cardmanagementportal"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "ChainDeployment.Module",
+  "path": "ChainDeployment.Module",
+  "repos": [
+   "chaindeployment"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "CorridorManagement.Module",
+  "path": "CorridorManagement.Module",
+  "repos": [
+   "corridormanagement"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "DeadManSwitch.Module",
+  "path": "DeadManSwitch.Module",
+  "repos": [
+   "deadmanswitch"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "DeploymentOrchestrator.Module",
+  "path": "DeploymentOrchestrator.Module",
+  "repos": [
+   "deploymentorchestrator"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "ESSL",
+  "path": "ESSL",
+  "repos": [
+   "essl-ui"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "EternalDragon.Module",
+  "path": "EternalDragon.Module",
+  "repos": [
+   "eternaldragon"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "EternalGateway.Module",
+  "path": "EternalGateway.Module",
+  "repos": [
+   "eternalgateway"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "FX.Module",
+  "path": "FX.Module",
+  "repos": [
+   "fx",
+   "korenet-fx"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "GBCC.PerBankAutomation.Module",
+  "path": "GBCC.PerBankAutomation.Module",
+  "repos": [
+   "gbcc-perbankautomation"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "JPM.Module",
+  "path": "JPM.Module",
+  "repos": [
+   "jpm"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "KMA.Module",
+  "path": "KMA.Module",
+  "repos": [
+   "kma"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "KoreCompliance.Module",
+  "path": "KoreCompliance.Module",
+  "repos": [
+   "korecompliance"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "KorePerformance.Benchmarking",
+  "path": "KorePerformance.Benchmarking",
+  "repos": [
+   "koreperformance-benchmarking"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "KoreVeritas.Module",
+  "path": "KoreVeritas.Module",
+  "repos": [
+   "koreveritas"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "RTGSConnector.Module",
+  "path": "RTGSConnector.Module",
+  "repos": [
+   "rtgsconnector"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "SentinelLiveMonitor.Module",
+  "path": "SentinelLiveMonitor.Module",
+  "repos": [
+   "sentinellivemonitor"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "SentinelWebApi",
+  "path": "SentinelWebApi",
+  "repos": [
+   "sentinelwebapi"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "SwiftGateway.Module",
+  "path": "SwiftGateway.Module",
+  "repos": [
+   "swiftgateway"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "UMA.Module",
+  "path": "UMA.Module",
+  "repos": [
+   "uma"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "UniversalBridges.Module",
+  "path": "UniversalBridges.Module",
+  "repos": [
+   "universalbridges",
+   "universalbridges-service"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "UniversalBridges.Service",
+  "path": "UniversalBridges.Service",
+  "repos": [
+   "universalbridges",
+   "universalbridges-service"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "api",
+  "path": "api",
+  "repos": [
+   "api",
+   "korenet-api"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "infra",
+  "path": "infra",
+  "repos": [
+   "infra"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "kip",
+  "path": "kip",
+  "repos": [
+   "kip"
+  ]
+ },
+ {
+  "kind": "module",
+  "name": "ops",
+  "path": "ops",
+  "repos": [
+   "korenet-ops"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "bank-agent-node",
+  "path": "services/bank-agent-node",
+  "repos": [
+   "bank-agent-node"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "bank-node",
+  "path": "services/bank-node",
+  "repos": [
+   "bank-node"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "edge-gateway",
+  "path": "services/edge-gateway",
+  "repos": [
+   "edge-gateway",
+   "korenet-edge-gateway"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "fnb-agent-node",
+  "path": "services/fnb-agent-node",
+  "repos": [
+   "fnb-agent-node"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "fnb-bank-node",
+  "path": "services/fnb-bank-node",
+  "repos": [
+   "fnb-bank-node"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "fnb-edge",
+  "path": "services/fnb-edge",
+  "repos": [
+   "fnb-edge"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "fnb-qa-harness",
+  "path": "services/fnb-qa-harness",
+  "repos": [
+   "fnb-qa-harness"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "korekyc-register-sync",
+  "path": "services/korekyc-register-sync",
+  "repos": [
+   "korekyc-register-sync"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "payment-confirmation-fabric",
+  "path": "services/payment-confirmation-fabric",
+  "repos": [
+   "payment-confirmation-fabric"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "swift-gpi-oracle",
+  "path": "services/swift-gpi-oracle",
+  "repos": [
+   "swift-gpi-oracle"
+  ]
+ },
+ {
+  "kind": "service-app",
+  "name": "wise-portal",
+  "path": "services/wise-portal",
+  "repos": [
+   "wise-portal"
+  ]
+ }
+]

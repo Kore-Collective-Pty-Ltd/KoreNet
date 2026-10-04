@@ -88,7 +88,7 @@
     "settlement_bank_ack_all": "INTERNAL_ONLY_UNVERIFIED; verifiedBankCredit=false",
     "settlement_confirmation_rows": 0,
     "inward_confirmations": 4,
-    "inward_confirmations_detail": "ALL source=MT910, ack_status=CREDITED — includes both 7,777,777.77 legs captured 2026-10-02T13:43Z: STMT-SBSA-UETR-202610020924160518-V3 (SBZAZAJJ, ZAR, acct 10277185279) + STMT-JPM-UETR-202610020924547462-V3 (CHASUS33, USD, acct 825097931); plus 2 earlier FIRNZAJJ MT910s. Produced by bank-agent tier (nodeId agent-standardbank/agent-jpmorgan) — but those agent pods run in KoreNet AKS with no bank endpoint/creds in env, so bank-tier emission proven, bank-origin not proven",
+    "inward_confirmations_detail": "ALL source=MT910, ack_status=CREDITED — PROVENANCE TRACED (see BANK-CONFIRMATION-PROVENANCE.json): both 7,777,777.77 legs POSTed 2026-10-02T13:43 via 127.0.0.1 loopback (port-forward/exec, ICI_WEBHOOK_SECRET holder) — KORENET_INTERNAL_SOURCE, not bank-agent and not bank. 44 bank.api statements transit agents but upstream narratives self-identify 'KoreNet universal settlement sync'. FIRST_WRITER = KORENET_INTERNAL for all rows; BANK_SIDE_VERIFIED = false for all",
     "inward_statements": 44,
     "inward_statements_note": "30 bank names; 23 share one raw_payload_hash (replicated fan-out, not 23 feeds); several probe/historical_ingestion rows",
     "escrow_7777777_legs": "4 rows: 2 owner-settle SETTLED_INTERNAL/BankCreditConfirmed=false (2026-10-01) + 2 CSRB-alloc SETTLED/BankCreditConfirmed=true (2026-10-02T10:40Z, refs STMT-SBSA/STMT-JPM, SwiftDispatchSucceeded=false)",
@@ -121,7 +121,7 @@
   "bankCapabilities": {
     "verifiedProduction": [],
     "verifiedSandbox": [],
-    "evidenceOnFileTransportUnverified": ["Standard Bank (MT910 CREDITED, ZAR 7.777M leg)", "JPMorgan (MT910 CREDITED, USD 7.777M leg)"],
+    "provenanceTracedKorenetInternal": ["Standard Bank MT910 (loopback POST 13:43Z, ref minted by generate_7777m_settlement_packs.py)", "JPMorgan MT910 (same loopback caller, 1.3s apart)", "all 44 bank.api statements (agent-relayed 'KoreNet universal settlement sync' pushes)"],
     "configuredUnverified": ["FNB (creds present, no mTLS keys, never exercised; 2 older MT910s incl. pipeline-test + forced-credit)"],
     "credentialRequired": ["ABSA", "Investec", "Nedbank", "Capitec", "Wells Fargo", "Bank of America", "~40 others"],
     "networkRequired": ["CSOB SK (MultiCash collector suspended)"],
