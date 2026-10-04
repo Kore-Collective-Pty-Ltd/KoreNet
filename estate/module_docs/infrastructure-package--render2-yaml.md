@@ -1,6 +1,6 @@
 # render2.yaml
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T20:33:49.004945+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T21:27:07.639875+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | compliance |
 | Family | unclassified |
 | Path | `Infrastructure/render2.yaml` |
-| Files / size | 1 / 5191990 B |
+| Files / size | 1 / 5184127 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DISCOVERED, DOCUMENTED, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | compliance-enforcement-sovereignty |

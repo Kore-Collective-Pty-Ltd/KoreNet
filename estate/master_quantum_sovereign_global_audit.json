@@ -1,6 +1,6 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-10-04T20:33:49.004945+00:00",
+ "generated": "2026-10-04T21:27:07.639875+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
@@ -10,14 +10,14 @@
   "Source": 10556,
   "Deployment": {
    "deployConfigPresent": 490,
-   "deployedObservedK8s": 222,
-   "readyReplicasObserved": 214
+   "deployedObservedK8s": 362,
+   "readyReplicasObserved": 354
   },
   "Integration": {
    "connectedSignal": 1091
   },
   "Health": {
-   "readyReplicasObserved": 214
+   "readyReplicasObserved": 354
   },
   "Security": {
    "securedSignal": 1884
@@ -28,7 +28,7 @@
   "Build": {
    "buildableManifests": 506,
    "syntaxVerified": 10539,
-   "pythonFilesChecked": 14503,
+   "pythonFilesChecked": 14506,
    "pythonFilesFailed": 0
   },
   "Documentation": {
@@ -52,7 +52,7 @@
   "documentation": 100.0,
   "academy": 100.0,
   "tests": 4.4,
-  "deployedObserved": 1.9,
+  "deployedObserved": 3.1,
   "auditIndexed": 8.0
  },
  "note": "No unit may mark itself COMPLETE on metadata alone. States above reflect evidence found on disk or in the live-observed K8s inventory snapshot (2026-08-17). PRODUCTION_VERIFIED count: 0 by policy \u2014 requires external verification pass."

@@ -1,6 +1,6 @@
 # UniversalOnboarding.Module.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T20:33:49.004945+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T21:27:07.639875+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | test |
 | Family | unclassified |
 | Path | `UniversalOnboarding.Module.Tests` |
-| Files / size | 26 / 303646 B |
+| Files / size | 31 / 336801 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | universalonboarding.module |
 | Academy families | core-platform |
