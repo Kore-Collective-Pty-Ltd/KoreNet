@@ -13,6 +13,8 @@ public sealed class ComplianceDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var jsonColumnType = Database.IsSqlServer() ? "nvarchar(max)" : "jsonb";
+
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<ComplianceFlag>(e =>
@@ -37,7 +39,7 @@ public sealed class ComplianceDbContext : DbContext
             e.Property(x => x.TenantId).IsRequired();
             e.Property(x => x.LawfulBasis).HasMaxLength(512);
             e.Property(x => x.Owner).HasMaxLength(256);
-            e.Property(x => x.EvidenceJson).HasColumnType("jsonb");
+            e.Property(x => x.EvidenceJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.FlagId });
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);

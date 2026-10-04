@@ -122,6 +122,24 @@ openQuestions:
       KoreNet.Data + retargeted module Infrastructure builds clean.
       DesignTimeGenesisDbContextFactory PG literal replaced with env-driven
       UseKoreDb resolution (Genesis_DB_CONNECTION / KORENET_SQL_CONNECTION_STRING).
+  - id: PD-7
+    question: >-
+      Module DbContexts and config classes carried pg-only store-type literals
+      (HasColumnType("jsonb") x72, HasColumnType("text") x4) and KoreNet.Data
+      configs carried pg-only defaults (gen_random_uuid() x8), so SqlServer
+      baselines initially scaffolded as pg->sqlserver ALTER diffs, not CREATE
+      baselines.
+    owner: platform-owner
+    resolution: >-
+      RESOLVED 2026-10-05 — literals made provider-conditional
+      (Database.IsSqlServer() ? "nvarchar(max)" : <orig>; NEWID() vs
+      gen_random_uuid()). Preserves pg applyability during transition. All 15
+      contexts re-scaffolded to real CREATE-typed SqlServerBaseline migrations
+      (dotnet ef, no stubs): 13 module contexts + KoreNetLedgerDbContext +
+      CorrespondentDbContext, zero pg tokens in any baseline or root snapshot.
+      Root snapshots relocated from PostgreSql/ archives; pg archives restored
+      from HEAD. Approvals' stray pg ProductionSync pair quarantined.
+      Builds: 16/16 clean; SqlServer substrate tests 43/43 green.
 
 dispositions:
   targetArchitecture: MSSQL-only (owner directive 2026-10-04)
