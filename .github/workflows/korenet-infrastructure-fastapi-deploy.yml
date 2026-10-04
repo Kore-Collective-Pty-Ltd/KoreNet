@@ -43,7 +43,7 @@ on:
 jobs:
   test:
     name: Run pre-deploy tests
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,7 +73,7 @@ jobs:
   build-push:
     name: Build & push image
     needs: test
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64]
     outputs:
       image_tag: ${{ steps.tags.outputs.image_tag }}
       image_ref: ${{ steps.tags.outputs.image_ref }}
@@ -140,7 +140,7 @@ jobs:
   deploy:
     name: Roll out to AKS
     needs: build-push
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64]
     environment: production
     env:
       FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID }}
