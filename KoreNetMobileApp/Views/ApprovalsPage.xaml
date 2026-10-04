@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
+             x:Class="KoreNetMobileApp.Views.ApprovalsPage"
+             x:DataType="viewmodel:ApprovalsViewModel"
+             Title="Approvals">
+
+    <Grid RowDefinitions="Auto,*" Padding="10">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="8" Padding="10">
+            <Label Text="Approval Centre" FontSize="24" FontAttributes="Bold" />
+            <Label Text="Decisions are recorded server-side and require step-up authentication." FontSize="12" TextColor="Gray" />
+            <Button Text="Refresh" Command="{Binding LoadCommand}" BackgroundColor="#0066CC" TextColor="White" />
+            <Label Text="{Binding ErrorMessage}" TextColor="#B00020" FontSize="13"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmpty}}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Pending}">
+            <CollectionView.EmptyView>
+                <Label Text="No pending approvals." TextColor="Gray" HorizontalOptions="Center" Margin="0,30" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:ApprovalItem">
+                    <Frame Padding="15" Margin="5">
+                        <VerticalStackLayout Spacing="5">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding SubjectType}" FontSize="16" FontAttributes="Bold" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding Amount, StringFormat='{0:N2}', FallbackValue='—'}"
+                                       FontSize="16" FontAttributes="Bold" TextColor="#0066CC" />
+                            </Grid>
+                            <Label Text="{Binding Currency}" FontSize="12" />
+                            <Label Text="{Binding SubjectId, StringFormat='Ref: {0}'}" FontSize="12" TextColor="Gray" />
+                            <Label Text="{Binding ActingEntity, StringFormat='Entity: {0}'}" FontSize="12" />
+                            <Label Text="{Binding InitiatedBy, StringFormat='Initiated by: {0}'}" FontSize="12" />
+                            <Label Text="{Binding Beneficiary, StringFormat='To: {0}'}" FontSize="12" />
+                            <Label Text="{Binding Purpose, StringFormat='Purpose: {0}'}" FontSize="12" />
+                            <Label Text="{Binding ApprovalsRecorded, StringFormat='Approvals {0}'}"
+                                   FontSize="12" TextColor="Gray" />
+                            <Label Text="{Binding ApprovalsRequired, StringFormat='of {0} required'}"
+                                   FontSize="12" TextColor="Gray" />
+                            <Label Text="{Binding ExpiresAt, StringFormat='Expires: {0:yyyy-MM-dd HH:mm}'}"
+                                   FontSize="11" TextColor="#B00020" />
+                            <Button Text="Review &amp; Decide"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:ApprovalsViewModel}}, Path=DecideCommand}"
+                                    CommandParameter="{Binding .}"
+                                    BackgroundColor="#FF6600" TextColor="White" Margin="0,8,0,0" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

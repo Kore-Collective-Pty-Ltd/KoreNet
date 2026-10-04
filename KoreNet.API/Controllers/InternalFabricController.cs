@@ -1,9 +1,12 @@
 using Common.Fabric.Security;
+using Npgsql;
 using KoreNet.API.Services.Fleet;
 using KoreNet.API.Services.Gateway;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Controllers;
 
@@ -187,6 +190,7 @@ public class InternalFabricController : ControllerBase
         {
             await using var conn = await _dataSource.OpenConnectionAsync();
             await using var cmd = conn.CreateCommand();
+            // postgres.execute binds a PG-only data source by design — no provider translation
             cmd.CommandText = sql;
             cmd.CommandTimeout = 60;
             foreach (var p in parameters)
@@ -254,13 +258,13 @@ public class InternalFabricController : ControllerBase
             await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_omegaFinalSqlCs);
             await conn.OpenAsync();
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = sql;
+            cmd.CommandText = KoreDb.Sql(sql, null, null);
             cmd.CommandTimeout = 60;
             if (request.Payload.TryGetValue("parameters", out var paramsEl) && paramsEl.ValueKind == System.Text.Json.JsonValueKind.Array)
             {
                 var i = 0;
                 foreach (var p in paramsEl.EnumerateArray())
-                    cmd.Parameters.AddWithValue($"@p{i++}", JsonParameterToValue(p) ?? DBNull.Value);
+                    cmd.AddParam($"@p{i++}", JsonParameterToValue(p) ?? DBNull.Value);
             }
 
             var rowsAffected = await cmd.ExecuteNonQueryAsync();
@@ -357,10 +361,10 @@ public class InternalFabricController : ControllerBase
             await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_omegaFinalSqlCs);
             await conn.OpenAsync();
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = sql;
+            cmd.CommandText = KoreDb.Sql(sql, null, null);
             cmd.CommandTimeout = 60;
             for (var i = 0; i < pvals.Length; i++)
-                cmd.Parameters.AddWithValue($"@p{i}", pvals[i] ?? DBNull.Value);
+                cmd.AddParam($"@p{i}", pvals[i] ?? DBNull.Value);
 
             var resultSets = new List<List<Dictionary<string, object?>>>();
             await using var rdr = await cmd.ExecuteReaderAsync();
@@ -461,8 +465,8 @@ public class InternalFabricController : ControllerBase
         {
             await sconn.OpenAsync();
             await using var sc = sconn.CreateCommand();
-            sc.CommandText = "SELECT vaultPairId, korenetVaultRef, bankLegRef, currency, openingBalance, status, sourceRowSha256 FROM omegafinal.vault_pair WHERE vaultPairId=@p0";
-            sc.Parameters.AddWithValue("@p0", vaultPairId);
+            sc.CommandText = KoreDb.Sql("SELECT vaultPairId, korenetVaultRef, bankLegRef, currency, openingBalance, status, sourceRowSha256 FROM omegafinal.vault_pair WHERE vaultPairId=@p0", null, null);
+            sc.AddParam("@p0", vaultPairId);
             await using var sr = await sc.ExecuteReaderAsync();
             if (await sr.ReadAsync())
             {
@@ -494,14 +498,14 @@ public class InternalFabricController : ControllerBase
         try
         {
             await using var pconn = crmCs is not null
-                ? new Npgsql.NpgsqlConnection(crmCs)
+                ? new NpgsqlConnection(crmCs)
                 : await _dataSource.OpenConnectionAsync();
             if (crmCs is not null) await pconn.OpenAsync();
             foreach (var kc in keyCols!)
             {
                 await using var pc = pconn.CreateCommand();
                 pc.CommandText = $"SELECT * FROM \"{srcSchema}\".\"{srcTable}\" WHERE CAST({kc} AS text) = @p0";
-                pc.Parameters.AddWithValue("p0", vaultPairId);
+                pc.AddParam("p0", vaultPairId);
                 try
                 {
                     await using var pr = await pc.ExecuteReaderAsync();

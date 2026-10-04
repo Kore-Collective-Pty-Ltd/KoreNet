@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Proto.V1;
 using Common.Fabric.Persistence;
+using KoreNet.Common.Persistence;
 using AlieErrorCodes = Common.Fabric.ALIE.Models.AlieErrorCodes;
 
 namespace Common.Fabric.ALIE.Services;

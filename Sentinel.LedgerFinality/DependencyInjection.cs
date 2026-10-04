@@ -5,6 +5,7 @@ using Sentinel.LedgerFinality.Data;
 using Sentinel.LedgerFinality.Models;
 using Sentinel.LedgerFinality.Services;
 using Sentinel.LedgerFinality.Workers;
+using KoreNet.Common.Persistence;
 
 namespace Sentinel.LedgerFinality;
 
@@ -38,13 +39,20 @@ public static class DependencyInjection
 
         services.AddDbContext<LedgerFinalityDbContext>(options =>
         {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
             {
                 npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
                 npgsqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 5,
                     maxRetryDelay: TimeSpan.FromSeconds(30),
                     errorCodesToAdd: null);
+            }, sqlserver: npgsqlOptions =>
+            {
+                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
+                npgsqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    errorNumbersToAdd: null);
             });
         });
 

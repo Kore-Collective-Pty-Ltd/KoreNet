@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using KoreNet.Common.Persistence;
+using Microsoft.Data.SqlClient;
 using Npgsql;
 
 namespace MicrosoftFabric.Integration.Module.Services;
@@ -45,6 +47,15 @@ public sealed class MicrosoftFabricLedgerOptions
     {
         try
         {
+            if (KoreDb.IsSqlServer(KoreDb.Provider()))
+            {
+                var sql = new SqlConnectionStringBuilder(value);
+                return !string.IsNullOrWhiteSpace(sql.DataSource)
+                    && sql.DataSource.EndsWith(".database.windows.net", StringComparison.OrdinalIgnoreCase)
+                    && sql.Encrypt
+                    && !sql.TrustServerCertificate
+                    && !string.IsNullOrWhiteSpace(sql.InitialCatalog);
+            }
             var connection = new NpgsqlConnectionStringBuilder(value);
             return !string.IsNullOrWhiteSpace(connection.Host)
                 && connection.Host.EndsWith(".postgres.database.azure.com", StringComparison.OrdinalIgnoreCase)

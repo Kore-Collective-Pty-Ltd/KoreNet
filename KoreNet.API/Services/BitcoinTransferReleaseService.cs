@@ -1,3 +1,5 @@
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -688,12 +690,12 @@ namespace KoreNet.API.Services
 
             try
             {
-                using var connection = new Npgsql.NpgsqlConnection(connectionString);
+                using var connection = KoreDb.CreateResolved(connectionString);
                 await connection.OpenAsync();
 
                 var query = "SELECT \"Balance\" FROM \"Vaults\" WHERE \"Id\" = @vaultId";
-                using var command = new Npgsql.NpgsqlCommand(query, connection);
-                command.Parameters.AddWithValue("@vaultId", vaultId);
+                using var command = connection.Command(KoreDb.Sql(query));
+                command.AddParam("@vaultId", vaultId);
 
                 var result = await command.ExecuteScalarAsync();
                 
