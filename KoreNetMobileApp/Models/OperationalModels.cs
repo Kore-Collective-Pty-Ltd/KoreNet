@@ -45,6 +45,12 @@ public sealed class DeviceEnrolmentResponse
     [JsonPropertyName("enrolled")] public bool? Enrolled { get; set; }
     [JsonPropertyName("deviceId")] public string? DeviceId { get; set; }
     [JsonPropertyName("lickKeyId")] public string? LickKeyId { get; set; }
+
+    /// <summary>Device-bound LICK HMAC key — returned ONCE at enrolment; the
+    /// status endpoint exposes only <see cref="LickKeyId"/>. Consumed by
+    /// <c>SecureLickKeyProvider.ProvisionAsync</c>, never logged.</summary>
+    [JsonPropertyName("lickKey")] public string? LickKey { get; set; }
+
     [JsonPropertyName("status")] public string? Status { get; set; }
 
     [JsonExtensionData]

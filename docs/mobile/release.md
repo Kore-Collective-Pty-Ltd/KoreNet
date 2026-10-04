@@ -11,6 +11,17 @@ APK/AAB signing is performed by CI with keys injected from the signing store —
 no keystore or passwords in source. `ApplicationId` per variant:
 `cloud.korenet.mobile` | `.superadmin` | `.inspector`.
 
+Signing identity: the shared KoreNet release key (`CN=KoreNet Chat`, alias
+`korenet-chat`, PKCS12) — the same key that signs the `chat.korenet.cloud`
+native app (`cloud.korenet.chat`). Assets live at
+`koreconfigsa` (storage) `benjii` container blobs
+`KORENET-CHAT-ANDROID-KEYSTORE-B64` / `KORENET-CHAT-ANDROID-KEYSTORE-PROPERTIES`,
+mirrored into `koreconfigsa` Key Vault under the same secret names. The
+properties secret is the complete set (`storeFile`, `storePassword`,
+`keyAlias`, `keyPassword`); feed them to `dotnet publish` as the
+`AndroidSigningKeyStore` / `AndroidSigningStorePass` / `AndroidSigningKeyAlias`
+/ `AndroidSigningKeyPass` MSBuild properties plus `AndroidKeyStore=true`.
+
 ## Version
 
 `ApplicationDisplayVersion`/`ApplicationVersion` in the csproj (currently
