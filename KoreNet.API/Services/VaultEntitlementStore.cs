@@ -82,7 +82,7 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
                 await readOnly.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        await using var command = connection.Command(KoreDb.Sql(Sql, null, null), transaction);
+        await using var command = connection.Command(KoreDb.Sql(Sql, null, "korenet_fabric"), transaction);
         command.AddParam("tenant", tenantId);
         command.AddParam("principal", principalId);
         command.AddParam("vault", vaultId);
@@ -118,7 +118,7 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
                 await readOnly.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        await using var command = connection.Command(KoreDb.Sql(BeneficiarySql, null, null), transaction);
+        await using var command = connection.Command(KoreDb.Sql(BeneficiarySql, null, "korenet_fabric"), transaction);
         command.AddParam("tenant", tenantId);
         command.AddParam("vault", vaultId);
         command.AddParam("beneficiary", beneficiaryAccount);
