@@ -28,5 +28,6 @@
     <ProjectReference Include="../KoreNet.VisibilityEngine.SA.Core/KoreNet.VisibilityEngine.SA.Core.csproj" />
     <ProjectReference Include="../KoreNet.VisibilityEngine.SA.Application/KoreNet.VisibilityEngine.SA.Application.csproj" />
     <ProjectReference Include="../../../KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
+    <ProjectReference Include="..\..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 </Project>

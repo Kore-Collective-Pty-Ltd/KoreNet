@@ -41,6 +41,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Core\Sentinel.Core.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

@@ -27,5 +27,6 @@
     <ProjectReference Include="../KoreNet.PreGenesisReadiness.Core/KoreNet.PreGenesisReadiness.Core.csproj" />
     <ProjectReference Include="../KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj" />
     <ProjectReference Include="../../../KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
+    <ProjectReference Include="..\..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 </Project>

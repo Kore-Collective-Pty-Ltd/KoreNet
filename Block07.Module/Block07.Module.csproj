@@ -30,6 +30,7 @@
     <ProjectReference Include="../SovereignEnvelope/SovereignEnvelope.csproj" />
     <ProjectReference Include="../ControlPlaneEvents/ControlPlaneEvents.csproj" />
     <ProjectReference Include="../FleetToolsClient/FleetToolsClient.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

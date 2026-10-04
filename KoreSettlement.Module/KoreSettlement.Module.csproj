@@ -47,5 +47,9 @@
     <!-- Excluded: proto not registered for code generation -->
     <Compile Remove="Services/PostPaymentReportGrpcService.cs" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
+  </ItemGroup>
   
 </Project>
