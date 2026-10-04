@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Test crypto-transfer endpoints with actual production vault IDs from codebase
 """

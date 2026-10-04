@@ -4257,7 +4257,7 @@ var _registryData = [];
 var _registryLoaded = false;
 var _gridState = {};
 function _gridHeaderLabel(th) {
-  return (th.textContent || '').replace(/[\u25b2\u25bc]/g, '').trim();
+  return (th.textContent || '').replace(/[\u25B2\u25BC]/g, '').trim();
 }
 function _gridIsActionColumn(th, idx, total) {
   var label = _gridHeaderLabel(th);
@@ -4784,7 +4784,7 @@ async function regenerateNcd(encodedId) {
   } catch(err) {
     alert('Regenerate failed: ' + err.message);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '\u21bb Regenerate'; }
+    if (btn) { btn.disabled = false; btn.textContent = '\u21BB Regenerate'; }
   }
 }
 async function reissueInstrument(encodedId) {
@@ -4808,7 +4808,7 @@ async function reissueInstrument(encodedId) {
   } catch(err) {
     alert('Reissue failed: ' + err.message);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '\u21ba Reissue'; }
+    if (btn) { btn.disabled = false; btn.textContent = '\u21BA Reissue'; }
   }
 }
 async function repairInstrument(encodedId) {
@@ -5407,7 +5407,7 @@ async function regeneratePack(encodedId) {
   } catch(err) {
     alert('Regenerate failed: ' + err.message);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '\u21bb Regen'; }
+    if (btn) { btn.disabled = false; btn.textContent = '\u21BB Regen'; }
   }
 }
 function instrumentDeletable(m) {

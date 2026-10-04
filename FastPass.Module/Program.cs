@@ -1,5 +1,6 @@
 using Azure.Messaging.ServiceBus;
 using FastPass.Module.Data;
+using FastPass.Module.Security;
 using FastPass.Module.Services;
 using Microsoft.EntityFrameworkCore;
 using KoreNet.Common.Persistence;
@@ -40,6 +41,7 @@ builder.Services.AddHealthChecks()
 var app = builder.Build();
 
 app.UseRouting();
+app.UseMiddleware<ApiKeyMiddleware>();
 app.MapControllers();
 app.MapHealthChecks("/health");
 app.MapHealthChecks("/health/ready");

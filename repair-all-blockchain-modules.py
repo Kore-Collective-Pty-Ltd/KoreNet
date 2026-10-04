@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Repair All Blockchain Service Modules
 Fixes validators, nodes, Bitcoin Core, bridges, explorer, oracles, routers
