@@ -60,6 +60,8 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
     {
         await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
+        if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_anomalies", ct)) return null;
+
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = KoreDb.Sql("SELECT evidence_json FROM sentinel_anomalies WHERE anomaly_id = @anomalyId", null, null);
         cmd.AddParam("anomalyId", anomalyId);
@@ -71,6 +73,8 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
     {
         await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
+        if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_anomalies", ct)) return new();
+
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = KoreDb.Sql(epochId != null
             ? "SELECT evidence_json FROM sentinel_anomalies WHERE status NOT IN ('Resolved','Dismissed','Closed') AND epoch_id = @epochId ORDER BY detected_at DESC"
@@ -91,6 +95,8 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
     {
         await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
+        if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_pending_transactions", ct)) return new();
+
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = KoreDb.Sql("SELECT evidence_json FROM sentinel_pending_transactions WHERE vault_id = @vaultId AND epoch_id = @epochId", null, null);
         cmd.AddParam("vaultId", vaultId);
@@ -110,6 +116,8 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
     {
         await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
+        if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_transaction_states", ct)) return null;
+
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_transaction_states WHERE transaction_id = @txId", null, null);
         cmd.AddParam("txId", transactionId);
@@ -121,6 +129,8 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
     {
         await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
+        if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_lock_states", ct)) return null;
+
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_lock_states WHERE transaction_id = @txId AND vault_id = @vaultId", null, null);
         cmd.AddParam("txId", transactionId);
@@ -133,6 +143,8 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
     {
         await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
+        if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_balance_states", ct)) return null;
+
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_balance_states WHERE vault_id = @vaultId ORDER BY recorded_at DESC LIMIT 1", null, null);
         cmd.AddParam("vaultId", vaultId);
