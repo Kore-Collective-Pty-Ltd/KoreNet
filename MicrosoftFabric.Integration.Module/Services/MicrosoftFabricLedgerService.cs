@@ -59,26 +59,28 @@ public sealed class PostgresLedgerReader : IPostgresLedgerReader
 {
     public const string ReconciliationQuery = """
         WITH latest AS (
-            SELECT DISTINCT ON (account_id)
-                account_id,
-                balance_after_cents
-            FROM ledger.ledger_entries
-            ORDER BY account_id, created_at DESC, id DESC
+            SELECT account_id, balance_after_cents
+            FROM (
+                SELECT account_id, balance_after_cents,
+                       ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY created_at DESC, id DESC) AS rn
+                FROM ledger.ledger_entries
+            ) ranked
+            WHERE rn = 1
         )
         SELECT
             (SELECT COUNT(*) FROM ledger.ledger_entries) AS entry_count,
             (SELECT COUNT(*) FROM ledger.ledger_accounts) AS account_count,
             (
                 SELECT COUNT(*)
-                FROM ledger.ledger_entries AS entry
-                JOIN ledger.ledger_accounts AS account USING (account_id)
-                WHERE entry.currency <> account.currency
+                FROM ledger.ledger_entries AS e
+                JOIN ledger.ledger_accounts AS a ON e.account_id = a.account_id
+                WHERE e.currency <> a.currency
             ) AS currency_mismatch_count,
             (
                 SELECT COUNT(*)
-                FROM latest
-                JOIN ledger.ledger_accounts AS account USING (account_id)
-                WHERE latest.balance_after_cents <> account.balance_cents
+                FROM latest l
+                JOIN ledger.ledger_accounts AS a ON l.account_id = a.account_id
+                WHERE l.balance_after_cents <> a.balance_cents
             ) AS latest_balance_mismatch_count,
             (SELECT MAX(created_at) FROM ledger.ledger_entries) AS last_entry_utc;
         """;
@@ -93,6 +95,11 @@ public sealed class PostgresLedgerReader : IPostgresLedgerReader
     public async Task<PostgresLedgerSnapshot> ReadAsync(CancellationToken cancellationToken = default)
     {
         await using var connection = await _connectionFactory.OpenAsync(cancellationToken);
+        if (!await KoreDb.RelationExistsAsync(connection, "ledger", "ledger_accounts", cancellationToken))
+        {
+            throw new InvalidOperationException(
+                "Ledger reconciliation source table ledger.ledger_accounts is unavailable in the active provider");
+        }
         await using var command = connection.CreateCommand();
         command.CommandText = KoreDb.Sql(ReconciliationQuery, null, null);
         command.CommandTimeout = 30;
