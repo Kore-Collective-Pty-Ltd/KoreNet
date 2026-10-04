@@ -102,6 +102,65 @@ WAVE_UNITS: list[dict[str, Any]] = [
         "imageRepo": "korenetsacr.azurecr.io/swift-gpi-oracle",
         "imageDigest": "sha256:5e9a190929c77211dba3893db7f04aea36019c4e0648916bfe6aad3158d32bf6",
     },
+    # Wave 2 — root-module units with authored manifests + resolved digests.
+    # Manifests carry :latest; the renderer pins repo@digest at apply time.
+    # (77.7.7 is the estate release tag where :latest does not exist.)
+    {
+        "unit": "CardManagementPortal.Module",
+        "namespace": "default",
+        "manifest": "CardManagementPortal.Module/k8s.yaml",
+        "deployment": "cardportal",
+        "imageRepo": "korenetsacr.azurecr.io/korenet/cardportal",
+        "imageDigest": "sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c",
+    },
+    {
+        "unit": "CredentialLifecycle.Host",
+        "namespace": "default",
+        "manifest": "CredentialLifecycle.Host/k8s.yaml",
+        "deployment": "credential-lifecycle",
+        "imageRepo": "korenetsacr.azurecr.io/credential-lifecycle",
+        "imageDigest": "sha256:345457777e99e3bb7cafadc684cbef7da1fe1f9f181197c0dd4fe89efb96a08f",
+    },
+    {
+        "unit": "FX.Module",
+        "namespace": "default",
+        "manifest": "FX.Module/k8s.yaml",
+        "deployment": "fx",
+        "imageRepo": "korenetsacr.azurecr.io/fx",
+        "imageDigest": "sha256:47b7c1b77e092704dd941d6bd1ea888061b1964d8ee556ecf1fac5ecac521b60",
+    },
+    {
+        "unit": "GBCC.PerBankAutomation.Module",
+        "namespace": "default",
+        "manifest": "GBCC.PerBankAutomation.Module/k8s.yaml",
+        "deployment": "gbcc",
+        "imageRepo": "korenetsacr.azurecr.io/korenet/gbcc",
+        "imageDigest": "sha256:ebb1b2001e04fa47f190b49099a41bd5d4091e4c5564b349c508febe919d92ca",
+    },
+    {
+        "unit": "KoreNet.StripeWebhook",
+        "namespace": "default",
+        "manifest": "KoreNet.StripeWebhook/k8s.yaml",
+        "deployment": "stripehook",
+        "imageRepo": "korenetsacr.azurecr.io/stripehook",
+        "imageDigest": "sha256:298a183d044e78e8238d10e14ead5249224e05e2d01b6197ff81a13fcc78d182",
+    },
+    {
+        "unit": "SentinelWebApi",
+        "namespace": "default",
+        "manifest": "SentinelWebApi/k8s.yaml",
+        "deployment": "sentinel-web-api",
+        "imageRepo": "korenetsacr.azurecr.io/sentinel-web-api",
+        "imageDigest": "sha256:6c1f3cdbe0b32cf9826f2a1621d0c45412dac0558d86424dbb02a41a0c7fc5e7",
+    },
+    {
+        "unit": "SentinelWebApp",
+        "namespace": "default",
+        "manifest": "SentinelWebApp/k8s.yaml",
+        "deployment": "sentinel-web-app",
+        "imageRepo": "korenetsacr.azurecr.io/sentinel-web-app",
+        "imageDigest": "sha256:04f76532e616ce1d0e51d33afe2a713369c8235b1010ae16222d1763ee991835",
+    },
 ]
 
 ALLOWED_KINDS = {
@@ -327,12 +386,24 @@ def apply_unit(unit: dict[str, Any], rendered: str) -> dict[str, Any]:
         )
         healthy = wait.returncode == 0
         restarts = 0
+        sel = run([
+            "kubectl", "-n", unit["namespace"], "get", "deployment",
+            unit["deployment"],
+            "-o", "jsonpath={.spec.selector.matchLabels}",
+        ])
+        selector = ""
+        if sel.returncode == 0 and sel.stdout.strip():
+            try:
+                selector = ",".join(
+                    f"{k}={v}" for k, v in json.loads(sel.stdout).items())
+            except json.JSONDecodeError:
+                selector = ""
         for _ in range(POD_PROBE_ATTEMPTS):
-            pods = run([
-                "kubectl", "-n", unit["namespace"], "get", "pods",
-                "-l", f"app={unit['deployment']}",
-                "-o", "jsonpath={.items[*].status.containerStatuses[*].restartCount}",
-            ])
+            args = ["kubectl", "-n", unit["namespace"], "get", "pods"]
+            if selector:
+                args += ["-l", selector]
+            args += ["-o", "jsonpath={.items[*].status.containerStatuses[*].restartCount}"]
+            pods = run(args)
             if pods.returncode == 0 and pods.stdout.strip():
                 restarts = max(int(x) for x in pods.stdout.split() if x.isdigit())
                 break
