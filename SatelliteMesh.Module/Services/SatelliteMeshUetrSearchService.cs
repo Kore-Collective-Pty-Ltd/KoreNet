@@ -100,7 +100,7 @@ public class SatelliteMeshUetrSearchService : ISatelliteMeshUetrSearchService
                                 WHERE uetr = @uetr
                                   AND core_status IN ('POSTED','SETTLED')
                                   AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                                LIMIT 1", null, null);
+                                LIMIT 1", null, "korenet_fabric");
             cmd.AddParam("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -310,7 +310,7 @@ public class SatelliteMeshUetrSearchService : ISatelliteMeshUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1", null, null);
+            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1", null, "korenet_fabric");
             cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
@@ -418,7 +418,7 @@ public class SatelliteMeshUetrSearchService : ISatelliteMeshUetrSearchService
                 COUNT(*) FILTER (WHERE sync_status = 'PENDING') as pending_count,
                 COUNT(*) FILTER (WHERE sync_status = 'FAILED') as failed_count,
                 MAX(updated_at) as last_sync
-                FROM uetr_sync_ledger WHERE service_name = @svc", null, null);
+                FROM uetr_sync_ledger WHERE service_name = @svc", null, "korenet_fabric");
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -450,7 +450,7 @@ public class SatelliteMeshUetrSearchService : ISatelliteMeshUetrSearchService
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
-                FROM uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending LIMIT 1", null, null);
+                FROM uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending LIMIT 1", null, "korenet_fabric");
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -480,7 +480,7 @@ public class SatelliteMeshUetrSearchService : ISatelliteMeshUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = @svc", null, null);
+            cmd.CommandText = KoreDb.Sql(@"SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = @svc", null, "korenet_fabric");
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
@@ -510,7 +510,7 @@ public class SatelliteMeshUetrSearchService : ISatelliteMeshUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT drift_score, unreconciled_count FROM ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1", null, null);
+            cmd.CommandText = KoreDb.Sql(@"SELECT drift_score, unreconciled_count FROM ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1", null, "korenet_fabric");
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
