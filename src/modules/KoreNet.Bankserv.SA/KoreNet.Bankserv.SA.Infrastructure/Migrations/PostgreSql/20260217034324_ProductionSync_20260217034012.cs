@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace KoreNet.Bankserv.SA.Infrastructure.Migrations
+namespace KoreNet.Bankserv.SA.Infrastructure.Migrations.PostgreSql
 {
     /// <inheritdoc />
     public partial class ProductionSync_20260217034012 : Migration

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
-namespace KoreNet.Cases.Infrastructure.Migrations
+namespace KoreNet.Cases.Infrastructure.Migrations.PostgreSql
 {
     [DbContext(typeof(CasesDbContext))]
     partial class CasesDbContextModelSnapshot : ModelSnapshot

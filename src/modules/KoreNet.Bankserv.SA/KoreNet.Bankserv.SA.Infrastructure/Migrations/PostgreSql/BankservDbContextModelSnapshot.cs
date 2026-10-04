@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
-namespace KoreNet.Bankserv.SA.Infrastructure.Migrations
+namespace KoreNet.Bankserv.SA.Infrastructure.Migrations.PostgreSql
 {
     [DbContext(typeof(BankservDbContext))]
     partial class BankservDbContextModelSnapshot : ModelSnapshot
