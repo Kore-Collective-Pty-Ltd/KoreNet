@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for AccountBalanceEntity.
     /// </summary>
-    public class AccountBalanceConfiguration : IEntityTypeConfiguration<AccountBalanceEntity>
+    public class AccountBalanceConfiguration(bool isSqlServer) : IEntityTypeConfiguration<AccountBalanceEntity>
     {
         public void Configure(EntityTypeBuilder<AccountBalanceEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql("gen_random_uuid()");
+                .HasDefaultValueSql((isSqlServer ? "NEWID()" : "gen_random_uuid()"));
 
             builder.HasIndex(e => e.BalanceHash)
                 .IsUnique();

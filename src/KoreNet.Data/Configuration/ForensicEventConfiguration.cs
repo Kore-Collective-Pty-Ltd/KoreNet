@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for ForensicEventEntity.
     /// </summary>
-    public class ForensicEventConfiguration : IEntityTypeConfiguration<ForensicEventEntity>
+    public class ForensicEventConfiguration(bool isSqlServer) : IEntityTypeConfiguration<ForensicEventEntity>
     {
         public void Configure(EntityTypeBuilder<ForensicEventEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql("gen_random_uuid()");
+                .HasDefaultValueSql((isSqlServer ? "NEWID()" : "gen_random_uuid()"));
 
             builder.HasIndex(e => e.EventId)
                 .IsUnique();

@@ -64,14 +64,14 @@ namespace KoreNet.Data
             base.OnModelCreating(modelBuilder);
 
             // Apply entity configurations
-            modelBuilder.ApplyConfiguration(new GenesisAnchorConfiguration());
-            modelBuilder.ApplyConfiguration(new LedgerAccountConfiguration());
-            modelBuilder.ApplyConfiguration(new LedgerEntryConfiguration());
-            modelBuilder.ApplyConfiguration(new AccountBalanceConfiguration());
-            modelBuilder.ApplyConfiguration(new LiquidityStateConfiguration());
-            modelBuilder.ApplyConfiguration(new ForensicEventConfiguration());
-            modelBuilder.ApplyConfiguration(new EvidenceBundleConfiguration());
-            modelBuilder.ApplyConfiguration(new GlobalBankStructureConfiguration());
+            modelBuilder.ApplyConfiguration(new GenesisAnchorConfiguration(Database.IsSqlServer()));
+            modelBuilder.ApplyConfiguration(new LedgerAccountConfiguration(Database.IsSqlServer()));
+            modelBuilder.ApplyConfiguration(new LedgerEntryConfiguration(Database.IsSqlServer()));
+            modelBuilder.ApplyConfiguration(new AccountBalanceConfiguration(Database.IsSqlServer()));
+            modelBuilder.ApplyConfiguration(new LiquidityStateConfiguration(Database.IsSqlServer()));
+            modelBuilder.ApplyConfiguration(new ForensicEventConfiguration(Database.IsSqlServer()));
+            modelBuilder.ApplyConfiguration(new EvidenceBundleConfiguration(Database.IsSqlServer()));
+            modelBuilder.ApplyConfiguration(new GlobalBankStructureConfiguration(Database.IsSqlServer()));
 
             ConfigurePostgresConcurrency<LedgerAccountEntity>(modelBuilder);
             ConfigurePostgresConcurrency<LedgerEntryEntity>(modelBuilder);
