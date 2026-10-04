@@ -13,6 +13,8 @@ public sealed class TreasuryDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var jsonColumnType = Database.IsSqlServer() ? "nvarchar(max)" : "jsonb";
+
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<LiquidityState>(e =>
@@ -35,7 +37,7 @@ public sealed class TreasuryDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(50);
-            e.Property(x => x.EvidenceJson).HasColumnType("jsonb");
+            e.Property(x => x.EvidenceJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.TransactionId });
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);

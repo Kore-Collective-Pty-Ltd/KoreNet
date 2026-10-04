@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for GlobalBankStructureEntity.
     /// </summary>
-    public class GlobalBankStructureConfiguration : IEntityTypeConfiguration<GlobalBankStructureEntity>
+    public class GlobalBankStructureConfiguration(bool isSqlServer) : IEntityTypeConfiguration<GlobalBankStructureEntity>
     {
         public void Configure(EntityTypeBuilder<GlobalBankStructureEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql("gen_random_uuid()");
+                .HasDefaultValueSql((isSqlServer ? "NEWID()" : "gen_random_uuid()"));
 
             builder.HasIndex(e => e.InstitutionId);
             builder.HasIndex(e => e.SwiftBic);

@@ -6,6 +6,7 @@ do not hand-edit.** Regenerate with:
 
 ```bash
 python Scripts/build_universal_estate.py
+python Scripts/build_estate_audit_sql.py   # optional: SQL audit layer
 ```
 
 The builder performs a single-pass walk of the canonical repo tree, buckets every
@@ -25,6 +26,11 @@ the artifacts below. Mirror/staging trees (`.acr`, `.buildctx-*`, `.tmp-buildctx
 | `omega_full_capability_manifest.json` | 16 | OmegaFull — full functional estate index |
 | `omega_final_convergence_manifest.json` | 17–18 | OmegaFinal — convergence mechanism per unit (runtime vs indexed-only) |
 | `master_quantum_sovereign_global_audit.json` | 19 | Independent re-verification of every evidence path on disk |
+| `master_quantum_sovereign_global_audit_sql.json` | 19 | SQL re-verification: every published figure recomputed from raw relational rows |
+| `sql/estate_audit.db` | — | SQLite database of the full estate (modules, states, evidence, edges, matrix, gaps, catalogs, Omega manifests) |
+| `sql/schema.sql` | — | Postgres-compatible DDL (`estate_audit` schema) for production loading |
+| `sql/audit_queries.sql` | — | The complete master audit expressed in portable SQL (runs verbatim on SQLite and Postgres) |
+| `ESTATE_SQL_AUDIT_REPORT.md` | — | Human-readable SQL reconciliation report |
 | `module_completion_matrix.json` / `.csv` | 21 | Per-module boolean matrix + aggregate coverage |
 | `estate_gap_register.json` | 22 | Auto-generated remediation items (missing tests/docs/deploy/audit...) |
 | `korenet_universal_estate_manifest.json` | 36 | Top-level roll-up of the entire estate |

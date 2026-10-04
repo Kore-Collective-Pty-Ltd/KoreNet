@@ -1,12 +1,12 @@
 # lex
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T22:06:04.814395+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T23:22:49.057361+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00912 |
+| Module ID | KORE-MOD-00911 |
 | Kind | fleet-agent |
 | Category | compliance |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/lex.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00912` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00911` for the full
 evidence map backing every truth state above.
