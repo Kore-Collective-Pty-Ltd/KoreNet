@@ -141,7 +141,7 @@ Three legitimate remediation tracks ran inside the builder:
 | SYNTAX_VERIFIED | 10,539 | real parse: `compile()`, bash -n, node --check, pwsh AST, manifest/doc artifact checks |
 | BUILDABLE | 506 | build manifest present |
 | DEPLOY_CONFIG_PRESENT | 490 | Dockerfile/k8s/chart |
-| DEPLOYED | 362 | matched in live K8s inventory snapshot (refreshed 2026-10-04: 1,746 workloads, 984 images, 633 ingresses, 337 nodes, 33 namespaces — read-only `akskoreneet` API read, hash-verified) |
+| DEPLOYED | 433 | matched in live K8s inventory snapshot (re-captured 2026-10-05 without truncation: 1,741 workloads, 961 images, 633 ingresses, 337 nodes — read-only `akskoreneet` API read, hash-verified; earlier capture silently dropped ~170 workloads) |
 | READY_REPLICAS_OBSERVED | 354 | all desired replicas ready in snapshot |
 | CONNECTED | 1,091 | messaging/API/DB signals from source imports + manifests + config endpoints |
 | OBSERVABLE / SECURED | 1,300 / 1,884 | OTel/health/logging · KeyVault/JWT/mTLS/LICK/auth signals incl. source + k8s manifest evidence (probes, secretKeyRef, managedIdentity) + authored controls |
@@ -186,7 +186,7 @@ ASABACQ.
 
 | Gap | Count | Severity | What it really is |
 |---|---|---|---|
-| missing-deployed | 206 | medium | Units with entrypoints/deploy config but no observed workload — **cannot be fabricated**; needs real deployment or workload evidence |
+| missing-deployed | 153 | medium | Units with entrypoints/deploy config but no observed workload — **cannot be fabricated**; needs real deployment or workload evidence — **153 residual**: no authored manifest and/or no ACR image; manifest authoring + image build are prerequisites |
 | missing-secured | 13 | high | Units with no KeyVault/JWT/mTLS/auth/secretRef signals — real hardening work |
 | missing-observable | 9 | medium | Units with no OTel/health/metrics/probe/logging signals — real instrumentation work |
 | missing-connected | 8 | medium | Services/modules with no messaging/API/endpoint surface detected |
@@ -216,6 +216,19 @@ Hardening + recovery pass (2026-10-04):
   (`-monitor` added), cluster-prefix+stem, and prefix+stem+tier — bare-stem
   matches require ≥4 chars, cluster-prefixed ≥3. **140 units gained real
   observed-workload evidence: DEPLOYED 222 → 362, missing-deployed 340 → 206.**
+- **2026-10-05 (inventory integrity + image matching)**: the 2026-10-04 capture
+  silently truncated (~170 workloads dropped, e.g. `bank-node` absent despite
+  running since 2026-09-27). Re-captured complete inventory (1,741 workloads)
+  and added bounded matching: dash-stripped equality plus **image-repo basename
+  matching** (a workload running an image whose repo basename equals the unit
+  name is direct deployment evidence — `korenet-swift-gpi` runs
+  `swift-gpi-oracle:1.0.2`). DEPLOYED 362 → 433, missing-deployed 206 → 153.
+- **2026-10-05 (deploy wave spec)**: `RB-ESTATE-DEPLOY-WAVE-001` registered as
+  the governed vehicle for manifest-backed units — spec +
+  `Scripts/rb_estate_deploy_wave_001.py`, digest-bound, dry-run by default,
+  fails closed, rolls back. Server-side dry-run verified all 6 scope units
+  already exist live (skip-if-exists path); fnb-bank-node excluded (Ingress);
+  fnb-edge covered by RB-FNB-EDGE-DEPLOY-001.
 - **Working-tree incident** — a stash-pop during the pass embedded merge-
   conflict markers in 19 files and reverted uncommitted repairs; all
   resolved/re-repaired and committed (`5de5222c8f`).
