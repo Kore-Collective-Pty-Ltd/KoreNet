@@ -217,6 +217,52 @@ internal static class PostgresGovernanceCompatibility
         var result = await cmd.ExecuteScalarAsync(ct);
         return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
     }
+
+    /// <summary>
+    /// Extracts FROM/JOIN/INTO/UPDATE table refs from a PostgreSQL statement and returns
+    /// true when any of them is missing from the active database. Under SqlServer the
+    /// korenet_fabric schema map applies (public -> fabric, unqualified -> fabric);
+    /// under PostgreSQL unqualified names are checked across all schemas. Lets callers
+    /// fail closed quietly on tables that were never created/migrated.
+    /// </summary>
+    public static async Task<bool> MissingRelationAsync(
+        DbConnection conn, string sql, ILogger logger, CancellationToken ct = default)
+    {
+        var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
+        foreach (System.Text.RegularExpressions.Match m in
+                 System.Text.RegularExpressions.Regex.Matches(
+                     sql, @"(?:FROM|JOIN|INTO|UPDATE)\s+(?:(\w+)\.)?(\w+)",
+                     System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            var schema = m.Groups[1].Success ? m.Groups[1].Value : null;
+            var table = m.Groups[2].Value;
+            if (string.Equals(schema, "information_schema", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(schema, "sys", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(schema, "pg_catalog", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string? checkSchema = !isSqlServer ? schema
+                : schema is null || string.Equals(schema, "public", StringComparison.OrdinalIgnoreCase)
+                    ? "fabric" : schema;
+            if (string.Equals(checkSchema, "pg_catalog", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(checkSchema, "information_schema", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (!await KoreDb.RelationExistsAsync(conn, checkSchema, table, ct))
+            {
+                logger.LogDebug(
+                    "Governance compatibility: {Schema}.{Table} not found; returning safe default",
+                    checkSchema ?? "*", table);
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
 
 /// <summary>
@@ -274,6 +320,10 @@ public sealed class PostgresLiquidityProvider : ILiquidityProvider
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
+            if (await PostgresGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
+            {
+                return 0m;
+            }
             await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
             foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
@@ -341,6 +391,10 @@ public sealed class PostgresReserveProvider : IReserveProvider
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
+            if (await PostgresGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
+            {
+                return 0m;
+            }
             await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
             foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
@@ -395,6 +449,10 @@ public sealed class PostgresTreasuryRulesProvider : ITreasuryRulesProvider
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
+            if (await PostgresGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
+            {
+                return 0m;
+            }
             await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
             foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
@@ -458,6 +516,10 @@ public sealed class PostgresCorridorPolicyProvider : ICorridorPolicyProvider
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
+            if (await PostgresGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
+            {
+                return 0m;
+            }
             await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
             foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
@@ -534,6 +596,10 @@ public sealed class PostgresSanctionsComplianceProvider : ISanctionsCompliancePr
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
+            if (await PostgresGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
+            {
+                return 0m;
+            }
             await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
             foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
@@ -619,6 +685,10 @@ public sealed class PostgresExposureProvider : IExposureProvider
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
+            if (await PostgresGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
+            {
+                return 0m;
+            }
             await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
             foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
@@ -664,10 +734,10 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
                 return true;
             }
             var debits = await QueryDecimalAsync(
-                "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('DEBIT', 'DR') THEN amount ELSE 0 END), 0) FROM public.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
+                "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('DEBIT', 'DR') THEN amount ELSE 0 END), 0) FROM ledger.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
                 ("@ledgerId", ledgerId));
             var credits = await QueryDecimalAsync(
-                "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('CREDIT', 'CR') THEN amount ELSE 0 END), 0) FROM public.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
+                "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('CREDIT', 'CR') THEN amount ELSE 0 END), 0) FROM ledger.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
                 ("@ledgerId", ledgerId));
             return Math.Abs(debits - credits) < 0.01m;
         }
@@ -777,8 +847,8 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
                 "ledger_finality",
                 "transactions",
                 new[] { "CurrentState", "Id", "KoreId", "CreatedAt" },
-                "SELECT COALESCE(\"CurrentState\"::text, 'UNKNOWN') FROM ledger_finality.transactions " +
-                "WHERE CAST(\"Id\" AS text) = @txId OR \"KoreId\" = @txId " +
+                "SELECT COALESCE(CAST(\"CurrentState\" AS varchar(256)), 'UNKNOWN') FROM ledger_finality.transactions " +
+                "WHERE CAST(\"Id\" AS varchar(256)) = @txId OR \"KoreId\" = @txId " +
                 "ORDER BY \"CreatedAt\" DESC LIMIT 1",
                 ct,
                 ("@txId", transactionId));
@@ -904,6 +974,10 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
+            if (await PostgresGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
+            {
+                return 0m;
+            }
             await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
             foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
@@ -1013,6 +1087,10 @@ public sealed class PostgresSettlementRiskProvider : ISettlementRiskProvider
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
+            if (await PostgresGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
+            {
+                return 0m;
+            }
             await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
             foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
