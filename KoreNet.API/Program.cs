@@ -1,6 +1,8 @@
 extern alias AtomicSettlementRef;
 extern alias FabricDataRef;
 
+using KoreNet.Common.Persistence;
+
 using Serilog;
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
@@ -706,7 +708,7 @@ if (managedDbCs is null)
         "In-cluster Postgres hosts (postgresql-service, postgresql.korenet, .svc.cluster.local:5432) are forbidden.");
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
-    options.UseNpgsql(managedDbCs));
+    options.UseKoreDb(managedDbCs, builder.Configuration));
 
 // Shared Npgsql data source for the internal fabric execute path
 // (/internal/fabric/execute -> operation "postgres.execute"). The fabric
