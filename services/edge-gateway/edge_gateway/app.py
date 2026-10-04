@@ -40,6 +40,7 @@ from edge_gateway import __version__  # noqa: E402
 from edge_gateway.collect import collect_once  # noqa: E402
 from edge_gateway.config import EdgeConfig, load_config  # noqa: E402
 from edge_gateway.ingestor import post_to_ingestor  # noqa: E402
+from edge_gateway.pairing import PairingGuard  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
@@ -49,6 +50,7 @@ logger = logging.getLogger("edge-gateway")
 
 SERVICE = "edge-gateway"
 _config: Optional[EdgeConfig] = None
+_pairing_guard: Optional[PairingGuard] = None
 
 
 def _cfg() -> EdgeConfig:
@@ -56,6 +58,15 @@ def _cfg() -> EdgeConfig:
     if _config is None:
         _config = load_config()
     return _config
+
+
+def _guard() -> PairingGuard:
+    global _pairing_guard
+    if _pairing_guard is None:
+        _pairing_guard = PairingGuard.from_environment()
+        if _pairing_guard.state == "invalid":
+            _log("ERROR", "pairing manifest invalid", **_pairing_guard.describe())
+    return _pairing_guard
 
 
 def _log(severity: str, message: str, **data: Any) -> None:
@@ -257,6 +268,7 @@ def status() -> Dict[str, Any]:
             "filesDuplicate": _state.files_duplicate,
             "filesUnclassified": _state.files_unclassified,
         },
+        "pairing": _guard().describe(),
     }
 
 
@@ -267,6 +279,23 @@ def status() -> Dict[str, Any]:
 async def proxy(path: str, request: Request) -> Response:
     """Corridor proxy to the regional upstream — replaces the nginx catchall."""
     cfg = _cfg()
+    # Treasury-class traffic is only proxied under an active trusted pairing
+    # carrying the treasury communication scope (§21/§27). Ops traffic keeps
+    # the corridor-proxy role regardless — it carries no delegated claims.
+    decision = _guard().check(
+        cfg.edge_node_id,
+        claimed_pairing_id=request.headers.get("X-KoreNet-Pairing-Id"),
+        message_class=request.headers.get("X-KoreNet-Message-Class"),
+    )
+    if not decision.allowed:
+        return JSONResponse(
+            status_code=403,
+            content={
+                "error": "PAIRING_DENIED",
+                "reason": decision.reason,
+                "edgeId": cfg.edge_node_id,
+            },
+        )
     if not cfg.upstream_url:
         return JSONResponse(
             status_code=503,

@@ -5,6 +5,8 @@ using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using System.Net.Http.Json;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace FinancialDataProviders.Module.Services;
 
@@ -63,17 +65,17 @@ public class ClearstreamUetrSearchService : IClearstreamUetrSearchService
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT kore_id, core_status, kore_status, amount, currency,
+            cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
                                        beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
                                 FROM transactions
                                 WHERE uetr = @uetr
                                   AND core_status IN ('POSTED','SETTLED')
                                   AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                                LIMIT 1";
-            cmd.Parameters.AddWithValue("uetr", uetr);
+                                LIMIT 1", null, "korenet_persistence");
+            cmd.AddParam("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -181,11 +183,11 @@ public class ClearstreamUetrSearchService : IClearstreamUetrSearchService
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1";
-            cmd.Parameters.AddWithValue("koreId", koreId);
+            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1", null, "korenet_persistence");
+            cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
                 return await SearchByUetrAsync(uetr, cancellationToken);

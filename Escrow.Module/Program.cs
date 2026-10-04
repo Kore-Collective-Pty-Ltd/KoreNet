@@ -11,6 +11,7 @@ using Common.Fabric.Logging;
 using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Wire this module to the KoreNet mesh (canonical IMessageBus + Event Hub fan-out)
@@ -70,7 +71,8 @@ var escrowConnectionString = builder.Configuration.GetConnectionString("EscrowDb
     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
     ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_escrow;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
 builder.Services.AddDbContext<EscrowDbContext>(options =>
-    options.UseNpgsql(escrowConnectionString, npgsqlOptions =>
+    options.UseKoreDb(escrowConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow"), sqlserver: npgsqlOptions =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow")));
 
 builder.Services.AddScoped<IEscrowService, EscrowService>();

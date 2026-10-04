@@ -1,90 +1,46 @@
-using System.Net.Http.Json;
 using KoreNetMobileApp.Models;
+using KoreNetMobileApp.Services.Api;
 
 namespace KoreNetMobileApp.Services;
 
+/// <summary>
+/// Vault operations over the typed API surface. A null balance is returned
+/// rather than 0 when the backend cannot be reached — displaying a fabricated
+/// zero is worse than displaying "unavailable".
+/// </summary>
 public class VaultService : IVaultService
 {
     private readonly IKoreNetApiService _apiService;
-    private readonly HttpClient _httpClient;
-    private readonly string _baseUrl;
 
-    public VaultService(IKoreNetApiService apiService, HttpClient httpClient)
+    public VaultService(IKoreNetApiService apiService)
     {
         _apiService = apiService;
-        _httpClient = httpClient;
-        _baseUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud/api";
     }
 
-    public async Task<List<Vault>> GetAllVaultsAsync()
+    public async Task<List<Vault>> GetAllVaultsAsync(CancellationToken cancellationToken = default)
     {
-        var response = await _apiService.GetVaultsAsync();
-        return response.Success && response.Data != null ? response.Data : new List<Vault>();
+        var result = await _apiService.GetVaultsAsync(cancellationToken);
+        return result.Success && result.Data?.Vaults != null ? result.Data.Vaults : new List<Vault>();
     }
 
-    public async Task<Vault?> GetVaultByIdAsync(Guid vaultId)
+    public async Task<Vault?> GetVaultByIdAsync(string vaultId, CancellationToken cancellationToken = default)
     {
-        var response = await _apiService.GetVaultByIdAsync(vaultId);
-        return response.Success ? response.Data : null;
+        var result = await _apiService.GetVaultByIdAsync(vaultId, cancellationToken);
+        return result.Success ? result.Data : null;
     }
 
-    public async Task<Vault?> CreateVaultAsync(string name, string currency)
-    {
-        try
-        {
-            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}/vault/create", new
-            {
-                Name = name,
-                Currency = currency,
-                CreatedAt = DateTime.UtcNow
-            });
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<Vault>();
-            }
-            return null;
-        }
-        catch
-        {
-            return null;
-        }
-    }
+    public Task<ApiResult<Vault>> CreateVaultAsync(string name, string currency, string idempotencyScope,
+        CancellationToken cancellationToken = default) =>
+        _apiService.CreateVaultAsync(name, currency, idempotencyScope, cancellationToken);
 
-    public async Task<bool> UpdateVaultAsync(Vault vault)
-    {
-        try
-        {
-            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}/vault/{vault.Id}/update", vault);
-            return response.IsSuccessStatusCode;
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    public Task<ApiResult<object>> FundVaultAsync(string vaultId, decimal amount, string currency,
+        string idempotencyScope, CancellationToken cancellationToken = default) =>
+        _apiService.FundVaultAsync(vaultId, amount, currency, idempotencyScope, cancellationToken);
 
-    public async Task<decimal> GetVaultBalanceAsync(Guid vaultId)
+    /// <summary>Null = unavailable; never a fabricated balance.</summary>
+    public async Task<decimal?> GetVaultBalanceAsync(string vaultId, CancellationToken cancellationToken = default)
     {
-        var vault = await GetVaultByIdAsync(vaultId);
-        return vault?.Balance ?? 0;
-    }
-
-    public async Task<bool> FundVaultAsync(Guid vaultId, decimal amount, string currency)
-    {
-        try
-        {
-            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}/vault/{vaultId}/fund", new
-            {
-                VaultId = vaultId,
-                Amount = amount,
-                Currency = currency,
-                FundedAt = DateTime.UtcNow
-            });
-            return response.IsSuccessStatusCode;
-        }
-        catch
-        {
-            return false;
-        }
+        var vault = await GetVaultByIdAsync(vaultId, cancellationToken);
+        return vault?.Balance;
     }
 }

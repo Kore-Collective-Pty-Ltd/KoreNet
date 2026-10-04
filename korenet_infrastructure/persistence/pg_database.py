@@ -1593,6 +1593,59 @@ class KoreNetPGDatabase:
                 return [dict(zip(columns, row)) for row in cur.fetchall()]
         return list(self._mem.auth_users.values())[:limit]
 
+    def save_auth_token(self, token_id: str, token_data: Dict[str, Any]) -> str:
+        """Persist a refresh-token record (auth_tokens table)."""
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO auth_tokens (token_id, user_id, token_type, issued_at, expires_at, revoked) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (token_id) DO UPDATE SET revoked=EXCLUDED.revoked",
+                    (
+                        token_id,
+                        token_data.get("user_id", ""),
+                        token_data.get("token_type", "refresh"),
+                        ts,
+                        token_data.get("expires_at", ""),
+                        bool(token_data.get("revoked", False)),
+                    ),
+                )
+        else:
+            self._mem.auth_tokens[token_id] = {
+                "token_id": token_id,
+                "issued_at": ts,
+                **token_data,
+            }
+        return token_id
+
+    def get_auth_tokens(self, limit: int = 10000) -> List[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "SELECT token_id, user_id, token_type, issued_at, expires_at, revoked "
+                    "FROM auth_tokens LIMIT %s",
+                    (limit,),
+                )
+                columns = [desc[0] for desc in cur.description]
+                return [dict(zip(columns, row)) for row in cur.fetchall()]
+        return list(self._mem.auth_tokens.values())[:limit]
+
+    def revoke_auth_token(self, token_id: str) -> None:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "UPDATE auth_tokens SET revoked=TRUE WHERE token_id=%s",
+                    (token_id,),
+                )
+        else:
+            rec = self._mem.auth_tokens.get(token_id)
+            if rec is not None:
+                rec["revoked"] = True
+
     def save_auth_event(self, event_data: Dict[str, Any]) -> str:
         event_id = str(uuid.uuid4())
         ts = datetime.now(timezone.utc).isoformat()
@@ -2388,6 +2441,14 @@ def get_database(module: str = "") -> "KoreNetPGDatabase":
         "": DB_FABRIC,
     }
     db_name = db_map.get(module, module or DB_FABRIC)
+    if db_name == DB_AUTH and os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip():
+        from korenet_infrastructure.persistence.sql_database import (
+            KoreNetSqlDatabase,
+        )
+
+        if "azure_sql_auth" not in _db_instances:
+            _db_instances["azure_sql_auth"] = KoreNetSqlDatabase()
+        return _db_instances["azure_sql_auth"]
     if db_name not in _db_instances:
         _db_instances[db_name] = KoreNetPGDatabase(database=db_name)
     return _db_instances[db_name]

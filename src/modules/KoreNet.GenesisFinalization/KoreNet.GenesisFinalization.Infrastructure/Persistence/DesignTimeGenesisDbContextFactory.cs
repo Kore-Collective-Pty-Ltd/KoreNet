@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.GenesisFinalization.Infrastructure.Persistence;
 
@@ -8,7 +9,7 @@ public sealed class DesignTimeGenesisDbContextFactory : IDesignTimeDbContextFact
     public GenesisDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<GenesisDbContext>();
-        optionsBuilder.UseNpgsql("Host=localhost;Database=korenet_genesis;Username=postgres;Password=postgres");
+        optionsBuilder.UseKoreDb("Host=localhost;Database=korenet_genesis;Username=postgres;Password=postgres");
         return new GenesisDbContext(optionsBuilder.Options);
     }
 }
