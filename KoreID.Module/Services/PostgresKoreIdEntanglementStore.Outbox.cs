@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Common.Fabric.Messaging;
 using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreID.Module.Services;
 
@@ -11,10 +13,10 @@ public sealed partial class PostgresKoreIdEntanglementStore
 {
     public async Task<KoreIdOutboxDelivery?> ClaimEventAsync(CancellationToken ct = default)
     {
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(ct);
         await using var command = connection.CreateCommand();
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             WITH candidate AS (
                 SELECT pending.tenant_id, pending.pairing_id, pending.event_type
                 FROM koreid.entanglement_outbox pending
@@ -44,10 +46,10 @@ public sealed partial class PostgresKoreIdEntanglementStore
             SELECT claimed.event_id, claimed.attempts, audit.evidence::text
             FROM claimed JOIN koreid.entanglement_audit audit
               USING (tenant_id, pairing_id, event_type)
-            """;
+            """, null, null);
         var leaseId = Guid.NewGuid();
-        command.Parameters.AddWithValue("tenant", _tenantId);
-        command.Parameters.AddWithValue("lease", leaseId);
+        command.AddParam("tenant", _tenantId);
+        command.AddParam("lease", leaseId);
         await using var reader = await command.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct)) return null;
         var envelope = JsonSerializer.Deserialize<KoreIdEventEnvelope<JsonElement>>(reader.GetString(2))
@@ -66,10 +68,10 @@ public sealed partial class PostgresKoreIdEntanglementStore
 
     private async Task<bool> UpdateDeliveryAsync(KoreIdOutboxDelivery delivery, string? errorCode, CancellationToken ct)
     {
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(ct);
         await using var command = connection.CreateCommand();
-        command.CommandText = errorCode is null ? """
+        command.CommandText = KoreDb.Sql(errorCode is null ? """
             UPDATE koreid.entanglement_outbox SET published_at_utc = now(),
                 lease_id = NULL, lease_until_utc = NULL, last_error_code = NULL
             WHERE tenant_id = @tenant AND event_id = @event AND lease_id = @lease
@@ -80,11 +82,11 @@ public sealed partial class PostgresKoreIdEntanglementStore
                 lease_id = NULL, lease_until_utc = NULL, last_error_code = @error
             WHERE tenant_id = @tenant AND event_id = @event AND lease_id = @lease
               AND published_at_utc IS NULL AND lease_until_utc > now()
-            """;
-        command.Parameters.AddWithValue("tenant", _tenantId);
-        command.Parameters.AddWithValue("event", delivery.EventId);
-        command.Parameters.AddWithValue("lease", delivery.LeaseId);
-        if (errorCode is not null) command.Parameters.AddWithValue("error", errorCode);
+            """, null, null);
+        command.AddParam("tenant", _tenantId);
+        command.AddParam("event", delivery.EventId);
+        command.AddParam("lease", delivery.LeaseId);
+        if (errorCode is not null) command.AddParam("error", errorCode);
         return await command.ExecuteNonQueryAsync(ct) == 1;
     }
 }

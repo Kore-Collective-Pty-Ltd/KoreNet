@@ -30,6 +30,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
     <ProjectReference Include="..\KoreNet.Ledger.Core\KoreNet.Ledger.Core.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>
