@@ -57,7 +57,7 @@ observability endpoints) must be verified before any financial release.
 | Dedicated mobile user `mobile-bryan` (VIEWER) | ✅ provisioned + **persisted to `korenet_auth.auth_users`**; login verified 8/8 across all replicas post-deploy; password in `koreconfigsa/Bryan-KoreNet-Mobile-Password` |
 | Linked-system-user model + `POST /api/v1/auth/mobile-users` | ✅ **deployed 2026-10-03** — image `korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.9-mobile-users`, rollout complete, 20 backend tests green |
 | `id.*` → `api.*` token acceptance | ✅ **RESOLVED 2026-10-03** — aligned both validation planes to `JWT__SecretKey` (secret patch + `korenet-korenet-api` env repoint; see `docs/mobile/runbooks/mobile-user-provisioning.md` for rollback); identity tokens now pass the ZeroTrust gate and reach the upstream (real 200/404/405 route responses) |
-| Authenticated mobile session (login → token → protected call) | ✅ login 8/8, refresh 4/4, `api.*` accepts identity token (`iss`/`aud`/`auth_time` + signature all verified end-to-end); `/payments` correctly 403s without `mfa_verified` (fail-closed, by design); **no logout endpoint exists** — revocation is user-deactivation/`auth_tokens` deletion only |
+| Authenticated mobile session (login → token → protected call) | ✅ login 8/8, refresh 4/4, `api.*` accepts identity token (`iss`/`aud`/`auth_time` + signature all verified end-to-end); `/payments` correctly 403s without `mfa_verified` (fail-closed, by design); **`POST /api/v1/auth/logout` added** (`7.7.10-mobile-logout`) — revokes access + refresh jtis, persisted to `auth_tokens`, converges across workers/replicas |
 | No `Environment.GetEnvironmentVariable` config reads | ✅ grep-verified |
 | No KeyVault/DefaultAzureCredential on device | ✅ removed (+ packages) |
 | No fabricated status/evidence paths | ✅ grep-verified |
@@ -147,8 +147,10 @@ binary never carried them), on-device verification of the biometric step-up.
     /beneficiaries` etc.; `accounts`, `documents`, `chain/*`, `mobile/config`,
     `approvals/pending`, `ledgerentries` are not upstream routes. Client paths
     need a second pass against the upstream route table.
-11. No logout/revocation route exists on the auth surface — add one or define
-    the deactivation flow before store submission.
+11. ~~No logout/revocation route exists~~ — **RESOLVED**: `POST
+    /api/v1/auth/logout` on the identity surface (image
+    `7.7.10-mobile-logout`); client posts bearer + `{refresh_token}` body to
+    `id.*`; revocation persists and propagates across workers/replicas.
 
 ## 6. Remaining work before release consideration
 
