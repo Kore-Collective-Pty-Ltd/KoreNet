@@ -59,6 +59,13 @@ public sealed record AutonomyLatch(
         FOR SHARE
         """;
 
+    // T-SQL counterpart: UPDLOCK+HOLDLOCK gives the same hold-for-transaction semantics.
+    private const string ReadSqlSqlServer = """
+        SELECT [state], [changed_at_utc], [changed_by], [reason]
+        FROM [kore_control].[autonomy_latch] WITH (UPDLOCK, HOLDLOCK)
+        WHERE [id] = 1
+        """;
+
     public static async Task<AutonomyLatch> ReadAsync(
         DbContext context, CancellationToken cancellationToken = default)
     {
@@ -73,7 +80,7 @@ public sealed record AutonomyLatch(
         try
         {
             await using var command = connection.CreateCommand();
-            command.CommandText = ReadSql;
+            command.CommandText = context.Database.IsSqlServer() ? ReadSqlSqlServer : ReadSql;
             if (context.Database.CurrentTransaction is IDbContextTransaction ambient)
             {
                 command.Transaction = ambient.GetDbTransaction();
