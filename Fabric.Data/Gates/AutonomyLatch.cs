@@ -59,6 +59,14 @@ public sealed record AutonomyLatch(
         FOR SHARE
         """;
 
+    // SQL Server equivalent of FOR SHARE: an update lock held to end of transaction so a
+    // concurrent activation cannot commit alongside a stop thrown while it was in flight.
+    private const string ReadSqlServer = """
+        SELECT state, changed_at_utc, changed_by, reason
+        FROM kore_control.autonomy_latch WITH (UPDLOCK, HOLDLOCK)
+        WHERE id = 1
+        """;
+
     public static async Task<AutonomyLatch> ReadAsync(
         DbContext context, CancellationToken cancellationToken = default)
     {
@@ -73,7 +81,9 @@ public sealed record AutonomyLatch(
         try
         {
             await using var command = connection.CreateCommand();
-            command.CommandText = ReadSql;
+            command.CommandText = context.Database.ProviderName?.Contains("SqlServer") == true
+                ? ReadSqlServer
+                : ReadSql;
             if (context.Database.CurrentTransaction is IDbContextTransaction ambient)
             {
                 command.Transaction = ambient.GetDbTransaction();
