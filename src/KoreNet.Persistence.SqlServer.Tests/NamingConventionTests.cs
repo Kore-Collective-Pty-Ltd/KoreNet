@@ -39,7 +39,7 @@ public class NamingConventionTests
     [Fact]
     public void ApplySqlServerNaming_produces_snake_case_table_and_columns()
     {
-        var model = ModelFor(o => new SnakeConventionDbContext(o));
+        var model = ModelFor<SnakeConventionDbContext>(o => new SnakeConventionDbContext(o));
         var entity = model.FindEntityType(typeof(CustomerOrder));
         entity.Should().NotBeNull();
 
@@ -56,17 +56,17 @@ public class NamingConventionTests
     [Fact]
     public void ApplySqlServerNaming_converts_key_and_index_names()
     {
-        var model = ModelFor(o => new SnakeConventionDbContext(o));
+        var model = ModelFor<SnakeConventionDbContext>(o => new SnakeConventionDbContext(o));
         var entity = model.FindEntityType(typeof(CustomerOrder))!;
 
-        entity.FindPrimaryKey()!.GetName().Should().Be("pk__customer_orders");
+        entity.FindPrimaryKey()!.GetName().Should().Be("pk_customer_orders");
     }
 
     [Fact]
     public void ApplySnakeCaseNaming_alias_produces_identical_physical_names()
     {
-        var standard = ModelFor(o => new SnakeConventionDbContext(o));
-        var alias = ModelFor(o => new SnakeAliasDbContext(o));
+        var standard = ModelFor<SnakeConventionDbContext>(o => new SnakeConventionDbContext(o));
+        var alias = ModelFor<SnakeAliasDbContext>(o => new SnakeAliasDbContext(o));
 
         var standardEntity = standard.FindEntityType(typeof(CustomerOrder))!;
         var aliasEntity = alias.FindEntityType(typeof(CustomerOrder))!;
@@ -86,7 +86,7 @@ public class NamingConventionTests
     [Fact]
     public void SqlServerDbContextBase_applies_snake_case_naming_automatically()
     {
-        var model = ModelFor(o => new BaseDerivedDbContext(o));
+        var model = ModelFor<BaseDerivedDbContext>(o => new BaseDerivedDbContext(o));
         var entity = model.FindEntityType(typeof(CustomerOrder))!;
 
         entity.GetTableName().Should().Be("customer_orders");
