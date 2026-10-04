@@ -105,6 +105,72 @@ namespace Fabric.Data.Data
         public DbSet<TreasuryOpsContactEntity> TreasuryOpsContacts { get; set; }
         public DbSet<TreasuryOpsOutreachEntity> TreasuryOpsOutreachLogs { get; set; }
 
+        // KoreCRM durable store (replaces in-process ConcurrentDictionary state)
+        public DbSet<CrmContactEntity> CrmContacts { get; set; }
+        public DbSet<CrmInteractionEntity> CrmInteractions { get; set; }
+        public DbSet<CrmNoteEntity> CrmNotes { get; set; }
+        public DbSet<CrmRelationshipEntity> CrmRelationships { get; set; }
+        public DbSet<CrmBeneficiaryLinkEntity> CrmBeneficiaryLinks { get; set; }
+        public DbSet<CrmDlqEntryEntity> CrmDlqEntries { get; set; }
+        public DbSet<CrmApprovalEntity> CrmApprovals { get; set; }
+        public DbSet<CrmAuditEntryEntity> CrmAuditEntries { get; set; }
+
+        // Q.U.E.S.T. training attestation durable projection
+        public DbSet<QuestTrainingAttestationEntity> QuestTrainingAttestations { get; set; }
+
+        // KMA durable store (replaces process-local state in MoneyVisibilityService
+        // and KMAAddressRegistryService)
+        public DbSet<KmaAddressEntity> KmaAddresses { get; set; }
+        public DbSet<KmaUserBalanceEntity> KmaUserBalances { get; set; }
+        public DbSet<KmaLinkedAccountEntity> KmaLinkedAccounts { get; set; }
+        public DbSet<KmaRecentActivityEntity> KmaRecentActivities { get; set; }
+        public DbSet<KmaHoldingVaultEntity> KmaHoldingVaults { get; set; }
+        public DbSet<KmaPullAggregateEntity> KmaPullAggregates { get; set; }
+
+        // QGM identity registry (replaces process-local KoreIdFacetRegistry state)
+        public DbSet<QgmKoreIdEntity> QgmKoreIds { get; set; }
+        public DbSet<QgmKoreIdFacetEntity> QgmKoreIdFacets { get; set; }
+        public DbSet<QgmKoreIdAliasEntity> QgmKoreIdAliases { get; set; }
+
+        // Sovereign governance (replaces process-local engine state)
+        public DbSet<SovereignArticleEntity> SovereignArticles { get; set; }
+        public DbSet<SovereignAmendmentEntity> SovereignAmendments { get; set; }
+        public DbSet<SovereignAmendmentVoteEntity> SovereignAmendmentVotes { get; set; }
+        public DbSet<SovereignExemptionEntity> SovereignExemptions { get; set; }
+        public DbSet<SovereignGuardrailEntity> SovereignGuardrails { get; set; }
+        public DbSet<SovereignCanonBlockEntity> SovereignCanonBlocks { get; set; }
+        public DbSet<SovereignAuditResultEntity> SovereignAuditResults { get; set; }
+
+        // Territorial recognition/state (replaces process-local engine state)
+        public DbSet<TerritorialPathwayEntity> TerritorialPathways { get; set; }
+        public DbSet<TerritorialConflictRuleEntity> TerritorialConflictRules { get; set; }
+        public DbSet<TerritorialTreatyTemplateEntity> TerritorialTreatyTemplates { get; set; }
+        public DbSet<TerritorialRecognitionPlanEntity> TerritorialRecognitionPlans { get; set; }
+        public DbSet<TerritorialRecognitionMilestoneEntity> TerritorialRecognitionMilestones { get; set; }
+
+        // TreasuryGrant stores (replaces process-local engine state)
+        public DbSet<TreasuryGrantEntity> TreasuryGrants { get; set; }
+        public DbSet<TreasuryGrantMilestoneEntity> TreasuryGrantMilestones { get; set; }
+        public DbSet<TreasuryGrantDisbursementEntity> TreasuryGrantDisbursements { get; set; }
+        public DbSet<TreasuryAllocationBudgetEntity> TreasuryAllocationBudgets { get; set; }
+        public DbSet<TreasuryAllocationLineEntity> TreasuryAllocationLines { get; set; }
+        public DbSet<TreasuryCostOfCapitalEntity> TreasuryCostOfCapitalCalculations { get; set; }
+        public DbSet<TreasuryGrantConfigEntity> TreasuryGrantEngineConfig { get; set; }
+
+        // Recognition stores (ledger mappings, ops instructions, MT narratives, epoch)
+        public DbSet<RecognitionEpochEntity> RecognitionEpochs { get; set; }
+        public DbSet<RecognitionLedgerMappingEntity> RecognitionLedgerMappings { get; set; }
+        public DbSet<RecognitionOpsInstructionEntity> RecognitionOpsInstructions { get; set; }
+        public DbSet<RecognitionMtNarrativeEntity> RecognitionMtNarratives { get; set; }
+
+        // IFICH durable state stores (replaces static ConcurrentDictionary state)
+        public DbSet<IfichStateEntryEntity> IfichStateEntries { get; set; }
+        public DbSet<IfichStateIndexEntity> IfichStateIndexes { get; set; }
+        public DbSet<IfichSequenceEntity> IfichSequences { get; set; }
+
+        // Liquidity.Oracle durable source registries
+        public DbSet<LiquiditySourceRegistryEntity> LiquiditySourceRegistries { get; set; }
+
         // Bond management entities
         public DbSet<BondRecord> BondRecords { get; set; }
 
@@ -428,25 +494,21 @@ namespace Fabric.Data.Data
 
             // Empty-set defaults: a NULL array fails materialisation into the
             // non-nullable string[] properties and takes the whole vault list down.
-            model.Entity<VaultRecord>()
-                .Property(e => e.AuthorizedSigners)
-                .HasColumnType("text[]")
-                .HasDefaultValueSql("'{}'::text[]");
-
-            model.Entity<VaultRecord>()
-                .Property(e => e.PairedWallets)
-                .HasColumnType("text[]")
-                .HasDefaultValueSql("'{}'::text[]");
-
-            model.Entity<VaultRecord>()
-                .Property(e => e.IssuedCards)
-                .HasColumnType("text[]")
-                .HasDefaultValueSql("'{}'::text[]");
-
-            model.Entity<VaultRecord>()
-                .Property(e => e.IntegrationTags)
-                .HasColumnType("text[]")
-                .HasDefaultValueSql("'{}'::text[]");
+            // Provider-dependent: PostgreSQL stores native text[]; SQL Server stores
+            // the EF primitive-collection JSON column.
+            var isNpgsql = Database.IsNpgsql();
+            void ConfigureStringArray(System.Linq.Expressions.Expression<Func<VaultRecord, string[]>> selector)
+            {
+                var prop = model.Entity<VaultRecord>().Property(selector);
+                if (isNpgsql)
+                    prop.HasColumnType("text[]").HasDefaultValueSql("'{}'::text[]");
+                else
+                    prop.HasDefaultValueSql("'[]'");
+            }
+            ConfigureStringArray(e => e.AuthorizedSigners);
+            ConfigureStringArray(e => e.PairedWallets);
+            ConfigureStringArray(e => e.IssuedCards);
+            ConfigureStringArray(e => e.IntegrationTags);
 
             // ── VaultBalance ──────────────────────────────────────────────────────
             model.Entity<VaultBalance>(b =>
@@ -1802,6 +1864,226 @@ namespace Fabric.Data.Data
                     .WithMany()
                     .HasForeignKey(e => e.TxnStateId)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // KoreCRM store configuration
+            model.Entity<CrmContactEntity>(entity =>
+            {
+                entity.HasIndex(e => e.Email);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.PrimaryBic);
+                entity.HasIndex(e => e.CreatedAtUtc);
+            });
+            model.Entity<CrmInteractionEntity>(entity =>
+            {
+                entity.HasIndex(e => e.ContactId);
+                entity.HasIndex(e => new { e.ContactId, e.InteractionType });
+                entity.HasIndex(e => e.CreatedAtUtc);
+            });
+            model.Entity<CrmNoteEntity>(entity =>
+            {
+                entity.HasIndex(e => e.ContactId);
+            });
+            model.Entity<CrmRelationshipEntity>(entity =>
+            {
+                entity.HasIndex(e => e.SourceContactId);
+                entity.HasIndex(e => e.TargetContactId);
+            });
+            model.Entity<CrmBeneficiaryLinkEntity>(entity =>
+            {
+                entity.HasIndex(e => new { e.ContactId, e.BeneficiaryId }).IsUnique();
+                entity.HasIndex(e => e.BeneficiaryId);
+            });
+            model.Entity<CrmDlqEntryEntity>(entity =>
+            {
+                entity.HasIndex(e => e.ContactId);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.CreatedAtUtc);
+            });
+            model.Entity<CrmApprovalEntity>(entity =>
+            {
+                entity.HasIndex(e => e.ContactId);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.CreatedAtUtc);
+            });
+            model.Entity<CrmAuditEntryEntity>(entity =>
+            {
+                entity.HasIndex(e => new { e.EntityType, e.EntityId });
+                entity.HasIndex(e => e.OccurredAtUtc);
+            });
+
+            // Q.U.E.S.T. attestation projection — one row per (candidate, scenario)
+            model.Entity<QuestTrainingAttestationEntity>(entity =>
+            {
+                entity.HasKey(e => new { e.CandidateOperatorId, e.ScenarioId });
+                entity.HasIndex(e => e.ValidUntilUtc);
+                entity.HasIndex(e => e.ShadowCampaignId);
+            });
+
+            // KMA store configuration
+            model.Entity<KmaAddressEntity>(entity =>
+            {
+                entity.HasIndex(e => e.Username).IsUnique();
+                entity.HasIndex(e => e.KoreId);
+            });
+            model.Entity<KmaUserBalanceEntity>(entity =>
+            {
+                entity.HasKey(e => new { e.KoreId, e.Currency });
+            });
+            model.Entity<KmaLinkedAccountEntity>(entity =>
+            {
+                entity.HasIndex(e => e.KoreId);
+                // EnsureUserInitialized creates exactly one wallet + vault pair
+                // per user; partial unique index makes that idempotent across replicas.
+                entity.HasIndex(e => new { e.KoreId, e.AccountType })
+                    .IsUnique()
+                    .HasFilter("\"AccountType\" IN ('koresafe_wallet', 'koresafe_vault')");
+            });
+            model.Entity<KmaRecentActivityEntity>(entity =>
+            {
+                entity.HasIndex(e => new { e.KoreId, e.TimestampUtc });
+            });
+            model.Entity<KmaHoldingVaultEntity>(entity =>
+            {
+                entity.HasIndex(e => new { e.KoreId, e.Status });
+            });
+            model.Entity<KmaPullAggregateEntity>(entity =>
+            {
+                entity.HasKey(e => new { e.SourceType, e.SourceId, e.Currency });
+            });
+
+            // QGM identity registry configuration
+            model.Entity<QgmKoreIdFacetEntity>(entity =>
+            {
+                entity.HasIndex(e => e.KoreId);
+                // One live (type, value) -> one KoreID; revoked rows release the
+                // binding so the identifier may be re-issued.
+                entity.HasIndex(e => new { e.FacetType, e.FacetValue })
+                    .IsUnique()
+                    .HasFilter("\"Revoked\" = FALSE");
+            });
+            model.Entity<QgmKoreIdAliasEntity>(entity =>
+            {
+                entity.HasIndex(e => new { e.CanonicalKoreId, e.Scope }).IsUnique();
+            });
+
+            // Sovereign governance configuration
+            model.Entity<SovereignArticleEntity>(entity =>
+            {
+                entity.HasIndex(e => e.ArticleType);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.SequenceNumber);
+            });
+            model.Entity<SovereignAmendmentEntity>(entity =>
+            {
+                entity.HasIndex(e => e.TargetArticleId);
+                entity.HasIndex(e => e.Outcome);
+            });
+            model.Entity<SovereignAmendmentVoteEntity>(entity =>
+            {
+                // One vote per voter per proposal — race-safe dedup
+                entity.HasKey(e => new { e.ProposalId, e.VoterId });
+            });
+            model.Entity<SovereignExemptionEntity>(entity =>
+            {
+                entity.HasIndex(e => e.EntityIdentifier);
+                entity.HasIndex(e => e.Category);
+                entity.HasIndex(e => e.IsActive);
+            });
+            model.Entity<SovereignCanonBlockEntity>(entity =>
+            {
+                entity.HasIndex(e => e.BlockedAtUtc);
+            });
+            model.Entity<SovereignAuditResultEntity>(entity =>
+            {
+                entity.HasIndex(e => e.StartTimeUtc);
+            });
+
+            // Territorial configuration
+            model.Entity<TerritorialPathwayEntity>(entity =>
+            {
+                entity.HasIndex(e => e.PathwayType);
+                entity.HasIndex(e => e.TargetJurisdiction);
+            });
+            model.Entity<TerritorialConflictRuleEntity>(entity =>
+            {
+                entity.HasIndex(e => e.PrimaryJurisdiction);
+                entity.HasIndex(e => e.SecondaryJurisdiction);
+            });
+            model.Entity<TerritorialTreatyTemplateEntity>(entity =>
+            {
+                entity.HasIndex(e => e.TreatyType);
+            });
+            model.Entity<TerritorialRecognitionMilestoneEntity>(entity =>
+            {
+                entity.HasIndex(e => e.PlanId);
+                entity.HasIndex(e => e.Phase);
+                entity.HasIndex(e => e.Status);
+            });
+
+            // TreasuryGrant configuration
+            model.Entity<TreasuryGrantEntity>(entity =>
+            {
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.Segment);
+                entity.HasIndex(e => e.ApplicantId);
+            });
+            model.Entity<TreasuryGrantMilestoneEntity>(entity =>
+            {
+                entity.HasIndex(e => e.GrantId);
+            });
+            model.Entity<TreasuryGrantDisbursementEntity>(entity =>
+            {
+                entity.HasIndex(e => e.GrantId);
+            });
+            model.Entity<TreasuryAllocationBudgetEntity>(entity =>
+            {
+                entity.HasIndex(e => e.FiscalPeriod);
+            });
+            model.Entity<TreasuryAllocationLineEntity>(entity =>
+            {
+                entity.HasKey(e => new { e.BudgetId, e.Segment });
+            });
+            model.Entity<TreasuryCostOfCapitalEntity>(entity =>
+            {
+                entity.HasIndex(e => e.Method);
+                entity.HasIndex(e => e.CalculatedAtUtc);
+            });
+
+            // Recognition configuration
+            model.Entity<RecognitionLedgerMappingEntity>(entity =>
+            {
+                entity.HasIndex(e => e.VaultId);
+                entity.HasIndex(e => e.BankAccountId);
+                entity.HasIndex(e => e.GeneralLedgerCode);
+                entity.HasIndex(e => e.MappingStatus);
+            });
+            model.Entity<RecognitionOpsInstructionEntity>(entity =>
+            {
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.EpochId);
+            });
+            model.Entity<RecognitionMtNarrativeEntity>(entity =>
+            {
+                entity.HasIndex(e => e.TransactionReference);
+                entity.HasIndex(e => e.MessageType);
+            });
+
+            // IFICH configuration
+            model.Entity<IfichStateEntryEntity>(entity =>
+            {
+                entity.HasKey(e => new { e.StoreName, e.EntryKey });
+            });
+            model.Entity<IfichStateIndexEntity>(entity =>
+            {
+                entity.HasKey(e => new { e.StoreName, e.IndexName, e.IndexValue, e.EntryKey });
+                entity.HasIndex(e => new { e.StoreName, e.IndexName, e.IndexValue });
+            });
+
+            model.Entity<LiquiditySourceRegistryEntity>(entity =>
+            {
+                entity.HasKey(e => new { e.Source, e.LookupKey });
             });
 
             // ApprovalRequest configuration
