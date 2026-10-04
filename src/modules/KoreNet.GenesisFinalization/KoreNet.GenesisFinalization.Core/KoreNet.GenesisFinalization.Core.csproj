@@ -13,6 +13,6 @@
     <Description>KoreNet Genesis Global Finalization - Core Domain Layer</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
+    <ProjectReference Include="../../../KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj" />
   </ItemGroup>
 </Project>

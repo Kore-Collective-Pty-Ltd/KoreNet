@@ -1,6 +1,6 @@
 {
  "schema": "korenet.omegafinal-convergence-manifest/v1",
- "generated": "2026-10-04T20:24:06.938642+00:00",
+ "generated": "2026-10-04T20:33:49.004945+00:00",
  "definition": "OmegaFinal = orchestration/intelligence layer. Runtime-orchestrated units carry a deployment/agent/runbook mechanism; documentation, evidence and learning units are indexed-only (available to OmegaFinal, never executed).",
  "counts": {
   "totalConverged": 11558,
