@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
-namespace KoreNet.GLControl.SA.Infrastructure.Migrations
+namespace KoreNet.GLControl.SA.Infrastructure.Migrations.PostgreSql
 {
     [DbContext(typeof(GLControlDbContext))]
     [Migration("20260217034346_ProductionSync_20260217034012")]
