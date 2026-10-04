@@ -3,17 +3,13 @@
 Generate GitHub issue markdowns and a compact triage summary from a triage CSV.
 
 Usage:
-<<<<<<< Updated upstream
   python Scripts/generate_github_issues_from_triage.py --triage reports/triage_incomplete_tasks_20250926.csv --top 15
-=======
-  python scripts/generate_github_issues_from_triage.py --triage reports/triage_incomplete_tasks_20250926.csv --top 15
->>>>>>> Stashed changes
 """
 
 import argparse
 import csv
-from pathlib import Path
 from datetime import datetime, timezone
+from pathlib import Path
 
 
 def load_triage(path: Path):
