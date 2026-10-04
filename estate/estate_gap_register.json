@@ -1,16 +1,16 @@
 {
  "schema": "korenet.estate-gap-register/v1",
- "generated": "2026-10-04T20:24:06.938642+00:00",
+ "generated": "2026-10-04T20:33:49.004945+00:00",
  "counts": {
-  "total": 371,
+  "total": 370,
   "bySeverity": {
    "high": 13,
-   "medium": 358
+   "medium": 357
   },
   "byGap": {
    "missing-connected": 8,
    "missing-deployed": 340,
-   "missing-observable": 10,
+   "missing-observable": 9,
    "missing-secured": 13
   }
  },
@@ -2718,14 +2718,6 @@
    "gap": "missing-deployed",
    "severity": "medium",
    "path": "portals"
-  },
-  {
-   "moduleId": "KORE-MOD-01417",
-   "name": "proof",
-   "kind": "module",
-   "gap": "missing-observable",
-   "severity": "medium",
-   "path": "proof"
   },
   {
    "moduleId": "KORE-MOD-01418",
