@@ -74,8 +74,13 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
         await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await using (var readOnly = connection.Command(KoreDb.Sql("SET TRANSACTION READ ONLY", null, null), transaction))
-            await readOnly.ExecuteNonQueryAsync(cancellationToken);
+        if (!await KoreDb.RelationExistsAsync(connection, null, "treasury_vault_entitlements", cancellationToken))
+            return false;
+        if (!KoreDb.IsSqlServer(KoreDb.Provider()))
+        {
+            await using (var readOnly = connection.Command("SET TRANSACTION READ ONLY", transaction))
+                await readOnly.ExecuteNonQueryAsync(cancellationToken);
+        }
 
         await using var command = connection.Command(KoreDb.Sql(Sql, null, null), transaction);
         command.AddParam("tenant", tenantId);
@@ -105,8 +110,13 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
         await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await using (var readOnly = connection.Command(KoreDb.Sql("SET TRANSACTION READ ONLY", null, null), transaction))
-            await readOnly.ExecuteNonQueryAsync(cancellationToken);
+        if (!await KoreDb.RelationExistsAsync(connection, null, "treasury_vault_beneficiaries", cancellationToken))
+            return false;
+        if (!KoreDb.IsSqlServer(KoreDb.Provider()))
+        {
+            await using (var readOnly = connection.Command("SET TRANSACTION READ ONLY", transaction))
+                await readOnly.ExecuteNonQueryAsync(cancellationToken);
+        }
 
         await using var command = connection.Command(KoreDb.Sql(BeneficiarySql, null, null), transaction);
         command.AddParam("tenant", tenantId);

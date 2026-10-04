@@ -108,6 +108,10 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
+            if (!await KoreDb.RelationExistsAsync(conn, null, "krpt_events", ct))
+            {
+                return Array.Empty<KrptEvent>();
+            }
 
             await using var cmd = conn.Command(KoreDb.Sql(@"
                 SELECT id, name, severity, raised_at_utc, source_system, payload_json, ingested_at_utc
@@ -157,6 +161,8 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
+            if (!await KoreDb.RelationExistsAsync(conn, null, "krpt_events", ct)) return 0;
+
 
             await using var cmd = conn.Command(KoreDb.Sql("SELECT COUNT(*) FROM krpt_events", null, null));
             var result = await cmd.ExecuteScalarAsync(ct);
