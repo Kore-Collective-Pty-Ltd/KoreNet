@@ -58,27 +58,43 @@ All under `api.korenet.cloud/api/v1`:
 `403` responses prove the route exists — the denial is policy (LICK signing,
 acting entity, or role). Do not render these as empty success states.
 
-## Post-authentication truth (2026-10-03, `mobile-bryan` VIEWER token)
+## Post-authentication truth (2026-10-03/04, `mobile-bryan` VIEWER token)
 
 After JWT alignment, identity tokens pass .NET ZeroTrust to the FastAPI
-upstream. Authenticated probing revealed the *earlier "401 = exists"*
-assumption was wrong — nginx 401 gated everything regardless of path. Real
-upstream results:
+upstream — all `/api/v1` traffic effectively lands there (the .NET-only
+prefixes return upstream-style 404s too). The earlier "401/403 = exists"
+assumption was wrong: nginx/ZT gated every path regardless of existence.
 
-| Route | Authed result | Meaning |
-|---|---|---|
-| `GET /api/v1/vaults` | 200 | real data |
-| `GET /api/v1/payments` | 403 `zero-trust policy` | high-risk op requires `mfa_verified` — fail-closed, correct |
-| `GET /api/v1/accounts`, `/documents`, `/chain/transactions`, `/notifications`, `/mobile/config`, `/reconciliation/exceptions`, `/ledgerentries`, `/approvals/pending`, `/observability/health` | 404 `{"detail":"Not Found"}` | **not upstream routes** — different paths (or .NET-side only) |
-| `GET /api/v1/beneficiaries` | 405 | route exists, POST-only (+`GET /beneficiaries/dashboard`) |
-| `POST /api/v1/auth/logout` | 404 | **no logout endpoint exists** — revocation = user deactivation |
+### ✅ 200 for VIEWER (verified with real data)
 
-Verified upstream paths (from `korenet_infrastructure/api/app.py`):
-`/api/v1/payments{,/initiate,/{kore_id}}`,
-`/api/v1/observability/{metrics,traces,alerts,slos,grafana,dashboard}`,
-`/api/v1/reconciliation/{execute,runs,schedules,discrepancies,dashboard}`,
-`/api/v1/notifications/{send,templates,history,dashboard}`,
-`/api/v1/beneficiaries` POST + `/beneficiaries/dashboard`.
+`GET /api/v1/vaults`, `GET /api/v1/settlements`,
+`GET /api/v1/observability/{metrics,dashboard,slos,alerts}`,
+`GET /api/v1/beneficiaries/dashboard`,
+`GET /api/v1/auth/{users,events,dashboard}`, `GET /api/v1/health`.
+
+### 🔒 Exists, policy-denied for VIEWER
+
+| Route | Denial |
+|---|---|
+| `GET /api/v1/notifications/{history,templates,dashboard}` | 403 `Permission.COMPLIANCE_READ` |
+| `GET /api/v1/reconciliation/{discrepancies,runs,schedules,dashboard}` | 403 `Permission.COMPLIANCE_READ` |
+| `GET /api/v1/payments`, `POST /payments/initiate` | 403 zero-trust (`mfa_verified` required) |
+| `GET /api/v1/settlements/{id}` | 403 zero-trust |
+| `POST /api/v1/beneficiaries` | route exists (GET → 405) |
+
+### ❌ 404 — not upstream routes (client must not call)
+
+`accounts`, `organisations`, `documents`, `ledgerentries`,
+`approvals/pending`, `confirmations*`, `chain/*`, `mobile/config`,
+`devices/enroll*`, `push/register`, `workflows/execute`, `transfers/create`,
+`user/profile`, `users/profile`, `me`, bare `notifications`,
+`reconciliation/exceptions`, `auth/logout` (**no logout endpoint exists**).
+
+Client realigned: `notifications` → `notifications/history`,
+`reconciliation/exceptions` → `reconciliation/discrepancies`. Genuinely
+absent families (accounts/documents/chain/confirmations/profile/escrow/
+devices/push/workflows) remain wired but will return classified `NotFound`
+— honest failures, not silent empties.
 
 ## Verified open (200 anonymous)
 
