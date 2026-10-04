@@ -66,6 +66,8 @@ mssqlStack:
     - src/KoreNet.AzureSql                                          # KoreNetSqlDbContext + factory + migrations
     - src/KoreNet.AzureSql.Host
     - src/KoreNet.AzureSql.Tests
+    - src/KoreNet.Persistence.SqlServer                             # WO WS-02 substrate — full Postgres mirror, compiles clean
+    - src/KoreNet.Persistence.SqlServer.Tests                       # swarm-C unit tests
   consumers:
     - KoreNet.API/Data/SqlServerAnomalyRepository.cs
     - KoreNet.API/Data/SqlServerAuditPersistence.cs
@@ -98,6 +100,28 @@ openQuestions:
     question: KoreNet.API SqlServer repositories (anomaly/audit/governance/treasury) — port to the chosen target or sanction MSSQL for the API tier?
     owner: platform-owner
     resolution: "RESOLVED by PD-1 — MSSQL stack is already the target; API-tier SqlServer repos are KEEP."
+  - id: PD-5
+    question: payments_sa dual DDL authority — EF migrations (PaymentsSADbContext via KoreNet.Persistence.SqlServer) and db/azure-sql/010_consolidated.sql both create outbox_messages / idempotency_keys; index-name drift exists (ix_ vs UX_).
+    owner: platform-owner
+    resolution: >-
+      RESOLVED 2026-10-05 — owner directive: EF migrations are DDL authority
+      for EF-modeled payments_sa tables (Configuration/{IdempotencyRecord,
+      OutboxMessage}Configuration.cs). 010_consolidated.sql stays as
+      first-deploy backstop (existence-guarded) and remains sole authority
+      for non-EF objects (executor_persistence.*, raw-SQL consumers).
+      Annotated in-file at the payments_sa section.
+  - id: PD-6
+    question: src/KoreNet.Data/Migrations and module Migrations/ dirs mixed Npgsql-typed migrations into the provider set (uuid, gen_random_uuid, jsonb, NpgsqlValueGenerationStrategy) alongside SqlServer/neutral files.
+    owner: platform-owner
+    resolution: >-
+      RESOLVED 2026-10-05 — quarantine executed: all Npgsql-typed migration
+      units moved to Migrations/PostgreSql/ with namespace updates (49 files,
+      12 module dirs + KoreNet.Data). KoreNet.Data's newer cumulative npgsql
+      ModelSnapshot superseded the baseline-era snapshot inside PostgreSql/.
+      Verified: zero npgsql-typed files remain at any Migrations root;
+      KoreNet.Data + retargeted module Infrastructure builds clean.
+      DesignTimeGenesisDbContextFactory PG literal replaced with env-driven
+      UseKoreDb resolution (Genesis_DB_CONNECTION / KORENET_SQL_CONNECTION_STRING).
 
 dispositions:
   targetArchitecture: MSSQL-only (owner directive 2026-10-04)
@@ -107,10 +131,10 @@ dispositions:
     - KoreNet.API SqlServer* repositories     # already on target
     - KoreNet.Common/Persistence/KoreDb.cs    # provider-neutral shim — retain for transition
   port:
-    - KoreNet.Persistence.Postgres (root) -> src/KoreNet.Persistence.SqlServer   # WO WS-02
-    - src/KoreNet.Persistence.Postgres     -> src/KoreNet.Persistence.SqlServer   # WO WS-02..WS-06
-    - src/modules/* (14 consumers)         -> retarget to SqlServer substrate     # WO WS-07
-    - services/payment-confirmation-fabric/pcf/pg_source.py -> mssql_source.py    # WO WS-09
+    - KoreNet.Persistence.Postgres (root) -> src/KoreNet.Persistence.SqlServer   # WO WS-02 — substrate LANDED (parity-reviewed, compiles)
+    - src/KoreNet.Persistence.Postgres     -> src/KoreNet.Persistence.SqlServer   # WO WS-02..WS-06 — LANDED
+    - src/modules/* (13 EF consumers)      -> retargeted to SqlServer substrate   # WO WS-07 — LANDED (committed); Sentinel.SA/Runbooks have no DbContext
+    - services/payment-confirmation-fabric/pcf/pg_source.py -> mssql_source.py    # WO WS-09 — mssql_source.py + source_factory.py LANDED
   retireAfterParity:
     - KoreNet.Persistence.Postgres (root duplicate)                              # WO WS-10
     - src/KoreNet.Persistence.Postgres (after all consumers retargeted)
