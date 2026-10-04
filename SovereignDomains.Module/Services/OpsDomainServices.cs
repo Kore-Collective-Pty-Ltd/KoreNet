@@ -201,7 +201,12 @@ public sealed class ReportingPlatformService
     {
         await _db.EnsureSchemaAsync("reporting", Ddl, ct);
         await _db.ExecuteAsync(
-            @"INSERT INTO reporting.definitions(report_code,title,schedule_cron) VALUES(@c,@t,@s)
+            _db.IsSqlServer
+                ? @"MERGE reporting.definitions WITH (HOLDLOCK) AS T
+                    USING (SELECT @c AS report_code) S ON T.report_code = S.report_code
+                    WHEN MATCHED THEN UPDATE SET title=@t, schedule_cron=@s
+                    WHEN NOT MATCHED THEN INSERT (report_code,title,schedule_cron) VALUES (@c,@t,@s);"
+                : @"INSERT INTO reporting.definitions(report_code,title,schedule_cron) VALUES(@c,@t,@s)
               ON CONFLICT(report_code) DO UPDATE SET title=@t,schedule_cron=@s",
             ct, ("c", code), ("t", title), ("s", cron));
     }
