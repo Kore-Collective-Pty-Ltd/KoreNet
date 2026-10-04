@@ -69,12 +69,22 @@ except ImportError:  # pragma: no cover -- environment setup problem
 # Shared LICK / Graph / manifest helpers used by every Kore ops notifier.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kore_notice_lib import DEFAULT_KORE_CC  # noqa: E402
-from kore_notice_lib import (API_BASE_URL, FROM_EMAIL, KORE_SENDER_ADDRESS,
-                             KORE_SENDER_BIC, KORE_SENDER_NAME,
-                             KORE_SENDER_REGISTRATION, bic_attribution,
-                             bic_may_originate_fin, graph_access_token,
-                             lick_sign, load_lick_key, load_ncds_from_manifest,
-                             send_graph_email, split_env_list)
+from kore_notice_lib import (
+    API_BASE_URL,
+    FROM_EMAIL,
+    KORE_SENDER_ADDRESS,
+    KORE_SENDER_BIC,
+    KORE_SENDER_NAME,
+    KORE_SENDER_REGISTRATION,
+    bic_attribution,
+    bic_may_originate_fin,
+    graph_access_token,
+    lick_sign,
+    load_lick_key,
+    load_ncds_from_manifest,
+    send_graph_email,
+    split_env_list,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_ROOT = REPO_ROOT / (

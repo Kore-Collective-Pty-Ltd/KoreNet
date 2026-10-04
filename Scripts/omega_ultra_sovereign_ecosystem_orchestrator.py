@@ -27,8 +27,12 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from korenet_infrastructure.orchestration.omega_ultra_ecosystem_orchestrator import (  # noqa: E402
-    OMEGA_ULTRA_TIER, VERSION, OmegaUltraEcosystemOrchestrator,
-    OrchestratorConfig, build_module_catalog)
+    OMEGA_ULTRA_TIER,
+    VERSION,
+    OmegaUltraEcosystemOrchestrator,
+    OrchestratorConfig,
+    build_module_catalog,
+)
 
 
 def parse_args() -> argparse.Namespace:
