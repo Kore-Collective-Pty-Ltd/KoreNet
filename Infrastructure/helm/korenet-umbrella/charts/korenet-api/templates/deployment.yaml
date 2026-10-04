@@ -139,6 +139,26 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+            # MSSQL flip — provider flag + Azure SQL system-of-record binding.
+            # Additive: the Postgres binding above is retained for PG mode and
+            # older images; the provider-flagged image resolves
+            # KORENET_SQL_CONNECTION_STRING first and ignores the PG string.
+            - name: KORENET_DB_PROVIDER
+              value: "sqlserver"
+            - name: KORE_DB_PROVIDER
+              value: "sqlserver"
+            - name: FABRIC_DB_PROVIDER
+              value: "sqlserver"
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricSqlDb
             - name: ConnectionStrings__OmegaFinalSql
               value: "Server=tcp:koresql0001.database.windows.net,1433;Database=KoreNetLedgerDb;Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False;Connection Timeout=60"
             # Stage B dual-serve gate — keep false until owner signs stage B

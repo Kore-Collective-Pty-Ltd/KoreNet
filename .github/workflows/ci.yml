@@ -169,7 +169,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt || true
           pip install -r Scripts/requirements.txt || true
-          pip install black isort pre-commit || true
+          pip install "black==24.3.0" isort pre-commit || true
           BASE_REF="${{ github.base_ref }}"
           BASE_REF="${BASE_REF:-main}"
           if ! git fetch origin "${BASE_REF}"; then
