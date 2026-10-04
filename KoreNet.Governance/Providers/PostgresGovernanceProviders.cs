@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 using System.Globalization;
 using System.Data.Common;
@@ -50,7 +49,7 @@ internal static class PostgresGovernanceCompatibility
             var orderColumn = await ResolveVaultBalanceOrderColumnAsync(conn, ct);
             var sql = $"SELECT {balanceExpression} FROM vault_balances WHERE vault_id = @vaultId AND currency = @currency ORDER BY {orderColumn} DESC LIMIT 1";
 
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
             cmd.AddParam("@vaultId", vaultId);
             cmd.AddParam("@currency", currency);
             var result = await cmd.ExecuteScalarAsync(ct);
@@ -84,8 +83,13 @@ internal static class PostgresGovernanceCompatibility
             var balanceExpression = await ResolveVaultBalanceExpressionAsync(conn, logger, ct);
             var sql = $"SELECT COALESCE(SUM({balanceExpression}), 0) FROM vault_balances WHERE currency = @currency";
 
+            var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
             var hasVaultType = vaultTypes is { Count: > 0 } && await ColumnExistsAsync(conn, "vault_balances", "vault_type", ct);
-            if (hasVaultType)
+            if (hasVaultType && isSqlServer)
+            {
+                sql += $" AND vault_type IN ({string.Join(", ", vaultTypes!.Select((_, i) => $"@vaultType{i}"))})";
+            }
+            else if (hasVaultType)
             {
                 sql += " AND vault_type = ANY(@vaultTypes)";
             }
@@ -94,9 +98,14 @@ internal static class PostgresGovernanceCompatibility
                 logger.LogDebug("Governance compatibility: vault_balances.vault_type not found; skipping vault type filter");
             }
 
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
             cmd.AddParam("@currency", currency);
-            if (hasVaultType)
+            if (hasVaultType && isSqlServer)
+            {
+                var i = 0;
+                foreach (var vt in vaultTypes!) cmd.AddParam($"@vaultType{i++}", vt);
+            }
+            else if (hasVaultType)
             {
                 cmd.AddParam("@vaultTypes", vaultTypes!.ToArray());
             }
@@ -189,23 +198,24 @@ internal static class PostgresGovernanceCompatibility
 
     private static async Task<bool> RelationExistsAsync(DbConnection conn, string relation, CancellationToken ct)
     {
-        await using var cmd = conn.Command(KoreDb.Sql("SELECT to_regclass(@relation) IS NOT NULL OR to_regclass(@qualifiedRelation) IS NOT NULL", null, null));
+        await using var cmd = conn.Command(
+            "SELECT COUNT(*) FROM information_schema.tables " +
+            "WHERE table_name = @relation AND table_schema NOT IN ('pg_catalog', 'information_schema')");
         cmd.AddParam("@relation", relation);
-        cmd.AddParam("@qualifiedRelation", $"public.{relation}");
         var result = await cmd.ExecuteScalarAsync(ct);
-        return result is bool exists && exists;
+        return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
     }
 
     private static async Task<bool> ColumnExistsAsync(DbConnection conn, string table, string column, CancellationToken ct)
     {
-        await using var cmd = conn.Command(KoreDb.Sql("SELECT EXISTS (" +
-            "SELECT 1 FROM information_schema.columns " +
+        await using var cmd = conn.Command(
+            "SELECT COUNT(*) FROM information_schema.columns " +
             "WHERE table_name = @table AND column_name = @column " +
-            "AND table_schema NOT IN ('pg_catalog', 'information_schema'))", null, null));
+            "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
         cmd.AddParam("@table", table);
         cmd.AddParam("@column", column);
         var result = await cmd.ExecuteScalarAsync(ct);
-        return result is bool exists && exists;
+        return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
     }
 }
 
@@ -238,7 +248,7 @@ public sealed class PostgresLiquidityProvider : ILiquidityProvider
         var hqla = await PostgresGovernanceCompatibility.QueryVaultBalanceSumAsync(_connectionString, _logger, currency, new[] { "HQLA" }, ct);
         var netOutflows = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(amount), 1) FROM projected_outflows WHERE currency = @currency AND horizon_days <= 30",
-            new NpgsqlParameter("@currency", currency));
+            ("@currency", currency));
         return netOutflows > 0 ? hqla / netOutflows : 1.0m;
     }
 
@@ -247,8 +257,8 @@ public sealed class PostgresLiquidityProvider : ILiquidityProvider
         _logger.LogDebug("LiquidityProvider: Querying pool balance for {PoolId} {Currency}", poolId, currency);
         return await QueryDecimalAsync(
             "SELECT COALESCE(balance, 0) FROM liquidity_pools WHERE pool_id = @poolId AND currency = @currency",
-            new NpgsqlParameter("@poolId", poolId),
-            new NpgsqlParameter("@currency", currency));
+            ("@poolId", poolId),
+            ("@currency", currency));
     }
 
     public async Task<bool> IsLiquidityBandWithinThresholdAsync(string currency, decimal amount, CancellationToken ct = default)
@@ -258,14 +268,14 @@ public sealed class PostgresLiquidityProvider : ILiquidityProvider
         return totalLiquidity > 0 && amount <= totalLiquidity * 0.10m;
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params NpgsqlParameter[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
     {
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-            foreach (var p in parameters) cmd.Parameters.Add(p);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
+            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -292,18 +302,18 @@ public sealed class PostgresReserveProvider : IReserveProvider
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(balance, 0) FROM reserve_pools WHERE pool_id = @poolId AND currency = @currency",
-            new NpgsqlParameter("@poolId", reservePoolId),
-            new NpgsqlParameter("@currency", currency));
+            ("@poolId", reservePoolId),
+            ("@currency", currency));
     }
 
     public async Task<decimal> GetReserveRatioAsync(string currency, CancellationToken ct = default)
     {
         var reserves = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(balance), 0) FROM reserve_pools WHERE currency = @currency",
-            new NpgsqlParameter("@currency", currency));
+            ("@currency", currency));
         var obligations = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(amount), 1) FROM outstanding_obligations WHERE currency = @currency",
-            new NpgsqlParameter("@currency", currency));
+            ("@currency", currency));
         return obligations > 0 ? reserves / obligations : 1.0m;
     }
 
@@ -312,8 +322,8 @@ public sealed class PostgresReserveProvider : IReserveProvider
         var vaultBalance = await PostgresGovernanceCompatibility.QueryVaultBalanceAsync(_connectionString, _logger, vaultId, currency, ct);
         var reserveBacking = await QueryDecimalAsync(
             "SELECT COALESCE(backing_amount, 0) FROM vault_reserve_backing WHERE vault_id = @vaultId AND currency = @currency",
-            new NpgsqlParameter("@vaultId", vaultId),
-            new NpgsqlParameter("@currency", currency));
+            ("@vaultId", vaultId),
+            ("@currency", currency));
         return reserveBacking >= vaultBalance;
     }
 
@@ -321,18 +331,18 @@ public sealed class PostgresReserveProvider : IReserveProvider
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(collateral_value, 0) FROM collateral_vaults WHERE vault_id = @vaultId AND currency = @currency",
-            new NpgsqlParameter("@vaultId", collateralVaultId),
-            new NpgsqlParameter("@currency", currency));
+            ("@vaultId", collateralVaultId),
+            ("@currency", currency));
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params NpgsqlParameter[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
     {
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-            foreach (var p in parameters) cmd.Parameters.Add(p);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
+            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -365,28 +375,28 @@ public sealed class PostgresTreasuryRulesProvider : ITreasuryRulesProvider
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(max_amount, 0) FROM treasury_policy_limits WHERE operation_type = @opType AND currency = @currency AND is_active = true ORDER BY effective_from DESC LIMIT 1",
-            new NpgsqlParameter("@opType", operationType),
-            new NpgsqlParameter("@currency", currency));
+            ("@opType", operationType),
+            ("@currency", currency));
     }
 
     public async Task<bool> IsStrategicCapitalUseAlignedAsync(string operationType, string currency, decimal amount, CancellationToken ct = default)
     {
         var aligned = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM strategic_capital_allocations WHERE operation_type = @opType AND currency = @currency AND allocated_amount >= @amount AND is_active = true",
-            new NpgsqlParameter("@opType", operationType),
-            new NpgsqlParameter("@currency", currency),
-            new NpgsqlParameter("@amount", amount));
+            ("@opType", operationType),
+            ("@currency", currency),
+            ("@amount", amount));
         return aligned > 0;
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params NpgsqlParameter[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
     {
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-            foreach (var p in parameters) cmd.Parameters.Add(p);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
+            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -413,8 +423,8 @@ public sealed class PostgresCorridorPolicyProvider : ICorridorPolicyProvider
     {
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM corridors WHERE corridor_code = @code AND currency = @currency AND status = 'ACTIVE'",
-            new NpgsqlParameter("@code", corridorCode),
-            new NpgsqlParameter("@currency", currency));
+            ("@code", corridorCode),
+            ("@currency", currency));
         return count > 0;
     }
 
@@ -422,7 +432,7 @@ public sealed class PostgresCorridorPolicyProvider : ICorridorPolicyProvider
     {
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM corridors WHERE corridor_code = @code AND status = 'PAUSED'",
-            new NpgsqlParameter("@code", corridorCode));
+            ("@code", corridorCode));
         return count > 0;
     }
 
@@ -430,7 +440,7 @@ public sealed class PostgresCorridorPolicyProvider : ICorridorPolicyProvider
     {
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM corridors WHERE corridor_code = @code AND is_protected = true",
-            new NpgsqlParameter("@code", corridorCode));
+            ("@code", corridorCode));
         return count > 0;
     }
 
@@ -438,18 +448,18 @@ public sealed class PostgresCorridorPolicyProvider : ICorridorPolicyProvider
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(max_transaction_amount, 0) FROM corridors WHERE corridor_code = @code AND currency = @currency ORDER BY updated_at DESC LIMIT 1",
-            new NpgsqlParameter("@code", corridorCode),
-            new NpgsqlParameter("@currency", currency));
+            ("@code", corridorCode),
+            ("@currency", currency));
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params NpgsqlParameter[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
     {
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-            foreach (var p in parameters) cmd.Parameters.Add(p);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
+            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -480,9 +490,9 @@ public sealed class PostgresSanctionsComplianceProvider : ISanctionsCompliancePr
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM sanctions_list WHERE " +
             "(counterparty_id = @cpId OR bic_code = @bic OR country_code = @country) AND is_active = true",
-            new NpgsqlParameter("@cpId", (object?)counterpartyId ?? DBNull.Value),
-            new NpgsqlParameter("@bic", (object?)counterpartyBic ?? DBNull.Value),
-            new NpgsqlParameter("@country", (object?)counterpartyCountry ?? DBNull.Value));
+            ("@cpId", (object?)counterpartyId ?? DBNull.Value),
+            ("@bic", (object?)counterpartyBic ?? DBNull.Value),
+            ("@country", (object?)counterpartyCountry ?? DBNull.Value));
         return count > 0;
     }
 
@@ -491,7 +501,7 @@ public sealed class PostgresSanctionsComplianceProvider : ISanctionsCompliancePr
         if (string.IsNullOrEmpty(corridorCode)) return false;
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM prohibited_corridors WHERE corridor_code = @code AND is_active = true",
-            new NpgsqlParameter("@code", corridorCode));
+            ("@code", corridorCode));
         return count > 0;
     }
 
@@ -502,8 +512,8 @@ public sealed class PostgresSanctionsComplianceProvider : ISanctionsCompliancePr
 
         return await QueryDecimalAsync(
             "SELECT COALESCE(risk_score, 0) FROM aml_risk_scores WHERE (counterparty_id = @cpId OR kore_id = @koreId) ORDER BY assessed_at DESC LIMIT 1",
-            new NpgsqlParameter("@cpId", (object?)counterpartyId ?? DBNull.Value),
-            new NpgsqlParameter("@koreId", (object?)koreId ?? DBNull.Value));
+            ("@cpId", (object?)counterpartyId ?? DBNull.Value),
+            ("@koreId", (object?)koreId ?? DBNull.Value));
     }
 
     public async Task<bool> IsOnWatchlistAsync(string? counterpartyId, string? counterpartyName, CancellationToken ct = default)
@@ -513,19 +523,19 @@ public sealed class PostgresSanctionsComplianceProvider : ISanctionsCompliancePr
 
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM watchlist_entries WHERE (counterparty_id = @cpId OR counterparty_name = @name) AND is_active = true",
-            new NpgsqlParameter("@cpId", (object?)counterpartyId ?? DBNull.Value),
-            new NpgsqlParameter("@name", (object?)counterpartyName ?? DBNull.Value));
+            ("@cpId", (object?)counterpartyId ?? DBNull.Value),
+            ("@name", (object?)counterpartyName ?? DBNull.Value));
         return count > 0;
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params NpgsqlParameter[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
     {
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-            foreach (var p in parameters) cmd.Parameters.Add(p);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
+            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -552,30 +562,30 @@ public sealed class PostgresExposureProvider : IExposureProvider
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(SUM(amount), 0) FROM active_exposures WHERE counterparty_id = @cpId AND currency = @currency",
-            new NpgsqlParameter("@cpId", counterpartyId),
-            new NpgsqlParameter("@currency", currency));
+            ("@cpId", counterpartyId),
+            ("@currency", currency));
     }
 
     public async Task<decimal> GetCounterpartyExposureLimitAsync(string counterpartyId, string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(max_exposure, 0) FROM counterparty_limits WHERE counterparty_id = @cpId AND currency = @currency AND is_active = true",
-            new NpgsqlParameter("@cpId", counterpartyId),
-            new NpgsqlParameter("@currency", currency));
+            ("@cpId", counterpartyId),
+            ("@currency", currency));
     }
 
     public async Task<decimal> GetSystemicExposureAsync(string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(SUM(amount), 0) FROM active_exposures WHERE currency = @currency",
-            new NpgsqlParameter("@currency", currency));
+            ("@currency", currency));
     }
 
     public async Task<decimal> GetSystemicExposureLimitAsync(string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(max_systemic_exposure, 0) FROM systemic_limits WHERE currency = @currency AND is_active = true",
-            new NpgsqlParameter("@currency", currency));
+            ("@currency", currency));
     }
 
     public async Task<decimal> GetCapitalAdequacyRatioAsync(string currency, CancellationToken ct = default)
@@ -583,7 +593,7 @@ public sealed class PostgresExposureProvider : IExposureProvider
         var capital = await PostgresGovernanceCompatibility.QueryVaultBalanceSumAsync(_connectionString, _logger, currency, new[] { "CAPITAL", "TIER1", "TIER2" }, ct);
         var riskWeightedAssets = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(risk_weighted_amount), 1) FROM risk_weighted_assets WHERE currency = @currency",
-            new NpgsqlParameter("@currency", currency));
+            ("@currency", currency));
         return riskWeightedAssets > 0 ? capital / riskWeightedAssets : 1.0m;
     }
 
@@ -591,26 +601,26 @@ public sealed class PostgresExposureProvider : IExposureProvider
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(available_amount, 0) FROM credit_lines WHERE counterparty_id = @cpId AND currency = @currency AND is_active = true ORDER BY updated_at DESC LIMIT 1",
-            new NpgsqlParameter("@cpId", counterpartyId),
-            new NpgsqlParameter("@currency", currency));
+            ("@cpId", counterpartyId),
+            ("@currency", currency));
     }
 
     public async Task<decimal> GetCreditLineLimitAsync(string counterpartyId, string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(max_amount, 0) FROM credit_lines WHERE counterparty_id = @cpId AND currency = @currency AND is_active = true ORDER BY updated_at DESC LIMIT 1",
-            new NpgsqlParameter("@cpId", counterpartyId),
-            new NpgsqlParameter("@currency", currency));
+            ("@cpId", counterpartyId),
+            ("@currency", currency));
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params NpgsqlParameter[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
     {
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-            foreach (var p in parameters) cmd.Parameters.Add(p);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
+            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -639,10 +649,10 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         {
             var debits = await QueryDecimalAsync(
                 "SELECT COALESCE(SUM(total_debits), 0) FROM public.settlement_summary WHERE settlement_id = @ledgerId OR execution_id = @ledgerId",
-                new NpgsqlParameter("@ledgerId", ledgerId));
+                ("@ledgerId", ledgerId));
             var credits = await QueryDecimalAsync(
                 "SELECT COALESCE(SUM(total_credits), 0) FROM public.settlement_summary WHERE settlement_id = @ledgerId OR execution_id = @ledgerId",
-                new NpgsqlParameter("@ledgerId", ledgerId));
+                ("@ledgerId", ledgerId));
             return Math.Abs(debits - credits) < 0.01m;
         }
 
@@ -655,10 +665,10 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
             }
             var debits = await QueryDecimalAsync(
                 "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('DEBIT', 'DR') THEN amount ELSE 0 END), 0) FROM public.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
-                new NpgsqlParameter("@ledgerId", ledgerId));
+                ("@ledgerId", ledgerId));
             var credits = await QueryDecimalAsync(
                 "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('CREDIT', 'CR') THEN amount ELSE 0 END), 0) FROM public.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
-                new NpgsqlParameter("@ledgerId", ledgerId));
+                ("@ledgerId", ledgerId));
             return Math.Abs(debits - credits) < 0.01m;
         }
 
@@ -675,8 +685,8 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
 
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM settlement_attempts WHERE transaction_id = @txId AND (uetr = @uetr OR @uetr IS NULL) GROUP BY transaction_id HAVING COUNT(*) > 1",
-            new NpgsqlParameter("@txId", transactionId),
-            new NpgsqlParameter("@uetr", (object?)uetr ?? DBNull.Value));
+            ("@txId", transactionId),
+            ("@uetr", (object?)uetr ?? DBNull.Value));
         return count > 0;
     }
 
@@ -690,7 +700,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         // Check that debit and credit sides have the same settlement state
         var states = await QueryDecimalAsync(
             "SELECT COUNT(DISTINCT settlement_status) FROM transaction_legs WHERE transaction_id = @txId",
-            new NpgsqlParameter("@txId", transactionId));
+            ("@txId", transactionId));
         return states <= 1; // All legs should have the same state
     }
 
@@ -706,7 +716,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
             "SELECT COUNT(*) FROM transaction_legs t1 INNER JOIN transaction_legs t2 ON t1.transaction_id = t2.transaction_id " +
             "WHERE t1.transaction_id = @txId AND t1.leg_type = 'DEBIT' AND t2.leg_type = 'CREDIT' " +
             "AND t1.settlement_status = 'SETTLED' AND t2.settlement_status = 'REJECTED'",
-            new NpgsqlParameter("@txId", transactionId));
+            ("@txId", transactionId));
         return contradictions > 0;
     }
 
@@ -719,8 +729,8 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
 
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM execution_log WHERE transaction_id = @txId AND idempotency_key = @key AND status = 'COMPLETED'",
-            new NpgsqlParameter("@txId", transactionId),
-            new NpgsqlParameter("@key", idempotencyKey));
+            ("@txId", transactionId),
+            ("@key", idempotencyKey));
         return count > 0;
     }
 
@@ -738,10 +748,10 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
                 new[] { "settlement_status", "current_state", "payment_id", "kore_id", "refreshed_at" },
                 "SELECT COALESCE(settlement_status, current_state, 'UNKNOWN') " +
                 "FROM settlement.payment_status_view " +
-                "WHERE CAST(payment_id AS text) = @txId OR CAST(kore_id AS text) = @txId " +
+                "WHERE CAST(payment_id AS varchar(256)) = @txId OR CAST(kore_id AS varchar(256)) = @txId " +
                 "ORDER BY refreshed_at DESC LIMIT 1",
                 ct,
-                new NpgsqlParameter("@txId", transactionId));
+                ("@txId", transactionId));
             if (!string.IsNullOrWhiteSpace(settlementViewStatus))
             {
                 return settlementViewStatus;
@@ -756,7 +766,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
                 "WHERE payment_id = @txId OR settlement_reference = @txId " +
                 "ORDER BY COALESCE(settled_at, posted_at, reconciled_at, created_at) DESC LIMIT 1",
                 ct,
-                new NpgsqlParameter("@txId", transactionId));
+                ("@txId", transactionId));
             if (!string.IsNullOrWhiteSpace(settlementTransactionStatus))
             {
                 return settlementTransactionStatus;
@@ -771,7 +781,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
                 "WHERE CAST(\"Id\" AS text) = @txId OR \"KoreId\" = @txId " +
                 "ORDER BY \"CreatedAt\" DESC LIMIT 1",
                 ct,
-                new NpgsqlParameter("@txId", transactionId));
+                ("@txId", transactionId));
             if (!string.IsNullOrWhiteSpace(ledgerFinalityStatus))
             {
                 return NormalizeLedgerFinalityStatus(ledgerFinalityStatus);
@@ -792,10 +802,15 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(KoreDb.Sql("SELECT to_regclass(@qualifiedName) IS NOT NULL", null, null));
-            cmd.AddParam("@qualifiedName", schema is null ? relation : $"{schema}.{relation}");
+            await using var cmd = conn.Command(
+                "SELECT COUNT(*) FROM information_schema.tables " +
+                "WHERE table_name = @relation " +
+                "AND (@schema IS NULL OR table_schema = @schema) " +
+                "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
+            cmd.AddParam("@relation", relation);
+            cmd.AddParam("@schema", (object?)schema ?? DBNull.Value);
             var result = await cmd.ExecuteScalarAsync(ct);
-            return result is bool exists && exists;
+            return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
         }
         catch (Exception ex)
         {
@@ -811,7 +826,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         string[] requiredColumns,
         string sql,
         CancellationToken ct,
-        params NpgsqlParameter[] parameters)
+        params (string Name, object? Value)[] parameters)
     {
         if (!await RelationExistsAsync(schema, relation, ct))
         {
@@ -831,10 +846,10 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
             }
         }
 
-        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-        foreach (var parameter in parameters)
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
+        foreach (var (name, value) in parameters)
         {
-            cmd.Parameters.Add(parameter);
+            cmd.AddParam(name, value);
         }
 
         var result = await cmd.ExecuteScalarAsync(ct);
@@ -865,15 +880,16 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(KoreDb.Sql("SELECT EXISTS (SELECT 1 FROM information_schema.columns " +
+            await using var cmd = conn.Command(
+                "SELECT COUNT(*) FROM information_schema.columns " +
                 "WHERE table_name = @table AND column_name = @column " +
                 "AND (@schema IS NULL OR table_schema = @schema) " +
-                "AND table_schema NOT IN ('pg_catalog', 'information_schema'))", null, null));
+                "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
             cmd.AddParam("@table", table);
             cmd.AddParam("@column", column);
             cmd.AddParam("@schema", (object?)schema ?? DBNull.Value);
             var result = await cmd.ExecuteScalarAsync(ct);
-            return result is bool exists && exists;
+            return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
         }
         catch (Exception ex)
         {
@@ -882,14 +898,14 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         }
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params NpgsqlParameter[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
     {
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-            foreach (var p in parameters) cmd.Parameters.Add(p);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
+            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -917,7 +933,7 @@ public sealed class PostgresSettlementRiskProvider : ISettlementRiskProvider
         // Base risk from settlement method configuration
         var baseRisk = await QueryDecimalAsync(
             "SELECT COALESCE(base_risk_score, 0.5) FROM settlement_methods WHERE method_code = @method AND is_active = true",
-            new NpgsqlParameter("@method", settlementMethod));
+            ("@method", settlementMethod));
 
         // Amount-adjusted risk: higher amounts = higher risk
         var thresholdRisk = amount switch
@@ -935,8 +951,8 @@ public sealed class PostgresSettlementRiskProvider : ISettlementRiskProvider
     {
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM corridor_settlement_methods WHERE settlement_method = @method AND corridor_code = @corridor AND is_active = true",
-            new NpgsqlParameter("@method", settlementMethod),
-            new NpgsqlParameter("@corridor", corridorCode));
+            ("@method", settlementMethod),
+            ("@corridor", corridorCode));
         return count > 0;
     }
 
@@ -950,17 +966,17 @@ public sealed class PostgresSettlementRiskProvider : ISettlementRiskProvider
         // Check settlement integrity: all legs settled, no contradictions, audit complete
         var totalLegs = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM transaction_legs WHERE transaction_id = @txId",
-            new NpgsqlParameter("@txId", transactionId));
+            ("@txId", transactionId));
         var settledLegs = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM transaction_legs WHERE transaction_id = @txId AND settlement_status = 'SETTLED'",
-            new NpgsqlParameter("@txId", transactionId));
+            ("@txId", transactionId));
         decimal auditComplete = 0m;
         if (await PostgresGovernanceCompatibility.RelationExistsAsync(_connectionString, _logger, "audit_entries", ct)
             && await ColumnExistsInSchemaAsync("audit_entries", "entry_type", ct))
         {
             auditComplete = await QueryDecimalAsync(
                 "SELECT COUNT(*) FROM audit_entries WHERE transaction_id = @txId AND entry_type = 'SETTLEMENT_CONFIRMATION'",
-                new NpgsqlParameter("@txId", transactionId));
+                ("@txId", transactionId));
         }
 
         if (totalLegs == 0) return 0m;
@@ -975,13 +991,14 @@ public sealed class PostgresSettlementRiskProvider : ISettlementRiskProvider
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(KoreDb.Sql("SELECT EXISTS (SELECT 1 FROM information_schema.columns " +
+            await using var cmd = conn.Command(
+                "SELECT COUNT(*) FROM information_schema.columns " +
                 "WHERE table_name = @table AND column_name = @column " +
-                "AND table_schema NOT IN ('pg_catalog', 'information_schema'))", null, null));
+                "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
             cmd.AddParam("@table", table);
             cmd.AddParam("@column", column);
             var result = await cmd.ExecuteScalarAsync(ct);
-            return result is bool exists && exists;
+            return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
         }
         catch (Exception ex)
         {
@@ -990,14 +1007,14 @@ public sealed class PostgresSettlementRiskProvider : ISettlementRiskProvider
         }
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params NpgsqlParameter[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
     {
         try
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-            foreach (var p in parameters) cmd.Parameters.Add(p);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
+            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
