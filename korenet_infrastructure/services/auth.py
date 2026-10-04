@@ -20,6 +20,7 @@ Roles:
 - AUDITOR: Read-only access including audit trails
 """
 
+import base64
 import hashlib
 import hmac
 import json
@@ -250,6 +251,10 @@ class User:
     # exposed only via the caller-scoped enrolment/status endpoints.
     enrolled_devices: List[Dict[str, Any]] = field(default_factory=list)
     push_registrations: List[Dict[str, Any]] = field(default_factory=list)
+    # Single-use nonces for device-bound LICK signature verification.
+    # Persisted so a replay cannot hop to a sibling worker/replica —
+    # verified live that an in-memory-only set lets a replay through.
+    used_lick_nonces: List[str] = field(default_factory=list)
 
     def has_permission(self, perm: Permission) -> bool:
         """Check if user has a specific permission."""
@@ -317,6 +322,7 @@ class User:
             "revoked_at": self.revoked_at,
             "enrolled_devices": list(self.enrolled_devices),
             "push_registrations": list(self.push_registrations),
+            "used_lick_nonces": list(self.used_lick_nonces),
         }
 
     @classmethod
@@ -358,6 +364,7 @@ class User:
             revoked_at=record.get("revoked_at", ""),
             enrolled_devices=list(record.get("enrolled_devices") or []),
             push_registrations=list(record.get("push_registrations") or []),
+            used_lick_nonces=list(record.get("used_lick_nonces") or []),
         )
 
 
@@ -941,12 +948,17 @@ class KoreNetAuth:
             raise ValueError("Invalid device_id")
 
         user = self._resolve_active_user(user_id)
+        # Re-enrolment of the same device rotates its LICK key — the old key
+        # is discarded with the old record.
+        lick_key = secrets.token_hex(32)
         record = {
             "device_id": device_id,
             "platform": (platform or "").strip()[:32],
             "public_key": (public_key or "").strip()[:4096],
             "integrity_signals": dict(integrity_signals or {}),
             "enrolled_at": datetime.now(timezone.utc).isoformat(),
+            "lick_key_id": f"lick-{user.user_id[:8]}-{device_id}",
+            "lick_key": lick_key,
         }
         devices = [d for d in user.enrolled_devices
                    if d.get("device_id") != device_id]
@@ -956,12 +968,14 @@ class KoreNetAuth:
         self._persist_user(user)
         self._log_event(
             "DEVICE_ENROLLED", user.user_id, user.username, True,
-            f"device={device_id} platform={record['platform']}",
+            f"device={device_id} platform={record['platform']} "
+            f"lick_key_id={record['lick_key_id']}",
         )
         return record
 
     def enrollment_status(self, user_id: str) -> Dict[str, Any]:
-        """Caller-scoped enrolment status — real device records only."""
+        """Caller-scoped enrolment status — device ids and key ids only;
+        key material is never returned."""
         user = self._resolve_active_user(user_id)
         return {
             "enrolled": bool(user.enrolled_devices),
@@ -972,10 +986,81 @@ class KoreNetAuth:
                     "device_id": d.get("device_id", ""),
                     "platform": d.get("platform", ""),
                     "enrolled_at": d.get("enrolled_at", ""),
+                    "lick_key_id": d.get("lick_key_id", ""),
+                    "has_lick_key": bool(d.get("lick_key")),
                 }
                 for d in user.enrolled_devices
             ],
         }
+
+    _LICK_TIMESTAMP_WINDOW_SECONDS = 300
+    _MAX_LICK_NONCES_PER_USER = 200
+
+    def verify_device_signature(
+        self,
+        user_id: str,
+        method: str,
+        path: str,
+        correlation_id: str,
+        timestamp: str,
+        nonce: str,
+        signature_b64: str,
+    ) -> bool:
+        """Verify a device-bound LICK signature for a JWT-authenticated call.
+
+        Canonical payload:
+            {METHOD}:{path}:{correlation_id}:{timestamp}:{nonce}
+
+        - ``path`` is the normalized request path (no leading slash, no
+          ``api/v1`` prefix) — identical on client and server.
+        - The timestamp must be within ±300s of now.
+        - ``nonce`` is single-use per user — recorded and persisted so a
+          replay cannot hop to a sibling worker or replica.
+        - The signature is the Base64 HMAC-SHA256 of the payload under the
+          device's enrolled ``lick_key``.
+        """
+        try:
+            ts = int(timestamp)
+        except (TypeError, ValueError):
+            return False
+        if abs(time.time() - ts) > self._LICK_TIMESTAMP_WINDOW_SECONDS:
+            return False
+
+        # Pull state first — another worker may already have consumed this
+        # nonce for this user. Unthrottled: the nonce check must be
+        # authoritative, not bounded by the lookup-miss refresh window.
+        if self._db is not None:
+            self._load_users()
+        user = self._users.get(user_id)
+        if not user or not user.is_active:
+            return False
+        if not nonce or nonce in user.used_lick_nonces:
+            return False
+
+        payload = f"{method.upper()}:{path}:{correlation_id}:{ts}:{nonce}"
+        try:
+            supplied = base64.b64decode(signature_b64, validate=True)
+        except Exception:
+            return False
+
+        matched = False
+        for device in user.enrolled_devices:
+            key = device.get("lick_key", "")
+            if not key:
+                continue
+            expected = hmac.new(
+                key.encode(), payload.encode(), hashlib.sha256
+            ).digest()
+            if hmac.compare_digest(expected, supplied):
+                matched = True
+                break
+        if not matched:
+            return False
+
+        user.used_lick_nonces.append(nonce)
+        del user.used_lick_nonces[:-self._MAX_LICK_NONCES_PER_USER]
+        self._persist_user(user)
+        return True
 
     def register_push_token(
         self,
