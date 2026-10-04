@@ -37,6 +37,12 @@ spec:
           containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
         env:
+          - name: LICK__HmacKey
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: UNIVERSAL_LICK_HMAC_KEY
+                optional: true
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
