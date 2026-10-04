@@ -76,11 +76,16 @@ assumption was wrong: nginx/ZT gated every path regardless of existence.
 
 | Route | Denial |
 |---|---|
-| `GET /api/v1/notifications/{history,templates,dashboard}` | 403 `Permission.COMPLIANCE_READ` |
-| `GET /api/v1/reconciliation/{discrepancies,runs,schedules,dashboard}` | 403 `Permission.COMPLIANCE_READ` |
+| `GET /api/v1/notifications/{history,templates,dashboard}` | 403 VIEWER / **200 OPERATOR** |
+| `GET /api/v1/reconciliation/{discrepancies,runs,schedules,dashboard}` | 403 VIEWER / **200 OPERATOR** |
 | `GET /api/v1/payments`, `POST /payments/initiate` | 403 zero-trust (`mfa_verified` required) |
 | `GET /api/v1/settlements/{id}` | 403 zero-trust |
 | `POST /api/v1/beneficiaries` | route exists (GET → 405) |
+
+OPERATOR results verified live 2026-10-04 with `mobile-bryan-ops`
+(provisioned via `POST /api/v1/auth/mobile-users`, linked to `admin`,
+12/12 logins across backends; password in
+`koreconfigsa/Bryan-KoreNet-Mobile-Ops-Password`).
 
 ### ❌ 404 — not upstream routes (client must not call)
 
