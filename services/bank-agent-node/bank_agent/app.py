@@ -35,12 +35,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bank_agent import __version__  # noqa: E402
 from bank_agent.config import NodeConfig, load_config  # noqa: E402
 from bank_agent.forward import post_statement  # noqa: E402
+from bank_agent.pairing import PairingGuard  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("bank-agent")
 
 SERVICE = "bank-agent-node"
 _config: Optional[NodeConfig] = None
+_pairing_guard: Optional[PairingGuard] = None
 
 
 def _cfg() -> NodeConfig:
@@ -48,6 +50,17 @@ def _cfg() -> NodeConfig:
     if _config is None:
         _config = load_config()
     return _config
+
+
+def _guard() -> PairingGuard:
+    global _pairing_guard
+    if _pairing_guard is None:
+        _pairing_guard = PairingGuard.from_environment()
+        if _pairing_guard.state == "invalid":
+            logger.error(
+                "pairing manifest invalid: %s", _pairing_guard.describe()
+            )
+    return _pairing_guard
 
 
 class _State:
@@ -114,6 +127,7 @@ def status() -> Dict[str, Any]:
             "ingestorUrl": cfg.ingestor_url,
             "webhookSecretConfigured": cfg.webhook_secret_present,
         },
+        "pairing": _guard().describe(),
         "instructions": {
             "serviceBusConfigured": cfg.sb_connection_present,
             "topic": cfg.sb_topic,
@@ -138,6 +152,20 @@ async def receive_event(
     """Receive a pushed bank instruction/observation; forward to the ingestor."""
     cfg = _cfg()
     cid = x_correlation_id or str(uuid.uuid4())
+    guard = _guard()
+    decision = guard.check(
+        cfg.node_id,
+        claimed_pairing_id=request.headers.get("X-KoreNet-Pairing-Id"),
+        operation="payment_receive",
+        message_class=request.headers.get("X-KoreNet-Message-Class"),
+    )
+    if not decision.allowed:
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=403,
+            content={"error": "PAIRING_DENIED", "reason": decision.reason,
+                     "correlationId": cid},
+        )
     raw = await request.body()
     try:
         event = json.loads(raw)
@@ -146,6 +174,8 @@ async def receive_event(
             status_code=422,
             content={"error": "body must be JSON", "correlationId": cid},
         )
+    if isinstance(event, dict):
+        event["pairing"] = guard.provenance()
     _state.events_received += 1
     _state.last_event_at = datetime.now(timezone.utc).isoformat()
     try:
@@ -191,6 +221,19 @@ async def ingest_ledger_event(
     """
     cfg = _cfg()
     cid = x_correlation_id or str(uuid.uuid4())
+    decision = _guard().check(
+        cfg.node_id,
+        claimed_pairing_id=request.headers.get("X-KoreNet-Pairing-Id"),
+        operation="ledger_observation",
+        message_class=request.headers.get("X-KoreNet-Message-Class"),
+    )
+    if not decision.allowed:
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=403,
+            content={"accepted": False, "correlationId": cid,
+                     "reason": decision.reason},
+        )
     if bank_slug and bank_slug != cfg.bank_slug:
         _state.events_rejected += 1
         return JSONResponse(
@@ -220,6 +263,7 @@ async def ingest_ledger_event(
         "correlationId": cid,
         "entry": entry,
         "observedAt": _state.last_event_at,
+        "pairing": _guard().provenance(),
     }
     try:
         result = post_statement(cfg.ingestor_url, event, cfg.bank_key, cfg.node_id)
@@ -246,6 +290,10 @@ async def ingest_ledger_event(
 # Service Bus consumer — instructions arrive on the bank's subscription.
 # ---------------------------------------------------------------------------
 
+_SB_BACKOFF_MIN_S = 2
+_SB_BACKOFF_MAX_S = 300
+
+
 async def _sb_loop(cfg: NodeConfig) -> None:
     try:
         from azure.servicebus.aio import ServiceBusClient  # type: ignore
@@ -255,34 +303,49 @@ async def _sb_loop(cfg: NodeConfig) -> None:
     conn = os.environ.get("EDGE_INSTRUCTION_BUS_URL", "")
     if not conn:
         return
-    client = ServiceBusClient.from_connection_string(conn)
-    try:
-        async with client:
-            receiver = client.get_subscription_receiver(
-                cfg.sb_topic, cfg.sb_subscription
+    backoff = _SB_BACKOFF_MIN_S
+    while True:
+        try:
+            client = ServiceBusClient.from_connection_string(conn)
+            async with client:
+                receiver = client.get_subscription_receiver(
+                    cfg.sb_topic, cfg.sb_subscription
+                )
+                async with receiver:
+                    _state.sb_connected = True
+                    backoff = _SB_BACKOFF_MIN_S
+                    async for msg in receiver:
+                        try:
+                            event = json.loads(
+                                bytes(b"".join(msg.body)).decode()
+                            )
+                            post_statement(
+                                cfg.ingestor_url, event,
+                                cfg.bank_key, cfg.node_id,
+                            )
+                            _state.events_received += 1
+                            _state.events_forwarded += 1
+                            _state.last_event_at = datetime.now(
+                                timezone.utc
+                            ).isoformat()
+                            await receiver.complete_message(msg)
+                        except Exception as exc:
+                            _state.events_rejected += 1
+                            _state.last_error = (
+                                f"{type(exc).__name__}: {exc}"
+                            )
+                            try:
+                                await receiver.abandon_message(msg)
+                            except Exception:
+                                raise
+        except Exception as exc:
+            _state.sb_connected = False
+            _state.last_error = f"ServiceBus: {exc}"
+            logger.error(
+                "sb loop dropped, reconnecting in %ss: %s", backoff, exc
             )
-            async with receiver:
-                _state.sb_connected = True
-                async for msg in receiver:
-                    try:
-                        event = json.loads(bytes(b"".join(msg.body)).decode())
-                        post_statement(
-                            cfg.ingestor_url, event, cfg.bank_key, cfg.node_id
-                        )
-                        _state.events_received += 1
-                        _state.events_forwarded += 1
-                        _state.last_event_at = datetime.now(
-                            timezone.utc
-                        ).isoformat()
-                        await receiver.complete_message(msg)
-                    except Exception as exc:
-                        _state.events_rejected += 1
-                        _state.last_error = f"{type(exc).__name__}: {exc}"
-                        await receiver.abandon_message(msg)
-    except Exception as exc:
-        _state.sb_connected = False
-        _state.last_error = f"ServiceBus: {exc}"
-        logger.error("sb loop terminated: %s", exc)
+            await asyncio.sleep(backoff)
+            backoff = min(backoff * 2, _SB_BACKOFF_MAX_S)
 
 
 @app.on_event("startup")

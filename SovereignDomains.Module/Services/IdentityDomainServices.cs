@@ -106,7 +106,12 @@ public sealed class FleetUnifyService
     {
         await _db.EnsureSchemaAsync("unify", Ddl, ct);
         await _db.ExecuteAsync(
-            @"INSERT INTO unify.services(service,namespace,domain,owner_agent,posture)
+            _db.IsSqlServer
+                ? @"MERGE unify.services WITH (HOLDLOCK) AS T
+                    USING (SELECT @s AS service) S ON T.service = S.service
+                    WHEN MATCHED THEN UPDATE SET namespace=@n, domain=@d, owner_agent=@o, posture=@p, updated_utc=SYSUTCDATETIME()
+                    WHEN NOT MATCHED THEN INSERT (service,namespace,domain,owner_agent,posture) VALUES (@s,@n,@d,@o,@p);"
+                : @"INSERT INTO unify.services(service,namespace,domain,owner_agent,posture)
               VALUES(@s,@n,@d,@o,@p)
               ON CONFLICT(service) DO UPDATE SET namespace=@n,domain=@d,owner_agent=@o,posture=@p,updated_utc=now()",
             ct, ("s", service), ("n", ns), ("d", domain), ("o", owner), ("p", posture));

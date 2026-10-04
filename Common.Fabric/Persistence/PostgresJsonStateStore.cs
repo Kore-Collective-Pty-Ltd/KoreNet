@@ -4,6 +4,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace Common.Fabric.Persistence;
 
@@ -38,7 +40,7 @@ internal sealed class PostgresJsonStateStore
     {
         await EnsureTableExistsAsync(cancellationToken);
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
 
         const string sql = """
@@ -48,8 +50,8 @@ internal sealed class PostgresJsonStateStore
             LIMIT 1
             """;
 
-        await using var command = new NpgsqlCommand(sql, connection);
-        command.Parameters.AddWithValue("state_key", stateKey);
+        await using var command = connection.Command(KoreDb.Sql(sql, null, null));
+        command.AddParam("state_key", stateKey);
 
         var payload = await command.ExecuteScalarAsync(cancellationToken) as string;
         return string.IsNullOrWhiteSpace(payload)
@@ -63,10 +65,19 @@ internal sealed class PostgresJsonStateStore
 
         var payload = JsonSerializer.Serialize(state, serializerOptions);
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
 
-        const string sql = """
+        var sql = KoreDb.IsSqlServer(KoreDb.Provider())
+            ? """
+            MERGE dbo.fabric_json_state_store AS t
+            USING (SELECT @state_key AS state_key, @payload AS payload) AS s
+            ON t.state_key = s.state_key
+            WHEN MATCHED THEN UPDATE SET payload = s.payload, updated_at = SYSUTCDATETIME()
+            WHEN NOT MATCHED THEN INSERT (state_key, payload, updated_at)
+                VALUES (s.state_key, s.payload, SYSUTCDATETIME());
+            """
+            : """
             INSERT INTO fabric_json_state_store (state_key, payload, updated_at)
             VALUES (@state_key, CAST(@payload AS jsonb), NOW())
             ON CONFLICT (state_key) DO UPDATE
@@ -74,9 +85,9 @@ internal sealed class PostgresJsonStateStore
                 updated_at = NOW()
             """;
 
-        await using var command = new NpgsqlCommand(sql, connection);
-        command.Parameters.AddWithValue("state_key", stateKey);
-        command.Parameters.AddWithValue("payload", payload);
+        await using var command = connection.Command(sql);
+        command.AddParam("state_key", stateKey);
+        command.AddParam("payload", payload);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
@@ -95,7 +106,16 @@ internal sealed class PostgresJsonStateStore
                 return;
             }
 
-            const string sql = """
+            var sql = KoreDb.IsSqlServer(KoreDb.Provider())
+                ? """
+                IF OBJECT_ID(N'dbo.fabric_json_state_store', 'U') IS NULL
+                CREATE TABLE dbo.fabric_json_state_store (
+                    state_key nvarchar(450) NOT NULL PRIMARY KEY,
+                    payload nvarchar(max) NOT NULL,
+                    updated_at datetimeoffset NOT NULL DEFAULT SYSUTCDATETIME()
+                );
+                """
+                : """
                 CREATE TABLE IF NOT EXISTS fabric_json_state_store (
                     state_key TEXT PRIMARY KEY,
                     payload JSONB NOT NULL,
@@ -103,9 +123,9 @@ internal sealed class PostgresJsonStateStore
                 );
                 """;
 
-            await using var connection = new NpgsqlConnection(_connectionString);
+            await using var connection = KoreDb.CreateResolved(_connectionString);
             await connection.OpenAsync(cancellationToken);
-            await using var command = new NpgsqlCommand(sql, connection);
+            await using var command = connection.Command(sql);
             await command.ExecuteNonQueryAsync(cancellationToken);
 
             _initialized = true;
