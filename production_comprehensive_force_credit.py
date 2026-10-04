@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Production Comprehensive Force Credit Operations for KoreNet
 Execute real production force credit operations for all pending transfers

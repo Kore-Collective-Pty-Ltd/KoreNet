@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Test KoreNet API with production JWT secret key"""
 
 import json

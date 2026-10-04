@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet KoreOrchestrator — Sovereign Payment Orchestration Engine
 
 Orchestrates end-to-end sovereign payment flows:

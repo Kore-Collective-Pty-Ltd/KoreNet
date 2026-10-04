@@ -20,7 +20,7 @@ from dataclasses import asdict
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
-from . import engine, nostro, pg_source, watch
+from . import engine, nostro, source_factory, watch
 
 app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.0.5")
 
@@ -32,7 +32,7 @@ def _start_watch():
 
 def _report(payment_id: str):
     try:
-        payment, ev = pg_source.collect(payment_id)
+        payment, ev = source_factory.collect(payment_id)
     except Exception as exc:
         raise HTTPException(503, f"evidence source unavailable: {exc}") from exc
     return engine.evaluate(payment, ev)
@@ -103,7 +103,7 @@ def nostro_dim(payment_id: str):
 def nostro_expectation(payment_id: str):
     """Expected nostro movement + deterministic match result (§23/§25)."""
     try:
-        payment, ev = pg_source.collect(payment_id)
+        payment, ev = source_factory.collect(payment_id)
     except Exception as exc:
         raise HTTPException(503, f"evidence source unavailable: {exc}") from exc
     exp = nostro.expectation(payment or {})

@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet New Monetary Layer (NML) — Real Genesis Orchestrator
 ============================================================
 

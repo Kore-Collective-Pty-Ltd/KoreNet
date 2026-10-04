@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 KoreNet Media Law Group Payment Processing: $100M USD Sovereign Surety Bond
 Processes payment via Chase Bank (CHASUS33) with comprehensive PDF documentation

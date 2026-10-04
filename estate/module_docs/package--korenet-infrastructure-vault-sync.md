@@ -1,0 +1,7 @@
+# korenet_infrastructure/vault_sync
+> GENERATED package card — 2026-10-04T22:06:04.814395+00:00. Covers 2 python components in this package.
+
+| Module ID | Component | States |
+|---|---|---|
+| KORE-MOD-07222 | `__init__` | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DISCOVERED |
+| KORE-MOD-07223 | `master_vault_sync_orchestrator` | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED |
