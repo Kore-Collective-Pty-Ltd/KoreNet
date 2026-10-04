@@ -2441,6 +2441,14 @@ def get_database(module: str = "") -> "KoreNetPGDatabase":
         "": DB_FABRIC,
     }
     db_name = db_map.get(module, module or DB_FABRIC)
+    if db_name == DB_AUTH and os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip():
+        from korenet_infrastructure.persistence.sql_database import (
+            KoreNetSqlDatabase,
+        )
+
+        if "azure_sql_auth" not in _db_instances:
+            _db_instances["azure_sql_auth"] = KoreNetSqlDatabase()
+        return _db_instances["azure_sql_auth"]
     if db_name not in _db_instances:
         _db_instances[db_name] = KoreNetPGDatabase(database=db_name)
     return _db_instances[db_name]

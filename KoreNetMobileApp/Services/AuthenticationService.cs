@@ -71,8 +71,14 @@ public class AuthenticationService : IAuthenticationService
             var token = await GetTokenAsync();
             if (!string.IsNullOrEmpty(token))
             {
-                // Logout lives on the API host (verified 401), not the identity host (404).
-                using var request = new HttpRequestMessage(HttpMethod.Post, $"{_config.ApiBaseUrl}/auth/logout");
+                // Logout lives on the identity host (id.* / korenet-infrastructure-fastapi).
+                // POST {identity}/auth/logout with the bearer token + refresh_token body;
+                // both jtis are revoked and the revocation persists across workers/replicas.
+                var refreshToken = _refreshToken ?? await SecureStorage.GetAsync(RefreshKey);
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"{_config.IdentityBaseUrl}/auth/logout")
+                {
+                    Content = JsonContent.Create(new { refresh_token = refreshToken ?? "" })
+                };
                 request.Headers.Authorization = new("Bearer", token);
                 await _httpClient.SendAsync(request);
             }
