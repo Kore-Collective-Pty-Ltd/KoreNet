@@ -1,5 +1,5 @@
 # korenet_infrastructure/south_africa
-> GENERATED package card — 2026-10-04T20:24:06.938642+00:00. Covers 2 python components in this package.
+> GENERATED package card — 2026-10-04T20:33:49.004945+00:00. Covers 2 python components in this package.
 
 | Module ID | Component | States |
 |---|---|---|

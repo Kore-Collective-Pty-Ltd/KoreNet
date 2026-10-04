@@ -1,130 +1,13 @@
 {
  "schema": "korenet-estate-unit-verification/v1",
  "units": 11558,
- "passed": 11551,
- "failed": 7,
+ "passed": 11558,
+ "failed": 0,
  "checkedTotals": {
   "py": 13981,
-  "csproj": 612,
+  "csproj": 613,
   "pkgJson": 161,
   "yaml": 5444
  },
- "failures": [
-  {
-   "moduleId": "KORE-MOD-00836",
-   "name": "welcome_pack_eddy",
-   "kind": "artifact-bundle",
-   "path": "welcome_pack_eddy",
-   "checked": {
-    "py": 0,
-    "csproj": 0,
-    "pkgJson": 0,
-    "yaml": 14
-   },
-   "status": "FAIL",
-   "errors": [
-    "welcome_pack_eddy/openapi_docs/openbanking-quantum-api.yaml: yaml parse failed"
-   ]
-  },
-  {
-   "moduleId": "KORE-MOD-00979",
-   "name": "helm",
-   "kind": "infrastructure-package",
-   "path": "Infrastructure/helm",
-   "checked": {
-    "py": 11,
-    "csproj": 0,
-    "pkgJson": 0,
-    "yaml": 2526
-   },
-   "status": "FAIL",
-   "errors": [
-    "Infrastructure/helm/prod-values-eastus.yaml: yaml parse failed",
-    "Infrastructure/helm/prod-values-eastus2.yaml: yaml parse failed",
-    "Infrastructure/helm/prod-values-southafricanorth.yaml: yaml parse failed",
-    "Infrastructure/helm/prod-values-westeurope.yaml: yaml parse failed"
-   ]
-  },
-  {
-   "moduleId": "KORE-MOD-01300",
-   "name": "api",
-   "kind": "module",
-   "path": "api",
-   "checked": {
-    "py": 75,
-    "csproj": 0,
-    "pkgJson": 0,
-    "yaml": 25
-   },
-   "status": "FAIL",
-   "errors": [
-    "api/openapi/openbanking-quantum-api.yaml: yaml parse failed"
-   ]
-  },
-  {
-   "moduleId": "KORE-MOD-01365",
-   "name": "config",
-   "kind": "module",
-   "path": "config",
-   "checked": {
-    "py": 2,
-    "csproj": 0,
-    "pkgJson": 0,
-    "yaml": 597
-   },
-   "status": "FAIL",
-   "errors": [
-    "config/fleet/operator-dev-environment-whitelist.yaml: yaml parse failed"
-   ]
-  },
-  {
-   "moduleId": "KORE-MOD-01383",
-   "name": "k8s",
-   "kind": "module",
-   "path": "k8s",
-   "checked": {
-    "py": 1,
-    "csproj": 0,
-    "pkgJson": 0,
-    "yaml": 104
-   },
-   "status": "FAIL",
-   "errors": [
-    "k8s/network-policy.yaml: yaml parse failed"
-   ]
-  },
-  {
-   "moduleId": "KORE-MOD-01403",
-   "name": "manifests",
-   "kind": "module",
-   "path": "manifests",
-   "checked": {
-    "py": 1,
-    "csproj": 0,
-    "pkgJson": 0,
-    "yaml": 91
-   },
-   "status": "FAIL",
-   "errors": [
-    "manifests/modules/stripe-webhook/deployment.yaml: yaml parse failed"
-   ]
-  },
-  {
-   "moduleId": "KORE-MOD-01436",
-   "name": "welcome-packs",
-   "kind": "module",
-   "path": "welcome-packs",
-   "checked": {
-    "py": 10,
-    "csproj": 0,
-    "pkgJson": 0,
-    "yaml": 79
-   },
-   "status": "FAIL",
-   "errors": [
-    "welcome-packs/emirates-islamic/config/bank-config.yaml: yaml parse failed",
-    "welcome-packs/emirates-nbd/config/bank-config.yaml: yaml parse failed"
-   ]
-  }
- ]
+ "failures": []
 }
