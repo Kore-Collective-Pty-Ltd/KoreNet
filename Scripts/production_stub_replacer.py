@@ -50,11 +50,7 @@ SKIP_FILE_PATTERNS = {
     "PRODUCTION_STUB_AUDIT_REPORT.md",
     "production_compliance_audit.py",
     "comprehensive_topology_validation.py",
-<<<<<<< Updated upstream
     "Scripts/generate_triage_csv.py",
-=======
-    "scripts/generate_triage_csv.py",
->>>>>>> Stashed changes
     "tests/test_fail_gate_enforcer.py",
     "tests/test_sovereign_engines.py",
 }
@@ -177,10 +173,10 @@ def fix_setup_fallback_credentials(content: str, filepath: str) -> Tuple[str, in
         new_body = (
             "    def _generate_fallback_jwt(self) -> str:\n"
             '        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""\n'
-            '        raise RuntimeError(\n'
+            "        raise RuntimeError(\n"
             '            "Production enforcement: JWT_SECRET env var is required. "\n'
             '            "No fallback JWT generation allowed in production."\n'
-            '        )\n'
+            "        )\n"
         )
         content = content.replace(old_body, new_body, 1)
         count += 1
