@@ -366,6 +366,10 @@
       "type": "http",
       "url": "https://mcp-postgres.korenet.cloud/mcp"
     },
+    "sql-mcp": {
+      "type": "http",
+      "url": "https://mcp-sql.korenet.cloud/mcp"
+    },
     "postgres-crm-mcp": {
       "type": "http",
       "url": "https://mcp-postgres-crm.korenet.cloud/mcp"
