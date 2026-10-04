@@ -1,8 +1,8 @@
 using KoreNet.Payments.SA.Core.Entities;
 using KoreNet.Payments.SA.Infrastructure.Persistence.Configurations;
-using KoreNet.Persistence.Postgres.Abstractions;
-using KoreNet.Persistence.Postgres.Configuration;
-using KoreNet.Persistence.Postgres.Conventions;
+using KoreNet.Persistence.SqlServer.Abstractions;
+using KoreNet.Persistence.SqlServer.Configuration;
+using KoreNet.Persistence.SqlServer.Conventions;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.Payments.SA.Infrastructure.Persistence;

@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Banking Rail - Base Classes and Interfaces
 
 Defines the core abstractions for all banking rail connectors:

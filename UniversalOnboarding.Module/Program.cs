@@ -56,6 +56,19 @@ builder.Services.AddScoped<ObservedStateService>();
 builder.Services.AddScoped<AuditFabric>();
 builder.Services.AddScoped<RegistryQueryService>();
 
+// Feature self-registration: every IScopedService and IHostedService in this
+// assembly is registered by convention so new features land without touching
+// this file (fleet swarm contract — see FEATURE_CONTRACT.md).
+foreach (var t in typeof(Program).Assembly.GetTypes()
+    .Where(t => t is { IsClass: true, IsAbstract: false }))
+{
+    if (typeof(IScopedService).IsAssignableFrom(t))
+        builder.Services.AddScoped(t);
+    else if (typeof(IHostedService).IsAssignableFrom(t) && t != typeof(CatalogueSeedService))
+        builder.Services.Add(
+            new ServiceDescriptor(typeof(IHostedService), t, ServiceLifetime.Singleton));
+}
+
 // Catalogue seeding (templates, capabilities, modules, jurisdiction packs, policies).
 builder.Services.AddHostedService<CatalogueSeedService>();
 

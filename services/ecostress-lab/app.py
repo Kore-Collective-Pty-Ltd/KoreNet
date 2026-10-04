@@ -1,4 +1,4 @@
-﻿import os as _os
+import os as _os
 import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:

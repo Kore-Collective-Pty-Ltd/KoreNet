@@ -1,4 +1,4 @@
-using KoreNet.Persistence.Postgres.Conventions;
+using KoreNet.Persistence.SqlServer.Conventions;
 using KoreNet.PreGenesisReadiness.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 

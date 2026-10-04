@@ -1,0 +1,56 @@
+{
+    "apiVersion": "v1",
+    "data": {
+        "AUTHORIZED_SIGNERS": "General Benjii,BW Maiden,Governor,Kore Society Sovereign DAO Cooperative",
+        "COMPLIANCE_LEVEL": "FDIC_INSURED",
+        "FABRIC_DATA_HOST": "fabric-data.korenet.svc",
+        "FABRIC_DATA_PORT": "50051",
+        "FEATURE_CALLBACK_NOTIFICATIONS": "true",
+        "FEATURE_COMPLIANCE_CHECKS": "true",
+        "FEATURE_ESCROW_PROTECTION": "true",
+        "FEATURE_FORCED_RELEASE": "true",
+        "FEATURE_NOSTRO_VOSTRO_MIRROR": "true",
+        "FEATURE_OMNIVIEW_INTEGRATION": "true",
+        "FEATURE_PACS008_GENERATION": "true",
+        "FEATURE_SANDBOX_SIMULATION": "false",
+        "FEATURE_STUCK_LEDGER_DIAGNOSTICS": "true",
+        "FEATURE_TRACE_LOGGING": "true",
+        "FEATURE_ULL_BROADCAST": "true",
+        "FEATURE_UV_LICK_INTEGRATION": "true",
+        "JPM_BANK_ADDRESS": "383 Madison Avenue, New York, NY 10179",
+        "JPM_BANK_NAME": "JPMorgan Chase Bank N.A.",
+        "JPM_BIC": "CHASUS33",
+        "JPM_CLEARING_SYSTEM": "CHIPS",
+        "JPM_LEI": "8I5DZWZKVSZI1NUHU748",
+        "KORELEDGER_HOST": "koreledger.korenet.svc",
+        "KORELEDGER_PORT": "8080",
+        "KORENET_API_HOST": "api.korenet.svc",
+        "KORENET_API_PORT": "8080",
+        "KOREVAULT_HOST": "korevault.korenet.svc",
+        "KOREVAULT_PORT": "8080",
+        "MULTI_SIG_THRESHOLD": "2",
+        "OMNIVIEW_HOST": "omniview.korenet.svc",
+        "OMNIVIEW_PORT": "8080",
+        "SENTINEL_HOST": "sentinel.korenet.svc",
+        "SENTINEL_PORT": "8080"
+    },
+    "kind": "ConfigMap",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"data\":{\"AUTHORIZED_SIGNERS\":\"General Benjii,BW Maiden,Governor,Kore Society Sovereign DAO Cooperative\",\"COMPLIANCE_LEVEL\":\"FDIC_INSURED\",\"FABRIC_DATA_HOST\":\"fabric-data.korenet.svc\",\"FABRIC_DATA_PORT\":\"50051\",\"FEATURE_CALLBACK_NOTIFICATIONS\":\"true\",\"FEATURE_COMPLIANCE_CHECKS\":\"true\",\"FEATURE_ESCROW_PROTECTION\":\"true\",\"FEATURE_FORCED_RELEASE\":\"true\",\"FEATURE_NOSTRO_VOSTRO_MIRROR\":\"true\",\"FEATURE_OMNIVIEW_INTEGRATION\":\"true\",\"FEATURE_PACS008_GENERATION\":\"true\",\"FEATURE_SANDBOX_SIMULATION\":\"false\",\"FEATURE_STUCK_LEDGER_DIAGNOSTICS\":\"true\",\"FEATURE_TRACE_LOGGING\":\"true\",\"FEATURE_ULL_BROADCAST\":\"true\",\"FEATURE_UV_LICK_INTEGRATION\":\"true\",\"JPM_BANK_ADDRESS\":\"383 Madison Avenue, New York, NY 10179\",\"JPM_BANK_NAME\":\"JPMorgan Chase Bank N.A.\",\"JPM_BIC\":\"CHASUS33\",\"JPM_CLEARING_SYSTEM\":\"CHIPS\",\"JPM_LEI\":\"8I5DZWZKVSZI1NUHU748\",\"KORELEDGER_HOST\":\"koreledger.korenet.svc\",\"KORELEDGER_PORT\":\"8080\",\"KORENET_API_HOST\":\"api.korenet.svc\",\"KORENET_API_PORT\":\"8080\",\"KOREVAULT_HOST\":\"korevault.korenet.svc\",\"KOREVAULT_PORT\":\"8080\",\"MULTI_SIG_THRESHOLD\":\"2\",\"OMNIVIEW_HOST\":\"omniview.korenet.svc\",\"OMNIVIEW_PORT\":\"8080\",\"SENTINEL_HOST\":\"sentinel.korenet.svc\",\"SENTINEL_PORT\":\"8080\"},\"kind\":\"ConfigMap\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/component\":\"banking-integration\",\"app.kubernetes.io/instance\":\"korenet-akskoreneet\",\"app.kubernetes.io/managed-by\":\"Helm\",\"app.kubernetes.io/name\":\"jpm\",\"app.kubernetes.io/part-of\":\"korenet\",\"app.kubernetes.io/version\":\"7.7.7\"},\"name\":\"jpm-config\",\"namespace\":\"korenet\"}}\n"
+        },
+        "creationTimestamp": "2026-06-22T04:35:45Z",
+        "labels": {
+            "app.kubernetes.io/component": "banking-integration",
+            "app.kubernetes.io/instance": "korenet-akskoreneet",
+            "app.kubernetes.io/managed-by": "Helm",
+            "app.kubernetes.io/name": "jpm",
+            "app.kubernetes.io/part-of": "korenet",
+            "app.kubernetes.io/version": "7.7.7"
+        },
+        "name": "jpm-config",
+        "namespace": "korenet",
+        "resourceVersion": "16709379",
+        "uid": "c0334130-82a4-476c-9b16-8a4869074565"
+    }
+}
