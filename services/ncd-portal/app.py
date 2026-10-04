@@ -248,6 +248,10 @@ SIGNATORIES = [
 _PORTAL_BASE_URL = os.environ.get("PORTAL_BASE_URL", "https://ncd.korenet.cloud")
 _SERVICEBUS_CONN = os.environ.get("SERVICEBUS_CONNECTION_STRING", "")
 _SERVICEBUS_TOPIC = "ncd-instruments"
+_KBOND_TOKEN_ADDRESS = (
+    os.environ.get("KBOND_TOKEN_ADDRESS")
+    or "0x809d550fca64d94Bd9F66E60752A544199cfAC3D"
+).strip()
 
 # ---------------------------------------------------------------------------
 # Standard Pack Template (locked 2026-05-12 — Kore Nation Final NCD Pack)
@@ -1162,6 +1166,7 @@ def generate_ncd_pack(params):
         "CORPORATE_SURETY": "Corporate Surety Bond",
         "PROMISSORY_BOND": "Promissory Bond",
         "TREASURY_BILL": "Treasury Bill",
+        "KBOND": "KoreBond",
     }.get(instrument_type, "Negotiable Certificate of Deposit")
     instrument_short_label = {
         "NCD": "NCD",
@@ -1170,6 +1175,7 @@ def generate_ncd_pack(params):
         "CORPORATE_SURETY": "Corporate_Surety",
         "PROMISSORY_BOND": "Promissory_Bond",
         "TREASURY_BILL": "Treasury_Bill",
+        "KBOND": "KoreBond",
     }.get(instrument_type, "NCD")
     instrument_display_label = instrument_short_label.replace("_", " ")
     instrument_id_label = {
@@ -1179,6 +1185,7 @@ def generate_ncd_pack(params):
         "CORPORATE_SURETY": "Bond ID",
         "PROMISSORY_BOND": "Bond ID",
         "TREASURY_BILL": "T-Bill ID",
+        "KBOND": "KoreBond ID",
     }.get(instrument_type, "Instrument ID")
     instrument_generic_name = {
         "NCD": "Certificate of Deposit",
@@ -1187,6 +1194,7 @@ def generate_ncd_pack(params):
         "CORPORATE_SURETY": "Surety Bond",
         "PROMISSORY_BOND": "Promissory Bond",
         "TREASURY_BILL": "Treasury Bill",
+        "KBOND": "KoreBond",
     }.get(instrument_type, "Financial Instrument")
     # Instrument nature — keeps each pack true to its instrument type so a
     # surety/T-bill pack never carries NCD-only concepts (coupon, call/put) or
@@ -1198,6 +1206,7 @@ def generate_ncd_pack(params):
         "SOVEREIGN_SURETY": "SURETY",
         "CORPORATE_SURETY": "SURETY",
         "PROMISSORY_BOND": "BOND",
+        "KBOND": "BOND",
     }.get(instrument_type, "NCD")
     liability_label = {
         "NCD": "NCD Payable",
@@ -1206,10 +1215,11 @@ def generate_ncd_pack(params):
         "SOVEREIGN_SURETY": "Surety Payable",
         "CORPORATE_SURETY": "Surety Payable",
         "PROMISSORY_BOND": "Bond Payable",
+        "KBOND": "Bond Payable",
     }.get(instrument_type, "NCD Payable")
-    # NCDs and promissory bonds carry a coupon; Treasury Bills are zero-coupon
+    # NCDs and bonds carry a coupon; Treasury Bills are zero-coupon
     # discount instruments and surety bonds are guarantees (no coupon).
-    has_coupon = instrument_type in ("NCD", "CORPORATE_NCD", "PROMISSORY_BOND")
+    has_coupon = instrument_type in ("NCD", "CORPORATE_NCD", "PROMISSORY_BOND", "KBOND")
     delivery_method = params.get("delivery_method", "SWIFT")
     cins = (params.get("cins") or "").strip().upper()
     include_bloomberg = params.get("include_bloomberg", False)
@@ -1454,6 +1464,7 @@ def generate_ncd_pack(params):
         "tokenise_beneficiary": tokenise_beneficiary,
         "settle_standard_bank": settle_standard_bank,
         "bond_token_wallet": bond_token_wallet,
+        "kbond_token_address": _KBOND_TOKEN_ADDRESS,
         "immediate_put": immediate_put,
         "transmit_intrabank": transmit_intrabank,
         "escrow_id": escrow_id,
@@ -2475,6 +2486,7 @@ def generate_ncd_pack(params):
         "CORPORATE_SURETY": "Surety",
         "PROMISSORY_BOND": "Bond",
         "TREASURY_BILL": "Treasury_Bill",
+        "KBOND": "Bond",
     }.get(instrument_type, "NCD")
 
     merged_unbranded = os.path.join(
@@ -3207,6 +3219,7 @@ def _publish_event(event_type: str, instrument: dict) -> dict:
 def _append_instrument(manifest: dict) -> None:
     """Thread-safe append to the file-backed registry."""
     manifest = _finalize_instrument_sovereign_stack(manifest)
+    manifest.setdefault("kbond_token_address", _KBOND_TOKEN_ADDRESS)
     kid = (manifest.get("instrument_kore_id") or "").strip()
     if not kid:
         raise ValueError(
@@ -3410,6 +3423,9 @@ def _migrate_kore_ids_and_identifier_locks() -> dict:
             if not inst.get("anna_fallback"):
                 populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
                 modified = True
+            if not inst.get("kbond_token_address"):
+                inst["kbond_token_address"] = _KBOND_TOKEN_ADDRESS
+                modified = True
             if modified:
                 changed += 1
         if changed:
@@ -3494,6 +3510,8 @@ def _import_from_isin_registry_file() -> dict:
             portal_base_url=_PORTAL_BASE_URL,
             apply_exchange_flags_fn=apply_exchange_flags,
         )
+        for inst in existing:
+            inst.setdefault("kbond_token_address", _KBOND_TOKEN_ADDRESS)
         repair_stats = repair_duplicate_ncd_ids(existing)
         if (
             merge_stats.get("added")
@@ -3913,6 +3931,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
             <option value="SOVEREIGN_SURETY">Sovereign Surety Bond</option>
             <option value="CORPORATE_SURETY">Corporate Surety Bond</option>
             <option value="PROMISSORY_BOND">Promissory Bond</option>
+            <option value="KBOND">KoreBond &#8212; On-Chain Sovereign Bond</option>
             <option value="TREASURY_BILL">Treasury Bill</option>
           </select>
         </div>
@@ -3952,6 +3971,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
             <option value="EUROCLEAR">Euroclear</option>
             <option value="CLEARSTREAM">Clearstream</option>
             <option value="INTRABANK_RAILS">Intrabank Rails</option>
+            <option value="CONNEXUS">Connexus</option>
             <option value="BLOOMBERG">Bloomberg Terminal</option>
           </select>
         </div>
@@ -4224,11 +4244,12 @@ function toggleCINS(val) {
 }
 var _instrTypeLabels = {
   'NCD': 'NCD', 'CORPORATE_NCD': 'Corporate NCD', 'SOVEREIGN_SURETY': 'Sovereign Surety',
-  'CORPORATE_SURETY': 'Corporate Surety', 'PROMISSORY_BOND': 'Promissory Bond', 'TREASURY_BILL': 'Treasury Bill'
+  'CORPORATE_SURETY': 'Corporate Surety', 'PROMISSORY_BOND': 'Promissory Bond', 'TREASURY_BILL': 'Treasury Bill',
+  'KBOND': 'KoreBond'
 };
 var _instrBadge = {
   'NCD': '', 'CORPORATE_NCD': 'corporate-ncd', 'SOVEREIGN_SURETY': 'surety', 'CORPORATE_SURETY': 'surety',
-  'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
+  'PROMISSORY_BOND': 'bond', 'KBOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
 // Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
@@ -4236,7 +4257,7 @@ var _registryData = [];
 var _registryLoaded = false;
 var _gridState = {};
 function _gridHeaderLabel(th) {
-  return (th.textContent || '').replace(/[\u25B2\u25BC]/g, '').trim();
+  return (th.textContent || '').replace(/[\u25b2\u25bc]/g, '').trim();
 }
 function _gridIsActionColumn(th, idx, total) {
   var label = _gridHeaderLabel(th);
@@ -4587,7 +4608,7 @@ function renderRegistry(instruments) {
     wrap.innerHTML = '<div class="empty-registry">' + (_registryData.length ? 'No instruments match your search.' : 'No instruments in registry yet.') + '</div>';
     return;
   }
-  var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
+  var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','KBOND','TREASURY_BILL'];
   var visibleGrouped = {};
   instruments.forEach(function(m) {
     var t = m.instrument_type || 'NCD';
@@ -4763,7 +4784,7 @@ async function regenerateNcd(encodedId) {
   } catch(err) {
     alert('Regenerate failed: ' + err.message);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '\u21BB Regenerate'; }
+    if (btn) { btn.disabled = false; btn.textContent = '\u21bb Regenerate'; }
   }
 }
 async function reissueInstrument(encodedId) {
@@ -4787,7 +4808,7 @@ async function reissueInstrument(encodedId) {
   } catch(err) {
     alert('Reissue failed: ' + err.message);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '\u21BA Reissue'; }
+    if (btn) { btn.disabled = false; btn.textContent = '\u21ba Reissue'; }
   }
 }
 async function repairInstrument(encodedId) {
@@ -4964,7 +4985,7 @@ function buildEditFormHtml(m) {
     html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
   html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
     + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
-    + ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'].map(function(t) {
+    + ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','KBOND','TREASURY_BILL'].map(function(t) {
       return '<option value="' + t + '"' + ((m.instrument_type || 'NCD') === t ? ' selected' : '') + '>' + t + '</option>';
     }).join('') + '</select></div>';
   html += _editInp('currency', 'Currency', 'text', m);
@@ -4979,7 +5000,11 @@ function buildEditFormHtml(m) {
     + _editChk('puttable', 'Immediately Puttable by Holder', m)
     + _editChk('long_form', 'Long Form Certificate', m) + '</div></div>';
   html += '<div class="form-section"><h3>Delivery &amp; Settlement</h3><div class="form-row">';
-  html += _editInp('delivery_method', 'Delivery Method', 'text', m);
+  html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Delivery Method</label>'
+    + '<select id="edit-delivery_method" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+    + ['SWIFT','DTC','EUROCLEAR','CLEARSTREAM','INTRABANK_RAILS','CONNEXUS','BLOOMBERG'].map(function(t) {
+      return '<option value="' + t + '"' + ((m.delivery_method || 'SWIFT') === t ? ' selected' : '') + '>' + t + '</option>';
+    }).join('') + '</select></div>';
   html += _editInp('bond_token_wallet', 'Bond Token Wallet Address', 'text', m);
   html += '</div><div class="checkbox-row">' + _editChk('settle_standard_bank', 'Settle from Standard Bank Balance Sheet', m) + '</div></div>';
   html += '<div class="form-section"><h3>Registrations &amp; Documents</h3><div class="checkbox-row">'
@@ -5382,7 +5407,7 @@ async function regeneratePack(encodedId) {
   } catch(err) {
     alert('Regenerate failed: ' + err.message);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '\u21BB Regen'; }
+    if (btn) { btn.disabled = false; btn.textContent = '\u21bb Regen'; }
   }
 }
 function instrumentDeletable(m) {
@@ -7430,6 +7455,12 @@ def api_update_instrument(ncd_id):
                 ),
                 409,
             )
+        # issuer_name is optional sub-branding — blank falls back to bank_name
+        # (same derivation as create) instead of failing validation.
+        if isinstance(data.get("issuer_name"), str) and not data["issuer_name"].strip():
+            data["issuer_name"] = str(
+                data.get("bank_name") or matches[0].get("bank_name") or ""
+            ).strip()
         before_registry = json.loads(json.dumps(instruments, default=str))
         target_before = json.loads(json.dumps(matches[0], default=str))
         for instrument in instruments:
@@ -8729,6 +8760,7 @@ def _crm_auth_headers() -> dict:
     if not _CRM_SERVICE_KEY:
         return {}
     return {"X-API-Key": _CRM_SERVICE_KEY, "X-KoreNet-Service-Key": _CRM_SERVICE_KEY}
+
 
 # ── Omega777 Identity Stamp ────────────────────────────────────────────────
 
