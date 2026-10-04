@@ -143,6 +143,10 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
+            if (!await KoreDb.RelationExistsAsync(conn, "settlement", "payment", ct))
+            {
+                return Array.Empty<Guid>();
+            }
             const string sql = "SELECT uetr FROM settlement.payment WHERE kore_id = @koreId AND uetr IS NOT NULL";
             await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             cmd.AddParam("koreId", koreGuid);
@@ -172,6 +176,10 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
         Guid uetr,
         CancellationToken ct)
     {
+        if (!await KoreDb.RelationExistsAsync(conn, "settlement", "payment", ct))
+        {
+            return null;
+        }
         const string sql = "SELECT id FROM settlement.payment WHERE uetr = @uetr LIMIT 1";
         await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
         cmd.AddParam("uetr", uetr);
@@ -208,7 +216,7 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
                 SELECT 1 FROM settlement.bank_ack
                 WHERE payment_id = @paymentId
                   AND message_type = @messageType
-                  AND raw_payload_hash IS NOT DISTINCT FROM @hash)
+                  AND (raw_payload_hash = @hash OR (raw_payload_hash IS NULL AND @hash IS NULL)))
             """;
 
         var now = DateTime.UtcNow;
