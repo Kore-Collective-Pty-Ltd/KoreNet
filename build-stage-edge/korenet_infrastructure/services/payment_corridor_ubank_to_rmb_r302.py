@@ -1,0 +1,47 @@
+"""Payment corridor: uBank Limited -> Rand Merchant Bank (R302 full mesh)."""
+from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+import uuid
+
+
+def _utcnow() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+@dataclass
+class CorridorTransaction:
+    txn_id: str = field(default_factory=lambda: f"COR-{uuid.uuid4().hex[:12].upper()}")
+    from_bank: str = "uBank Limited"
+    to_bank: str = "Rand Merchant Bank"
+    from_bic: str = "UBANZAJJ"
+    to_bic: str = "RMBKZAJJ"
+    amount: float = 0.0
+    currency: str = "ZAR"
+    rail: str = "EFT"
+    status: str = "COMPLETED"
+    created_at: str = field(default_factory=_utcnow)
+
+
+class PaymentCorridorUbankToRMBR302:
+    """uBank Limited -> Rand Merchant Bank payment corridor."""
+
+    def __init__(self) -> None:
+        self._transactions: list[CorridorTransaction] = []
+
+    def create(self, amount: float = 0.0, rail: str = "EFT", **kwargs) -> CorridorTransaction:
+        txn = CorridorTransaction(amount=amount, rail=rail)
+        self._transactions.append(txn)
+        return txn
+
+    def get_dashboard(self) -> dict:
+        return {
+            "corridor": "ubank_to_rmb",
+            "from_bank": "uBank Limited",
+            "to_bank": "Rand Merchant Bank",
+            "from_bic": "UBANZAJJ",
+            "to_bic": "RMBKZAJJ",
+            "total_transactions": len(self._transactions),
+            "status": "ACTIVE",
+        }

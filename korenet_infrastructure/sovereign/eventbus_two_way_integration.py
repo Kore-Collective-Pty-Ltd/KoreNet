@@ -1,4 +1,4 @@
-﻿"""EventBus Two-Way Integration Hub — v7.7.7.
+"""EventBus Two-Way Integration Hub — v7.7.7.
 
 Comprehensive two-way EventBus integration that wires ALL sovereign
 components bidirectionally:

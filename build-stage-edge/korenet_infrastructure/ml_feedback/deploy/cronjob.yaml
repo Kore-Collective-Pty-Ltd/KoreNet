@@ -1,0 +1,132 @@
+# KoreNet ML/AI Feedback Loop  -  Kubernetes deployment
+#
+# Apply:   kubectl apply -f korenet_infrastructure/ml_feedback/deploy/cronjob.yaml
+#
+# Prerequisites (one-time):
+#   1. Service Bus topics + subscription (idempotent):
+#        az servicebus topic create        -g korenetprod --namespace-name korenet-servicebus -n korenet-ai-feedback
+#        az servicebus topic create        -g korenetprod --namespace-name korenet-servicebus -n korenet-ai-feedback-verdicts
+#        az servicebus topic subscription create -g korenetprod --namespace-name korenet-servicebus \
+#            --topic-name korenet-ai-feedback -n ml-feedback-loop
+#      (The same topics are also registered in EVENTBUS_TOPICS in
+#       korenet_infrastructure/sovereign/ecosystem_production_hardening.py so the
+#       hardening routine provisions them automatically.)
+#   2. Build + push the image:
+#        az acr build -r korenetsacr -t ml-feedback-loop:7.7.7 \
+#            -f korenet_infrastructure/ml_feedback/Dockerfile .
+#   3. Auth: Workload Identity federation via the dedicated UAMI
+#      'ml-feedback-loop-identity' (clientId 6fd65b24-ed86-488f-ba24-fd7c01520fbd),
+#      federated to serviceAccount korenet:ml-feedback-loop. The UAMI holds
+#      Azure Service Bus Data Receiver/Sender + Cognitive Services User. The
+#      azure-identity webhook injects AZURE_CLIENT_ID/TENANT_ID/FEDERATED_TOKEN_FILE.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ml-feedback-loop
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: ml-feedback-loop
+    app.kubernetes.io/component: ml-ops
+    azure.workload.identity/use: "true"
+  annotations:
+    azure.workload.identity/client-id: "6fd65b24-ed86-488f-ba24-fd7c01520fbd"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ml-feedback-loop-config
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: ml-feedback-loop
+    app.kubernetes.io/component: ml-ops
+data:
+  FEEDBACK_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
+  FEEDBACK_TOPIC: "korenet-ai-feedback"
+  FEEDBACK_SUBSCRIPTION: "ml-feedback-loop"
+  FEEDBACK_VERDICT_TOPIC: "korenet-ai-feedback-verdicts"
+  FEEDBACK_MAX_MESSAGES: "500"
+  FEEDBACK_RECEIVE_TIMEOUT_S: "30"
+  FEEDBACK_EVAL_DEPLOYMENT: "gpt-5.4-pro"
+  FEEDBACK_EVAL_MODEL: "gpt-5.4-pro"
+  FOUNDRY_ACCOUNT_RESOURCE_ID: "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.CognitiveServices/accounts/korehubservices"
+  FOUNDRY_PROJECT_ENDPOINT: "https://ai.azure.com/api/eastus2/agents/v1.0/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/AI/providers/Microsoft.MachineLearningServices/workspaces/korehubproject"
+  ONELAKE_ACCOUNT_URL: "https://onelake.dfs.fabric.microsoft.com"
+  ONELAKE_DATASET_PATH: "Files/ml_feedback"
+  FEEDBACK_STAGING_DIR: "/tmp/feedback_staging"
+  # Promotion thresholds (fails closed): JSON consumed by PromotionThresholds.from_mapping.
+  FEEDBACK_PROMOTION_THRESHOLDS: |
+    {"minimums":{"groundedness":4.0,"relevance":4.0,"coherence":4.0},
+     "maximums":{"hallucination_rate":0.05},
+     "required_metrics":["groundedness","relevance","coherence"],
+     "min_record_count":30}
+  # ONELAKE_FILESYSTEM is the Fabric workspace 'efs2025' hosting the dataset.
+  ONELAKE_FILESYSTEM: "7e95cf27-0904-4433-a8a7-97993d9b1c00"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ml-feedback-loop
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: ml-feedback-loop
+    app.kubernetes.io/component: ml-ops
+    korenet.io/owner: livinci-codex
+spec:
+  # Hourly continuous-evaluation cadence.
+  schedule: "0 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: ml-feedback-loop
+            app.kubernetes.io/component: ml-ops
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: ml-feedback-loop
+          restartPolicy: OnFailure
+          imagePullSecrets:
+          - name: acr-secret
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: ml-feedback-loop
+            image: korenetsacr.azurecr.io/ml-feedback-loop:7.7.7
+            imagePullPolicy: Always
+            envFrom:
+            - configMapRef:
+                name: ml-feedback-loop-config
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: "100m"
+                memory: "256Mi"
+              limits:
+                cpu: "500m"
+                memory: "1Gi"
+            volumeMounts:
+            - name: staging
+              mountPath: /tmp/feedback_staging
+            - name: tmp
+              mountPath: /tmp
+          volumes:
+          - name: staging
+            emptyDir: {}
+          - name: tmp
+            emptyDir: {}

@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet ABSA Bank Connector — South Africa (Tier-1 Retail & Corporate)
 
 Implements connectivity to ABSA Bank South Africa:

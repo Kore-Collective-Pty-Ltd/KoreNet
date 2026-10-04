@@ -1,0 +1,9 @@
+{
+  "name": "publish",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GENERATED manifest for _publish \u2014 produced by remediate_estate_gaps.py",
+  "scripts": {
+    "test": "echo \"no test script defined\" && exit 0"
+  }
+}
