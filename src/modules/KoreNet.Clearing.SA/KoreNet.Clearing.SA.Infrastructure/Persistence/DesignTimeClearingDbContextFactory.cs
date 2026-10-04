@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Clearing.SA.Infrastructure.Persistence;
 
@@ -12,7 +13,7 @@ public class DesignTimeClearingDbContextFactory : IDesignTimeDbContextFactory<Cl
                  ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
                  ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Clearing_SA_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
         var opts = new DbContextOptionsBuilder<ClearingDbContext>()
-            .UseNpgsql(cs)
+            .UseKoreDb(cs)
             .Options;
         return new ClearingDbContext(opts);
     }

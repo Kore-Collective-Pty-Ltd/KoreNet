@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using KoreNet.Data.Repositories;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Data
 {
@@ -32,12 +33,20 @@ namespace KoreNet.Data
 
             services.AddDbContext<KoreNetLedgerDbContext>(options =>
             {
-                options.UseNpgsql(connectionString, npgsqlOptions =>
+                options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
                 {
                     npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
                         errorCodesToAdd: null);
+                    npgsqlOptions.CommandTimeout(60);
+                    npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
+                }, sqlserver: npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(30),
+                        errorNumbersToAdd: null);
                     npgsqlOptions.CommandTimeout(60);
                     npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
                 });
@@ -61,12 +70,20 @@ namespace KoreNet.Data
         {
             services.AddDbContext<KoreNetLedgerDbContext>(options =>
             {
-                options.UseNpgsql(connectionString, npgsqlOptions =>
+                options.UseKoreDb(connectionString, cfg: null, npgsql: npgsqlOptions =>
                 {
                     npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
                         errorCodesToAdd: null);
+                    npgsqlOptions.CommandTimeout(60);
+                    npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
+                }, sqlserver: npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(30),
+                        errorNumbersToAdd: null);
                     npgsqlOptions.CommandTimeout(60);
                     npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
                 });

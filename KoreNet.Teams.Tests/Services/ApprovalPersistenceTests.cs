@@ -13,6 +13,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Moq;
 using Npgsql;
 using Xunit;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Teams.Tests.Services;
 
@@ -33,7 +34,7 @@ public sealed class ApprovalPersistenceTests
     private readonly TeamsOptions _options = new();
 
     private TeamsApprovalDbContext Open() => new(new DbContextOptionsBuilder<TeamsApprovalDbContext>()
-        .UseNpgsql(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")).Options);
+        .UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")).Options);
 
     private ApprovalService Service(TeamsApprovalDbContext database) => new(Options.Create(_options),
         NullLogger<ApprovalService>.Instance, Mock.Of<ITeamsClient>(), Mock.Of<ITeamsMessageComposer>(),
@@ -379,7 +380,7 @@ public sealed class ApprovalPersistenceTests
         var caseId = await SeedCaseAsync();
         var services = new ServiceCollection();
         services.AddDbContext<TeamsApprovalDbContext>(options =>
-            options.UseNpgsql(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")));
+            options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")));
         _options.CardSecurity.HmacSecret = "isolated-approval-card-test-signing-key";
         TeamsApprovalDto approval;
         string token;
@@ -415,7 +416,7 @@ public sealed class ApprovalPersistenceTests
         await SeedCaseAsync();
         var services = new ServiceCollection();
         services.AddDbContext<TeamsApprovalDbContext>(options =>
-            options.UseNpgsql(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")));
+            options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")));
         var nonce = Guid.NewGuid().ToString();
         using (var provider = services.BuildServiceProvider())
         {

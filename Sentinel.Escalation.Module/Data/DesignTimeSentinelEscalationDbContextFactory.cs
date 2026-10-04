@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace Sentinel.Escalation.Module.Data
 {
@@ -15,7 +16,7 @@ namespace Sentinel.Escalation.Module.Data
             if (string.IsNullOrWhiteSpace(cs))
                 cs = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
             var opts = new DbContextOptionsBuilder<SentinelDbContext>()
-                .UseNpgsql(cs)
+                .UseKoreDb(cs)
                 .Options;
             return new SentinelDbContext(opts);
         }

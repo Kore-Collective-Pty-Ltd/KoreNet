@@ -8,6 +8,7 @@ using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,7 +44,8 @@ var alieConnectionString = builder.Configuration.GetConnectionString("ALIEDb")
     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
     ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_alie;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
 builder.Services.AddDbContextFactory<AlieDbContext>(options =>
-    options.UseNpgsql(alieConnectionString, npgsqlOptions =>
+    options.UseKoreDb(alieConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie"), sqlserver: npgsqlOptions =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie")));
 
 builder.Services.AddSingleton<ILiquidityTelemetryService, LiquidityTelemetryService>();

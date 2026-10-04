@@ -13,6 +13,8 @@ using Npgsql;
 using OmniView.Core.Configuration;
 using OmniView.Core.Interfaces;
 using OmniView.Core.Models;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace OmniView.Ingestion.Adapters.PaymentGateway
 {
@@ -279,7 +281,7 @@ namespace OmniView.Ingestion.Adapters.PaymentGateway
 
             try
             {
-                await using var connection = new NpgsqlConnection(_config.WebhookDbConnection);
+                await using var connection = KoreDb.CreateResolved(_config.WebhookDbConnection);
                 await connection.OpenAsync(ct);
 
                 var sql = @"

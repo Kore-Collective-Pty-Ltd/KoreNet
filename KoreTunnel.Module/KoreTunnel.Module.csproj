@@ -35,5 +35,9 @@
   <ItemGroup>
     <Protobuf Include="Protos/*.proto" GrpcServices="Server" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
+  </ItemGroup>
   
 </Project>
