@@ -1,15 +1,15 @@
 {
  "schema": "korenet.capability-dependency-graph/v1",
- "generated": "2026-10-04T20:33:49.004945+00:00",
+ "generated": "2026-10-04T21:27:07.639875+00:00",
  "counts": {
   "nodes": 11558,
-  "edges": 25438
+  "edges": 25437
  },
  "edgeTypes": {
   "academy-covers": 23370,
   "agent-references": 1367,
   "helm-dependency": 5,
-  "project-reference": 649,
+  "project-reference": 648,
   "tests": 47
  },
  "nodes": [
@@ -73905,14 +73905,6 @@
    "rel": "project-reference",
    "evidence": {
     "ref": "korenet.config"
-   }
-  },
-  {
-   "from": "KORE-MOD-01423",
-   "to": "KORE-MOD-01142",
-   "rel": "project-reference",
-   "evidence": {
-    "ref": "korenet.persistence.postgres"
    }
   },
   {

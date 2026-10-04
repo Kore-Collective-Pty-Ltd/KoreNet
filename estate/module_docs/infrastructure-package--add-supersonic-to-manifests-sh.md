@@ -1,6 +1,6 @@
 # add_supersonic_to_manifests.sh
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T20:33:49.004945+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T21:27:07.639875+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
