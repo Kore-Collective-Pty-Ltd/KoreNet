@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace KoreNet.Correspondent.Infrastructure.Migrations
+namespace KoreNet.Correspondent.Infrastructure.Migrations.PostgreSql
 {
     /// <inheritdoc />
     public partial class InitialCorrespondent : Migration
