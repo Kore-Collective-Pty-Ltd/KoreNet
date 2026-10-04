@@ -1,6 +1,6 @@
 # logicapps
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T21:27:07.639875+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T22:06:04.814395+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -12,10 +12,10 @@
 | Family | unclassified |
 | Path | `Infrastructure/logicapps` |
 | Files / size | 9 / 46103 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | none detected |
 | Academy families | observability-operations |
-| OmegaFinal mechanism | indexed-only |
+| OmegaFinal mechanism | k8s workload (observed) |
 | Completion | 100.0% |
 
 ## Purpose
