@@ -27,5 +27,6 @@
     <ProjectReference Include="../KoreNet.Bankserv.SA.Core/KoreNet.Bankserv.SA.Core.csproj" />
     <ProjectReference Include="../KoreNet.Bankserv.SA.Application/KoreNet.Bankserv.SA.Application.csproj" />
     <ProjectReference Include="../../../KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
+    <ProjectReference Include="..\..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 </Project>

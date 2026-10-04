@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Logging;
 using Fabric.Data.Data;
 using CardTokenVault.Module.Services;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,7 +36,7 @@ var connectionString = builder.Configuration.GetConnectionString("FabricDb")
     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
     ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb or POSTGRES_CONNECTION_STRING.");
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseKoreDb(connectionString, builder.Configuration));
 
 // Card Token Vault Service
 builder.Services.AddScoped<ICardTokenVaultService, CardTokenVaultService>();

@@ -10,6 +10,7 @@ using KoreNet.Persistence.Postgres.MultiTenancy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Payments.SA.Infrastructure.Extensions;
 
@@ -29,13 +30,21 @@ public static class ServiceCollectionExtensions
 
         services.AddDbContext<PaymentsSADbContext>((sp, options) =>
         {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
             {
                 npgsqlOptions.MigrationsHistoryTable("__ef_migrations_history", "payments_sa");
                 npgsqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 5,
                     maxRetryDelay: TimeSpan.FromSeconds(30),
                     errorCodesToAdd: null);
+                npgsqlOptions.CommandTimeout(30);
+            }, sqlserver: npgsqlOptions =>
+            {
+                npgsqlOptions.MigrationsHistoryTable("__ef_migrations_history", "payments_sa");
+                npgsqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    errorNumbersToAdd: null);
                 npgsqlOptions.CommandTimeout(30);
             });
 

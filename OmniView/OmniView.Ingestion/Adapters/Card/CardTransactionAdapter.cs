@@ -12,6 +12,8 @@ using Npgsql;
 using OmniView.Core.Configuration;
 using OmniView.Core.Interfaces;
 using OmniView.Core.Models;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace OmniView.Ingestion.Adapters.Card
 {
@@ -53,7 +55,7 @@ namespace OmniView.Ingestion.Adapters.Card
             {
                 if (!string.IsNullOrEmpty(_config.ConnectionString))
                 {
-                    await using var connection = new NpgsqlConnection(_config.ConnectionString);
+                    await using var connection = KoreDb.CreateResolved(_config.ConnectionString);
                     await connection.OpenAsync(ct);
                     var result = await connection.ExecuteScalarAsync<int>("SELECT 1", ct);
                     return result == 1;
@@ -169,7 +171,7 @@ namespace OmniView.Ingestion.Adapters.Card
 
             try
             {
-                await using var connection = new NpgsqlConnection(_config.ConnectionString);
+                await using var connection = KoreDb.CreateResolved(_config.ConnectionString);
                 await connection.OpenAsync(ct);
 
                 var sql = @"
@@ -343,7 +345,7 @@ namespace OmniView.Ingestion.Adapters.Card
             {
                 if (!string.IsNullOrEmpty(_config.ConnectionString))
                 {
-                    await using var connection = new NpgsqlConnection(_config.ConnectionString);
+                    await using var connection = KoreDb.CreateResolved(_config.ConnectionString);
                     await connection.OpenAsync(ct);
 
                     var sql = @"

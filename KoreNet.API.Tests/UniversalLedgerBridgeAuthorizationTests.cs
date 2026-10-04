@@ -27,6 +27,8 @@ using Moq;
 using Npgsql;
 using Xunit;
 using SecurityLevel = Common.Fabric.Security.SecurityLevel;
+using KoreNet.Common.Persistence;
+using System.Data.Common;
 
 namespace KoreNet.API.Tests;
 
@@ -39,12 +41,12 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
     {
         var settings = ValidateAzureVerificationTarget(
             Environment.GetEnvironmentVariable(AzureVerificationConnectionVariable)!);
-        await using var connection = new NpgsqlConnection(settings.ConnectionString);
+        await using var connection = KoreDb.CreateResolved(settings.ConnectionString);
         await connection.OpenAsync();
         await using var transaction = await connection.BeginTransactionAsync();
-        await using (var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", connection, transaction))
+        await using (var readOnly = connection.Command(KoreDb.Sql("SET TRANSACTION READ ONLY", null, "korenet_fabric"), transaction))
             await readOnly.ExecuteNonQueryAsync();
-        await using var command = new NpgsqlCommand("""
+        await using var command = connection.Command(KoreDb.Sql("""
             SELECT current_database(), current_setting('transaction_read_only'),
                    table_name, column_name, data_type
             FROM information_schema.columns
@@ -52,12 +54,12 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
               AND ((table_name = @entries AND column_name = @created)
                 OR (table_name = @freezes AND column_name = @frozen))
             ORDER BY table_name
-            """, connection, transaction);
-        command.Parameters.AddWithValue("schema", "public");
-        command.Parameters.AddWithValue("entries", "ShadowLedgerEntries");
-        command.Parameters.AddWithValue("created", "CreatedAt");
-        command.Parameters.AddWithValue("freezes", "LedgerFrozenKoreIds");
-        command.Parameters.AddWithValue("frozen", "FrozenAt");
+            """, null, "korenet_fabric"), transaction);
+        command.AddParam("schema", "public");
+        command.AddParam("entries", "ShadowLedgerEntries");
+        command.AddParam("created", "CreatedAt");
+        command.AddParam("freezes", "LedgerFrozenKoreIds");
+        command.AddParam("frozen", "FrozenAt");
         var columns = new Dictionary<string, string>();
         await using (var rows = await command.ExecuteReaderAsync())
         {
@@ -140,11 +142,11 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
         DateTimeOffset createdAt;
 
         await using (var schema = new BridgePostgresSchema(
-            new DbContextOptionsBuilder<BridgePostgresSchema>().UseNpgsql(connectionString).Options))
+            new DbContextOptionsBuilder<BridgePostgresSchema>().UseKoreDb(connectionString, builder.Configuration).Options))
         {
             await schema.Database.EnsureCreatedAsync();
         }
-        var options = new DbContextOptionsBuilder<FabricDbContext>().UseNpgsql(connectionString).Options;
+        var options = new DbContextOptionsBuilder<FabricDbContext>().UseKoreDb(connectionString, builder.Configuration).Options;
         await using (var database = new FabricDbContext(options))
         {
             database.LedgerFrozenKoreIds.Add(new LedgerFrozenKoreIdEntity
@@ -163,7 +165,8 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
             var service = new UniversalBlockchainLedgerBridgeService(
                 database, chain.Object, blockchain.Object, bus.Object, audit.Object,
                 lick.Object, http.Object, new ConfigurationBuilder().Build(), new HttpContextAccessor(),
-                NullLogger<UniversalBlockchainLedgerBridgeService>.Instance);
+                NullLogger<UniversalBlockchainLedgerBridgeService>.Instance,
+                new Mock<global::Common.Fabric.Services.IKoreIdService>().Object);
             var result = await service.SeedShadowLedgerAsync(new UniversalLedgerBridgeRequest
             {
                 KoreId = recordId, CorrelationId = Guid.NewGuid().ToString()
@@ -182,16 +185,16 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
             http.VerifyNoOtherCalls();
         }
 
-        await using var reader = new NpgsqlConnection(connectionString);
+        await using var reader = KoreDb.CreateResolved(connectionString);
         await reader.OpenAsync();
-        await using var command = new NpgsqlCommand("""
+        await using var command = reader.Command(KoreDb.Sql("""
             SELECT entry."EntryId", entry."CreatedAt", frozen."FrozenAt",
                    entry."EntryType", entry."Amount", entry."Currency"
             FROM "ShadowLedgerEntries" AS entry
             JOIN "LedgerFrozenKoreIds" AS frozen ON frozen."KoreId" = entry."KoreId"
             WHERE entry."KoreId" = @koreId
-            """, reader);
-        command.Parameters.AddWithValue("koreId", recordId);
+            """, null, "korenet_fabric"));
+        command.AddParam("koreId", recordId);
         await using var rows = await command.ExecuteReaderAsync();
         Assert.True(await rows.ReadAsync());
         Assert.Equal(entryId, rows.GetString(0));
@@ -258,7 +261,8 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
         var service = new UniversalBlockchainLedgerBridgeService(
             database, chain.Object, blockchain.Object, bus.Object, audit.Object,
             lick.Object, http.Object, configuration, new HttpContextAccessor(),
-            NullLogger<UniversalBlockchainLedgerBridgeService>.Instance);
+            NullLogger<UniversalBlockchainLedgerBridgeService>.Instance,
+            new Mock<global::Common.Fabric.Services.IKoreIdService>().Object);
         var request = new UniversalLedgerBridgeRequest
         {
             KoreId = recordId, CorrelationId = "local-freeze-characterization"
