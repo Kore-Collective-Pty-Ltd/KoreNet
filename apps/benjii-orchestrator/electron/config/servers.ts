@@ -174,11 +174,11 @@ export const KORENET_MCP_SERVERS: McpServerSpec[] = [
     description: 'Gated state-changing runbooks — requires CONFIRM RUNBOOK EXECUTION phrase + PNR preflight.',
   },
   {
-    id: 'postgres',
-    label: 'PostgreSQL (read-only)',
-    entry: 'Tools/mcp-postgres-server/dist/index.js',
+    id: 'sql',
+    label: 'Azure SQL (read-only)',
+    entry: 'Tools/mcp-sql-server/dist/index.js',
     readOnly: true,
-    description: 'Read-only parameterized SELECT + schema discovery (query/listSchemas/listTables/describeTable).',
+    description: 'Read-only parameterized SELECT + schema discovery against KoreNetProd (query/listSchemas/listTables/describeTable). Replaces retired mcp-postgres.',
   },
   {
     id: 'fabric-proxy',
