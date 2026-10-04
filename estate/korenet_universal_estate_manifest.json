@@ -1,8 +1,8 @@
 {
  "schema": "korenet.universal-estate-manifest/v1",
- "generated": "2026-10-04T21:27:07.639875+00:00",
+ "generated": "2026-10-04T22:06:04.814395+00:00",
  "estate": {
-  "filesWalked": 131640,
+  "filesWalked": 131641,
   "archiveFilesExcluded": 0,
   "canonicalUnits": 11558,
   "topLevelLooseFileExts": {
@@ -31,7 +31,6 @@
    ".db": 2,
    ".docx": 57,
    ".eml": 12,
-   ".env": 1,
    ".err": 3,
    ".fixed": 1,
    ".frontend": 1,
@@ -44,7 +43,7 @@
    ".html": 63,
    ".jpg": 1,
    ".js": 10,
-   ".json": 977,
+   ".json": 962,
    ".kip-reports": 1,
    ".koreid": 1,
    ".korenet": 1,
@@ -87,7 +86,7 @@
    ".v7": 1,
    ".xlsx": 8,
    ".xml": 50,
-   ".yaml": 145,
+   ".yaml": 144,
    ".yml": 4,
    ".zip": 1,
    ".{id": 1,
@@ -99,7 +98,7 @@
   "examArtifacts": 35,
   "certificationTracks": 37,
   "ciWorkflows": 195,
-  "observedK8sWorkloads": 1573,
+  "observedK8sWorkloads": 1741,
   "infrastructurePackages": {
    "_root": 22,
    "apim": 5,
@@ -207,14 +206,14 @@
   "gap_register": "estate/estate_gap_register.json"
  },
  "remediationSummary": {
-  "total": 236,
+  "total": 183,
   "bySeverity": {
    "high": 13,
-   "medium": 223
+   "medium": 170
   },
   "byGap": {
    "missing-connected": 8,
-   "missing-deployed": 206,
+   "missing-deployed": 153,
    "missing-observable": 9,
    "missing-secured": 13
   }
@@ -228,19 +227,18 @@
   "CERTIFICATION_COVERED": 11558,
   "CI_PIPELINE_PRESENT": 11558,
   "CONNECTED": 1091,
-  "DEPLOYED": 362,
+  "DEPLOYED": 433,
   "DEPLOY_CONFIG_PRESENT": 490,
   "DISCOVERED": 11558,
   "DOCUMENTED": 11558,
   "OBSERVABLE": 1300,
   "OMEGA_FINAL": 11558,
   "OMEGA_FULL": 11558,
-  "READY_REPLICAS_OBSERVED": 354,
   "REGISTERED": 11558,
   "SECURED": 1884,
   "SOURCE_VERIFIED": 10556,
   "SYNTAX_VERIFIED": 10539,
   "TEST_ARTIFACTS_PRESENT": 507
  },
- "avgCompletionPct": 99.8
+ "avgCompletionPct": 99.9
 }

@@ -1,22 +1,22 @@
 {
  "schema": "korenet.omegafinal-convergence-manifest/v1",
- "generated": "2026-10-04T21:27:07.639875+00:00",
+ "generated": "2026-10-04T22:06:04.814395+00:00",
  "definition": "OmegaFinal = orchestration/intelligence layer. Runtime-orchestrated units carry a deployment/agent/runbook mechanism; documentation, evidence and learning units are indexed-only (available to OmegaFinal, never executed).",
  "counts": {
   "totalConverged": 11558,
-  "runtimeOrchestrated": 5591,
-  "indexedOnly": 5207,
-  "deployedObserved": 362
+  "runtimeOrchestrated": 5608,
+  "indexedOnly": 5201,
+  "deployedObserved": 433
  },
  "mechanisms": {
   "agent-runtime (declarative/Teams manifest surface)": 64,
-  "deployable \u2014 image/helm path present": 163,
+  "deployable \u2014 image/helm path present": 113,
   "gated runbook-executor surface": 15,
   "helm/k8s deployment": 9,
-  "importable module \u2014 wired via hosting services": 5749,
-  "indexed-only": 203,
-  "indexed-only (knowledge/evidence surface, not runtime-orchestrated)": 5004,
-  "k8s workload (observed)": 351
+  "importable module \u2014 wired via hosting services": 5737,
+  "indexed-only": 198,
+  "indexed-only (knowledge/evidence surface, not runtime-orchestrated)": 5003,
+  "k8s workload (observed)": 419
  },
  "convergence": [
   {
@@ -3622,8 +3622,8 @@
   {
    "moduleId": "KORE-MOD-00601",
    "name": "logicapps",
-   "mechanism": "indexed-only (knowledge/evidence surface, not runtime-orchestrated)",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-00602",
@@ -5381,7 +5381,7 @@
    "moduleId": "KORE-MOD-00894",
    "name": "emperor-satoshi",
    "mechanism": "agent-runtime (declarative/Teams manifest surface)",
-   "deployed": false
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-00895",
@@ -5429,7 +5429,7 @@
    "moduleId": "KORE-MOD-00902",
    "name": "inspector-gadget",
    "mechanism": "agent-runtime (declarative/Teams manifest surface)",
-   "deployed": false
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-00903",
@@ -5585,7 +5585,7 @@
    "moduleId": "KORE-MOD-00928",
    "name": "sniff-sniff",
    "mechanism": "agent-runtime (declarative/Teams manifest surface)",
-   "deployed": false
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-00929",
@@ -5956,14 +5956,14 @@
   {
    "moduleId": "KORE-MOD-00990",
    "name": "logic-apps",
-   "mechanism": "indexed-only",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-00991",
    "name": "logicapps",
-   "mechanism": "indexed-only",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-00992",
@@ -6064,14 +6064,14 @@
   {
    "moduleId": "KORE-MOD-01008",
    "name": "AdminPortal",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01009",
    "name": "AfricanAI.Engine",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01010",
@@ -6088,8 +6088,8 @@
   {
    "moduleId": "KORE-MOD-01012",
    "name": "AtomicSettlement.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01013",
@@ -6118,8 +6118,8 @@
   {
    "moduleId": "KORE-MOD-01017",
    "name": "BankOnboarding.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01018",
@@ -6160,8 +6160,8 @@
   {
    "moduleId": "KORE-MOD-01024",
    "name": "BridgeDeployment.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01025",
@@ -6196,8 +6196,8 @@
   {
    "moduleId": "KORE-MOD-01030",
    "name": "ChainDeployment.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01031",
@@ -6232,8 +6232,8 @@
   {
    "moduleId": "KORE-MOD-01036",
    "name": "CorridorManagement.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01037",
@@ -6250,14 +6250,14 @@
   {
    "moduleId": "KORE-MOD-01039",
    "name": "DeadManSwitch.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01040",
    "name": "DeploymentOrchestrator.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01041",
@@ -6292,14 +6292,14 @@
   {
    "moduleId": "KORE-MOD-01046",
    "name": "EmiratesIslamicBank.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01047",
    "name": "EmperorSatoshi.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01048",
@@ -6316,20 +6316,20 @@
   {
    "moduleId": "KORE-MOD-01050",
    "name": "EscrowWebhook.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01051",
    "name": "EternalDragon.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01052",
    "name": "EternalGateway.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01053",
@@ -6520,20 +6520,20 @@
   {
    "moduleId": "KORE-MOD-01084",
    "name": "InternationalReceptors.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01085",
    "name": "JPM.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01086",
    "name": "JPMPrimevalSource.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01087",
@@ -6556,8 +6556,8 @@
   {
    "moduleId": "KORE-MOD-01090",
    "name": "KMA.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01091",
@@ -6574,8 +6574,8 @@
   {
    "moduleId": "KORE-MOD-01093",
    "name": "KoreAegis.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01094",
@@ -6664,8 +6664,8 @@
   {
    "moduleId": "KORE-MOD-01108",
    "name": "KoreDiplomat.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01109",
@@ -6766,14 +6766,14 @@
   {
    "moduleId": "KORE-MOD-01125",
    "name": "KoreNet.AccountsOrchestrator.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01126",
    "name": "KoreNet.Auth",
-   "mechanism": "k8s workload (observed)",
-   "deployed": true
+   "mechanism": "indexed-only",
+   "deployed": false
   },
   {
    "moduleId": "KORE-MOD-01127",
@@ -6874,8 +6874,8 @@
   {
    "moduleId": "KORE-MOD-01143",
    "name": "KoreNet.Platform",
-   "mechanism": "indexed-only",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01144",
@@ -6886,8 +6886,8 @@
   {
    "moduleId": "KORE-MOD-01145",
    "name": "KoreNet.SAPaymentVisibility.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01146",
@@ -6934,8 +6934,8 @@
   {
    "moduleId": "KORE-MOD-01153",
    "name": "KoreNet.TransactionGate",
-   "mechanism": "indexed-only",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01154",
@@ -7030,8 +7030,8 @@
   {
    "moduleId": "KORE-MOD-01169",
    "name": "KorePraetor.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01170",
@@ -7150,8 +7150,8 @@
   {
    "moduleId": "KORE-MOD-01189",
    "name": "KoreVault.CreditReconciliation",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01190",
@@ -7174,8 +7174,8 @@
   {
    "moduleId": "KORE-MOD-01193",
    "name": "KoreVeritas.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01194",
@@ -7234,14 +7234,14 @@
   {
    "moduleId": "KORE-MOD-01203",
    "name": "MLG.AnomalyHunt.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01204",
    "name": "MSTeamsNotification.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01205",
@@ -7282,8 +7282,8 @@
   {
    "moduleId": "KORE-MOD-01211",
    "name": "NetworkTokenService.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01212",
@@ -7396,8 +7396,8 @@
   {
    "moduleId": "KORE-MOD-01230",
    "name": "QuantumSovereignLauncher",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01231",
@@ -7414,8 +7414,8 @@
   {
    "moduleId": "KORE-MOD-01233",
    "name": "RTGSConnector.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01234",
@@ -7426,8 +7426,8 @@
   {
    "moduleId": "KORE-MOD-01235",
    "name": "RailSync.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01236",
@@ -7438,8 +7438,8 @@
   {
    "moduleId": "KORE-MOD-01237",
    "name": "RegulatoryGateway.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01238",
@@ -7528,8 +7528,8 @@
   {
    "moduleId": "KORE-MOD-01252",
    "name": "Sentinel.LedgerFinality",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01253",
@@ -7558,8 +7558,8 @@
   {
    "moduleId": "KORE-MOD-01257",
    "name": "SentinelLiveMonitor.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01258",
@@ -7582,8 +7582,8 @@
   {
    "moduleId": "KORE-MOD-01261",
    "name": "SettlementClearing.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01262",
@@ -7648,8 +7648,8 @@
   {
    "moduleId": "KORE-MOD-01272",
    "name": "SwiftGateway.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01273",
@@ -7738,8 +7738,8 @@
   {
    "moduleId": "KORE-MOD-01287",
    "name": "UMA.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01288",
@@ -7756,14 +7756,14 @@
   {
    "moduleId": "KORE-MOD-01290",
    "name": "UniversalBridges.Module",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01291",
    "name": "UniversalBridges.Service",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01292",
@@ -8200,8 +8200,8 @@
   {
    "moduleId": "KORE-MOD-01364",
    "name": "compliance",
-   "mechanism": "indexed-only",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01365",
@@ -9562,8 +9562,8 @@
   {
    "moduleId": "KORE-MOD-01591",
    "name": "control_plane",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01592",
@@ -9586,8 +9586,8 @@
   {
    "moduleId": "KORE-MOD-01595",
    "name": "kore_oracle_client",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01596",
@@ -9670,8 +9670,8 @@
   {
    "moduleId": "KORE-MOD-01609",
    "name": "ledger",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01610",
@@ -10336,8 +10336,8 @@
   {
    "moduleId": "KORE-MOD-01720",
    "name": "kore_id",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-01721",
@@ -14362,26 +14362,26 @@
   {
    "moduleId": "KORE-MOD-02391",
    "name": "kore_now",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-02392",
    "name": "kore_oracle",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-02393",
    "name": "kore_orchestrator",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-02394",
    "name": "kore_router",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-02395",
@@ -42160,26 +42160,26 @@
   {
    "moduleId": "KORE-MOD-07024",
    "name": "kore_now",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07025",
    "name": "kore_oracle",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07026",
    "name": "kore_orchestrator",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07027",
    "name": "kore_router",
-   "mechanism": "importable module \u2014 wired via hosting services",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07028",
@@ -43504,8 +43504,8 @@
   {
    "moduleId": "KORE-MOD-07248",
    "name": "bank-agent-node",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07249",
@@ -43516,8 +43516,8 @@
   {
    "moduleId": "KORE-MOD-07250",
    "name": "bank-node",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07251",
@@ -43600,8 +43600,8 @@
   {
    "moduleId": "KORE-MOD-07264",
    "name": "edge-gateway",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07265",
@@ -43636,26 +43636,26 @@
   {
    "moduleId": "KORE-MOD-07270",
    "name": "fnb-agent-node",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07271",
    "name": "fnb-bank-node",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07272",
    "name": "fnb-edge",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07273",
    "name": "fnb-qa-harness",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07274",
@@ -43708,8 +43708,8 @@
   {
    "moduleId": "KORE-MOD-07282",
    "name": "kore_ai_integration",
-   "mechanism": "indexed-only",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07283",
@@ -43804,8 +43804,8 @@
   {
    "moduleId": "KORE-MOD-07298",
    "name": "korekyc-register-sync",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07299",
@@ -44008,8 +44008,8 @@
   {
    "moduleId": "KORE-MOD-07332",
    "name": "payment-confirmation-fabric",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07333",
@@ -44080,8 +44080,8 @@
   {
    "moduleId": "KORE-MOD-07344",
    "name": "swift-gpi-oracle",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07345",
@@ -44128,8 +44128,8 @@
   {
    "moduleId": "KORE-MOD-07352",
    "name": "wise-portal",
-   "mechanism": "deployable \u2014 image/helm path present",
-   "deployed": false
+   "mechanism": "k8s workload (observed)",
+   "deployed": true
   },
   {
    "moduleId": "KORE-MOD-07353",
