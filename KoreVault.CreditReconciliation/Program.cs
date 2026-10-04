@@ -3,6 +3,7 @@ using KoreVault.CreditReconciliation.Infrastructure;
 using KoreVault.CreditReconciliation.Services;
 using Npgsql;
 using Serilog;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,7 +55,7 @@ builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
 builder.Configuration["ConnectionStrings:PostgresConnection"] = connectionString;
 
 builder.Services.AddDbContext<CreditReconciliationDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseKoreDb(connectionString, builder.Configuration));
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<CreditReconciliationDbContext>();
@@ -118,12 +119,14 @@ catch (Exception ex)
 
 Log.Information("KoreVault Credit Reconciliation System v2.0 starting...");
 Log.Information("Environment: {Environment}", app.Environment.EnvironmentName);
-var dbTarget = new NpgsqlConnectionStringBuilder(connectionString);
+var dbTarget = new System.Data.Common.DbConnectionStringBuilder { ConnectionString = connectionString };
+string? DbValue(params string[] keys) =>
+    keys.Select(k => dbTarget.TryGetValue(k, out var v) ? v as string : null)
+        .FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
 Log.Information(
-    "Database target: Host={Host};Port={Port};Database={Database};Username={Username}",
-    dbTarget.Host,
-    dbTarget.Port,
-    dbTarget.Database,
-    dbTarget.Username);
+    "Database target: Host={Host};Database={Database};Username={Username}",
+    DbValue("Host", "Server", "Data Source"),
+    DbValue("Database", "Initial Catalog"),
+    DbValue("Username", "User ID", "UID"));
 
 app.Run();

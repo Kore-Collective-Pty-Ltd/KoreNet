@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Channel.SA.Infrastructure.Persistence;
 
@@ -12,7 +13,7 @@ public class DesignTimeChannelDbContextFactory : IDesignTimeDbContextFactory<Cha
                  ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
                  ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Channel_SA_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
         var opts = new DbContextOptionsBuilder<ChannelDbContext>()
-            .UseNpgsql(cs)
+            .UseKoreDb(cs)
             .Options;
         return new ChannelDbContext(opts);
     }

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace ALIE.Module.Data;
 
@@ -13,7 +14,10 @@ public sealed class DesignTimeAlieDbContextFactory : IDesignTimeDbContextFactory
             ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
                 "Set ALIE_DB_CONNECTION_STRING or POSTGRES_CONNECTION_STRING for EF migrations.");
-        optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
+        optionsBuilder.UseKoreDb(connectionString, npgsql: npgsqlOptions =>
+        {
+            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie");
+        }, sqlserver: npgsqlOptions =>
         {
             npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie");
         });

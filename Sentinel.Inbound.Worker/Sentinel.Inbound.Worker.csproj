@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Sentinel.Inbound.Module\Sentinel.Inbound.Module.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

@@ -2,6 +2,7 @@ using System.Data.Common;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Options;
 using Npgsql;
+using KoreNet.Common.Persistence;
 
 namespace MicrosoftFabric.Integration.Module.Services;
 
@@ -43,7 +44,7 @@ public sealed class PostgresLedgerConnectionFactory : IPostgresLedgerConnectionF
 
     public async Task<DbConnection> OpenAsync(CancellationToken cancellationToken)
     {
-        var connection = new NpgsqlConnection(_options.ConnectionString);
+        var connection = KoreDb.CreateResolved(_options.ConnectionString);
         await connection.OpenAsync(cancellationToken);
         return connection;
     }
@@ -93,7 +94,7 @@ public sealed class PostgresLedgerReader : IPostgresLedgerReader
     {
         await using var connection = await _connectionFactory.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
-        command.CommandText = ReconciliationQuery;
+        command.CommandText = KoreDb.Sql(ReconciliationQuery, null, null);
         command.CommandTimeout = 30;
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken))
