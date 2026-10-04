@@ -42,7 +42,10 @@ import asyncpg
 import msal
 import requests
 
-from korenet_auth import register_auth, require_role  # noqa: E402 — local module before shared/
+from korenet_auth import (  # noqa: E402 — local module before shared/
+    register_auth,
+    require_role,
+)
 
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 _app_dir = _os.path.dirname(__file__)
@@ -50,12 +53,19 @@ if _app_dir not in _sys.path:
     _sys.path.insert(0, _app_dir)
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-from portal_sync_contract import build_sync_summary, sync_http_status  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
+from forensic_pack import generate_forensic_pack  # noqa: E402
 from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
 from payroll_card_vault_policy import normalize_employee_kore_id  # noqa: E402
+from portal_sovereign_profile import (  # noqa: E402
+    build_sovereign_ui_config,
+    get_omega777_frameworks,
+    merge_health_payload,
+    render_sovereign_banner_html,
+)
+from portal_sync_contract import build_sync_summary, sync_http_status  # noqa: E402
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -69,14 +79,6 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
-from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
-from portal_sovereign_profile import (  # noqa: E402
-    build_sovereign_ui_config,
-    get_omega777_frameworks,
-    merge_health_payload,
-    render_sovereign_banner_html,
-)
-from forensic_pack import generate_forensic_pack  # noqa: E402
 
 # ───────────────────────────── App Setup ─────────────────────────────
 
@@ -101,6 +103,7 @@ register_ai_chat_popout(app, brand="KoreNation Sovereign CRM", service="crm-port
 # UX enhancement layer (fail-safe: degrade, but never silently)
 try:
     from ux_enhancements import register_ux  # noqa: E402
+
     register_ux(app, service_name="KoreNation Sovereign CRM")
 except Exception:
     log.exception(
@@ -155,6 +158,7 @@ register_ecosystem_wiring(app)
 from monetisation import register_monetisation  # noqa: E402
 
 # ─────────────────────────── Configuration ──────────────────────────────────
+
 
 def _crm_pg_dsn_from_env() -> Optional[str]:
     """Normalize KORENET_CRM_PG_CONNECTION_STRING (ADO or libpq) for asyncpg."""
@@ -2236,7 +2240,11 @@ def api_apex_integration_status():
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "sovereign_profile": profile,
             "peers": {
-                "ncd_portal": {"url": ncd_public, "reachable": bool(ncd_peer), "payload": ncd_peer or {}},
+                "ncd_portal": {
+                    "url": ncd_public,
+                    "reachable": bool(ncd_peer),
+                    "payload": ncd_peer or {},
+                },
                 "korenet_api": {
                     "url": os.environ.get("KORENET_API_URL", ""),
                     "reachable": api_health.get("status") == "healthy",
@@ -2529,7 +2537,9 @@ CASE_DESKS = {
     },
     "TREASURY_OPS": {
         "label": "Treasury / Liquidity Ops Desk",
-        "email": os.environ.get("CRM_TREASURY_OPS_DESK_EMAIL", "acbliquidityops@korenet.cloud"),
+        "email": os.environ.get(
+            "CRM_TREASURY_OPS_DESK_EMAIL", "acbliquidityops@korenet.cloud"
+        ),
         "team": "Treasury Ops",
     },
     "SUPPORT": {
@@ -2550,26 +2560,71 @@ CASE_DESKS = {
 }
 
 _DESK_ALIASES = {
-    "OPS": "OPS", "OPERATIONS": "OPS", "FLEET": "OPS", "FLEETOPS": "OPS", "INCIDENT": "OPS",
-    "TREASURY": "TREASURY_OPS", "TREASURY_OPS": "TREASURY_OPS", "TREASURYOPS": "TREASURY_OPS",
-    "LIQUIDITY": "TREASURY_OPS", "LIQUIDITY_OPS": "TREASURY_OPS", "LIQUIDITYOPS": "TREASURY_OPS",
-    "SUPPORT": "SUPPORT", "HELP": "SUPPORT", "HELPDESK": "SUPPORT", "CS": "SUPPORT",
-    "DEV": "DEV", "DEVELOPMENT": "DEV", "ENGINEERING": "DEV", "ENG": "DEV",
-    "GBCC": "GBCC", "GLOBALBANK": "GBCC", "CLEARING": "GBCC", "CORRESPONDENT": "GBCC",
+    "OPS": "OPS",
+    "OPERATIONS": "OPS",
+    "FLEET": "OPS",
+    "FLEETOPS": "OPS",
+    "INCIDENT": "OPS",
+    "TREASURY": "TREASURY_OPS",
+    "TREASURY_OPS": "TREASURY_OPS",
+    "TREASURYOPS": "TREASURY_OPS",
+    "LIQUIDITY": "TREASURY_OPS",
+    "LIQUIDITY_OPS": "TREASURY_OPS",
+    "LIQUIDITYOPS": "TREASURY_OPS",
+    "SUPPORT": "SUPPORT",
+    "HELP": "SUPPORT",
+    "HELPDESK": "SUPPORT",
+    "CS": "SUPPORT",
+    "DEV": "DEV",
+    "DEVELOPMENT": "DEV",
+    "ENGINEERING": "DEV",
+    "ENG": "DEV",
+    "GBCC": "GBCC",
+    "GLOBALBANK": "GBCC",
+    "CLEARING": "GBCC",
+    "CORRESPONDENT": "GBCC",
 }
 
 _CATEGORY_DESK = {
-    "PAYMENT": "TREASURY_OPS", "PAYMENTS": "TREASURY_OPS", "SETTLEMENT": "TREASURY_OPS",
-    "RECON": "TREASURY_OPS", "RECONCILIATION": "TREASURY_OPS", "LIQUIDITY": "TREASURY_OPS",
-    "TREASURY": "TREASURY_OPS", "NOSTRO": "TREASURY_OPS", "VAULT": "TREASURY_OPS",
-    "FX": "TREASURY_OPS", "SWIFT": "TREASURY_OPS",
-    "INCIDENT": "OPS", "OUTAGE": "OPS", "INFRA": "OPS", "INFRASTRUCTURE": "OPS",
-    "OPERATIONS": "OPS", "SLA": "OPS", "MONITORING": "OPS", "NETWORK": "OPS",
-    "BUG": "DEV", "DEFECT": "DEV", "FEATURE": "DEV", "DEPLOY": "DEV", "DEPLOYMENT": "DEV",
-    "DEVELOPMENT": "DEV", "API": "DEV", "INTEGRATION": "DEV", "ENHANCEMENT": "DEV",
-    "SUPPORT": "SUPPORT", "ACCOUNT": "SUPPORT", "ONBOARDING": "SUPPORT", "KYC": "SUPPORT",
-    "BILLING": "SUPPORT", "QUERY": "SUPPORT", "GENERAL": "SUPPORT",
-    "GBCC": "GBCC", "CLEARING": "GBCC", "CORRESPONDENT": "GBCC", "GLOBALBANK": "GBCC",
+    "PAYMENT": "TREASURY_OPS",
+    "PAYMENTS": "TREASURY_OPS",
+    "SETTLEMENT": "TREASURY_OPS",
+    "RECON": "TREASURY_OPS",
+    "RECONCILIATION": "TREASURY_OPS",
+    "LIQUIDITY": "TREASURY_OPS",
+    "TREASURY": "TREASURY_OPS",
+    "NOSTRO": "TREASURY_OPS",
+    "VAULT": "TREASURY_OPS",
+    "FX": "TREASURY_OPS",
+    "SWIFT": "TREASURY_OPS",
+    "INCIDENT": "OPS",
+    "OUTAGE": "OPS",
+    "INFRA": "OPS",
+    "INFRASTRUCTURE": "OPS",
+    "OPERATIONS": "OPS",
+    "SLA": "OPS",
+    "MONITORING": "OPS",
+    "NETWORK": "OPS",
+    "BUG": "DEV",
+    "DEFECT": "DEV",
+    "FEATURE": "DEV",
+    "DEPLOY": "DEV",
+    "DEPLOYMENT": "DEV",
+    "DEVELOPMENT": "DEV",
+    "API": "DEV",
+    "INTEGRATION": "DEV",
+    "ENHANCEMENT": "DEV",
+    "SUPPORT": "SUPPORT",
+    "ACCOUNT": "SUPPORT",
+    "ONBOARDING": "SUPPORT",
+    "KYC": "SUPPORT",
+    "BILLING": "SUPPORT",
+    "QUERY": "SUPPORT",
+    "GENERAL": "SUPPORT",
+    "GBCC": "GBCC",
+    "CLEARING": "GBCC",
+    "CORRESPONDENT": "GBCC",
+    "GLOBALBANK": "GBCC",
 }
 
 _CASE_STATUSES = ("OPEN", "IN_PROGRESS", "ON_HOLD", "RESOLVED", "CLOSED", "CANCELLED")
@@ -2608,7 +2663,9 @@ def _route_desk(desk, category, kind):
 
 def _sla_hours(priority, severity=None):
     if severity:
-        return {"SEV1": 1, "SEV2": 4, "SEV3": 24, "SEV4": 72}.get(str(severity).upper(), 24)
+        return {"SEV1": 1, "SEV2": 4, "SEV3": 24, "SEV4": 72}.get(
+            str(severity).upper(), 24
+        )
     return {"CRITICAL": 1, "URGENT": 2, "HIGH": 8, "MEDIUM": 24, "LOW": 72}.get(
         str(priority).upper(), 24
     )
@@ -2635,15 +2692,23 @@ async def _add_case_event(conn, case_id, event_type, body, actor, meta=None):
     await conn.execute(
         """INSERT INTO crm_case_events (case_id, event_type, body, actor, meta)
            VALUES ($1,$2,$3,$4,$5::jsonb)""",
-        case_id, event_type, body, actor, json.dumps(meta or {}, default=str),
+        case_id,
+        event_type,
+        body,
+        actor,
+        json.dumps(meta or {}, default=str),
     )
 
 
 async def _resolve_case_row(conn, cid):
     try:
-        return await conn.fetchrow("SELECT * FROM crm_cases WHERE id=$1", uuid.UUID(str(cid)))
+        return await conn.fetchrow(
+            "SELECT * FROM crm_cases WHERE id=$1", uuid.UUID(str(cid))
+        )
     except (ValueError, AttributeError, TypeError):
-        return await conn.fetchrow("SELECT * FROM crm_cases WHERE reference=$1", str(cid))
+        return await conn.fetchrow(
+            "SELECT * FROM crm_cases WHERE reference=$1", str(cid)
+        )
 
 
 def _case_email_html(case, event, actor, note=None):
@@ -2678,14 +2743,22 @@ def _case_email_html(case, event, actor, note=None):
 
 def _notify_desk_email(case, event, actor, note=None):
     try:
-        if str(os.environ.get("CRM_CASE_EMAIL_NOTIFY", "true")).lower() not in ("1", "true", "yes", "on"):
+        if str(os.environ.get("CRM_CASE_EMAIL_NOTIFY", "true")).lower() not in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        ):
             return
         to = case.get("desk_email") or _desk_email(case.get("desk"))
         if not to:
             return
         token = _get_graph_token()
         if not token:
-            log.info("CRM case notify: no Graph token, skipping email for %s", case.get("reference"))
+            log.info(
+                "CRM case notify: no Graph token, skipping email for %s",
+                case.get("reference"),
+            )
             return
         sender = _required_mail_sender_upn()
         recipients = [{"emailAddress": {"address": to}}]
@@ -2697,7 +2770,10 @@ def _notify_desk_email(case, event, actor, note=None):
         payload = {
             "message": {
                 "subject": subject,
-                "body": {"contentType": "HTML", "content": _case_email_html(case, event, actor, note)},
+                "body": {
+                    "contentType": "HTML",
+                    "content": _case_email_html(case, event, actor, note),
+                },
                 "toRecipients": recipients,
                 "ccRecipients": cc,
             },
@@ -2705,7 +2781,9 @@ def _notify_desk_email(case, event, actor, note=None):
         }
         _graph_post(f"/users/{sender}/sendMail", payload, token)
     except Exception as exc:
-        log.warning("CRM case desk email skipped for %s: %s", case.get("reference"), exc)
+        log.warning(
+            "CRM case desk email skipped for %s: %s", case.get("reference"), exc
+        )
 
 
 def _notify_case_teams(case, event, actor, note=None):
@@ -2740,6 +2818,7 @@ def _publish_case_eventbus(payload, subject, *, topic=None, identity_only=False)
     topic = topic or os.getenv("CRM_CASE_EVENTBUS_TOPIC", "crm-case-events")
     try:
         from contextlib import ExitStack
+
         from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
         with ExitStack() as resources:
@@ -2747,8 +2826,12 @@ def _publish_case_eventbus(payload, subject, *, topic=None, identity_only=False)
                 from azure.identity import DefaultAzureCredential
 
                 credential = resources.enter_context(DefaultAzureCredential())
-                client = ServiceBusClient(fully_qualified_namespace=namespace, credential=credential,
-                                          retry_total=2, socket_timeout=5)
+                client = ServiceBusClient(
+                    fully_qualified_namespace=namespace,
+                    credential=credential,
+                    retry_total=2,
+                    socket_timeout=5,
+                )
             else:
                 client = ServiceBusClient.from_connection_string(conn)
             resources.enter_context(client)
@@ -2765,9 +2848,18 @@ def _publish_case_eventbus(payload, subject, *, topic=None, identity_only=False)
                 )
         return "delivered"
     except Exception as exc:
-        log.warning(json.dumps({"eventType": "crm.eventbus.publish.failed", "subject": subject,
-                    "correlationId": payload.get("correlationId"), "severity": "HIGH",
-                    "source": "crm-portal", "errorType": type(exc).__name__}))
+        log.warning(
+            json.dumps(
+                {
+                    "eventType": "crm.eventbus.publish.failed",
+                    "subject": subject,
+                    "correlationId": payload.get("correlationId"),
+                    "severity": "HIGH",
+                    "source": "crm-portal",
+                    "errorType": type(exc).__name__,
+                }
+            )
+        )
         return "failed"
 
 
@@ -2808,7 +2900,9 @@ def _cases_list(kind_filter=None):
     q = request.args.get("q", "")
     overdue = str(request.args.get("overdue", "")).lower() in ("1", "true", "yes")
     page = max(1, int(request.args.get("page", 1)))
-    page_size = min(200, int(request.args.get("limit") or request.args.get("page_size", "50")))
+    page_size = min(
+        200, int(request.args.get("limit") or request.args.get("page_size", "50"))
+    )
     offset = (page - 1) * page_size
     kind_arg = (request.args.get("kind") or kind_filter or "").upper()
 
@@ -2817,31 +2911,56 @@ def _cases_list(kind_filter=None):
         params = []
         i = 1
         if kind_arg in ("CASE", "INCIDENT"):
-            clauses.append(f"kind = ${i}"); params.append(kind_arg); i += 1
+            clauses.append(f"kind = ${i}")
+            params.append(kind_arg)
+            i += 1
         if desk:
-            clauses.append(f"desk = ${i}"); params.append(desk); i += 1
+            clauses.append(f"desk = ${i}")
+            params.append(desk)
+            i += 1
         if status in _CASE_STATUSES:
-            clauses.append(f"status = ${i}"); params.append(status); i += 1
+            clauses.append(f"status = ${i}")
+            params.append(status)
+            i += 1
         if priority in _CASE_PRIORITIES:
-            clauses.append(f"priority = ${i}"); params.append(priority); i += 1
+            clauses.append(f"priority = ${i}")
+            params.append(priority)
+            i += 1
         if assignee:
-            clauses.append(f"assignee_email = ${i}"); params.append(assignee); i += 1
+            clauses.append(f"assignee_email = ${i}")
+            params.append(assignee)
+            i += 1
         if overdue:
-            clauses.append("status NOT IN ('RESOLVED','CLOSED','CANCELLED') AND sla_due_at < NOW()")
+            clauses.append(
+                "status NOT IN ('RESOLVED','CLOSED','CANCELLED') AND sla_due_at < NOW()"
+            )
         if q:
-            clauses.append(f"(reference ILIKE ${i} OR subject ILIKE ${i} OR description ILIKE ${i})")
-            params.append(f"%{q}%"); i += 1
+            clauses.append(
+                f"(reference ILIKE ${i} OR subject ILIKE ${i} OR description ILIKE ${i})"
+            )
+            params.append(f"%{q}%")
+            i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_cases WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_cases WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"SELECT * FROM crm_cases WHERE {where} ORDER BY "
                 f"CASE status WHEN 'OPEN' THEN 0 WHEN 'IN_PROGRESS' THEN 1 WHEN 'ON_HOLD' THEN 2 "
                 f"ELSE 3 END, created_at DESC LIMIT ${i} OFFSET ${i+1}",
-                *params, page_size, offset,
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "cases": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "cases": data,
+        }
 
     return jsonify(run_async(_q()))
 
@@ -2856,10 +2975,12 @@ def _cases_create(default_kind):
         kind = default_kind
     category = body.get("category")
     desk = _route_desk(body.get("desk"), category, kind)
-    priority = (body.get("priority") or ("HIGH" if kind == "INCIDENT" else "MEDIUM")).upper()
+    priority = (
+        body.get("priority") or ("HIGH" if kind == "INCIDENT" else "MEDIUM")
+    ).upper()
     if priority not in _CASE_PRIORITIES:
         priority = "MEDIUM"
-    severity = (body.get("severity") or None)
+    severity = body.get("severity") or None
     if severity:
         severity = str(severity).upper()
     ref = _gen_case_reference(kind)
@@ -2885,15 +3006,37 @@ def _cases_create(default_kind):
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'OPEN',$9,$10,$11,$12,$13,$14,$15,$16,
                            NOW() + ($17 || ' hours')::interval, $18)
                    RETURNING *""",
-                ref, kind, desk, subject, body.get("description"), category, priority, severity,
-                contact_uuid, body.get("requester_email") or body.get("contact_email"),
-                body.get("requester_name"), body.get("assignee_email"), desk_email,
-                correlation_id, body.get("source", "PORTAL"), tags, str(sla_hours), actor,
+                ref,
+                kind,
+                desk,
+                subject,
+                body.get("description"),
+                category,
+                priority,
+                severity,
+                contact_uuid,
+                body.get("requester_email") or body.get("contact_email"),
+                body.get("requester_name"),
+                body.get("assignee_email"),
+                desk_email,
+                correlation_id,
+                body.get("source", "PORTAL"),
+                tags,
+                str(sla_hours),
+                actor,
             )
             await _add_case_event(
-                conn, row["id"], "CREATED",
-                f"{kind.title()} opened on {_desk_label(desk)}", actor,
-                {"desk": desk, "priority": priority, "severity": severity, "slaHours": sla_hours},
+                conn,
+                row["id"],
+                "CREATED",
+                f"{kind.title()} opened on {_desk_label(desk)}",
+                actor,
+                {
+                    "desk": desk,
+                    "priority": priority,
+                    "severity": severity,
+                    "slaHours": sla_hours,
+                },
             )
         return dict(row)
 
@@ -2902,33 +3045,63 @@ def _cases_create(default_kind):
     return jsonify(_serialize_row(data)), 201
 
 
-from operational_forms import OperationalRequestStore, RequestConflict, register_operational_forms
 from banking_review import BankingReviewClient
+from operational_forms import (
+    OperationalRequestStore,
+    RequestConflict,
+    register_operational_forms,
+)
 
 _admin_request_store = OperationalRequestStore(lambda: _pool)
 _banking_review_client = BankingReviewClient()
 
 
 def _admin_request_failure(code, correlation_id):
-    payload = {"eventType": "crm.admin.request.error", "error": code,
-               "correlationId": correlation_id, "causationId": correlation_id,
-               "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
-               "severity": "HIGH", "source": "crm-admin-forms",
-               "timestampUtc": datetime.now(timezone.utc).isoformat()}
+    payload = {
+        "eventType": "crm.admin.request.error",
+        "error": code,
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+        "severity": "HIGH",
+        "source": "crm-admin-forms",
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+    }
     log.error(json.dumps(payload))
-    _publish_case_eventbus(payload, "crm.admin.request.error",
-                           topic="korenet-infrastructure-errors", identity_only=True)
+    _publish_case_eventbus(
+        payload,
+        "crm.admin.request.error",
+        topic="korenet-infrastructure-errors",
+        identity_only=True,
+    )
     webhook = (os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()
     if webhook:
         try:
-            response = requests.post(webhook, json={"text": (
-                f"CRM operational request error: {code}. CorrelationId: {correlation_id}. Human review required."
-            )}, timeout=8)
+            response = requests.post(
+                webhook,
+                json={
+                    "text": (
+                        f"CRM operational request error: {code}. CorrelationId: {correlation_id}. Human review required."
+                    )
+                },
+                timeout=8,
+            )
             response.raise_for_status()
         except requests.RequestException:
-            log.error(json.dumps({**payload, "eventType": "crm.admin.error_alert.failed"}))
-    return jsonify({"error": code, "correlationId": correlation_id,
-                    "outcome": "unknown", "retryWithSameIdempotencyKey": True}), 503
+            log.error(
+                json.dumps({**payload, "eventType": "crm.admin.error_alert.failed"})
+            )
+    return (
+        jsonify(
+            {
+                "error": code,
+                "correlationId": correlation_id,
+                "outcome": "unknown",
+                "retryWithSameIdempotencyKey": True,
+            }
+        ),
+        503,
+    )
 
 
 def _admin_request_notify(request_id):
@@ -2936,38 +3109,67 @@ def _admin_request_notify(request_id):
         detail = run_async(_admin_request_store.detail(request_id))
         if detail is None:
             return _err("Operational request not found", 404)
-        event = {"eventId": request_id, "eventType": "crm.admin.request.submitted",
-                 "correlationId": request_id, "causationId": request_id,
-                 "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
-                 "timestampUtc": datetime.now(timezone.utc).isoformat(),
-                 "requestId": request_id, "reference": detail["reference"],
-                 "desk": detail["desk"], "workflow": detail["request"]["workflow"],
-                 "financialExecution": False}
+        event = {
+            "eventId": request_id,
+            "eventType": "crm.admin.request.submitted",
+            "correlationId": request_id,
+            "causationId": request_id,
+            "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+            "timestampUtc": datetime.now(timezone.utc).isoformat(),
+            "requestId": request_id,
+            "reference": detail["reference"],
+            "desk": detail["desk"],
+            "workflow": detail["request"]["workflow"],
+            "financialExecution": False,
+        }
         delivered = {"eventBus": False, "teams": False}
         for record in detail["events"]:
             if record["eventType"] == "NOTIFICATION_RESULT":
                 for target in delivered:
-                    delivered[target] = delivered[target] or record["meta"].get(target) == "delivered"
+                    delivered[target] = (
+                        delivered[target] or record["meta"].get(target) == "delivered"
+                    )
         report = {"correlationId": request_id, "eventId": request_id}
-        report["eventBus"] = "delivered" if delivered["eventBus"] else _publish_case_eventbus(event, event["eventType"], identity_only=True)
+        report["eventBus"] = (
+            "delivered"
+            if delivered["eventBus"]
+            else _publish_case_eventbus(event, event["eventType"], identity_only=True)
+        )
         webhook = (os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()
         report["teams"] = "delivered" if delivered["teams"] else "not_configured"
         if webhook and not delivered["teams"]:
             try:
-                response = requests.post(webhook, json={"text": (
-                    f"KoreBank request {detail['reference']} awaiting human review. "
-                    f"Desk: {detail['desk']}. CorrelationId: {request_id}. No financial execution. "
-                    f"EventBus publication: {report['eventBus']}."
-                )}, timeout=8)
+                response = requests.post(
+                    webhook,
+                    json={
+                        "text": (
+                            f"KoreBank request {detail['reference']} awaiting human review. "
+                            f"Desk: {detail['desk']}. CorrelationId: {request_id}. No financial execution. "
+                            f"EventBus publication: {report['eventBus']}."
+                        )
+                    },
+                    timeout=8,
+                )
                 response.raise_for_status()
                 report["teams"] = "delivered"
             except requests.RequestException:
                 report["teams"] = "failed"
-                log.error(json.dumps({**event, "eventType": "crm.admin.notification.failed",
-                                      "severity": "HIGH", "source": "crm-admin-forms"}))
-                _publish_case_eventbus({**event, "eventType": "crm.admin.notification.failed"},
-                                       "crm.admin.notification.failed", topic="korenet-infrastructure-errors",
-                                       identity_only=True)
+                log.error(
+                    json.dumps(
+                        {
+                            **event,
+                            "eventType": "crm.admin.notification.failed",
+                            "severity": "HIGH",
+                            "source": "crm-admin-forms",
+                        }
+                    )
+                )
+                _publish_case_eventbus(
+                    {**event, "eventType": "crm.admin.notification.failed"},
+                    "crm.admin.notification.failed",
+                    topic="korenet-infrastructure-errors",
+                    identity_only=True,
+                )
         run_async(_admin_request_store.record_notifications(request_id, report))
         return jsonify(report)
     except Exception:
@@ -2978,9 +3180,14 @@ def _admin_request_submit(command):
     try:
         receipt = run_async(_admin_request_store.submit(command))
     except RequestConflict as exc:
-        return jsonify({"error": str(exc), "correlationId": command["correlationId"]}), 409
+        return (
+            jsonify({"error": str(exc), "correlationId": command["correlationId"]}),
+            409,
+        )
     except Exception:
-        return _admin_request_failure("request_persistence_outcome_unknown", command["correlationId"])
+        return _admin_request_failure(
+            "request_persistence_outcome_unknown", command["correlationId"]
+        )
     return jsonify(receipt), 200 if receipt["replayed"] else 201
 
 
@@ -2993,7 +3200,9 @@ def _admin_request_list():
 
 def _admin_reference_lookup(workflow_key, field_key, query):
     try:
-        return jsonify(run_async(_admin_request_store.lookup(workflow_key, field_key, query)))
+        return jsonify(
+            run_async(_admin_request_store.lookup(workflow_key, field_key, query))
+        )
     except Exception:
         return _admin_request_failure("reference_lookup_unavailable", str(uuid.uuid4()))
 
@@ -3008,17 +3217,29 @@ def _admin_request_detail(request_id):
 
 def _admin_banking_review(request_id, actor, email):
     try:
-        payload = run_async(_admin_request_store.prepare_banking_review(request_id, actor, email))
+        payload = run_async(
+            _admin_request_store.prepare_banking_review(request_id, actor, email)
+        )
         _banking_review_client.check_contract(request_id)
-        existing = run_async(_admin_request_store.claim_banking_review(request_id, actor))
+        existing = run_async(
+            _admin_request_store.claim_banking_review(request_id, actor)
+        )
         if existing is not None:
             return jsonify({**existing, "replayed": True})
         result = _banking_review_client.create(payload, request_id)
         run_async(_admin_request_store.record_banking_review(request_id, actor, result))
-        _publish_case_eventbus({"eventId": "banking-review-" + request_id,
-                               "eventType": "crm.banking.review.created", "correlationId": request_id,
-                               "causationId": request_id, "requestId": result["requestId"],
-                               "financialExecution": False}, "crm.banking.review.created", identity_only=True)
+        _publish_case_eventbus(
+            {
+                "eventId": "banking-review-" + request_id,
+                "eventType": "crm.banking.review.created",
+                "correlationId": request_id,
+                "causationId": request_id,
+                "requestId": result["requestId"],
+                "financialExecution": False,
+            },
+            "crm.banking.review.created",
+            identity_only=True,
+        )
         return jsonify(result), 201
     except PermissionError as exc:
         return jsonify({"error": str(exc), "correlationId": request_id}), 403
@@ -3032,14 +3253,27 @@ def _admin_banking_review(request_id, actor, email):
 
 def _admin_insurance_assessment(request_id, actor):
     try:
-        payload = run_async(_admin_request_store.prepare_insurance_assessment(request_id, actor))
+        payload = run_async(
+            _admin_request_store.prepare_insurance_assessment(request_id, actor)
+        )
         result = _banking_review_client.assess_insurance(payload, request_id)
-        run_async(_admin_request_store.record_insurance_assessment(request_id, actor, result))
-        _publish_case_eventbus({"eventId": str(uuid.uuid4()),
-                               "eventType": "crm.insurance.records.assessed", "correlationId": request_id,
-                               "causationId": request_id, "timestampUtc": datetime.now(timezone.utc).isoformat(),
-                               "status": result["status"], "financialExecution": False,
-                               "coverageVerified": False}, "crm.insurance.records.assessed", identity_only=True)
+        run_async(
+            _admin_request_store.record_insurance_assessment(request_id, actor, result)
+        )
+        _publish_case_eventbus(
+            {
+                "eventId": str(uuid.uuid4()),
+                "eventType": "crm.insurance.records.assessed",
+                "correlationId": request_id,
+                "causationId": request_id,
+                "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                "status": result["status"],
+                "financialExecution": False,
+                "coverageVerified": False,
+            },
+            "crm.insurance.records.assessed",
+            identity_only=True,
+        )
         return jsonify(result)
     except PermissionError as exc:
         return jsonify({"error": str(exc), "correlationId": request_id}), 403
@@ -3049,9 +3283,16 @@ def _admin_insurance_assessment(request_id, actor):
         return _admin_request_failure("insurance_assessment_unavailable", request_id)
 
 
-register_operational_forms(app, _admin_request_submit, _admin_request_list,
-                           _admin_request_detail, _admin_request_notify, _admin_banking_review,
-                           _admin_insurance_assessment, _admin_reference_lookup)
+register_operational_forms(
+    app,
+    _admin_request_submit,
+    _admin_request_list,
+    _admin_request_detail,
+    _admin_request_notify,
+    _admin_banking_review,
+    _admin_insurance_assessment,
+    _admin_reference_lookup,
+)
 
 
 def _case_get(cid):
@@ -3062,7 +3303,8 @@ def _case_get(cid):
                 return None
             data = _serialize_row(row)
             events = await conn.fetch(
-                "SELECT * FROM crm_case_events WHERE case_id=$1 ORDER BY created_at ASC", row["id"]
+                "SELECT * FROM crm_case_events WHERE case_id=$1 ORDER BY created_at ASC",
+                row["id"],
             )
             data["events"] = _rows_to_list(events)
         return data
@@ -3078,15 +3320,23 @@ def _case_patch(cid):
     actor = _acting_user_email()
     sets, params, i = [], [], 1
     updatable = {
-        "subject": str, "description": str, "category": str,
-        "priority": lambda v: str(v).upper(), "severity": lambda v: str(v).upper(),
-        "requester_email": str, "requester_name": str,
+        "subject": str,
+        "description": str,
+        "category": str,
+        "priority": lambda v: str(v).upper(),
+        "severity": lambda v: str(v).upper(),
+        "requester_email": str,
+        "requester_name": str,
     }
     for field, conv in updatable.items():
         if field in body and body[field] is not None:
-            sets.append(f"{field} = ${i}"); params.append(conv(body[field])); i += 1
+            sets.append(f"{field} = ${i}")
+            params.append(conv(body[field]))
+            i += 1
     if "tags" in body and isinstance(body["tags"], list):
-        sets.append(f"tags = ${i}"); params.append(body["tags"]); i += 1
+        sets.append(f"tags = ${i}")
+        params.append(body["tags"])
+        i += 1
     if not sets:
         return _err("no updatable fields supplied")
     sets.append("updated_at = NOW()")
@@ -3098,10 +3348,17 @@ def _case_patch(cid):
                 return None
             row = await conn.fetchrow(
                 f"UPDATE crm_cases SET {', '.join(sets)} WHERE id=${i} RETURNING *",
-                *params, existing["id"],
+                *params,
+                existing["id"],
             )
-            await _add_case_event(conn, row["id"], "COMMENT",
-                                  "Case fields updated", actor, {"fields": list(updatable.keys())})
+            await _add_case_event(
+                conn,
+                row["id"],
+                "COMMENT",
+                "Case fields updated",
+                actor,
+                {"fields": list(updatable.keys())},
+            )
         return dict(row)
 
     data = run_async(_q())
@@ -3125,8 +3382,12 @@ def _case_comment(cid):
             if not existing:
                 return None
             await _add_case_event(conn, existing["id"], "COMMENT", text, actor, {})
-            await conn.execute("UPDATE crm_cases SET updated_at=NOW() WHERE id=$1", existing["id"])
-            row = await conn.fetchrow("SELECT * FROM crm_cases WHERE id=$1", existing["id"])
+            await conn.execute(
+                "UPDATE crm_cases SET updated_at=NOW() WHERE id=$1", existing["id"]
+            )
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_cases WHERE id=$1", existing["id"]
+            )
         return dict(row)
 
     data = run_async(_q())
@@ -3152,19 +3413,32 @@ def _case_assign(cid):
                 return None
             desk = new_desk or existing["desk"]
             desk_email = _desk_email(desk)
-            assignee = new_assignee if new_assignee is not None else existing["assignee_email"]
+            assignee = (
+                new_assignee if new_assignee is not None else existing["assignee_email"]
+            )
             status = existing["status"]
             if status == "OPEN" and assignee:
                 status = "IN_PROGRESS"
             row = await conn.fetchrow(
                 """UPDATE crm_cases SET assignee_email=$1, desk=$2, desk_email=$3,
                    status=$4, updated_at=NOW() WHERE id=$5 RETURNING *""",
-                assignee, desk, desk_email, status, existing["id"],
+                assignee,
+                desk,
+                desk_email,
+                status,
+                existing["id"],
             )
-            evt = "DESK_CHANGE" if new_desk and new_desk != existing["desk"] else "ASSIGNMENT"
+            evt = (
+                "DESK_CHANGE"
+                if new_desk and new_desk != existing["desk"]
+                else "ASSIGNMENT"
+            )
             await _add_case_event(
-                conn, row["id"], evt,
-                f"Assigned to {assignee or 'unassigned'} on {_desk_label(desk)}", actor,
+                conn,
+                row["id"],
+                evt,
+                f"Assigned to {assignee or 'unassigned'} on {_desk_label(desk)}",
+                actor,
                 {"assignee": assignee, "desk": desk, "previousDesk": existing["desk"]},
             )
         return dict(row)
@@ -3172,8 +3446,12 @@ def _case_assign(cid):
     data = run_async(_q())
     if not data:
         return _err("Case not found", 404)
-    _run_case_workflow(data, "ASSIGNED", actor,
-                       note=f"Assigned to {data.get('assignee_email') or 'desk queue'}")
+    _run_case_workflow(
+        data,
+        "ASSIGNED",
+        actor,
+        note=f"Assigned to {data.get('assignee_email') or 'desk queue'}",
+    )
     return jsonify(_serialize_row(data))
 
 
@@ -3192,18 +3470,37 @@ def _case_status(cid):
                 return None
             prev = existing["status"]
             resolved_set = "resolved_at = NOW()," if new_status == "RESOLVED" else ""
-            closed_set = "closed_at = NOW()," if new_status in ("CLOSED", "CANCELLED") else ""
-            reopen_clear = "resolved_at = NULL, closed_at = NULL," if new_status in ("OPEN", "IN_PROGRESS") else ""
+            closed_set = (
+                "closed_at = NOW()," if new_status in ("CLOSED", "CANCELLED") else ""
+            )
+            reopen_clear = (
+                "resolved_at = NULL, closed_at = NULL,"
+                if new_status in ("OPEN", "IN_PROGRESS")
+                else ""
+            )
             row = await conn.fetchrow(
                 f"UPDATE crm_cases SET status=$1, {resolved_set} {closed_set} {reopen_clear} "
                 f"updated_at=NOW() WHERE id=$2 RETURNING *",
-                new_status, existing["id"],
+                new_status,
+                existing["id"],
             )
-            evt = "REOPENED" if prev in ("RESOLVED", "CLOSED", "CANCELLED") and new_status in ("OPEN", "IN_PROGRESS") else (
-                "CLOSED" if new_status in ("CLOSED", "CANCELLED") else "STATUS_CHANGE")
+            evt = (
+                "REOPENED"
+                if prev in ("RESOLVED", "CLOSED", "CANCELLED")
+                and new_status in ("OPEN", "IN_PROGRESS")
+                else (
+                    "CLOSED"
+                    if new_status in ("CLOSED", "CANCELLED")
+                    else "STATUS_CHANGE"
+                )
+            )
             await _add_case_event(
-                conn, row["id"], evt, f"Status {prev} -> {new_status}" + (f": {note}" if note else ""),
-                actor, {"from": prev, "to": new_status},
+                conn,
+                row["id"],
+                evt,
+                f"Status {prev} -> {new_status}" + (f": {note}" if note else ""),
+                actor,
+                {"from": prev, "to": new_status},
             )
         return dict(row)
 
@@ -3236,12 +3533,20 @@ def _case_escalate(cid):
                    sla_due_at = NOW() + ($4 || ' hours')::interval,
                    status = CASE WHEN status IN ('RESOLVED','CLOSED','CANCELLED') THEN status ELSE 'IN_PROGRESS' END,
                    updated_at=NOW() WHERE id=$5 RETURNING *""",
-                new_priority, desk, desk_email, str(sla_hours), existing["id"],
+                new_priority,
+                desk,
+                desk_email,
+                str(sla_hours),
+                existing["id"],
             )
             await _add_case_event(
-                conn, row["id"], "ESCALATION",
-                f"Escalated to {new_priority} on {_desk_label(desk)}" + (f": {note}" if note else ""),
-                actor, {"priority": new_priority, "desk": desk},
+                conn,
+                row["id"],
+                "ESCALATION",
+                f"Escalated to {new_priority} on {_desk_label(desk)}"
+                + (f": {note}" if note else ""),
+                actor,
+                {"priority": new_priority, "desk": desk},
             )
         return dict(row)
 
@@ -3268,8 +3573,14 @@ def _case_close(cid):
                    WHERE id=$1 RETURNING *""",
                 existing["id"],
             )
-            await _add_case_event(conn, row["id"], "CLOSED",
-                                  "Case closed" + (f": {note}" if note else ""), actor, {})
+            await _add_case_event(
+                conn,
+                row["id"],
+                "CLOSED",
+                "Case closed" + (f": {note}" if note else ""),
+                actor,
+                {},
+            )
         return dict(row)
 
     data = run_async(_q())
@@ -3289,7 +3600,9 @@ def api_desks():
 def api_desks_summary():
     async def _q():
         async with _pool.acquire() as conn:
-            rows = await conn.fetch("SELECT desk, status, COUNT(*) AS n FROM crm_cases GROUP BY desk, status")
+            rows = await conn.fetch(
+                "SELECT desk, status, COUNT(*) AS n FROM crm_cases GROUP BY desk, status"
+            )
             overdue = await conn.fetch(
                 "SELECT desk, COUNT(*) AS n FROM crm_cases "
                 "WHERE status NOT IN ('RESOLVED','CLOSED','CANCELLED') AND sla_due_at < NOW() GROUP BY desk"
@@ -3298,9 +3611,19 @@ def api_desks_summary():
 
     rows, overdue = run_async(_q())
     summary = {
-        k: {"label": v["label"], "email": v["email"], "team": v["team"],
-            "total": 0, "open": 0, "in_progress": 0, "on_hold": 0,
-            "resolved": 0, "closed": 0, "cancelled": 0, "overdue": 0}
+        k: {
+            "label": v["label"],
+            "email": v["email"],
+            "team": v["team"],
+            "total": 0,
+            "open": 0,
+            "in_progress": 0,
+            "on_hold": 0,
+            "resolved": 0,
+            "closed": 0,
+            "cancelled": 0,
+            "overdue": 0,
+        }
         for k, v in CASE_DESKS.items()
     }
     for r in rows:
@@ -3320,20 +3643,30 @@ def api_desks_summary():
 @app.route("/api/cases/config", methods=["GET"])
 def api_cases_config():
     """Read-only view of desk registry + case-management config knobs (no secrets)."""
-    return jsonify({
-        "desks": [{"code": k, **v} for k, v in CASE_DESKS.items()],
-        "config": {
-            "eventbus_topic": os.getenv("CRM_CASE_EVENTBUS_TOPIC", "crm-case-events"),
-            "email_notify": str(os.environ.get("CRM_CASE_EMAIL_NOTIFY", "true")).lower()
-            in ("1", "true", "yes", "on"),
-            "teams_webhook_configured": bool((os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()),
-            "mail_sender": _configured_mail_sender_upn(),
-            "mail_sender_configured": _configured_mail_sender_upn() is not None,
-            "graph_configured": bool((os.environ.get("AZURE_CLIENT_ID") or "").strip()),
-            "statuses": list(_CASE_STATUSES),
-            "priorities": list(_CASE_PRIORITIES),
-        },
-    })
+    return jsonify(
+        {
+            "desks": [{"code": k, **v} for k, v in CASE_DESKS.items()],
+            "config": {
+                "eventbus_topic": os.getenv(
+                    "CRM_CASE_EVENTBUS_TOPIC", "crm-case-events"
+                ),
+                "email_notify": str(
+                    os.environ.get("CRM_CASE_EMAIL_NOTIFY", "true")
+                ).lower()
+                in ("1", "true", "yes", "on"),
+                "teams_webhook_configured": bool(
+                    (os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()
+                ),
+                "mail_sender": _configured_mail_sender_upn(),
+                "mail_sender_configured": _configured_mail_sender_upn() is not None,
+                "graph_configured": bool(
+                    (os.environ.get("AZURE_CLIENT_ID") or "").strip()
+                ),
+                "statuses": list(_CASE_STATUSES),
+                "priorities": list(_CASE_PRIORITIES),
+            },
+        }
+    )
 
 
 @app.route("/api/registries/koreid", methods=["GET"])
@@ -4382,7 +4715,11 @@ def list_instruments():
     status = request.args.get("status", "")
     q = request.args.get("q", "")
     currency = request.args.get("currency", "")
-    include_archived = request.args.get("include_archived", "true").lower() in ("1", "true", "yes")
+    include_archived = request.args.get("include_archived", "true").lower() in (
+        "1",
+        "true",
+        "yes",
+    )
     page = max(1, int(request.args.get("page", 1)))
     page_size = min(200, int(request.args.get("page_size", 50)))
     offset = (page - 1) * page_size
@@ -4552,8 +4889,8 @@ def create_instrument():
                 """INSERT INTO crm_instruments
                    (instrument_id, name, instrument_type, issuer_entity_id, owner_id,
                     beneficiary_id, currency, face_value, maturity_date, isin, cusip, cins,
-                    status)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *""",
+                    status, kbond_token_address)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *""",
                 instrument_id,
                 name,
                 instrument_type,
@@ -4571,6 +4908,7 @@ def create_instrument():
                 cusip or None,
                 cins or None,
                 body.get("status", "ACTIVE"),
+                KBOND_TOKEN_ADDRESS,
             )
         return _serialize_row(row)
 
@@ -4619,7 +4957,9 @@ def archive_instrument(instrument_id):
     result = run_async(_q())
     if result is None:
         return _err("Instrument not found", 404)
-    return jsonify({"success": True, "instrument_id": instrument_id, "is_archived": True, **result})
+    return jsonify(
+        {"success": True, "instrument_id": instrument_id, "is_archived": True, **result}
+    )
 
 
 @app.route("/api/instruments/<instrument_id>/unarchive", methods=["POST"])
@@ -4640,7 +4980,14 @@ def unarchive_instrument(instrument_id):
     result = run_async(_q())
     if result is None:
         return _err("Instrument not found", 404)
-    return jsonify({"success": True, "instrument_id": instrument_id, "is_archived": False, **result})
+    return jsonify(
+        {
+            "success": True,
+            "instrument_id": instrument_id,
+            "is_archived": False,
+            **result,
+        }
+    )
 
 
 @app.route("/api/instruments/<instrument_id>/generate-black-screens", methods=["POST"])
@@ -5155,7 +5502,8 @@ def list_pipeline_stages():
         stages = api_data.get("stages") or api_data.get("data") or []
         if pipeline_name and pipeline_name != "DEFAULT":
             stages = [
-                s for s in stages
+                s
+                for s in stages
                 if (s.get("pipeline_name") or "DEFAULT") == pipeline_name
             ]
         return jsonify({"stages": stages, "data": stages, "source": "korenet-api"})
@@ -5176,7 +5524,9 @@ def list_deals():
     stage_id = request.args.get("stage_id", "")
     status = request.args.get("status", "")
     owner = request.args.get("owner", "")
-    instrument_id = request.args.get("instrument_id", "") or request.args.get("ncd_id", "")
+    instrument_id = request.args.get("instrument_id", "") or request.args.get(
+        "ncd_id", ""
+    )
     page = max(1, int(request.args.get("page", 1)))
     _limit = request.args.get("limit") or request.args.get("page_size", "500")
     page_size = min(500, int(_limit))
@@ -5421,13 +5771,11 @@ def create_revenue():
 def revenue_summary():
     async def _q():
         async with _pool.acquire() as conn:
-            rows = await conn.fetch(
-                """SELECT revenue_type, currency, status,
+            rows = await conn.fetch("""SELECT revenue_type, currency, status,
                           COUNT(*) AS record_count, SUM(amount) AS total_amount
                    FROM crm_revenue_records
                    GROUP BY revenue_type, currency, status
-                   ORDER BY total_amount DESC"""
-            )
+                   ORDER BY total_amount DESC""")
         return _rows_to_list(rows)
 
     return jsonify(run_async(_q()))
@@ -5441,7 +5789,9 @@ def list_essl():
     lifecycle_stage = request.args.get("lifecycle_stage", "")
     status = request.args.get("status", "")
     beneficiary_id = request.args.get("beneficiary_id", "")
-    instrument_id = request.args.get("instrument_id", "") or request.args.get("ncd_id", "")
+    instrument_id = request.args.get("instrument_id", "") or request.args.get(
+        "ncd_id", ""
+    )
     page = max(1, int(request.args.get("page", 1)))
     _limit = request.args.get("limit") or request.args.get("page_size", "50")
     page_size = min(200, int(_limit))
@@ -5699,8 +6049,7 @@ def create_liquidity_position():
 def liquidity_summary():
     async def _q():
         async with _pool.acquire() as conn:
-            rows = await conn.fetch(
-                """SELECT currency, position_type,
+            rows = await conn.fetch("""SELECT currency, position_type,
                           COUNT(*) AS positions,
                           SUM(nostro_balance) AS total_nostro,
                           SUM(vostro_balance) AS total_vostro,
@@ -5708,8 +6057,7 @@ def liquidity_summary():
                           AVG(utilization_pct) AS avg_utilization
                    FROM crm_liquidity_positions
                    GROUP BY currency, position_type
-                   ORDER BY currency, position_type"""
-            )
+                   ORDER BY currency, position_type""")
         return _rows_to_list(rows)
 
     return jsonify(run_async(_q()))
@@ -5768,17 +6116,19 @@ def _reject_locked_payroll_overrides(body: dict) -> None:
         )
     template = str(body.get("payslip_template") or body.get("template") or "").strip()
     if template and template != "Payslip_Template.docx":
-        raise ValueError(
-            "payslip_template is locked to Payslip_Template.docx"
-        )
+        raise ValueError("payslip_template is locked to Payslip_Template.docx")
 
 
 def _effective_locked_payroll_purpose_code() -> str:
     """Resolve the active locked purpose code from policy, falling back to env default."""
     policy = _payroll_locked_policy_response()
-    configured = str(
-        policy.get("sovereign_salary_purpose_code") or SOVEREIGN_SALARY_PURPOSE_CODE
-    ).strip().upper()
+    configured = (
+        str(
+            policy.get("sovereign_salary_purpose_code") or SOVEREIGN_SALARY_PURPOSE_CODE
+        )
+        .strip()
+        .upper()
+    )
     return configured or SOVEREIGN_SALARY_PURPOSE_CODE
 
 
@@ -6044,8 +6394,10 @@ def create_payroll_employee():
                 (body.get("physical_address") or "").strip() or None,
                 (body.get("account_number") or "").strip() or None,
                 (body.get("bank_name") or "").strip() or None,
-                (body.get("branch_code") or body.get("routing_code") or "").strip() or None,
-                (body.get("swift_bic") or body.get("swift_code") or "").strip().upper() or None,
+                (body.get("branch_code") or body.get("routing_code") or "").strip()
+                or None,
+                (body.get("swift_bic") or body.get("swift_code") or "").strip().upper()
+                or None,
                 (body.get("beneficial_holder") or raw_name).strip() or None,
                 kore_id,
             )
@@ -6208,11 +6560,17 @@ def update_payroll_employee(employee_id: str):
                 )
             ):
                 holder = (
-                    (body.get("beneficial_holder") or updated["beneficial_holder"] or updated["full_name"])
-                    .strip()
-                )
+                    body.get("beneficial_holder")
+                    or updated["beneficial_holder"]
+                    or updated["full_name"]
+                ).strip()
                 swift = (
-                    (body.get("swift_bic") or body.get("swift_code") or updated["swift_bic"] or "")
+                    (
+                        body.get("swift_bic")
+                        or body.get("swift_code")
+                        or updated["swift_bic"]
+                        or ""
+                    )
                     .strip()
                     .upper()
                 )
@@ -6222,7 +6580,9 @@ def update_payroll_employee(employee_id: str):
                     or updated["branch_code"]
                     or ""
                 )
-                acct = (body.get("account_number") or updated["account_number"] or "").strip()
+                acct = (
+                    body.get("account_number") or updated["account_number"] or ""
+                ).strip()
                 bank = (body.get("bank_name") or updated["bank_name"] or "").strip()
                 ben_row = await conn.fetchrow(
                     "SELECT id FROM crm_beneficiaries WHERE email=$1",
@@ -6256,12 +6616,16 @@ def update_payroll_employee(employee_id: str):
                         swift or None,
                         dict(updated)["currency"] or "USD",
                         dict(updated)["email"],
-                        dict(updated)["full_name"].split()[0]
-                        if dict(updated)["full_name"]
-                        else "",
-                        dict(updated)["full_name"].split()[-1]
-                        if dict(updated)["full_name"]
-                        else "",
+                        (
+                            dict(updated)["full_name"].split()[0]
+                            if dict(updated)["full_name"]
+                            else ""
+                        ),
+                        (
+                            dict(updated)["full_name"].split()[-1]
+                            if dict(updated)["full_name"]
+                            else ""
+                        ),
                     )
                 else:
                     await conn.execute(
@@ -6350,7 +6714,9 @@ def update_payroll_bank(employee_id: str):
                        RETURNING id""",
                     ben_id_text,
                     dict(row)["full_name"],
-                    (body.get("beneficial_holder") or dict(row)["full_name"] or "").strip(),
+                    (
+                        body.get("beneficial_holder") or dict(row)["full_name"] or ""
+                    ).strip(),
                     body.get("account_number", ""),
                     body.get("bank_name", ""),
                     body.get("branch_code", ""),
@@ -6372,7 +6738,9 @@ def update_payroll_bank(employee_id: str):
                            bic=$6, swift_code=$7, currency=$8, updated_at=NOW()
                        WHERE id=$1""",
                     ben_row["id"],
-                    (body.get("beneficial_holder") or dict(row)["full_name"] or "").strip(),
+                    (
+                        body.get("beneficial_holder") or dict(row)["full_name"] or ""
+                    ).strip(),
                     body.get("account_number", ""),
                     body.get("bank_name", ""),
                     body.get("branch_code", ""),
@@ -6801,11 +7169,10 @@ def run_payroll():
                 mirror_tx_hash = None
                 if payment_mirroring:
                     wallet_address = (
-                        (koresafe_wallet["wallet_address"] if koresafe_wallet else "")
-                        or (
-                            f"koresafe://{requested_koresafe_wallet_label.lower().replace(' ', '-')}-"
-                            f"{run_ref.lower()}"
-                        )
+                        koresafe_wallet["wallet_address"] if koresafe_wallet else ""
+                    ) or (
+                        f"koresafe://{requested_koresafe_wallet_label.lower().replace(' ', '-')}-"
+                        f"{run_ref.lower()}"
                     )
                     if not dry_run:
                         mirror_tx_hash = "0x" + secrets.token_hex(32)
@@ -6832,7 +7199,9 @@ def run_payroll():
                             "PENDING",
                         )
                     else:
-                        mirror_tx_hash = f"dry-mirror-{run_ref.lower()}-{emp['employee_id'].lower()}"
+                        mirror_tx_hash = (
+                            f"dry-mirror-{run_ref.lower()}-{emp['employee_id'].lower()}"
+                        )
 
                 paid.append(
                     {
@@ -7063,8 +7432,10 @@ def _normalize_payroll_payment_status(
 
 
 def _payroll_period_label_from_payload(payload: dict) -> str | None:
-    raw = payload.get("payrollRunDate") or payload.get("payroll_run_date") or payload.get(
-        "period_label"
+    raw = (
+        payload.get("payrollRunDate")
+        or payload.get("payroll_run_date")
+        or payload.get("period_label")
     )
     if not raw:
         return None
@@ -7093,7 +7464,8 @@ def _normalize_go_live_status(raw: Any) -> str:
     if token in _PNR_ALLOWED_GO_LIVE_STATUSES:
         return token
     raise ValueError(
-        "goLiveStatus must be one of: " + ", ".join(sorted(_PNR_ALLOWED_GO_LIVE_STATUSES))
+        "goLiveStatus must be one of: "
+        + ", ".join(sorted(_PNR_ALLOWED_GO_LIVE_STATUSES))
     )
 
 
@@ -7106,16 +7478,14 @@ def _default_pnr_go_live_status() -> str:
 
 
 async def _ensure_pnr_go_live_table(conn) -> None:
-    await conn.execute(
-        """CREATE TABLE IF NOT EXISTS crm_pnr_go_live_state (
+    await conn.execute("""CREATE TABLE IF NOT EXISTS crm_pnr_go_live_state (
                id             SMALLINT PRIMARY KEY,
                go_live_status TEXT NOT NULL,
                correlation_id TEXT,
                source         TEXT,
                metadata       JSONB DEFAULT '{}'::jsonb,
                updated_at     TIMESTAMPTZ DEFAULT NOW()
-           )"""
-    )
+           )""")
 
 
 def _serialize_pnr_state(row, fallback_status: str) -> dict:
@@ -7156,6 +7526,7 @@ def crm_pnr_go_live_status():
     """Native CRM anchor endpoint for KoreOps PNR control-plane GoLive status."""
 
     if request.method == "GET":
+
         async def _q_get():
             async with _pool.acquire() as conn:
                 await _ensure_pnr_go_live_table(conn)
@@ -7171,7 +7542,9 @@ def crm_pnr_go_live_status():
         body = {}
 
     try:
-        status = _normalize_go_live_status(body.get("goLiveStatus") or body.get("status"))
+        status = _normalize_go_live_status(
+            body.get("goLiveStatus") or body.get("status")
+        )
     except ValueError as exc:
         return jsonify({"error": "validation_error", "message": str(exc)}), 400
 
@@ -7548,8 +7921,7 @@ def backfill_payroll_benefits_and_cards():
 
     async def _q():
         async with _pool.acquire() as conn:
-            benefits_inserted = await conn.fetchval(
-                """WITH ins AS (
+            benefits_inserted = await conn.fetchval("""WITH ins AS (
                        INSERT INTO crm_employee_benefits (employee_id, scheme_code)
                        SELECT e.employee_id, s.scheme_code
                        FROM crm_payroll_employees e
@@ -7560,10 +7932,8 @@ def backfill_payroll_benefits_and_cards():
                        ON CONFLICT (employee_id, scheme_code) DO NOTHING
                        RETURNING 1
                    )
-                   SELECT COUNT(*)::int FROM ins"""
-            )
-            cards_inserted = await conn.fetchval(
-                """WITH ins AS (
+                   SELECT COUNT(*)::int FROM ins""")
+            cards_inserted = await conn.fetchval("""WITH ins AS (
                        INSERT INTO crm_card_loads
                            (load_ref, employee_id, card_scheme, amount_usd, currency,
                             load_type, status, loaded_by, notes)
@@ -7582,8 +7952,7 @@ def backfill_payroll_benefits_and_cards():
                        ON CONFLICT (load_ref) DO NOTHING
                        RETURNING 1
                    )
-                   SELECT COUNT(*)::int FROM ins"""
-            )
+                   SELECT COUNT(*)::int FROM ins""")
             active_count = await conn.fetchval(
                 "SELECT COUNT(*)::int FROM crm_payroll_employees WHERE status='ACTIVE'"
             )
@@ -8016,8 +8385,9 @@ def benefit_whitepaper(scheme_code: str):
     buf.seek(0)
     safe_code = scheme_code.upper().replace("/", "-")
     # Save to disk
-    from pathlib import Path
     import datetime as _dt
+    from pathlib import Path
+
     docs_dir = Path(_CRM_DOCS_DIR) / "whitepapers"
     docs_dir.mkdir(parents=True, exist_ok=True)
     ts = _dt.datetime.now(tz=_dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -9150,7 +9520,9 @@ def _build_employee_profile_data(employee_id: str):
                 "payroll_context": {
                     "purpose_code": SOVEREIGN_SALARY_PURPOSE_CODE,
                     "sovereign_registration": KORE_COLLECTIVE_REGISTRATION,
-                    "from_account": _payroll_source_account(emp_ccy, payroll_vault_dict),
+                    "from_account": _payroll_source_account(
+                        emp_ccy, payroll_vault_dict
+                    ),
                     "to_account": _payroll_destination_account(emp_dict),
                 },
             }
@@ -9792,7 +10164,9 @@ def _build_payslip_html(
 @app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
 def generate_payslip(employee_id: str):
     """Generate an HTML payslip for an employee, branded as Kore Collective."""
-    template_override = request.args.get("template") or request.args.get("payslip_template")
+    template_override = request.args.get("template") or request.args.get(
+        "payslip_template"
+    )
     if template_override and template_override != "Payslip_Template.docx":
         return (
             jsonify(
@@ -9814,6 +10188,7 @@ def generate_payslip(employee_id: str):
 def generate_payslip_docx(employee_id: str):
     """Generate Kore Collective payslip DOCX — saves to /data/crm_docs/ and streams immediately."""
     from pathlib import Path
+
     from kore_collective_payslip import payslip_docx_bytes
 
     emp_dict, profile = _build_employee_profile_data(employee_id)
@@ -9824,7 +10199,9 @@ def generate_payslip_docx(employee_id: str):
         data, filename = payslip_docx_bytes(
             profile,
             funding=funding,
-            sovereign_registration_number=_resolve_payslip_sovereign_registration(employee_id),
+            sovereign_registration_number=_resolve_payslip_sovereign_registration(
+                employee_id
+            ),
         )
     except FileNotFoundError as exc:
         return jsonify({"error": "template_missing", "detail": str(exc)}), 503
@@ -9832,6 +10209,7 @@ def generate_payslip_docx(employee_id: str):
     docs_dir = Path(_CRM_DOCS_DIR) / "payslips"
     docs_dir.mkdir(parents=True, exist_ok=True)
     import datetime as _dt
+
     ts = _dt.datetime.now(tz=_dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
     save_name = f"Payslip_{employee_id}_{ts}.docx"
     (docs_dir / save_name).write_bytes(data)
@@ -9847,6 +10225,7 @@ def generate_payslip_docx(employee_id: str):
 def generate_payslip_pdf(employee_id: str):
     """Generate Kore Collective payslip PDF — saves to /data/crm_docs/ and streams immediately."""
     from pathlib import Path
+
     from kore_collective_payslip import generate_payslip_pdf_reportlab
 
     emp_dict, profile = _build_employee_profile_data(employee_id)
@@ -9856,13 +10235,16 @@ def generate_payslip_pdf(employee_id: str):
     docs_dir = Path(_CRM_DOCS_DIR) / "payslips"
     docs_dir.mkdir(parents=True, exist_ok=True)
     import datetime as _dt
+
     ts = _dt.datetime.now(tz=_dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
     out = docs_dir / f"Payslip_{employee_id}_{ts}.pdf"
     result = generate_payslip_pdf_reportlab(
         out,
         profile,
         funding=funding,
-        sovereign_registration_number=_resolve_payslip_sovereign_registration(employee_id),
+        sovereign_registration_number=_resolve_payslip_sovereign_registration(
+            employee_id
+        ),
     )
     if not result or not out.is_file():
         return jsonify({"error": "pdf_generation_unavailable"}), 503
@@ -9885,7 +10267,10 @@ def _generate_payslip_files_for_profile(
     formats: tuple[str, ...] = ("html", "docx", "pdf"),
 ) -> dict[str, str]:
     """Write payslip artifacts for one employee; returns paths keyed by format."""
-    from kore_collective_payslip import generate_payslip_docx, generate_payslip_pdf_reportlab
+    from kore_collective_payslip import (
+        generate_payslip_docx,
+        generate_payslip_pdf_reportlab,
+    )
 
     emp = profile.get("employee") or {}
     employee_id = str(emp.get("employee_id") or "unknown")
@@ -9897,7 +10282,9 @@ def _generate_payslip_files_for_profile(
     paths: dict[str, str] = {}
     if "html" in formats:
         html_path = output_dir / f"Payslip_{safe_name}.html"
-        html_path.write_text(_build_payslip_html(profile, funding=funding), encoding="utf-8")
+        html_path.write_text(
+            _build_payslip_html(profile, funding=funding), encoding="utf-8"
+        )
         paths["html"] = str(html_path)
     if "docx" in formats:
         docx_path = output_dir / f"Payslip_{safe_name}.docx"
@@ -9989,7 +10376,9 @@ def generate_all_payslips():
         try:
             emp_dict, profile = _build_employee_profile_data(employee_id)
             if profile is None:
-                errors.append({"employee_id": employee_id, "error": "profile_not_found"})
+                errors.append(
+                    {"employee_id": employee_id, "error": "profile_not_found"}
+                )
                 continue
             paths = _generate_payslip_files_for_profile(
                 profile,
@@ -9997,7 +10386,13 @@ def generate_all_payslips():
                 funding=funding,
                 formats=formats,
             )
-            generated.append({"employee_id": employee_id, "full_name": emp_row.get("full_name"), "files": paths})
+            generated.append(
+                {
+                    "employee_id": employee_id,
+                    "full_name": emp_row.get("full_name"),
+                    "files": paths,
+                }
+            )
         except Exception as exc:
             log.exception("Payslip generation failed for %s", employee_id)
             errors.append({"employee_id": employee_id, "error": str(exc)})
@@ -10012,7 +10407,9 @@ def generate_all_payslips():
             "jurisdiction": funding.get("jurisdiction"),
             "employer_of_record": funding.get("employer_of_record"),
             "payslip_calculation_basis": "crm_captured_net_tax_on_top",
-            "tax_on_net_rate": os.environ.get("KORENET_PAYROLL_TAX_ON_NET_RATE", "1.00"),
+            "tax_on_net_rate": os.environ.get(
+                "KORENET_PAYROLL_TAX_ON_NET_RATE", "1.00"
+            ),
             "generated": generated,
             "errors": errors,
         }
@@ -10711,13 +11108,11 @@ def list_card_loads():
                             e.full_name, e.position, e.department, e.physical_address
                    ORDER BY e.full_name NULLS LAST"""
             )
-            totals_rows = await conn.fetch(
-                """SELECT currency,
+            totals_rows = await conn.fetch("""SELECT currency,
                           COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0) AS total
                      FROM crm_card_loads
                     WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'
-                    GROUP BY currency"""
-            )
+                    GROUP BY currency""")
         cards = _rows_to_list(rows)
         # Backward-compat alias: keep current_balance_usd populated so any
         # caller still reading the old field name does not break. The value
@@ -11010,7 +11405,11 @@ async def _sync_payroll_card_loads_to_fabric(
 
     fabric_dsn = _fabric_dsn()
     if not fabric_dsn:
-        return {"success": False, "error": "KORENET_PG_CONNECTION_STRING not configured", "synced": 0}
+        return {
+            "success": False,
+            "error": "KORENET_PG_CONNECTION_STRING not configured",
+            "synced": 0,
+        }
 
     async with _pool.acquire() as crm_conn:
         rows = await crm_conn.fetch(
@@ -11045,7 +11444,11 @@ async def _sync_payroll_card_loads_to_fabric(
                     card_id = _fabric_card_record_id(r["employee_id"], card_form)
                     lba_id = f"lba-{r['employee_id']}-{card_form.lower()}"
                     amount = float(r["amount_usd"] or 0)
-                    pan_hash = hashlib.sha256(pan.encode()).hexdigest() if pan else f"sha256:{card_id.lower()}"
+                    pan_hash = (
+                        hashlib.sha256(pan.encode()).hexdigest()
+                        if pan
+                        else f"sha256:{card_id.lower()}"
+                    )
 
                     await fab.execute(
                         """
@@ -11339,7 +11742,9 @@ def activate_payroll_koreone_sovereign_stack():
     Idempotent — re-run refreshes address sync without overwriting original activation timestamp.
     """
     body = request.get_json(force=True, silent=True) or {}
-    employee_ids = [str(x).strip() for x in (body.get("employee_ids") or []) if str(x).strip()]
+    employee_ids = [
+        str(x).strip() for x in (body.get("employee_ids") or []) if str(x).strip()
+    ]
     if not employee_ids:
         return jsonify({"error": "employee_ids required"}), 400
 
@@ -11473,7 +11878,9 @@ def activate_payroll_koreone_sovereign_stack():
     fabric_sync: Dict[str, Any] = {"synced": 0, "success": True, "skipped": True}
     if not dry_run:
         fabric_sync = run_async(
-            _sync_payroll_card_loads_to_fabric(employee_ids, correlation_id=correlation_id),
+            _sync_payroll_card_loads_to_fabric(
+                employee_ids, correlation_id=correlation_id
+            ),
             timeout=600.0,
         )
     summary = {
@@ -14526,6 +14933,20 @@ ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS issuer TEXT;
 ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS sovereign_certified BOOLEAN DEFAULT FALSE;
 ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS omega777_id TEXT;
 ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS notes TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS kbond_token_address TEXT;
+
+-- Backfill: stamp the KoreBond token link on all pre-existing instruments.
+-- KBOND TOKEN-<40-hex> instrument IDs embed their own contract address —
+-- preserve it so duplicate/alternate KBOND deployments keep the correct link.
+UPDATE crm_instruments
+SET kbond_token_address = CASE
+        WHEN instrument_id ~ '^TOKEN-[0-9a-fA-F]{40}$'
+             AND (name ILIKE '%KBOND%' OR name ILIKE '%KoreBond%')
+            THEN '0x' || substring(instrument_id from 7)
+        ELSE '0x809d550fca64d94Bd9F66E60752A544199cfAC3D'
+    END,
+    updated_at = NOW()
+WHERE kbond_token_address IS NULL OR kbond_token_address = '';
 
 -- ── v20260511: Institution uniqueness + branches ─────────────────────────
 -- Step 1: remove duplicate institution rows, keeping the oldest per name
@@ -15140,7 +15561,9 @@ def _resolve_instrument_parties(subject: dict) -> dict:
                     str(subject["issuer_entity_id"]),
                 )
                 if r:
-                    issuer_name = r["name"] + (f" ({r['swift_bic']})" if r["swift_bic"] else "")
+                    issuer_name = r["name"] + (
+                        f" ({r['swift_bic']})" if r["swift_bic"] else ""
+                    )
             if subject.get("owner_id"):
                 r = await conn.fetchrow(
                     "SELECT name, bic FROM crm_beneficiaries WHERE id::text=$1",
@@ -15154,12 +15577,18 @@ def _resolve_instrument_parties(subject: dict) -> dict:
                     str(subject["beneficiary_id"]),
                 )
                 if r:
-                    beneficiary_name = r["name"] + (f" ({r['bic']})" if r["bic"] else "")
+                    beneficiary_name = r["name"] + (
+                        f" ({r['bic']})" if r["bic"] else ""
+                    )
 
     try:
         run_async(_q())
     except Exception as exc:  # best-effort — fall back to raw values
-        log.warning("instrument party resolve failed for %s: %s", subject.get("instrument_id"), exc)
+        log.warning(
+            "instrument party resolve failed for %s: %s",
+            subject.get("instrument_id"),
+            exc,
+        )
     return {
         "issuer_name": issuer_name,
         "owner_name": owner_name or beneficiary_name,
@@ -15172,9 +15601,15 @@ def _generate_instrument_certificate_pdf(subject: dict) -> tuple[str, str]:
     instrument_id) into _CRM_DOCS_DIR. Returns (path, filename)."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+    from reportlab.platypus import (
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
     parties = _resolve_instrument_parties(subject)
     instrument_id = str(subject.get("instrument_id") or subject.get("id") or "UNKNOWN")
@@ -15210,7 +15645,10 @@ def _generate_instrument_certificate_pdf(subject: dict) -> tuple[str, str]:
         ("CINS", subject.get("cins") or ""),
         ("Euroclear ISIN", subject.get("euroclear_isin") or ""),
         ("Clearstream ISIN", subject.get("clearstream_isin") or ""),
-        ("Bloomberg", subject.get("bloomberg_ticker") or subject.get("bloomberg_id") or ""),
+        (
+            "Bloomberg",
+            subject.get("bloomberg_ticker") or subject.get("bloomberg_id") or "",
+        ),
         ("Smart Contract", subject.get("smart_contract_address") or ""),
         ("Network", subject.get("smart_contract_network") or ""),
         ("Tokenised", "Yes" if subject.get("is_tokenised") else "No"),
@@ -15220,31 +15658,58 @@ def _generate_instrument_certificate_pdf(subject: dict) -> tuple[str, str]:
 
     styles = getSampleStyleSheet()
     h = ParagraphStyle("kh", parent=styles["Title"], fontSize=18, spaceAfter=4)
-    sub = ParagraphStyle("ks", parent=styles["Normal"], fontSize=9, textColor=colors.HexColor("#666666"))
-    foot = ParagraphStyle("kf", parent=styles["Normal"], fontSize=7.5, textColor=colors.HexColor("#888888"))
-    doc = SimpleDocTemplate(path, pagesize=A4, topMargin=22 * mm, bottomMargin=18 * mm,
-                            leftMargin=20 * mm, rightMargin=20 * mm, title=title)
+    sub = ParagraphStyle(
+        "ks", parent=styles["Normal"], fontSize=9, textColor=colors.HexColor("#666666")
+    )
+    foot = ParagraphStyle(
+        "kf",
+        parent=styles["Normal"],
+        fontSize=7.5,
+        textColor=colors.HexColor("#888888"),
+    )
+    doc = SimpleDocTemplate(
+        path,
+        pagesize=A4,
+        topMargin=22 * mm,
+        bottomMargin=18 * mm,
+        leftMargin=20 * mm,
+        rightMargin=20 * mm,
+        title=title,
+    )
     tbl = Table([[k, str(v)] for k, v in rows], colWidths=[55 * mm, 105 * mm])
-    tbl.setStyle(TableStyle([
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9.5),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#1a1a2e")),
-        ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.white, colors.HexColor("#f4f6fb")]),
-        ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#dddddd")),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    tbl.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9.5),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#1a1a2e")),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 0),
+                    (-1, -1),
+                    [colors.white, colors.HexColor("#f4f6fb")],
+                ),
+                ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#dddddd")),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story = [
         Paragraph("KoreNet Sovereign Stack", sub),
         Paragraph(title, h),
         Paragraph(f"Certificate for instrument <b>{instrument_id}</b>", sub),
-        Spacer(1, 8 * mm), tbl, Spacer(1, 10 * mm),
+        Spacer(1, 8 * mm),
+        tbl,
+        Spacer(1, 10 * mm),
         Paragraph(
             f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} · "
             f"This document is bound to instrument {instrument_id} and reflects its "
-            "current KoreNet CRM registry state.", foot),
+            "current KoreNet CRM registry state.",
+            foot,
+        ),
     ]
     doc.build(story)
     return path, fname
@@ -16241,6 +16706,7 @@ def put_wallet(wallet_id: str):
 @app.route("/api/wallets/<wallet_id>", methods=["DELETE"])
 def delete_wallet(wallet_id: str):
     """Delete a wallet by ID. Returns 204 on success, 404 if not found."""
+
     async def _do():
         async with _pool.acquire() as conn:
             result = await conn.execute(
@@ -16816,9 +17282,7 @@ def activate_all_sovereign_cards():
     include_terminal = bool(body.get("include_terminal", False))
     dry_run = bool(body.get("dry_run", False))
     employee_ids_filter = {
-        str(x).strip()
-        for x in (body.get("employee_ids") or [])
-        if str(x).strip()
+        str(x).strip() for x in (body.get("employee_ids") or []) if str(x).strip()
     } or None
 
     correlation_id = uuid.uuid4().hex
@@ -16855,8 +17319,7 @@ def activate_all_sovereign_cards():
 
                 # 1. crm_cards (beneficiary view) -- resolve cardholder ->
                 #    crm_payroll_employees (preferred, fuzzy) else crm_beneficiaries.
-                crm_card_rows = await conn.fetch(
-                    """
+                crm_card_rows = await conn.fetch("""
                     SELECT
                       c.id, c.holder_name, c.status, c.card_type, c.network,
                       c.last_four, c.card_number, c.card_cvv, c.card_expiry_mmyy,
@@ -16870,8 +17333,7 @@ def activate_all_sovereign_cards():
                     LEFT JOIN crm_beneficiaries b
                            ON b.id::text = c.beneficiary_id
                           OR b.beneficiary_id = c.beneficiary_id
-                    """
-                )
+                    """)
 
                 for r in crm_card_rows:
                     card_id = str(r["id"])
@@ -16889,7 +17351,10 @@ def activate_all_sovereign_cards():
                         continue
 
                     emp = _lookup_employee_for_holder(r["holder_name"], emp_index)
-                    if employee_ids_filter and (emp or {}).get("employee_id") not in employee_ids_filter:
+                    if (
+                        employee_ids_filter
+                        and (emp or {}).get("employee_id") not in employee_ids_filter
+                    ):
                         continue
                     emp_address = (emp or {}).get("physical_address")
                     if emp_address:
@@ -17031,8 +17496,7 @@ def activate_all_sovereign_cards():
 
                 # 2. crm_card_loads (KoreOne PHYSICAL + VIRTUAL) — join on
                 #    employee_id to crm_payroll_employees.
-                card_load_rows = await conn.fetch(
-                    """
+                card_load_rows = await conn.fetch("""
                     SELECT
                       cl.id, cl.load_ref, cl.employee_id, cl.card_form,
                       cl.card_scheme, cl.card_number, cl.status,
@@ -17041,13 +17505,15 @@ def activate_all_sovereign_cards():
                     FROM crm_card_loads cl
                     LEFT JOIN crm_payroll_employees e
                            ON e.employee_id = cl.employee_id
-                    """
-                )
+                    """)
 
                 for r in card_load_rows:
                     load_id = str(r["id"])
                     load_ref = r["load_ref"]
-                    if employee_ids_filter and str(r["employee_id"] or "") not in employee_ids_filter:
+                    if (
+                        employee_ids_filter
+                        and str(r["employee_id"] or "") not in employee_ids_filter
+                    ):
                         continue
                     cur_status = (r["status"] or "").upper()
                     if cur_status in _CARD_TERMINAL_STATES and not include_terminal:
@@ -17999,20 +18465,25 @@ def create_crypto_transaction():
     transaction_id = run_async(_do())
     if transaction_id is None:
         return jsonify({"error": "Transaction identifier already exists"}), 409
-    return jsonify(
-        {
-            "id": transaction_id,
-            "tx_hash": tx_hash,
-            "payment_ref": payment_ref,
-            "status": "PENDING",
-        }
-    ), 201
+    return (
+        jsonify(
+            {
+                "id": transaction_id,
+                "tx_hash": tx_hash,
+                "payment_ref": payment_ref,
+                "status": "PENDING",
+            }
+        ),
+        201,
+    )
 
 
 _CRYPTO_TERMINAL_STATUSES = frozenset({"CONFIRMED", "COMPLETED", "FAILED", "REJECTED"})
 
 
-async def _reconcile_crypto_transactions_from_fabric(correlation_id: str) -> Dict[str, Any]:
+async def _reconcile_crypto_transactions_from_fabric(
+    correlation_id: str,
+) -> Dict[str, Any]:
     """Apply authoritative Fabric crypto outcomes to CRM tracking records."""
     if not KORENET_DSN:
         raise RuntimeError("KORENET_PG_CONNECTION_STRING is not configured")
@@ -18125,12 +18596,15 @@ def reconcile_crypto_transactions():
             correlation_id,
             str(exc),
         )
-        return jsonify(
-            {
-                "error": "Crypto reconciliation failed closed",
-                "correlationId": correlation_id,
-            }
-        ), 503
+        return (
+            jsonify(
+                {
+                    "error": "Crypto reconciliation failed closed",
+                    "correlationId": correlation_id,
+                }
+            ),
+            503,
+        )
 
 
 # Pool is now initialized lazily per-worker via _ensure_pool() inside run_async()
@@ -18454,10 +18928,17 @@ CRM_INSTRUMENT_TYPES = {
     "CORPORATE_SURETY": "Corporate Surety Bond",
     "PROMISSORY_BOND": "Promissory Bond",
     "TREASURY_BILL": "Treasury Bill",
+    "KBOND": "KoreBond — On-Chain Sovereign Bond",
     "BOND": "Bond",
     "DERIVATIVE": "Derivative",
     "FX_CONTRACT": "FX Contract",
 }
+
+# KoreBond ERC-20 token on KoreChain — stamped on every instrument record.
+KBOND_TOKEN_ADDRESS = (
+    os.environ.get("KBOND_TOKEN_ADDRESS")
+    or "0x809d550fca64d94Bd9F66E60752A544199cfAC3D"
+).strip()
 
 
 # ── Shared helpers ─────────────────────────────────────────────────────────
@@ -18545,7 +19026,9 @@ def _crm_korenet_post_checked(path: str, payload: dict, timeout: int = 8) -> dic
         }
         if not resp.ok:
             result["error"] = f"KoreNet API returned HTTP {resp.status_code}"
-            log.error("crm sync target rejected path=%s status=%d", path, resp.status_code)
+            log.error(
+                "crm sync target rejected path=%s status=%d", path, resp.status_code
+            )
         return result
     except Exception as exc:
         log.error("crm sync target unavailable path=%s error=%s", path, exc)
@@ -18610,7 +19093,11 @@ def _crm_push_essl_to_api(essl_row: dict) -> None:
         "settlement_type": essl_row.get("settlement_type"),
         "trade_date": essl_row.get("trade_date"),
         "settlement_date": essl_row.get("settlement_date"),
-        "amount": float(essl_row.get("amount") or 0) if essl_row.get("amount") is not None else None,
+        "amount": (
+            float(essl_row.get("amount") or 0)
+            if essl_row.get("amount") is not None
+            else None
+        ),
         "currency": essl_row.get("currency"),
         "counterparty_bic": essl_row.get("counterparty_bic"),
         "csd_reference": essl_row.get("csd_reference"),
@@ -18659,7 +19146,9 @@ def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
 from urllib.parse import quote as _urlquote  # noqa: E402
 
 
-def _registry_probe_get(base: str, paths: list, params: Optional[dict], timeout: int = 6) -> dict:
+def _registry_probe_get(
+    base: str, paths: list, params: Optional[dict], timeout: int = 6
+) -> dict:
     """Try candidate read-only GET paths on an internal service.
 
     Returns {connected: reachable-at-all, ok: 2xx-with-json, data, status}.
@@ -18670,7 +19159,10 @@ def _registry_probe_get(base: str, paths: list, params: Optional[dict], timeout:
     for path in paths:
         try:
             resp = requests.get(
-                f"{base}{path}", headers=_crm_ncd_headers(), params=params, timeout=timeout
+                f"{base}{path}",
+                headers=_crm_ncd_headers(),
+                params=params,
+                timeout=timeout,
             )
             result["connected"] = True
             result["status"] = resp.status_code
@@ -18689,8 +19181,12 @@ def _registry_probe_get(base: str, paths: list, params: Optional[dict], timeout:
 
 def _registry_koreid_lookup(q: str) -> dict:
     out = {
-        "registry": "KoreID", "source": _KOREID_PORTAL_URL, "query": q,
-        "connected": False, "results": [], "note": "",
+        "registry": "KoreID",
+        "source": _KOREID_PORTAL_URL,
+        "query": q,
+        "connected": False,
+        "results": [],
+        "note": "",
     }
     if not q:
         out["note"] = "Enter a KoreID, UETR or TRN to look up."
@@ -18709,7 +19205,9 @@ def _registry_koreid_lookup(q: str) -> dict:
     elif isinstance(data, list):
         out["results"] = [r for r in data if isinstance(r, dict)]
     if not out["connected"]:
-        out["note"] = "KoreID service not reachable from CRM — no records shown (nothing fabricated)."
+        out["note"] = (
+            "KoreID service not reachable from CRM — no records shown (nothing fabricated)."
+        )
     elif not out["results"]:
         out["note"] = "No KoreID record found for that identifier."
     return out
@@ -18717,8 +19215,12 @@ def _registry_koreid_lookup(q: str) -> dict:
 
 def _registry_skr_lookup(q: str) -> dict:
     out = {
-        "registry": "SKR", "source": _SKR_ISSUANCE_URL, "query": q,
-        "connected": False, "results": [], "note": "",
+        "registry": "SKR",
+        "source": _SKR_ISSUANCE_URL,
+        "query": q,
+        "connected": False,
+        "results": [],
+        "note": "",
     }
     paths = ["/api/skr", "/api/receipts"]
     if q:
@@ -18729,16 +19231,22 @@ def _registry_skr_lookup(q: str) -> dict:
     items: list = []
     if isinstance(data, dict):
         items = (
-            data.get("results") or data.get("receipts") or data.get("items")
+            data.get("results")
+            or data.get("receipts")
+            or data.get("items")
             or ([data] if data else [])
         )
     elif isinstance(data, list):
         items = data
     out["results"] = [r for r in items if isinstance(r, dict)]
     if not out["connected"]:
-        out["note"] = "SKR issuance service not reachable from CRM — no records shown (nothing fabricated)."
+        out["note"] = (
+            "SKR issuance service not reachable from CRM — no records shown (nothing fabricated)."
+        )
     elif not out["results"]:
-        out["note"] = "No SKR records returned." + ("" if q else " Provide a reference to narrow the search.")
+        out["note"] = "No SKR records returned." + (
+            "" if q else " Provide a reference to narrow the search."
+        )
     return out
 
 
@@ -18852,7 +19360,9 @@ async def _crm_upsert_ncd_instruments(items: list) -> tuple[int, list]:
                     name,
                     item.get("isin"),
                     item.get("currency"),
-                    _parse_numeric_field(item.get("amount") or item.get("face_value"), default=0.0),
+                    _parse_numeric_field(
+                        item.get("amount") or item.get("face_value"), default=0.0
+                    ),
                     _parse_numeric_field(item.get("coupon_rate"), default=0.0),
                     _md,
                     item.get("bank_name") or item.get("issuer"),
@@ -18877,15 +19387,15 @@ def _crm_sync_ncd_instruments_blocking() -> dict:
     upserted, errors = run_async(_crm_upsert_ncd_instruments(items), timeout=300.0)
     targets = [
         _crm_korenet_post_checked(
-        "/api/v1/crm/sync/ncd-instruments",
-        {
-            "source": "crm-portal",
-            "instrumentIds": [
-                str(i.get("ncd_id") or i.get("isin") or "")
-                for i in items
-                if i.get("ncd_id") or i.get("isin")
-            ],
-        },
+            "/api/v1/crm/sync/ncd-instruments",
+            {
+                "source": "crm-portal",
+                "instrumentIds": [
+                    str(i.get("ncd_id") or i.get("isin") or "")
+                    for i in items
+                    if i.get("ncd_id") or i.get("isin")
+                ],
+            },
         )
     ]
     essl_items = []
@@ -19138,7 +19648,9 @@ def _resolve_payroll_route(
                 "rail": "PASA_EFT",
                 "settlement_type": "DOMESTIC_ZAR_EFT",
             }
-        raise ValueError("No supported local ZAR rails selected; require RTGS or PASA_EFT")
+        raise ValueError(
+            "No supported local ZAR rails selected; require RTGS or PASA_EFT"
+        )
 
     if not unlock_parameter:
         if ccy == "ZAR":
@@ -19838,7 +20350,8 @@ def _passport_record_digest(prefix, covered):
 
 def _passport_linked_ncd_records(records, beneficiary_id, beneficiary_reference):
     identifiers = {
-        value.strip() for value in (beneficiary_id, beneficiary_reference)
+        value.strip()
+        for value in (beneficiary_id, beneficiary_reference)
         if isinstance(value, str) and value.strip()
     }
     if not identifiers or not isinstance(records, list):
@@ -19854,8 +20367,10 @@ def _passport_linked_ncd_records(records, beneficiary_id, beneficiary_reference)
         if isinstance(metadata, dict):
             values.append(metadata.get("crm_beneficiary_id"))
         recorded = [value for value in values if value is not None and value != ""]
-        if recorded and all(isinstance(value, str) and value.strip() in identifiers
-                            for value in recorded):
+        if recorded and all(
+            isinstance(value, str) and value.strip() in identifiers
+            for value in recorded
+        ):
             linked.append(record)
     return linked
 
@@ -20059,21 +20574,30 @@ def api_enterprise_passport_institution(inst_id):
 # DOCS DOWNLOAD ROUTE — serve any file saved under _CRM_DOCS_DIR
 # ══════════════════════════════════════════════════════════════════════════════
 
+
 @app.route("/api/docs/download/<path:filename>")
 def crm_docs_download(filename):
     """Download a previously-generated document from /data/crm_docs/."""
     import pathlib
+
     safe = pathlib.Path(filename).name
     for subdir in ("payslips", "whitepapers", ""):
         candidate = pathlib.Path(_CRM_DOCS_DIR) / subdir / safe
         if candidate.is_file():
             with open(str(candidate), "rb") as _f:
                 data = _f.read()
-            mt = "application/pdf" if safe.endswith(".pdf") else (
-                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                if safe.endswith(".docx") else "application/octet-stream"
+            mt = (
+                "application/pdf"
+                if safe.endswith(".pdf")
+                else (
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    if safe.endswith(".docx")
+                    else "application/octet-stream"
+                )
             )
-            return send_file(io.BytesIO(data), mimetype=mt, as_attachment=True, download_name=safe)
+            return send_file(
+                io.BytesIO(data), mimetype=mt, as_attachment=True, download_name=safe
+            )
     return jsonify({"error": "File not found"}), 404
 
 
@@ -20136,15 +20660,15 @@ def _fetch_crm_subject(entity: str, entity_id: str) -> dict | None:
 def _crm_email_forensic_report(subject: dict, result: dict) -> bool:
     """Queue + email the forensic pack PDF via M365 Graph (best-effort)."""
     try:
-        recipient = os.environ.get("FORENSIC_REPORT_RECIPIENT", "compliance@korenet.cloud")
+        recipient = os.environ.get(
+            "FORENSIC_REPORT_RECIPIENT", "compliance@korenet.cloud"
+        )
         sender_upn = _required_mail_sender_upn()
         import base64 as _b64
 
         with open(result["pdf_path"], "rb") as fh:
             content_b64 = _b64.b64encode(fh.read()).decode("ascii")
-        subject_line = (
-            f"[{result['severity']}] Forensic Report {result['report_id']}"
-        )
+        subject_line = f"[{result['severity']}] Forensic Report {result['report_id']}"
         body_html = (
             f"<p>Inspector Gadget has generated a sovereign forensic investigation "
             f"pack.</p><ul>"
@@ -20228,16 +20752,25 @@ def api_crm_forensic_report(entity, entity_id):
             "tier_label": build_sovereign_ui_config("crm-portal").get(
                 "sovereign_tier_label", ""
             ),
-            "base_url": os.environ.get("CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"),
+            "base_url": os.environ.get(
+                "CRM_PORTAL_PUBLIC_URL", "https://crm.korenet.cloud"
+            ),
         }
         # Timeout protection for large audit trails (ABSA/FNB instruments)
         import concurrent.futures
+
         _LARGE_TRAIL_BANKS = {"absa", "fnb", "first national bank", "firstrand"}
-        bank_name = (subject.get("bank_name") or subject.get("issuer_name") or "").lower()
+        bank_name = (
+            subject.get("bank_name") or subject.get("issuer_name") or ""
+        ).lower()
         if any(b in bank_name for b in _LARGE_TRAIL_BANKS) and len(audit_entries) > 200:
             ctx["chunked"] = True
             ctx["chunk_size"] = 100
-            log.info("forensic: chunked processing for %s (%d entries)", bank_name, len(audit_entries))
+            log.info(
+                "forensic: chunked processing for %s (%d entries)",
+                bank_name,
+                len(audit_entries),
+            )
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
             future = executor.submit(generate_forensic_pack, ctx)
@@ -20245,8 +20778,13 @@ def api_crm_forensic_report(entity, entity_id):
                 result = future.result(timeout=60)
             except concurrent.futures.TimeoutError:
                 future.cancel()
-                log.error("crm forensic report TIMEOUT for %s/%s (>60s)", entity, entity_id)
-                return _err("Forensic report generation timed out. Large audit trail — please retry.", 504)
+                log.error(
+                    "crm forensic report TIMEOUT for %s/%s (>60s)", entity, entity_id
+                )
+                return _err(
+                    "Forensic report generation timed out. Large audit trail — please retry.",
+                    504,
+                )
 
         _crm_audit_log(
             "FORENSIC_REPORT_GENERATED",
@@ -20280,7 +20818,10 @@ def api_crm_forensic_report(entity, entity_id):
         )
     except TimeoutError as te:
         log.error("crm forensic report TIMEOUT for %s/%s", entity, entity_id)
-        return _err("Forensic report generation timed out — large audit trail. Please retry.", 504)
+        return _err(
+            "Forensic report generation timed out — large audit trail. Please retry.",
+            504,
+        )
     except Exception as exc:
         log.exception("crm forensic report failed for %s/%s", entity, entity_id)
         return _err(str(exc), 500)
@@ -20700,9 +21241,12 @@ def api_sync_full_registry():
 
     def _run_full_sync():
         import time as _time
+
         _time.sleep(1)
         # Source 1: NCD Portal (all statuses)
-        portal_items = _crm_fetch_ncd_instruments()  # Already uses include_archived=true
+        portal_items = (
+            _crm_fetch_ncd_instruments()
+        )  # Already uses include_archived=true
         log.info("full-registry-sync: %d items from NCD portal", len(portal_items))
 
         # Source 2: Fabric DB (all rows, no status filter)
@@ -20737,38 +21281,62 @@ def api_sync_full_registry():
             key = item.get("isin") or str(item.get("id", ""))
             if key and key not in seen_ids:
                 seen_ids.add(key)
-                merged.append({
-                    "ncd_id": f"FABRIC-{item.get('id', '')}",
-                    "name": item.get("instrument_name", ""),
-                    "bank_name": item.get("bank_name", ""),
-                    "currency": item.get("currency", "USD"),
-                    "amount": item.get("face_value_usd", 0),
-                    "isin": item.get("isin", ""),
-                    "maturity_date": str(item.get("maturity_date", ""))[:10] if item.get("maturity_date") else None,
-                    "status": item.get("status", "ACTIVE"),
-                    "is_archived": item.get("is_archived", False),
-                    "source": "fabric-db",
-                    "sovereign_certified": True,
-                })
+                merged.append(
+                    {
+                        "ncd_id": f"FABRIC-{item.get('id', '')}",
+                        "name": item.get("instrument_name", ""),
+                        "bank_name": item.get("bank_name", ""),
+                        "currency": item.get("currency", "USD"),
+                        "amount": item.get("face_value_usd", 0),
+                        "isin": item.get("isin", ""),
+                        "maturity_date": (
+                            str(item.get("maturity_date", ""))[:10]
+                            if item.get("maturity_date")
+                            else None
+                        ),
+                        "status": item.get("status", "ACTIVE"),
+                        "is_archived": item.get("is_archived", False),
+                        "source": "fabric-db",
+                        "sovereign_certified": True,
+                    }
+                )
 
         # Upsert all into CRM
         if merged:
-            upserted, errors = run_async(_crm_upsert_ncd_instruments(merged), timeout=600.0)
-            log.info("full-registry-sync: upserted=%d errors=%d total=%d", upserted, len(errors), len(merged))
-            _crm_audit_log("FULL_REGISTRY_SYNCED", "crm-portal", {
-                "portal_items": len(portal_items),
-                "fabric_items": len(fabric_items),
-                "merged_total": len(merged),
-                "upserted": upserted,
-                "errors": len(errors),
-            })
+            upserted, errors = run_async(
+                _crm_upsert_ncd_instruments(merged), timeout=600.0
+            )
+            log.info(
+                "full-registry-sync: upserted=%d errors=%d total=%d",
+                upserted,
+                len(errors),
+                len(merged),
+            )
+            _crm_audit_log(
+                "FULL_REGISTRY_SYNCED",
+                "crm-portal",
+                {
+                    "portal_items": len(portal_items),
+                    "fabric_items": len(fabric_items),
+                    "merged_total": len(merged),
+                    "upserted": upserted,
+                    "errors": len(errors),
+                },
+            )
 
-    threading.Thread(target=_run_full_sync, daemon=True, name="full-registry-sync").start()
-    return jsonify({
-        "success": True,
-        "message": "Full registry sync started — importing ALL NCDs, bonds, treasuries (all statuses including archived/expired/matured)",
-        "framework": "OneKore Full Registry Sync v7.7.7",
-    }), 202
+    threading.Thread(
+        target=_run_full_sync, daemon=True, name="full-registry-sync"
+    ).start()
+    return (
+        jsonify(
+            {
+                "success": True,
+                "message": "Full registry sync started — importing ALL NCDs, bonds, treasuries (all statuses including archived/expired/matured)",
+                "framework": "OneKore Full Registry Sync v7.7.7",
+            }
+        ),
+        202,
+    )
 
 
 @app.route("/api/ncd/passport/<ncd_id>")
@@ -20875,7 +21443,9 @@ def api_apex_dashboard():
                 },
             },
             "onekore_network": "ACTIVE",
-            "sovereign_apex_grade": build_sovereign_ui_config("crm-portal")["apex_grade"],
+            "sovereign_apex_grade": build_sovereign_ui_config("crm-portal")[
+                "apex_grade"
+            ],
             "sovereign_profile": build_sovereign_ui_config("crm-portal"),
         }
     )
