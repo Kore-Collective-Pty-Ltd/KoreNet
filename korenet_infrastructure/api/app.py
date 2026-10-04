@@ -55,7 +55,7 @@ from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Req
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.routing import APIRoute
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 from ..banking_rails import BankingRailType, RailDispatcher
 from ..banking_rails.rail_dispatcher import SA_BANK_REGISTRY
@@ -2451,10 +2451,15 @@ def create_app(
     fx_engine = MultiCurrencySettlementEngine()
 
     # Feature 8: Authentication & Authorization
+    # Persistence: users and audit events survive pod restarts via the
+    # auth_users / auth_events tables (get_database(module="auth")). When no
+    # connection string is configured the database falls back to its volatile
+    # dev store and behavior is unchanged.
     auth_engine = KoreNetAuth(
         secret_key=os.environ.get("KORENET_JWT_SECRET")
         or os.environ.get("JWT__SecretKey")
         or "",
+        database=get_database(module="auth"),
     )
     # Create default admin user if none exists
     if not auth_engine.list_users():
@@ -4021,6 +4026,77 @@ def create_app(
             description="Role (ADMIN, OPERATOR, VIEWER, API_CLIENT, AUDITOR)",
         )
 
+    class CreateMobileUserRequest(BaseModel):
+        """Mobile user provisioning request.
+
+        A mobile principal is never standalone: it must be linked to an
+        existing, active KoreNet system user it acts on behalf of.
+        """
+
+        username: str = Field(..., description="Mobile username")
+        password: str = Field(..., description="Initial password")
+        email: str = Field(default="", description="Email")
+        role: str = Field(
+            default="VIEWER",
+            description="Mobile role — VIEWER or OPERATOR only (least privilege)",
+        )
+        linked_system_user_id: str = Field(
+            ...,
+            description="user_id or username of the KoreNet system principal this mobile user acts for",
+        )
+        tenant_id: str = Field(default="", description="Tenant scope")
+        allowed_entities: List[str] = Field(
+            default_factory=list,
+            description="Entity IDs this principal may act on behalf of (empty = no entity scope granted)",
+        )
+        device_enrollment_required: bool = Field(
+            default=True,
+            description="Require device enrollment before the account is treated as fully activated",
+        )
+        expires_at: str = Field(
+            default="",
+            description="Optional ISO-8601 account expiry / review date",
+        )
+
+    class LogoutRequest(BaseModel):
+        """Logout request — the bearer access token is taken from the
+        Authorization header; the refresh token is optional in the body."""
+
+        refresh_token: str = Field(
+            default="", description="Refresh token to revoke alongside the access token"
+        )
+
+    class DeviceEnrollRequest(BaseModel):
+        """Mobile device enrolment. Accepts camelCase or snake_case keys —
+        the mobile client serialises camelCase."""
+
+        device_id: str = Field(
+            ...,
+            validation_alias=AliasChoices("device_id", "deviceId"),
+            description="Stable device identifier",
+        )
+        platform: str = Field(default="", description="Device platform")
+        public_key: str = Field(
+            default="",
+            validation_alias=AliasChoices("public_key", "publicKey"),
+            description="Device public key for future device-bound verification",
+        )
+        integrity_signals: Dict[str, Any] = Field(
+            default_factory=dict,
+            validation_alias=AliasChoices("integrity_signals", "integritySignals"),
+        )
+
+    class PushRegisterRequest(BaseModel):
+        """Push-token registration. Stored state only — no delivery channel
+        is provisioned and no delivery guarantee is implied."""
+
+        device_id: str = Field(
+            default="",
+            validation_alias=AliasChoices("device_id", "deviceId"),
+        )
+        platform: str = Field(default="")
+        token: str = Field(..., description="Push notification token")
+
     @app.post("/api/v1/auth/login", tags=["Authentication"])
     def auth_login(request: LoginRequest) -> Dict[str, Any]:
         """Authenticate and get JWT token pair."""
@@ -4044,6 +4120,189 @@ def create_app(
         except AuthenticationError as e:
             raise HTTPException(status_code=401, detail=str(e))
 
+    @app.post("/api/v1/auth/logout", tags=["Authentication"])
+    def auth_logout(
+        request: Request,
+        body: Optional[LogoutRequest] = None,
+    ) -> Dict[str, Any]:
+        """Revoke the caller's access token and, when supplied, refresh token.
+
+        The bearer token must be signature-valid (an expired token may still
+        be revoked). The revocation is persisted to auth_tokens so it
+        propagates to other workers/replicas on their next state refresh.
+        """
+        authz = request.headers.get("authorization", "")
+        if not authz.lower().startswith("bearer "):
+            raise HTTPException(status_code=401, detail="Bearer token required")
+        if not auth_engine.logout(
+            authz.split(None, 1)[1].strip(),
+            body.refresh_token if body else "",
+        ):
+            raise HTTPException(status_code=400, detail="Token could not be verified")
+        return {"success": True, "message": "Tokens revoked"}
+
+    def _service_principal_profile(auth: Dict[str, Any]) -> Dict[str, Any]:
+        """Honest profile for non-user principals (LICK, sentinel bearer,
+        Entra federation) — no backing user record exists."""
+        return {
+            "id": auth.get("user_id", ""),
+            "user_id": auth.get("user_id", ""),
+            "name": auth.get("username", ""),
+            "username": auth.get("username", ""),
+            "email": "",
+            "role": auth.get("role", ""),
+            "isSuperAdmin": False,
+            "createdAt": "",
+            "principal_type": "SERVICE",
+            "auth_method": auth.get("auth_method", ""),
+        }
+
+    @app.get("/api/v1/auth/me", tags=["Authentication"])
+    async def auth_me(
+        auth: Dict[str, Any] = Depends(auth_mw.require_auth),
+    ) -> Dict[str, Any]:
+        """Caller-scoped profile — the caller's own principal record."""
+        user = auth_engine.get_user(auth.get("user_id", ""))
+        if not user:
+            return _service_principal_profile(auth)
+        data = user.to_dict()
+        # Client-compatible aliases — canonical snake_case fields are kept.
+        data["id"] = user.user_id
+        data["name"] = user.username
+        data["isSuperAdmin"] = user.role == Role.ADMIN
+        data["createdAt"] = user.created_at
+        return data
+
+    @app.get("/api/v1/organisations", tags=["Authentication"])
+    async def list_organisations(
+        auth: Dict[str, Any] = Depends(auth_mw.require_auth),
+    ) -> List[Dict[str, Any]]:
+        """Organisation scope derived from the caller's own principal record
+        (tenant + allowed_entities). Service principals have no org scope —
+        an empty list is returned rather than a fabricated one."""
+        user = auth_engine.get_user(auth.get("user_id", ""))
+        if not user:
+            return []
+        orgs: List[Dict[str, Any]] = []
+        if user.tenant_id:
+            orgs.append({
+                "id": user.tenant_id,
+                "legalName": user.tenant_id,
+                "kind": "tenant",
+                "roles": [user.role.value],
+            })
+        for entity_id in user.allowed_entities:
+            orgs.append({
+                "id": entity_id,
+                "legalName": entity_id,
+                "kind": "entity",
+                "roles": [user.role.value],
+            })
+        return orgs
+
+    @app.get("/api/v1/mobile/config", tags=["Authentication"])
+    async def mobile_config(
+        auth: Dict[str, Any] = Depends(auth_mw.require_auth),
+    ) -> Dict[str, Any]:
+        """Remote capability map for the mobile client. Every flag reflects a
+        verified upstream route — a false flag means no honest backend
+        surface exists for that feature."""
+        return {
+            "featureFlags": {
+                "accounts": True,          # korenet/banking/accounts
+                "vaults": True,            # .NET-plane vaults
+                "payments": True,          # mfa_verified-gated
+                "settlements": True,       # mfa_verified-gated detail
+                "confirmations": True,     # settlement/confirmations
+                "beneficiaries": True,
+                "observability": True,
+                "notifications": True,     # COMPLIANCE_READ
+                "reconciliation": True,    # COMPLIANCE_READ
+                "deviceEnrollment": True,
+                "pushRegistration": True,
+                "logout": True,
+                "profile": True,           # auth/me
+                "organisations": True,     # principal-derived
+                # No verified upstream surface — wired calls fail closed:
+                "approvals": False,
+                "transfers": False,
+                "chainExplorer": False,
+                "escrow": False,
+                "documents": False,
+                "workflows": False,
+                "ledgerEntries": False,
+            },
+            "minAppVersion": "1.0.0",
+            "maintenanceMode": False,
+        }
+
+    @app.post("/api/v1/devices/enroll", tags=["Authentication"])
+    async def devices_enroll(
+        request: DeviceEnrollRequest,
+        auth: Dict[str, Any] = Depends(auth_mw.require_auth),
+    ) -> Dict[str, Any]:
+        """Enrol a device on the caller's own user record.
+
+        Issues a device-bound LICK HMAC key (`lickKey`, returned ONCE here —
+        the status endpoint exposes only `lick_key_id`). Re-enrolling the
+        same device_id rotates the key. The key verifies `X-Kore-LICK-*`
+        signature headers on JWT-authenticated requests in this plane.
+        """
+        try:
+            record = auth_engine.enroll_device(
+                auth.get("user_id", ""),
+                request.device_id,
+                platform=request.platform,
+                public_key=request.public_key,
+                integrity_signals=request.integrity_signals,
+            )
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        except AuthenticationError as e:
+            raise HTTPException(status_code=401, detail=str(e))
+        return {
+            "enrolled": True,
+            "deviceId": record["device_id"],
+            "status": "enrolled",
+            "enrolledAt": record["enrolled_at"],
+            "lickKeyId": record["lick_key_id"],
+            "lickKey": record["lick_key"],
+        }
+
+    @app.get("/api/v1/devices/enroll/status", tags=["Authentication"])
+    async def devices_enroll_status(
+        auth: Dict[str, Any] = Depends(auth_mw.require_auth),
+    ) -> Dict[str, Any]:
+        """Caller-scoped enrolment status."""
+        try:
+            status = auth_engine.enrollment_status(auth.get("user_id", ""))
+        except AuthenticationError as e:
+            raise HTTPException(status_code=401, detail=str(e))
+        status["deviceId"] = status.pop("last_device_id")
+        status["status"] = "enrolled" if status["enrolled"] else "not-enrolled"
+        # Key ids only — key material is returned once at enrolment, never here.
+        return status
+
+    @app.post("/api/v1/push/register", tags=["Authentication"])
+    async def push_register(
+        request: PushRegisterRequest,
+        auth: Dict[str, Any] = Depends(auth_mw.require_auth),
+    ) -> Dict[str, Any]:
+        """Record a push-token registration on the caller's own record."""
+        try:
+            result = auth_engine.register_push_token(
+                auth.get("user_id", ""),
+                request.device_id,
+                request.token,
+                platform=request.platform,
+            )
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        except AuthenticationError as e:
+            raise HTTPException(status_code=401, detail=str(e))
+        result["deviceId"] = result.pop("device_id")
+        return result
+
     @app.post(
         "/api/v1/auth/users",
         tags=["Authentication"],
@@ -4064,6 +4323,41 @@ def create_app(
                 password=request.password,
                 email=request.email,
                 role=role,
+            )
+            return user.to_dict()
+        except AuthenticationError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    @app.post("/api/v1/auth/mobile-users", tags=["Authentication"])
+    async def create_mobile_user(
+        request: CreateMobileUserRequest,
+        caller: Dict[str, Any] = Depends(auth_mw.require_permission("user:manage")),
+    ) -> Dict[str, Any]:
+        """Provision a mobile user linked to an existing system principal.
+
+        Least-privilege: only VIEWER and OPERATOR roles are permitted; the
+        linked system user must already exist and be active. The caller's
+        identity is recorded as created_by for audit.
+        """
+        try:
+            role = Role(request.role)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid role: {request.role}. Valid: {[r.value for r in Role]}",
+            )
+        try:
+            user = auth_engine.create_mobile_user(
+                username=request.username,
+                password=request.password,
+                email=request.email,
+                role=role,
+                linked_system_user_id=request.linked_system_user_id,
+                tenant_id=request.tenant_id,
+                allowed_entities=request.allowed_entities,
+                device_enrollment_required=request.device_enrollment_required,
+                expires_at=request.expires_at,
+                created_by=str(caller.get("username", "")),
             )
             return user.to_dict()
         except AuthenticationError as e:

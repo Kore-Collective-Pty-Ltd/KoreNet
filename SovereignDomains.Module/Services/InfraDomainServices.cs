@@ -341,7 +341,13 @@ public sealed class GrafanaDashboardService
     {
         await _db.EnsureSchemaAsync("grafana_dashboard", Ddl, ct);
         var rows = await _db.QueryAsync(
-            @"INSERT INTO grafana_dashboard.dashboards(dashboard_uid,title,folder,body)
+            _db.IsSqlServer
+                ? @"MERGE grafana_dashboard.dashboards WITH (HOLDLOCK) AS T
+                    USING (SELECT @u AS dashboard_uid) S ON T.dashboard_uid = S.dashboard_uid
+                    WHEN MATCHED THEN UPDATE SET title=@t, folder=@f, body=@b, revision=T.revision+1, updated_utc=SYSUTCDATETIME()
+                    WHEN NOT MATCHED THEN INSERT (dashboard_uid,title,folder,body) VALUES (@u,@t,@f,@b)
+                    OUTPUT INSERTED.revision;"
+                : @"INSERT INTO grafana_dashboard.dashboards(dashboard_uid,title,folder,body)
               VALUES(@u,@t,@f,@b::jsonb)
               ON CONFLICT(dashboard_uid) DO UPDATE SET title=@t,folder=@f,body=@b,revision=grafana_dashboard.dashboards.revision+1,updated_utc=now()
               RETURNING revision",

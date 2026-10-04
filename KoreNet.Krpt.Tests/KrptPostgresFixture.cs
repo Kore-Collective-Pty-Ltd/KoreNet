@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Krpt.Tests;
 
@@ -24,7 +25,7 @@ public sealed class KrptPostgresFixture : IAsyncLifetime
     {
         await Container.StartAsync();
         await using var context = new KrptTestDbContext(new DbContextOptionsBuilder<KrptTestDbContext>()
-            .UseNpgsql(Container.GetConnectionString()).Options);
+            .UseKoreDb(Container.GetConnectionString()).Options);
         await context.Database.EnsureCreatedAsync();
     }
 

@@ -560,6 +560,32 @@ class AuthMiddleware:
 
         try:
             payload = self._auth.validate_token(credentials.credentials)
+            # Device-bound LICK signature (mobile clients). Distinct from the
+            # fleet LICK auth headers (x-lick-sig): X-Kore-LICK-* is a
+            # signature layer over an already-authenticated JWT principal,
+            # verified against the caller's enrolled-device key.
+            device_sig = request.headers.get("x-kore-lick-signature", "")
+            if device_sig:
+                sign_path = request.url.path.lstrip("/")
+                if sign_path.startswith("api/v1/"):
+                    sign_path = sign_path[len("api/v1/"):]
+                if not self._auth.verify_device_signature(
+                    payload.sub,
+                    request.method,
+                    sign_path,
+                    request.headers.get("x-correlation-id", ""),
+                    request.headers.get("x-kore-lick-timestamp", ""),
+                    request.headers.get("x-kore-lick-nonce", ""),
+                    device_sig,
+                ):
+                    self._auth._log_event(
+                        "DEVICE_LICK_DENIED", payload.sub, payload.username,
+                        False, f"path={sign_path}",
+                    )
+                    raise HTTPException(
+                        status_code=401,
+                        detail="Invalid device LICK signature",
+                    )
             return {
                 "user_id": payload.sub,
                 "username": payload.username,

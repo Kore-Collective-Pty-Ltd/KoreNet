@@ -10,6 +10,7 @@ using Watchdog.Module.Services;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -57,12 +58,18 @@ var connectionString = builder.Configuration.GetConnectionString("WatchdogDb")
 if (!string.IsNullOrEmpty(connectionString))
 {
     builder.Services.AddDbContext<WatchdogDbContext>(options =>
-        options.UseNpgsql(connectionString, npgsqlOptions =>
+        options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>
         {
             npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorCodesToAdd: null);
+        }, sqlserver: npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
+                errorNumbersToAdd: null);
         }));
     
     // Use database-backed service for persistent metrics storage

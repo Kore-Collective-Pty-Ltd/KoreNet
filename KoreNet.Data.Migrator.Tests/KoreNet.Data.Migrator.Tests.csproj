@@ -32,4 +32,7 @@
     <Compile Include="..\KoreNet.Data.Migrator\Services\HashHelper.cs" Link="HashHelper.cs" />
     <Compile Include="..\KoreNet.Data.Migrator\MigrationReport.cs" Link="MigrationReport.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
+  </ItemGroup>
 </Project>

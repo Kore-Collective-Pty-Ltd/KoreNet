@@ -2,6 +2,7 @@ bank:
 	bankCode: ENBD
 	name: Emirates NBD Bank PJSC
 	swiftCode: EBILAEAD
+	routingCode: "302620122"
 	bicValidationState: PENDING_BANK_CONFIRMATION
 	branchCode: PENDING_BANK_CONFIRMATION
 	country: AE
