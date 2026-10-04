@@ -27,7 +27,7 @@ jobs:
     steps:
       - name: Free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/lib/jvm /opt/az /usr/local/share/boost /opt/google/chrome /opt/microsoft /opt/firefox* /usr/share/swift /usr/local/julia* /opt/pipx || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/lib/jvm /usr/local/share/boost /opt/google/chrome /opt/microsoft /opt/firefox* /usr/share/swift /usr/local/julia* /opt/pipx || true
           sudo apt-get clean || true
           sudo swapoff -a || true
           sudo rm -f /swapfile || true
@@ -129,7 +129,7 @@ jobs:
     steps:
       - name: Free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/lib/jvm /opt/az /usr/local/share/boost /opt/google/chrome /opt/microsoft /opt/firefox* /usr/share/swift /usr/local/julia* /opt/pipx || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/lib/jvm /usr/local/share/boost /opt/google/chrome /opt/microsoft /opt/firefox* /usr/share/swift /usr/local/julia* /opt/pipx || true
           sudo apt-get clean || true
           sudo swapoff -a || true
           sudo rm -f /swapfile || true
@@ -520,7 +520,7 @@ jobs:
     steps:
       - name: Free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/lib/jvm /opt/az /usr/local/share/boost /opt/google/chrome /opt/microsoft /opt/firefox* /usr/share/swift /usr/local/julia* /opt/pipx || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/lib/jvm /usr/local/share/boost /opt/google/chrome /opt/microsoft /opt/firefox* /usr/share/swift /usr/local/julia* /opt/pipx || true
           sudo apt-get clean || true
           sudo swapoff -a || true
           sudo rm -f /swapfile || true
