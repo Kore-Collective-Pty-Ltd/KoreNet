@@ -103,6 +103,19 @@ public static class DependencyInjection
         services.AddScoped<ICreditDebitLedgerService, CreditDebitLedgerService>();
         services.AddScoped<IPersonaIntegrationService, PersonaIntegrationService>();
 
+        // KIPWorkflowService + EscrowService consume the shared settlement service;
+        // all of its ctor deps are resolvable in this host (AddCommonFabric /
+        // AddUniversalLiquidityLedger). Registered here rather than via
+        // AddSurvivableFinancialOS, which requires KoreNet.API-only dependencies.
+        services.AddScoped<Common.Fabric.Services.IUniversalSettlementService,
+            Common.Fabric.Services.UniversalSettlementService>();
+
+        // PASA rail execution — thin HTTP host (same pattern as KoreNet.API's
+        // PasaRailExecutionServiceHost); fails closed when a gateway is unconfigured.
+        services.AddHttpClient<IPasaRailExecutionService,
+            Infrastructure.PasaRailExecutionServiceHost>(c =>
+            c.Timeout = TimeSpan.FromSeconds(30));
+
         // UETR Search — consumed as optional cross-module dependency by many modules.
         // Registered under both the module-local and the shared KoreNet.Messaging
         // abstraction so in-process composed consumers resolve the local impl.
