@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace KoreNet.Cases.Infrastructure.Migrations
+namespace KoreNet.Cases.Infrastructure.Migrations.PostgreSql
 {
     /// <inheritdoc />
     public partial class PendingModelSync_CasesDbContext : Migration

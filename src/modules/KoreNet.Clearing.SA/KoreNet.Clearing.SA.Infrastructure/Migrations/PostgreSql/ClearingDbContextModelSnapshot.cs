@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
-namespace KoreNet.Clearing.SA.Infrastructure.Migrations
+namespace KoreNet.Clearing.SA.Infrastructure.Migrations.PostgreSql
 {
     [DbContext(typeof(ClearingDbContext))]
     partial class ClearingDbContextModelSnapshot : ModelSnapshot

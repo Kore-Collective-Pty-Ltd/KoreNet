@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace KoreNet.Data.Migrations
+namespace KoreNet.Data.Migrations.PostgreSql
 {
     [DbContext(typeof(KoreNetLedgerDbContext))]
     [Migration("20260307010000_AddGlobalBankStructures")]

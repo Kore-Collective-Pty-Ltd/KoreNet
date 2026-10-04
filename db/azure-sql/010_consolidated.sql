@@ -2287,6 +2287,14 @@ CREATE TABLE [payments_sa].[clearing_confirmations] (
     CONSTRAINT [PK_clearing_confirmations] PRIMARY KEY ([id])
 );
 
+-- WO-2026-1004 DDL AUTHORITY (owner decision 2026-10-05): payments_sa
+-- tables modeled by PaymentsSADbContext via KoreNet.Persistence.SqlServer —
+-- idempotency_keys and outbox_messages below — are EF-migration-authoritative.
+-- These existence-guarded CREATEs remain as first-deploy backstop only; keep
+-- names/columns/indexes in sync with
+-- src/KoreNet.Persistence.SqlServer/Configuration/{IdempotencyRecord,OutboxMessage}Configuration.cs.
+-- executor_persistence.* has no EF entity (raw-SQL consumers only) — this
+-- script remains its sole DDL authority.
 IF OBJECT_ID(N'payments_sa.idempotency_keys', 'U') IS NULL
 CREATE TABLE [payments_sa].[idempotency_keys] (
     [id] uniqueidentifier NOT NULL,
