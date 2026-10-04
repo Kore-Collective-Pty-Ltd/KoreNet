@@ -1,6 +1,6 @@
 # RB-CRYPTO-TRANSFER-001.py
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T22:06:04.814395+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T23:22:49.057361+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -15,7 +15,7 @@
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | settlement-card-rails |
-| OmegaFinal mechanism | gated runbook-executor surface |
+| OmegaFinal mechanism | runtime — gated runbook-executor surface |
 | Completion | 100.0% |
 
 ## Purpose
