@@ -15,153 +15,157 @@ namespace Fabric.Data.Entities.Ops
     public class TxnStateEntity
     {
         [Key]
-        [Column("id")]
+        [Column("Id")]
         public Guid Id { get; set; }
 
         [Required]
-        [Column("kore_id")]
-        [MaxLength(100)]
+        [Column("KoreId")]
+        [MaxLength(50)]
         public string KoreId { get; set; } = string.Empty;
 
         [Required]
-        [Column("correlation_id")]
-        public Guid CorrelationId { get; set; }
+        [Column("CorrelationId")]
+        [MaxLength(100)]
+        public string CorrelationId { get; set; } = string.Empty;
 
         [Required]
-        [Column("current_state")]
+        [Column("CurrentState")]
         [MaxLength(50)]
         public string CurrentState { get; set; } = "CREATED";
 
-        [Column("previous_state")]
+        [Column("PreviousState")]
         [MaxLength(50)]
         public string? PreviousState { get; set; }
 
         [Required]
-        [Column("state_entered_at")]
+        [Column("StateEnteredAt")]
         public DateTime StateEnteredAt { get; set; }
 
-        [Column("state_exited_at")]
+        [Column("StateExitedAt")]
         public DateTime? StateExitedAt { get; set; }
 
-        [Column("transaction_id")]
+        [Column("TransactionId")]
         [MaxLength(100)]
         public string? TransactionId { get; set; }
 
-        [Column("provider_id")]
-        [MaxLength(100)]
+        [Column("ProviderId")]
+        [MaxLength(50)]
         public string? ProviderId { get; set; }
 
-        [Column("provider_reference")]
+        [Column("ProviderReference")]
         [MaxLength(255)]
         public string? ProviderReference { get; set; }
 
-        [Column("bank_code")]
+        [Column("BankCode")]
         [MaxLength(20)]
         public string? BankCode { get; set; }
 
-        [Column("bank_reference")]
+        [Column("BankReference")]
         [MaxLength(255)]
         public string? BankReference { get; set; }
 
-        [Column("uetr")]
-        public Guid? Uetr { get; set; }
+        [Column("Uetr")]
+        [MaxLength(50)]
+        public string? Uetr { get; set; }
 
-        [Column("trn")]
+        [Column("Trn")]
         [MaxLength(50)]
         public string? Trn { get; set; }
 
-        [Column("amount")]
+        [Column("Amount")]
         [Precision(18, 4)]
         public decimal? Amount { get; set; }
 
-        [Column("currency")]
-        [MaxLength(3)]
+        [Column("Currency")]
+        [MaxLength(10)]
         public string? Currency { get; set; }
 
-        [Column("beneficiary_id")]
+        [Column("BeneficiaryId")]
         [MaxLength(100)]
         public string? BeneficiaryId { get; set; }
 
-        [Column("beneficiary_name")]
+        [Column("BeneficiaryName")]
         [MaxLength(255)]
         public string? BeneficiaryName { get; set; }
 
-        [Column("source_vault_id")]
-        [MaxLength(100)]
+        [Column("SourceVaultId")]
+        [MaxLength(50)]
         public string? SourceVaultId { get; set; }
 
-        [Column("escalation_level")]
+        [Column("EscalationLevel")]
         public int EscalationLevel { get; set; } = 0;
 
-        [Column("sla_deadline_provider_ack")]
+        [Column("SlaDeadlineProviderAck")]
         public DateTime? SlaDeadlineProviderAck { get; set; }
 
-        [Column("sla_deadline_bank_credit")]
+        [Column("SlaDeadlineBankCredit")]
         public DateTime? SlaDeadlineBankCredit { get; set; }
 
-        [Column("sla_deadline_statement")]
+        [Column("SlaDeadlineStatement")]
         public DateTime? SlaDeadlineStatement { get; set; }
 
-        [Column("sla_deadline_resolution")]
+        [Column("SlaDeadlineResolution")]
         public DateTime? SlaDeadlineResolution { get; set; }
 
-        [Column("sla_breached")]
+        [Column("SlaBreached")]
         public bool SlaBreached { get; set; } = false;
 
-        [Column("sla_breach_type")]
+        [Column("SlaBreachType")]
         [MaxLength(50)]
         public string? SlaBreachType { get; set; }
 
-        [Column("sla_breached_at")]
+        [Column("SlaBreachedAt")]
         public DateTime? SlaBreachedAt { get; set; }
 
-        [Column("freeze_id")]
-        public Guid? FreezeId { get; set; }
+        [Column("FreezeId")]
+        [MaxLength(100)]
+        public string? FreezeId { get; set; }
 
-        [Column("kill_switch_id")]
+        [Column("KillSwitchId")]
         public Guid? KillSwitchId { get; set; }
 
-        [Column("case_id")]
-        public Guid? CaseId { get; set; }
+        [Column("CaseId")]
+        [MaxLength(100)]
+        public string? CaseId { get; set; }
 
-        [Column("mismatch_id")]
+        [Column("MismatchId")]
         public Guid? MismatchId { get; set; }
 
-        [Column("evidence_pack_id")]
+        [Column("EvidencePackId")]
         public Guid? EvidencePackId { get; set; }
 
-        [Column("last_event_id")]
+        [Column("LastEventId")]
         public Guid? LastEventId { get; set; }
 
-        [Column("last_event_type")]
+        [Column("LastEventType")]
         [MaxLength(100)]
         public string? LastEventType { get; set; }
 
-        [Column("last_event_at")]
+        [Column("LastEventAt")]
         public DateTime? LastEventAt { get; set; }
 
-        [Column("transition_count")]
+        [Column("TransitionCount")]
         public int TransitionCount { get; set; } = 0;
 
-        [Column("metadata_json")]
+        [Column("MetadataJson")]
         public string? MetadataJson { get; set; }
 
         [Required]
-        [Column("created_at")]
+        [Column("CreatedAt")]
         public DateTime CreatedAt { get; set; }
 
-        [Column("created_by")]
+        [Column("CreatedBy")]
         [MaxLength(100)]
         public string? CreatedBy { get; set; }
 
-        [Column("updated_at")]
+        [Column("UpdatedAt")]
         public DateTime? UpdatedAt { get; set; }
 
-        [Column("updated_by")]
+        [Column("UpdatedBy")]
         [MaxLength(100)]
         public string? UpdatedBy { get; set; }
 
-        [Column("row_version")]
+        [Column("RowVersion")]
         [Timestamp]
         public byte[]? RowVersion { get; set; }
     }

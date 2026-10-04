@@ -35,8 +35,11 @@ public static partial class KoreDb
     {
         var v = cfg?["KoreDb:Provider"]
                 ?? cfg?["FabricDb:Provider"]
+                ?? cfg?["DbProvider"]
+                ?? Environment.GetEnvironmentVariable("KORENET_DB_PROVIDER")
                 ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
-                ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER");
+                ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
+                ?? Environment.GetEnvironmentVariable("DB_PROVIDER");
         return string.IsNullOrWhiteSpace(v) ? Postgres : v.Trim();
     }
 
@@ -53,7 +56,11 @@ public static partial class KoreDb
             return cfg?.GetConnectionString(csName ?? "FabricSqlDb")
                    ?? cfg?.GetConnectionString("FabricSqlDb")
                    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                   ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
                    ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+                   ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING")
+                   ?? cfg?.GetConnectionString("SqlServer")
+                   ?? cfg?.GetConnectionString("FabricDbSqlServer")
                    ?? cfg?.GetConnectionString(csName ?? "FabricDb");
         return cfg?.GetConnectionString(csName ?? "FabricDb")
                ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")

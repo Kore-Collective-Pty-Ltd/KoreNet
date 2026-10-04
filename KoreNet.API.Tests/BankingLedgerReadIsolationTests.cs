@@ -70,7 +70,8 @@ public sealed class BankingLedgerReadIsolationTests
         context.Items["LICKAuthenticated"] = true;
         context.Request.Headers["X-Correlation-ID"] = "isolation-test";
         return new CoreLedgerAccountsController(null!, new ConfigurationBuilder().Build(), null!,
-            NullLogger<CoreLedgerAccountsController>.Instance, null!, null!)
+            NullLogger<CoreLedgerAccountsController>.Instance, null!, null!,
+            Mock.Of<KoreNet.API.Data.IDbConnectionSource>())
         {
             ControllerContext = new ControllerContext { HttpContext = context }
         };
