@@ -44,6 +44,7 @@
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
     <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
     <ProjectReference Include="..\LICK.Module\LICK.Module.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

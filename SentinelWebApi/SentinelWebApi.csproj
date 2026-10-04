@@ -45,6 +45,7 @@
          Without this, the type only resolved transitively via shared build output, making
          the build order-dependent and intermittently failing with CS0103 on parallel runners. -->
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>
