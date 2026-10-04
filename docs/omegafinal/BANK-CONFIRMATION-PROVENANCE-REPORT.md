@@ -213,3 +213,59 @@ returning a real bank confirmation. None observed.
    (configured but no bank feed bound — ČSOB collector suspended).
 3. `rail-events` message whose publisher is bank-authenticated infrastructure.
 4. gpi Tracker poll returning bank-confirmed status for the UETR.
+
+## 8. Addendum — agent fleet SQL/image update + live conduit probes (2026-10-04 ~23:00Z)
+
+Owner instruction: bank agents are the bank-authoritative proxy; fleet must not
+run at 0 replicas, and pods must be SQL-wired and updated.
+
+**Estate change applied:**
+- Built `bank-agent-node:1.1.6-58a422cf5f` from HEAD (ACR run df7wq) — adds
+  `pairing.py` (KSSCP trusted-pairing guard) absent from deployed `1.1.5`.
+- Patched all 52 generic `*-agent-node` deployments: image → `1.1.6`, plus
+  SQL env block matching estate convention (`KORE_DB_PROVIDER=sqlserver`,
+  `FABRIC_DB_PROVIDER=sqlserver`, `CONNECTIONSTRINGS__FABRICSQLDB` and
+  `KORENET_SQL_CONNECTION_STRING` from `korenet-sql-connection` secret).
+  All 52 rolled out 1/1. (fnb-agent-node/fnb-ledger-sync-worker run the
+  bank-specific `fnb-agent-node` image — already SQL-wired.)
+
+**Live conduit probes (synthetic, non-financial):**
+- POST `/api/v1/{slug}/agent/ledger-event` on standardbank + jpmorgan agents.
+- Treasury-class header correctly **denied** (`NO_ACTIVE_PAIRING`) — fail-closed
+  guard verified live. Re-issued as OPS-class observation → allowed
+  `trusted:false / pairingState:"unconfigured"`.
+- Both persisted to `settlement.inward_statements`:
+  `PROBE-VAULT-COMMON-ACCT-SBSA` (STANDARD_BANK, 23:00:35Z) and
+  `PROBE-VAULT-COMMON-ACCT-JPM` (JPMORGAN, 23:05:26Z), account
+  `VAULT-COMMON-ACCOUNT`, amount 0, `probe/synthetic/nonFinancial` flags,
+  pairing stamp embedded in upstreamPayload. FIRST_WRITER:
+  `KORENET_INTERNAL_SOURCE` (probe), BANK_PROXY_RELAYED — `trusted:false`.
+- **Defect found:** ingestor completes the persist but the response path
+  exceeds the agent's 30s httpx timeout → agents return `502 "timed out"`
+  even though the write succeeds. Writes are durable; client-facing result
+  is misleading. Needs a fix (response latency after `upsert_statement`).
+
+## 9. Addendum — ICI async-emit remediation + evidence repair (2026-10-04 ~23:20Z)
+
+**Root cause of the 502 "timed out" defect:** `emit_event` published to topic
+`korenet-confirmation-responses`, which **did not exist** in `korenet-servicebus`.
+Every publish blocked ~17s on AMQP retries inside the HTTP request (after the
+PG write had already committed), pushing responses past the agent's 30s
+timeout. Writes were durable; only the response path lied.
+
+**Remediation:**
+- `ici/events.py`: `_publish` moved off the request path — bounded 10k queue +
+  daemon worker thread; the JSON audit log line stays synchronous (durable
+  record); drop-on-full logs a warning. Deployed as
+  `inward-confirmation-ingestor:77.7.8-async-emit` (ACR run df7ww, 2/2 rolled).
+- Created topic `korenet-confirmation-responses` (Active) + subscription
+  `evidence-archive` for retention — no code consumer exists yet.
+
+**Repair of inward messages:** the evidence topic never existed, so every
+`emit_event` since deploy had silently failed (log line was the only record).
+Re-emitted all 52 persisted rows (48 `inward_statements` + 4
+`inward_confirmations`) as `InwardStatementCaptured`/`InwardConfirmationCaptured`
+with `repairReemit=true` — all 52 now retained on `evidence-archive`.
+
+**Verification:** agent probe → ingestor → **201 in 0.45s** (was 30s+ timeout);
+async emit delivered the capture event live (subscription 52→53).
