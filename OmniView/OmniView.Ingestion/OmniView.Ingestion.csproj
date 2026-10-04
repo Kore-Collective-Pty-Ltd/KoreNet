@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\OmniView.Core\OmniView.Core.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>

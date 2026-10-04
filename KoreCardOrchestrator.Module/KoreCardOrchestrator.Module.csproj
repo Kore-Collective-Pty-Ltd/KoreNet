@@ -28,6 +28,7 @@
     <ProjectReference Include="..\KoreCardGateway.Module\KoreCardGateway.Module.csproj" />
     <ProjectReference Include="..\KoreVirtualCardManager.Module\KoreVirtualCardManager.Module.csproj" />
     <ProjectReference Include="..\CardCorrespondence.Module\CardCorrespondence.Module.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

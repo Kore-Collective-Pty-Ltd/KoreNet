@@ -26,6 +26,12 @@ spec:
           objectName: FabricDb-ConnectionString
           objectType: secret
           objectAlias: POSTGRES_CONNECTION_STRING
+        # Azure SQL (KoreNetProd) consolidated authority. Mounted alongside the PG
+        # string; which one is authoritative is governed by KORE_DB_PROVIDER.
+        - |
+          objectName: korenet-sql-connection-string
+          objectType: secret
+          objectAlias: KORENET_SQL_CONNECTION_STRING
         - |
           objectName: AZURE-CLIENT-ID
           objectType: secret
@@ -122,6 +128,15 @@ spec:
           key: ConnectionStrings__LedgerFinalityDb
         - objectName: POSTGRES_CONNECTION_STRING
           key: ConnectionStrings__SentinelDb
+    # Consolidated Azure SQL authority (KoreNetProd). Consumed by the KoreDb
+    # provider shim when KORE_DB_PROVIDER/FABRIC_DB_PROVIDER flips to sqlserver.
+    - secretName: korenet-sql-connection
+      type: Opaque
+      data:
+        - objectName: KORENET_SQL_CONNECTION_STRING
+          key: KORENET_SQL_CONNECTION_STRING
+        - objectName: KORENET_SQL_CONNECTION_STRING
+          key: ConnectionStrings__FabricSqlDb
     - secretName: azure-client-id
       type: Opaque
       data:
