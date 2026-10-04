@@ -1,0 +1,30 @@
+# omniview
+
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T22:06:04.814395+00:00.
+> Replace with authored documentation when available; registry evidence below
+> is verified, not placeholder.
+
+| Field | Value |
+|---|---|
+| Module ID | KORE-MOD-07327 |
+| Kind | service-app |
+| Category | portal-ux |
+| Family | unclassified |
+| Path | `services/omniview` |
+| Files / size | 86 / 339840 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CANONICAL_INVENTORY_REGISTERED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
+| Dependencies | korenet.common, omniview.core, omniview.krpt, omniview.reports |
+| Academy families | core-platform |
+| OmegaFinal mechanism | k8s workload (observed) |
+| Completion | 100.0% |
+
+## Purpose
+
+Service App in the **portal-ux** domain of the
+KoreNet estate.
+Implementation lives at `services/omniview`.
+
+## Evidence
+
+See `estate/korenet_module_registry.json` → `KORE-MOD-07327` for the full
+evidence map backing every truth state above.

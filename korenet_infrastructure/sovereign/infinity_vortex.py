@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Infinity Vortex — Sovereign Infinite-Channel Engine
 
 Channels the infinite payment flow through the KoreNet sovereign vortex:

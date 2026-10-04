@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Accounts Sovereign Genesis Orchestrator
 ================================================
 

@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Investec Bank Connector — South Africa / UK / Channel Islands
 
 Implements connectivity to Investec Bank:

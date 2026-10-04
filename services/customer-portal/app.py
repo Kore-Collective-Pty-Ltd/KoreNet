@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 KoreNet Customer Portal - Enhanced with AI Chat, Payments, and Comprehensive Features
 Displays settlements, payments, proof of reserves, and provides payment creation functionality
