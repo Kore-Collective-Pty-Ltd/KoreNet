@@ -73,7 +73,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
             await using var cmd = conn.Command(KoreDb.Sql(@"
                 INSERT INTO krpt_events (id, name, severity, raised_at_utc, source_system, payload_json, ingested_at_utc)
                 VALUES (@id, @name, @severity, @raised_at_utc, @source_system, @payload_json, @ingested_at_utc)
-                ON CONFLICT (id) DO NOTHING", null, null));
+                ON CONFLICT (id) DO NOTHING", null, "korenet_fabric"));
 
             cmd.AddParam("id", evt.Id);
             cmd.AddParam("name", evt.Name);
@@ -117,7 +117,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
                 SELECT id, name, severity, raised_at_utc, source_system, payload_json, ingested_at_utc
                 FROM krpt_events
                 ORDER BY raised_at_utc DESC, ingested_at_utc DESC
-                LIMIT @take", null, null));
+                LIMIT @take", null, "korenet_fabric"));
 
             cmd.AddParam("take", Math.Clamp(take, 1, 1000));
 
@@ -164,7 +164,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
             if (!await KoreDb.RelationExistsAsync(conn, null, "krpt_events", ct)) return 0;
 
 
-            await using var cmd = conn.Command(KoreDb.Sql("SELECT COUNT(*) FROM krpt_events", null, null));
+            await using var cmd = conn.Command(KoreDb.Sql("SELECT COUNT(*) FROM krpt_events", null, "korenet_fabric"));
             var result = await cmd.ExecuteScalarAsync(ct);
             var count = Convert.ToInt32(result);
 
