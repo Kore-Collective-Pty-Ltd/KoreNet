@@ -393,6 +393,104 @@ public static class CatalogueSeed
         yield return Pack("EU", "European Union",
             new { residency = "eu", gdpr = true }, new { years = 10 },
             new[] { "lei", "vat", "ubo-declaration", "gdpr-dpa" });
+
+        // Extended corridor coverage — African corridors, GCC, EU members,
+        // Americas, APAC. Sovereign jurisdictions pin residency; others fall
+        // back to the regional data plane.
+        yield return Pack("GH", "Ghana",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "rgd-registration", "tin", "proof-of-address" });
+        yield return Pack("TZ", "Tanzania",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "brela-registration", "tin", "proof-of-address" });
+        yield return Pack("UG", "Uganda",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "ursb-registration", "tin", "proof-of-address" });
+        yield return Pack("RW", "Rwanda",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "rdb-registration", "tin", "proof-of-address" });
+        yield return Pack("BW", "Botswana",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "cipa-registration", "tin", "proof-of-address" });
+        yield return Pack("NA", "Namibia",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "bipa-registration", "tin", "proof-of-address" });
+        yield return Pack("ZM", "Zambia",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "pacra-registration", "tpin", "proof-of-address" });
+        yield return Pack("ZW", "Zimbabwe",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "companies-registry", "tin", "proof-of-address" });
+        yield return Pack("MZ", "Mozambique",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "commercial-registry", "nuit", "proof-of-address" });
+        yield return Pack("EG", "Egypt",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "gafi-registration", "tax-card", "proof-of-address" });
+        yield return Pack("MA", "Morocco",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "ompic-registration", "if-number", "proof-of-address" });
+        yield return Pack("CI", "Côte d'Ivoire",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "rccm", "ncc", "proof-of-address" });
+        yield return Pack("SN", "Senegal",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "rccm", "ninea", "proof-of-address" });
+        yield return Pack("ET", "Ethiopia",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "trade-licence", "tin", "proof-of-address" });
+        yield return Pack("MU", "Mauritius",
+            new { residency = "africa", sovereign = true }, new { years = 7 },
+            new[] { "brn", "tan", "ubo-declaration" });
+        yield return Pack("SA", "Saudi Arabia",
+            new { residency = "gcc", sovereign = true }, new { years = 10 },
+            new[] { "commercial-registration", "vat", "zakat-cert" });
+        yield return Pack("QA", "Qatar",
+            new { residency = "gcc", sovereign = true }, new { years = 10 },
+            new[] { "commercial-registration", "establishment-card" });
+        yield return Pack("BH", "Bahrain",
+            new { residency = "gcc", sovereign = true }, new { years = 10 },
+            new[] { "commercial-registration", "cpr" });
+        yield return Pack("DE", "Germany",
+            new { residency = "eu", gdpr = true }, new { years = 10 },
+            new[] { "handelsregister", "steuernummer", "ubo-declaration", "gdpr-dpa" });
+        yield return Pack("FR", "France",
+            new { residency = "eu", gdpr = true }, new { years = 10 },
+            new[] { "siren", "siret", "ubo-declaration", "gdpr-dpa" });
+        yield return Pack("NL", "Netherlands",
+            new { residency = "eu", gdpr = true }, new { years = 10 },
+            new[] { "kvk", "btw", "ubo-declaration", "gdpr-dpa" });
+        yield return Pack("CH", "Switzerland",
+            new { residency = "switzerland", sovereign = true }, new { years = 10 },
+            new[] { "uid", "vat", "ubo-declaration" });
+        yield return Pack("US", "United States",
+            new { residency = "us", sovereign = true }, new { years = 7 },
+            new[] { "ein", "state-incorporation", "w9", "finCEN-boi" });
+        yield return Pack("CA", "Canada",
+            new { residency = "canada", sovereign = true }, new { years = 7 },
+            new[] { "bn", "neqc-or-articles", "ubo-declaration" });
+        yield return Pack("BR", "Brazil",
+            new { residency = "brazil", sovereign = true }, new { years = 7 },
+            new[] { "cnpj", "state-registration", "ubo-declaration" });
+        yield return Pack("MX", "Mexico",
+            new { residency = "mexico", sovereign = true }, new { years = 7 },
+            new[] { "rfc", "acta-constitutiva", "proof-of-address" });
+        yield return Pack("SG", "Singapore",
+            new { residency = "apac", sovereign = true }, new { years = 7 },
+            new[] { "uen", "acra-profile", "ubo-declaration" });
+        yield return Pack("HK", "Hong Kong",
+            new { residency = "apac", sovereign = true }, new { years = 7 },
+            new[] { "cr-number", "brn", "ubo-declaration" });
+        yield return Pack("IN", "India",
+            new { residency = "apac", sovereign = true }, new { years = 8 },
+            new[] { "cin", "gstin", "pan", "ubo-declaration" });
+        yield return Pack("JP", "Japan",
+            new { residency = "apac", sovereign = true }, new { years = 7 },
+            new[] { "corporate-number", "houjin-bangou" });
+        yield return Pack("AU", "Australia",
+            new { residency = "apac", sovereign = true }, new { years = 7 },
+            new[] { "abn", "acn", "ubo-declaration" });
+
         yield return Pack("GLOBAL", "Global / Unspecified",
             new { residency = "any", sovereign = false }, new { years = 7 },
             new[] { "registration", "proof-of-address" });

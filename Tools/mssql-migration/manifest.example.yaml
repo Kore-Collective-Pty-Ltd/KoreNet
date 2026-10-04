@@ -1,0 +1,87 @@
+# =====================================================================
+# manifest.example.yaml — KoreNet PostgreSQL -> MSSQL table map (EXAMPLE)
+#
+# Consumed by validate_migration.py. Accepts this YAML subset (mappings,
+# lists, scalars, flow []/{}, # comments, quotes) or plain JSON — a .json
+# manifest parses identically because JSON is valid input to the loader.
+#
+# Mapping convention (see Documentation/onboarding/
+# mssql-migration-assessment.md): legacy postgres databases/schemas are
+# consolidated into the MSSQL target schemas onboarding / registry /
+# policy / dsm / audit per KoreDb.SchemaMap.
+# =====================================================================
+
+# Engine + DSN env var per side. DSN values are NEVER stored here — only
+# the name of the environment variable that carries them (Key Vault /
+# Workload Identity posture; nothing inline).
+source:
+  type: postgres          # engine block extracted from checks/*.sql
+  dsn_env: PG_DSN         # e.g. postgres://user:pass@host:5432/korenet
+target:
+  type: sqlserver         # engine block: mssql
+  dsn_env: SQL_DSN        # e.g. a pyodbc connection string
+
+# One entry per migrated table.
+#   source / target : schema.table (schema defaults: public / dbo)
+#   pk              : primary-key column (or list) — implies NOT NULL +
+#                     UNIQUE constraint spot checks
+#   fks             : declared relations, INCLUDING logical FKs with no
+#                     database constraint (checked anyway, per the
+#                     002_fk_integrity.sql header contract)
+#     column        : FK column on the child (target naming)
+#     references    : schema.table.column on the parent (target naming)
+#     source_column / source_references : optional, when source naming
+#                     differs — used for the postgres baseline render
+#   not_null        : extra NOT NULL spot-check columns (pk implied)
+#   unique          : list of unique column sets (pk implied)
+#   checks          : subset of [rowcount, fk, checksum, constraints]
+#                     (default: all four)
+tables:
+  # ---- registry (was core.*) -----------------------------------------
+  - source: core.tenants
+    target: registry.tenants
+    pk: tenant_id
+    not_null: [tenant_code, display_name]
+    unique: [[tenant_code]]
+
+  # ---- onboarding (was public.*) --------------------------------------
+  - source: public.cases
+    target: onboarding.applications
+    pk: application_id
+    fks:
+      - column: tenant_id
+        references: registry.tenants.tenant_id
+        # source naming differs: postgres column is core_tenant_id and
+        # the parent lives in the core schema, not registry
+        source_column: core_tenant_id
+        source_references: core.tenants.tenant_id
+    not_null: [tenant_id, state]
+    unique: [[tenant_id, case_no]]
+
+  # ---- policy (was policy_store.*) ------------------------------------
+  - source: policy_store.rules
+    target: policy.rules
+    pk: rule_id
+    fks:
+      - column: tenant_id
+        references: registry.tenants.tenant_id
+    not_null: [tenant_id, rule_kind, verdict]
+
+  # ---- dsm (was dsm_store.*) ------------------------------------------
+  - source: dsm_store.manifests
+    target: dsm.manifests
+    pk: manifest_id
+    fks:
+      - column: application_id
+        references: onboarding.applications.application_id
+      - column: tenant_id
+        references: registry.tenants.tenant_id
+    not_null: [application_id, manifest_hash]
+    unique: [[manifest_hash], [application_id, version]]
+
+  # ---- audit (was audit_log.*) — append-only, checksum + count only ---
+  - source: audit_log.events
+    target: audit.events
+    pk: event_id
+    checks: [rowcount, checksum, constraints]
+    not_null: [event_id, occurred_at]

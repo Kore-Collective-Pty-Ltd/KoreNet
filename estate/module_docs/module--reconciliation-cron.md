@@ -1,0 +1,30 @@
+# reconciliation-cron
+
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T20:24:06.938642+00:00.
+> Replace with authored documentation when available; registry evidence below
+> is verified, not placeholder.
+
+| Field | Value |
+|---|---|
+| Module ID | KORE-MOD-01353 |
+| Kind | module |
+| Category | reconciliation |
+| Family | unclassified |
+| Path | `charts/reconciliation-cron` |
+| Files / size | 4 / 3392 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
+| Dependencies | none detected |
+| Academy families | settlement-card-rails |
+| OmegaFinal mechanism | k8s workload (observed) |
+| Completion | 93.8% |
+
+## Purpose
+
+Module in the **reconciliation** domain of the
+KoreNet estate.
+Implementation lives at `charts/reconciliation-cron`.
+
+## Evidence
+
+See `estate/korenet_module_registry.json` → `KORE-MOD-01353` for the full
+evidence map backing every truth state above.

@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Omega Governance Layer 1 — AML / KYC / FICA Compliance Governance
 
 Layer 1 of the Omega Governance stack handles:

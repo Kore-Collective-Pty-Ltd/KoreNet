@@ -1,0 +1,105 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "sentinelEndpoint": {
+      "type": "string",
+      "defaultValue": "https://sentinel-krpt-api.korenet.svc.cluster.local"
+    },
+    "teamsOpsWebhook": {
+      "type": "string",
+      "defaultValue": ""
+    }
+  },
+  "triggers": {
+    "When_KSSCP_event_arrives": {
+      "type": "ServiceBusTopic",
+      "inputs": {
+        "parameters": {
+          "topicName": "ksscp-events",
+          "subscriptionName": "ksscp-finality-monitor"
+        }
+      }
+    }
+  },
+  "actions": {
+    "Parse_KSSCP_Event": {
+      "type": "ParseJson",
+      "inputs": {
+        "content": "@triggerBody()?['ContentData']",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "eventType": { "type": "string" },
+            "correlationId": { "type": "string" },
+            "causationId": { "type": "string" },
+            "timestampUtc": { "type": "string" },
+            "attributes": { "type": "object" }
+          },
+          "required": ["eventType"]
+        }
+      },
+      "runAfter": {}
+    },
+    "Classify_Event": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "severity",
+            "type": "string",
+            "value": "@if(or(startsWith(body('Parse_KSSCP_Event')?['eventType'], 'KRPT.CONSTITUTION'), startsWith(body('Parse_KSSCP_Event')?['eventType'], 'KRPT.SOVEREIGNTY'), startsWith(body('Parse_KSSCP_Event')?['eventType'], 'KRPT.TRUTH.CONTRADICTION'), endsWith(body('Parse_KSSCP_Event')?['eventType'], 'SUSPENSE_DETECTED'), endsWith(body('Parse_KSSCP_Event')?['eventType'], 'MISMATCH'), endsWith(body('Parse_KSSCP_Event')?['eventType'], 'NOSTRO_BREAK'), endsWith(body('Parse_KSSCP_Event')?['eventType'], 'REVERSED')), 'critical', if(or(startsWith(body('Parse_KSSCP_Event')?['eventType'], 'KRPT.TRUST.'), startsWith(body('Parse_KSSCP_Event')?['eventType'], 'KRPT.COMMS.')), 'warning', 'info'))"
+          }
+        ]
+      },
+      "runAfter": {
+        "Parse_KSSCP_Event": ["Succeeded"]
+      }
+    },
+    "Forward_To_Sentinel": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@{parameters('sentinelEndpoint')}/api/krpt/ingest",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "name": "@body('Parse_KSSCP_Event')?['eventType']",
+          "severity": "@variables('severity')",
+          "raisedAtUtc": "@body('Parse_KSSCP_Event')?['timestampUtc']",
+          "sourceSystem": "KSSCP",
+          "payloadJson": "@{string(body('Parse_KSSCP_Event'))}"
+        }
+      },
+      "runAfter": {
+        "Classify_Event": ["Succeeded"]
+      }
+    },
+    "If_Critical_Alert_Teams": {
+      "type": "If",
+      "expression": {
+        "equals": ["@variables('severity')", "critical"]
+      },
+      "actions": {
+        "Post_Teams_Alert": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@parameters('teamsOpsWebhook')",
+            "headers": { "Content-Type": "application/json" },
+            "body": {
+              "title": "KSSCP critical event: @{body('Parse_KSSCP_Event')?['eventType']}",
+              "text": "koreId: @{body('Parse_KSSCP_Event')?['attributes']?['koreId']} | correlationId: @{body('Parse_KSSCP_Event')?['correlationId']} | at @{body('Parse_KSSCP_Event')?['timestampUtc']}"
+            }
+          },
+          "runAfter": {}
+        }
+      },
+      "runAfter": {
+        "Forward_To_Sentinel": ["Succeeded"]
+      }
+    }
+  },
+  "outputs": {}
+}

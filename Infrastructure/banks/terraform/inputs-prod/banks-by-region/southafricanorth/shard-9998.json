@@ -352,5 +352,33 @@
       "SAMOS",
       "PASA"
     ]
+  },
+  "SBSWSZMB": {
+    "index": 12,
+    "institution_id": "SBSWSZMB",
+    "institution_name": "SBS Bank Eswatini (formerly Swaziland Building Society)",
+    "swift_bic": "SBSWSZMB",
+    "country": "SZ",
+    "region": "AF",
+    "primary_currency": "SZL",
+    "azure_region": "southafricanorth",
+    "pg_database_name": "bank_sbswszmb",
+    "pg_role_name": "r_bank_sbswszmb",
+    "kv_key_name": "bank-sbswszmb-signing-key",
+    "k8s_namespace": "bank-sbswszmb",
+    "corridors": [
+      "SZL-SBSWSZMB-SWIFT",
+      "SZL-SBSWSZMB-EFT",
+      "SZL-SBSWSZMB-RTGS",
+      "ZAR-SBSWSZMB-SWIFT",
+      "USD-SBSWSZMB-SWIFT",
+      "EUR-SBSWSZMB-SWIFT",
+      "GBP-SBSWSZMB-SWIFT"
+    ],
+    "connector_types": [
+      "SWIFT",
+      "EFT",
+      "RTGS"
+    ]
   }
 }

@@ -172,6 +172,9 @@ public class DsmService
             var app = await _onboarding.RequireAsync(entity.OnboardingId, ct);
             if (app.State == "DSM_GENERATED")
                 await _onboarding.TransitionAsync(app, "DSM_VALIDATED", actor, "DSM validated", ct);
+            await _audit.LogAsync("DSMValidated", actor, entity.CorrelationId,
+                entity.OnboardingId, entity.TenantId, dsmId: entity.DsmId,
+                dsmVersion: entity.Version, dsmHash: entity.Hash);
             // Seed the required approval stages from the manifest approvals section.
             var order = 0;
             foreach (var stage in manifest.Approvals.Select(a => a.Name).DefaultIfEmpty("final"))
@@ -226,6 +229,9 @@ public class DsmService
                 var app = await _onboarding.RequireAsync(entity.OnboardingId, ct);
                 if (app.State == "DSM_VALIDATED")
                     await _onboarding.TransitionAsync(app, "DSM_APPROVED", approver, "DSM approved", ct);
+                await _audit.LogAsync("DSMApproved", approver, entity.CorrelationId,
+                    entity.OnboardingId, entity.TenantId, dsmId: entity.DsmId,
+                    dsmVersion: entity.Version, dsmHash: entity.Hash);
             }
         }
         await _db.SaveChangesAsync(ct);
