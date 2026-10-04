@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.GLControl.SA.Infrastructure.Persistence;
 
@@ -12,7 +13,7 @@ public class DesignTimeGLControlDbContextFactory : IDesignTimeDbContextFactory<G
                  ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
                  ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set GLControl_SA_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
         var opts = new DbContextOptionsBuilder<GLControlDbContext>()
-            .UseNpgsql(cs)
+            .UseKoreDb(cs)
             .Options;
         return new GLControlDbContext(opts);
     }

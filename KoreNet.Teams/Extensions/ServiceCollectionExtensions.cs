@@ -4,6 +4,7 @@ using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using KoreNet.Teams.Services;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Teams.Extensions;
 
@@ -128,7 +129,7 @@ public static class ServiceCollectionExtensions
         if (string.IsNullOrWhiteSpace(connection) || connection.StartsWith("${") || connection.StartsWith("#{"))
             throw new InvalidOperationException("Teams approval persistence requires a configured FabricDb PostgreSQL connection");
         TeamsApprovalDatabaseTarget.Validate(connection, configuration["Teams:ApprovalPersistence:ExpectedDatabase"]);
-        options.UseNpgsql(connection);
+        options.UseKoreDb(connection, configuration);
     }
 
     /// <summary>

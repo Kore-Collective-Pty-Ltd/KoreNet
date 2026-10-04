@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.PostGenesisVerification.Infrastructure.Persistence;
 
@@ -16,7 +17,10 @@ public sealed class DesignTimeVerificationDbContextFactory : IDesignTimeDbContex
         var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? "Host=localhost;Database=korenet_verification;Username=postgres;SSL Mode=Prefer";
 
-        optionsBuilder.UseNpgsql(connectionString, o =>
+        optionsBuilder.UseKoreDb(connectionString, npgsql: o =>
+        {
+            o.MigrationsHistoryTable("__ef_migrations_history", "verification_core");
+        }, sqlserver: o =>
         {
             o.MigrationsHistoryTable("__ef_migrations_history", "verification_core");
         });

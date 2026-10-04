@@ -2,6 +2,8 @@ using Microsoft.Extensions.Logging;
 using Npgsql;
 
 using System.Globalization;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Governance.Providers;
 
@@ -15,7 +17,7 @@ internal static class PostgresGovernanceCompatibility
     {
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(ct);
             return await RelationExistsAsync(conn, relation, ct);
         }
@@ -35,7 +37,7 @@ internal static class PostgresGovernanceCompatibility
     {
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(ct);
 
             if (!await RelationExistsAsync(conn, "vault_balances", ct))
@@ -48,9 +50,9 @@ internal static class PostgresGovernanceCompatibility
             var orderColumn = await ResolveVaultBalanceOrderColumnAsync(conn, ct);
             var sql = $"SELECT {balanceExpression} FROM vault_balances WHERE vault_id = @vaultId AND currency = @currency ORDER BY {orderColumn} DESC LIMIT 1";
 
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@vaultId", vaultId);
-            cmd.Parameters.AddWithValue("@currency", currency);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            cmd.AddParam("@vaultId", vaultId);
+            cmd.AddParam("@currency", currency);
             var result = await cmd.ExecuteScalarAsync(ct);
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -70,7 +72,7 @@ internal static class PostgresGovernanceCompatibility
     {
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(ct);
 
             if (!await RelationExistsAsync(conn, "vault_balances", ct))
@@ -92,11 +94,11 @@ internal static class PostgresGovernanceCompatibility
                 logger.LogDebug("Governance compatibility: vault_balances.vault_type not found; skipping vault type filter");
             }
 
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@currency", currency);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            cmd.AddParam("@currency", currency);
             if (hasVaultType)
             {
-                cmd.Parameters.AddWithValue("@vaultTypes", vaultTypes!.ToArray());
+                cmd.AddParam("@vaultTypes", vaultTypes!.ToArray());
             }
 
             var result = await cmd.ExecuteScalarAsync(ct);
@@ -110,7 +112,7 @@ internal static class PostgresGovernanceCompatibility
     }
 
     private static async Task<string> ResolveVaultBalanceExpressionAsync(
-        NpgsqlConnection conn,
+        DbConnection conn,
         ILogger logger,
         CancellationToken ct)
     {
@@ -165,7 +167,7 @@ internal static class PostgresGovernanceCompatibility
         return "0";
     }
 
-    private static async Task<string> ResolveVaultBalanceOrderColumnAsync(NpgsqlConnection conn, CancellationToken ct)
+    private static async Task<string> ResolveVaultBalanceOrderColumnAsync(DbConnection conn, CancellationToken ct)
     {
         if (await ColumnExistsAsync(conn, "vault_balances", "updated_at", ct))
         {
@@ -185,25 +187,23 @@ internal static class PostgresGovernanceCompatibility
         return "vault_id";
     }
 
-    private static async Task<bool> RelationExistsAsync(NpgsqlConnection conn, string relation, CancellationToken ct)
+    private static async Task<bool> RelationExistsAsync(DbConnection conn, string relation, CancellationToken ct)
     {
-        await using var cmd = new NpgsqlCommand("SELECT to_regclass(@relation) IS NOT NULL OR to_regclass(@qualifiedRelation) IS NOT NULL", conn);
-        cmd.Parameters.AddWithValue("@relation", relation);
-        cmd.Parameters.AddWithValue("@qualifiedRelation", $"public.{relation}");
+        await using var cmd = conn.Command(KoreDb.Sql("SELECT to_regclass(@relation) IS NOT NULL OR to_regclass(@qualifiedRelation) IS NOT NULL", null, null));
+        cmd.AddParam("@relation", relation);
+        cmd.AddParam("@qualifiedRelation", $"public.{relation}");
         var result = await cmd.ExecuteScalarAsync(ct);
         return result is bool exists && exists;
     }
 
-    private static async Task<bool> ColumnExistsAsync(NpgsqlConnection conn, string table, string column, CancellationToken ct)
+    private static async Task<bool> ColumnExistsAsync(DbConnection conn, string table, string column, CancellationToken ct)
     {
-        await using var cmd = new NpgsqlCommand(
-            "SELECT EXISTS (" +
+        await using var cmd = conn.Command(KoreDb.Sql("SELECT EXISTS (" +
             "SELECT 1 FROM information_schema.columns " +
             "WHERE table_name = @table AND column_name = @column " +
-            "AND table_schema NOT IN ('pg_catalog', 'information_schema'))",
-            conn);
-        cmd.Parameters.AddWithValue("@table", table);
-        cmd.Parameters.AddWithValue("@column", column);
+            "AND table_schema NOT IN ('pg_catalog', 'information_schema'))", null, null));
+        cmd.AddParam("@table", table);
+        cmd.AddParam("@column", column);
         var result = await cmd.ExecuteScalarAsync(ct);
         return result is bool exists && exists;
     }
@@ -262,9 +262,9 @@ public sealed class PostgresLiquidityProvider : ILiquidityProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
@@ -329,9 +329,9 @@ public sealed class PostgresReserveProvider : IReserveProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
@@ -383,9 +383,9 @@ public sealed class PostgresTreasuryRulesProvider : ITreasuryRulesProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
@@ -446,9 +446,9 @@ public sealed class PostgresCorridorPolicyProvider : ICorridorPolicyProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
@@ -522,9 +522,9 @@ public sealed class PostgresSanctionsComplianceProvider : ISanctionsCompliancePr
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
@@ -607,9 +607,9 @@ public sealed class PostgresExposureProvider : IExposureProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
@@ -728,7 +728,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
 
             var settlementViewStatus = await QueryOptionalStringAsync(
@@ -790,12 +790,10 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(
-                "SELECT to_regclass(@qualifiedName) IS NOT NULL",
-                conn);
-            cmd.Parameters.AddWithValue("@qualifiedName", schema is null ? relation : $"{schema}.{relation}");
+            await using var cmd = conn.Command(KoreDb.Sql("SELECT to_regclass(@qualifiedName) IS NOT NULL", null, null));
+            cmd.AddParam("@qualifiedName", schema is null ? relation : $"{schema}.{relation}");
             var result = await cmd.ExecuteScalarAsync(ct);
             return result is bool exists && exists;
         }
@@ -807,7 +805,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
     }
 
     private async Task<string?> QueryOptionalStringAsync(
-        NpgsqlConnection conn,
+        DbConnection conn,
         string? schema,
         string relation,
         string[] requiredColumns,
@@ -833,7 +831,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
             }
         }
 
-        await using var cmd = new NpgsqlCommand(sql, conn);
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
         foreach (var parameter in parameters)
         {
             cmd.Parameters.Add(parameter);
@@ -865,17 +863,15 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(
-                "SELECT EXISTS (SELECT 1 FROM information_schema.columns " +
+            await using var cmd = conn.Command(KoreDb.Sql("SELECT EXISTS (SELECT 1 FROM information_schema.columns " +
                 "WHERE table_name = @table AND column_name = @column " +
                 "AND (@schema IS NULL OR table_schema = @schema) " +
-                "AND table_schema NOT IN ('pg_catalog', 'information_schema'))",
-                conn);
-            cmd.Parameters.AddWithValue("@table", table);
-            cmd.Parameters.AddWithValue("@column", column);
-            cmd.Parameters.AddWithValue("@schema", (object?)schema ?? DBNull.Value);
+                "AND table_schema NOT IN ('pg_catalog', 'information_schema'))", null, null));
+            cmd.AddParam("@table", table);
+            cmd.AddParam("@column", column);
+            cmd.AddParam("@schema", (object?)schema ?? DBNull.Value);
             var result = await cmd.ExecuteScalarAsync(ct);
             return result is bool exists && exists;
         }
@@ -890,9 +886,9 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
@@ -977,15 +973,13 @@ public sealed class PostgresSettlementRiskProvider : ISettlementRiskProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(
-                "SELECT EXISTS (SELECT 1 FROM information_schema.columns " +
+            await using var cmd = conn.Command(KoreDb.Sql("SELECT EXISTS (SELECT 1 FROM information_schema.columns " +
                 "WHERE table_name = @table AND column_name = @column " +
-                "AND table_schema NOT IN ('pg_catalog', 'information_schema'))",
-                conn);
-            cmd.Parameters.AddWithValue("@table", table);
-            cmd.Parameters.AddWithValue("@column", column);
+                "AND table_schema NOT IN ('pg_catalog', 'information_schema'))", null, null));
+            cmd.AddParam("@table", table);
+            cmd.AddParam("@column", column);
             var result = await cmd.ExecuteScalarAsync(ct);
             return result is bool exists && exists;
         }
@@ -1000,9 +994,9 @@ public sealed class PostgresSettlementRiskProvider : ISettlementRiskProvider
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;

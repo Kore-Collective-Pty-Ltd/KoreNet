@@ -13,6 +13,7 @@ using FX.Module.Services;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services
@@ -60,7 +61,8 @@ var fxConnectionString = builder.Configuration.GetConnectionString("FXDb")
     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
     ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_fx;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
 builder.Services.AddDbContext<FXDbContext>(options =>
-    options.UseNpgsql(fxConnectionString, npgsqlOptions =>
+    options.UseKoreDb(fxConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx"), sqlserver: npgsqlOptions =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx")));
 
 // FX service routes its money-movement (conversion execution) through Fabric — module isolation.

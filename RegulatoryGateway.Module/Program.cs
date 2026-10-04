@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 using System.Security.Cryptography;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -713,7 +715,7 @@ public class RegulatoryDataService
             
             if (!string.IsNullOrEmpty(connectionString))
             {
-                using var conn = new Npgsql.NpgsqlConnection(connectionString);
+                using var conn = new Npgsql.DbConnection(connectionString);
                 await conn.OpenAsync();
                 
                 var query = @"
@@ -728,11 +730,11 @@ public class RegulatoryDataService
                     query += " AND entity_id = @entityId";
                 }
                 
-                using var cmd = new Npgsql.NpgsqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@source", source);
+                using var cmd = new Npgsql.DbCommand(query, conn);
+                cmd.AddParam("@source", source);
                 if (!string.IsNullOrEmpty(entityId))
                 {
-                    cmd.Parameters.AddWithValue("@entityId", entityId);
+                    cmd.AddParam("@entityId", entityId);
                 }
                 
                 using var reader = await cmd.ExecuteReaderAsync();

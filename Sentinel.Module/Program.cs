@@ -6,6 +6,7 @@ using Sentinel.Module.Services;
 using Sentinel.Module.Services.Parsers;
 using Sentinel.Module.Workers;
 using KoreNet.Common.Extensions;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -63,7 +64,11 @@ var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
     ?? throw new InvalidOperationException("SentinelDb connection string is not configured. Set ConnectionStrings__SentinelDb or POSTGRES_CONNECTION_STRING.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseNpgsql(connectionString, npgsqlOptions =>
+    options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>
+    {
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
+        npgsqlOptions.EnableRetryOnFailure(3);
+    }, sqlserver: npgsqlOptions =>
     {
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
         npgsqlOptions.EnableRetryOnFailure(3);

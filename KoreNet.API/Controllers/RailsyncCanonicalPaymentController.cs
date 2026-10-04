@@ -3,6 +3,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Controllers;
 
@@ -102,20 +104,20 @@ public class RailsyncCanonicalPaymentController : ControllerBase
         if (string.IsNullOrWhiteSpace(connStr))
             return StatusCode(503, new { error = "DB_NOT_CONFIGURED" });
 
-        await using var conn = new Npgsql.NpgsqlConnection(connStr);
+        await using var conn = KoreDb.CreateResolved(connStr);
         await conn.OpenAsync(ct);
 
         await using var cmd = conn.CreateCommand();
         cmd.CommandTimeout = 15;
-        cmd.CommandText = """
+        cmd.CommandText = KoreDb.Sql("""
             SELECT id, uetr, direction, corridor, expected_gross_amount, currency,
                    payer_name, payer_account, payee_name, payee_account, payee_bic,
                    finality_state, reconciliation_status, classification, risk_flags,
                    nostro_posted, gl_posted, subledger_posted, economic_finality,
                    rail_sync_state, source_rail, created_at, updated_at
             FROM railsync.canonical_payment WHERE uetr = @u
-            """;
-        cmd.Parameters.AddWithValue("u", uetr);
+            """, null, null);
+        cmd.AddParam("u", uetr);
 
         JsonElement? payment = null;
         await using (var reader = await cmd.ExecuteReaderAsync(ct))
@@ -135,13 +137,13 @@ public class RailsyncCanonicalPaymentController : ControllerBase
         await using (var ev = conn.CreateCommand())
         {
             ev.CommandTimeout = 15;
-            ev.CommandText = """
+            ev.CommandText = KoreDb.Sql("""
                 SELECT source, bank_reference, swift, bank_role, amount, currency,
                        ack_status, value_date, evidence_ref, captured_at
                 FROM settlement.inward_confirmations WHERE uetr = @u
                 ORDER BY captured_at
-                """;
-            ev.Parameters.AddWithValue("u", uetr);
+                """, null, null);
+            ev.AddParam("u", uetr);
             await using var reader = await ev.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
             {
@@ -192,21 +194,21 @@ public class RailsyncCanonicalPaymentController : ControllerBase
         var ackStatus = (request.AckStatus ?? "").Trim().ToUpperInvariant();
         var leg = (request.Leg ?? "").Trim().ToLowerInvariant();
 
-        await using var conn = new Npgsql.NpgsqlConnection(connStr);
+        await using var conn = KoreDb.CreateResolved(connStr);
         await conn.OpenAsync(ct);
         await using var tx = await conn.BeginTransactionAsync(ct);
 
         // Lock the payment row for the reconcile decision.
         await using var load = conn.CreateCommand();
-        load.Transaction = (Npgsql.NpgsqlTransaction)tx;
+        load.Transaction = (System.Data.Common.DbTransaction)tx;
         load.CommandTimeout = 15;
-        load.CommandText = """
+        load.CommandText = KoreDb.Sql("""
             SELECT id, expected_gross_amount, currency, sending_account, receiving_account,
                    finality_state, reconciliation_status, risk_flags,
                    nostro_posted, gl_posted, subledger_posted
             FROM railsync.canonical_payment WHERE uetr = @u FOR UPDATE
-            """;
-        load.Parameters.AddWithValue("u", uetr);
+            """, null, null);
+        load.AddParam("u", uetr);
 
         string paymentId, currency, sendingAccount, receivingAccount, finality, reconStatus;
         decimal expectedAmount;
@@ -234,15 +236,15 @@ public class RailsyncCanonicalPaymentController : ControllerBase
         // The FOR UPDATE lock on the payment row serializes concurrent dupes.
         await using (var dup = conn.CreateCommand())
         {
-            dup.Transaction = (Npgsql.NpgsqlTransaction)tx;
+            dup.Transaction = (System.Data.Common.DbTransaction)tx;
             dup.CommandTimeout = 15;
-            dup.CommandText = """
+            dup.CommandText = KoreDb.Sql("""
                 SELECT EXISTS(SELECT 1 FROM settlement.inward_confirmations
                               WHERE uetr = @u AND source = @src AND bank_reference = @ref)
-                """;
-            dup.Parameters.AddWithValue("u", uetr);
-            dup.Parameters.AddWithValue("src", evidenceType);
-            dup.Parameters.AddWithValue("ref", request.BankReference!);
+                """, null, null);
+            dup.AddParam("u", uetr);
+            dup.AddParam("src", evidenceType);
+            dup.AddParam("ref", request.BankReference!);
             if ((bool)(await dup.ExecuteScalarAsync(ct))!)
             {
                 await tx.CommitAsync(ct);
@@ -284,9 +286,9 @@ public class RailsyncCanonicalPaymentController : ControllerBase
             Encoding.UTF8.GetBytes(request.RawPayload ?? request.BankReference!))).ToLowerInvariant();
         await using (var ins = conn.CreateCommand())
         {
-            ins.Transaction = (Npgsql.NpgsqlTransaction)tx;
+            ins.Transaction = (System.Data.Common.DbTransaction)tx;
             ins.CommandTimeout = 15;
-            ins.CommandText = """
+            ins.CommandText = KoreDb.Sql("""
                 INSERT INTO settlement.inward_confirmations
                   (id, uetr, source, bank_reference, swift, bank_name, bank_role,
                    amount, currency, ack_status, value_date, related_reference,
@@ -294,19 +296,19 @@ public class RailsyncCanonicalPaymentController : ControllerBase
                 VALUES
                   (gen_random_uuid(), @u, @src, @ref, @swift, @bank, 'account_servicer',
                    @amt, @ccy, @ack, @vd, @u, @rh, NOW(), @eref, NOW(), @raw)
-                """;
-            ins.Parameters.AddWithValue("u", uetr);
-            ins.Parameters.AddWithValue("src", evidenceType);
-            ins.Parameters.AddWithValue("ref", request.BankReference!);
-            ins.Parameters.AddWithValue("swift", (object?)(request.BankBic?.Trim()) ?? DBNull.Value);
-            ins.Parameters.AddWithValue("bank", (object?)(request.BankName?.Trim()) ?? DBNull.Value);
-            ins.Parameters.AddWithValue("amt", (object?)request.Amount ?? DBNull.Value);
-            ins.Parameters.AddWithValue("ccy", (object?)(request.Currency?.Trim().ToUpperInvariant()) ?? DBNull.Value);
-            ins.Parameters.AddWithValue("ack", (object?)NullIfEmpty(ackStatus) ?? DBNull.Value);
-            ins.Parameters.AddWithValue("vd", (object?)(request.ValueDate?.Trim()) ?? DBNull.Value);
-            ins.Parameters.AddWithValue("rh", rawHash);
-            ins.Parameters.AddWithValue("eref", (object?)(request.EvidenceRef?.Trim()) ?? DBNull.Value);
-            ins.Parameters.AddWithValue("raw", (object?)(request.RawPayload) ?? DBNull.Value);
+                """, null, null);
+            ins.AddParam("u", uetr);
+            ins.AddParam("src", evidenceType);
+            ins.AddParam("ref", request.BankReference!);
+            ins.AddParam("swift", (object?)(request.BankBic?.Trim()) ?? DBNull.Value);
+            ins.AddParam("bank", (object?)(request.BankName?.Trim()) ?? DBNull.Value);
+            ins.AddParam("amt", (object?)request.Amount ?? DBNull.Value);
+            ins.AddParam("ccy", (object?)(request.Currency?.Trim().ToUpperInvariant()) ?? DBNull.Value);
+            ins.AddParam("ack", (object?)NullIfEmpty(ackStatus) ?? DBNull.Value);
+            ins.AddParam("vd", (object?)(request.ValueDate?.Trim()) ?? DBNull.Value);
+            ins.AddParam("rh", rawHash);
+            ins.AddParam("eref", (object?)(request.EvidenceRef?.Trim()) ?? DBNull.Value);
+            ins.AddParam("raw", (object?)(request.RawPayload) ?? DBNull.Value);
             await ins.ExecuteNonQueryAsync(ct);
         }
 
@@ -362,24 +364,24 @@ public class RailsyncCanonicalPaymentController : ControllerBase
 
         await using (var upd = conn.CreateCommand())
         {
-            upd.Transaction = (Npgsql.NpgsqlTransaction)tx;
+            upd.Transaction = (System.Data.Common.DbTransaction)tx;
             upd.CommandTimeout = 15;
-            upd.CommandText = """
+            upd.CommandText = KoreDb.Sql("""
                 UPDATE railsync.canonical_payment
                 SET finality_state = @f, reconciliation_status = @rc,
                     nostro_posted = @np, gl_posted = @gp, subledger_posted = @sp,
                     economic_finality = @ef, updated_at = NOW(),
                     metadata_json = COALESCE(metadata_json, '{}'::jsonb) || @meta::jsonb
                 WHERE uetr = @u
-                """;
-            upd.Parameters.AddWithValue("f", newFinality);
-            upd.Parameters.AddWithValue("rc", newRecon);
-            upd.Parameters.AddWithValue("np", newNostro);
-            upd.Parameters.AddWithValue("gp", newGl);
-            upd.Parameters.AddWithValue("sp", newSub);
-            upd.Parameters.AddWithValue("ef", newEcon);
-            upd.Parameters.AddWithValue("u", uetr);
-            upd.Parameters.AddWithValue("meta", JsonSerializer.Serialize(new
+                """, null, null);
+            upd.AddParam("f", newFinality);
+            upd.AddParam("rc", newRecon);
+            upd.AddParam("np", newNostro);
+            upd.AddParam("gp", newGl);
+            upd.AddParam("sp", newSub);
+            upd.AddParam("ef", newEcon);
+            upd.AddParam("u", uetr);
+            upd.AddParam("meta", JsonSerializer.Serialize(new
             {
                 lastEvidence = new
                 {

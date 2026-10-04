@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreOracle.Module.Services;
 
@@ -24,10 +26,10 @@ public sealed class PostgresOracleProvenanceStore(IConfiguration configuration) 
             ?? configuration["POSTGRES_CONNECTION_STRING"];
         if (string.IsNullOrWhiteSpace(connectionString)) throw new OracleProviderException("Genesis provenance database is not configured");
 
-        await using var connection = new NpgsqlConnection(connectionString);
+        await using var connection = KoreDb.CreateResolved(connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
-        command.CommandText = "SELECT epoch_id, state, anchored_at_utc, anchor_json FROM genesis_anchors ORDER BY anchored_at_utc DESC LIMIT 100";
+        command.CommandText = KoreDb.Sql("SELECT epoch_id, state, anchored_at_utc, anchor_json FROM genesis_anchors ORDER BY anchored_at_utc DESC LIMIT 100", null, null);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {

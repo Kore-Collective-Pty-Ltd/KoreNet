@@ -2,6 +2,8 @@ using System;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using Sentinel.OmniView.Console.Models;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace Sentinel.OmniView.Console.Services;
 
@@ -65,21 +67,21 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.Sql(@"
                 INSERT INTO krpt_events (id, name, severity, raised_at_utc, source_system, payload_json, ingested_at_utc)
                 VALUES (@id, @name, @severity, @raised_at_utc, @source_system, @payload_json, @ingested_at_utc)
-                ON CONFLICT (id) DO NOTHING", conn);
+                ON CONFLICT (id) DO NOTHING", null, null));
 
-            cmd.Parameters.AddWithValue("id", evt.Id);
-            cmd.Parameters.AddWithValue("name", evt.Name);
-            cmd.Parameters.AddWithValue("severity", evt.Severity);
-            cmd.Parameters.AddWithValue("raised_at_utc", evt.RaisedAtUtc);
-            cmd.Parameters.AddWithValue("source_system", evt.SourceSystem);
-            cmd.Parameters.AddWithValue("payload_json", evt.PayloadJson);
-            cmd.Parameters.AddWithValue("ingested_at_utc", evt.IngestedAtUtc);
+            cmd.AddParam("id", evt.Id);
+            cmd.AddParam("name", evt.Name);
+            cmd.AddParam("severity", evt.Severity);
+            cmd.AddParam("raised_at_utc", evt.RaisedAtUtc);
+            cmd.AddParam("source_system", evt.SourceSystem);
+            cmd.AddParam("payload_json", evt.PayloadJson);
+            cmd.AddParam("ingested_at_utc", evt.IngestedAtUtc);
 
             await cmd.ExecuteNonQueryAsync(ct);
             _logger?.LogDebug("Persisted KRPT event {EventId} to PostgreSQL", evt.Id);
@@ -104,16 +106,16 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.Sql(@"
                 SELECT id, name, severity, raised_at_utc, source_system, payload_json, ingested_at_utc
                 FROM krpt_events
                 ORDER BY raised_at_utc DESC, ingested_at_utc DESC
-                LIMIT @take", conn);
+                LIMIT @take", null, null));
 
-            cmd.Parameters.AddWithValue("take", Math.Clamp(take, 1, 1000));
+            cmd.AddParam("take", Math.Clamp(take, 1, 1000));
 
             var results = new List<KrptEvent>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -153,10 +155,10 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand("SELECT COUNT(*) FROM krpt_events", conn);
+            await using var cmd = conn.Command(KoreDb.Sql("SELECT COUNT(*) FROM krpt_events", null, null));
             var result = await cmd.ExecuteScalarAsync(ct);
             var count = Convert.ToInt32(result);
 
