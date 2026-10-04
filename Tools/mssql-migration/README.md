@@ -17,6 +17,7 @@ land correctly?*
 |---|---|
 | `checks/*.sql` | Engine-tagged validation SQL templates (`-- >>> postgres` / `-- >>> mssql` blocks, `{schema}.{table}` placeholders). Runnable by hand after placeholder substitution. |
 | `validate_migration.py` | Python 3, **stdlib only**. Renders the templates per declared table map and compares row counts. No DB driver needed for `--generate-sql` / `--dry-run` / CSV `--compare`. |
+| `cutover.py` | Python 3, **stdlib only** (reuses `validate_migration`'s manifest loader + driver detection). The data-pump runner: `--plan` orders tables parent-first, `--run` copies batched rows (**dry-run default** — `--apply` moves data), `--verify` proves live row-count parity, `--rollback-sql` emits DELETE-by-PK only for journal-confirmed copies. Every step appends to a JSONL journal → `--resume` continues after failure. |
 | `manifest.example.yaml` | Annotated example manifest mapping hypothetical postgres schemas onto the MSSQL `onboarding` / `registry` / `policy` / `dsm` / `audit` schemas. Copy it, rename the tables, keep the shape. |
 | `rollback_plan_template.md` | Fill-in rollback plan: read-only window, optional dual-write, connection-string revert, sign-off gates. |
 | `out/` | Generated output directory (`--out`). Regenerate on demand — safe to delete / gitignore. |
@@ -97,10 +98,11 @@ INVENTORY ─► SCHEMA PORT ─► DATA PUMP ─► VALIDATION ─► CUTOVER �
 |---|---|---|
 | **1. Inventory** | Enumerate postgres databases/schemas/tables/FKs (see assessment §1); classify per `KoreDb.SchemaMap`; write the manifest `tables:` entries — one per table, with `fks` declared explicitly so logical FKs without DB constraints are still checked. | `manifest.example.yaml` as the starting shape; manifest-only run validates the map. |
 | **2. Schema port** | Emit MSSQL DDL (canonical: `sql/001_universal_onboarding_mssql.sql`); `jsonb`→`nvarchar(max)`+`ISJSON`, `uuid`→`uniqueidentifier`, `timestamptz`→`datetime2`, `serial`→`IDENTITY`, arrays→JSON columns. Diff the generated EF model — every divergence is a work item. | — |
-| **3. Data pump** | Bulk copy per table (paired read/write via `KoreNet.Data.Migrator` fixtures, `bcp`/`SqlBulkCopy`, or ADF). Deterministic column order — the checksum check depends on it. | — |
+| **3. Data pump** | `cutover.py --run` (journaled, batched, resume-safe) or bulk copy via `KoreNet.Data.Migrator` fixtures / `bcp`/`SqlBulkCopy` / ADF. Deterministic column order — the checksum check depends on it. | `cutover.py` — plan/run/resume + journal. |
+| **3b. Journal** | Every table/batch lands in `out/cutover-journal.jsonl` before it counts as done. | `--journal`; `--resume` skips confirmed copies. |
 | **4. Validation** | `--generate-sql --out out`, then run: **postgres-block** files against the source (baseline), **mssql-block** files against the target. 001 row counts must be equal; 002 `orphan_count = 0`; 004 `null_violations = 0` and unique result sets empty. 003 checksums are *same-engine before/after* snapshots — never compare the postgres md5 scalar to the MSSQL `BINARY_CHECKSUM` scalar (different algorithms; see the template header). Export row counts to CSV and run `--compare` for the machine-checked gate. | `validate_migration.py` + `checks/*.sql` — the whole phase. |
-| **5. Cutover** | Flip `KORENET_DB_PROVIDER=sqlserver` / `UseKoreDb` per service, behind existing health gates, service-by-service. | `--compare` re-run after final sync is the go/no-go signal. |
-| **6. Rollback window** | Source stays **read-only** for N days (per `rollback_plan_template.md`); optional dual-write for drift safety; revert = connection-string flip back to `postgres`. Window closes only after sign-off gates pass. | `rollback_plan_template.md`; re-run validation inside the window to prove no drift. |
+| **5. Cutover** | `cutover.py --verify` proves live parity after final sync; then flip `KORENET_DB_PROVIDER=sqlserver` / `UseKoreDb` per service, behind existing health gates, service-by-service. | `cutover.py --verify` + `--compare` re-run are the go/no-go signal. |
+| **6. Rollback window** | Source stays **read-only** for N days (per `rollback_plan_template.md`); optional dual-write for drift safety; revert = connection-string flip back to `postgres`. `cutover.py --rollback-sql` emits per-table DELETE-by-PK for journal-confirmed copies only. | `rollback_plan_template.md` + `cutover.py --rollback-sql`; re-run validation inside the window to prove no drift. |
 
 ## Notes / limits
 

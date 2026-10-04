@@ -66,25 +66,29 @@ Classification: EXISTING | PARTIAL | MISSING | DUPLICATED | DEPRECATED | BROKEN 
 | Master audit fabric (§57) | `audit.audit_events` append-only + per-onboarding hash chain |
 | API-first §53 | all endpoints implemented |
 | Configuration-as-data (§54) | templates/capabilities/modules/policies/jurisdictions/form-schemas all data-driven |
+| §51 event transport | `IEventTransport` + `ServiceBusEventTransport` (`Azure.Messaging.ServiceBus`) + `OutboxPublisherService` hosted worker — FIFO claim → publish → mark/reset/dead-letter (`sql/044`) |
+| KoreID / KoreCRM / Academy gateways | real HTTP gateways, journaled to `audit.integration_calls`, fail-closed unconfigured (`sql/045`) |
+| Binary PDF artifacts | dependency-free PDF 1.4 writer + `onboarding.document_artifacts` + `api/documents/*` — deterministic bytes, SHA-256 verified (`sql/046`) |
+| Durable workflow host | `IWorkflowHost` + in-process host (checkpoint durability, signal→FSM, replay) + Azure Durable Functions adapter (`sql/047`) |
+| DR / blue-green execution plans | `ops.execution_plans` + ordered steps, approval-gated advance, rollback-point arming (`sql/048`) |
+| Postgres→MSSQL data cutover | `Tools/mssql-migration/cutover.py` — plan/run (dry-run default)/verify/rollback-sql, journaled + resume-safe |
+| Portal surfaces | `AdminPortal`: `onboardingClient` + Onboarding Command Centre + Discovery Wizard hubs wired into dashboards/routes |
 
 ## What remains (follow-on work, honestly scoped)
 
 | Item | Status | Notes |
 |---|---|---|
-| KoreNation Portal UX / SuperAdmin command centre UI | MISSING | `AdminPortal` + `services/admin-portal` exist; `api/command-centre/*` + `api/discovery/*` surfaces are the query/intake seams — wire-up is the remaining work |
-| KoreID / KoreCRM / Kore Academy live integration | PARTIAL | Academy catalogue/assignments/gate delivered in-module; live KoreID/CRM calls remain integration seams |
-| Azure Functions / Logic Apps / durable workflow host | PARTIAL | State machine is in-process; external orchestration is a seam |
-| Document Factory output artefacts (PDFs, certificates) | PARTIAL | `DocumentFactoryService` renders signed/versioned documents in-module; binary PDF rendering is an estate-side artefact seam |
-| Blue/green + DR execution (§42–43) | PARTIAL | reconstruction bundle + DR classes modelled; live execution is control-plane side |
-| AI concierge (§60) | MISSING | `api/discovery/*` recommend/compare surfaces exist; conversational layer separate |
-| Event Bus publication of §51 events | PARTIAL | canonical outbox + FIFO claim delivered in-module; live Service Bus publisher adapter needed |
-| Migration of existing onboarding stores to MSSQL | MIGRATION_REQUIRED | validator toolset delivered (`Tools/mssql-migration/`); the actual data cutover remains |
-| E2E/DR/backup-restore test suites against real Azure SQL | PARTIAL | unit + service tests done; live-Azure suites pending environment |
+| AI concierge (§60) | MISSING | `api/discovery/*` recommend/compare surfaces exist; conversational layer is a separate product |
+| Live KoreID/CRM/Academy **environments** | PARTIAL | gateways + journal delivered; endpoint URLs are env config — verified against live services when provisioned |
+| Live Service Bus **namespace** | PARTIAL | `ServiceBusEventTransport` is a real SDK client; E2E publish verified when namespace configured (`ServiceBus:ConnectionString`/`FullyQualifiedNamespace` + topic) |
+| Durable Functions **orchestrator code** | PARTIAL | adapter performs real HTTP start/signal; the orchestrator *definition* lives in the Azure Functions estate |
+| Live execution of DR/blue-green plans | PARTIAL | plans are governed runbook artifacts; step *execution* is the Sovereign Control Plane's authority by design |
+| E2E/DR/backup-restore suites against real Azure SQL | PARTIAL | unit + service tests done; live-Azure suites pending environment |
 
 ## Verification
 
 - `dotnet build UniversalOnboarding.Module` — clean.
-- `dotnet test UniversalOnboarding.Module.Tests` — **324/324 pass**, including
+- `dotnet test UniversalOnboarding.Module.Tests` — **360/360 pass**, including
   the full lifecycle E2E: initiate → submit → approve → template → blueprint →
   DSM → validate → approve → plan → apply → OSM → IN_SYNC → ACTIVE (in-sync
   reconcile now walks the application through the post-provisioning pipeline
