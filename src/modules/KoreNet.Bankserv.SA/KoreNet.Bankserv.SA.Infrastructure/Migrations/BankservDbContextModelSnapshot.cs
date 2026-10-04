@@ -4,7 +4,6 @@ using KoreNet.Bankserv.SA.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
@@ -12,11 +11,9 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KoreNet.Bankserv.SA.Infrastructure.Migrations
 {
     [DbContext(typeof(BankservDbContext))]
-    [Migration("20261004225737_SqlServerBaseline")]
-    partial class SqlServerBaseline
+    partial class BankservDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -69,7 +66,7 @@ namespace KoreNet.Bankserv.SA.Infrastructure.Migrations
 
                     b.Property<string>("TotalsJson")
                         .IsRequired()
-                        .HasColumnType("jsonb")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("totals_json");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -116,7 +113,7 @@ namespace KoreNet.Bankserv.SA.Infrastructure.Migrations
 
                     b.Property<string>("EvidenceJson")
                         .IsRequired()
-                        .HasColumnType("jsonb")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("evidence_json");
 
                     b.Property<string>("FileName")
@@ -203,7 +200,7 @@ namespace KoreNet.Bankserv.SA.Infrastructure.Migrations
 
                     b.Property<string>("PayloadJson")
                         .IsRequired()
-                        .HasColumnType("jsonb")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("payload_json");
 
                     b.Property<int>("Status")
@@ -262,7 +259,7 @@ namespace KoreNet.Bankserv.SA.Infrastructure.Migrations
 
                     b.Property<string>("PayloadJson")
                         .IsRequired()
-                        .HasColumnType("jsonb")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("payload_json");
 
                     b.Property<int>("ReasonCategory")
@@ -323,7 +320,7 @@ namespace KoreNet.Bankserv.SA.Infrastructure.Migrations
 
                     b.Property<string>("PayloadJson")
                         .IsRequired()
-                        .HasColumnType("jsonb")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("payload_json");
 
                     b.Property<string>("SettlementReference")
