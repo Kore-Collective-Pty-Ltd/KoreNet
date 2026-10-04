@@ -108,17 +108,36 @@ session middleware, not api.* bearer, so portal UX is unaffected. If a portal
 backend ever presented c1ff-signed tokens to api.*, re-issue under
 `JWT__SecretKey`.
 
+## Remediated (2026-10-04)
+
+- **Logout endpoint.** `POST /api/v1/auth/logout` added (image
+  `7.7.10-mobile-logout`, digest `sha256:985aacac…`). Bearer access token
+  revoked + optional `{refresh_token}` body field; revocations persist to
+  `auth_tokens` and converge across workers/replicas (throttled state
+  refresh in `validate_token`). Verified live: login → protected 200 →
+  logout 200 → 401 "Token has been revoked" on every backend for both
+  tokens. Client `LogoutAsync` targets `IdentityBaseUrl` with the refresh
+  token in the body.
+- **Linked OPERATOR user.** `mobile-bryan-ops` provisioned via
+  `POST /api/v1/auth/mobile-users` linked to `admin` — first live exercise
+  of the linked-principal endpoint. Login 12/12; `notifications/history`
+  and `reconciliation/discrepancies` now return 200 (OPERATOR carries
+  `compliance:read`; VIEWER 403s there). Password at
+  `koreconfigsa/Bryan-KoreNet-Mobile-Ops-Password`.
+- **LICK gotcha:** the .NET gateway canonicalizes the body with
+  `System.Text.Json` — `+` (and other non-allowlist chars) are escaped as
+  `\u002B`. Bodies containing `+` fail signature validation unless the
+  signer applies the same escaping; avoid `+` in emails or mirror .NET
+  escaping.
+
 ## Remaining gaps (not blockers)
 
 1. **`/api/v1/payments` → 403 zero-trust.** `IsHighRiskOperation` requires
-   `mfa_verified=true`; a VIEWER token without server-issued MFA correctly
-   fails closed. The mobile step-up flow must obtain `mfa_verified` from the
-   backend after a real MFA check — the client cannot self-assert it.
-2. **No logout/revocation endpoint.** The auth surface exposes only
-   login/refresh/users/mobile-users/events/dashboard; `deactivate_user` exists
-   in-engine but has no route. Revocation currently means deactivating the
-   user record or deleting `auth_tokens` rows directly.
-3. **Route-name drift.** Some assumed upstream paths return 404; real paths
+   `mfa_verified=true`; a VIEWER/OPERATOR token without server-issued MFA
+   correctly fails closed. The mobile step-up flow must obtain
+   `mfa_verified` from the backend after a real MFA check — the client
+   cannot self-assert it.
+2. **Route-name drift.** Some assumed upstream paths return 404; real paths
    verified post-alignment: `GET /api/v1/vaults` (200), `POST
    /api/v1/beneficiaries` + `GET /beneficiaries/dashboard`,
    `/api/v1/notifications/{history,templates,dashboard}`,
