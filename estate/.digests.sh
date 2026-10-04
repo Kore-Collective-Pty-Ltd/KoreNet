@@ -1,0 +1,11 @@
+echo '== korenet/cardportal'; az acr repository show-manifests -n korenetsacr --repository korenet/cardportal --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING
+echo '== credential-lifecycle'; az acr repository show-manifests -n korenetsacr --repository credential-lifecycle --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING
+echo '== fx'; az acr repository show-manifests -n korenetsacr --repository fx --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING
+echo '== korenet/gbcc'; az acr repository show-manifests -n korenetsacr --repository korenet/gbcc --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING
+echo '== koreconsensus-rootmetric'; az acr repository show-manifests -n korenetsacr --repository koreconsensus-rootmetric --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING
+echo '== stripehook'; az acr repository show-manifests -n korenetsacr --repository stripehook --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING
+echo '== koreperformance-monitoring'; az acr repository show-manifests -n korenetsacr --repository koreperformance-monitoring --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING
+echo '== korequantum-security'; az acr repository show-manifests -n korenetsacr --repository korequantum-security --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING
+echo '== sentinel-web-api'; az acr repository show-manifests -n korenetsacr --repository sentinel-web-api --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING
+echo '== sentinel-web-app'; az acr repository show-manifests -n korenetsacr --repository sentinel-web-app --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING
+echo '== koreid-portal'; az acr repository show-manifests -n korenetsacr --repository koreid-portal --query "[?contains(tags, 'latest')].digest" -o tsv 2>/dev/null | head -1 || echo MISSING

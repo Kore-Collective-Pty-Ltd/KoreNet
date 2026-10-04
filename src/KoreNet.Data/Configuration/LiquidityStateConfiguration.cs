@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for LiquidityStateEntity.
     /// </summary>
-    public class LiquidityStateConfiguration : IEntityTypeConfiguration<LiquidityStateEntity>
+    public class LiquidityStateConfiguration(bool isSqlServer) : IEntityTypeConfiguration<LiquidityStateEntity>
     {
         public void Configure(EntityTypeBuilder<LiquidityStateEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql("gen_random_uuid()");
+                .HasDefaultValueSql((isSqlServer ? "NEWID()" : "gen_random_uuid()"));
 
             builder.HasIndex(e => e.StateId)
                 .IsUnique();

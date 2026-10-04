@@ -9,7 +9,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace KoreNet.Correspondent.Infrastructure.Migrations
+namespace KoreNet.Correspondent.Infrastructure.Migrations.PostgreSql
 {
     [DbContext(typeof(CorrespondentDbContext))]
     [Migration("20260322000000_InitialCorrespondent")]

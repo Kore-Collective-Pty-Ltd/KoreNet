@@ -3,13 +3,13 @@ using System;
 using KoreNet.Approvals.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations.PostgreSql;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
-namespace KoreNet.Approvals.Infrastructure.Migrations
+namespace KoreNet.Approvals.Infrastructure.Migrations.PostgreSql
 {
     [DbContext(typeof(ApprovalsDbContext))]
     [Migration("20260217034324_ProductionSync_20260217034012")]
