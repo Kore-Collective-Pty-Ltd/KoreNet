@@ -1,4 +1,6 @@
 using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Services;
 
@@ -69,18 +71,18 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
             || string.IsNullOrWhiteSpace(vaultId) || string.IsNullOrWhiteSpace(currency) || amount <= 0)
             return false;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await using (var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", connection, transaction))
+        await using (var readOnly = connection.Command(KoreDb.Sql("SET TRANSACTION READ ONLY", null, null), transaction))
             await readOnly.ExecuteNonQueryAsync(cancellationToken);
 
-        await using var command = new NpgsqlCommand(Sql, connection, transaction);
-        command.Parameters.AddWithValue("tenant", tenantId);
-        command.Parameters.AddWithValue("principal", principalId);
-        command.Parameters.AddWithValue("vault", vaultId);
-        command.Parameters.AddWithValue("currency", currency);
-        command.Parameters.AddWithValue("amount", amount);
+        await using var command = connection.Command(KoreDb.Sql(Sql, null, null), transaction);
+        command.AddParam("tenant", tenantId);
+        command.AddParam("principal", principalId);
+        command.AddParam("vault", vaultId);
+        command.AddParam("currency", currency);
+        command.AddParam("amount", amount);
 
         var entitled = await command.ExecuteScalarAsync(cancellationToken) != null;
         await transaction.RollbackAsync(cancellationToken);
@@ -100,17 +102,17 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
             || string.IsNullOrWhiteSpace(beneficiaryAccount) || string.IsNullOrWhiteSpace(currency))
             return false;
 
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await using (var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", connection, transaction))
+        await using (var readOnly = connection.Command(KoreDb.Sql("SET TRANSACTION READ ONLY", null, null), transaction))
             await readOnly.ExecuteNonQueryAsync(cancellationToken);
 
-        await using var command = new NpgsqlCommand(BeneficiarySql, connection, transaction);
-        command.Parameters.AddWithValue("tenant", tenantId);
-        command.Parameters.AddWithValue("vault", vaultId);
-        command.Parameters.AddWithValue("beneficiary", beneficiaryAccount);
-        command.Parameters.AddWithValue("currency", currency);
+        await using var command = connection.Command(KoreDb.Sql(BeneficiarySql, null, null), transaction);
+        command.AddParam("tenant", tenantId);
+        command.AddParam("vault", vaultId);
+        command.AddParam("beneficiary", beneficiaryAccount);
+        command.AddParam("currency", currency);
 
         var allowed = await command.ExecuteScalarAsync(cancellationToken) != null;
         await transaction.RollbackAsync(cancellationToken);

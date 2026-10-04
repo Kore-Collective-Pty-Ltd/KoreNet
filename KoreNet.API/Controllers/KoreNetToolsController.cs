@@ -10,6 +10,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Messaging;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Controllers
 {
@@ -404,7 +406,7 @@ namespace KoreNet.API.Controllers
         // Helpers
         // -------------------------------------------------------------------------
 
-        private NpgsqlConnection BuildConnection()
+        private DbConnection BuildConnection()
         {
             // Every endpoint here reads CRM-domain tables (bank_accounts, cards,
             // overdraft_facilities, ncd_instruments, crm_entities), which live in
@@ -418,7 +420,7 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrEmpty(cs))
                 throw new InvalidOperationException("PostgreSQL connection string not configured");
 
-            return new NpgsqlConnection(cs);
+            return KoreDb.CreateResolved(cs);
         }
 
         private static (DateTime from, DateTime to) ParseWindow(string? window) => window?.ToLowerInvariant() switch

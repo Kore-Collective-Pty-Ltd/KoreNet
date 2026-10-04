@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.GovernanceDashboard.Services;
 
@@ -25,7 +27,7 @@ public sealed class GovernanceDashboardDataService
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
             const string sql = """
@@ -37,8 +39,8 @@ public sealed class GovernanceDashboardDataService
                 LIMIT @Count
                 """;
 
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@Count", count);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            cmd.AddParam("@Count", count);
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
@@ -75,7 +77,7 @@ public sealed class GovernanceDashboardDataService
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
             const string sql = """
@@ -86,7 +88,7 @@ public sealed class GovernanceDashboardDataService
                 GROUP BY decision
                 """;
 
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -114,7 +116,7 @@ public sealed class GovernanceDashboardDataService
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
             // Check for recent KillSwitch triggers
@@ -122,7 +124,7 @@ public sealed class GovernanceDashboardDataService
                 SELECT COUNT(*) FROM governance_audit_records
                 WHERE decision = 5 AND evaluated_at_utc > NOW() - INTERVAL '1 hour'
                 """;
-            await using var ksCmd = new NpgsqlCommand(killSwitchSql, conn);
+            await using var ksCmd = conn.Command(KoreDb.Sql(killSwitchSql, null, null));
             health.RecentKillSwitchCount = (long)(await ksCmd.ExecuteScalarAsync(ct) ?? 0);
 
             // Check for recent rejects
@@ -130,7 +132,7 @@ public sealed class GovernanceDashboardDataService
                 SELECT COUNT(*) FROM governance_audit_records
                 WHERE decision = 3 AND evaluated_at_utc > NOW() - INTERVAL '1 hour'
                 """;
-            await using var rjCmd = new NpgsqlCommand(rejectSql, conn);
+            await using var rjCmd = conn.Command(KoreDb.Sql(rejectSql, null, null));
             health.RecentRejectCount = (long)(await rjCmd.ExecuteScalarAsync(ct) ?? 0);
 
             // Check for recent escalations
@@ -138,7 +140,7 @@ public sealed class GovernanceDashboardDataService
                 SELECT COUNT(*) FROM governance_audit_records
                 WHERE decision = 4 AND evaluated_at_utc > NOW() - INTERVAL '1 hour'
                 """;
-            await using var esCmd = new NpgsqlCommand(escalateSql, conn);
+            await using var esCmd = conn.Command(KoreDb.Sql(escalateSql, null, null));
             health.RecentEscalationCount = (long)(await esCmd.ExecuteScalarAsync(ct) ?? 0);
 
             // Average governance latency (last hour)
@@ -146,7 +148,7 @@ public sealed class GovernanceDashboardDataService
                 SELECT AVG(evaluation_duration_ms) FROM governance_audit_records
                 WHERE evaluated_at_utc > NOW() - INTERVAL '1 hour'
                 """;
-            await using var latCmd = new NpgsqlCommand(latencySql, conn);
+            await using var latCmd = conn.Command(KoreDb.Sql(latencySql, null, null));
             var latResult = await latCmd.ExecuteScalarAsync(ct);
             health.AverageLatencyMs = latResult is DBNull or null ? 0 : Convert.ToDouble(latResult);
 

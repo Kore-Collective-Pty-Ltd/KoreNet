@@ -3,6 +3,7 @@ using Block07.Module.Services;
 using Common.Fabric.Clients;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using KoreNet.Common.Persistence;
 
 namespace Block07.Module;
 
@@ -17,7 +18,8 @@ public static class DependencyInjection
             ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_block07;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
         services.AddDbContextFactory<Block07DbContext>(options =>
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07"), sqlserver: npgsqlOptions =>
                 npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07")));
 
         // IFabricClient (gRPC to Fabric.Data) — singleton so the singleton ledger service can
