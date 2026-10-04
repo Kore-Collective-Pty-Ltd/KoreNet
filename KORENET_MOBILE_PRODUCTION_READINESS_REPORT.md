@@ -55,9 +55,10 @@ observability endpoints) must be verified before any financial release.
 | `sentinelapi.korenet.cloud` | ✅ 200 — "KoreNet Tenant Portal" 7.7.12, healthy; `/api/sentinel/events` exists (500 anon); `/api/portal/*` + tenant feeds in spec but 404 anon; **`/api/krpt/trigger` 404 — not hosted here** |
 | Assumed unprefixed routes (`accounts`, `organisations`, `ledger/entries`, `vault/list`, `payments/list`, `blockchain/*`) | ❌ 404 — client realigned to `/api/v1` + `chain/*` |
 | Dedicated mobile user `mobile-bryan` (VIEWER) | ✅ provisioned + **persisted to `korenet_auth.auth_users`**; login verified 8/8 across all replicas post-deploy; password in `koreconfigsa/Bryan-KoreNet-Mobile-Password` |
+| Linked OPERATOR mobile user `mobile-bryan-ops` | ✅ provisioned 2026-10-04 via `POST /auth/mobile-users` (linked to `admin`), login 12/12; unlocks `COMPLIANCE_READ` surfaces — `notifications/history` + `reconciliation/discrepancies` → 200; password in `koreconfigsa/Bryan-KoreNet-Mobile-Ops-Password` |
 | Linked-system-user model + `POST /api/v1/auth/mobile-users` | ✅ **deployed 2026-10-03** — image `korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.9-mobile-users`, rollout complete, 20 backend tests green |
 | `id.*` → `api.*` token acceptance | ✅ **RESOLVED 2026-10-03** — aligned both validation planes to `JWT__SecretKey` (secret patch + `korenet-korenet-api` env repoint; see `docs/mobile/runbooks/mobile-user-provisioning.md` for rollback); identity tokens now pass the ZeroTrust gate and reach the upstream (real 200/404/405 route responses) |
-| Authenticated mobile session (login → token → protected call) | ✅ login 8/8, refresh 4/4, `api.*` accepts identity token (`iss`/`aud`/`auth_time` + signature all verified end-to-end); `/payments` correctly 403s without `mfa_verified` (fail-closed, by design); **no logout endpoint exists** — revocation is user-deactivation/`auth_tokens` deletion only |
+| Authenticated mobile session (login → token → protected call) | ✅ login 8/8, refresh 4/4, `api.*` accepts identity token (`iss`/`aud`/`auth_time` + signature all verified end-to-end); `/payments` correctly 403s without `mfa_verified` (fail-closed, by design); **`POST /api/v1/auth/logout` added** (`7.7.10-mobile-logout`) — revokes access + refresh jtis, persisted to `auth_tokens`, converges across workers/replicas |
 | No `Environment.GetEnvironmentVariable` config reads | ✅ grep-verified |
 | No KeyVault/DefaultAzureCredential on device | ✅ removed (+ packages) |
 | No fabricated status/evidence paths | ✅ grep-verified |
@@ -127,28 +128,50 @@ binary never carried them), on-device verification of the biometric step-up.
    `api.*`. Rollback steps in `docs/mobile/runbooks/mobile-user-provisioning.md`.
 2. Backend emission of `provenance` blocks on balances/statuses/evidence.
 3. Backend honouring of `Idempotency-Key` on all mutation endpoints.
-4. Device enrolment + LICK key issuance endpoint — until issued, LICK-signed
-   mutations fail closed (by design).
+4. ~~Device enrolment + LICK key issuance~~ — **RESOLVED** (`7.7.13`):
+   enrolment issues a device-bound HMAC key (returned once), persisted per
+   device, rotated on re-enrol; `X-Kore-LICK-*` signatures verify on
+   JWT-authenticated identity-plane calls with ±300s window and persisted
+   single-use nonces (replay verified 401 across workers). Caveat:
+   `api.*` upstreams on the other image lineage carry but do not verify
+   device signatures — extending verification there needs a shared auth
+   state surface.
 5. Observability endpoints (`observability/*`) for ledger sync, metrics,
    personas, events, traces.
 6. Orchestrator `workflows/execute` endpoint for cross-module workflows.
-7. Remaining ambiguities: canonical profile path (`user/profile` vs
-   `users/profile` vs `me`), org spelling, payload shapes for all gated
-   routes, and where the KRPT trigger surface actually lives (it is not on
-   `sentinelapi.korenet.cloud` — SentinelMobileApp's default URL is wrong for
-   KRPT).
+7. Remaining ambiguities: payload shapes for gated routes (approvals,
+   payments, settlement detail), and where the KRPT trigger surface actually
+   lives (it is not on `sentinelapi.korenet.cloud` — SentinelMobileApp's
+   default URL is wrong for KRPT). Canonical profile path resolved:
+   `GET /api/v1/auth/me`.
 8. iOS signing host for enabling the iOS target.
 9. ~~Deploy `korenet-infrastructure-fastapi` image~~ — **done 2026-10-03**:
    `…/korenet-infrastructure-fastapi:7.7.9-mobile-users` rolled out (2/2 ready);
    durable `auth_users`/`auth_tokens`/`auth_events` verified in `korenet_auth`.
-10. Route-name realignment: post-auth probing shows several assumed upstream
-    paths 404 — real paths are `/notifications/history`,
-    `/reconciliation/discrepancies`, `/observability/metrics`, `POST
-    /beneficiaries` etc.; `accounts`, `documents`, `chain/*`, `mobile/config`,
-    `approvals/pending`, `ledgerentries` are not upstream routes. Client paths
-    need a second pass against the upstream route table.
-11. No logout/revocation route exists on the auth surface — add one or define
-    the deactivation flow before store submission.
+10. ~~Route-name realignment~~ — **RESOLVED 2026-10-04** (image
+    `7.7.11-mobile-routes` on `korenet-infrastructure-fastapi`): new honest
+    routes added on the identity surface — `GET /auth/me`,
+    `GET /organisations` (principal-derived scope), `GET /mobile/config`
+    (capability map reflecting verified routes), `POST /devices/enroll` +
+    `GET /devices/enroll/status` (persisted on `enrolled_devices`, audit
+    `DEVICE_ENROLLED`, no LICK key issued), `POST /push/register` (stored
+    state, audit `PUSH_TOKEN_REGISTERED`). Client realigned:
+    `user/profile` → `auth/me`, `accounts` → `korenet/banking/accounts`
+    (KoreNetTools proxy), `beneficiaries/create` → `POST beneficiaries`
+    (upstream field contract), `confirmations[/payments/{id}]` →
+    `settlement/confirmations[/{kore_id}]`; identity-plane calls now target
+    `IdentityBaseUrl` through the shared auth/correlation pipeline.
+    Still unsupported (wired calls return classified NotFound): approvals
+    decisions, transfers, `chain/*`, `escrow/*`, documents, ledgerentries,
+    workflows, vault create/fund, payment approve, settlement instructions.
+    Verified live: `auth/me`/`organisations`/`mobile/config`/
+    `devices/enroll/status` → 200 (VIEWER); `korenet/banking/accounts` →
+    500 upstream-dependency failure (honest error event, no fabricated
+    data); `settlement/confirmations` → 403 zero-trust for VIEWER.
+11. ~~No logout/revocation route exists~~ — **RESOLVED**: `POST
+    /api/v1/auth/logout` on the identity surface (image
+    `7.7.10-mobile-logout`); client posts bearer + `{refresh_token}` body to
+    `id.*`; revocation persists and propagates across workers/replicas.
 
 ## 6. Remaining work before release consideration
 
