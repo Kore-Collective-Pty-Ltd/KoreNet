@@ -2,6 +2,7 @@ using Azure.Messaging.ServiceBus;
 using FastPass.Module.Data;
 using FastPass.Module.Services;
 using Microsoft.EntityFrameworkCore;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +18,7 @@ builder.Services.AddDbContext<FastPassDbContext>(options =>
         ?? throw new InvalidOperationException(
             "[FASTPASS] FastPassDb connection string is required. " +
             "Set ConnectionStrings:FastPassDb or FASTPASS_DB_CONNECTION_STRING.");
-    options.UseNpgsql(connectionString);
+    options.UseKoreDb(connectionString, builder.Configuration);
 });
 
 // Azure Service Bus

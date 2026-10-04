@@ -1,3 +1,5 @@
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 namespace KoreNet.Ops.Domain.Services;
 
 using System.Text.Json;
@@ -19,14 +21,14 @@ public sealed class PostgresConnectorTelemetryStore : IConnectorTelemetryStore
 
     public async Task RecordExecutionAsync(ConnectorExecutionRecord record, CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await using var conn = new Npgsql.DbConnection(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = @"INSERT INTO connector_telemetry (connector_id, timestamp, record_json)
-            VALUES (@connectorId, @ts, @json)";
-        cmd.Parameters.AddWithValue("connectorId", record.ConnectorId);
-        cmd.Parameters.AddWithValue("ts", record.Timestamp);
-        cmd.Parameters.AddWithValue("json", JsonSerializer.Serialize(record));
+        cmd.CommandText = KoreDb.Sql(@"INSERT INTO connector_telemetry (connector_id, timestamp, record_json)
+            VALUES (@connectorId, @ts, @json)", null, null);
+        cmd.AddParam("connectorId", record.ConnectorId);
+        cmd.AddParam("ts", record.Timestamp);
+        cmd.AddParam("json", JsonSerializer.Serialize(record));
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
@@ -36,15 +38,15 @@ public sealed class PostgresConnectorTelemetryStore : IConnectorTelemetryStore
         DateTimeOffset windowEnd,
         CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await using var conn = new Npgsql.DbConnection(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = @"SELECT record_json FROM connector_telemetry 
+        cmd.CommandText = KoreDb.Sql(@"SELECT record_json FROM connector_telemetry 
             WHERE connector_id = @connectorId AND timestamp >= @windowStart AND timestamp <= @windowEnd
-            ORDER BY timestamp";
-        cmd.Parameters.AddWithValue("connectorId", connectorId);
-        cmd.Parameters.AddWithValue("windowStart", windowStart);
-        cmd.Parameters.AddWithValue("windowEnd", windowEnd);
+            ORDER BY timestamp", null, null);
+        cmd.AddParam("connectorId", connectorId);
+        cmd.AddParam("windowStart", windowStart);
+        cmd.AddParam("windowEnd", windowEnd);
         var results = new List<ConnectorExecutionRecord>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))

@@ -53,6 +53,7 @@
     <ProjectReference Include="../KorePraetor.Module/KorePraetor.Module.csproj" />
     <ProjectReference Include="../KoreAegis.Module/KoreAegis.Module.csproj" />
     <ProjectReference Include="../KoreVeritas.Module/KoreVeritas.Module.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

@@ -35,6 +35,7 @@
     <ProjectReference Include="..\src\KoreNet.Messaging\KoreNet.Messaging.csproj" />
     <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
     <ProjectReference Include="..\KoreGuard.Module\KoreGuard.Module.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>
