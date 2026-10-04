@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Euroclear Connector — International Central Securities Depository (ICSD)
 
 Implements connectivity to Euroclear Bank (Brussels):

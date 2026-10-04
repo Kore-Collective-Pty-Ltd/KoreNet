@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Vault Orchestrator — Sovereign Vault Operations Orchestration
 
 Orchestrates all vault operations across KoreNet:

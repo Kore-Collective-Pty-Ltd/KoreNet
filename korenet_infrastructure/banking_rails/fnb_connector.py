@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet FNB (First National Bank) Connector — South Africa
 
 Implements connectivity to FNB / FirstRand Bank:

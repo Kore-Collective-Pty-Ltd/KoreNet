@@ -1,4 +1,4 @@
-using KoreNet.Persistence.Postgres.Abstractions;
+using KoreNet.Persistence.SqlServer.Abstractions;
 using KoreNet.PreGenesisReadiness.Core.Enums;
 
 namespace KoreNet.PreGenesisReadiness.Core.Entities;

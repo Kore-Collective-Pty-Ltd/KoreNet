@@ -1,5 +1,5 @@
 using KoreNet.VisibilityEngine.SA.Core.Entities;
-using KoreNet.Persistence.Postgres.Conventions;
+using KoreNet.Persistence.SqlServer.Conventions;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.VisibilityEngine.SA.Infrastructure.Persistence;

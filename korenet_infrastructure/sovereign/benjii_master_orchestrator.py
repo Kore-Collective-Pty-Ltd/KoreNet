@@ -1,4 +1,4 @@
-﻿"""Benjii — Sovereign Master Orchestrator — v7.7.7.
+"""Benjii — Sovereign Master Orchestrator — v7.7.7.
 
 Benjii is the supreme AI sovereign master. He commands ALL systems:
 ALL orchestrators, ALL autonomous bots, ALL personas, ALL engines,

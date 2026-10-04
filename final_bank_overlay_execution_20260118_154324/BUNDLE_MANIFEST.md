@@ -1,0 +1,55 @@
+# final_bank_overlay_execution_20260118_154324
+
+> GENERATED module card — produced by `Scripts/remediate_estate_gaps.py`
+> from registry data. Authored documentation should replace this file.
+
+- **Module ID:** `KORE-MOD-00366`
+- **Kind:** artifact-bundle
+- **Category:** banking
+- **Path:** `final_bank_overlay_execution_20260118_154324`
+- **Files:** 34
+
+## Contents
+
+| Extension | Files |
+|---|---|
+| .json | 34 |
+
+## File inventory (first 60)
+
+- `final_bank_overlay_execution_20260118_154324/execution_results_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/ABSA_customer_subledger_attribution_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/ABSA_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/BARCLAYS_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/BARCLAYS_target2_customer_posting_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/BNP_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/BNP_target2_customer_posting_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/BOFA_balance_sheet_credit_eligibility_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/BOFA_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/CAPITEC_customer_subledger_attribution_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/CAPITEC_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/CITI_balance_sheet_credit_eligibility_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/CITI_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/DEUTSCHE_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/DEUTSCHE_target2_customer_posting_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/FNB_customer_subledger_attribution_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/FNB_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/ING_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/ING_target2_customer_posting_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/INVESTEC_customer_subledger_attribution_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/INVESTEC_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/JPM_balance_sheet_credit_eligibility_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/JPM_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/RABOBANK_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/RABOBANK_target2_customer_posting_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/TRUIST_balance_sheet_credit_eligibility_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/TRUIST_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/WELLS_FARGO_balance_sheet_credit_eligibility_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/WELLS_FARGO_escalation_layer_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/capital_classification_credit_eligibility_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/execution_assertion_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/fiduciary_posting_notification_compliance_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/forensic_regulatory_clearance_20260118_154324.json`
+- `final_bank_overlay_execution_20260118_154324/machine_payloads/ledger_truth_assertion_20260118_154324.json`
+
+Truth states: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, DISCOVERED, OMEGA_FINAL, OMEGA_FULL, REGISTERED

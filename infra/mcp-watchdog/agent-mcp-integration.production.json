@@ -264,6 +264,18 @@
       "healthEndpoint": "https://mcp-postgres.korenet.cloud/health",
       "applyToAgents": "all"
     },
+    "sql-mcp": {
+      "type": "http",
+      "url": "https://mcp-sql.korenet.cloud/mcp",
+      "tools": [
+        "sql.query",
+        "sql.listSchemas",
+        "sql.listTables",
+        "sql.describeTable"
+      ],
+      "healthEndpoint": "https://mcp-sql.korenet.cloud/health",
+      "applyToAgents": "all"
+    },
     "devin-mcp": {
       "type": "http",
       "url": "https://mcp-devin.korenet.cloud/mcp",
