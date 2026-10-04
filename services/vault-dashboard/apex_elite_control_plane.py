@@ -76,11 +76,83 @@ _ssl_ctx.check_hostname = False
 _ssl_ctx.verify_mode = ssl.CERT_NONE
 
 
+# ── LICK request signing (KoreNet.API verifier contract) ──────────────────────
+# x-lick-sig = HMAC-SHA256(keyBytes, canonical(body) + "\n" + ts) lowercase hex,
+# keyBytes = base64-decode(secret) with UTF-8 fallback — mirrors
+# Common.Fabric LickKeyService.DecodeKey / LickHmac.ComputeHexHmac.
+
+def _lick_key_bytes() -> Optional[bytes]:
+    import base64
+
+    for name in (
+        "LICK__HmacKey",
+        "UNIVERSAL_LICK_HMAC_KEY",
+        "KORE_LICK_HMAC_KEY",
+        "LICK_HMAC_KEY",
+    ):
+        raw = os.environ.get(name, "").strip()
+        if not raw:
+            continue
+        try:
+            return base64.b64decode(raw, validate=True)
+        except Exception:
+            return raw.encode("utf-8")
+    return None
+
+
+def _lick_headers(body: Optional[Any] = None) -> Dict[str, str]:
+    import hashlib
+    import hmac
+    import time
+
+    key = _lick_key_bytes()
+    if key is None:
+        return {}
+    ts = str(int(time.time() * 1000))
+    if body is None:
+        canonical = ""
+    else:
+        text = (
+            body
+            if isinstance(body, str)
+            else json.dumps(body, separators=(",", ":"), default=str)
+        )
+        if not text.strip():
+            canonical = ""
+        else:
+            try:
+                canonical = json.dumps(json.loads(text), separators=(",", ":"))
+            except Exception:
+                canonical = text.strip()
+    sig = hmac.new(
+        key, (canonical + "\n" + ts).encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    headers = {"x-lick-ts": ts, "x-lick-sig": sig}
+    signer = (
+        os.environ.get("LICK__SIGNER", "").strip()
+        or os.environ.get("SERVICE_NAME", "").strip()
+    )
+    if signer:
+        headers["x-lick-signer"] = signer
+    return headers
+
+
+def _is_korenet_api_url(url: str) -> bool:
+    try:
+        from urllib.parse import urlparse
+
+        api = _env("KORENET_API_URL", "http://korenet-api:8080")
+        return urlparse(url).hostname == urlparse(api).hostname
+    except Exception:
+        return False
+
+
 def _http_get(url: str, *, timeout: float = 5.0) -> Optional[Dict[str, Any]]:
     try:
-        req = urllib.request.Request(
-            url, method="GET", headers={"Accept": "application/json"}
-        )
+        headers: Dict[str, str] = {"Accept": "application/json"}
+        if _is_korenet_api_url(url):
+            headers.update(_lick_headers())
+        req = urllib.request.Request(url, method="GET", headers=headers)
         with urllib.request.urlopen(req, timeout=timeout, context=_ssl_ctx) as resp:
             body = resp.read(16384).decode("utf-8", errors="replace")
             if "application/json" in (resp.headers.get("Content-Type") or ""):
@@ -95,10 +167,13 @@ def _http_post(
 ) -> Dict[str, Any]:
     try:
         data = json.dumps(payload, default=str).encode()
+        headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        if _is_korenet_api_url(url):
+            headers.update(_lick_headers(data.decode("utf-8")))
         req = urllib.request.Request(
             url,
             data=data,
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            headers=headers,
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=timeout, context=_ssl_ctx) as resp:
