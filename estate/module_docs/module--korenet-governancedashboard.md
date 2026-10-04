@@ -1,6 +1,6 @@
 # KoreNet.GovernanceDashboard
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T20:33:49.004945+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T21:27:07.639875+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | portal-ux |
 | Family | KoreNet |
 | Path | `KoreNet.GovernanceDashboard` |
-| Files / size | 16 / 73807 B |
+| Files / size | 16 / 73486 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | korenet.common, korenet.governance, korenet.topology |
 | Academy families | core-platform, compliance-enforcement-sovereignty |

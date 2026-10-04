@@ -1,6 +1,6 @@
 {
  "schema": "korenet.module-completion-matrix/v1",
- "generated": "2026-10-04T20:33:49.004945+00:00",
+ "generated": "2026-10-04T21:27:07.639875+00:00",
  "columns": [
   "source",
   "build",
@@ -23166,7 +23166,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23179,7 +23179,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01008",
@@ -23258,7 +23258,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23271,7 +23271,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01012",
@@ -23304,7 +23304,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23317,7 +23317,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01014",
@@ -23327,7 +23327,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23340,7 +23340,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01015",
@@ -23350,7 +23350,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23363,7 +23363,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01016",
@@ -23442,7 +23442,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23455,7 +23455,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01020",
@@ -23465,7 +23465,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23478,7 +23478,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01021",
@@ -23488,7 +23488,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23501,7 +23501,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01022",
@@ -23534,7 +23534,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23547,7 +23547,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01024",
@@ -23580,7 +23580,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23593,7 +23593,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01026",
@@ -23626,7 +23626,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23639,7 +23639,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01028",
@@ -23649,7 +23649,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23662,7 +23662,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01029",
@@ -23948,7 +23948,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -23961,7 +23961,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01042",
@@ -24109,7 +24109,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24122,7 +24122,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01049",
@@ -24132,7 +24132,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -24145,7 +24145,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01050",
@@ -24224,7 +24224,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24237,7 +24237,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01054",
@@ -24270,7 +24270,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24283,7 +24283,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01056",
@@ -24362,7 +24362,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24375,7 +24375,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01060",
@@ -24385,7 +24385,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24398,7 +24398,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01061",
@@ -24408,7 +24408,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24421,7 +24421,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01062",
@@ -24431,7 +24431,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24444,7 +24444,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01063",
@@ -24500,7 +24500,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24513,7 +24513,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01066",
@@ -24592,7 +24592,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24605,7 +24605,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01070",
@@ -24661,7 +24661,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": null,
    "tests": true,
    "docs": true,
@@ -24674,7 +24674,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.3
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01073",
@@ -24684,7 +24684,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24697,7 +24697,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01074",
@@ -24753,7 +24753,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24766,7 +24766,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01077",
@@ -24799,7 +24799,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -24812,7 +24812,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01079",
@@ -24822,7 +24822,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24835,7 +24835,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01080",
@@ -24868,7 +24868,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24881,7 +24881,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01082",
@@ -24914,7 +24914,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -24927,7 +24927,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01084",
@@ -25029,7 +25029,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25042,7 +25042,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01089",
@@ -25052,7 +25052,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25065,7 +25065,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01090",
@@ -25098,7 +25098,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -25111,7 +25111,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01092",
@@ -25121,7 +25121,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -25134,7 +25134,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01093",
@@ -25190,7 +25190,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25203,7 +25203,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01096",
@@ -25213,7 +25213,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25226,7 +25226,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01097",
@@ -25236,7 +25236,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25249,7 +25249,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01098",
@@ -25259,7 +25259,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25272,7 +25272,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01099",
@@ -25282,7 +25282,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25295,7 +25295,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01100",
@@ -25305,7 +25305,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25318,7 +25318,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01101",
@@ -25328,7 +25328,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25341,7 +25341,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01102",
@@ -25351,7 +25351,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25364,7 +25364,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01103",
@@ -25466,7 +25466,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25479,7 +25479,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01108",
@@ -25512,7 +25512,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25525,7 +25525,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01110",
@@ -25558,7 +25558,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25571,7 +25571,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01112",
@@ -25581,7 +25581,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25594,7 +25594,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01113",
@@ -25604,7 +25604,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25617,7 +25617,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01114",
@@ -25627,7 +25627,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25640,7 +25640,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01115",
@@ -25650,7 +25650,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25663,7 +25663,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01116",
@@ -25696,7 +25696,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25709,7 +25709,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01118",
@@ -25719,7 +25719,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25732,7 +25732,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01119",
@@ -25788,7 +25788,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -25801,7 +25801,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01122",
@@ -26179,7 +26179,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26192,7 +26192,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01139",
@@ -26570,7 +26570,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26583,7 +26583,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01156",
@@ -26593,7 +26593,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26606,7 +26606,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01157",
@@ -26616,7 +26616,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -26629,7 +26629,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01158",
@@ -26685,7 +26685,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26698,7 +26698,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01161",
@@ -26708,7 +26708,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26721,7 +26721,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01162",
@@ -26731,7 +26731,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26744,7 +26744,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01163",
@@ -26754,7 +26754,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26767,7 +26767,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01164",
@@ -26777,7 +26777,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26790,7 +26790,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01165",
@@ -26800,7 +26800,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26813,7 +26813,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01166",
@@ -26823,7 +26823,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -26836,7 +26836,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01167",
@@ -26915,7 +26915,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26928,7 +26928,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01171",
@@ -26938,7 +26938,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26951,7 +26951,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01172",
@@ -26984,7 +26984,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -26997,7 +26997,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01174",
@@ -27053,7 +27053,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27066,7 +27066,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01177",
@@ -27076,7 +27076,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27089,7 +27089,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01178",
@@ -27099,7 +27099,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27112,7 +27112,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01179",
@@ -27122,7 +27122,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27135,7 +27135,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01180",
@@ -27145,7 +27145,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27158,7 +27158,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01181",
@@ -27191,7 +27191,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27204,7 +27204,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01183",
@@ -27214,7 +27214,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27227,7 +27227,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01184",
@@ -27237,7 +27237,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -27250,7 +27250,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01185",
@@ -27260,7 +27260,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -27273,7 +27273,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01186",
@@ -27283,7 +27283,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27296,7 +27296,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01187",
@@ -27306,7 +27306,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27319,7 +27319,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01188",
@@ -27329,7 +27329,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27342,7 +27342,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01189",
@@ -27398,7 +27398,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27411,7 +27411,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01192",
@@ -27421,7 +27421,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -27434,7 +27434,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01193",
@@ -27467,7 +27467,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27480,7 +27480,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01195",
@@ -27490,7 +27490,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27503,7 +27503,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01196",
@@ -27536,7 +27536,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27549,7 +27549,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01198",
@@ -27582,7 +27582,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27595,7 +27595,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01200",
@@ -27628,7 +27628,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27641,7 +27641,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01202",
@@ -27651,7 +27651,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27664,7 +27664,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01203",
@@ -27720,7 +27720,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -27733,7 +27733,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01206",
@@ -27743,7 +27743,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -27756,7 +27756,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01207",
@@ -27766,7 +27766,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27779,7 +27779,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01208",
@@ -27789,7 +27789,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27802,7 +27802,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01209",
@@ -27835,7 +27835,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27848,7 +27848,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01211",
@@ -27927,7 +27927,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27940,7 +27940,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01215",
@@ -27950,7 +27950,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -27963,7 +27963,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01216",
@@ -28019,7 +28019,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28032,7 +28032,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01219",
@@ -28042,7 +28042,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28055,7 +28055,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01220",
@@ -28065,7 +28065,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28078,7 +28078,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01221",
@@ -28111,7 +28111,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28124,7 +28124,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01223",
@@ -28134,7 +28134,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28147,7 +28147,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01224",
@@ -28157,7 +28157,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28170,7 +28170,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01225",
@@ -28180,7 +28180,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28193,7 +28193,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01226",
@@ -28226,7 +28226,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28239,7 +28239,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01228",
@@ -28272,7 +28272,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28285,7 +28285,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01230",
@@ -28341,7 +28341,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": false,
    "docs": true,
@@ -28354,7 +28354,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01233",
@@ -28433,7 +28433,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28446,7 +28446,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01237",
@@ -28502,7 +28502,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28515,7 +28515,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01240",
@@ -28525,7 +28525,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28538,7 +28538,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01241",
@@ -28755,7 +28755,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28768,7 +28768,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01251",
@@ -28847,7 +28847,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -28860,7 +28860,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01255",
@@ -29031,7 +29031,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29044,7 +29044,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01263",
@@ -29077,7 +29077,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29090,7 +29090,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01265",
@@ -29100,7 +29100,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29113,7 +29113,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01266",
@@ -29215,7 +29215,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29228,7 +29228,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01271",
@@ -29238,7 +29238,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29251,7 +29251,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01272",
@@ -29284,7 +29284,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29297,7 +29297,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01274",
@@ -29353,7 +29353,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29366,7 +29366,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01277",
@@ -29399,7 +29399,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29412,7 +29412,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01279",
@@ -29445,7 +29445,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29458,7 +29458,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01281",
@@ -29491,7 +29491,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29504,7 +29504,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01283",
@@ -29537,7 +29537,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29550,7 +29550,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01285",
@@ -29560,7 +29560,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29573,7 +29573,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01286",
@@ -29583,7 +29583,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29596,7 +29596,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01287",
@@ -29629,7 +29629,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29642,7 +29642,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01289",
@@ -29744,7 +29744,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29757,7 +29757,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01294",
@@ -29767,7 +29767,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29780,7 +29780,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01295",
@@ -29813,7 +29813,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -29826,7 +29826,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01297",
@@ -30825,7 +30825,7 @@
    "source": true,
    "build": false,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": null,
    "tests": true,
    "docs": true,
@@ -30838,7 +30838,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 92.3
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01341",
@@ -30848,7 +30848,7 @@
    "source": true,
    "build": false,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": null,
    "tests": true,
    "docs": true,
@@ -30861,7 +30861,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 92.3
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01342",
@@ -30894,7 +30894,7 @@
    "source": true,
    "build": false,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": null,
    "tests": true,
    "docs": true,
@@ -30907,7 +30907,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 92.3
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01344",
@@ -30917,7 +30917,7 @@
    "source": true,
    "build": false,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": null,
    "tests": true,
    "docs": true,
@@ -30930,7 +30930,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 92.3
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01345",
@@ -30940,7 +30940,7 @@
    "source": true,
    "build": false,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": null,
    "tests": true,
    "docs": true,
@@ -30953,7 +30953,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 92.3
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01346",
@@ -30963,7 +30963,7 @@
    "source": true,
    "build": false,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": null,
    "tests": true,
    "docs": true,
@@ -30976,7 +30976,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 92.3
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01347",
@@ -31009,7 +31009,7 @@
    "source": true,
    "build": false,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": null,
    "tests": true,
    "docs": true,
@@ -31022,7 +31022,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 92.3
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01349",
@@ -31239,7 +31239,7 @@
    "source": true,
    "build": false,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": null,
    "tests": true,
    "docs": true,
@@ -31252,7 +31252,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 92.3
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01359",
@@ -32941,7 +32941,7 @@
    "source": true,
    "build": true,
    "deployConfig": true,
-   "deployed": false,
+   "deployed": true,
    "connected": true,
    "tests": true,
    "docs": true,
@@ -32954,7 +32954,7 @@
    "ci": true,
    "omegaFull": true,
    "omegaFinal": true,
-   "completionPct": 93.8
+   "completionPct": 100.0
   },
   {
    "moduleId": "KORE-MOD-01433",
@@ -265858,14 +265858,14 @@
  "aggregate": {
   "modules": 11558,
   "avgCompletionPct": 99.8,
-  "fullyComplete": 11204,
-  "partial": 354,
+  "fullyComplete": 11338,
+  "partial": 220,
   "documentationCoveragePct": 100.0,
   "academyCoveragePct": 100.0,
   "testCoveragePct": 4.4,
   "auditCoveragePct": 8.0,
   "omegaFullCoveragePct": 100.0,
   "omegaFinalCoveragePct": 100.0,
-  "deployedObservedPct": 1.9
+  "deployedObservedPct": 3.1
  }
 }
