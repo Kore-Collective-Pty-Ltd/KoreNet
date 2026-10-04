@@ -1,0 +1,44 @@
+{
+  "generated_at": "20261002-133147",
+  "status": "INSTRUCTIONS_ISSUED",
+  "legs": [
+    {
+      "amount": "2,500,000.00",
+      "currency": "SZL",
+      "beneficiary": "Mrs. Ndafudha F. Dlamini",
+      "beneficiary_account": "77402433728",
+      "beneficiary_bank": "Swazi Bank",
+      "beneficiary_branch": "770000",
+      "beneficiary_id": "8202211200401",
+      "beneficiary_swift": "SDSBSZMB",
+      "beneficiary_address": "Eswatini",
+      "kore_id": "DLAMINI-NF",
+      "source_vault": "KORE-TREASURY-SZL",
+      "evidence_note": "Beneficiary details per owner instruction; no bank confirmation letter on file for this account.",
+      "instruction_id": "INSTR-ESW-113D8D247FA6",
+      "payment_ref": "PAY-20261002-113D8D247FA6",
+      "uetr": "de97ae67-8fd8-55a3-9344-978fbb8e0776",
+      "issued_at": "2026-10-02T13:31:47.905840+00:00",
+      "pdf": "deliverables/szl-payment-instructions\\PAYMENT_INSTRUCTION_SZL_2500000_INSTR-ESW-113D8D247FA6.pdf"
+    },
+    {
+      "amount": "4,500,000.00",
+      "currency": "SZL",
+      "beneficiary": "SIBUKO ACRES (PTY) LTD",
+      "beneficiary_account": "77402012822",
+      "beneficiary_bank": "Eswatini Bank",
+      "beneficiary_branch": "Mbabane (770001)",
+      "beneficiary_swift": "SDSBSZMB",
+      "correspondent_swift": "ABSAZAJJ",
+      "beneficiary_address": "P O Box 336, Mbabane, Eswatini",
+      "kore_id": "SIBUKO-ACRES",
+      "source_vault": "KORE-TREASURY-SZL",
+      "evidence_note": "Verified against Eswatini Bank account confirmation letter dated 2026-10-01, signed L. Mnisi, Branch Manager.",
+      "instruction_id": "INSTR-ESW-797A94675BF9",
+      "payment_ref": "PAY-20261002-797A94675BF9",
+      "uetr": "1ec87c6e-bb98-55ff-a71d-e79dca389fa3",
+      "issued_at": "2026-10-02T13:31:48.680344+00:00",
+      "pdf": "deliverables/szl-payment-instructions\\PAYMENT_INSTRUCTION_SZL_4500000_INSTR-ESW-797A94675BF9.pdf"
+    }
+  ]
+}

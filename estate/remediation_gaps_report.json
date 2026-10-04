@@ -1,0 +1,21 @@
+{
+ "summary": {
+  "dryRun": false,
+  "unitsTouched": 1,
+  "artifactsWritten": 1,
+  "skipped": {},
+  "auditIndexEntries": 0
+ },
+ "actions": [
+  {
+   "moduleId": "KORE-MOD-00814",
+   "writes": [
+    [
+     "KORE-MOD-00814",
+     "doc-card",
+     "C:\\Code\\KoreNetFinal\\KoreNet\\test\\BUNDLE_MANIFEST.md"
+    ]
+   ]
+  }
+ ]
+}
