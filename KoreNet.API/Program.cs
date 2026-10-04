@@ -678,43 +678,92 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 // FabricDbContext is available.
 builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
 
-var koreNetDbCs = GetFirstReal(
-    builder.Configuration.GetConnectionString("KoreNetDb"),
-    builder.Configuration.GetConnectionString("FabricDb"),
-    builder.Configuration["PostgreSQL:ConnectionString"],
-    Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING"),
-    Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString"),
-    Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
-    Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"));
+// Database provider selection: "postgresql" (default — Azure Database for
+// PostgreSQL) or "sqlserver"/"mssql" (Azure SQL Database — the KoreNetProd
+// system-of-record per config/datastore/estate-datastore-authority.v1.yaml).
+// Config: DbProvider / KORENET_DB_PROVIDER / DB_PROVIDER.
+var dbProviderRaw = builder.Configuration["DbProvider"]
+    ?? Environment.GetEnvironmentVariable("KORENET_DB_PROVIDER")
+    ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
+    ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
+    ?? Environment.GetEnvironmentVariable("DB_PROVIDER")
+    ?? "postgresql";
+var useSqlServer = dbProviderRaw.Equals("sqlserver", StringComparison.OrdinalIgnoreCase)
+    || dbProviderRaw.Equals("mssql", StringComparison.OrdinalIgnoreCase);
+
+// Provider-conditional resolution: the production SPC binds
+// ConnectionStrings__FabricDb/KoreNetDb to the Azure SQL `Server=` string and
+// POSTGRES_CONNECTION_STRING to the Npgsql `Host=` string. Each provider must
+// prefer connection strings it can actually parse and policy-validate.
+var koreNetDbCs = useSqlServer
+    ? GetFirstReal(
+        Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
+        Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING"),
+        Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING"),
+        Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING"),
+        builder.Configuration["SqlServer:ConnectionString"],
+        Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb"),
+        Environment.GetEnvironmentVariable("ConnectionStrings__SqlServer"),
+        Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDbSqlServer"),
+        Environment.GetEnvironmentVariable("ConnectionStrings__FabricDbSqlServer"),
+        builder.Configuration.GetConnectionString("KoreNetDb"),
+        builder.Configuration.GetConnectionString("FabricDb"),
+        Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
+        Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"),
+        Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"))
+    : GetFirstReal(
+        Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING"),
+        Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
+        Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING"),
+        builder.Configuration["PostgreSQL:ConnectionString"],
+        builder.Configuration.GetConnectionString("KoreNetDb"),
+        builder.Configuration.GetConnectionString("FabricDb"),
+        Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING"),
+        Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString"),
+        Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
+        Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"),
+        Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"));
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
     throw new InvalidOperationException(
-        "[DB-CONNECTION] No PostgreSQL connection string found. " +
+        "[DB-CONNECTION] No database connection string found. " +
         "Checked: ConnectionStrings:KoreNetDb, ConnectionStrings:FabricDb (appsettings), " +
-        "DB_CONNECTION_STRING, FABRIC_DB_CONNECTION_STRING, AZURE_POSTGRESQL_CONNECTION_STRING, " +
-        "ConnectionStrings__FabricDb, ConnectionStrings__KoreNetDb (env vars). " +
-        "Set one of these to a valid Npgsql connection string: " +
-        "Host=<server>.postgres.database.azure.com;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require");
+        "DB_CONNECTION_STRING, FABRIC_DB_CONNECTION_STRING, SQLSERVER_CONNECTION_STRING, " +
+        "AZURE_SQL_CONNECTION_STRING, AZURE_POSTGRESQL_CONNECTION_STRING, " +
+        "ConnectionStrings__FabricDb, ConnectionStrings__KoreNetDb (env vars).");
 }
 
-var managedDbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(koreNetDbCs);
+var managedDbCs = useSqlServer
+    ? Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(koreNetDbCs)
+    : Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(koreNetDbCs);
 if (managedDbCs is null)
 {
-    throw new InvalidOperationException(
-        "[DB-CONNECTION] PostgreSQL must use Azure Database for PostgreSQL (managed). " +
-        "In-cluster Postgres hosts (postgresql-service, postgresql.korenet, .svc.cluster.local:5432) are forbidden.");
+    throw new InvalidOperationException(useSqlServer
+        ? "[DB-CONNECTION] SqlServer must use Azure SQL Database (managed, *.database.windows.net)."
+        : "[DB-CONNECTION] PostgreSQL must use Azure Database for PostgreSQL (managed). " +
+          "In-cluster Postgres hosts (postgresql-service, postgresql.korenet, .svc.cluster.local:5432) are forbidden.");
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
     options.UseKoreDb(managedDbCs, builder.Configuration));
 
-// Shared Npgsql data source for the internal fabric execute path
-// (/internal/fabric/execute -> operation "postgres.execute"). The fabric
-// gateway is the fleet's governed write front door; the apply handler needs
-// real DB access to stop writes from evaporating at a stub endpoint.
-builder.Services.AddSingleton(_ => Npgsql.NpgsqlDataSource.Create(managedDbCs));
+// Provider-neutral connection source for direct-ADO call sites (internal
+// fabric execute path — /internal/fabric/execute). The fabric gateway is the
+// fleet's governed write front door; the apply handler needs real DB access
+// to stop writes from evaporating at a stub endpoint.
+if (useSqlServer)
+    builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
+        new KoreNet.API.Data.SqlConnectionSource(managedDbCs));
+else
+    builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
+        new KoreNet.API.Data.NpgsqlConnectionSource(managedDbCs));
+
+// Audit persistence twins for the SqlServer provider — registered ahead of
+// AddCommonFabric's TryAdd<IAuditPersistence> (line ~2572) so the Npgsql
+// implementation is never bound on the Azure SQL estate.
+if (useSqlServer)
+{
+    builder.Services.AddSingleton<global::Common.Fabric.Audit.IAuditPersistence, KoreNet.API.Data.SqlServerAuditPersistence>();
+}
 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
@@ -1051,10 +1100,20 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptSaAuditSink>(services =>
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptSaRegistration.AddKrptSaTriggers(builder.Services);
 
-var dbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
-    builder.Configuration.GetConnectionString("FabricDb"));
+var dbCsRaw = useSqlServer
+    ? koreNetDbCs
+    : builder.Configuration.GetConnectionString("SentinelDb")
+        ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+        ?? builder.Configuration.GetConnectionString("FabricDb");
+var dbCs = useSqlServer
+    ? Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(dbCsRaw)
+    : Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(dbCsRaw);
 if (!string.IsNullOrWhiteSpace(dbCs))
-    hc.AddNpgSql(dbCs);
+{
+    if (useSqlServer) hc.AddSqlServer(dbCs);
+    else hc.AddNpgSql(dbCs);
+}
 
 var redisCsRaw = builder.Configuration.GetConnectionString("Redis")
     ?? builder.Configuration["Redis:ConnectionString"]
@@ -1106,8 +1165,16 @@ builder.Services.Configure<GovernanceOptions>(
 // Version 7.7.7 — Full production wiring
 // ═══════════════════════════════════════════════════════════════════════════
 
-// Core governance engine (CompositeGovernanceEngine + PostgreSQL audit persistence)
+// Core governance engine (CompositeGovernanceEngine + audit persistence)
 builder.Services.AddGovernanceCore(koreNetDbCs);
+// Last registration wins — swap the audit persistence onto the SqlServer twin
+// when running against the Azure SQL estate.
+if (useSqlServer)
+{
+    builder.Services.AddSingleton<KoreNet.Governance.Contracts.IGovernanceAuditPersistence>(sp =>
+        new KoreNet.API.Data.SqlServerGovernanceAuditPersistence(koreNetDbCs,
+            sp.GetRequiredService<ILogger<KoreNet.API.Data.SqlServerGovernanceAuditPersistence>>()));
+}
 
 // 12 mandatory banking layers (Liquidity, CapitalAdequacy, CounterpartyExposure,
 // CorridorEligibility, ComplianceSanctions, CreditLines, SettlementRisk,
@@ -1135,16 +1202,27 @@ builder.Services.AddSingleton<KoreNet.TransactionGate.BypassDetectionService>();
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Sentinel mode service — queried by GovernanceStatusProvider for armed/autonomous state
-// PRODUCTION ENFORCEMENT: IAnomalyRepository requires PostgreSQL — no in-memory fallback.
-var sentinelDbCs = Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(
-        builder.Configuration.GetConnectionString("FabricDb")
-        ?? builder.Configuration.GetConnectionString("SentinelDb")
-        ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"))
+// PRODUCTION ENFORCEMENT: IAnomalyRepository requires a managed DB — no in-memory fallback.
+var sentinelDbCsRaw = useSqlServer
+    ? koreNetDbCs
+    : builder.Configuration.GetConnectionString("SentinelDb")
+        ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+        ?? builder.Configuration.GetConnectionString("FabricDb")
+        ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
+var sentinelDbCs = (useSqlServer
+        ? Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(sentinelDbCsRaw)
+        : Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(sentinelDbCsRaw))
     ?? throw new InvalidOperationException(
-        "[PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreSQL (managed). No in-cluster Postgres or in-memory fallback.");
-builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
-    new KoreNet.Sentinel.Services.PostgresAnomalyRepository(sentinelDbCs,
-        sp.GetRequiredService<ILogger<KoreNet.Sentinel.Services.PostgresAnomalyRepository>>()));
+        "[PRODUCTION ENFORCEMENT] FabricDb must use a managed database endpoint. No in-cluster DB or in-memory fallback.");
+if (useSqlServer)
+    builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
+        new KoreNet.API.Data.SqlServerAnomalyRepository(sentinelDbCs,
+            sp.GetRequiredService<ILogger<KoreNet.API.Data.SqlServerAnomalyRepository>>()));
+else
+    builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
+        new KoreNet.Sentinel.Services.PostgresAnomalyRepository(sentinelDbCs,
+            sp.GetRequiredService<ILogger<KoreNet.Sentinel.Services.PostgresAnomalyRepository>>()));
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
 
 // GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state

@@ -128,11 +128,12 @@ function toggleCINS(val) {
 }
 var _instrTypeLabels = {
   'NCD': 'NCD', 'CORPORATE_NCD': 'Corporate NCD', 'SOVEREIGN_SURETY': 'Sovereign Surety',
-  'CORPORATE_SURETY': 'Corporate Surety', 'PROMISSORY_BOND': 'Promissory Bond', 'TREASURY_BILL': 'Treasury Bill'
+  'CORPORATE_SURETY': 'Corporate Surety', 'PROMISSORY_BOND': 'Promissory Bond', 'TREASURY_BILL': 'Treasury Bill',
+  'KBOND': 'KoreBond'
 };
 var _instrBadge = {
   'NCD': '', 'CORPORATE_NCD': 'corporate-ncd', 'SOVEREIGN_SURETY': 'surety', 'CORPORATE_SURETY': 'surety',
-  'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
+  'PROMISSORY_BOND': 'bond', 'KBOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
 // Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
@@ -360,7 +361,7 @@ function renderRegistry(instruments) {
     wrap.innerHTML = '<div class="empty-registry">' + (_registryData.length ? 'No instruments match your search.' : 'No instruments in registry yet.') + '</div>';
     return;
   }
-  var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
+  var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','KBOND','TREASURY_BILL'];
   var visibleGrouped = {};
   instruments.forEach(function(m) {
     var t = m.instrument_type || 'NCD';
@@ -596,7 +597,7 @@ function buildEditFormHtml(m) {
   html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
   html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
     + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
-    + ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'].map(function(t) {
+    + ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','KBOND','TREASURY_BILL'].map(function(t) {
       return '<option value="' + t + '"' + ((m.instrument_type || 'NCD') === t ? ' selected' : '') + '>' + t + '</option>';
     }).join('') + '</select></div>';
   html += _editInp('currency', 'Currency', 'text', m);
@@ -611,7 +612,11 @@ function buildEditFormHtml(m) {
     + _editChk('puttable', 'Immediately Puttable by Holder', m)
     + _editChk('long_form', 'Long Form Certificate', m) + '</div></div>';
   html += '<div class="form-section"><h3>Delivery &amp; Settlement</h3><div class="form-row">';
-  html += _editInp('delivery_method', 'Delivery Method', 'text', m);
+  html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Delivery Method</label>'
+    + '<select id="edit-delivery_method" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+    + ['SWIFT','DTC','EUROCLEAR','CLEARSTREAM','INTRABANK_RAILS','CONNEXUS','BLOOMBERG'].map(function(t) {
+      return '<option value="' + t + '"' + ((m.delivery_method || 'SWIFT') === t ? ' selected' : '') + '>' + t + '</option>';
+    }).join('') + '</select></div>';
   html += _editInp('bond_token_wallet', 'Bond Token Wallet Address', 'text', m);
   html += '</div><div class="checkbox-row">' + _editChk('settle_standard_bank', 'Settle from Standard Bank Balance Sheet', m) + '</div></div>';
   html += '<div class="form-section"><h3>Registrations &amp; Documents</h3><div class="checkbox-row">'
