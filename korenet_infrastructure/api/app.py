@@ -4058,6 +4058,14 @@ def create_app(
             description="Optional ISO-8601 account expiry / review date",
         )
 
+    class LogoutRequest(BaseModel):
+        """Logout request — the bearer access token is taken from the
+        Authorization header; the refresh token is optional in the body."""
+
+        refresh_token: str = Field(
+            default="", description="Refresh token to revoke alongside the access token"
+        )
+
     @app.post("/api/v1/auth/login", tags=["Authentication"])
     def auth_login(request: LoginRequest) -> Dict[str, Any]:
         """Authenticate and get JWT token pair."""
@@ -4080,6 +4088,27 @@ def create_app(
             return auth_engine.refresh_access_token(refresh_token)
         except AuthenticationError as e:
             raise HTTPException(status_code=401, detail=str(e))
+
+    @app.post("/api/v1/auth/logout", tags=["Authentication"])
+    def auth_logout(
+        request: Request,
+        body: Optional[LogoutRequest] = None,
+    ) -> Dict[str, Any]:
+        """Revoke the caller's access token and, when supplied, refresh token.
+
+        The bearer token must be signature-valid (an expired token may still
+        be revoked). The revocation is persisted to auth_tokens so it
+        propagates to other workers/replicas on their next state refresh.
+        """
+        authz = request.headers.get("authorization", "")
+        if not authz.lower().startswith("bearer "):
+            raise HTTPException(status_code=401, detail="Bearer token required")
+        if not auth_engine.logout(
+            authz.split(None, 1)[1].strip(),
+            body.refresh_token if body else "",
+        ):
+            raise HTTPException(status_code=400, detail="Token could not be verified")
+        return {"success": True, "message": "Tokens revoked"}
 
     @app.post(
         "/api/v1/auth/users",
