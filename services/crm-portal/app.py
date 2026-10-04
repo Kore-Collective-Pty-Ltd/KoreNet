@@ -5771,11 +5771,13 @@ def create_revenue():
 def revenue_summary():
     async def _q():
         async with _pool.acquire() as conn:
-            rows = await conn.fetch("""SELECT revenue_type, currency, status,
+            rows = await conn.fetch(
+                """SELECT revenue_type, currency, status,
                           COUNT(*) AS record_count, SUM(amount) AS total_amount
                    FROM crm_revenue_records
                    GROUP BY revenue_type, currency, status
-                   ORDER BY total_amount DESC""")
+                   ORDER BY total_amount DESC"""
+            )
         return _rows_to_list(rows)
 
     return jsonify(run_async(_q()))
@@ -6049,7 +6051,8 @@ def create_liquidity_position():
 def liquidity_summary():
     async def _q():
         async with _pool.acquire() as conn:
-            rows = await conn.fetch("""SELECT currency, position_type,
+            rows = await conn.fetch(
+                """SELECT currency, position_type,
                           COUNT(*) AS positions,
                           SUM(nostro_balance) AS total_nostro,
                           SUM(vostro_balance) AS total_vostro,
@@ -6057,7 +6060,8 @@ def liquidity_summary():
                           AVG(utilization_pct) AS avg_utilization
                    FROM crm_liquidity_positions
                    GROUP BY currency, position_type
-                   ORDER BY currency, position_type""")
+                   ORDER BY currency, position_type"""
+            )
         return _rows_to_list(rows)
 
     return jsonify(run_async(_q()))
@@ -7478,14 +7482,16 @@ def _default_pnr_go_live_status() -> str:
 
 
 async def _ensure_pnr_go_live_table(conn) -> None:
-    await conn.execute("""CREATE TABLE IF NOT EXISTS crm_pnr_go_live_state (
+    await conn.execute(
+        """CREATE TABLE IF NOT EXISTS crm_pnr_go_live_state (
                id             SMALLINT PRIMARY KEY,
                go_live_status TEXT NOT NULL,
                correlation_id TEXT,
                source         TEXT,
                metadata       JSONB DEFAULT '{}'::jsonb,
                updated_at     TIMESTAMPTZ DEFAULT NOW()
-           )""")
+           )"""
+    )
 
 
 def _serialize_pnr_state(row, fallback_status: str) -> dict:
@@ -7921,7 +7927,8 @@ def backfill_payroll_benefits_and_cards():
 
     async def _q():
         async with _pool.acquire() as conn:
-            benefits_inserted = await conn.fetchval("""WITH ins AS (
+            benefits_inserted = await conn.fetchval(
+                """WITH ins AS (
                        INSERT INTO crm_employee_benefits (employee_id, scheme_code)
                        SELECT e.employee_id, s.scheme_code
                        FROM crm_payroll_employees e
@@ -7932,8 +7939,10 @@ def backfill_payroll_benefits_and_cards():
                        ON CONFLICT (employee_id, scheme_code) DO NOTHING
                        RETURNING 1
                    )
-                   SELECT COUNT(*)::int FROM ins""")
-            cards_inserted = await conn.fetchval("""WITH ins AS (
+                   SELECT COUNT(*)::int FROM ins"""
+            )
+            cards_inserted = await conn.fetchval(
+                """WITH ins AS (
                        INSERT INTO crm_card_loads
                            (load_ref, employee_id, card_scheme, amount_usd, currency,
                             load_type, status, loaded_by, notes)
@@ -7952,7 +7961,8 @@ def backfill_payroll_benefits_and_cards():
                        ON CONFLICT (load_ref) DO NOTHING
                        RETURNING 1
                    )
-                   SELECT COUNT(*)::int FROM ins""")
+                   SELECT COUNT(*)::int FROM ins"""
+            )
             active_count = await conn.fetchval(
                 "SELECT COUNT(*)::int FROM crm_payroll_employees WHERE status='ACTIVE'"
             )
@@ -11108,11 +11118,13 @@ def list_card_loads():
                             e.full_name, e.position, e.department, e.physical_address
                    ORDER BY e.full_name NULLS LAST"""
             )
-            totals_rows = await conn.fetch("""SELECT currency,
+            totals_rows = await conn.fetch(
+                """SELECT currency,
                           COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0) AS total
                      FROM crm_card_loads
                     WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'
-                    GROUP BY currency""")
+                    GROUP BY currency"""
+            )
         cards = _rows_to_list(rows)
         # Backward-compat alias: keep current_balance_usd populated so any
         # caller still reading the old field name does not break. The value
@@ -17319,7 +17331,8 @@ def activate_all_sovereign_cards():
 
                 # 1. crm_cards (beneficiary view) -- resolve cardholder ->
                 #    crm_payroll_employees (preferred, fuzzy) else crm_beneficiaries.
-                crm_card_rows = await conn.fetch("""
+                crm_card_rows = await conn.fetch(
+                    """
                     SELECT
                       c.id, c.holder_name, c.status, c.card_type, c.network,
                       c.last_four, c.card_number, c.card_cvv, c.card_expiry_mmyy,
@@ -17333,7 +17346,8 @@ def activate_all_sovereign_cards():
                     LEFT JOIN crm_beneficiaries b
                            ON b.id::text = c.beneficiary_id
                           OR b.beneficiary_id = c.beneficiary_id
-                    """)
+                    """
+                )
 
                 for r in crm_card_rows:
                     card_id = str(r["id"])
@@ -17496,7 +17510,8 @@ def activate_all_sovereign_cards():
 
                 # 2. crm_card_loads (KoreOne PHYSICAL + VIRTUAL) — join on
                 #    employee_id to crm_payroll_employees.
-                card_load_rows = await conn.fetch("""
+                card_load_rows = await conn.fetch(
+                    """
                     SELECT
                       cl.id, cl.load_ref, cl.employee_id, cl.card_form,
                       cl.card_scheme, cl.card_number, cl.status,
@@ -17505,7 +17520,8 @@ def activate_all_sovereign_cards():
                     FROM crm_card_loads cl
                     LEFT JOIN crm_payroll_employees e
                            ON e.employee_id = cl.employee_id
-                    """)
+                    """
+                )
 
                 for r in card_load_rows:
                     load_id = str(r["id"])

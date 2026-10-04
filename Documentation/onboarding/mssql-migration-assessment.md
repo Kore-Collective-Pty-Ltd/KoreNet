@@ -1,0 +1,71 @@
+# PostgreSQL → MSSQL Migration Assessment (§1)
+
+Directive: **Microsoft SQL Server / Azure SQL is the exclusive relational
+standard.** No new feature may depend on PostgreSQL. This report identifies
+current PostgreSQL usage, assesses migration feasibility, and defines the path.
+
+## Inventory of PostgreSQL usage
+
+| Surface | Finding |
+|---|---|
+| Project references | ~113 `*.csproj` reference `Npgsql` / `Npgsql.EntityFrameworkCore.PostgreSQL` (excluding stub/build-context trees) |
+| Core data layer | `Fabric.Data` — `Npgsql.EntityFrameworkCore.PostgreSQL` v10; backs `KoreNet.API` and dozens of `*.Module` services |
+| Dedicated Postgres project | `src/KoreNet.Persistence.Postgres` — provider-specific persistence for newer modules |
+| Health checks | `KoreNet.API` — `AspNetCore.HealthChecks.Npgsql` |
+| Python services | `.buildctx-edge/korenet_infrastructure` + services use psycopg/sqlalchemy (audit required per service) |
+| Tests | `KoreNet.Data.Migrator.Tests/PostgresMigrationIntegrationTests.cs`, `KrptPostgresFixture` — migration tooling already exists |
+
+## Migration vehicle — already built
+
+`KoreNet.Common/Persistence/KoreDb.cs` is a provider-abstraction layer that
+implements exactly this directive's intent:
+
+- `KORENET_DB_PROVIDER` / `KoreDb:Provider` selects `postgres` (default) or
+  `sqlserver`/`mssql`/`azuresql`.
+- `UseKoreDb` is a drop-in replacement for per-module `UseNpgsql` — already
+  wired through ~40+ services (`BankOnboarding.Module`, `KoreNet.API`,
+  Sentinel/Watchdog/LiquidityCard/etc.).
+- `KoreDb.Sql()` translates PostgreSQL idioms to T-SQL (LIMIT, casts, NOW(),
+  ILIKE, ON CONFLICT DO NOTHING → unique-violation swallow); write-path
+  constructs needing hand ports (ON CONFLICT DO UPDATE, FOR UPDATE,
+  SKIP LOCKED) throw — fail-closed by design.
+- `KoreDb.SchemaMap.g.cs` maps source databases → consolidated target schemas
+  (`korenet_fabric` → `fabric`).
+
+Assessment: **migration is feasible and partially architected.** The dominant
+cost is not code — it is data migration, validation and cutover per database.
+
+## Migration plan (per §1)
+
+1. **Freeze new PostgreSQL surface** — enforced for new work: this module
+   (`UniversalOnboarding.Module`) compiles against `Microsoft.EntityFrameworkCore.SqlServer`
+   only; CI should gate new `Npgsql` references (add a repo lint rule).
+2. **EF model conformance** — `FabricDbContext` must be verified provider-clean
+   (Npgsql-specific annotations: `jsonb`, `citext`, `xmin` concurrency tokens,
+   array types). Produce a SqlServer migration alongside the Postgres ones and
+   diff the generated model — every divergence is a work item.
+3. **Schema translation** — use `KoreDb.SchemaMap` + generated T-SQL DDL;
+   convert `jsonb`→`nvarchar(max)` + `ISJSON` checks, `uuid`→`uniqueidentifier`,
+   `timestamptz`→`datetime2`, `serial`→`IDENTITY`, arrays→JSON columns.
+4. **Data migration** — `KoreNet.Data.Migrator` already has Postgres
+   integration fixtures; extend to paired read/write validation
+   (row counts, key sets, checksums, constraint parity).
+5. **Dual-run & cutover** — `UseKoreDb` lets each service flip provider by
+   config; cut over service-by-service behind the existing health gates,
+   retaining PostgreSQL read-only as rollback until proven (per directive:
+   retain rollback until migration is proven).
+6. **Python services** — same inventory → pyodbc/`pymssql` or route through
+   .NET data services; do not expand SQLAlchemy/PostgreSQL usage.
+
+## What this implementation does
+
+- New relational persistence: **Azure SQL / SQL Server only** (`registry`,
+  `policy`, `onboarding`, `dsm`, `audit` schemas; canonical DDL in
+  `sql/001_universal_onboarding_mssql.sql` — temporal tables, rowversion,
+  uniqueidentifier, datetime2, check constraints).
+- Existing PostgreSQL onboarding stores (`UnifiedOnboarding` entities on
+  `FabricDbContext`) are classified **MIGRATION_REQUIRED** in the gap report —
+  not expanded by this work.
+- `databases.engine` is contract-enforced in three places: C# validation,
+  T-SQL `CHECK` on the JSON payload, and drift detection flags any observed
+  non-MSSQL engine as `critical`.
