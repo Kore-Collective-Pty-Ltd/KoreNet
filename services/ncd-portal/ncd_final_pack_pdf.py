@@ -496,7 +496,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     _is_ncd = instr_type in ("NCD", "CORPORATE_NCD")
     _is_tbill = instr_type == "TREASURY_BILL"
     _is_surety = instr_type in ("SOVEREIGN_SURETY", "CORPORATE_SURETY")
-    _is_bond = instr_type == "PROMISSORY_BOND"
+    _is_bond = instr_type in ("PROMISSORY_BOND", "KBOND")
     _has_coupon = ctx.get("has_coupon", _is_ncd or _is_bond)
     _gl_suffix = ctx.get("gl_suffix", "NCD")
     _liability_label = ctx.get("liability_label", "NCD Payable")

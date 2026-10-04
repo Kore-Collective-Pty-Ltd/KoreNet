@@ -11,7 +11,6 @@ using global::Common.Fabric.Audit;
 using KoreNet.API.Utilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace KoreNet.API.Services
 {
@@ -565,7 +564,8 @@ namespace KoreNet.API.Services
         }
 
         private static bool IsUniqueViolation(DbUpdateException ex)
-            => ex.InnerException is PostgresException pg && pg.SqlState == "23505";
+            => ex.InnerException is Npgsql.PostgresException { SqlState: "23505" }
+               || ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 };
 
         // ── LEGACY-COMPAT OVERLOADS ───────────────────────────────────────────────
 
