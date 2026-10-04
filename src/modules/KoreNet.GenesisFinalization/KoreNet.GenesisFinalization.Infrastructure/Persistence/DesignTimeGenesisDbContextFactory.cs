@@ -1,3 +1,4 @@
+using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using KoreNet.Common.Persistence;
@@ -8,8 +9,13 @@ public sealed class DesignTimeGenesisDbContextFactory : IDesignTimeDbContextFact
 {
     public GenesisDbContext CreateDbContext(string[] args)
     {
+        var cs = Environment.GetEnvironmentVariable("Genesis_DB_CONNECTION")
+                 ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING")
+                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Genesis_DB_CONNECTION or KORENET_SQL_CONNECTION_STRING for EF migrations.");
         var optionsBuilder = new DbContextOptionsBuilder<GenesisDbContext>();
-        optionsBuilder.UseKoreDb("Host=localhost;Database=korenet_genesis;Username=postgres;Password=postgres");
+        optionsBuilder.UseKoreDb(cs);
         return new GenesisDbContext(optionsBuilder.Options);
     }
 }

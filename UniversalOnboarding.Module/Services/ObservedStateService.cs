@@ -96,6 +96,35 @@ public class ObservedStateService
         {
             await _dsm.TransitionDsmAsync(dsm, "VERIFIED", actor, "DSM↔OSM in sync", ct);
             await _dsm.TransitionDsmAsync(dsm, "ACTIVE", actor, "activated — verified desired state", ct);
+            await _audit.LogAsync("ValidationPassed", actor, dsm.CorrelationId,
+                dsm.OnboardingId, dsm.TenantId, dsmId: dsm.DsmId,
+                dsmVersion: dsm.Version, dsmHash: dsm.Hash, osmId: osm.OsmId);
+        }
+
+        // §29 verification feedback continues into the onboarding lifecycle:
+        // an in-sync OSM proves the desired state is live, so the application
+        // walks its post-provisioning pipeline to ACTIVE. The §50 Academy gate
+        // holds — outstanding training assignments stop the walk at TRAINING.
+        if (findings.Count == 0)
+        {
+            var app = await _db.Applications
+                .FirstOrDefaultAsync(a => a.OnboardingId == dsm.OnboardingId, ct);
+            var pipeline = new Dictionary<string, string>
+            {
+                ["PROVISIONING"] = "CONFIGURING", ["CONFIGURING"] = "VALIDATING",
+                ["VALIDATING"] = "TESTING", ["TESTING"] = "TRAINING",
+                ["TRAINING"] = "CERTIFICATION", ["CERTIFICATION"] = "READY_FOR_ACTIVATION",
+                ["READY_FOR_ACTIVATION"] = "ACTIVE"
+            };
+            while (app is not null && pipeline.TryGetValue(app.State, out var next))
+            {
+                if (app.State == "TRAINING" && await _db.Set<TrainingAssignmentEntity>()
+                        .AnyAsync(t => t.OnboardingId == app.OnboardingId
+                            && (t.State == "ASSIGNED" || t.State == "IN_PROGRESS"), ct))
+                    break;
+                await _onboarding.TransitionAsync(app, next, actor,
+                    "verified observed state — control plane in sync", ct);
+            }
         }
 
         await _audit.LogAsync(

@@ -892,9 +892,7 @@ if [[ -n "${PROC_API_BASE:-}" && -n "${PROC_API_KEY:-}" ]]; then
 
       -H "Content-Type: application/json" \
 
-      -d "{\"url\":\"${PROC_WEBHOOK_URL}\",\"secret\":\"${PROC_WEBHOOK_SECRET}\",\"events\":[\"payment.auth\",\"payment.capture\",\"refund.created\"]}" \
-
-      | jq '.' || true
+      -d "{\"url\":\"${PROC_WEBHOOK_URL}\",\"secret\":\"${PROC_WEBHOOK_SECRET}\",\"events\":[\"payment.auth\",\"payment.capture\",\"refund.created\"]}" | jq '.' || true
 
     log "Processor webhook upserted (best-effort)"
 

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Pair KCSA vault with Capitec account 1560706447 and card 5284973113047454 (MR C KOTZE)
 Configure as primary funding source with STP, ledger sync, unlimited limits, and tight integration

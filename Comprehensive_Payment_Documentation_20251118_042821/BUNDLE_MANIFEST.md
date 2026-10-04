@@ -1,0 +1,82 @@
+# Comprehensive_Payment_Documentation_20251118_042821
+
+> GENERATED module card — produced by `Scripts/remediate_estate_gaps.py`
+> from registry data. Authored documentation should replace this file.
+
+- **Module ID:** `KORE-MOD-00080`
+- **Kind:** artifact-bundle
+- **Category:** payment
+- **Path:** `Comprehensive_Payment_Documentation_20251118_042821`
+- **Files:** 200
+
+## Contents
+
+| Extension | Files |
+|---|---|
+| .txt | 166 |
+| .json | 34 |
+
+## File inventory (first 60)
+
+- `Comprehensive_Payment_Documentation_20251118_042821/Alexander_Sklar/Activation_Instructions.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Alexander_Sklar/Compliance_Documentation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Alexander_Sklar/KIP_Report_Pack.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Alexander_Sklar/MT103_Payment_Message.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Alexander_Sklar/PACS008_Payment_Initiation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Alexander_Sklar/summary.json`
+- `Comprehensive_Payment_Documentation_20251118_042821/Ambient/Activation_Instructions.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Ambient/Compliance_Documentation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Ambient/KIP_Report_Pack.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Ambient/MT103_Payment_Message.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Ambient/PACS008_Payment_Initiation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Ambient/summary.json`
+- `Comprehensive_Payment_Documentation_20251118_042821/Attorneys_Trust_Account/Activation_Instructions.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Attorneys_Trust_Account/Compliance_Documentation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Attorneys_Trust_Account/KIP_Report_Pack.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Attorneys_Trust_Account/MT103_Payment_Message.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Attorneys_Trust_Account/PACS008_Payment_Initiation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Attorneys_Trust_Account/summary.json`
+- `Comprehensive_Payment_Documentation_20251118_042821/Bryan_Wayne_Maiden/Activation_Instructions.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Bryan_Wayne_Maiden/Compliance_Documentation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Bryan_Wayne_Maiden/KIP_Report_Pack.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Bryan_Wayne_Maiden/MT103_Payment_Message.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Bryan_Wayne_Maiden/PACS008_Payment_Initiation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Bryan_Wayne_Maiden/summary.json`
+- `Comprehensive_Payment_Documentation_20251118_042821/Christiaan_Sklar/Activation_Instructions.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Christiaan_Sklar/Compliance_Documentation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Christiaan_Sklar/KIP_Report_Pack.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Christiaan_Sklar/MT103_Payment_Message.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Christiaan_Sklar/PACS008_Payment_Initiation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Christiaan_Sklar/summary.json`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_Kotze/Activation_Instructions.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_Kotze/Compliance_Documentation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_Kotze/KIP_Report_Pack.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_Kotze/MT103_Payment_Message.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_Kotze/PACS008_Payment_Initiation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_Kotze/summary.json`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_van_Tonder/Activation_Instructions.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_van_Tonder/Compliance_Documentation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_van_Tonder/KIP_Report_Pack.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_van_Tonder/MT103_Payment_Message.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_van_Tonder/PACS008_Payment_Initiation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Corne_van_Tonder/summary.json`
+- `Comprehensive_Payment_Documentation_20251118_042821/Cornelius_Hlatswayo/Activation_Instructions.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Cornelius_Hlatswayo/Compliance_Documentation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Cornelius_Hlatswayo/KIP_Report_Pack.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Cornelius_Hlatswayo/MT103_Payment_Message.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Cornelius_Hlatswayo/PACS008_Payment_Initiation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Cornelius_Hlatswayo/summary.json`
+- `Comprehensive_Payment_Documentation_20251118_042821/David_A_Ford/Activation_Instructions.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/David_A_Ford/Compliance_Documentation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/David_A_Ford/KIP_Report_Pack.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/David_A_Ford/MT103_Payment_Message.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/David_A_Ford/PACS008_Payment_Initiation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/David_A_Ford/summary.json`
+- `Comprehensive_Payment_Documentation_20251118_042821/Dr_Neo_Coangae/Activation_Instructions.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Dr_Neo_Coangae/Compliance_Documentation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Dr_Neo_Coangae/KIP_Report_Pack.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Dr_Neo_Coangae/MT103_Payment_Message.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Dr_Neo_Coangae/PACS008_Payment_Initiation.txt`
+- `Comprehensive_Payment_Documentation_20251118_042821/Dr_Neo_Coangae/summary.json`
+
+Truth states: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, DISCOVERED, OMEGA_FINAL, OMEGA_FULL, REGISTERED

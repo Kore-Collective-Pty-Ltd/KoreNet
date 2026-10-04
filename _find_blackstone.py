@@ -1,4 +1,4 @@
-﻿import asyncio, asyncpg, os
+import asyncio, asyncpg, os
 BASE = os.environ['KORENET_PG_CONNECTION_STRING'].rsplit('/', 1)[0]
 async def main():
     c = await asyncpg.connect(BASE + '/korenet_fabric?sslmode=require')

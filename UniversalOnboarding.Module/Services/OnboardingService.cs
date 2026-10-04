@@ -193,6 +193,16 @@ public class OnboardingService
                 modules = resolution.OrderedModules.Select(m => m.ModuleKey),
                 resolution.ImplicitDependencies, resolution.EnrichmentQueue
             }));
+        await _audit.LogAsync("CapabilityResolved", actor, app.CorrelationId,
+            app.OnboardingId, app.CandidateTenantId,
+            detailJson: JsonSerializer.Serialize(new { resolved.Capabilities }));
+        await _audit.LogAsync("ModulesResolved", actor, app.CorrelationId,
+            app.OnboardingId, app.CandidateTenantId,
+            detailJson: JsonSerializer.Serialize(new
+            {
+                modules = resolution.OrderedModules.Select(m => m.ModuleKey),
+                resolution.ImplicitDependencies
+            }));
         await _db.SaveChangesAsync(ct);
         return (app, resolution);
     }
@@ -346,6 +356,17 @@ public class OnboardingService
         await _audit.LogAsync($"State:{to}", actor, app.CorrelationId,
             app.OnboardingId, app.CandidateTenantId, previousState: from, newState: to,
             detailJson: JsonSerializer.Serialize(new { reason }));
+
+        // Canonical lifecycle events (§51): activation milestones emit their
+        // kind-specific events into the outbox via the audit hook.
+        if (to == "READY_FOR_ACTIVATION")
+            await _audit.LogAsync("ActivationApproved", actor, app.CorrelationId,
+                app.OnboardingId, app.CandidateTenantId, newState: to,
+                detailJson: JsonSerializer.Serialize(new { reason }));
+        else if (to == "ACTIVE")
+            await _audit.LogAsync(LifecycleEvents.ActivationForKind(app.Kind), actor, app.CorrelationId,
+                app.OnboardingId, app.CandidateTenantId, previousState: from, newState: to,
+                detailJson: JsonSerializer.Serialize(new { reason, kind = app.Kind }));
         return app;
     }
 

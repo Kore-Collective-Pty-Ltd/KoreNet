@@ -206,7 +206,16 @@
    "defaultBaseUrl": "https://mcp-postgres.korenet.cloud/mcp",
    "tier": "Read",
    "deployed": true,
-   "description": "Postgres MCP (read-only SELECT)."
+   "description": "Postgres MCP (read-only SELECT). Quarantine/evidence source only after Azure SQL cutover."
+  },
+  {
+   "key": "sql",
+   "kind": "Mcp",
+   "baseUrlEnvVar": "MCP_SQL_URL",
+   "defaultBaseUrl": "https://mcp-sql.korenet.cloud/mcp",
+   "tier": "Read",
+   "deployed": true,
+   "description": "Azure SQL MCP (read-only SELECT against KoreNetProd; replaces mcp-postgres as the authoritative data plane)."
   },
   {
    "key": "devin",

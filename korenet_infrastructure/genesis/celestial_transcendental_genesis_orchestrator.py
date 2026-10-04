@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Celestial Transcendental Sovereign Genesis Orchestrator
 ================================================================
 

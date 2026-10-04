@@ -13,6 +13,6 @@
     <Description>KoreNet GL Control SA - Suspense and GL Controls - Core Domain Layer</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
+    <ProjectReference Include="../../../KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj" />
   </ItemGroup>
 </Project>
