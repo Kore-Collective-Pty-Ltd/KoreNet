@@ -1,0 +1,122 @@
+# KoreNet Persistence Divergence Register
+# Produced under KoreNation Volume II remediation (KN-107 / pg_source) and the
+# Vol II §04 backlog item: "reconcile PostgreSQL or other legacy data adapters
+# against the required MSSQL target architecture rather than silently carrying
+# contradictory persistence patterns forward."
+#
+# FINDING: the repository evidence contradicts the register premise.
+# The estate runs a DUAL persistence stack, and platform policy actively
+# enforces Azure Database for PostgreSQL as the sanctioned managed service.
+# "MSSQL-only" cannot be confirmed as the live target from repo evidence.
+generatedUtc: "2026-10-04T19:45:00Z"
+
+contradiction:
+  registerClaim: MSSQL-only target architecture; PostgreSQL adapters are legacy and must be reconciled.
+  repositoryEvidence: >-
+    Azure PostgreSQL is an enforced managed-service policy
+    (Common.Fabric/Configuration/PostgresManagedServicePolicy.cs forbids
+    in-cluster/localhost Postgres and requires *.postgres.database.azure.com),
+    a documented migration TO Azure PostgreSQL Flexible Server exists
+    (docs/azure-postgresql-migration/, Infrastructure/azure-postgresql-migration/),
+    and the src/modules business stack is built on Npgsql EF Core.
+  mssqlEvidence: >-
+    A parallel Azure SQL/MSSQL stack exists (src/KoreNet.AzureSql + Host +
+    Tests, SqlServer* repositories in KoreNet.API, db/azure-sql, infra/sql,
+    migrations-sql).
+  conclusion: >-
+    The estate is dual-stack. Neither "MSSQL-only" nor "Postgres-only" is the
+    evidenced target. Resolution requires an owner architecture decision;
+    nothing is ported or deprecated in this pass.
+
+postgresStack:
+  enforcedPolicy:
+    - Common.Fabric/Configuration/PostgresManagedServicePolicy.cs   # managed Azure PG only
+    - Common.Fabric/Gating/KeyVaultLickKeyProvider.cs               # adjacent gating
+  persistenceLayers:
+    - src/KoreNet.Persistence.Postgres                              # EF Core base: outbox, idempotency, tenancy, KRPT stores
+    - KoreNet.Persistence.Postgres                                  # second root-level persistence project (duplicate candidate)
+  consumers:
+    - src/modules/KoreNet.Approvals                                 # 16-module SA/business stack on Persistence.Postgres
+    - src/modules/KoreNet.Bankserv.SA
+    - src/modules/KoreNet.Cases
+    - src/modules/KoreNet.Channel.SA
+    - src/modules/KoreNet.Clearing.SA
+    - src/modules/KoreNet.Compliance.SA
+    - src/modules/KoreNet.GLControl.SA
+    - src/modules/KoreNet.GenesisFinalization
+    - src/modules/KoreNet.Payments.SA
+    - src/modules/KoreNet.PostGenesisVerification
+    - src/modules/KoreNet.PreGenesisReadiness
+    - src/modules/KoreNet.Sentinel.SA
+    - src/modules/KoreNet.Treasury.SA
+    - src/modules/KoreNet.VisibilityEngine.SA
+    - src/KoreNet.Ksscp/Persistence/PostgresKsscpRegistry.cs        # KSSCP registry store
+    - src/KoreNet.Correspondent.Infrastructure                      # Npgsql EF migrations
+    - src/KoreNet.Data/Migrations/PostgreSql                        # ledger baseline (Postgres)
+    - src/KoreNet.Sentinel/Services/PostgresAnomalyRepository.cs
+    - services/payment-confirmation-fabric/pcf/pg_source.py         # KN-107: read-only evidence collector (railsync/settlement schemas)
+    - Fabric.Data/Migrations/EF/20260217033821_AzurePostgreSQLUpdate.cs
+    - k8s/postgresql                                                # in-cluster pod (violates managed-only policy?)
+  migrationArtifacts:
+    - docs/azure-postgresql-migration/AZURE_POSTGRESQL_MIGRATION_ASSESSMENT.md
+    - Infrastructure/azure-postgresql-migration                     # runbook + scripts + terraform
+
+mssqlStack:
+  persistenceLayers:
+    - src/KoreNet.AzureSql                                          # KoreNetSqlDbContext + factory + migrations
+    - src/KoreNet.AzureSql.Host
+    - src/KoreNet.AzureSql.Tests
+  consumers:
+    - KoreNet.API/Data/SqlServerAnomalyRepository.cs
+    - KoreNet.API/Data/SqlServerAuditPersistence.cs
+    - KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs
+    - KoreNet.API/Services/TreasuryReservationService.cs
+    - KoreNet.API/Services/TreasuryTransferService.cs
+  schemaArtifacts:
+    - db/azure-sql
+    - infra/sql
+    - migrations-sql
+    - settlement_package/sql
+    - UniversalOnboarding.Module/sql
+
+openQuestions:
+  - id: PD-1
+    question: Which persistence is the sanctioned target — Azure PostgreSQL (as enforced by PostgresManagedServicePolicy), MSSQL-only (as Volume II declares), or governed dual-stack?
+    owner: platform-owner
+    blocking: KN-107 disposition, src/modules stack future, k8s/postgresql policy violation
+    resolution: "RESOLVED 2026-10-04 — owner directive: MSSQL-only is the sanctioned target (Volume II premise stands)."
+    implementation: "Assigned to benjii-prime via config/orchestration/workorders/WO-2026-1004-persistence-mssql.yaml (fabric execution FAB-c99025260e604842b56aef2a62b8, maxParallelSubagents=50). Deprecations apply only after MSSQL parity is evidenced."
+  - id: PD-2
+    question: src/KoreNet.Persistence.Postgres and root KoreNet.Persistence.Postgres are parallel persistence projects — which is canonical?
+    owner: platform-owner
+    resolution: "PARTIAL — src/KoreNet.Persistence.Postgres is the referenced project (src/modules csprojs point at it); root copy is the duplicate candidate for retirement, staged in WO WS-10."
+  - id: PD-3
+    question: k8s/postgresql in-cluster deployment conflicts with the managed-only policy — retire or exception?
+    owner: platform-owner
+    resolution: "Deprecate staged under WO WS-10; owner approved deprecation, gated on MSSQL replacement landing."
+  - id: PD-4
+    question: KoreNet.API SqlServer repositories (anomaly/audit/governance/treasury) — port to the chosen target or sanction MSSQL for the API tier?
+    owner: platform-owner
+    resolution: "RESOLVED by PD-1 — MSSQL stack is already the target; API-tier SqlServer repos are KEEP."
+
+dispositions:
+  targetArchitecture: MSSQL-only (owner directive 2026-10-04)
+  keep:
+    - src/KoreNet.AzureSql                    # canonical MSSQL DbContext + migrations
+    - src/KoreNet.AzureSql.Host
+    - KoreNet.API SqlServer* repositories     # already on target
+    - KoreNet.Common/Persistence/KoreDb.cs    # provider-neutral shim — retain for transition
+  port:
+    - KoreNet.Persistence.Postgres (root) -> src/KoreNet.Persistence.SqlServer   # WO WS-02
+    - src/KoreNet.Persistence.Postgres     -> src/KoreNet.Persistence.SqlServer   # WO WS-02..WS-06
+    - src/modules/* (14 consumers)         -> retarget to SqlServer substrate     # WO WS-07
+    - services/payment-confirmation-fabric/pcf/pg_source.py -> mssql_source.py    # WO WS-09
+  retireAfterParity:
+    - KoreNet.Persistence.Postgres (root duplicate)                              # WO WS-10
+    - src/KoreNet.Persistence.Postgres (after all consumers retargeted)
+    - k8s/postgresql in-cluster manifests (also violates managed-only policy)
+    - Fabric.Data Postgres EF migrations (once MSSQL lineage established)
+  note: >-
+    Deprecation markers are staged, never applied, until MSSQL parity is
+    evidenced per WO acceptance criteria (owner condition: "only if mssql
+    persistance replaces it").
