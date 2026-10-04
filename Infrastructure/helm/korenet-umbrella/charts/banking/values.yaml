@@ -19,8 +19,8 @@ securityPolicy:
 image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
-  tag: 77.7.7
-  digest: sha256:aba444f98e1ca4a16d13657dd3347ed8ea3f286706836a4175a93f3d6a3ab65f
+  tag: 77.7.7-lick
+  digest: sha256:11ef59c966c8e120025dd88abe2b6d969fd417605e8f0504bb68c5598210b1df
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
