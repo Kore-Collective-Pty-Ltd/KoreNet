@@ -20,7 +20,9 @@ namespace Fabric.Data
                            ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
                            ?? "postgres";
 
-            var fabricDbCs = cfg.GetConnectionString("FabricDb");
+            var fabricDbCs = IsSqlServer(provider)
+                ? KoreDb.ResolveConnectionString(cfg, "FabricSqlDb")
+                : cfg.GetConnectionString("FabricDb");
             if (string.IsNullOrWhiteSpace(fabricDbCs) || fabricDbCs.StartsWith("${") || fabricDbCs.StartsWith("#{"))
             {
                 fabricDbCs = IsSqlServer(provider)
