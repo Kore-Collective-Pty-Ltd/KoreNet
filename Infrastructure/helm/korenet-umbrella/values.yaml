@@ -1060,6 +1060,13 @@ admin-portal:
   image:
     repository: korenetsacr.azurecr.io/admin-portal
     tag: "77.7.7-lick"
+  env:
+  - name: LICK__HmacKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+        optional: true
 omniview:
   enabled: true
   replicaCount: 1
@@ -2050,7 +2057,7 @@ treasury-assert:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/treasury-assert
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2947,7 +2954,7 @@ africa-dashboard:
   image:
     repository: korenetsacr.azurecr.io/africa-dashboard
     # Real dashboard (HTML + read-only /api/africa-dashboard/*); 77.7.7 was a placeholder.
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
 
 spot-commodity-exchange:
   enabled: true
