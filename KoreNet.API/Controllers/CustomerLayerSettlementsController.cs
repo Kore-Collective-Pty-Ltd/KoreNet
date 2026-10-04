@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Controllers
 {
@@ -134,7 +136,7 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = new NpgsqlConnection(cs);
+                await using var conn = KoreDb.CreateResolved(cs);
                 await conn.OpenAsync(ct);
 
                 // Customer-visible layer = settlements promoted to a spendable/visible state.

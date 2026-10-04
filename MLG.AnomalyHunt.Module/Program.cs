@@ -14,6 +14,7 @@ using MLG.AnomalyHunt.Module.Detectors;
 using MLG.AnomalyHunt.Module.Evidence;
 using MLG.AnomalyHunt.Module.Ingestion;
 using MLG.AnomalyHunt.Module.Services;
+using KoreNet.Common.Persistence;
 
 namespace MLG.AnomalyHunt.Module
 {
@@ -111,7 +112,11 @@ namespace MLG.AnomalyHunt.Module
                 throw new InvalidOperationException("[DB-CONNECTION] Azure PostgreSQL connection string is required for MLG AnomalyHunt.");
 
             services.AddDbContext<MLGAnomalyHuntDbContext>(options =>
-                options.UseNpgsql(connectionString, npgsqlOptions =>
+                options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(3);
+                    npgsqlOptions.CommandTimeout(60);
+                }, sqlserver: npgsqlOptions =>
                 {
                     npgsqlOptions.EnableRetryOnFailure(3);
                     npgsqlOptions.CommandTimeout(60);

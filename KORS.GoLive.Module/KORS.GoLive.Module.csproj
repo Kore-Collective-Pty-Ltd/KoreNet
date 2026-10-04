@@ -22,6 +22,7 @@
     <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
     <ProjectReference Include="../CoreBanking.Connectors.Module/CoreBanking.Connectors.Module.csproj" />
     <ProjectReference Include="../MessagingRail.Adapters.Module/MessagingRail.Adapters.Module.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>
