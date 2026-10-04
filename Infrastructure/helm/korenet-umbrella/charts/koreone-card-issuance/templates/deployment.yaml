@@ -57,6 +57,9 @@ spec:
             - name: BLOCKCHAIN_MODE
               value: {{ $envMap.BLOCKCHAIN_MODE | quote }}
             {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -135,8 +138,8 @@ spec:
             - name: AZURE_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
+                  name: {{ .Values.azureIdentity.secretsName | default "korenet-secrets" }}
+                  key: {{ .Values.azureIdentity.clientIdKey | default "azure-client-id" }}
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
