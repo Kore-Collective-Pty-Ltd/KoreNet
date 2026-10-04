@@ -1,6 +1,6 @@
 using KoreNet.GenesisFinalization.Core.Entities;
 using KoreNet.GenesisFinalization.Core.Enums;
-using KoreNet.Persistence.Postgres.Conventions;
+using KoreNet.Persistence.SqlServer.Conventions;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.GenesisFinalization.Infrastructure.Persistence;

@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-04T20:24:06.938642+00:00",
+ "generated": "2026-10-04T20:33:49.004945+00:00",
  "root": "C:\\Code\\KoreNetFinal\\KoreNet",
  "policy": {
   "truthStates": [
@@ -158,7 +158,7 @@
    "DEPLOY_CONFIG_PRESENT": 490,
    "DISCOVERED": 11558,
    "DOCUMENTED": 11558,
-   "OBSERVABLE": 1299,
+   "OBSERVABLE": 1300,
    "OMEGA_FINAL": 11558,
    "OMEGA_FULL": 11558,
    "READY_REPLICAS_OBSERVED": 214,
@@ -26080,7 +26080,7 @@
    "category": "platform",
    "family": null,
    "files": 927,
-   "sizeBytes": 48130821,
+   "sizeBytes": 48135995,
    "sourceExtCounts": {
     ".json": 16,
     ".md": 910,
@@ -59515,7 +59515,7 @@
    "category": "platform",
    "family": null,
    "files": 20,
-   "sizeBytes": 1466472,
+   "sizeBytes": 1466474,
    "sourceExtCounts": {
     ".txt": 1,
     ".md": 3,
@@ -72416,7 +72416,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 2975,
-   "sizeBytes": 19330914,
+   "sizeBytes": 19331148,
    "sourceExtCounts": {
     ".yaml": 2528,
     ".sh": 28,
@@ -81247,10 +81247,10 @@
    "path": "Documentation",
    "category": "documentation",
    "family": null,
-   "files": 63,
-   "sizeBytes": 4337623,
+   "files": 68,
+   "sizeBytes": 4348062,
    "sourceExtCounts": {
-    ".md": 42,
+    ".md": 47,
     ".pdf": 1,
     "": 1,
     ".json": 15,
@@ -81306,7 +81306,7 @@
     },
     "DOCUMENTED": {
      "readme": true,
-     "mdFiles": 29
+     "mdFiles": 34
     },
     "ACADEMY_COVERED": {
      "families": [
@@ -84063,7 +84063,7 @@
    "category": "platform",
    "family": null,
    "files": 11,
-   "sizeBytes": 45596,
+   "sizeBytes": 45667,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
@@ -84625,7 +84625,7 @@
    "category": "utility",
    "family": "KoreFleet",
    "files": 8,
-   "sizeBytes": 21996,
+   "sizeBytes": 22280,
    "sourceExtCounts": {
     ".cs": 5,
     ".csproj": 1,
@@ -115274,7 +115274,7 @@
    "category": "security",
    "family": null,
    "files": 7,
-   "sizeBytes": 10972,
+   "sizeBytes": 11307,
    "sourceExtCounts": {
     ".json": 1,
     ".csproj": 1,
@@ -120497,13 +120497,13 @@
    "path": "Tools",
    "category": "utility",
    "family": null,
-   "files": 2055,
-   "sizeBytes": 373616261,
+   "files": 2056,
+   "sizeBytes": 373616279,
    "sourceExtCounts": {
     ".sh": 7,
     ".py": 98,
     ".txt": 18,
-    "": 182,
+    "": 183,
     ".ps1": 8,
     ".rb": 1,
     ".md": 31,
@@ -123248,13 +123248,13 @@
    "path": "UniversalOnboarding.Module",
    "category": "platform",
    "family": null,
-   "files": 139,
-   "sizeBytes": 1076720,
+   "files": 140,
+   "sizeBytes": 1090413,
    "sourceExtCounts": {
     ".json": 2,
     "": 1,
     ".md": 1,
-    ".cs": 109,
+    ".cs": 110,
     ".csproj": 1,
     ".sql": 24,
     ".py": 1
@@ -123294,7 +123294,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 109,
+      ".cs": 110,
       ".sql": 24,
       ".py": 1
      }
@@ -123348,7 +123348,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 133,
+   "realSrc": 134,
    "contractLib": false,
    "contractFiles": [
     "UniversalOnboarding.Module/Program.cs",
@@ -123362,6 +123362,7 @@
     "UniversalOnboarding.Module/Controllers/CommandCentreController.cs",
     "UniversalOnboarding.Module/Controllers/CredentialFactoryController.cs",
     "UniversalOnboarding.Module/Controllers/DecommissioningController.cs",
+    "UniversalOnboarding.Module/Controllers/DiscoveryWizardController.cs",
     "UniversalOnboarding.Module/Controllers/DsmController.cs",
     "UniversalOnboarding.Module/Controllers/EnrichmentController.cs",
     "UniversalOnboarding.Module/Controllers/EvidenceController.cs",
@@ -124444,7 +124445,7 @@
    "category": "api",
    "family": null,
    "files": 110,
-   "sizeBytes": 1312150,
+   "sizeBytes": 1312152,
    "sourceExtCounts": {
     ".py": 75,
     ".yaml": 25,
@@ -129956,7 +129957,7 @@
    "category": "platform",
    "family": "KoreChain",
    "files": 4,
-   "sizeBytes": 8932,
+   "sizeBytes": 9649,
    "sourceExtCounts": {
     "": 1,
     ".py": 2,
@@ -130879,7 +130880,7 @@
    "category": "edge",
    "family": "KoreVault",
    "files": 4,
-   "sizeBytes": 2697,
+   "sizeBytes": 3261,
    "sourceExtCounts": {
     "": 1,
     ".py": 2,
@@ -131732,7 +131733,7 @@
    "category": "reconciliation",
    "family": null,
    "files": 4,
-   "sizeBytes": 3392,
+   "sizeBytes": 3984,
    "sourceExtCounts": {
     "": 1,
     ".py": 2,
@@ -133408,7 +133409,7 @@
    "category": "platform",
    "family": null,
    "files": 804,
-   "sizeBytes": 42129098,
+   "sizeBytes": 42129100,
    "sourceExtCounts": {
     ".ps1": 2,
     ".json": 140,
@@ -136072,7 +136073,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 122,
-   "sizeBytes": 377477,
+   "sizeBytes": 377481,
    "sourceExtCounts": {
     ".yaml": 104,
     ".ps1": 11,
@@ -136351,7 +136352,7 @@
    "category": "platform",
    "family": null,
    "files": 41,
-   "sizeBytes": 441168,
+   "sizeBytes": 441169,
    "sourceExtCounts": {
     ".md": 2,
     ".sh": 8,
@@ -138657,7 +138658,7 @@
    "category": "platform",
    "family": null,
    "files": 94,
-   "sizeBytes": 115057,
+   "sizeBytes": 114844,
    "sourceExtCounts": {
     ".sql": 1,
     ".txt": 1,
@@ -140483,13 +140484,14 @@
    "category": "platform",
    "family": null,
    "files": 3,
-   "sizeBytes": 4962,
+   "sizeBytes": 5191,
    "sourceExtCounts": {
     ".py": 3
    },
    "buildManifests": [],
    "projectRefs": [],
    "signals": [
+    "observable",
     "secured"
    ],
    "academyFamilies": [
@@ -140503,6 +140505,7 @@
     "CI_PIPELINE_PRESENT",
     "DISCOVERED",
     "DOCUMENTED",
+    "OBSERVABLE",
     "OMEGA_FINAL",
     "OMEGA_FULL",
     "REGISTERED",
@@ -140520,6 +140523,9 @@
     "SYNTAX_VERIFIED": {
      "compiledFiles": 3,
      "checker": "python compile() \u2014 syntax verification"
+    },
+    "OBSERVABLE": {
+     "signals": "otel/health/metrics packages"
     },
     "SECURED": {
      "signals": "keyvault/identity/mtls packages"
@@ -140558,7 +140564,7 @@
    "extra": {},
    "moduleId": "KORE-MOD-01417",
    "slug": "proof",
-   "completionPct": 92.3,
+   "completionPct": 100.0,
    "matrixApplicable": [
     "source",
     "build",
@@ -141175,16 +141181,16 @@
    "path": "src",
    "category": "platform",
    "family": null,
-   "files": 1444,
-   "sizeBytes": 9184675,
+   "files": 1446,
+   "sizeBytes": 9206561,
    "sourceExtCounts": {
     ".js": 8,
     ".ts": 15,
     ".md": 1,
-    ".cs": 1096,
+    ".cs": 1097,
     ".csproj": 125,
     "": 40,
-    ".json": 114,
+    ".json": 115,
     ".sol": 2,
     ".yaml": 6,
     ".v7": 1,
@@ -141317,7 +141323,7 @@
      "files": {
       ".js": 8,
       ".ts": 15,
-      ".cs": 1096,
+      ".cs": 1097,
       ".sol": 2,
       ".proto": 1,
       ".sql": 3,
@@ -141377,7 +141383,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 1130,
+   "realSrc": 1131,
    "contractLib": false,
    "contractFiles": [
     "src/awaitEvent.js",
@@ -141850,6 +141856,7 @@
     "src/KoreNet.Persistence.SqlServer/Configuration/IdempotencyRecordConfiguration.cs",
     "src/KoreNet.Persistence.SqlServer/Configuration/OutboxMessageConfiguration.cs",
     "src/KoreNet.Persistence.SqlServer/Conventions/SqlServerNamingConvention.cs",
+    "src/KoreNet.Persistence.SqlServer/Extensions/ServiceCollectionExtensions.cs",
     "src/KoreNet.Persistence.SqlServer/Interceptors/AuditInterceptor.cs",
     "src/KoreNet.Persistence.SqlServer/Interceptors/AuditStampingInterceptor.cs",
     "src/KoreNet.Persistence.SqlServer/Interceptors/DomainEventInterceptor.cs",
@@ -142955,7 +142962,7 @@
    "category": "platform",
    "family": null,
    "files": 2,
-   "sizeBytes": 4103,
+   "sizeBytes": 4337,
    "sourceExtCounts": {
     ".py": 2
    },
@@ -144110,7 +144117,7 @@
    "category": "platform",
    "family": null,
    "files": 345,
-   "sizeBytes": 1011224,
+   "sizeBytes": 1011356,
    "sourceExtCounts": {
     ".sh": 15,
     ".json": 2,
@@ -624270,7 +624277,7 @@
    "category": "workflow-automation",
    "family": null,
    "files": 4,
-   "sizeBytes": 6476,
+   "sizeBytes": 7013,
    "sourceExtCounts": {
     "": 1,
     ".py": 2,
@@ -628172,7 +628179,7 @@
    "category": "bridge",
    "family": "KoreBridge",
    "files": 3,
-   "sizeBytes": 7291,
+   "sizeBytes": 7828,
    "sourceExtCounts": {
     "": 1,
     ".py": 2
@@ -629338,7 +629345,7 @@
    "category": "treasury",
    "family": null,
    "files": 3,
-   "sizeBytes": 7980,
+   "sizeBytes": 8517,
    "sourceExtCounts": {
     "": 1,
     ".py": 2

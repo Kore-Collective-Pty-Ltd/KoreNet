@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
@@ -24,7 +24,7 @@ namespace KoreNet.Payments.SA.Infrastructure.Migrations
                 .HasAnnotation("ProductVersion", "9.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("KoreNet.Payments.SA.Core.Entities.ClearingConfirmation", b =>
                 {
@@ -548,7 +548,7 @@ namespace KoreNet.Payments.SA.Infrastructure.Migrations
                     b.ToTable("visibility_state_log", "payments_sa");
                 });
 
-            modelBuilder.Entity("KoreNet.Persistence.Postgres.Abstractions.IdempotencyRecord", b =>
+            modelBuilder.Entity("KoreNet.Persistence.SqlServer.Abstractions.IdempotencyRecord", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -592,7 +592,7 @@ namespace KoreNet.Payments.SA.Infrastructure.Migrations
                     b.ToTable("idempotency_keys", "payments_sa");
                 });
 
-            modelBuilder.Entity("KoreNet.Persistence.Postgres.Abstractions.OutboxMessage", b =>
+            modelBuilder.Entity("KoreNet.Persistence.SqlServer.Abstractions.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")

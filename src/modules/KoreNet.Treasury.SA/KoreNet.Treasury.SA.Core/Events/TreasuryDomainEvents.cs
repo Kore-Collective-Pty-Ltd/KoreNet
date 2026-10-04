@@ -1,4 +1,4 @@
-using KoreNet.Persistence.Postgres.Abstractions;
+using KoreNet.Persistence.SqlServer.Abstractions;
 
 namespace KoreNet.Treasury.SA.Core.Events;
 
