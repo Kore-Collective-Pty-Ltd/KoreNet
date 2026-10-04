@@ -4243,10 +4243,10 @@ def create_app(
     ) -> Dict[str, Any]:
         """Enrol a device on the caller's own user record.
 
-        Enrolment records the device (id, platform, public key, integrity
-        signals) and is auditable. It does NOT provision a LICK key —
-        `lickKeyId` is absent so LICK-gated mutations stay fail-closed
-        until device-bound signing is a real feature.
+        Issues a device-bound LICK HMAC key (`lickKey`, returned ONCE here —
+        the status endpoint exposes only `lick_key_id`). Re-enrolling the
+        same device_id rotates the key. The key verifies `X-Kore-LICK-*`
+        signature headers on JWT-authenticated requests in this plane.
         """
         try:
             record = auth_engine.enroll_device(
@@ -4265,6 +4265,8 @@ def create_app(
             "deviceId": record["device_id"],
             "status": "enrolled",
             "enrolledAt": record["enrolled_at"],
+            "lickKeyId": record["lick_key_id"],
+            "lickKey": record["lick_key"],
         }
 
     @app.get("/api/v1/devices/enroll/status", tags=["Authentication"])
@@ -4278,6 +4280,7 @@ def create_app(
             raise HTTPException(status_code=401, detail=str(e))
         status["deviceId"] = status.pop("last_device_id")
         status["status"] = "enrolled" if status["enrolled"] else "not-enrolled"
+        # Key ids only — key material is returned once at enrolment, never here.
         return status
 
     @app.post("/api/v1/push/register", tags=["Authentication"])
