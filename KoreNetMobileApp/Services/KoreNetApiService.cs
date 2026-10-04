@@ -142,7 +142,9 @@ public class KoreNetApiService : IKoreNetApiService
 
     public Task<ApiResult<List<ReconciliationRecord>>> GetReconciliationExceptionsAsync(
         CancellationToken cancellationToken = default) =>
-        GetListAsync<ReconciliationRecord>("reconciliation/exceptions", "exceptions", "items", cancellationToken);
+        // Verified upstream route is reconciliation/discrepancies (exists; gated
+        // by COMPLIANCE_READ) — reconciliation/exceptions 404s post-auth.
+        GetListAsync<ReconciliationRecord>("reconciliation/discrepancies", "discrepancies", "items", cancellationToken);
 
     /// <summary>
     /// Verified family: chain data lives under `chain/*` (401 = gated).
@@ -311,7 +313,9 @@ public class KoreNetApiService : IKoreNetApiService
         _client.GetAsync<DeviceEnrolmentResponse>("devices/enroll/status", cancellationToken);
 
     public Task<ApiResult<List<KoreNotification>>> GetNotificationsAsync(CancellationToken cancellationToken = default) =>
-        GetListAsync<KoreNotification>("notifications", "notifications", "items", cancellationToken);
+        // Verified upstream route is notifications/history (exists; gated by
+        // COMPLIANCE_READ) — bare notifications 404s post-auth.
+        GetListAsync<KoreNotification>("notifications/history", "notifications", "items", cancellationToken);
 
     public Task<ApiResult<object>> RegisterPushTokenAsync(PushRegistration registration,
         string idempotencyScope, CancellationToken cancellationToken = default) =>
