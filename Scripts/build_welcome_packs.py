@@ -2,11 +2,7 @@
 
 Run from the repo root::
 
-<<<<<<< Updated upstream
     python3 Scripts/build_welcome_packs.py
-=======
-    python3 scripts/build_welcome_packs.py
->>>>>>> Stashed changes
 
 For each ``korenet_portal/packs_meta/<slug>/`` directory this script bundles:
 
@@ -73,11 +69,7 @@ def _read_credentials(slug: str) -> dict:
     out["generated"] = kv("Generated", "")
     out["jurisdiction"] = kv("Jurisdiction", "")
     # generate_tenant_packs_meta.py writes these keys verbatim into
-<<<<<<< Updated upstream
     # CREDENTIALS.txt (see Scripts/generate_tenant_packs_meta.py). The
-=======
-    # CREDENTIALS.txt (see scripts/generate_tenant_packs_meta.py). The
->>>>>>> Stashed changes
     # historical "SWIFT/BIC"/"SWIFT"/"Weekly limit"/"Settlement currency"
     # spellings never matched, so older tenants rendered "—" in the letter.
     out["swift_code"] = kv("SWIFT Code", kv("SWIFT/BIC", kv("SWIFT", "")))
@@ -154,7 +146,9 @@ Welcome to the KoreNet sovereign stack.
     return body
 
 
-def build_one(slug: str, out_dir: Path, *, country_iso: str | None = None) -> Optional[Path]:
+def build_one(
+    slug: str, out_dir: Path, *, country_iso: str | None = None
+) -> Optional[Path]:
     """Build the welcome-pack ZIP for ``slug``.
 
     Returns the path to the resulting ZIP, or ``None`` if the slug is not
@@ -167,15 +161,22 @@ def build_one(slug: str, out_dir: Path, *, country_iso: str | None = None) -> Op
 
     if country_iso is None:
         try:
-            from korenet_infrastructure.sovereign.pack_country_registry import resolve_country_iso
+            from korenet_infrastructure.sovereign.pack_country_registry import (
+                resolve_country_iso,
+            )
 
             cfg_text = (meta_dir / "client_config.yaml").read_text(encoding="utf-8")
             jurisdiction = _read_credentials(slug).get("jurisdiction")
-            country_iso = resolve_country_iso(slug=slug, cfg_text=cfg_text, jurisdiction=jurisdiction)
+            country_iso = resolve_country_iso(
+                slug=slug, cfg_text=cfg_text, jurisdiction=jurisdiction
+            )
         except Exception:
             country_iso = "ZA"
 
-    from korenet_infrastructure.sovereign.pack_country_registry import country_folder, pack_zip_name
+    from korenet_infrastructure.sovereign.pack_country_registry import (
+        country_folder,
+        pack_zip_name,
+    )
 
     target_dir = out_dir / country_folder(country_iso)
     target_dir.mkdir(parents=True, exist_ok=True)

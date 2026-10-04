@@ -40,11 +40,7 @@ Usage
     KORE_LICK_HMAC_KEY=... KORENET_PROD_TOKEN=... \\
     Azure_Service_Principal='{"tenantId":"...","clientId":"...","clientSecret":"..."}' \\
     OPENFIGI_APIKEY=...   # optional, bumps rate limit \\
-<<<<<<< Updated upstream
     python3 Scripts/notify_bloomberg_kore_corporate_ncds.py
-=======
-    python3 scripts/notify_bloomberg_kore_corporate_ncds.py
->>>>>>> Stashed changes
 
 Environment
 -----------
@@ -87,19 +83,16 @@ except ImportError:  # pragma: no cover -- environment setup problem
 
 # Shared LICK / Graph / manifest helpers used by every Kore ops notifier.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kore_notice_lib import (  # noqa: E402
+from kore_notice_lib import DEFAULT_KORE_CC  # noqa: E402
+from kore_notice_lib import (
     API_BASE_URL,
-    DEFAULT_KORE_CC,
     FROM_EMAIL,
     KORE_SENDER_ADDRESS,
     KORE_SENDER_BIC,
     KORE_SENDER_NAME,
     KORE_SENDER_REGISTRATION,
-<<<<<<< Updated upstream
     bic_attribution,
     bic_may_originate_fin,
-=======
->>>>>>> Stashed changes
     graph_access_token,
     lick_sign,
     load_lick_key,
@@ -167,11 +160,7 @@ def _mt199_narrative(ncd: Dict[str, Any]) -> List[str]:
         f"FROM: {KORE_SENDER_NAME}",
         f"REGISTRATION: {KORE_SENDER_REGISTRATION}",
         f"ADDRESS: {KORE_SENDER_ADDRESS}",
-<<<<<<< Updated upstream
         f"SWIFT: {bic_attribution()}",
-=======
-        f"SWIFT: {KORE_SENDER_BIC}",
->>>>>>> Stashed changes
         "",
         "SUBJECT: NEW SECURITY SETUP REQUEST -- NEGOTIABLE CERTIFICATE OF DEPOSIT",
         "",
@@ -251,11 +240,7 @@ def _email_html(ncd: Dict[str, Any]) -> str:
     return f"""<html><body style='font-family:Segoe UI,Arial,sans-serif;color:#222;'>
 <h2 style='color:#0b3d91;margin:0 0 8px;'>Bloomberg New Security Setup Request -- Negotiable Certificate of Deposit</h2>
 <p>To: Bloomberg Finance L.P. Data Operations (SWIFT {BLOOMBERG['code']})<br/>
-<<<<<<< Updated upstream
 From: {KORE_SENDER_NAME} (Reg {KORE_SENDER_REGISTRATION}); BIC {bic_attribution()}</p>
-=======
-From: {KORE_SENDER_NAME} (Reg {KORE_SENDER_REGISTRATION}, SWIFT {KORE_SENDER_BIC})</p>
->>>>>>> Stashed changes
 <p>Please set up the ISIN below in Bloomberg New Security Setup (NSS) and
 assign a FIGI / BBGID so the instrument is searchable via Bloomberg
 Terminal, the OpenFIGI mapping API and Bloomberg Data License / B-PIPE
@@ -312,7 +297,6 @@ def _send_mt199(ncd: Dict[str, Any], jwt: Optional[str]) -> Dict[str, Any]:
     )
     (artefact_dir / "mt199_canonical.json").write_text(canonical + "\n")
 
-<<<<<<< Updated upstream
     if not bic_may_originate_fin():
         # Registered but not FIN-connected: the artefact stays on disk for
         # operator replay, but nothing goes onto a rail we are not on.
@@ -324,8 +308,6 @@ def _send_mt199(ncd: Dict[str, Any], jwt: Optional[str]) -> Dict[str, Any]:
             "artefact_dir": str(artefact_dir),
         }
 
-=======
->>>>>>> Stashed changes
     if not signature:
         return {
             "channel": "mt199",

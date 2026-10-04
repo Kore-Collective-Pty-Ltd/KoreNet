@@ -16,11 +16,7 @@ time, never from the repo.
 
 Run from repo root:
 
-<<<<<<< Updated upstream
     python3 Scripts/generate_tenant_packs_meta.py
-=======
-    python3 scripts/generate_tenant_packs_meta.py
->>>>>>> Stashed changes
 """
 from __future__ import annotations
 
@@ -36,7 +32,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 PACKS_META = REPO_ROOT / "korenet_portal" / "packs_meta"
 
-from korenet_infrastructure.sovereign.pack_country_registry import country_label as _country_name
+from korenet_infrastructure.sovereign.pack_country_registry import (
+    country_label as _country_name,
+)
 
 
 @dataclass
