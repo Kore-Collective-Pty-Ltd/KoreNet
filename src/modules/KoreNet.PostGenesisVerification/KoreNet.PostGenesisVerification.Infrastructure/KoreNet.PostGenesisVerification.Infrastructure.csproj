@@ -27,5 +27,6 @@
     <ProjectReference Include="../KoreNet.PostGenesisVerification.Application/KoreNet.PostGenesisVerification.Application.csproj" />
     <ProjectReference Include="../../KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Infrastructure/KoreNet.GenesisFinalization.Infrastructure.csproj" />
     <ProjectReference Include="../../../KoreNet.Config/KoreNet.Config.csproj" />
+    <ProjectReference Include="..\..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 </Project>

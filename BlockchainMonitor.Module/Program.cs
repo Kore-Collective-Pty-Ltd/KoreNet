@@ -9,6 +9,7 @@ using Common.Fabric.Auth;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
@@ -43,7 +44,8 @@ var bcmConnectionString = builder.Configuration.GetConnectionString("BlockchainM
     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
     ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_blockchainmonitor;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
 builder.Services.AddDbContext<BlockchainMonitorDbContext>(options =>
-    options.UseNpgsql(bcmConnectionString, npgsqlOptions =>
+    options.UseKoreDb(bcmConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor"), sqlserver: npgsqlOptions =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor")));
 
 // Add module services (scoped: consumes the scoped DbContext; only the gRPC service depends on it).

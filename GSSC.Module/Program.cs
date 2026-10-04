@@ -4,6 +4,7 @@ using GSSC.Module.Services;
 using GSSC.Module.Workers;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,7 +39,11 @@ var connectionString = builder.Configuration.GetConnectionString("GSSCDb")
     ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_gssc;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
 
 builder.Services.AddDbContext<GSSCDbContext>(options =>
-    options.UseNpgsql(connectionString, npgsqlOptions =>
+    options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>
+    {
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
+        npgsqlOptions.EnableRetryOnFailure(3);
+    }, sqlserver: npgsqlOptions =>
     {
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
         npgsqlOptions.EnableRetryOnFailure(3);

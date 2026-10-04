@@ -3,6 +3,8 @@ using System.Text;
 using System.Text.Json;
 using KoreNet.API.Models;
 using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Services.StandardBank;
 
@@ -93,7 +95,7 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
             var paymentId = await ResolvePaymentIdAsync(conn, uetr, ct);
@@ -139,11 +141,11 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             const string sql = "SELECT uetr FROM settlement.payment WHERE kore_id = @koreId AND uetr IS NOT NULL";
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("koreId", koreGuid);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            cmd.AddParam("koreId", koreGuid);
             var uetrs = new List<Guid>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
@@ -166,19 +168,19 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
     }
 
     private static async Task<Guid?> ResolvePaymentIdAsync(
-        NpgsqlConnection conn,
+        DbConnection conn,
         Guid uetr,
         CancellationToken ct)
     {
         const string sql = "SELECT id FROM settlement.payment WHERE uetr = @uetr LIMIT 1";
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("uetr", uetr);
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+        cmd.AddParam("uetr", uetr);
         var result = await cmd.ExecuteScalarAsync(ct);
         return result is Guid id ? id : null;
     }
 
     private static async Task<BankAckPersistOutcome> InsertAckAsync(
-        NpgsqlConnection conn,
+        DbConnection conn,
         Guid paymentId,
         StandardBankIso20022InboundAckRequest ack,
         CancellationToken ct)
@@ -210,20 +212,20 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
             """;
 
         var now = DateTime.UtcNow;
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("id", Guid.NewGuid());
-        cmd.Parameters.AddWithValue("paymentId", paymentId);
-        cmd.Parameters.AddWithValue("bankRole", "DEBTOR_AGENT");
-        cmd.Parameters.AddWithValue("bankName", BankName);
-        cmd.Parameters.AddWithValue("swift", BankSwift);
-        cmd.Parameters.AddWithValue("ackStatus", Truncate(ackStatus, 30));
-        cmd.Parameters.AddWithValue("ackAt", now);
-        cmd.Parameters.AddWithValue("hash", (object?)payloadHash ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("messageType", Truncate(ack.MessageType, 50));
-        cmd.Parameters.AddWithValue("reasonCode", (object?)Truncate(Trim(ack.StatusReason), 50) ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("metadata", metadata);
-        cmd.Parameters.AddWithValue("createdAt", now);
-        cmd.Parameters.AddWithValue("createdBy", CreatedBy);
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+        cmd.AddParam("id", Guid.NewGuid());
+        cmd.AddParam("paymentId", paymentId);
+        cmd.AddParam("bankRole", "DEBTOR_AGENT");
+        cmd.AddParam("bankName", BankName);
+        cmd.AddParam("swift", BankSwift);
+        cmd.AddParam("ackStatus", Truncate(ackStatus, 30));
+        cmd.AddParam("ackAt", now);
+        cmd.AddParam("hash", (object?)payloadHash ?? DBNull.Value);
+        cmd.AddParam("messageType", Truncate(ack.MessageType, 50));
+        cmd.AddParam("reasonCode", (object?)Truncate(Trim(ack.StatusReason), 50) ?? DBNull.Value);
+        cmd.AddParam("metadata", metadata);
+        cmd.AddParam("createdAt", now);
+        cmd.AddParam("createdBy", CreatedBy);
 
         var written = await cmd.ExecuteNonQueryAsync(ct);
         return written > 0 ? BankAckPersistOutcome.Persisted : BankAckPersistOutcome.Duplicate;

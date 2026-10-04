@@ -3,6 +3,8 @@ using Common.Fabric.Messaging;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 using NpgsqlTypes;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreID.Module.Services;
 
@@ -29,15 +31,15 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
 
     public async Task CreateAsync(KoreIdEntanglementRecord record, CancellationToken ct = default)
     {
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             INSERT INTO koreid.entanglements (tenant_id, pairing_id, record)
             VALUES (@tenant, @pairing, @record)
-            """;
+            """, null, null);
         BindRecord(command, record);
         await command.ExecuteNonQueryAsync(ct);
         await AppendAuditAsync(connection, transaction, record, "KoreIdEntanglement.Created", ct);
@@ -46,10 +48,10 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
 
     public async Task CheckReadyAsync(CancellationToken ct = default)
     {
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(ct);
         await using var command = connection.CreateCommand();
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             SELECT EXISTS (
                 SELECT 1 FROM pg_trigger WHERE tgrelid = 'koreid.entanglements'::regclass
                 AND tgname = 'koreid_entanglement_mutation_guard' AND tgenabled = 'O'
@@ -64,20 +66,20 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
               AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'SELECT')
               AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'INSERT')
               AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'UPDATE')
-            """;
+            """, null, null);
         if (await command.ExecuteScalarAsync(ct) is not true)
             throw new InvalidOperationException("KoreID durable relationship storage is not ready.");
     }
 
     public async Task<KoreIdEntanglementRecord?> GetAsync(string pairingId, CancellationToken ct = default)
     {
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(ct);
         await using var command = connection.CreateCommand();
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             SELECT record::text FROM koreid.entanglements
             WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """;
+            """, null, null);
         BindIdentity(command, pairingId);
         var json = await command.ExecuteScalarAsync(ct) as string;
         return json is null ? null : Deserialize(json);
@@ -87,15 +89,15 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
         string pairingId, string reason, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("reason is required", nameof(reason));
-        await using var connection = new NpgsqlConnection(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             SELECT record::text FROM koreid.entanglements
             WHERE tenant_id = @tenant AND pairing_id = @pairing FOR UPDATE
-            """;
+            """, null, null);
         BindIdentity(command, pairingId);
         var json = await command.ExecuteScalarAsync(ct) as string;
         if (json is null) return (null, false);
@@ -107,42 +109,42 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
             RevokedAtUtc = DateTimeOffset.UtcNow,
             RevokedReason = reason,
         };
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             UPDATE koreid.entanglements SET record = @record
             WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """;
-        command.Parameters.AddWithValue("record", NpgsqlDbType.Jsonb, JsonSerializer.Serialize(revoked));
+            """, null, null);
+        command.AddParam("record", NpgsqlDbType.Jsonb, JsonSerializer.Serialize(revoked));
         await command.ExecuteNonQueryAsync(ct);
         await AppendAuditAsync(connection, transaction, revoked, "KoreIdEntanglement.Revoked", ct);
         await transaction.CommitAsync(ct);
         return (revoked, true);
     }
 
-    private void BindIdentity(NpgsqlCommand command, string pairingId)
+    private void BindIdentity(DbCommand command, string pairingId)
     {
-        command.Parameters.AddWithValue("tenant", _tenantId);
-        command.Parameters.AddWithValue("pairing", pairingId);
+        command.AddParam("tenant", _tenantId);
+        command.AddParam("pairing", pairingId);
     }
 
-    private void BindRecord(NpgsqlCommand command, KoreIdEntanglementRecord record)
+    private void BindRecord(DbCommand command, KoreIdEntanglementRecord record)
     {
         BindIdentity(command, record.PairingId);
-        command.Parameters.AddWithValue("record", NpgsqlDbType.Jsonb, JsonSerializer.Serialize(record));
+        command.AddParam("record", NpgsqlDbType.Jsonb, JsonSerializer.Serialize(record));
     }
 
-    private async Task AppendAuditAsync(NpgsqlConnection connection, NpgsqlTransaction transaction,
+    private async Task AppendAuditAsync(DbConnection connection, DbTransaction transaction,
         KoreIdEntanglementRecord record, string eventType, CancellationToken ct)
     {
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             INSERT INTO koreid.entanglement_audit
                 (tenant_id, pairing_id, event_type, occurred_at_utc, evidence)
             VALUES (@tenant, @pairing, @event, @occurred, @evidence)
-            """;
+            """, null, null);
         BindIdentity(command, record.PairingId);
-        command.Parameters.AddWithValue("event", eventType);
-        command.Parameters.AddWithValue("occurred", record.RevokedAtUtc ?? record.CreatedAtUtc);
+        command.AddParam("event", eventType);
+        command.AddParam("occurred", record.RevokedAtUtc ?? record.CreatedAtUtc);
         var envelope = KoreIdEventEnvelope<object>.Create(_senderKoreId, eventType, record.PairingId, new
         {
             tenantId = _tenantId,
@@ -155,14 +157,14 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
         {
             OccurredAtUtc = record.RevokedAtUtc ?? record.CreatedAtUtc,
         };
-        command.Parameters.AddWithValue("evidence", NpgsqlDbType.Jsonb, JsonSerializer.Serialize(envelope));
+        command.AddParam("evidence", NpgsqlDbType.Jsonb, JsonSerializer.Serialize(envelope));
         await command.ExecuteNonQueryAsync(ct);
-        command.Parameters.AddWithValue("eventId", envelope.KoreId);
-        command.CommandText = """
+        command.AddParam("eventId", envelope.KoreId);
+        command.CommandText = KoreDb.Sql("""
             INSERT INTO koreid.entanglement_outbox
                 (tenant_id, pairing_id, event_type, event_id, created_at_utc)
             VALUES (@tenant, @pairing, @event, @eventId, @occurred)
-            """;
+            """, null, null);
         await command.ExecuteNonQueryAsync(ct);
     }
 
