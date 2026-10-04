@@ -33,6 +33,7 @@ from execute_citibank_pacs008_1b_elaine_papa import (  # noqa: E402
     SOURCE_ACCOUNT_NUMBER,
     generate_uuid4_uetr,
 )
+
 from korenet_infrastructure.banking_rails.citibank_connector import (  # noqa: E402
     OPERATOR_APPROVAL_SECRET_DEFAULT_NAME,
     CitibankConnector,
