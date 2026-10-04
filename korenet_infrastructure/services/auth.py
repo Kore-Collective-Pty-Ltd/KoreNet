@@ -244,6 +244,12 @@ class User:
     expires_at: str = ""
     last_device_id: str = ""
     revoked_at: str = ""
+    # Device enrolment records (device_id, platform, public_key, integrity
+    # signals, enrolled_at) and push registrations (device_id, platform,
+    # token, registered_at). Persisted but never serialised into to_dict —
+    # exposed only via the caller-scoped enrolment/status endpoints.
+    enrolled_devices: List[Dict[str, Any]] = field(default_factory=list)
+    push_registrations: List[Dict[str, Any]] = field(default_factory=list)
 
     def has_permission(self, perm: Permission) -> bool:
         """Check if user has a specific permission."""
@@ -309,6 +315,8 @@ class User:
             "expires_at": self.expires_at,
             "last_device_id": self.last_device_id,
             "revoked_at": self.revoked_at,
+            "enrolled_devices": list(self.enrolled_devices),
+            "push_registrations": list(self.push_registrations),
         }
 
     @classmethod
@@ -348,6 +356,8 @@ class User:
             expires_at=record.get("expires_at", ""),
             last_device_id=record.get("last_device_id", ""),
             revoked_at=record.get("revoked_at", ""),
+            enrolled_devices=list(record.get("enrolled_devices") or []),
+            push_registrations=list(record.get("push_registrations") or []),
         )
 
 
@@ -888,6 +898,118 @@ class KoreNetAuth:
             revoked = self.revoke_token(refresh_token) or revoked
         self._log_event("LOGOUT", payload.sub, payload.username, True)
         return revoked
+
+    # --- Device enrolment / push registration ---
+
+    _MAX_DEVICES_PER_USER = 10
+    _MAX_PUSH_REGISTRATIONS_PER_USER = 10
+
+    @staticmethod
+    def _valid_device_id(device_id: str) -> bool:
+        return (
+            bool(device_id)
+            and len(device_id) <= 128
+            and all(c.isalnum() or c in "-_." for c in device_id)
+        )
+
+    def _resolve_active_user(self, user_id: str) -> User:
+        user = self._users.get(user_id)
+        if not user:
+            self._maybe_refresh_state()
+            user = self._users.get(user_id)
+        if not user:
+            raise AuthenticationError("User not found")
+        if not user.is_active:
+            raise AuthenticationError("Account is disabled")
+        return user
+
+    def enroll_device(
+        self,
+        user_id: str,
+        device_id: str,
+        platform: str = "",
+        public_key: str = "",
+        integrity_signals: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Record a device enrolment on the caller's own user record.
+
+        The device public key is stored so device-bound verification can
+        happen later; no LICK key material is provisioned here — callers
+        must not treat enrolment as proof that device signing is live.
+        """
+        if not self._valid_device_id(device_id):
+            raise ValueError("Invalid device_id")
+
+        user = self._resolve_active_user(user_id)
+        record = {
+            "device_id": device_id,
+            "platform": (platform or "").strip()[:32],
+            "public_key": (public_key or "").strip()[:4096],
+            "integrity_signals": dict(integrity_signals or {}),
+            "enrolled_at": datetime.now(timezone.utc).isoformat(),
+        }
+        devices = [d for d in user.enrolled_devices
+                   if d.get("device_id") != device_id]
+        devices.append(record)
+        user.enrolled_devices = devices[-self._MAX_DEVICES_PER_USER:]
+        user.last_device_id = device_id
+        self._persist_user(user)
+        self._log_event(
+            "DEVICE_ENROLLED", user.user_id, user.username, True,
+            f"device={device_id} platform={record['platform']}",
+        )
+        return record
+
+    def enrollment_status(self, user_id: str) -> Dict[str, Any]:
+        """Caller-scoped enrolment status — real device records only."""
+        user = self._resolve_active_user(user_id)
+        return {
+            "enrolled": bool(user.enrolled_devices),
+            "device_enrollment_required": user.device_enrollment_required,
+            "last_device_id": user.last_device_id,
+            "devices": [
+                {
+                    "device_id": d.get("device_id", ""),
+                    "platform": d.get("platform", ""),
+                    "enrolled_at": d.get("enrolled_at", ""),
+                }
+                for d in user.enrolled_devices
+            ],
+        }
+
+    def register_push_token(
+        self,
+        user_id: str,
+        device_id: str,
+        token: str,
+        platform: str = "",
+    ) -> Dict[str, Any]:
+        """Persist a push-token registration on the caller's record.
+
+        Registration is stored state only — no delivery channel is
+        provisioned and no delivery guarantee is implied.
+        """
+        token = (token or "").strip()
+        if not token or len(token) > 4096:
+            raise ValueError("Invalid push token")
+        if device_id and not self._valid_device_id(device_id):
+            raise ValueError("Invalid device_id")
+
+        user = self._resolve_active_user(user_id)
+        regs = [r for r in user.push_registrations if r.get("token") != token]
+        regs.append({
+            "device_id": device_id,
+            "platform": (platform or "").strip()[:32],
+            "token": token,
+            "registered_at": datetime.now(timezone.utc).isoformat(),
+        })
+        user.push_registrations = regs[-self._MAX_PUSH_REGISTRATIONS_PER_USER:]
+        self._persist_user(user)
+        self._log_event(
+            "PUSH_TOKEN_REGISTERED", user.user_id, user.username, True,
+            f"device={device_id} platform={platform}",
+        )
+        return {"registered": True, "device_id": device_id}
 
     # --- Authorization ---
 
