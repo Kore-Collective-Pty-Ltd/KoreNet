@@ -6,11 +6,16 @@ EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
+COPY ["Directory.Build.props", "./"]
+COPY ["Directory.Build.targets", "./"]
 COPY ["Escrow.Module/Escrow.Module.csproj", "Escrow.Module/"]
 COPY ["Escrow.Module/packages.lock.json", "Escrow.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 # --locked-mode fails the build on graph drift instead of producing an image that
 # compiles against one set of assemblies and ships another.
 RUN dotnet restore "Escrow.Module/Escrow.Module.csproj" --locked-mode
