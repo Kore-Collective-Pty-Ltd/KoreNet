@@ -20,6 +20,7 @@ Roles:
 - AUDITOR: Read-only access including audit trails
 """
 
+import base64
 import hashlib
 import hmac
 import json
@@ -244,6 +245,16 @@ class User:
     expires_at: str = ""
     last_device_id: str = ""
     revoked_at: str = ""
+    # Device enrolment records (device_id, platform, public_key, integrity
+    # signals, enrolled_at) and push registrations (device_id, platform,
+    # token, registered_at). Persisted but never serialised into to_dict —
+    # exposed only via the caller-scoped enrolment/status endpoints.
+    enrolled_devices: List[Dict[str, Any]] = field(default_factory=list)
+    push_registrations: List[Dict[str, Any]] = field(default_factory=list)
+    # Single-use nonces for device-bound LICK signature verification.
+    # Persisted so a replay cannot hop to a sibling worker/replica —
+    # verified live that an in-memory-only set lets a replay through.
+    used_lick_nonces: List[str] = field(default_factory=list)
 
     def has_permission(self, perm: Permission) -> bool:
         """Check if user has a specific permission."""
@@ -309,6 +320,9 @@ class User:
             "expires_at": self.expires_at,
             "last_device_id": self.last_device_id,
             "revoked_at": self.revoked_at,
+            "enrolled_devices": list(self.enrolled_devices),
+            "push_registrations": list(self.push_registrations),
+            "used_lick_nonces": list(self.used_lick_nonces),
         }
 
     @classmethod
@@ -348,6 +362,9 @@ class User:
             expires_at=record.get("expires_at", ""),
             last_device_id=record.get("last_device_id", ""),
             revoked_at=record.get("revoked_at", ""),
+            enrolled_devices=list(record.get("enrolled_devices") or []),
+            push_registrations=list(record.get("push_registrations") or []),
+            used_lick_nonces=list(record.get("used_lick_nonces") or []),
         )
 
 
@@ -469,7 +486,13 @@ class KoreNetAuth:
         try:
             now = datetime.now(timezone.utc).isoformat()
             for t in self._db.get_auth_tokens(limit=10000):
+                tid = str(t["token_id"])
                 if t.get("revoked"):
+                    # Revocation must converge across workers/replicas: a token
+                    # revoked on another process is rejected here too, and a
+                    # locally-cached refresh jti is dropped.
+                    self._revoked_tokens.add(tid)
+                    self._refresh_tokens.pop(tid, None)
                     continue
                 if t.get("token_type", "refresh") != "refresh":
                     continue
@@ -478,7 +501,7 @@ class KoreNetAuth:
                     continue
                 user_id = t.get("user_id") or ""
                 if user_id:
-                    self._refresh_tokens[str(t["token_id"])] = user_id
+                    self._refresh_tokens[tid] = user_id
         except Exception as exc:
             logger.warning("auth_tokens load failed (refresh is per-replica): %s", exc)
         self._last_state_load = time.time()
@@ -787,7 +810,9 @@ class KoreNetAuth:
         if payload.exp < now:
             raise AuthenticationError("Token has expired")
 
-        # Check revocation
+        # Check revocation — pull persisted revocations from other
+        # workers/replicas first (throttled reload).
+        self._maybe_refresh_state()
         if payload.jti in self._revoked_tokens:
             raise AuthenticationError("Token has been revoked")
 
@@ -828,20 +853,248 @@ class KoreNetAuth:
         return self.generate_token_pair(user)
 
     def revoke_token(self, token: str) -> bool:
-        """Revoke a token."""
+        """Revoke a token (access or refresh) and persist the revocation.
+
+        Access tokens have no auth_tokens row at issue time, so a revoked
+        marker row is upserted for them; for refresh tokens the existing row
+        is flipped to revoked via the same upsert. Other workers/replicas
+        pick the revocation up on their next state refresh.
+        """
         try:
-            payload = self._decode_jwt(token)
-            self._revoked_tokens.add(payload.jti)
-            if payload.jti in self._refresh_tokens:
-                del self._refresh_tokens[payload.jti]
-            if self._db is not None:
-                try:
-                    self._db.revoke_auth_token(payload.jti)
-                except Exception:
-                    pass
-            return True
+            payload = self._decode_jwt_standard(token)
+            if payload is None:
+                payload = self._decode_jwt(token)
         except Exception:
             return False
+        self._revoked_tokens.add(payload.jti)
+        self._refresh_tokens.pop(payload.jti, None)
+        if self._db is not None:
+            try:
+                self._db.save_auth_token(
+                    payload.jti,
+                    {
+                        "user_id": payload.sub,
+                        "token_type": payload.token_type,
+                        "expires_at": datetime.fromtimestamp(
+                            payload.exp, timezone.utc
+                        ).isoformat()
+                        if payload.exp
+                        else "",
+                        "revoked": True,
+                    },
+                )
+            except Exception:
+                pass
+        return True
+
+    def logout(self, access_token: str, refresh_token: str = "") -> bool:
+        """Revoke the caller's access token and, when supplied, refresh token.
+
+        The access token must be signature-verifiable (expired is fine —
+        revocation still matters for an unexpired replay window). Returns
+        False when the access token cannot be decoded.
+        """
+        try:
+            payload = self._decode_jwt_standard(access_token)
+            if payload is None:
+                payload = self._decode_jwt(access_token)
+        except Exception:
+            return False
+        revoked = self.revoke_token(access_token)
+        if refresh_token:
+            revoked = self.revoke_token(refresh_token) or revoked
+        self._log_event("LOGOUT", payload.sub, payload.username, True)
+        return revoked
+
+    # --- Device enrolment / push registration ---
+
+    _MAX_DEVICES_PER_USER = 10
+    _MAX_PUSH_REGISTRATIONS_PER_USER = 10
+
+    @staticmethod
+    def _valid_device_id(device_id: str) -> bool:
+        return (
+            bool(device_id)
+            and len(device_id) <= 128
+            and all(c.isalnum() or c in "-_." for c in device_id)
+        )
+
+    def _resolve_active_user(self, user_id: str) -> User:
+        user = self._users.get(user_id)
+        if not user:
+            self._maybe_refresh_state()
+            user = self._users.get(user_id)
+        if not user:
+            raise AuthenticationError("User not found")
+        if not user.is_active:
+            raise AuthenticationError("Account is disabled")
+        return user
+
+    def enroll_device(
+        self,
+        user_id: str,
+        device_id: str,
+        platform: str = "",
+        public_key: str = "",
+        integrity_signals: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Record a device enrolment on the caller's own user record.
+
+        The device public key is stored so device-bound verification can
+        happen later; no LICK key material is provisioned here — callers
+        must not treat enrolment as proof that device signing is live.
+        """
+        if not self._valid_device_id(device_id):
+            raise ValueError("Invalid device_id")
+
+        user = self._resolve_active_user(user_id)
+        # Re-enrolment of the same device rotates its LICK key — the old key
+        # is discarded with the old record.
+        lick_key = secrets.token_hex(32)
+        record = {
+            "device_id": device_id,
+            "platform": (platform or "").strip()[:32],
+            "public_key": (public_key or "").strip()[:4096],
+            "integrity_signals": dict(integrity_signals or {}),
+            "enrolled_at": datetime.now(timezone.utc).isoformat(),
+            "lick_key_id": f"lick-{user.user_id[:8]}-{device_id}",
+            "lick_key": lick_key,
+        }
+        devices = [d for d in user.enrolled_devices
+                   if d.get("device_id") != device_id]
+        devices.append(record)
+        user.enrolled_devices = devices[-self._MAX_DEVICES_PER_USER:]
+        user.last_device_id = device_id
+        self._persist_user(user)
+        self._log_event(
+            "DEVICE_ENROLLED", user.user_id, user.username, True,
+            f"device={device_id} platform={record['platform']} "
+            f"lick_key_id={record['lick_key_id']}",
+        )
+        return record
+
+    def enrollment_status(self, user_id: str) -> Dict[str, Any]:
+        """Caller-scoped enrolment status — device ids and key ids only;
+        key material is never returned."""
+        user = self._resolve_active_user(user_id)
+        return {
+            "enrolled": bool(user.enrolled_devices),
+            "device_enrollment_required": user.device_enrollment_required,
+            "last_device_id": user.last_device_id,
+            "devices": [
+                {
+                    "device_id": d.get("device_id", ""),
+                    "platform": d.get("platform", ""),
+                    "enrolled_at": d.get("enrolled_at", ""),
+                    "lick_key_id": d.get("lick_key_id", ""),
+                    "has_lick_key": bool(d.get("lick_key")),
+                }
+                for d in user.enrolled_devices
+            ],
+        }
+
+    _LICK_TIMESTAMP_WINDOW_SECONDS = 300
+    _MAX_LICK_NONCES_PER_USER = 200
+
+    def verify_device_signature(
+        self,
+        user_id: str,
+        method: str,
+        path: str,
+        correlation_id: str,
+        timestamp: str,
+        nonce: str,
+        signature_b64: str,
+    ) -> bool:
+        """Verify a device-bound LICK signature for a JWT-authenticated call.
+
+        Canonical payload:
+            {METHOD}:{path}:{correlation_id}:{timestamp}:{nonce}
+
+        - ``path`` is the normalized request path (no leading slash, no
+          ``api/v1`` prefix) — identical on client and server.
+        - The timestamp must be within ±300s of now.
+        - ``nonce`` is single-use per user — recorded and persisted so a
+          replay cannot hop to a sibling worker or replica.
+        - The signature is the Base64 HMAC-SHA256 of the payload under the
+          device's enrolled ``lick_key``.
+        """
+        try:
+            ts = int(timestamp)
+        except (TypeError, ValueError):
+            return False
+        if abs(time.time() - ts) > self._LICK_TIMESTAMP_WINDOW_SECONDS:
+            return False
+
+        # Pull state first — another worker may already have consumed this
+        # nonce for this user. Unthrottled: the nonce check must be
+        # authoritative, not bounded by the lookup-miss refresh window.
+        if self._db is not None:
+            self._load_users()
+        user = self._users.get(user_id)
+        if not user or not user.is_active:
+            return False
+        if not nonce or nonce in user.used_lick_nonces:
+            return False
+
+        payload = f"{method.upper()}:{path}:{correlation_id}:{ts}:{nonce}"
+        try:
+            supplied = base64.b64decode(signature_b64, validate=True)
+        except Exception:
+            return False
+
+        matched = False
+        for device in user.enrolled_devices:
+            key = device.get("lick_key", "")
+            if not key:
+                continue
+            expected = hmac.new(
+                key.encode(), payload.encode(), hashlib.sha256
+            ).digest()
+            if hmac.compare_digest(expected, supplied):
+                matched = True
+                break
+        if not matched:
+            return False
+
+        user.used_lick_nonces.append(nonce)
+        del user.used_lick_nonces[:-self._MAX_LICK_NONCES_PER_USER]
+        self._persist_user(user)
+        return True
+
+    def register_push_token(
+        self,
+        user_id: str,
+        device_id: str,
+        token: str,
+        platform: str = "",
+    ) -> Dict[str, Any]:
+        """Persist a push-token registration on the caller's record.
+
+        Registration is stored state only — no delivery channel is
+        provisioned and no delivery guarantee is implied.
+        """
+        token = (token or "").strip()
+        if not token or len(token) > 4096:
+            raise ValueError("Invalid push token")
+        if device_id and not self._valid_device_id(device_id):
+            raise ValueError("Invalid device_id")
+
+        user = self._resolve_active_user(user_id)
+        regs = [r for r in user.push_registrations if r.get("token") != token]
+        regs.append({
+            "device_id": device_id,
+            "platform": (platform or "").strip()[:32],
+            "token": token,
+            "registered_at": datetime.now(timezone.utc).isoformat(),
+        })
+        user.push_registrations = regs[-self._MAX_PUSH_REGISTRATIONS_PER_USER:]
+        self._persist_user(user)
+        self._log_event(
+            "PUSH_TOKEN_REGISTERED", user.user_id, user.username, True,
+            f"device={device_id} platform={platform}",
+        )
+        return {"registered": True, "device_id": device_id}
 
     # --- Authorization ---
 

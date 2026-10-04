@@ -186,8 +186,15 @@ public sealed class KoreNetApiClient
 
             if (requireLick)
             {
+                // Canonical sign path: the request URI path minus the
+                // /api/v1 prefix — identical to the upstream normalization,
+                // and stable whether the caller passed a relative path or an
+                // absolute identity-host URL.
+                var signPath = request.RequestUri?.AbsolutePath.TrimStart('/') ?? path;
+                if (signPath.StartsWith("api/v1/", StringComparison.OrdinalIgnoreCase))
+                    signPath = signPath["api/v1/".Length..];
                 var stamped = await _lickSigner.StampAsync(
-                    request, $"{method.Method}:{path}:{correlationId}", cancellationToken);
+                    request, $"{method.Method}:{signPath}:{correlationId}", cancellationToken);
                 if (!stamped)
                 {
                     if (_config.RequireLickSignature)
