@@ -1,1 +1,0 @@
-{"item_id": "PAY-39fa563ab4", "name": "test", "category": "", "description": "Filters SWIFT messages against sanctions lists with fuzzy matching", "value": 0.0, "priority": 1, "status": "ACTIVE", "metadata": {}, "created_at": "2026-07-15T20:50:45.194656+00:00", "updated_at": "2026-07-15T20:50:45.194659+00:00"}
