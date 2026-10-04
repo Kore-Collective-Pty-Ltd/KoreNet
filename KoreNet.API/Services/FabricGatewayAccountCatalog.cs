@@ -1,4 +1,6 @@
 using KoreNet.API.Controllers;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Services;
 
@@ -62,11 +64,11 @@ public sealed class FabricGatewayAccountCatalog
 
         try
         {
-            using var conn = new Npgsql.NpgsqlConnection(connStr);
+            using var conn = KoreDb.CreateResolved(connStr);
             conn.Open();
             using var cmd = conn.CreateCommand();
             cmd.CommandTimeout = 15;
-            cmd.CommandText = """
+            cmd.CommandText = KoreDb.Sql("""
                 SELECT id, vault_id, kore_id, account_name, bank_name, swift_code,
                        account_number, currency, jurisdiction, available_balance, pending_balance
                 FROM public.linked_bank_accounts
@@ -75,7 +77,7 @@ public sealed class FabricGatewayAccountCatalog
                   AND nullif(trim(vault_id), '') IS NOT NULL
                   AND nullif(trim(kore_id), '') IS NOT NULL
                   AND nullif(trim(account_number), '') IS NOT NULL
-                """;
+                """, null, null);
             var rows = new List<LinkedBankAccountRecord>();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())

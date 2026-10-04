@@ -5,6 +5,7 @@ using KoreNet.PostGenesisVerification.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.PostGenesisVerification.Infrastructure;
 
@@ -20,7 +21,7 @@ public static class DependencyInjection
                 "No PostgreSQL connection string found. Configure 'ConnectionStrings:GenesisDb', 'ConnectionStrings:DefaultConnection', or 'Data:PostgresConnectionString'.");
 
         services.AddDbContext<VerificationDbContext>(options =>
-            options.UseNpgsql(connectionString));
+            options.UseKoreDb(connectionString, configuration));
 
         // Application layer: verifiers, orchestrator
         services.AddPostGenesisVerificationApplication();
