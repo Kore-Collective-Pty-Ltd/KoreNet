@@ -16,11 +16,7 @@ time, never from the repo.
 
 Run from repo root:
 
-<<<<<<< Updated upstream
     python3 Scripts/generate_tenant_packs_meta.py
-=======
-    python3 scripts/generate_tenant_packs_meta.py
->>>>>>> Stashed changes
 """
 from __future__ import annotations
 
