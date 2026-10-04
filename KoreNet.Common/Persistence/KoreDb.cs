@@ -187,6 +187,24 @@ public static partial class KoreDb
             ? new SqlServerDataSource(connectionString)
             : NpgsqlDataSource.Create(connectionString);
 
+    /// <summary>
+    /// Provider-neutral relation-existence check against information_schema.
+    /// Used by compatibility providers to fail closed quietly when a table was
+    /// never created/migrated, rather than surfacing a per-query exception.
+    /// </summary>
+    public static async Task<bool> RelationExistsAsync(
+        DbConnection conn, string? schema, string table, CancellationToken ct = default)
+    {
+        await using var cmd = conn.Command(
+            "SELECT COUNT(*) FROM information_schema.tables " +
+            "WHERE table_name = @t AND (@s IS NULL OR table_schema = @s) " +
+            "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
+        cmd.AddParam("@t", table);
+        cmd.AddParam("@s", (object?)schema ?? DBNull.Value);
+        var result = await cmd.ExecuteScalarAsync(ct);
+        return result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+    }
+
     /// <summary>Resolved <see cref="DbDataSource"/> for the active provider.</summary>
     public static DbDataSource CreateDataSourceResolved(
         string? pgConnectionString, IConfiguration? cfg = null, string? csName = null)

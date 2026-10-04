@@ -29,6 +29,10 @@ public sealed class GovernanceDashboardDataService
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
+            if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", ct))
+            {
+                return records;
+            }
 
             const string sql = """
                 SELECT evaluation_id, transaction_id, correlation_id, operation_type,
@@ -79,6 +83,10 @@ public sealed class GovernanceDashboardDataService
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
+            if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", ct))
+            {
+                return stats;
+            }
 
             const string sql = """
                 SELECT decision, COUNT(*) as count,
@@ -118,6 +126,11 @@ public sealed class GovernanceDashboardDataService
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
+            if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", ct))
+            {
+                health.IsHealthy = false;
+                return health;
+            }
 
             // Check for recent KillSwitch triggers
             const string killSwitchSql = """
