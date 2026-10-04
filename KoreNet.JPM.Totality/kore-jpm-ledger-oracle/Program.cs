@@ -6,6 +6,7 @@ using KoreNet.JPM.LedgerOracle.Services;
 using KoreNet.JPM.LedgerOracle.Data;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,7 +61,7 @@ if (!connectionString.Contains(".postgres.database.azure.com", StringComparison.
     throw new InvalidOperationException(
         "In-cluster/local Postgres is forbidden; use Azure Database for PostgreSQL (managed).");
 builder.Services.AddDbContext<LedgerDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseKoreDb(connectionString, builder.Configuration));
 
 var redisConnection = builder.Configuration["Redis:ConnectionString"]
     ?? builder.Configuration.GetConnectionString("Redis")

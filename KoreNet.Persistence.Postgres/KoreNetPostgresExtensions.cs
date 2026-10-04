@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Persistence.Postgres;
 
@@ -24,12 +25,25 @@ public static class KoreNetPostgresExtensions
 
         services.AddDbContext<TContext>((serviceProvider, options) =>
         {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
             {
                 npgsqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 5,
                     maxRetryDelay: TimeSpan.FromSeconds(30),
                     errorCodesToAdd: null);
+                npgsqlOptions.CommandTimeout(60);
+
+                if (!string.IsNullOrEmpty(migrationsAssembly))
+                    npgsqlOptions.MigrationsAssembly(migrationsAssembly);
+
+                if (!string.IsNullOrEmpty(migrationsHistoryTable))
+                    npgsqlOptions.MigrationsHistoryTable(migrationsHistoryTable, migrationsHistorySchema);
+            }, sqlserver: npgsqlOptions =>
+            {
+                npgsqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    errorNumbersToAdd: null);
                 npgsqlOptions.CommandTimeout(60);
 
                 if (!string.IsNullOrEmpty(migrationsAssembly))
