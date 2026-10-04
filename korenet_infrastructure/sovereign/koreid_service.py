@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet KoreID Service — Sovereign Digital Identity Layer
 
 Manages sovereign identity operations with LICK-sealed evidence and

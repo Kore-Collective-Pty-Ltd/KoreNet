@@ -1,0 +1,145 @@
+# Helm Values Overlay - SBS Bank Eswatini
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-sbs-eswatini.yaml
+# Status: ONBOARDING - prefunded, shadow-mode posture pending bank-confirmed endpoints
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/sbs-eswatini.yaml"
+    bankCode: "SBS_SZ"
+    bankName: "SBS Bank Eswatini (formerly Swaziland Building Society)"
+    swiftCode: "SBSWSZMB"
+
+  jurisdiction:
+    country: "SZ"
+    regulator: "CBE"
+    region: "AFRICA"
+    timezone: "Africa/Mbabane"
+
+  ledger:
+    baseCurrency: "SZL"
+    reconciliationMode: "EOD"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 50000000
+      dailyAggregate: 250000000
+      weeklyAggregate: 1000000000
+      monthlyAggregate: 4000000000
+    alerts:
+      tier1: 250000
+      tier2: 2500000
+      tier3: 12500000
+      tier4: 50000000
+    velocity:
+      maxTransactionsPerHour: 50
+      maxTransactionsPerDay: 250
+      maxUniqueRecipients: 25
+
+  posting:
+    domesticSLA: "P1D"
+    internationalSLA: "P2D"
+    cutoffTime: "15:00"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "UN_CONSOLIDATED"
+      - "EU_SANCTIONS"
+      - "CBE_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "CU"
+      - "VE"
+
+korenet-api:
+  env:
+    - name: BANK_PROFILE
+      value: "SBS_SZ"
+    - name: BANK_SWIFT_CODE
+      value: "SBSWSZMB"
+    - name: BASE_CURRENCY
+      value: "SZL"
+    - name: JURISDICTION
+      value: "CBE"
+
+fabric-data:
+  env:
+    - name: BANK_PROFILE
+      value: "SBS_SZ"
+    - name: LEDGER_SYNC_MODE
+      value: "EOD"
+
+sentinel:
+  env:
+    - name: BANK_PROFILE
+      value: "SBS_SZ"
+    - name: TIER4_THRESHOLD
+      value: "50000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "50"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "BOND_CALL_RELEASE"
+
+treasury:
+  env:
+    - name: BANK_PROFILE
+      value: "SBS_SZ"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: PREFUNDING_REQUIRED
+      value: "true"
+    - name: OVERDRAFT_ALLOWED
+      value: "false"
+    - name: OVERDRAFT_LIMIT
+      value: "0"
+
+compliance:
+  env:
+    - name: BANK_PROFILE
+      value: "SBS_SZ"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,ESAAMLG,CBE,FSRA"
+
+koresettlement:
+  env:
+    - name: BANK_PROFILE
+      value: "SBS_SZ"
+    - name: SETTLEMENT_WINDOWS
+      value: "CBE_DOMESTIC_CLEARING,REAL_TIME_CLEARING"
+    - name: DOMESTIC_CUTOFF
+      value: "15:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:00"
+
+paymentRails:
+  eft:
+    enabled: true
+    maxAmount: 25000000
+    fee: 20
+  rtgs:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 600
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 450
+  realTime:
+    enabled: false
+    maxAmount: 0

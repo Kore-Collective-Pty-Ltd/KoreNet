@@ -1,4 +1,4 @@
-﻿"""
+"""
 Genesias-07 Sovereign Genesis Activation Sequence — KoreNet v7.7.7
 ====================================================================
 Activation Sequence 07 (AS-07): the terminal, full-sovereign bootstrap

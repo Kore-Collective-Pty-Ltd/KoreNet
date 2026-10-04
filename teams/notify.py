@@ -9,6 +9,11 @@ from core.eventbus.bus import EventBus
 
 class TeamsNotifier:
     def __init__(self, webhook_url: str, event_bus: Optional[EventBus] = None) -> None:
+        if not webhook_url.startswith("https://"):
+            raise ValueError(
+                "Teams webhook URL must be HTTPS — a plaintext endpoint would "
+                "expose card payloads on the wire."
+            )
         self._webhook_url = webhook_url
         self._event_bus = event_bus
 

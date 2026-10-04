@@ -1,4 +1,4 @@
-﻿"""Full Autonomy KORS Watchdog Sentinel — v7.7.7.
+"""Full Autonomy KORS Watchdog Sentinel — v7.7.7.
 
 Unified watchdog that monitors ALL autonomous systems (GBCC, KORS, Sentinel)
 and enforces compliance, settlement finality, and sovereignty.
