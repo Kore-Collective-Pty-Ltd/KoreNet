@@ -24,6 +24,13 @@ Status semantics observed:
 | `POST /api/v1/auth/mobile-users` | id | live | deployed `7.7.9-mobile-users` 2026-10-03; linked-system-user contract — `linked_system_user_id` must resolve to an active system principal; roles restricted to VIEWER/OPERATOR |
 | `GET /api/v1/auth/users` / `auth/events` / `auth/dashboard` | id | live | auth-gated |
 | `GET /api/v1/vaults` | api | 200 | envelope `{totalCount,page,pageSize,vaults[]}`; fields `vaultId,vaultName,balance,currency,owner,issuedCards,pairedWallets,createdAt` |
+| `GET /api/v1/auth/me` | id | live | deployed `7.7.11-mobile-routes`; caller's own principal record (snake_case canonical + `id`/`name`/`isSuperAdmin`/`createdAt` client aliases); service principals get an honest synthetic profile |
+| `GET /api/v1/organisations` | id | live | `7.7.11`; derived from caller's `tenant_id` + `allowed_entities` — empty list for principals without org scope, never fabricated |
+| `GET /api/v1/mobile/config` | id | live | `7.7.11`; remote capability map — every `featureFlags` entry reflects a verified upstream route |
+| `POST /api/v1/devices/enroll`, `GET /api/v1/devices/enroll/status` | id | live | `7.7.11`; enrolment persists on the caller's user record (`enrolled_devices`, audit `DEVICE_ENROLLED`); does NOT provision a LICK key — `lickKeyId` absent, LICK mutations stay fail-closed |
+| `POST /api/v1/push/register` | id | live | `7.7.11`; `{device_id|deviceId, platform, token}` stored on caller's record (audit `PUSH_TOKEN_REGISTERED`); recorded state only — no delivery channel provisioned |
+| `GET /api/v1/korenet/banking/accounts` | api | live | proxies the KoreNetTools `banking/accounts` surface |
+| `GET /api/v1/settlement/confirmations[/{kore_id}]` | api | live | real confirmation store — replaces `confirmations*` client paths |
 
 ## Exists but protected (401/403)
 
@@ -87,13 +94,18 @@ OPERATOR results verified live 2026-10-04 with `mobile-bryan-ops`
 12/12 logins across backends; password in
 `koreconfigsa/Bryan-KoreNet-Mobile-Ops-Password`).
 
-### ❌ 404 — not upstream routes (client must not call)
+### ❌ 404 — no verified upstream surface (client must not call)
 
-`accounts`, `organisations`, `documents`, `ledgerentries`,
-`approvals/pending`, `confirmations*`, `chain/*`, `mobile/config`,
-`devices/enroll*`, `push/register`, `workflows/execute`, `transfers/create`,
-`user/profile`, `users/profile`, `me`, bare `notifications`,
-`reconciliation/exceptions`.
+`documents`, `ledgerentries`, `approvals/pending`, `approvals/{id}/decision`,
+`chain/*`, `workflows/execute`, `transfers/create`, `users/profile`, `me`,
+`vaults/create`, `vaults/{id}/fund`, `settlement/instructions/{id}`,
+`payments/create`, `payments/{id}/approve`, `escrow/*`,
+bare `notifications`, `reconciliation/exceptions`,
+`confirmations/payments/{id}` (→ `settlement/confirmations/{kore_id}`),
+`beneficiaries/create` (→ `POST beneficiaries`), `accounts`
+(→ `korenet/banking/accounts`), `user/profile` (→ `auth/me`),
+`mobile/config` (real on id.* since `7.7.11`), `devices/enroll*` (real),
+`push/register` (real).
 
 **Logout:** `POST /api/v1/auth/logout` now exists on the identity surface
 (deployed in `7.7.10-mobile-logout`) — revokes the bearer access token and
@@ -101,10 +113,17 @@ an optional `{refresh_token}` body field; revocations persist to
 `auth_tokens` and converge across workers/replicas on state refresh.
 
 Client realigned: `notifications` → `notifications/history`,
-`reconciliation/exceptions` → `reconciliation/discrepancies`. Genuinely
-absent families (accounts/documents/chain/confirmations/profile/escrow/
-devices/push/workflows) remain wired but will return classified `NotFound`
-— honest failures, not silent empties.
+`reconciliation/exceptions` → `reconciliation/discrepancies`,
+`user/profile` → `auth/me`, `accounts` → `korenet/banking/accounts`,
+`beneficiaries/create` → `POST beneficiaries` (field names remapped to the
+`create_beneficiary` contract),
+`confirmations[/payments/{id}]` → `settlement/confirmations[/{kore_id}]`.
+`mobile/config`, `devices/enroll*`, `push/register` are real routes on the
+identity surface as of `7.7.11-mobile-routes`. Genuinely absent families
+(approvals decisions, transfers, chain, escrow, documents, ledgerentries,
+workflows, vault create/fund, payment approve, settlement instructions)
+remain wired and return classified `NotFound` — honest failures, not
+silent empties or fabricated data.
 
 ## Verified open (200 anonymous)
 

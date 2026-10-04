@@ -328,3 +328,99 @@ def test_logout_revocation_converges_across_workers():
 
 def test_logout_rejects_unverifiable_token(engine):
     assert engine.logout("not.a.token") is False
+
+
+def test_device_enrolment_persists_and_reports_status(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="dev-mobile",
+        password="pass-1234",
+        linked_system_user_id=system_user.user_id,
+        device_enrollment_required=True,
+    )
+    status = engine.enrollment_status(mobile.user_id)
+    assert status["enrolled"] is False
+    assert status["device_enrollment_required"] is True
+
+    record = engine.enroll_device(
+        mobile.user_id,
+        "device-001",
+        platform="android",
+        public_key="PUBKEY",
+        integrity_signals={"playIntegrity": "MEETS_DEVICE_INTEGRITY"},
+    )
+    assert record["device_id"] == "device-001"
+
+    status = engine.enrollment_status(mobile.user_id)
+    assert status["enrolled"] is True
+    assert status["last_device_id"] == "device-001"
+    assert status["devices"][0]["platform"] == "android"
+    # Enrolment data must never leak into the public user dict
+    assert "enrolled_devices" not in mobile.to_dict()
+
+    events = [e.event_type for e in engine.get_events(limit=50)]
+    assert "DEVICE_ENROLLED" in events
+
+
+def test_device_enrolment_replaces_same_device_id(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="dev-dup", password="p",
+        linked_system_user_id=system_user.user_id,
+    )
+    engine.enroll_device(mobile.user_id, "dev-a", platform="android")
+    engine.enroll_device(mobile.user_id, "dev-a", platform="android")
+    ids = [d["device_id"] for d in mobile.enrolled_devices]
+    assert ids.count("dev-a") == 1
+
+
+def test_device_enrolment_rejects_bad_ids(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="dev-bad", password="p", linked_system_user_id=system_user.user_id
+    )
+    for bad in ("", "dev ice!", "x" * 200):
+        with pytest.raises(ValueError):
+            engine.enroll_device(mobile.user_id, bad)
+
+
+def test_device_enrolment_rejects_inactive_user(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="dev-inactive", password="p",
+        linked_system_user_id=system_user.user_id,
+    )
+    engine.deactivate_user(mobile.user_id)
+    with pytest.raises(AuthenticationError):
+        engine.enroll_device(mobile.user_id, "dev-x")
+
+
+def test_push_registration_dedupes_and_persists():
+    db = KoreNetPGDatabase(database="korenet_auth_test_push")
+    engine = KoreNetAuth(secret_key="s", database=db)
+    sys_user = engine.create_user(
+        username="push-sys", password="p", role=Role.OPERATOR,
+        principal_type="system",
+    )
+    mobile = engine.create_mobile_user(
+        username="push-mobile", password="p",
+        linked_system_user_id=sys_user.user_id,
+    )
+    engine.register_push_token(mobile.user_id, "dev-1", "tok-1", "android")
+    engine.register_push_token(mobile.user_id, "dev-1", "tok-1", "android")
+    toks = [r["token"] for r in mobile.push_registrations]
+    assert toks.count("tok-1") == 1
+    assert "push_registrations" not in mobile.to_dict()
+
+    events = [e.event_type for e in engine.get_events(limit=50)]
+    assert "PUSH_TOKEN_REGISTERED" in events
+
+    # Persistence round-trip: a fresh engine over the same DB must see the registration
+    engine2 = KoreNetAuth(secret_key="s", database=db)
+    reloaded = engine2.get_user(mobile.user_id)
+    assert reloaded.push_registrations[0]["token"] == "tok-1"
+
+
+def test_push_registration_rejects_empty_token(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="push-bad", password="p",
+        linked_system_user_id=system_user.user_id,
+    )
+    with pytest.raises(ValueError):
+        engine.register_push_token(mobile.user_id, "dev-1", "")
