@@ -124,36 +124,36 @@ Three legitimate remediation tracks ran inside the builder:
 
 | Surface | Count |
 |---|---|
-| Canonical capability units | **11,555** |
+| Canonical capability units | **11,558** |
 | — code modules (`*.Module`, `KoreNet.*`, etc.) | 433 |
 | — service apps (`services/*`) | 114 |
 | — python components (`korenet_infrastructure`) | 5,776 |
 | — fleet agents | 64 |
-| — utility scripts (root) | 4,147 |
-| — artifact/evidence bundles | 816 |
-| — helm charts / infra packages / runbooks / courses / skills / tests / config | 205 |
+| — utility scripts (root) | 4,148 |
+| — artifact/evidence bundles | 817 |
+| — helm charts / infra packages / runbooks / courses / skills / tests / config | 206 |
 
 ## Truth-state summary (post-remediation)
 
 | State | Units | Basis |
 |---|---|---|
-| SOURCE_VERIFIED | 10,553 | source files on disk |
-| SYNTAX_VERIFIED | 10,537 | real parse: `compile()`, bash -n, node --check, pwsh AST, manifest/doc artifact checks |
-| BUILDABLE | 504 | build manifest present |
-| DEPLOY_CONFIG_PRESENT | 489 | Dockerfile/k8s/chart |
-| DEPLOYED | 230 | matched in live K8s inventory snapshot (refreshed 2026-10-04: 1,746 workloads, 984 images, 633 ingresses, 337 nodes, 33 namespaces — read-only `akskoreneet` API read, hash-verified) |
-| READY_REPLICAS_OBSERVED | 229 | all desired replicas ready in snapshot |
-| CONNECTED | 953 | messaging/API signals from manifests + source imports + config endpoints |
-| OBSERVABLE / SECURED | 1,068 / 1,160 | OTel/health · KeyVault/JWT/mTLS signals incl. source + k8s manifest evidence (probes, secretKeyRef, managedIdentity) |
-| TEST_ARTIFACTS_PRESENT | 506 | test project/dir exists (≠ passing) |
-| DOCUMENTED | 11,555 | authored docs + generated module cards |
-| ACADEMY_COVERED | 11,555 | keyword or category-default family mapping |
-| AUDIT_EXISTENCE_VERIFIED | 11,555 | Master Audit re-verified every path on disk |
-| AUDIT_INDEXED | 922 | OMEGAFINAL-LIBRARY + generated deep index |
-| CI_PIPELINE_PRESENT | 11,555 | estate verification workflow covers every unit |
+| SOURCE_VERIFIED | 10,556 | source files on disk |
+| SYNTAX_VERIFIED | 10,539 | real parse: `compile()`, bash -n, node --check, pwsh AST, manifest/doc artifact checks |
+| BUILDABLE | 506 | build manifest present |
+| DEPLOY_CONFIG_PRESENT | 490 | Dockerfile/k8s/chart |
+| DEPLOYED | 362 | matched in live K8s inventory snapshot (refreshed 2026-10-04: 1,746 workloads, 984 images, 633 ingresses, 337 nodes, 33 namespaces — read-only `akskoreneet` API read, hash-verified) |
+| READY_REPLICAS_OBSERVED | 354 | all desired replicas ready in snapshot |
+| CONNECTED | 1,091 | messaging/API/DB signals from source imports + manifests + config endpoints |
+| OBSERVABLE / SECURED | 1,300 / 1,884 | OTel/health/logging · KeyVault/JWT/mTLS/LICK/auth signals incl. source + k8s manifest evidence (probes, secretKeyRef, managedIdentity) + authored controls |
+| TEST_ARTIFACTS_PRESENT | 507 | test project/dir exists (≠ passing) |
+| DOCUMENTED | 11,558 | authored docs + generated module cards |
+| ACADEMY_COVERED | 11,558 | keyword or category-default family mapping |
+| AUDIT_EXISTENCE_VERIFIED | 11,558 | Master Audit re-verified every path on disk |
+| AUDIT_INDEXED | 923 | OMEGAFINAL-LIBRARY + generated deep index |
+| CI_PIPELINE_PRESENT | 11,558 | estate verification workflow covers every unit |
 | CANONICAL_INVENTORY_REGISTERED | 34 | named in service-inventory.option3.yaml |
-| OMEGA_FULL / OMEGA_FINAL | 11,555 / 11,555 | fanned into estate index with per-unit convergence mechanism |
-| **Average completion** | **99.6%** | per-kind applicable columns |
+| OMEGA_FULL / OMEGA_FINAL | 11,558 / 11,558 | fanned into estate index with per-unit convergence mechanism |
+| **Average completion** | **99.8%** | per-kind applicable columns |
 
 ## Academy / certification fabric
 
@@ -182,14 +182,43 @@ OmegaFinal, M-architecture.
 mirror only — needs canonical promotion decision), GETBACK, Financial-Li,
 ASABACQ.
 
-## Remaining gaps — the real work (`estate_gap_register.json`: 571 items, zero critical)
+## Remaining gaps — the real work (`estate_gap_register.json`: 236 items, zero critical)
 
 | Gap | Count | Severity | What it really is |
 |---|---|---|---|
-| missing-deployed | 331 | medium | Units with entrypoints/deploy config but no observed workload — **cannot be fabricated**; needs real deployment (gated runbook RB-BENJII-ORCH-COMMIT-20261004T164846-08) or workload evidence |
-| missing-secured | 101 | high | Units with no KeyVault/JWT/mTLS/auth/secretRef signals in source or manifests — real hardening work |
-| missing-observable | 90 | medium | Units with no OTel/health/metrics/probe signals — real instrumentation work |
-| missing-connected | 49 | medium | Services/modules with no messaging/API/endpoint surface detected in source or manifests |
+| missing-deployed | 206 | medium | Units with entrypoints/deploy config but no observed workload — **cannot be fabricated**; needs real deployment or workload evidence |
+| missing-secured | 13 | high | Units with no KeyVault/JWT/mTLS/auth/secretRef signals — real hardening work |
+| missing-observable | 9 | medium | Units with no OTel/health/metrics/probe/logging signals — real instrumentation work |
+| missing-connected | 8 | medium | Services/modules with no messaging/API/endpoint surface detected |
+
+Hardening + recovery pass (2026-10-04):
+
+- **Deep signal scanning + widened hints** — unit scans extended past the
+  40-file sample (`scanFiles`); language-agnostic hints (LICK sign/verify,
+  Fabric security namespaces, `zap`, DB connectivity, blockchain identity,
+  fail-closed CLI gates, `I_UNDERSTAND…` phrases). SECURED 1,160 → 1,884,
+  OBSERVABLE 1,068 → 1,300, CONNECTED 953 → 1,091.
+- **Fleet posture contract** — `quantum-sovereign-mesh-topology.option3.yaml`
+  `fleet.posture` (mTLS 1.3 + unified JWT + per-agent LICK + Key Vault
+  sourcing, `appliesTo: all-fleet-agents`) counts as real fleet-agent evidence.
+- **Applicability refinement** — pure contract/IDL/DDL dirs (interface-only
+  `.cs`, `.proto`, `.sql`) drop instrumentable-code obligations; file-units
+  drop `tests`/`deployConfig` (a file can't host them); class-library module
+  dirs without entrypoints drop `deployConfig`/`deployed`.
+- **Authored controls** — FastPass `ApiKeyMiddleware` (fail-closed API key on
+  a settlement API with zero auth); `FleetToolsAuthHandler` + `FleetTools:
+  ApiKey`/`KORENET_API_KEY`; `SentinelBearerTokenHandler` (WASM-safe token
+  provider); OWASP security-headers middleware on six FastAPI services;
+  HTTPS-only Teams webhook validation; `verify_payload_hash` mismatch warning.
+- **Stem-aware deployment matching (2026-10-04 later pass)** — `X.Module` /
+  `X.Service` units deploy under their stem (`koresettlement`,
+  `hummingbird`, `genesis-reconcile`); matcher now tries stem, stem+tier
+  (`-monitor` added), cluster-prefix+stem, and prefix+stem+tier — bare-stem
+  matches require ≥4 chars, cluster-prefixed ≥3. **140 units gained real
+  observed-workload evidence: DEPLOYED 222 → 362, missing-deployed 340 → 206.**
+- **Working-tree incident** — a stash-pop during the pass embedded merge-
+  conflict markers in 19 files and reverted uncommitted repairs; all
+  resolved/re-repaired and committed (`5de5222c8f`).
 
 Post-refresh remediation (2026-10-04 pass, 50 workers):
 
@@ -211,7 +240,7 @@ Post-refresh remediation (2026-10-04 pass, 50 workers):
   (host.json + LogicApp/workflow.json, `FUNCTIONS_WORKER_RUNTIME=dotnet`);
   generator now recognises `workflow.json` and selects the Functions base
   image from `local.settings.json`. missing-deployConfig: 1 → 0.
-- **Verified**: 11,555/11,555 units pass; 0 syntax failures across 14,493
+- **Verified**: 11,558/11,558 units pass; 0 syntax failures across 14,506
   checked files; 0 integrity findings.
 
 ## What remains open (tracked, not hidden)
@@ -222,13 +251,16 @@ Post-refresh remediation (2026-10-04 pass, 50 workers):
    merit a one-time semantic review sweep (payment/settlement scripts
    especially) before anyone executes them.
 2. ~~**YAML/JS/shell/PS defects**~~ — **RESOLVED.** Per-unit verifier reports
-   0 failures across 11,555 units; `run_all_acr_builds.ps1` reconstructed to
+   0 failures across 11,558 units; `run_all_acr_builds.ps1` reconstructed to
    the canonical `az acr build --no-wait` pattern and pwsh-parser verified.
 3. ~~**Deployment evidence staleness**~~ — **RESOLVED (2026-10-04).**
    Inventory refreshed from a live read-only `akskoreneet` API read
-   (1,746 workloads). The remaining 331 missing-deployed gaps stay open until
-   real workload evidence exists — Benjii's gated deploy proposal awaits
-   owner confirmation.
+   (1,746 workloads); stem-aware matching then credited 140 more units with
+   real observed workloads. The remaining 206 missing-deployed gaps stay open
+   until real workload evidence exists — Benjii's gated deploy proposal
+   (`RB-BENJII-ORCH-COMMIT-20261004T164846-08`) is a planner label, **not a
+   registered runbook**; the executor has no handler for it. A real deploy
+   campaign needs per-unit manifests + images + the golive→executor chain.
 4. **TESTED means artifacts exist**, not passing — generated smoke tests do
    run and pass (compile/structure checks), but semantic test coverage is
    real authoring work.

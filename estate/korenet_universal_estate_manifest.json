@@ -1,8 +1,8 @@
 {
  "schema": "korenet.universal-estate-manifest/v1",
- "generated": "2026-10-04T20:33:49.004945+00:00",
+ "generated": "2026-10-04T21:27:07.639875+00:00",
  "estate": {
-  "filesWalked": 131587,
+  "filesWalked": 131640,
   "archiveFilesExcluded": 0,
   "canonicalUnits": 11558,
   "topLevelLooseFileExts": {
@@ -207,14 +207,14 @@
   "gap_register": "estate/estate_gap_register.json"
  },
  "remediationSummary": {
-  "total": 370,
+  "total": 236,
   "bySeverity": {
    "high": 13,
-   "medium": 357
+   "medium": 223
   },
   "byGap": {
    "missing-connected": 8,
-   "missing-deployed": 340,
+   "missing-deployed": 206,
    "missing-observable": 9,
    "missing-secured": 13
   }
@@ -228,14 +228,14 @@
   "CERTIFICATION_COVERED": 11558,
   "CI_PIPELINE_PRESENT": 11558,
   "CONNECTED": 1091,
-  "DEPLOYED": 222,
+  "DEPLOYED": 362,
   "DEPLOY_CONFIG_PRESENT": 490,
   "DISCOVERED": 11558,
   "DOCUMENTED": 11558,
   "OBSERVABLE": 1300,
   "OMEGA_FINAL": 11558,
   "OMEGA_FULL": 11558,
-  "READY_REPLICAS_OBSERVED": 214,
+  "READY_REPLICAS_OBSERVED": 354,
   "REGISTERED": 11558,
   "SECURED": 1884,
   "SOURCE_VERIFIED": 10556,
