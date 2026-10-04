@@ -59,6 +59,16 @@ _REJECT_EMIT_HEARTBEAT_SECONDS = float(
     os.environ.get("EUROCLEAR_ERROR_HEARTBEAT_SECONDS", "3600")
 )
 
+# Unprovisioned-status heartbeat. When NO Euroclear configuration exists at all
+# the rail is intentionally unprovisioned (instruments are registered in the
+# KoreNet registry but direct Open API connectivity was never onboarded), so
+# connect() must not attempt authentication and must not emit a HIGH error.
+# Instead it emits a heartbeat-throttled informational status so the blocked
+# state stays visible. Partial configuration is still a fail-closed error.
+_UNPROVISIONED_EMIT_HEARTBEAT_SECONDS = float(
+    os.environ.get("EUROCLEAR_STATUS_HEARTBEAT_SECONDS", "3600")
+)
+
 
 def rail_request_id(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()[:32]
@@ -87,6 +97,12 @@ class EuroclearConnector(BankingRailConnector):
     # orchestrator cycle creates each run
     _reject_emit_state: Dict[str, Any] = {
         "sig": None,
+        "last_emit": 0.0,
+        "suppressed": 0,
+    }
+    # class-level for the same reason as _reject_emit_state: survives the
+    # fresh connector instance the orchestrator cycle creates each run
+    _unprovisioned_emit_state: Dict[str, Any] = {
         "last_emit": 0.0,
         "suppressed": 0,
     }
@@ -121,6 +137,56 @@ class EuroclearConnector(BankingRailConnector):
         self._api_base = os.environ.get("EUROCLEAR_API_BASE", "").rstrip("/")
         self._client_cert_path = os.environ.get("EUROCLEAR_CLIENT_CERT_PATH", "")
         self._client_key_path = os.environ.get("EUROCLEAR_CLIENT_KEY_PATH", "")
+
+    def _is_unprovisioned(self) -> bool:
+        """True only when ZERO Euroclear configuration exists.
+
+        All six values empty means the rail was never onboarded — an
+        intentional state, not an outage. Any partial configuration is a
+        misconfiguration and must still fail closed with an error.
+        """
+        return not any(
+            str(v).strip()
+            for v in (
+                self._client_id,
+                self._client_secret,
+                self._auth_url,
+                self._api_base,
+                self._client_cert_path,
+                self._client_key_path,
+            )
+        )
+
+    def _emit_unprovisioned(self) -> None:
+        state = EuroclearConnector._unprovisioned_emit_state
+        now = time.monotonic()
+        if (now - state["last_emit"]) < _UNPROVISIONED_EMIT_HEARTBEAT_SECONDS:
+            state["suppressed"] += 1
+            return
+        suppressed = state["suppressed"]
+        state["suppressed"] = 0
+        state["last_emit"] = now
+        _eb_publish(
+            "korenet-infrastructure-events",
+            {
+                "eventType": "EUROCLEAR_RAIL_UNPROVISIONED",
+                "correlationId": rail_request_id("euroclear.unprovisioned"),
+                "causationId": "euroclear.connect",
+                "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                "severity": "WARNING",
+                "source": "euroclear-connector",
+                "bic": EUROCLEAR_BIC,
+                "connectivityStatus": "UNPROVISIONED",
+                "detail": (
+                    "No EUROCLEAR_* connectivity configured — instruments are "
+                    "registered in the KoreNet registry but direct Euroclear "
+                    "Open API access was never provisioned. Rail fail-closed "
+                    "until credentials are supplied; settlement continues via "
+                    "custodian/SWIFT path."
+                ),
+                "suppressedCount": suppressed,
+            },
+        )
 
     @staticmethod
     def _require_https(name: str, value: str) -> str:
@@ -381,6 +447,16 @@ class EuroclearConnector(BankingRailConnector):
             self._client_key_path = str(
                 credentials["euroclear_client_key_path"]
             ).strip()
+
+        if self._is_unprovisioned():
+            self._connected = False
+            self._connectivity_status = "UNPROVISIONED"
+            logger.info(
+                "Euroclear rail unprovisioned — skipping auth attempt "
+                "(instruments registered, connectivity pending)"
+            )
+            self._emit_unprovisioned()
+            return False
 
         try:
             self._authenticate()
