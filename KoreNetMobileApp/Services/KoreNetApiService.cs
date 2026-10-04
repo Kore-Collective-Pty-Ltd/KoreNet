@@ -326,15 +326,21 @@ public class KoreNetApiService : IKoreNetApiService
         _client.GetAsync<MobileConfigResponse>($"{_identityBase}/mobile/config", cancellationToken);
 
     /// <summary>
-    /// Device enrolment on the identity host — records the device on the
-    /// caller's user record. Enrolment does NOT provision a LICK signing key;
-    /// LICK-protected mutations stay fail-closed until device-bound signing
-    /// is a real feature.
+    /// Device enrolment on the identity host — records the device and
+    /// provisions the returned device-bound LICK key into platform secure
+    /// storage (single choke point; no caller can forget to provision).
+    /// Re-enrolling rotates the key.
     /// </summary>
-    public Task<ApiResult<DeviceEnrolmentResponse>> EnrollDeviceAsync(DeviceEnrolmentRequest request,
-        string idempotencyScope, CancellationToken cancellationToken = default) =>
-        _client.PostAsync<DeviceEnrolmentResponse>($"{_identityBase}/devices/enroll", request,
+    public async Task<ApiResult<DeviceEnrolmentResponse>> EnrollDeviceAsync(DeviceEnrolmentRequest request,
+        string idempotencyScope, CancellationToken cancellationToken = default)
+    {
+        var result = await _client.PostAsync<DeviceEnrolmentResponse>(
+            $"{_identityBase}/devices/enroll", request,
             idempotencyScope, requireLick: false, cancellationToken);
+        if (result.Success && !string.IsNullOrEmpty(result.Data?.LickKey))
+            await SecureLickKeyProvider.ProvisionAsync(result.Data!.LickKey!);
+        return result;
+    }
 
     public Task<ApiResult<DeviceEnrolmentResponse>> GetDeviceEnrolmentStatusAsync(
         CancellationToken cancellationToken = default) =>

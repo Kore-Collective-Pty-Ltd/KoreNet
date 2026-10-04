@@ -128,9 +128,14 @@ binary never carried them), on-device verification of the biometric step-up.
    `api.*`. Rollback steps in `docs/mobile/runbooks/mobile-user-provisioning.md`.
 2. Backend emission of `provenance` blocks on balances/statuses/evidence.
 3. Backend honouring of `Idempotency-Key` on all mutation endpoints.
-4. ~~Device enrolment endpoint~~ — route exists (`7.7.11`); device-bound
-   LICK key issuance remains unimplemented — enrolment deliberately does not
-   emit a `lickKeyId`, so LICK-signed mutations stay fail-closed (by design).
+4. ~~Device enrolment + LICK key issuance~~ — **RESOLVED** (`7.7.13`):
+   enrolment issues a device-bound HMAC key (returned once), persisted per
+   device, rotated on re-enrol; `X-Kore-LICK-*` signatures verify on
+   JWT-authenticated identity-plane calls with ±300s window and persisted
+   single-use nonces (replay verified 401 across workers). Caveat:
+   `api.*` upstreams on the other image lineage carry but do not verify
+   device signatures — extending verification there needs a shared auth
+   state surface.
 5. Observability endpoints (`observability/*`) for ledger sync, metrics,
    personas, events, traces.
 6. Orchestrator `workflows/execute` endpoint for cross-module workflows.
