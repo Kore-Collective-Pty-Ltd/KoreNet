@@ -1,0 +1,677 @@
+using System.Data.Common;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
+using Npgsql;
+
+namespace KoreNet.Common.Persistence;
+
+/// <summary>
+/// Provider-neutral database entry point for the KoreNet consolidation.
+/// Resolves the configured provider ("postgres" default, "sqlserver"/"mssql"/"azuresql")
+/// and produces the matching <see cref="DbConnection"/>, DbCommand and EF provider
+/// binding. Per-owner directive, Azure SQL is the authoritative end-state; PostgreSQL
+/// is retained read-only/quarantine. Callers that embed provider-specific SQL must
+/// branch on <see cref="IsSqlServer(string?)"/> — the helper intentionally does not
+/// rewrite SQL text automatically.
+/// </summary>
+public static partial class KoreDb
+{
+    public const string Postgres = "postgres";
+    public const string SqlServer = "sqlserver";
+
+    /// <summary>True when the provider name selects Microsoft SQL Server / Azure SQL.</summary>
+    public static bool IsSqlServer(string? provider) =>
+        string.Equals(provider, SqlServer, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(provider, "mssql", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(provider, "azuresql", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Reads the active provider from configuration: KoreDb:Provider, FabricDb:Provider,
+    /// then KORE_DB_PROVIDER / FABRIC_DB_PROVIDER env. Defaults to postgres.
+    /// </summary>
+    public static string Provider(IConfiguration? cfg = null)
+    {
+        var v = cfg?["KoreDb:Provider"]
+                ?? cfg?["FabricDb:Provider"]
+                ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
+                ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER");
+        return string.IsNullOrWhiteSpace(v) ? Postgres : v.Trim();
+    }
+
+    /// <summary>
+    /// Resolves a connection string for the active provider. For SqlServer the
+    /// KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb /
+    /// ConnectionStrings:&lt;csName&gt; chain is tried before falling back to the
+    /// supplied default.
+    /// </summary>
+    public static string? ResolveConnectionString(IConfiguration? cfg, string? csName, string? provider = null)
+    {
+        provider ??= Provider(cfg);
+        if (IsSqlServer(provider))
+            return cfg?.GetConnectionString(csName ?? "FabricSqlDb")
+                   ?? cfg?.GetConnectionString("FabricSqlDb")
+                   ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                   ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+                   ?? cfg?.GetConnectionString(csName ?? "FabricDb");
+        return cfg?.GetConnectionString(csName ?? "FabricDb")
+               ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+               ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+               ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
+    }
+
+    /// <summary>Creates a closed <see cref="DbConnection"/> for the active provider.</summary>
+    public static DbConnection Create(string connectionString, string? provider = null)
+        => IsSqlServer(provider)
+            ? (DbConnection)new SqlConnection(connectionString)
+            : new NpgsqlConnection(connectionString);
+
+    /// <summary>Creates and opens a <see cref="DbConnection"/> for the active provider.</summary>
+    public static async Task<DbConnection> OpenAsync(
+        string connectionString, string? provider = null, CancellationToken ct = default)
+    {
+        var conn = Create(connectionString, provider);
+        await conn.OpenAsync(ct);
+        return conn;
+    }
+
+    /// <summary>Creates a <see cref="DbCommand"/> bound to <paramref name="conn"/>.</summary>
+    public static DbCommand Command(this DbConnection conn, string sql, DbTransaction? tx = null)
+    {
+        var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        if (tx is not null) cmd.Transaction = tx;
+        return cmd;
+    }
+
+    /// <summary>
+    /// Applies the active provider to a DbContextOptionsBuilder — the shared form
+    /// of the per-module UseNpgsql call. When provider is SqlServer the caller is
+    /// responsible for passing a SQL Server connection string (see
+    /// <see cref="ResolveConnectionString"/>).
+    /// </summary>
+    public static DbContextOptionsBuilder UseProvider(
+        this DbContextOptionsBuilder builder, string connectionString, string? provider = null)
+        => IsSqlServer(provider)
+            ? builder.UseSqlServer(connectionString)
+            : builder.UseNpgsql(connectionString);
+
+    public static DbContextOptionsBuilder<T> UseProvider<T>(
+        this DbContextOptionsBuilder<T> builder, string connectionString, string? provider = null)
+        where T : DbContext
+        => (DbContextOptionsBuilder<T>)(IsSqlServer(provider)
+            ? builder.UseSqlServer(connectionString)
+            : builder.UseNpgsql(connectionString));
+
+    /// <summary>Provider-aware "current UTC timestamp" SQL function name.</summary>
+    public static string NowFn(string? provider = null) =>
+        IsSqlServer(provider) ? "SYSUTCDATETIME()" : "NOW()";
+
+    /// <summary>Provider-aware "current UTC timestamp" via EF facade.</summary>
+    public static string NowFn(this DatabaseFacade db) =>
+        db.IsSqlServer() ? "SYSUTCDATETIME()" : "NOW()";
+
+    /// <summary>
+    /// Drop-in replacement for a per-module <c>UseNpgsql(pgCs)</c> call. When the
+    /// active provider is SqlServer the connection string is resolved through
+    /// <see cref="ResolveConnectionString"/> (KORENET_SQL_CONNECTION_STRING /
+    /// ConnectionStrings:FabricSqlDb); the PostgreSQL expression is otherwise
+    /// used unchanged. Optional provider-option delegates let call sites keep
+    /// provider-specific configuration (MigrationsHistoryTable, retry policy).
+    /// </summary>
+    public static DbContextOptionsBuilder UseKoreDb(
+        this DbContextOptionsBuilder builder,
+        string? pgConnectionString,
+        IConfiguration? cfg = null,
+        string? csName = null,
+        Action<Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.NpgsqlDbContextOptionsBuilder>? npgsql = null,
+        Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder>? sqlserver = null)
+    {
+        var provider = Provider(cfg);
+        if (IsSqlServer(provider))
+        {
+            var cs = ResolveConnectionString(cfg, csName, provider)
+                     ?? throw new InvalidOperationException(
+                         "[KoreDb] SQL Server provider selected but no connection string found. " +
+                         "Set KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb.");
+            return sqlserver is null
+                ? builder.UseSqlServer(cs)
+                : builder.UseSqlServer(cs, sqlserver);
+        }
+        var pgCs = pgConnectionString
+                   ?? throw new InvalidOperationException(
+                       "[KoreDb] PostgreSQL connection string not configured.");
+        return npgsql is null
+            ? builder.UseNpgsql(pgCs)
+            : builder.UseNpgsql(pgCs, npgsql);
+    }
+
+    /// <summary>Generic overload preserving <see cref="DbContextOptionsBuilder{T}"/> for design-time factories.</summary>
+    public static DbContextOptionsBuilder<T> UseKoreDb<T>(
+        this DbContextOptionsBuilder<T> builder,
+        string? pgConnectionString,
+        IConfiguration? cfg = null,
+        string? csName = null,
+        Action<Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.NpgsqlDbContextOptionsBuilder>? npgsql = null,
+        Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder>? sqlserver = null)
+        where T : DbContext
+    {
+        ((DbContextOptionsBuilder)builder).UseKoreDb(pgConnectionString, cfg, csName, npgsql, sqlserver);
+        return builder;
+    }
+
+    /// <summary>
+    /// Resolves the connection string for the active provider and returns an OPEN
+    /// <see cref="DbConnection"/>. Under SqlServer the PostgreSQL expression is
+    /// ignored and the KORENET_SQL_CONNECTION_STRING / ConnectionStrings chain
+    /// is used instead.
+    /// </summary>
+    public static async Task<DbConnection> OpenResolvedAsync(
+        string? pgConnectionString, IConfiguration? cfg = null, string? csName = null,
+        CancellationToken ct = default)
+        => await OpenAsync(ResolvedString(pgConnectionString, cfg, csName), Provider(cfg), ct);
+
+    /// <summary>Resolved (closed) <see cref="DbConnection"/> for the active provider.</summary>
+    public static DbConnection CreateResolved(
+        string? pgConnectionString, IConfiguration? cfg = null, string? csName = null)
+        => Create(ResolvedString(pgConnectionString, cfg, csName), Provider(cfg));
+
+    /// <summary>
+    /// Provider-neutral <see cref="DbDataSource"/>. Microsoft.Data.SqlClient does
+    /// not ship a DbDataSource type, so the SqlServer arm uses a thin wrapper;
+    /// SqlClient's own pool still governs connection reuse.
+    /// </summary>
+    public static DbDataSource CreateDataSource(string connectionString, string? provider = null)
+        => IsSqlServer(provider ?? Provider())
+            ? new SqlServerDataSource(connectionString)
+            : NpgsqlDataSource.Create(connectionString);
+
+    /// <summary>Resolved <see cref="DbDataSource"/> for the active provider.</summary>
+    public static DbDataSource CreateDataSourceResolved(
+        string? pgConnectionString, IConfiguration? cfg = null, string? csName = null)
+        => CreateDataSource(ResolvedString(pgConnectionString, cfg, csName), Provider(cfg));
+
+    private sealed class SqlServerDataSource : DbDataSource
+    {
+        private readonly string _connectionString;
+        public SqlServerDataSource(string connectionString) => _connectionString = connectionString;
+        public override string ConnectionString => _connectionString;
+        protected override DbConnection CreateDbConnection() => new SqlConnection(_connectionString);
+    }
+
+    private static string ResolvedString(string? pgConnectionString, IConfiguration? cfg, string? csName)
+    {
+        var provider = Provider(cfg);
+        if (IsSqlServer(provider))
+            return ResolveConnectionString(cfg, csName, provider)
+                   ?? throw new InvalidOperationException(
+                       "[KoreDb] SQL Server provider selected but no connection string found. " +
+                       "Set KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb.");
+        return pgConnectionString
+               ?? throw new InvalidOperationException(
+                   "[KoreDb] PostgreSQL connection string not configured.");
+    }
+
+    /// <summary>Adds a named parameter to a provider-neutral <see cref="DbCommand"/>.</summary>
+    public static DbParameter AddParam(this DbCommand cmd, string name, object? value)
+    {
+        var p = cmd.CreateParameter();
+        p.ParameterName = name.StartsWith('@') || name.StartsWith(':') || name.StartsWith('?')
+            ? name
+            : "@" + name;
+        p.Value = value ?? DBNull.Value;
+        cmd.Parameters.Add(p);
+        return p;
+    }
+
+    /// <summary>
+    /// Typed-parameter overload matching Npgsql's 3-arg AddWithValue shape.
+    /// On Npgsql the NpgsqlDbType is applied verbatim; on SqlCommand it is
+    /// mapped to the closest SqlDbType.
+    /// </summary>
+    public static DbParameter AddParam(this DbCommand cmd, string name,
+        NpgsqlTypes.NpgsqlDbType pgType, object? value)
+    {
+        var p = cmd.AddParam(name, value);
+        switch (p)
+        {
+            case Npgsql.NpgsqlParameter np:
+                np.NpgsqlDbType = pgType;
+                break;
+            case Microsoft.Data.SqlClient.SqlParameter sp:
+                sp.SqlDbType = pgType switch
+                {
+                    NpgsqlTypes.NpgsqlDbType.Jsonb or NpgsqlTypes.NpgsqlDbType.Json
+                        or NpgsqlTypes.NpgsqlDbType.Text or NpgsqlTypes.NpgsqlDbType.Varchar
+                        => System.Data.SqlDbType.NVarChar,
+                    NpgsqlTypes.NpgsqlDbType.Uuid => System.Data.SqlDbType.UniqueIdentifier,
+                    NpgsqlTypes.NpgsqlDbType.TimestampTz or NpgsqlTypes.NpgsqlDbType.Timestamp
+                        => System.Data.SqlDbType.DateTimeOffset,
+                    NpgsqlTypes.NpgsqlDbType.Boolean => System.Data.SqlDbType.Bit,
+                    NpgsqlTypes.NpgsqlDbType.Integer => System.Data.SqlDbType.Int,
+                    NpgsqlTypes.NpgsqlDbType.Bigint => System.Data.SqlDbType.BigInt,
+                    NpgsqlTypes.NpgsqlDbType.Numeric => System.Data.SqlDbType.Decimal,
+                    NpgsqlTypes.NpgsqlDbType.Bytea => System.Data.SqlDbType.VarBinary,
+                    NpgsqlTypes.NpgsqlDbType.Date => System.Data.SqlDbType.Date,
+                    _ => System.Data.SqlDbType.NVarChar
+                };
+                break;
+        }
+        return p;
+    }
+
+    /// <summary>Positional parameter matching Npgsql's AddWithValue(value) shape.
+    /// Pairs with the $N -> @pN rewrite in <see cref="Sql"/>.</summary>
+    public static DbParameter AddParam(this DbCommand cmd, object? value)
+        => cmd.AddParam($"p{cmd.Parameters.Count + 1}", value);
+
+    /// <summary>Positional typed parameter matching Npgsql's AddWithValue(NpgsqlDbType, value).</summary>
+    public static DbParameter AddParam(this DbCommand cmd,
+        NpgsqlTypes.NpgsqlDbType pgType, object? value)
+        => cmd.AddParam($"p{cmd.Parameters.Count + 1}", pgType, value);
+
+    /// <summary>
+    /// Resolves the consolidated target schema for a source database's public
+    /// schema (e.g. korenet_fabric -> fabric). Unknown databases resolve to dbo.
+    /// </summary>
+    public static string TargetSchema(string? sourceDb)
+    {
+        if (!string.IsNullOrWhiteSpace(sourceDb)
+            && SourceSchemaMap.TryGetValue(sourceDb, out var map)
+            && map.TryGetValue("public", out var pub))
+            return pub;
+        return "dbo";
+    }
+
+    /// <summary>
+    /// Translates the PostgreSQL idioms used across the KoreNet services into a
+    /// SqlServer-equivalent statement. Covers: LIMIT n, COUNT(*) FILTER (WHERE c),
+    /// expr::type casts, NOW(), ILIKE, boolean literals, gen_random_uuid(),
+    /// expr - INTERVAL 'n unit', and optional schema qualification of unqualified
+    /// table names in FROM/JOIN/INTO/UPDATE clauses. Write-path constructs that
+    /// need hand-ported branches (ON CONFLICT, FOR UPDATE, RETURNING) throw —
+    /// fail-closed rather than emit wrong SQL. The optional
+    /// <paramref name="sourceDb"/> names the originating PostgreSQL database so
+    /// table references can be re-qualified to their consolidated schema.
+    /// </summary>
+    public static string Sql(string pgSql, string? provider = null, string? sourceDb = null)
+    {
+        if (!IsSqlServer(provider ?? Provider()))
+            return pgSql;
+
+        var s = pgSql;
+
+        // INSERT ... ON CONFLICT [(cols)|(ON CONSTRAINT x)] DO NOTHING
+        //   -> BEGIN TRY INSERT ... END TRY BEGIN CATCH IF ERROR_NUMBER() NOT IN
+        //      (2627, 2601) THROW; END CATCH   (unique-violation-swallow, same semantics)
+        var doNothing = System.Text.RegularExpressions.Regex.Match(s,
+            @"\s+ON\s+CONFLICT\s*(?:\([^)]*\)|ON\s+CONSTRAINT\s+\w+)?\s+DO\s+NOTHING\s*;?\s*$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (doNothing.Success)
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(s, @"^\s*INSERT\s+INTO\b",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                throw new NotSupportedException(
+                    "[KoreDb] ON CONFLICT DO NOTHING on a non-INSERT statement requires a hand-ported branch.");
+            s = s.Substring(0, doNothing.Index).TrimEnd();
+            s = "BEGIN TRY\n" + s + "\nEND TRY\nBEGIN CATCH\nIF ERROR_NUMBER() NOT IN (2627, 2601) THROW;\nEND CATCH";
+        }
+
+        if (System.Text.RegularExpressions.Regex.IsMatch(s,
+                @"\bON\s+CONFLICT\b|\bFOR\s+(?:NO\s+KEY\s+)?UPDATE\b|\bFOR\s+SHARE\b|\bSKIP\s+LOCKED\b",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            throw new NotSupportedException(
+                "[KoreDb] Statement contains PostgreSQL-only write/lock syntax " +
+                "(ON CONFLICT DO UPDATE / FOR UPDATE / SKIP LOCKED) that requires a hand-ported " +
+                "SqlServer branch. Statement was not executed.");
+
+        // $N positional parameters -> @pN (matches positional AddParam naming)
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\$(\d+)", "@p$1");
+
+        // INSERT/UPDATE/DELETE ... RETURNING cols  ->  ... OUTPUT INSERTED.cols / DELETED.cols
+        var returning = System.Text.RegularExpressions.Regex.Match(s,
+            @"\bRETURNING\s+([\w\.\*,\s]+?)\s*;?\s*$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (returning.Success)
+        {
+            s = s.Substring(0, returning.Index).TrimEnd();
+            var cols = returning.Groups[1].Value.Trim();
+            var isDelete = System.Text.RegularExpressions.Regex.IsMatch(s, @"^\s*DELETE\b",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            var isUpdate = !isDelete && System.Text.RegularExpressions.Regex.IsMatch(s, @"^\s*UPDATE\b",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            var prefix = isDelete ? "DELETED" : "INSERTED";
+            var outCols = string.Join(", ",
+                cols.Split(',').Select(c => $"{prefix}.{c.Trim()}"));
+            if (isUpdate)
+            {
+                // UPDATE t SET ... -> UPDATE t OUTPUT INSERTED.x SET ...
+                s = System.Text.RegularExpressions.Regex.Replace(s,
+                    @"^(\s*UPDATE\s+[\w\.\[\]]+)\s+SET\b",
+                    $"$1 OUTPUT {outCols} SET",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            }
+            else if (isDelete)
+            {
+                // DELETE FROM t -> DELETE FROM t OUTPUT DELETED.x
+                s = System.Text.RegularExpressions.Regex.Replace(s,
+                    @"(\bDELETE\s+FROM\s+[\w\.\[\]]+)",
+                    $"$1 OUTPUT {outCols}",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            }
+            else
+            {
+                // INSERT INTO t (a,b) VALUES -> INSERT INTO t (a,b) OUTPUT INSERTED.x VALUES
+                s = System.Text.RegularExpressions.Regex.Replace(s,
+                    @"(\bINSERT\s+INTO\s+[\w\.\[\]]+(?:\s*\([^)]*\))?)\s+(?=(?:OUTPUT\s+)?(?:VALUES|SELECT|EXEC|DEFAULT))",
+                    $"$1 OUTPUT {outCols} ",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            }
+        }
+
+        // expr - INTERVAL 'n unit'  ->  DATEADD(unit, -n, expr)   (before NOW() rewrite)
+        s = System.Text.RegularExpressions.Regex.Replace(s,
+            @"([\w\.\(\)@']+?)\s*-\s*INTERVAL\s*'(\d+)\s+(\w+)'",
+            m => $"DATEADD({m.Groups[3].Value.ToLowerInvariant().TrimEnd('s')}, -{m.Groups[2].Value}, {m.Groups[1].Value})",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // NOW() -> SYSUTCDATETIME()
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\bNOW\s*\(\s*\)", "SYSUTCDATETIME()",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // gen_random_uuid() -> NEWID()
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\bgen_random_uuid\s*\(\s*\)", "NEWID()",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // expr::type -> CAST(expr AS type)   (identifier, literal or parenthesised expr)
+        s = System.Text.RegularExpressions.Regex.Replace(s,
+            @"([@:\w\.'\[\]\(\)]+)::(jsonb?|text|varchar|int|integer|bigint|numeric|decimal|uuid|timestamptz|timestamp|date|bool|boolean|float8?|real)\b",
+            m => $"CAST({m.Groups[1].Value} AS {MapPgType(m.Groups[2].Value)})",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // COUNT(*) FILTER (WHERE c) / COUNT(col) FILTER (WHERE c) -> SUM(CASE WHEN c THEN 1 ELSE 0 END)
+        s = RewriteFilteredAggregates(s);
+
+        // ILIKE -> LIKE (SqlServer CI collation already case-insensitive)
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\bILIKE\b", "LIKE",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // string concat operator
+        s = s.Replace("||", "+");
+
+        // ORDER BY ... DESC NULLS LAST / ASC NULLS FIRST match SqlServer's
+        // default null ordering - the clause can simply be dropped.
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\bDESC\s+NULLS\s+LAST\b", "DESC",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\bASC\s+NULLS\s+FIRST\b", "ASC",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // boolean literals in predicates
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"(=|<>|!=)\s*TRUE\b", "$1 1",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"(=|<>|!=)\s*FALSE\b", "$1 0",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\bIS\s+TRUE\b", "= 1",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\bIS\s+FALSE\b", "= 0",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\bIS\s+NOT\s+TRUE\b", "<> 1",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"\bIS\s+NOT\s+FALSE\b", "<> 0",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // LIMIT n OFFSET m  ->  OFFSET m ROWS FETCH NEXT n ROWS ONLY
+        s = System.Text.RegularExpressions.Regex.Replace(s,
+            @"\bLIMIT\s+(\d+)\s+OFFSET\s+(\d+)\s*;?\s*$",
+            "OFFSET $2 ROWS FETCH NEXT $1 ROWS ONLY",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // LIMIT n (trailing) -> TOP n after first SELECT
+        var limitMatch = System.Text.RegularExpressions.Regex.Match(s, @"\bLIMIT\s+(\d+|@\w+)\s*;?\s*$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (limitMatch.Success)
+        {
+            s = s.Substring(0, limitMatch.Index).TrimEnd();
+            var top = limitMatch.Groups[1].Value.StartsWith('@')
+                ? $"TOP ({limitMatch.Groups[1].Value})"
+                : $"TOP {limitMatch.Groups[1].Value}";
+            s = System.Text.RegularExpressions.Regex.Replace(s, @"^\s*SELECT\b",
+                "SELECT " + top,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        }
+
+        // schema qualification using the consolidated source-DB -> schema map
+        if (!string.IsNullOrWhiteSpace(sourceDb)
+            && SourceSchemaMap.TryGetValue(sourceDb, out var schemaMap))
+        {
+            // FROM/JOIN/INTO/UPDATE <srcschema>.<table> -> <targetschema>.<table>
+            s = System.Text.RegularExpressions.Regex.Replace(s,
+                @"\b(FROM|JOIN|INTO|UPDATE)\s+(\w+)\.(\w+)",
+                m => schemaMap.TryGetValue(m.Groups[2].Value, out var tgt)
+                    ? $"{m.Groups[1].Value} {tgt}.{m.Groups[3].Value}"
+                    : m.Value,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            // FROM/JOIN/INTO/UPDATE <table> (unqualified) -> <public-target>.<table>
+            // (?!\w) pins the full word so already-qualified names cannot backtrack-match.
+            if (schemaMap.TryGetValue("public", out var pub))
+                s = System.Text.RegularExpressions.Regex.Replace(s,
+                    @"\b(FROM|JOIN|INTO|UPDATE)\s+(\w+)(?!\w)(?!\s*\.)",
+                    m => $"{m.Groups[1].Value} {pub}.{m.Groups[2].Value}",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        }
+
+        return s;
+    }
+
+    /// <summary>
+    /// Translates the lazily-executed PostgreSQL DDL used by module stores into
+    /// T-SQL. Handles CREATE SCHEMA IF NOT EXISTS, CREATE TABLE IF NOT EXISTS
+    /// (with a PG->SqlServer column type map), CREATE [UNIQUE] INDEX IF NOT
+    /// EXISTS, GENERATED ALWAYS AS IDENTITY, now() defaults and DEFAULT
+    /// true/false. text columns that act as keys (PRIMARY KEY / UNIQUE /
+    /// REFERENCES) become nvarchar(450) so they remain indexable; other text
+    /// becomes nvarchar(max). timestamptz -> datetimeoffset (readers cast
+    /// DateTimeOffset).
+    /// </summary>
+    public static string Ddl(string pgDdl, string? provider = null)
+    {
+        if (!IsSqlServer(provider ?? Provider()))
+            return pgDdl;
+
+        var statements = SplitTopLevel(pgDdl, ';');
+        // nvarchar(max) columns cannot be indexed on SqlServer - collect every
+        // column named in a CREATE INDEX so those get the indexable width.
+        var indexedColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var raw in statements)
+        {
+            var ix = System.Text.RegularExpressions.Regex.Match(raw,
+                @"CREATE\s+(?:UNIQUE\s+)?INDEX\s+IF\s+NOT\s+EXISTS\s+\w+\s+ON\s+(?:\w+\.)?\w+\s*\(([^)]*)\)",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (ix.Success)
+                foreach (var part in ix.Groups[1].Value.Split(','))
+                {
+                    var colName = part.Trim().Split(' ')[0].Trim('"');
+                    if (colName.Length > 0)
+                        indexedColumns.Add(colName);
+                }
+        }
+        var output = new List<string>(statements.Count);
+        foreach (var raw in statements)
+        {
+            var stmt = raw.Trim();
+            if (stmt.Length == 0) continue;
+            output.Add(TranslateDdlStatement(stmt, indexedColumns));
+        }
+        return string.Join("\n", output);
+    }
+
+    private static string TranslateDdlStatement(string stmt, HashSet<string> indexedColumns)
+    {
+        const System.Text.RegularExpressions.RegexOptions RO = System.Text.RegularExpressions.RegexOptions.IgnoreCase
+                       | System.Text.RegularExpressions.RegexOptions.Singleline;
+
+        var m = System.Text.RegularExpressions.Regex.Match(stmt, @"^CREATE\s+SCHEMA\s+IF\s+NOT\s+EXISTS\s+(\w+)\s*$", RO);
+        if (m.Success)
+            return $"IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'{m.Groups[1].Value}') EXEC(N'CREATE SCHEMA {m.Groups[1].Value}')";
+
+        m = System.Text.RegularExpressions.Regex.Match(stmt,
+            @"^CREATE\s+(UNIQUE\s+)?INDEX\s+IF\s+NOT\s+EXISTS\s+(\w+)\s+ON\s+((?:\w+\.)?\w+)\s*(\(.*)$", RO);
+        if (m.Success)
+        {
+            var idx = m.Groups[2].Value;
+            var table = NormalizeDdlTable(m.Groups[3].Value);
+            var body = TrimTrailingSemicolon(m.Groups[4].Value);
+            return $"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'{idx}' AND object_id = OBJECT_ID(N'{table}')) CREATE {m.Groups[1].Value}INDEX {idx} ON {table} {body}";
+        }
+
+        m = System.Text.RegularExpressions.Regex.Match(stmt,
+            @"^CREATE\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?((?:\w+\.)?\w+)\s*(\(.*)$", RO);
+        if (m.Success)
+        {
+            var table = NormalizeDdlTable(m.Groups[2].Value);
+            var body = TrimTrailingSemicolon(m.Groups[3].Value.Trim());
+            if (body.StartsWith("(") && body.EndsWith(")"))
+            {
+                var cols = SplitTopLevel(body.Substring(1, body.Length - 2), ',')
+                    .Select(c => "    " + TranslateColumnDef(c.Trim(), indexedColumns))
+                    .Where(c => c.Trim().Length > 4);
+                var create = $"CREATE TABLE {table} (\n{string.Join(",\n", cols)}\n)";
+                return m.Groups[1].Success
+                    ? $"IF OBJECT_ID(N'{table}', 'U') IS NULL\n{create}"
+                    : create;
+            }
+        }
+
+        return stmt;
+    }
+
+    private static string NormalizeDdlTable(string name)
+        => name.Contains('.') ? name : $"dbo.{name}";
+
+    private static string TrimTrailingSemicolon(string s)
+        => s.EndsWith(';') ? s[..^1].TrimEnd() : s;
+
+    private static string TranslateColumnDef(string col, HashSet<string>? indexedColumns = null)
+    {
+        const System.Text.RegularExpressions.RegexOptions RO = System.Text.RegularExpressions.RegexOptions.IgnoreCase;
+
+        var isKey = System.Text.RegularExpressions.Regex.IsMatch(col, @"\bPRIMARY\s+KEY\b|\bUNIQUE\b|\bREFERENCES\b", RO)
+            || (indexedColumns is not null
+                && System.Text.RegularExpressions.Regex.Match(col, @"^(\w+)\b") is { Success: true } colName
+                && indexedColumns.Contains(colName.Groups[1].Value));
+        var c = col;
+
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bGENERATED\s+(?:ALWAYS|BY\s+DEFAULT)\s+AS\s+IDENTITY\b", "IDENTITY(1,1)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bbigserial\b", "bigint IDENTITY(1,1)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bserial\b", "int IDENTITY(1,1)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\btimestamptz\b|\btimestamp\s+with\s+time\s+zone\b", "datetimeoffset", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\btimestamp\b|\btimestamp\s+without\s+time\s+zone\b", "datetime2", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bjsonb?\b", "nvarchar(max)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\btext\b", isKey ? "nvarchar(450)" : "nvarchar(max)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bvarchar\s*\((\d+)\)", "nvarchar($1)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bcharacter\s+varying\s*\((\d+)\)", "nvarchar($1)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bchar\s*\((\d+)\)", "nchar($1)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\buuid\b", "uniqueidentifier", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bnumeric\s*\((\d+\s*,\s*\d+)\)", "decimal($1)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bnumeric\b|\bdecimal\b", "decimal(38,10)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bboolean\b|\bbool\b", "bit", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\binteger\b", "int", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bdouble\s+precision\b|\bfloat8\b", "float", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bbytea\b", "varbinary(max)", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bnow\s*\(\s*\)", "SYSUTCDATETIME()", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bgen_random_uuid\s*\(\s*\)", "NEWID()", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bDEFAULT\s+true\b", "DEFAULT 1", RO);
+        c = System.Text.RegularExpressions.Regex.Replace(c, @"\bDEFAULT\s+false\b", "DEFAULT 0", RO);
+        return c;
+    }
+
+    /// <summary>Splits on <paramref name="delimiter"/> at paren-depth 0, ignoring
+    /// delimiters inside single-quoted string literals ('' escape handled).</summary>
+    private static List<string> SplitTopLevel(string s, char delimiter)
+    {
+        var parts = new List<string>();
+        var depth = 0;
+        var inString = false;
+        var start = 0;
+        for (var i = 0; i < s.Length; i++)
+        {
+            var ch = s[i];
+            if (inString)
+            {
+                if (ch == '\'')
+                {
+                    if (i + 1 < s.Length && s[i + 1] == '\'') { i++; continue; }
+                    inString = false;
+                }
+                continue;
+            }
+            if (ch == '\'') inString = true;
+            else if (ch == '(') depth++;
+            else if (ch == ')') depth--;
+            else if (ch == delimiter && depth == 0)
+            {
+                parts.Add(s.Substring(start, i - start));
+                start = i + 1;
+            }
+        }
+        parts.Add(s.Substring(start));
+        return parts;
+    }
+
+    private static string MapPgType(string pgType) => pgType.ToLowerInvariant() switch
+    {
+        "json" or "jsonb" or "text" => "nvarchar(max)",
+        "varchar" => "nvarchar(4000)",
+        "int" or "integer" => "int",
+        "bigint" => "bigint",
+        "numeric" or "decimal" => "decimal(38,10)",
+        "uuid" => "uniqueidentifier",
+        "timestamptz" or "timestamp" => "datetimeoffset",
+        "date" => "date",
+        "bool" or "boolean" => "bit",
+        "float8" or "float" or "real" => "float",
+        _ => pgType
+    };
+
+    private static string RewriteFilteredAggregates(string s)
+    {
+        const string marker = "FILTER (WHERE";
+        var idx = s.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        while (idx >= 0)
+        {
+            // walk back to the aggregate call start (COUNT(...), SUM(...) etc.)
+            var open = idx + "FILTER (".Length; // position after "(WHERE"? keep WHERE inside CASE WHEN
+            // find matching close paren for FILTER (
+            var depth = 1;
+            var j = open + "WHERE".Length;
+            var contentStart = open + "WHERE".Length;
+            var k = j;
+            while (k < s.Length && depth > 0)
+            {
+                if (s[k] == '(') depth++;
+                else if (s[k] == ')') depth--;
+                k++;
+            }
+            if (depth != 0) break;
+            var cond = s.Substring(contentStart, k - 1 - contentStart).Trim();
+            // find aggregate token preceding FILTER
+            var head = s.Substring(0, idx).TrimEnd();
+            var aggMatch = System.Text.RegularExpressions.Regex.Match(head,
+                @"\b(COUNT|SUM|AVG|MIN|MAX)\s*\(\s*(\*|[\w\.]+)\s*\)\s*$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (!aggMatch.Success) break;
+            var agg = aggMatch.Groups[1].Value.ToUpperInvariant();
+            var arg = aggMatch.Groups[2].Value;
+            string repl = agg switch
+            {
+                "COUNT" when arg == "*" => $"SUM(CASE WHEN {cond} THEN 1 ELSE 0 END)",
+                "COUNT" => $"SUM(CASE WHEN {cond} AND {arg} IS NOT NULL THEN 1 ELSE 0 END)",
+                _ => $"{agg}(CASE WHEN {cond} THEN {arg} ELSE NULL END)"
+            };
+            s = head.Substring(0, aggMatch.Index) + repl + s.Substring(k);
+            idx = s.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        }
+        return s;
+    }
+}
