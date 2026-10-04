@@ -43,6 +43,11 @@ public partial class LoginViewModel : ObservableObject
                 return;
             }
 
+            // Device enrolment: exchanges the fresh session for a device-bound
+            // LICK key. Best-effort — a failure must not block sign-in; signed
+            // operations simply keep failing closed until a successful enrol.
+            _ = TryEnrollDeviceAsync();
+
             // Swap the root window to the authenticated shell.
             if (Application.Current?.Windows.Count > 0)
                 Application.Current.Windows[0].Page = _services.GetRequiredService<AppShell>();
@@ -54,6 +59,41 @@ public partial class LoginViewModel : ObservableObject
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// Enrols this device against the identity plane — registers the stable
+    /// per-install device id plus integrity signals, and provisions the
+    /// returned one-time LICK key into secure storage via
+    /// <see cref="IKoreNetApiService.EnrollDeviceAsync"/>. Errors are swallowed:
+    /// the worst case is the same fail-closed posture as before enrolment.
+    /// </summary>
+    private async Task TryEnrollDeviceAsync()
+    {
+        try
+        {
+            var deviceId = await Services.Api.DeviceIdentity.GetOrCreateAsync();
+            var api = _services.GetRequiredService<IKoreNetApiService>();
+            var signals = _services.GetRequiredService<IDeviceIntegrityService>()
+                .DetectSignals();
+            var integrity = new Dictionary<string, string>
+            {
+                ["model"] = DeviceInfo.Model,
+                ["manufacturer"] = DeviceInfo.Manufacturer,
+                ["osVersion"] = DeviceInfo.VersionString,
+                ["signals"] = string.Join(",", signals),
+            };
+            await api.EnrollDeviceAsync(new Models.DeviceEnrolmentRequest
+            {
+                DeviceId = deviceId,
+                Platform = DeviceInfo.Platform.ToString().ToLowerInvariant(),
+                IntegritySignals = integrity,
+            }, $"device-enroll:{deviceId}");
+        }
+        catch
+        {
+            // Enrolment is best-effort at login; signed ops remain fail-closed.
         }
     }
 }
