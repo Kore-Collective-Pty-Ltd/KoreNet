@@ -1,6 +1,8 @@
 using KoreNet.Topology.Models;
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Topology.Services;
 
@@ -29,10 +31,10 @@ public sealed class TopologyDiscoveryService
 
         _logger.LogInformation("Starting topology discovery");
 
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
 
-        // Discover all node types sequentially — NpgsqlConnection is not thread-safe
+        // Discover all node types sequentially — DbConnection is not thread-safe
         await DiscoverVaultsAsync(conn, graph, ct);
         await DiscoverAccountsAsync(conn, graph, ct);
         await DiscoverCorridorsAsync(conn, graph, ct);
@@ -54,7 +56,7 @@ public sealed class TopologyDiscoveryService
         return graph;
     }
 
-    private async Task DiscoverVaultsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverVaultsAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
@@ -63,7 +65,7 @@ public sealed class TopologyDiscoveryService
                 WHERE table_schema = 'public'
                 AND (table_name LIKE '%vault%' OR table_name LIKE '%Vault%')
                 """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             var vaultTables = new List<string>();
@@ -76,7 +78,7 @@ public sealed class TopologyDiscoveryService
                 try
                 {
                     var countSql = $"SELECT COUNT(*) FROM \"{table}\"";
-                    await using var countCmd = new NpgsqlCommand(countSql, conn);
+                    await using var countCmd = conn.Command(KoreDb.Sql(countSql, null, null));
                     var count = (long)(await countCmd.ExecuteScalarAsync(ct) ?? 0);
 
                     graph.Nodes.Add(new TopologyNode
@@ -100,7 +102,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverAccountsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverAccountsAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
@@ -109,7 +111,7 @@ public sealed class TopologyDiscoveryService
                 WHERE table_schema = 'public'
                 AND (table_name LIKE '%account%' OR table_name LIKE '%Account%')
                 """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -131,7 +133,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverCorridorsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverCorridorsAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
@@ -140,7 +142,7 @@ public sealed class TopologyDiscoveryService
                 WHERE table_schema = 'public'
                 AND (table_name LIKE '%corridor%' OR table_name LIKE '%Corridor%')
                 """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -162,7 +164,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverLedgersAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverLedgersAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
@@ -171,7 +173,7 @@ public sealed class TopologyDiscoveryService
                 WHERE table_schema = 'public'
                 AND (table_name LIKE '%ledger%' OR table_name LIKE '%Ledger%')
                 """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -193,7 +195,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverWalletsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverWalletsAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
@@ -202,7 +204,7 @@ public sealed class TopologyDiscoveryService
                 WHERE table_schema = 'public'
                 AND (table_name LIKE '%wallet%' OR table_name LIKE '%Wallet%')
                 """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -224,7 +226,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverConnectorsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverConnectorsAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
@@ -235,7 +237,7 @@ public sealed class TopologyDiscoveryService
                     OR table_name LIKE '%adapter%' OR table_name LIKE '%Adapter%'
                     OR table_name LIKE '%router%' OR table_name LIKE '%Router%')
                 """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -257,7 +259,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverTreasuryNodesAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverTreasuryNodesAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
@@ -266,7 +268,7 @@ public sealed class TopologyDiscoveryService
                 WHERE table_schema = 'public'
                 AND (table_name LIKE '%treasury%' OR table_name LIKE '%Treasury%')
                 """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -288,7 +290,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverLiquidityPoolsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverLiquidityPoolsAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
@@ -298,7 +300,7 @@ public sealed class TopologyDiscoveryService
                 AND (table_name LIKE '%liquidity%' OR table_name LIKE '%Liquidity%'
                     OR table_name LIKE '%pool%' OR table_name LIKE '%Pool%')
                 """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -320,7 +322,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverVaultPairingsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverVaultPairingsAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
@@ -331,7 +333,7 @@ public sealed class TopologyDiscoveryService
                 AND (table_name LIKE '%pairing%' OR table_name LIKE '%Pairing%'
                     OR table_name LIKE '%pair%' OR table_name LIKE '%Pair%')
                 """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -355,7 +357,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverSettlementRoutesAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverSettlementRoutesAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
@@ -365,7 +367,7 @@ public sealed class TopologyDiscoveryService
                 AND (table_name LIKE '%settlement%' OR table_name LIKE '%Settlement%'
                     OR table_name LIKE '%route%' OR table_name LIKE '%Route%')
                 """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -388,7 +390,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverCorridorLinksAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverCorridorLinksAsync(DbConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         // Link corridor nodes to vault/account nodes where relationships exist
         var corridorNodes = graph.Nodes.Where(n => n.NodeType == TopologyNodeType.Corridor).ToList();

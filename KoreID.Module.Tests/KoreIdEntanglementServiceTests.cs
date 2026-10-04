@@ -10,6 +10,8 @@ using Npgsql;
 using System.Security.Cryptography;
 using System.Text;
 using Xunit;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreID.Module.Tests;
 
@@ -253,15 +255,15 @@ public sealed class KoreIdEntanglementServiceTests
         var settings = new NpgsqlConnectionStringBuilder(connectionString);
         Assert.Contains(settings.Host, new[] { "localhost", "127.0.0.1", "::1" });
         Assert.Equal("koreid_isolated_test", settings.Database);
-        await using var connection = new NpgsqlConnection(connectionString);
+        await using var connection = KoreDb.CreateResolved(connectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
-        command.CommandText = await File.ReadAllTextAsync(Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory, "../../../../Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.sql")));
+        command.CommandText = KoreDb.Sql(await File.ReadAllTextAsync(Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "../../../../Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.sql"))), null, "test");
         await command.ExecuteNonQueryAsync();
         await command.ExecuteNonQueryAsync();
-        command.CommandText = await File.ReadAllTextAsync(Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory, "../../../../Fabric.Data/Migrations/20260910000200_KoreIdEntanglementOutbox.sql")));
+        command.CommandText = KoreDb.Sql(await File.ReadAllTextAsync(Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "../../../../Fabric.Data/Migrations/20260910000200_KoreIdEntanglementOutbox.sql"))), null, "test");
         await command.ExecuteNonQueryAsync();
         await command.ExecuteNonQueryAsync();
         var tenantId = Guid.NewGuid();
@@ -289,20 +291,20 @@ public sealed class KoreIdEntanglementServiceTests
         await first.RevokeEntanglementAsync(record.PairingId, "later retry");
         Assert.Equal(revoked, await second.GetEntanglementAsync(record.PairingId));
         Assert.False(await second.VerifyEntanglementAsync(record.PairingId, "entity-a", "entity-b", record.Token));
-        command.Parameters.AddWithValue("tenant", tenantId);
-        command.Parameters.AddWithValue("pairing", record.PairingId);
-        command.CommandText = """
+        command.AddParam("tenant", tenantId);
+        command.AddParam("pairing", record.PairingId);
+        command.CommandText = KoreDb.Sql("""
             SELECT count(*) FROM koreid.entanglement_audit
             WHERE tenant_id = @tenant AND pairing_id = @pairing
               AND evidence ->> 'KoreId' IS NOT NULL
               AND evidence ->> 'SenderKoreId' = 'test-publishing-service-koreid'
               AND NOT (evidence::text LIKE '%"Token"%')
-            """;
+            """, null, "test");
         Assert.Equal(2L, await command.ExecuteScalarAsync());
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             SELECT count(*) FROM koreid.entanglement_outbox
             WHERE tenant_id = @tenant AND pairing_id = @pairing AND published_at_utc IS NULL
-            """;
+            """, null, "test");
         Assert.Equal(2L, await command.ExecuteScalarAsync());
         var outbox = Store(tenantId);
         var claims = await Task.WhenAll(outbox.ClaimEventAsync(), Store(tenantId).ClaimEventAsync());
@@ -312,10 +314,10 @@ public sealed class KoreIdEntanglementServiceTests
         Assert.False(await outbox.CompleteEventAsync(claimed with { LeaseId = Guid.NewGuid() }));
         Assert.True(await outbox.RetryEventAsync(claimed, "SyntheticBrokerOutage"));
         Assert.Null(await outbox.ClaimEventAsync());
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             UPDATE koreid.entanglement_outbox SET next_attempt_at_utc = now() - interval '1 second'
             WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """;
+            """, null, "test");
         await command.ExecuteNonQueryAsync();
         var retry = await outbox.ClaimEventAsync();
         Assert.NotNull(retry);
@@ -334,43 +336,43 @@ public sealed class KoreIdEntanglementServiceTests
         var publisher = new KoreIdOutboxPublisher(outbox, bus.Object, publisherConfiguration,
             NullLogger<KoreIdOutboxPublisher>.Instance, transport.Object);
         Assert.False(await publisher.PublishNextAsync(CancellationToken.None));
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             SELECT count(*) FROM koreid.entanglement_outbox
             WHERE tenant_id = @tenant AND pairing_id = @pairing
               AND published_at_utc IS NULL AND last_error_code = 'InvalidOperationException'
-            """;
+            """, null, "test");
         Assert.Equal(1L, await command.ExecuteScalarAsync());
         var delivered = new List<KoreIdEventEnvelope<JsonElement>>();
         transport.Setup(value => value.SendAsync(It.IsAny<KoreIdEventEnvelope<JsonElement>>(), It.IsAny<CancellationToken>()))
             .Callback<KoreIdEventEnvelope<JsonElement>, CancellationToken>((envelope, _) => delivered.Add(envelope))
             .Returns(Task.CompletedTask);
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             UPDATE koreid.entanglement_outbox SET next_attempt_at_utc = now() - interval '1 second'
             WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """;
+            """, null, "test");
         await command.ExecuteNonQueryAsync();
         Assert.True(await publisher.PublishNextAsync(CancellationToken.None));
         Assert.False(await publisher.PublishNextAsync(CancellationToken.None));
         Assert.Equal("KoreIdEntanglement.Revoked", Assert.Single(delivered).EventType);
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             SELECT event_id FROM koreid.entanglement_outbox
             WHERE tenant_id = @tenant AND pairing_id = @pairing
               AND event_type = 'KoreIdEntanglement.Revoked' AND published_at_utc IS NOT NULL
-            """;
+            """, null, "test");
         Assert.Equal(delivered[0].KoreId, await command.ExecuteScalarAsync());
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             UPDATE koreid.entanglements SET record = jsonb_set(record, '{Revoked}', 'false')
             WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """;
+            """, null, "test");
         await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync());
-        command.CommandText = "DELETE FROM koreid.entanglement_audit WHERE tenant_id = @tenant AND pairing_id = @pairing";
+        command.CommandText = KoreDb.Sql("DELETE FROM koreid.entanglement_audit WHERE tenant_id = @tenant AND pairing_id = @pairing", null, "test");
         await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync());
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             CREATE OR REPLACE FUNCTION koreid.test_reject_audit() RETURNS trigger LANGUAGE plpgsql AS $$
             BEGIN RAISE EXCEPTION 'test audit unavailable'; END; $$;
             CREATE TRIGGER test_reject_audit BEFORE INSERT ON koreid.entanglement_audit
             FOR EACH ROW EXECUTE FUNCTION koreid.test_reject_audit();
-            """;
+            """, null, "test");
         await command.ExecuteNonQueryAsync();
         var rejected = record with { PairingId = Guid.NewGuid().ToString("N") };
         try
@@ -380,7 +382,7 @@ public sealed class KoreIdEntanglementServiceTests
         }
         finally
         {
-            command.CommandText = "DROP TRIGGER test_reject_audit ON koreid.entanglement_audit; DROP FUNCTION koreid.test_reject_audit()";
+            command.CommandText = KoreDb.Sql("DROP TRIGGER test_reject_audit ON koreid.entanglement_audit; DROP FUNCTION koreid.test_reject_audit()", null, "test");
             await command.ExecuteNonQueryAsync();
         }
     }
