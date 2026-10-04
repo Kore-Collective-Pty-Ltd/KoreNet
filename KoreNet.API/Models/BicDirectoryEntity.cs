@@ -95,9 +95,9 @@ public class BicDirectoryEntity
     public int SlaPostingMaxHours { get; set; } = 4;
 
     // === OVERLAY 3: LIQUIDITY ===
-    [Column(TypeName = "numeric")] public decimal WeeklyLimit { get; set; }
-    [Column(TypeName = "numeric")] public decimal DailyLimit { get; set; }
-    [Column(TypeName = "numeric")] public decimal SingleTransactionLimit { get; set; }
+    [Column(TypeName = "decimal(38,18)")] public decimal WeeklyLimit { get; set; }
+    [Column(TypeName = "decimal(38,18)")] public decimal DailyLimit { get; set; }
+    [Column(TypeName = "decimal(38,18)")] public decimal SingleTransactionLimit { get; set; }
     public int MultiSigThreshold { get; set; } = 1;
 
     // === OVERLAY 4: FX ===
@@ -123,7 +123,7 @@ public class BicDirectoryEntity
     // === OVERLAY 7: TREASURY ===
     [MaxLength(100)] public string TreasuryDebitSource { get; set; } = string.Empty;
     [MaxLength(100)] public string TreasuryFallbackSource { get; set; } = string.Empty;
-    [Column(TypeName = "numeric")] public decimal OverdraftLimit { get; set; }
+    [Column(TypeName = "decimal(38,18)")] public decimal OverdraftLimit { get; set; }
     [MaxLength(30)] public string VaultType { get; set; } = "SOVEREIGN";
 
     // === OVERLAY 8: CARD ===

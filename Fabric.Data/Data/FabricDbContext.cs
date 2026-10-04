@@ -370,13 +370,13 @@ namespace Fabric.Data.Data
         public DbSet<ZeroTrustPolicyEntity> ZeroTrustPolicies { get; set; }
         public DbSet<SecurityEventEntity> SecurityEvents { get; set; }
         public DbSet<CredentialLifecycleEntity> CredentialLifecycleEntries { get; set; }
-        
+
         // Production Credential Registry - Regulatory licenses, SWIFT BICs, AP Numbers, Card BINs (Version 7.7.7)
         public DbSet<CredentialRegistry> CredentialRegistries { get; set; }
         public DbSet<SwiftBicConfiguration> SwiftBicConfigurations { get; set; }
         public DbSet<CardNetworkBin> CardNetworkBins { get; set; }
         public DbSet<EntityCredentialMap> EntityCredentialMaps { get; set; }
-        
+
         public DbSet<RiskAssessmentEntity> RiskAssessments { get; set; }
         public DbSet<ThreatDefenseEventEntity> ThreatDefenseEvents { get; set; }
         public DbSet<CompliancePolicyEntity> CompliancePolicies { get; set; }
@@ -480,8 +480,26 @@ namespace Fabric.Data.Data
         public DbSet<AfricanRailCrossingStateEntity> AfricanRailCrossingStates { get; set; }
         public DbSet<GatewayOverrideEntity> GatewayOverrides { get; set; }
 
+        // Tolerant parse for the free-text BankAccountPairings.Jurisdiction column
+        // (enum names, numeric strings and legacy values on both providers).
+        private static JurisdictionType ParseJurisdiction(string? value)
+            => Enum.TryParse<JurisdictionType>(value, true, out var parsed)
+                ? parsed
+                : JurisdictionType.Unknown;
+
         protected override void OnModelCreating(ModelBuilder model)
         {
+            // Provider-conditional storage types: PostgreSQL jsonb/text[] map to
+            // nvarchar(max) JSON under SQL Server (EF serialises primitive
+            // collections); unqualified entities land in the ported `fabric`
+            // schema rather than dbo.
+            var isSqlServer = Database.IsSqlServer();
+            var jsonColumnType = isSqlServer ? "nvarchar(max)" : "jsonb";
+            var textArrayColumnType = isSqlServer ? "nvarchar(max)" : "text[]";
+            var textColumnType = isSqlServer ? "nvarchar(max)" : "text";
+            if (isSqlServer)
+                model.HasDefaultSchema("fabric");
+
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
 
@@ -490,7 +508,7 @@ namespace Fabric.Data.Data
 
             model.Entity<VaultRecord>()
                 .Property(v => v.Id)
-                .HasMaxLength(34);
+                .HasMaxLength(450);
 
             // Empty-set defaults: a NULL array fails materialisation into the
             // non-nullable string[] properties and takes the whole vault list down.
@@ -508,6 +526,8 @@ namespace Fabric.Data.Data
             ConfigureStringArray(e => e.AuthorizedSigners);
             ConfigureStringArray(e => e.PairedWallets);
             ConfigureStringArray(e => e.IssuedCards);
+            ConfigureStringArray(e => e.SecondaryCustodians);
+            ConfigureStringArray(e => e.JointOwners);
             ConfigureStringArray(e => e.IntegrationTags);
 
             // ── VaultBalance ──────────────────────────────────────────────────────
@@ -559,10 +579,20 @@ namespace Fabric.Data.Data
 
             model.Entity<BankAccountPairing>()
                 .Property(e => e.AuthorizedSigners)
-                .HasColumnType("text")
+                .HasColumnType(textColumnType)
                 .HasConversion(
                     v => string.Join(",", v),
                     v => string.IsNullOrEmpty(v) ? Array.Empty<string>() : v.Split(',', StringSplitOptions.RemoveEmptyEntries));
+
+            // The live column is a free-text varchar carrying enum names, numeric
+            // strings and legacy values ("NETHERLANDS", "ZA") on both providers.
+            // Tolerant parse keeps reads alive; unmapped values surface as Unknown.
+            model.Entity<BankAccountPairing>()
+                .Property(e => e.Jurisdiction)
+                .HasMaxLength(50)
+                .HasConversion(
+                    v => v.ToString(),
+                    v => ParseJurisdiction(v));
 
             model.Entity<BankAccountPairing>()
                 .HasOne(b => b.Vault)
@@ -659,6 +689,15 @@ namespace Fabric.Data.Data
             model.Entity<CardRecord>()
                 .HasIndex(c => c.VaultId);
 
+            // Money columns are decimal/numeric on both providers; CLR stays double.
+            model.Entity<CardRecord>()
+                .Property(c => c.DailyLimit)
+                .HasConversion(v => (decimal?)v, v => (double?)v);
+
+            model.Entity<CardRecord>()
+                .Property(c => c.MonthlyLimit)
+                .HasConversion(v => (decimal?)v, v => (double?)v);
+
             model.Entity<CardVaultPairing>()
                 .ToTable("CardVaultPairings")
                 .HasKey(p => p.Id);
@@ -694,6 +733,10 @@ namespace Fabric.Data.Data
 
             model.Entity<CardTransaction>()
                 .HasIndex(t => t.CreatedAt);
+
+            model.Entity<CardTransaction>()
+                .Property(t => t.Amount)
+                .HasConversion(v => (decimal)v, v => (double)v);
 
             model.Entity<ULLComplianceBroadcastEntity>()
                 .HasKey(b => b.Id);
@@ -1696,7 +1739,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.BankCode, e.CurrentState });
                 entity.HasIndex(e => new { e.ProviderId, e.CurrentState });
                 entity.Property(e => e.Amount).HasPrecision(18, 4);
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.Property(e => e.RowVersion).IsRowVersion();
             });
 
@@ -1716,8 +1759,8 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.RuleId);
                 entity.HasIndex(e => new { e.KoreId, e.TransitionAt });
                 entity.HasIndex(e => new { e.TxnStateId, e.TransitionAt });
-                entity.Property(e => e.SnapshotJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.SnapshotJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.TxnState)
                     .WithMany()
                     .HasForeignKey(e => e.TxnStateId)
@@ -1742,8 +1785,8 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.Status, e.NextRetryAt });
                 entity.HasIndex(e => new { e.EventType, e.KoreId });
                 entity.HasIndex(e => new { e.KoreId, e.ReceivedAt });
-                entity.Property(e => e.PayloadJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.PayloadJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.Property(e => e.RowVersion).IsRowVersion();
             });
 
@@ -1772,14 +1815,14 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.IsActive);
                 entity.HasIndex(e => e.FeedType);
                 entity.HasIndex(e => new { e.BankCode, e.IsActive });
-                entity.Property(e => e.CorrelationOrderJson).HasColumnType("jsonb");
-                entity.Property(e => e.ParsingRegexJson).HasColumnType("jsonb");
-                entity.Property(e => e.EscalationMatrixJson).HasColumnType("jsonb");
-                entity.Property(e => e.SupportedCurrenciesJson).HasColumnType("jsonb");
-                entity.Property(e => e.NotificationChannelsJson).HasColumnType("jsonb");
-                entity.Property(e => e.OperationsHoursJson).HasColumnType("jsonb");
-                entity.Property(e => e.HolidayCalendarJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.CorrelationOrderJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ParsingRegexJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.EscalationMatrixJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.SupportedCurrenciesJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.NotificationChannelsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.OperationsHoursJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.HolidayCalendarJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.Property(e => e.MaxTransactionAmount).HasPrecision(18, 4);
                 entity.Property(e => e.DailyLimit).HasPrecision(18, 4);
                 entity.Property(e => e.RowVersion).IsRowVersion();
@@ -1798,7 +1841,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.BankCode, e.AccountNumber }).IsUnique();
                 entity.HasIndex(e => new { e.BankProfileId, e.AccountNumber });
                 entity.Property(e => e.LastClosingBalance).HasPrecision(18, 4);
-                entity.Property(e => e.CursorMetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.CursorMetadataJson).HasColumnType(jsonColumnType);
                 entity.Property(e => e.RowVersion).IsRowVersion();
                 entity.HasOne(e => e.BankProfile)
                     .WithMany()
@@ -1820,15 +1863,15 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.EffectiveUntil);
                 entity.HasIndex(e => new { e.IsEnabled, e.Priority });
                 entity.HasIndex(e => new { e.RuleCategory, e.IsEnabled });
-                entity.Property(e => e.TriggerEventTypesJson).HasColumnType("jsonb");
-                entity.Property(e => e.ConditionParametersJson).HasColumnType("jsonb");
-                entity.Property(e => e.ActionParametersJson).HasColumnType("jsonb");
-                entity.Property(e => e.BankCodesJson).HasColumnType("jsonb");
-                entity.Property(e => e.ProviderIdsJson).HasColumnType("jsonb");
-                entity.Property(e => e.CurrenciesJson).HasColumnType("jsonb");
-                entity.Property(e => e.ApprovalRolesJson).HasColumnType("jsonb");
-                entity.Property(e => e.NotificationChannelsJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.TriggerEventTypesJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ConditionParametersJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ActionParametersJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.BankCodesJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ProviderIdsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.CurrenciesJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ApprovalRolesJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.NotificationChannelsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.Property(e => e.MinAmount).HasPrecision(18, 4);
                 entity.Property(e => e.MaxAmount).HasPrecision(18, 4);
                 entity.Property(e => e.RowVersion).IsRowVersion();
@@ -1852,10 +1895,10 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.CreatedFreezeId);
                 entity.HasIndex(e => new { e.RuleId, e.EvaluatedAt });
                 entity.HasIndex(e => new { e.KoreId, e.EvaluatedAt });
-                entity.Property(e => e.ConditionEvaluationJson).HasColumnType("jsonb");
-                entity.Property(e => e.ActionOutputJson).HasColumnType("jsonb");
-                entity.Property(e => e.NotificationsSentJson).HasColumnType("jsonb");
-                entity.Property(e => e.ExecutionContextJson).HasColumnType("jsonb");
+                entity.Property(e => e.ConditionEvaluationJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ActionOutputJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.NotificationsSentJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ExecutionContextJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.Rule)
                     .WithMany()
                     .HasForeignKey(e => e.RuleId)
@@ -2105,12 +2148,12 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.RequestedByUserId);
                 entity.HasIndex(e => new { e.Status, e.ExpiresAt });
                 entity.HasIndex(e => new { e.ApprovalType, e.Status });
-                entity.Property(e => e.ApprovalChainJson).HasColumnType("jsonb");
-                entity.Property(e => e.ContextJson).HasColumnType("jsonb");
-                entity.Property(e => e.SupportingDocumentsJson).HasColumnType("jsonb");
-                entity.Property(e => e.ResubmitRequirementsJson).HasColumnType("jsonb");
-                entity.Property(e => e.ConditionsJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.ApprovalChainJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ContextJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.SupportingDocumentsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ResubmitRequirementsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ConditionsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.Property(e => e.Amount).HasPrecision(18, 4);
                 entity.Property(e => e.RowVersion).IsRowVersion();
             });
@@ -2127,7 +2170,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.ProcessedAt);
                 entity.HasIndex(e => new { e.ApprovalRequestId, e.StepNumber }).IsUnique();
                 entity.HasIndex(e => new { e.RequiredRole, e.Status });
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.ApprovalRequest)
                     .WithMany()
                     .HasForeignKey(e => e.ApprovalRequestId)
@@ -2145,7 +2188,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.ActionTimestamp);
                 entity.HasIndex(e => e.BlockchainAnchorTx);
                 entity.HasIndex(e => new { e.ApprovalRequestId, e.SequenceNumber }).IsUnique();
-                entity.Property(e => e.DataSnapshotJson).HasColumnType("jsonb");
+                entity.Property(e => e.DataSnapshotJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.ApprovalRequest)
                     .WithMany()
                     .HasForeignKey(e => e.ApprovalRequestId)
@@ -2175,10 +2218,10 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.ExpiresAt);
                 entity.HasIndex(e => e.BlockchainAnchorTx);
                 entity.HasIndex(e => new { e.PackType, e.CreatedAt });
-                entity.Property(e => e.ContentsManifestJson).HasColumnType("jsonb");
-                entity.Property(e => e.AuthorizedUsersJson).HasColumnType("jsonb");
-                entity.Property(e => e.AccessLogJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.ContentsManifestJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.AuthorizedUsersJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.AccessLogJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.Property(e => e.RowVersion).IsRowVersion();
             });
 
@@ -2202,10 +2245,10 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.Status, e.ScheduledAt });
                 entity.HasIndex(e => new { e.Status, e.NextRetryAt });
                 entity.HasIndex(e => new { e.Channel, e.Status });
-                entity.Property(e => e.TemplateDataJson).HasColumnType("jsonb");
-                entity.Property(e => e.ExternalResponseJson).HasColumnType("jsonb");
-                entity.Property(e => e.AttachmentsJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.TemplateDataJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ExternalResponseJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.AttachmentsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.Property(e => e.RowVersion).IsRowVersion();
             });
 
@@ -2230,10 +2273,10 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.EscalationType, e.EscalatedAt });
                 entity.HasIndex(e => new { e.Resolved, e.EscalatedAt });
                 entity.HasIndex(e => new { e.NewLevel, e.Resolved });
-                entity.Property(e => e.NotificationsSentJson).HasColumnType("jsonb");
-                entity.Property(e => e.ActionsTakenJson).HasColumnType("jsonb");
-                entity.Property(e => e.ContextSnapshotJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.NotificationsSentJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ActionsTakenJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ContextSnapshotJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.Property(e => e.Amount).HasPrecision(18, 4);
                 entity.HasOne(e => e.TxnState)
                     .WithMany()
@@ -2256,7 +2299,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.CurrentState, e.IsFrozen });
                 entity.HasIndex(e => new { e.Rail, e.CurrentState });
                 entity.Property(e => e.Amount).HasPrecision(20, 2);
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
             });
 
             // Post-Settlement Control: SettlementConfirmation entity configuration
@@ -2272,7 +2315,7 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.SettlementAmount).HasPrecision(20, 2);
                 entity.Property(e => e.ExchangeRate).HasPrecision(18, 8);
                 entity.Property(e => e.Fees).HasPrecision(18, 2);
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.Payment)
                     .WithMany()
                     .HasForeignKey(e => e.PaymentId)
@@ -2289,7 +2332,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.AckAt);
                 entity.HasIndex(e => e.AckStatus);
                 entity.HasIndex(e => new { e.PaymentId, e.AckStatus });
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.Payment)
                     .WithMany()
                     .HasForeignKey(e => e.PaymentId)
@@ -2305,7 +2348,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.IsCustomerVisible);
                 entity.HasIndex(e => e.LastCheckedAt);
                 entity.HasIndex(e => new { e.PaymentId, e.IsCustomerVisible });
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.Payment)
                     .WithMany()
                     .HasForeignKey(e => e.PaymentId)
@@ -2323,8 +2366,8 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.ToState);
                 entity.HasIndex(e => new { e.PaymentId, e.At });
                 entity.HasIndex(e => new { e.FromState, e.ToState });
-                entity.Property(e => e.EvidenceRefs).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.EvidenceRefs).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.Payment)
                     .WithMany()
                     .HasForeignKey(e => e.PaymentId)
@@ -2344,8 +2387,8 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.SlaDeadline);
                 entity.HasIndex(e => new { e.Status, e.TriggerType });
                 entity.HasIndex(e => new { e.PaymentId, e.Status });
-                entity.Property(e => e.Payload).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.Payload).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.Payment)
                     .WithMany()
                     .HasForeignKey(e => e.PaymentId)
@@ -2364,7 +2407,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.TriggerId);
                 entity.HasIndex(e => new { e.PaymentId, e.Status });
                 entity.HasIndex(e => new { e.Level, e.Status });
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.Payment)
                     .WithMany()
                     .HasForeignKey(e => e.PaymentId)
@@ -2427,10 +2470,10 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.SlaDeadlineAt, e.Tier });
                 // Property configurations
                 entity.Property(e => e.Amount).HasPrecision(18, 4);
-                entity.Property(e => e.AckTypesSeen).HasColumnType("text[]");
-                entity.Property(e => e.RiskFlags).HasColumnType("text[]");
-                entity.Property(e => e.EvidencePackUris).HasColumnType("text[]");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.AckTypesSeen).HasColumnType(textArrayColumnType);
+                entity.Property(e => e.RiskFlags).HasColumnType(textArrayColumnType);
+                entity.Property(e => e.EvidencePackUris).HasColumnType(textArrayColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.Property(e => e.RowVersion).IsRowVersion();
             });
 
@@ -2451,7 +2494,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.Tier, e.Timestamp });
                 entity.HasIndex(e => new { e.Action, e.Outcome });
                 // Property configurations
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 // Configure relationship to TransactionCase using KoreId as the principal key
                 entity.HasOne(e => e.TransactionCase)
                     .WithMany()
@@ -2603,14 +2646,14 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.ContactlessPerTransactionLimit).HasPrecision(18, 2);
                 entity.Property(e => e.ContactlessDailyLimit).HasPrecision(18, 2);
                 entity.Property(e => e.InternationalDailyLimit).HasPrecision(18, 2);
-                entity.Property(e => e.MccAllowlistJson).HasColumnType("jsonb");
-                entity.Property(e => e.MccBlocklistJson).HasColumnType("jsonb");
-                entity.Property(e => e.MerchantAllowlistJson).HasColumnType("jsonb");
-                entity.Property(e => e.MerchantBlocklistJson).HasColumnType("jsonb");
-                entity.Property(e => e.GeoRulesJson).HasColumnType("jsonb");
-                entity.Property(e => e.VelocityRulesJson).HasColumnType("jsonb");
-                entity.Property(e => e.TimeBasedRulesJson).HasColumnType("jsonb");
-                entity.Property(e => e.RiskRulesJson).HasColumnType("jsonb");
+                entity.Property(e => e.MccAllowlistJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MccBlocklistJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MerchantAllowlistJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MerchantBlocklistJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.GeoRulesJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.VelocityRulesJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.TimeBasedRulesJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.RiskRulesJson).HasColumnType(jsonColumnType);
             });
 
             // CardIssuanceAuditEvent entity configuration (IMMUTABLE)
@@ -2635,11 +2678,11 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.ProgramCode, e.EventType });
                 entity.HasIndex(e => new { e.VaultId, e.EventType });
                 entity.HasIndex(e => new { e.IssuedCardId, e.EventType });
-                entity.Property(e => e.PayloadJson).HasColumnType("jsonb");
-                entity.Property(e => e.PreviousStateJson).HasColumnType("jsonb");
-                entity.Property(e => e.NewStateJson).HasColumnType("jsonb");
-                entity.Property(e => e.RiskFactorsJson).HasColumnType("jsonb");
-                entity.Property(e => e.ComplianceFlagsJson).HasColumnType("jsonb");
+                entity.Property(e => e.PayloadJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.PreviousStateJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.NewStateJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.RiskFactorsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ComplianceFlagsJson).HasColumnType(jsonColumnType);
             });
 
             // Settlement Authority Event entity configuration
@@ -3100,7 +3143,7 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.ExpectedGrossAmount).HasPrecision(20, 4);
                 entity.Property(e => e.ExpectedNetAmount).HasPrecision(20, 4);
                 entity.Property(e => e.TotalFees).HasPrecision(18, 4);
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
             });
 
             // External Event entity configuration (append-only log)
@@ -3117,9 +3160,9 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.Source, e.EventType });
                 entity.HasIndex(e => new { e.Source, e.ReceivedAt });
                 entity.Property(e => e.Amount).HasPrecision(20, 4);
-                entity.Property(e => e.RawPayload).HasColumnType("jsonb");
-                entity.Property(e => e.NormalizedPayload).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.RawPayload).HasColumnType(jsonColumnType);
+                entity.Property(e => e.NormalizedPayload).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
             });
 
             // Artifact Link entity configuration (many-to-many mapping)
@@ -3135,8 +3178,8 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.PaymentId, e.ExternalEventId }).IsUnique();
                 entity.Property(e => e.ConfidenceScore).HasPrecision(5, 4);
                 entity.Property(e => e.AmountVariance).HasPrecision(20, 4);
-                entity.Property(e => e.MatchedValuesJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.MatchedValuesJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.Payment)
                     .WithMany(p => p.ArtifactLinks)
                     .HasForeignKey(e => e.PaymentId)
@@ -3166,9 +3209,9 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.ExpectedAmount).HasPrecision(20, 4);
                 entity.Property(e => e.ActualAmount).HasPrecision(20, 4);
                 entity.Property(e => e.AmountVariance).HasPrecision(20, 4);
-                entity.Property(e => e.EvidenceBundleJson).HasColumnType("jsonb");
-                entity.Property(e => e.AuditTrailJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.EvidenceBundleJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.AuditTrailJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.Payment)
                     .WithMany(p => p.ReconciliationBreaks)
                     .HasForeignKey(e => e.PaymentId)
@@ -3185,7 +3228,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.EventType);
                 entity.HasIndex(e => e.FirstSeenAt);
                 entity.HasIndex(e => new { e.Source, e.EventType });
-                entity.Property(e => e.KeyComponentsJson).HasColumnType("jsonb");
+                entity.Property(e => e.KeyComponentsJson).HasColumnType(jsonColumnType);
             });
 
             // Evidence Bundle entity configuration
@@ -3198,20 +3241,20 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.CreatedAt);
                 entity.HasIndex(e => e.ExportedForAudit);
                 entity.HasIndex(e => e.ExportedForRegulator);
-                entity.Property(e => e.ExternalEventsJson).HasColumnType("jsonb");
-                entity.Property(e => e.SettlementConfirmationsJson).HasColumnType("jsonb");
-                entity.Property(e => e.StatementLinesJson).HasColumnType("jsonb");
-                entity.Property(e => e.GlPostingsJson).HasColumnType("jsonb");
-                entity.Property(e => e.SubledgerPostingsJson).HasColumnType("jsonb");
-                entity.Property(e => e.MatchingDecisionsJson).HasColumnType("jsonb");
-                entity.Property(e => e.BreakHistoryJson).HasColumnType("jsonb");
-                entity.Property(e => e.StateTransitionsJson).HasColumnType("jsonb");
-                entity.Property(e => e.ReversalsJson).HasColumnType("jsonb");
-                entity.Property(e => e.ComplianceChecksJson).HasColumnType("jsonb");
-                entity.Property(e => e.RiskAssessmentsJson).HasColumnType("jsonb");
-                entity.Property(e => e.TimelineJson).HasColumnType("jsonb");
-                entity.Property(e => e.SummaryJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.ExternalEventsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.SettlementConfirmationsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.StatementLinesJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.GlPostingsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.SubledgerPostingsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MatchingDecisionsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.BreakHistoryJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.StateTransitionsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ReversalsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ComplianceChecksJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.RiskAssessmentsJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.TimelineJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.SummaryJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.Payment)
                     .WithMany()
                     .HasForeignKey(e => e.PaymentId)
@@ -3230,8 +3273,8 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.RecoveryConfirmed);
                 entity.Property(e => e.OriginalAmount).HasPrecision(20, 4);
                 entity.Property(e => e.RecoveredAmount).HasPrecision(20, 4);
-                entity.Property(e => e.RecoveryEvidenceJson).HasColumnType("jsonb");
-                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.Property(e => e.RecoveryEvidenceJson).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MetadataJson).HasColumnType(jsonColumnType);
                 entity.HasOne(e => e.OriginalPayment)
                     .WithMany()
                     .HasForeignKey(e => e.OriginalPaymentId)
@@ -3255,16 +3298,16 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.JurisdictionCountry).HasMaxLength(4);
                 entity.Property(e => e.HeadquartersAddress).HasMaxLength(512);
                 entity.Property(e => e.Website).HasMaxLength(256);
-                entity.Property(e => e.RailsCapabilities).HasColumnType("jsonb");
-                entity.Property(e => e.ContactMatrix).HasColumnType("jsonb");
-                entity.Property(e => e.ComplianceStack).HasColumnType("jsonb");
-                entity.Property(e => e.IpRanges).HasColumnType("jsonb");
-                entity.Property(e => e.RequestedModules).HasColumnType("jsonb");
-                entity.Property(e => e.Documents).HasColumnType("jsonb");
+                entity.Property(e => e.RailsCapabilities).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ContactMatrix).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ComplianceStack).HasColumnType(jsonColumnType);
+                entity.Property(e => e.IpRanges).HasColumnType(jsonColumnType);
+                entity.Property(e => e.RequestedModules).HasColumnType(jsonColumnType);
+                entity.Property(e => e.Documents).HasColumnType(jsonColumnType);
                 entity.Property(e => e.RiskScore).HasColumnType("decimal(5,2)");
                 entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("draft");
                 entity.Property(e => e.ValidationResult).HasMaxLength(64);
-                entity.Property(e => e.ValidationDetails).HasColumnType("jsonb");
+                entity.Property(e => e.ValidationDetails).HasColumnType(jsonColumnType);
                 entity.Property(e => e.IdempotencyKey).HasMaxLength(128);
                 entity.Property(e => e.SubmittedByEmail).HasMaxLength(256);
                 entity.Property(e => e.SubmittedByName).HasMaxLength(256);
@@ -3318,7 +3361,7 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.ApplicationId).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.EventType).HasMaxLength(128);
                 entity.Property(e => e.Actor).HasMaxLength(256);
-                entity.Property(e => e.EventData).HasColumnType("jsonb");
+                entity.Property(e => e.EventData).HasColumnType(jsonColumnType);
                 entity.Property(e => e.IpAddress).HasMaxLength(64);
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.ApplicationId);
@@ -3336,11 +3379,11 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.PrimaryDomain).HasMaxLength(256).IsRequired();
                 entity.Property(e => e.AdminDomain).HasMaxLength(256).IsRequired();
                 entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("pending");
-                entity.Property(e => e.DirectoryListing).HasColumnType("jsonb");
-                entity.Property(e => e.OnboardingPortals).HasColumnType("jsonb");
-                entity.Property(e => e.DnsRecords).HasColumnType("jsonb");
-                entity.Property(e => e.TlsCertificates).HasColumnType("jsonb");
-                entity.Property(e => e.IngressConfig).HasColumnType("jsonb");
+                entity.Property(e => e.DirectoryListing).HasColumnType(jsonColumnType);
+                entity.Property(e => e.OnboardingPortals).HasColumnType(jsonColumnType);
+                entity.Property(e => e.DnsRecords).HasColumnType(jsonColumnType);
+                entity.Property(e => e.TlsCertificates).HasColumnType(jsonColumnType);
+                entity.Property(e => e.IngressConfig).HasColumnType(jsonColumnType);
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.ApplicationId).IsUnique();
                 entity.HasIndex(e => e.BankSlug).IsUnique();
@@ -3356,10 +3399,10 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.CredentialType).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.AdminEmail).HasMaxLength(256).IsRequired();
                 entity.Property(e => e.AdminName).HasMaxLength(256);
-                entity.Property(e => e.JwtConfig).HasColumnType("jsonb");
-                entity.Property(e => e.MtlsCertificateInfo).HasColumnType("jsonb");
-                entity.Property(e => e.LickSignatureConfig).HasColumnType("jsonb");
-                entity.Property(e => e.IpAllowlist).HasColumnType("jsonb");
+                entity.Property(e => e.JwtConfig).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MtlsCertificateInfo).HasColumnType(jsonColumnType);
+                entity.Property(e => e.LickSignatureConfig).HasColumnType(jsonColumnType);
+                entity.Property(e => e.IpAllowlist).HasColumnType(jsonColumnType);
                 entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("active");
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.TenantId);
@@ -3376,9 +3419,9 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.RailType).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.RailName).HasMaxLength(128).IsRequired();
                 entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("provisioning");
-                entity.Property(e => e.ConnectionConfig).HasColumnType("jsonb");
-                entity.Property(e => e.Capabilities).HasColumnType("jsonb");
-                entity.Property(e => e.SyncState).HasColumnType("jsonb");
+                entity.Property(e => e.ConnectionConfig).HasColumnType(jsonColumnType);
+                entity.Property(e => e.Capabilities).HasColumnType(jsonColumnType);
+                entity.Property(e => e.SyncState).HasColumnType(jsonColumnType);
                 entity.Property(e => e.LastSyncStatus).HasMaxLength(64);
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.TenantId);
@@ -3393,12 +3436,12 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.ConfigId).HasMaxLength(64);
                 entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.RailId).HasMaxLength(64).IsRequired();
-                entity.Property(e => e.SettlementWindows).HasColumnType("jsonb");
-                entity.Property(e => e.CutoffTimes).HasColumnType("jsonb");
-                entity.Property(e => e.CurrencyMappings).HasColumnType("jsonb");
-                entity.Property(e => e.CounterpartyMappings).HasColumnType("jsonb");
-                entity.Property(e => e.RoutingLogic).HasColumnType("jsonb");
-                entity.Property(e => e.CapabilityFlags).HasColumnType("jsonb");
+                entity.Property(e => e.SettlementWindows).HasColumnType(jsonColumnType);
+                entity.Property(e => e.CutoffTimes).HasColumnType(jsonColumnType);
+                entity.Property(e => e.CurrencyMappings).HasColumnType(jsonColumnType);
+                entity.Property(e => e.CounterpartyMappings).HasColumnType(jsonColumnType);
+                entity.Property(e => e.RoutingLogic).HasColumnType(jsonColumnType);
+                entity.Property(e => e.CapabilityFlags).HasColumnType(jsonColumnType);
                 entity.Property(e => e.DefaultCurrency).HasMaxLength(16);
                 entity.Property(e => e.SettlementMode).HasMaxLength(64);
                 entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("active");
@@ -3415,11 +3458,11 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.ConfigType).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.ConfigKey).HasMaxLength(256).IsRequired();
-                entity.Property(e => e.ConfigValue).HasColumnType("jsonb");
+                entity.Property(e => e.ConfigValue).HasColumnType(jsonColumnType);
                 entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("active");
                 entity.Property(e => e.ModifiedBy).HasMaxLength(256);
                 entity.Property(e => e.ChangeReason).HasMaxLength(512);
-                entity.Property(e => e.PreviousValue).HasColumnType("jsonb");
+                entity.Property(e => e.PreviousValue).HasColumnType(jsonColumnType);
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.TenantId);
                 entity.HasIndex(e => new { e.TenantId, e.ConfigType, e.ConfigKey });
@@ -3436,9 +3479,9 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.ModuleType).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.Version).HasMaxLength(32);
                 entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("registered");
-                entity.Property(e => e.Configuration).HasColumnType("jsonb");
-                entity.Property(e => e.Metrics).HasColumnType("jsonb");
-                entity.Property(e => e.HealthStatus).HasColumnType("jsonb");
+                entity.Property(e => e.Configuration).HasColumnType(jsonColumnType);
+                entity.Property(e => e.Metrics).HasColumnType(jsonColumnType);
+                entity.Property(e => e.HealthStatus).HasColumnType(jsonColumnType);
                 entity.Property(e => e.Endpoint).HasMaxLength(256);
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.TenantId);
@@ -3455,9 +3498,9 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.ReportName).HasMaxLength(128).IsRequired();
                 entity.Property(e => e.ReportType).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.Schedule).HasMaxLength(64);
-                entity.Property(e => e.Recipients).HasColumnType("jsonb");
-                entity.Property(e => e.Filters).HasColumnType("jsonb");
-                entity.Property(e => e.Parameters).HasColumnType("jsonb");
+                entity.Property(e => e.Recipients).HasColumnType(jsonColumnType);
+                entity.Property(e => e.Filters).HasColumnType(jsonColumnType);
+                entity.Property(e => e.Parameters).HasColumnType(jsonColumnType);
                 entity.Property(e => e.OutputFormat).HasMaxLength(32);
                 entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("active");
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
@@ -3495,8 +3538,8 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.Priority).HasMaxLength(32);
                 entity.Property(e => e.EscalatedTo).HasMaxLength(256);
                 entity.Property(e => e.Subject).HasMaxLength(512);
-                entity.Property(e => e.Tags).HasColumnType("jsonb");
-                entity.Property(e => e.RbacContext).HasColumnType("jsonb");
+                entity.Property(e => e.Tags).HasColumnType(jsonColumnType);
+                entity.Property(e => e.RbacContext).HasColumnType(jsonColumnType);
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.TenantId);
                 entity.HasIndex(e => e.Persona);
@@ -3511,8 +3554,8 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.ConversationId).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.SenderId).HasMaxLength(256).IsRequired();
                 entity.Property(e => e.SenderType).HasMaxLength(32).IsRequired();
-                entity.Property(e => e.Attachments).HasColumnType("jsonb");
-                entity.Property(e => e.Metadata).HasColumnType("jsonb");
+                entity.Property(e => e.Attachments).HasColumnType(jsonColumnType);
+                entity.Property(e => e.Metadata).HasColumnType(jsonColumnType);
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.ConversationId);
             });
@@ -3529,8 +3572,8 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.TargetUnit).HasMaxLength(16);
                 entity.Property(e => e.CurrentValue).HasColumnType("decimal(10,4)");
                 entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("healthy");
-                entity.Property(e => e.AlertConfig).HasColumnType("jsonb");
-                entity.Property(e => e.ErrorBudget).HasColumnType("jsonb");
+                entity.Property(e => e.AlertConfig).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ErrorBudget).HasColumnType(jsonColumnType);
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.TenantId);
                 entity.HasIndex(e => e.ServiceName);
@@ -3546,7 +3589,7 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.ServiceName).HasMaxLength(128).IsRequired();
                 entity.Property(e => e.MetricName).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.Value).HasColumnType("decimal(18,6)");
-                entity.Property(e => e.Labels).HasColumnType("jsonb");
+                entity.Property(e => e.Labels).HasColumnType(jsonColumnType);
                 entity.HasIndex(e => new { e.TenantId, e.ServiceName, e.RecordedAt });
             });
 
@@ -3565,11 +3608,11 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.ObservabilityScore).HasColumnType("decimal(5,2)");
                 entity.Property(e => e.AutomationScore).HasColumnType("decimal(5,2)");
                 entity.Property(e => e.ResilienceScore).HasColumnType("decimal(5,2)");
-                entity.Property(e => e.DimensionDetails).HasColumnType("jsonb");
-                entity.Property(e => e.Roadmap).HasColumnType("jsonb");
-                entity.Property(e => e.QuickWins).HasColumnType("jsonb");
-                entity.Property(e => e.MediumUpgrades).HasColumnType("jsonb");
-                entity.Property(e => e.ArchitectureUpgrades).HasColumnType("jsonb");
+                entity.Property(e => e.DimensionDetails).HasColumnType(jsonColumnType);
+                entity.Property(e => e.Roadmap).HasColumnType(jsonColumnType);
+                entity.Property(e => e.QuickWins).HasColumnType(jsonColumnType);
+                entity.Property(e => e.MediumUpgrades).HasColumnType(jsonColumnType);
+                entity.Property(e => e.ArchitectureUpgrades).HasColumnType(jsonColumnType);
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.TenantId);
                 entity.HasIndex(e => e.RailId);
@@ -3586,9 +3629,9 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.EntityId).HasMaxLength(64).IsRequired();
                 entity.Property(e => e.EventType).HasMaxLength(128).IsRequired();
                 entity.Property(e => e.Actor).HasMaxLength(256).IsRequired();
-                entity.Property(e => e.EventData).HasColumnType("jsonb");
-                entity.Property(e => e.PreviousState).HasColumnType("jsonb");
-                entity.Property(e => e.NewState).HasColumnType("jsonb");
+                entity.Property(e => e.EventData).HasColumnType(jsonColumnType);
+                entity.Property(e => e.PreviousState).HasColumnType(jsonColumnType);
+                entity.Property(e => e.NewState).HasColumnType(jsonColumnType);
                 entity.Property(e => e.IpAddress).HasMaxLength(64);
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.TenantId);
@@ -3596,6 +3639,43 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.EventType);
                 entity.HasIndex(e => e.OccurredAt);
             });
+
+            if (isSqlServer)
+            {
+                // Post-pass: entities also pin PostgreSQL store types via
+                // [Column(TypeName=...)] attributes and fluent calls outside this
+                // method. Rewrite any that remain to SqlServer equivalents.
+                foreach (var entityType in model.Model.GetEntityTypes())
+                foreach (var property in entityType.GetProperties())
+                {
+                    var columnType = property.GetColumnType();
+                    var mapped = columnType switch
+                    {
+                        "jsonb" or "text" or "text[]" => "nvarchar(max)",
+                        "uuid" => "uniqueidentifier",
+                        "timestamptz" or "timestamp with time zone" or "timestamp without time zone" => "datetime2",
+                        "bytea" => "varbinary(max)",
+                        _ => columnType
+                    };
+                    if (!string.Equals(mapped, columnType, StringComparison.Ordinal))
+                        property.SetColumnType(mapped);
+                }
+
+                // SQL Server rejects cascade/set-null referential actions that
+                // produce cycles or multiple cascade paths (PostgreSQL allows
+                // them). Map to the Client* behaviours: EF still performs the
+                // cascade/null fixup on tracked entities while the database
+                // keeps plain referential integrity (fail-closed deletes).
+                foreach (var fk in model.Model.GetEntityTypes().SelectMany(e => e.GetDeclaredForeignKeys()))
+                {
+                    fk.DeleteBehavior = fk.DeleteBehavior switch
+                    {
+                        DeleteBehavior.Cascade => DeleteBehavior.ClientCascade,
+                        DeleteBehavior.SetNull => DeleteBehavior.ClientSetNull,
+                        _ => fk.DeleteBehavior
+                    };
+                }
+            }
         }
     }
 }
