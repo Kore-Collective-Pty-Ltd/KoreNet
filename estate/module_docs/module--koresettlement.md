@@ -1,6 +1,6 @@
 # KoreSettlement
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T21:27:07.639875+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T22:06:04.814395+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -12,7 +12,7 @@
 | Family | KoreNet |
 | Path | `KoreSettlement` |
 | Files / size | 3 / 9126 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | settlement-card-rails |
 | OmegaFinal mechanism | k8s workload (observed) |

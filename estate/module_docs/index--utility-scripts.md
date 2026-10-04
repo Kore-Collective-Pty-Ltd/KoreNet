@@ -1,5 +1,5 @@
 # Root Utility Scripts
-> GENERATED index — 2026-10-04T21:27:07.639875+00:00. 4148 loose scripts at repo root, catalogued as utility-script units.
+> GENERATED index — 2026-10-04T22:06:04.814395+00:00. 4148 loose scripts at repo root, catalogued as utility-script units.
 
 | Module ID | Script | Syntax |
 |---|---|---|

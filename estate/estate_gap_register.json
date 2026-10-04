@@ -1,15 +1,15 @@
 {
  "schema": "korenet.estate-gap-register/v1",
- "generated": "2026-10-04T21:27:07.639875+00:00",
+ "generated": "2026-10-04T22:06:04.814395+00:00",
  "counts": {
-  "total": 236,
+  "total": 183,
   "bySeverity": {
    "high": 13,
-   "medium": 223
+   "medium": 170
   },
   "byGap": {
    "missing-connected": 8,
-   "missing-deployed": 206,
+   "missing-deployed": 153,
    "missing-observable": 9,
    "missing-secured": 13
   }
@@ -160,14 +160,6 @@
    "path": ".github/agents/deployer-agent.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00894",
-   "name": "emperor-satoshi",
-   "kind": "fleet-agent",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": ".github/agents/emperor-satoshi.agent.md"
-  },
-  {
    "moduleId": "KORE-MOD-00895",
    "name": "eternal-dragon-kingdom",
    "kind": "fleet-agent",
@@ -206,14 +198,6 @@
    "gap": "missing-deployed",
    "severity": "medium",
    "path": ".github/agents/hydration-agent.agent.md"
-  },
-  {
-   "moduleId": "KORE-MOD-00902",
-   "name": "inspector-gadget",
-   "kind": "fleet-agent",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": ".github/agents/inspector-gadget.agent.md"
   },
   {
    "moduleId": "KORE-MOD-00903",
@@ -368,14 +352,6 @@
    "path": ".github/agents/smart-contract-auditor.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-00928",
-   "name": "sniff-sniff",
-   "kind": "fleet-agent",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": ".github/agents/sniff-sniff.agent.md"
-  },
-  {
    "moduleId": "KORE-MOD-00929",
    "name": "sovereign-cloud",
    "kind": "fleet-agent",
@@ -456,46 +432,6 @@
    "path": ".github/agents/worker-swarm.agent.md"
   },
   {
-   "moduleId": "KORE-MOD-01008",
-   "name": "AdminPortal",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "AdminPortal"
-  },
-  {
-   "moduleId": "KORE-MOD-01009",
-   "name": "AfricanAI.Engine",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "AfricanAI.Engine"
-  },
-  {
-   "moduleId": "KORE-MOD-01012",
-   "name": "AtomicSettlement.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "AtomicSettlement.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01017",
-   "name": "BankOnboarding.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "BankOnboarding.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01024",
-   "name": "BridgeDeployment.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "BridgeDeployment.Module"
-  },
-  {
    "moduleId": "KORE-MOD-01026",
    "name": "CardManagementPortal.Module",
    "kind": "module",
@@ -510,14 +446,6 @@
    "gap": "missing-deployed",
    "severity": "medium",
    "path": "CelestialQuantumOrchestrator.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01030",
-   "name": "ChainDeployment.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "ChainDeployment.Module"
   },
   {
    "moduleId": "KORE-MOD-01031",
@@ -560,36 +488,12 @@
    "path": "Complete_Investec_Deliverables_Final"
   },
   {
-   "moduleId": "KORE-MOD-01036",
-   "name": "CorridorManagement.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "CorridorManagement.Module"
-  },
-  {
    "moduleId": "KORE-MOD-01037",
    "name": "CredentialLifecycle.Host",
    "kind": "module",
    "gap": "missing-deployed",
    "severity": "medium",
    "path": "CredentialLifecycle.Host"
-  },
-  {
-   "moduleId": "KORE-MOD-01039",
-   "name": "DeadManSwitch.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "DeadManSwitch.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01040",
-   "name": "DeploymentOrchestrator.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "DeploymentOrchestrator.Module"
   },
   {
    "moduleId": "KORE-MOD-01043",
@@ -606,46 +510,6 @@
    "gap": "missing-deployed",
    "severity": "medium",
    "path": "EdgeNode.Service"
-  },
-  {
-   "moduleId": "KORE-MOD-01046",
-   "name": "EmiratesIslamicBank.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "EmiratesIslamicBank.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01047",
-   "name": "EmperorSatoshi.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "EmperorSatoshi.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01050",
-   "name": "EscrowWebhook.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "EscrowWebhook.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01051",
-   "name": "EternalDragon.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "EternalDragon.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01052",
-   "name": "EternalGateway.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "EternalGateway.Module"
   },
   {
    "moduleId": "KORE-MOD-01054",
@@ -704,46 +568,6 @@
    "path": "ITT-Transmission-Settlement-Escrow"
   },
   {
-   "moduleId": "KORE-MOD-01084",
-   "name": "InternationalReceptors.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "InternationalReceptors.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01085",
-   "name": "JPM.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "JPM.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01086",
-   "name": "JPMPrimevalSource.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "JPMPrimevalSource.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01090",
-   "name": "KMA.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "KMA.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01093",
-   "name": "KoreAegis.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "KoreAegis.Module"
-  },
-  {
    "moduleId": "KORE-MOD-01094",
    "name": "KoreApprovals.Module",
    "kind": "module",
@@ -774,14 +598,6 @@
    "gap": "missing-deployed",
    "severity": "medium",
    "path": "KoreConsensus.Rootmetric"
-  },
-  {
-   "moduleId": "KORE-MOD-01108",
-   "name": "KoreDiplomat.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "KoreDiplomat.Module"
   },
   {
    "moduleId": "KORE-MOD-01110",
@@ -830,14 +646,6 @@
    "gap": "missing-deployed",
    "severity": "medium",
    "path": "KoreNet.API.HealthProbe"
-  },
-  {
-   "moduleId": "KORE-MOD-01125",
-   "name": "KoreNet.AccountsOrchestrator.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "KoreNet.AccountsOrchestrator.Module"
   },
   {
    "moduleId": "KORE-MOD-01132",
@@ -904,14 +712,6 @@
    "path": "KoreNet.Platform.Host"
   },
   {
-   "moduleId": "KORE-MOD-01145",
-   "name": "KoreNet.SAPaymentVisibility.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "KoreNet.SAPaymentVisibility.Module"
-  },
-  {
    "moduleId": "KORE-MOD-01149",
    "name": "KoreNet.StripeWebhook",
    "kind": "module",
@@ -960,14 +760,6 @@
    "path": "KorePerformance.Monitoring"
   },
   {
-   "moduleId": "KORE-MOD-01169",
-   "name": "KorePraetor.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "KorePraetor.Module"
-  },
-  {
    "moduleId": "KORE-MOD-01172",
    "name": "KoreQuantum.Security",
    "kind": "module",
@@ -982,46 +774,6 @@
    "gap": "missing-observable",
    "severity": "medium",
    "path": "KoreSettlement"
-  },
-  {
-   "moduleId": "KORE-MOD-01189",
-   "name": "KoreVault.CreditReconciliation",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "KoreVault.CreditReconciliation"
-  },
-  {
-   "moduleId": "KORE-MOD-01193",
-   "name": "KoreVeritas.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "KoreVeritas.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01203",
-   "name": "MLG.AnomalyHunt.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "MLG.AnomalyHunt.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01204",
-   "name": "MSTeamsNotification.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "MSTeamsNotification.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01211",
-   "name": "NetworkTokenService.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "NetworkTokenService.Module"
   },
   {
    "moduleId": "KORE-MOD-01212",
@@ -1056,14 +808,6 @@
    "path": "Protos"
   },
   {
-   "moduleId": "KORE-MOD-01230",
-   "name": "QuantumSovereignLauncher",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "QuantumSovereignLauncher"
-  },
-  {
    "moduleId": "KORE-MOD-01231",
    "name": "Quarantine",
    "kind": "module",
@@ -1078,30 +822,6 @@
    "gap": "missing-connected",
    "severity": "medium",
    "path": "Quarantine"
-  },
-  {
-   "moduleId": "KORE-MOD-01233",
-   "name": "RTGSConnector.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "RTGSConnector.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01235",
-   "name": "RailSync.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "RailSync.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01237",
-   "name": "RegulatoryGateway.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "RegulatoryGateway.Module"
   },
   {
    "moduleId": "KORE-MOD-01241",
@@ -1120,28 +840,12 @@
    "path": "Sentinel.ForceClear.Smoke"
   },
   {
-   "moduleId": "KORE-MOD-01252",
-   "name": "Sentinel.LedgerFinality",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "Sentinel.LedgerFinality"
-  },
-  {
    "moduleId": "KORE-MOD-01256",
    "name": "SentinelDesktop",
    "kind": "module",
    "gap": "missing-deployed",
    "severity": "medium",
    "path": "SentinelDesktop"
-  },
-  {
-   "moduleId": "KORE-MOD-01257",
-   "name": "SentinelLiveMonitor.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "SentinelLiveMonitor.Module"
   },
   {
    "moduleId": "KORE-MOD-01258",
@@ -1168,14 +872,6 @@
    "path": "SentinelWebApp"
   },
   {
-   "moduleId": "KORE-MOD-01261",
-   "name": "SettlementClearing.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "SettlementClearing.Module"
-  },
-  {
    "moduleId": "KORE-MOD-01263",
    "name": "SmartContractDeployment.Module",
    "kind": "module",
@@ -1198,14 +894,6 @@
    "gap": "missing-deployed",
    "severity": "medium",
    "path": "SovereignEscrow.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01272",
-   "name": "SwiftGateway.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "SwiftGateway.Module"
   },
   {
    "moduleId": "KORE-MOD-01274",
@@ -1240,36 +928,12 @@
    "path": "Tools"
   },
   {
-   "moduleId": "KORE-MOD-01287",
-   "name": "UMA.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "UMA.Module"
-  },
-  {
    "moduleId": "KORE-MOD-01289",
    "name": "UnifiedAccountView.Module",
    "kind": "module",
    "gap": "missing-deployed",
    "severity": "medium",
    "path": "UnifiedAccountView.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01290",
-   "name": "UniversalBridges.Module",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "UniversalBridges.Module"
-  },
-  {
-   "moduleId": "KORE-MOD-01291",
-   "name": "UniversalBridges.Service",
-   "kind": "module",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "UniversalBridges.Service"
   },
   {
    "moduleId": "KORE-MOD-01292",
@@ -1744,70 +1408,6 @@
    "path": "services/TransactionService.cs"
   },
   {
-   "moduleId": "KORE-MOD-07248",
-   "name": "bank-agent-node",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/bank-agent-node"
-  },
-  {
-   "moduleId": "KORE-MOD-07250",
-   "name": "bank-node",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/bank-node"
-  },
-  {
-   "moduleId": "KORE-MOD-07264",
-   "name": "edge-gateway",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/edge-gateway"
-  },
-  {
-   "moduleId": "KORE-MOD-07270",
-   "name": "fnb-agent-node",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/fnb-agent-node"
-  },
-  {
-   "moduleId": "KORE-MOD-07271",
-   "name": "fnb-bank-node",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/fnb-bank-node"
-  },
-  {
-   "moduleId": "KORE-MOD-07272",
-   "name": "fnb-edge",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/fnb-edge"
-  },
-  {
-   "moduleId": "KORE-MOD-07273",
-   "name": "fnb-qa-harness",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/fnb-qa-harness"
-  },
-  {
-   "moduleId": "KORE-MOD-07298",
-   "name": "korekyc-register-sync",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/korekyc-register-sync"
-  },
-  {
    "moduleId": "KORE-MOD-07311",
    "name": "koreshadow",
    "kind": "service-app",
@@ -1864,14 +1464,6 @@
    "path": "services/payment"
   },
   {
-   "moduleId": "KORE-MOD-07332",
-   "name": "payment-confirmation-fabric",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/payment-confirmation-fabric"
-  },
-  {
    "moduleId": "KORE-MOD-07340",
    "name": "sovereignbridge",
    "kind": "service-app",
@@ -1880,28 +1472,12 @@
    "path": "services/sovereignbridge"
   },
   {
-   "moduleId": "KORE-MOD-07344",
-   "name": "swift-gpi-oracle",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/swift-gpi-oracle"
-  },
-  {
    "moduleId": "KORE-MOD-07348",
    "name": "treasury-assert",
    "kind": "service-app",
    "gap": "missing-secured",
    "severity": "high",
    "path": "services/treasury-assert"
-  },
-  {
-   "moduleId": "KORE-MOD-07352",
-   "name": "wise-portal",
-   "kind": "service-app",
-   "gap": "missing-deployed",
-   "severity": "medium",
-   "path": "services/wise-portal"
   }
  ]
 }
