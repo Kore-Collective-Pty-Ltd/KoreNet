@@ -50,16 +50,48 @@ public static partial class KoreDb
     {
         provider ??= Provider(cfg);
         if (IsSqlServer(provider))
-            return cfg?.GetConnectionString(csName ?? "FabricSqlDb")
-                   ?? cfg?.GetConnectionString("FabricSqlDb")
-                   ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-                   ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
-                   ?? cfg?.GetConnectionString(csName ?? "FabricDb");
-        return cfg?.GetConnectionString(csName ?? "FabricDb")
-               ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-               ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-               ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
+        {
+            foreach (var cs in new string?[]
+            {
+                cfg?.GetConnectionString(csName ?? "FabricSqlDb"),
+                cfg?.GetConnectionString("FabricSqlDb"),
+                Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
+                Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING"),
+                cfg?.GetConnectionString(csName ?? "FabricDb"),
+            })
+            {
+                if (!string.IsNullOrWhiteSpace(cs) && !LooksPostgres(cs))
+                    return cs;
+            }
+            return null;
+        }
+        foreach (var cs in new string?[]
+        {
+            cfg?.GetConnectionString(csName ?? "FabricDb"),
+            Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING"),
+            Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
+            Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING"),
+        })
+        {
+            if (!string.IsNullOrWhiteSpace(cs) && !LooksSqlServer(cs))
+                return cs;
+        }
+        return null;
     }
+
+    // Provider-format sniffing used by ResolveConnectionString: a candidate that
+    // parses for the *other* engine must never reach the active provider's driver —
+    // SqlClient throws "Keyword not supported: 'host'" on PG-format strings, and a
+    // SqlServer-format string silently mis-binds under Npgsql.
+    private static bool LooksPostgres(string cs)
+        => cs.IndexOf("Host=", StringComparison.OrdinalIgnoreCase) >= 0
+           || cs.IndexOf("Username=", StringComparison.OrdinalIgnoreCase) >= 0
+           || cs.IndexOf("Port=", StringComparison.OrdinalIgnoreCase) >= 0;
+
+    private static bool LooksSqlServer(string cs)
+        => cs.IndexOf("Encrypt=", StringComparison.OrdinalIgnoreCase) >= 0
+           || cs.IndexOf("TrustServerCertificate", StringComparison.OrdinalIgnoreCase) >= 0
+           || cs.IndexOf("Data Source=", StringComparison.OrdinalIgnoreCase) >= 0;
 
     /// <summary>Creates a closed <see cref="DbConnection"/> for the active provider.</summary>
     public static DbConnection Create(string connectionString, string? provider = null)

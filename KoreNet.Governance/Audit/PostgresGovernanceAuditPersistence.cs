@@ -49,7 +49,7 @@ public sealed class PostgresGovernanceAuditPersistence : IGovernanceAuditPersist
         await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(cancellationToken);
 
-        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
         cmd.AddParam("@EvaluationId", record.EvaluationId);
         cmd.AddParam("@TransactionId", record.TransactionId);
         cmd.AddParam("@CorrelationId", record.CorrelationId);
@@ -95,7 +95,7 @@ public sealed class PostgresGovernanceAuditPersistence : IGovernanceAuditPersist
             return Array.Empty<GovernanceAuditRecord>();
         }
 
-        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
         cmd.AddParam("@TransactionId", transactionId);
 
         return await ReadRecordsAsync(cmd, cancellationToken);
@@ -112,7 +112,7 @@ public sealed class PostgresGovernanceAuditPersistence : IGovernanceAuditPersist
             return null;
         }
 
-        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
         cmd.AddParam("@EvaluationId", evaluationId);
 
         var records = await ReadRecordsAsync(cmd, cancellationToken);
@@ -134,7 +134,7 @@ public sealed class PostgresGovernanceAuditPersistence : IGovernanceAuditPersist
             return Array.Empty<GovernanceAuditRecord>();
         }
 
-        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+        await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
         cmd.AddParam("@Count", count);
 
         return await ReadRecordsAsync(cmd, cancellationToken);
