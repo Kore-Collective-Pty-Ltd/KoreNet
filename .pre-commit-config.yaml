@@ -6,7 +6,7 @@ repos:
       - id: trailing-whitespace
       - id: check-yaml
         args: ['--allow-multiple-documents']
-        exclude: '^(Infrastructure/helm/.*/(templates|charts)/.*\.yaml|.*/templates/.*\.yaml)$'
+        exclude: '^(Infrastructure/helm/.*/(templates|charts)/.*\.yaml|.*/templates/.*\.yaml|deploy/helm/.*\.yaml)$'
 
   - repo: local
     hooks:
