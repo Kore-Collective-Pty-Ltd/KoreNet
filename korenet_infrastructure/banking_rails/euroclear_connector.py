@@ -25,6 +25,7 @@ import hmac
 import json
 import logging
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -46,6 +47,17 @@ VERSION = "7.7.7"
 KILL_SWITCH_CODE = "EUROCLEAR-KILL-OVERRIDE-OMEGA"
 
 EUROCLEAR_BIC = "MGTCBEBEECL"
+
+# Rejection-event throttle. The orchestrator cycle builds a fresh
+# RailDispatcher (and thus a fresh connector) every few minutes, so the
+# state must live on the class, not the instance. First rejection emits
+# immediately; repeat rejections of the same signature are suppressed and
+# counted until the heartbeat interval elapses (default 1h, override via
+# EUROCLEAR_ERROR_HEARTBEAT_SECONDS). Fail-closed behaviour is unchanged —
+# connect() still returns False on every attempt.
+_REJECT_EMIT_HEARTBEAT_SECONDS = float(
+    os.environ.get("EUROCLEAR_ERROR_HEARTBEAT_SECONDS", "3600")
+)
 
 
 def rail_request_id(value: str) -> str:
@@ -71,6 +83,14 @@ except ImportError as _eb_import_err:
 
 
 class EuroclearConnector(BankingRailConnector):
+    # class-level so throttle state survives the fresh connector instance the
+    # orchestrator cycle creates each run
+    _reject_emit_state: Dict[str, Any] = {
+        "sig": None,
+        "last_emit": 0.0,
+        "suppressed": 0,
+    }
+
     """
     Euroclear Bank ICSD settlement connector.
 
@@ -382,18 +402,32 @@ class EuroclearConnector(BankingRailConnector):
             self._connected = False
             self._connectivity_status = "BLOCKED_AUTH_OR_TRANSPORT"
             logger.error("Euroclear connection refused: %s", exc)
-            _eb_publish(
-                "korenet-infrastructure-errors",
-                {
-                    "eventType": "EUROCLEAR_CONNECTION_REJECTED",
-                    "correlationId": rail_request_id(str(exc)),
-                    "causationId": "euroclear.connect",
-                    "timestampUtc": datetime.now(timezone.utc).isoformat(),
-                    "severity": "HIGH",
-                    "source": "euroclear-connector",
-                    "error": str(exc),
-                },
-            )
+            state = EuroclearConnector._reject_emit_state
+            sig = rail_request_id(str(exc))
+            now = time.monotonic()
+            if (
+                state["sig"] != sig
+                or (now - state["last_emit"]) >= _REJECT_EMIT_HEARTBEAT_SECONDS
+            ):
+                state["sig"] = sig
+                state["last_emit"] = now
+                suppressed = state["suppressed"]
+                state["suppressed"] = 0
+                _eb_publish(
+                    "korenet-infrastructure-errors",
+                    {
+                        "eventType": "EUROCLEAR_CONNECTION_REJECTED",
+                        "correlationId": sig,
+                        "causationId": "euroclear.connect",
+                        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                        "severity": "HIGH",
+                        "source": "euroclear-connector",
+                        "error": str(exc),
+                        "suppressedCount": suppressed,
+                    },
+                )
+            else:
+                state["suppressed"] += 1
             return False
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
