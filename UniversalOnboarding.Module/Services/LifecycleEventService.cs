@@ -164,4 +164,26 @@ public class LifecycleEventService : IScopedService
         await _db.SaveChangesAsync(ct);
         return batch;
     }
+
+    /// <summary>
+    /// Publisher feedback: a claimed event failed transport. Below
+    /// <paramref name="maxAttempts"/> the row resets to 'pending' for retry;
+    /// at the ceiling it is marked 'failed' (poison-message terminal state).
+    /// Returns the resulting status.
+    /// </summary>
+    public async Task<string> MarkPublishFailedAsync(
+        long id, string error, int maxAttempts = 10, CancellationToken ct = default)
+    {
+        var evt = await _db.LifecycleEvents.FirstOrDefaultAsync(e => e.Id == id, ct)
+            ?? throw new KeyNotFoundException($"Lifecycle event '{id}' not found.");
+        evt.PublishStatus = evt.Attempts >= maxAttempts ? StatusFailed : StatusPending;
+        if (evt.PublishStatus == StatusPending)
+            evt.PublishedAt = null;
+        await _db.SaveChangesAsync(ct);
+        return evt.PublishStatus;
+    }
+
+    /// <summary>Count of rows in a terminal 'failed' state (poison backlog).</summary>
+    public Task<int> FailedCountAsync(CancellationToken ct = default)
+        => _db.LifecycleEvents.CountAsync(e => e.PublishStatus == StatusFailed, ct);
 }

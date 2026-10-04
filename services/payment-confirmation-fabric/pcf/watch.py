@@ -15,24 +15,13 @@ import threading
 import time
 from typing import Dict, Optional
 
-import psycopg2
-import psycopg2.extras
-
-from . import engine, pg_source
+from . import engine, source_factory
 from .events import EventPublisher
 
 logger = logging.getLogger("pcf.watch")
 
 _INTERVAL = int(os.environ.get("PCF_WATCH_INTERVAL_S", "120"))
 _WINDOW_H = int(os.environ.get("PCF_WATCH_WINDOW_H", "72"))
-
-_OPEN_SQL = """
-SELECT id, kore_id, uetr FROM railsync.canonical_payment
-WHERE updated_at > now() - (%s * interval '1 hour')
-   OR finality_state NOT IN ('END_TO_END_RECONCILED', 'CLOSED')
-ORDER BY updated_at DESC
-LIMIT 500
-"""
 
 _last: Dict[str, str] = {}  # uetr -> combined state hash
 _last_nostro: Dict[str, str] = {}  # uetr -> last nostro dimension state
@@ -65,36 +54,23 @@ def _hash(report) -> str:
     ).hexdigest()
 
 
-def _dsn() -> Optional[str]:
-    raw = next(
-        (
-            os.environ.get(e)
-            for e in ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING")
-        ),
-        None,
-    )
-    return pg_source._normalize_dsn(raw) if raw else None
-
-
 def sweep(pub: EventPublisher) -> int:
-    dsn = _dsn()
-    if not dsn:
-        logger.warning("no PG DSN — sweep skipped (fail closed)")
+    src = source_factory.adapter()
+    if not source_factory.has_dsn():
+        logger.warning(
+            "no %s DSN — sweep skipped (fail closed)", source_factory.provider()
+        )
         return 0
-    conn = psycopg2.connect(
-        dsn, options="-c default_transaction_read_only=on " "-c statement_timeout=20000"
-    )
+    conn = source_factory.connect(timeout_s=20)
     emitted = 0
     seen = 0
     try:
-        cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
-        cur.execute(_OPEN_SQL, [_WINDOW_H])
-        rows = cur.fetchall()
+        rows = src.open_payments(conn, _WINDOW_H, 500)
         seen = len(rows)
         for row in rows:
             key = row["uetr"] or row["kore_id"]
             try:
-                payment, ev = pg_source.collect(key, conn=conn)
+                payment, ev = src.collect(key, conn=conn)
                 rep = engine.evaluate(payment, ev)
             except Exception as exc:
                 logger.error("eval failed %s: %s", key, exc)
