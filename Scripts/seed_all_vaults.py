@@ -10,36 +10,26 @@ Uses ON CONFLICT to upsert — safe to re-run.
 Kore Collective (Pty) Ltd · 2020/118214/07
 """
 
-<<<<<<< Updated upstream
 import glob
 import json
 import logging
 import os
 import re
-=======
-import json
-import logging
-import os
->>>>>>> Stashed changes
 import sys
 from datetime import datetime, timezone
 
 import psycopg2
 
-<<<<<<< Updated upstream
 try:
     import yaml
 except ImportError:  # pragma: no cover — pairing-spec ingestion degraded
     yaml = None
 
-=======
->>>>>>> Stashed changes
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s  %(levelname)-8s  %(message)s"
 )
 logger = logging.getLogger(__name__)
 
-<<<<<<< Updated upstream
 REGISTRATIONS_DIR = os.getenv(
     "VAULT_SEED_REGISTRATIONS_DIR", "/app/global_vault_registrations"
 )
@@ -176,8 +166,6 @@ def _load_external_vault_defs(seen_ids):
     return extra
 
 
-=======
->>>>>>> Stashed changes
 DB_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
 DB_NAME = os.getenv("KORENET_PG_DB", "korenet_fabric")
 DB_USER = os.getenv("KORENET_PG_USER", "bryanadmin")
@@ -1309,7 +1297,6 @@ VAULTS = [
 
 def seed_vaults():
     """Seed all vaults into both Vaults and vaults tables."""
-<<<<<<< Updated upstream
     seen_ids = {v["id"] for v in VAULTS}
     external = _load_external_vault_defs(seen_ids)
     all_vaults = VAULTS + external
@@ -1331,15 +1318,6 @@ def seed_vaults():
             port=DB_PORT,
             sslmode="require",
         )
-=======
-    conn = psycopg2.connect(
-        host=DB_HOST,
-        dbname=DB_NAME,
-        user=DB_USER,
-        password=DB_PASS,
-        port=DB_PORT,
-        sslmode="require",
->>>>>>> Stashed changes
     )
     conn.autocommit = True
     cur = conn.cursor()
@@ -1347,14 +1325,9 @@ def seed_vaults():
     now = datetime.now(timezone.utc).isoformat()
     inserted_ef = 0
     inserted_py = 0
-<<<<<<< Updated upstream
     inserted_bal = 0
 
     for v in all_vaults:
-=======
-
-    for v in VAULTS:
->>>>>>> Stashed changes
         # ── EF Core table ("Vaults") ─────────────────────────────────────
         try:
             cur.execute(
@@ -1431,7 +1404,6 @@ def seed_vaults():
         except Exception as e:
             logger.warning("PY table skip %s: %s", v["id"], e)
 
-<<<<<<< Updated upstream
         # ── Declared-balance row ("VaultBalances") — opt-in per vault ─────
         # Only vaults flagged seedVaultBalanceRow get a declared-balance row;
         # the seed journal backfill runbook sources pairs from this table.
@@ -1452,13 +1424,10 @@ def seed_vaults():
             except Exception as e:
                 logger.warning("VaultBalances skip %s: %s", v["id"], e)
 
-=======
->>>>>>> Stashed changes
     cur.close()
     conn.close()
 
     logger.info(
-<<<<<<< Updated upstream
         "Seeded %d vaults into EF Core table, %d into Python table, %d VaultBalances rows",
         inserted_ef,
         inserted_py,
@@ -1473,32 +1442,13 @@ if __name__ == "__main__":
         logger.error("KORENET_PG_PASS not set. Use: export KORENET_PG_PASS='...'")
         sys.exit(1)
     ef, py, total = seed_vaults()
-=======
-        "Seeded %d vaults into EF Core table, %d into Python table",
-        inserted_ef,
-        inserted_py,
-    )
-    logger.info("Total vault definitions: %d", len(VAULTS))
-    return inserted_ef, inserted_py
-
-
-if __name__ == "__main__":
-    if not DB_PASS:
-        logger.error("KORENET_PG_PASS not set. Use: export KORENET_PG_PASS='...'")
-        sys.exit(1)
-    ef, py = seed_vaults()
->>>>>>> Stashed changes
     print(
         json.dumps(
             {
                 "status": "complete",
                 "ef_core_vaults": ef,
                 "python_vaults": py,
-<<<<<<< Updated upstream
                 "total_definitions": total,
-=======
-                "total_definitions": len(VAULTS),
->>>>>>> Stashed changes
             },
             indent=2,
         )
