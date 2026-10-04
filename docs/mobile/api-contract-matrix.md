@@ -88,7 +88,12 @@ assumption was wrong: nginx/ZT gated every path regardless of existence.
 `approvals/pending`, `confirmations*`, `chain/*`, `mobile/config`,
 `devices/enroll*`, `push/register`, `workflows/execute`, `transfers/create`,
 `user/profile`, `users/profile`, `me`, bare `notifications`,
-`reconciliation/exceptions`, `auth/logout` (**no logout endpoint exists**).
+`reconciliation/exceptions`.
+
+**Logout:** `POST /api/v1/auth/logout` now exists on the identity surface
+(deployed in `7.7.10-mobile-logout`) — revokes the bearer access token and
+an optional `{refresh_token}` body field; revocations persist to
+`auth_tokens` and converge across workers/replicas on state refresh.
 
 Client realigned: `notifications` → `notifications/history`,
 `reconciliation/exceptions` → `reconciliation/discrepancies`. Genuinely
@@ -141,8 +146,9 @@ production mode). `sentinel.korenet.cloud` is a second, minimal host
   (401/403). Not accepted — wrong issuer for the API gateway.
 - `fleet-bryan-fury-jwt-superadmin` (aud `korenet-sovereign`, agent identity)
   → same; rejected. It is a fleet service identity, not a user token.
-- `POST id.korenet.cloud/api/v1/auth/logout` → **404**; logout lives on the
-  API host (`api.korenet.cloud/api/v1/auth/logout` → 401). Client corrected.
+- `POST id.korenet.cloud/api/v1/auth/logout` → **404** at probe time; the
+  endpoint has since been added (`7.7.10-mobile-logout`) and the client now
+  calls it on the identity host with the refresh token in the body.
 
 **Conclusion:** the API gateway accepts `id.korenet.cloud`-issued user tokens
 only. No vault-resident credential currently satisfies that — an

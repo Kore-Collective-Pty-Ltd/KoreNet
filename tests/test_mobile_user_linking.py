@@ -279,3 +279,52 @@ def test_duplicate_username_rejected(engine, system_user):
             password="pass-1234",
             linked_system_user_id=system_user.user_id,
         )
+
+
+def test_logout_revokes_access_and_refresh(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="lo-mobile",
+        password="pass-1234",
+        linked_system_user_id=system_user.user_id,
+    )
+    tokens = engine.generate_token_pair(mobile)
+    assert engine.validate_token(tokens["access_token"]).sub == mobile.user_id
+
+    assert engine.logout(tokens["access_token"], tokens["refresh_token"]) is True
+
+    with pytest.raises(AuthenticationError):
+        engine.validate_token(tokens["access_token"])
+    with pytest.raises(AuthenticationError):
+        engine.refresh_access_token(tokens["refresh_token"])
+
+    events = [e.event_type for e in engine.get_events(limit=50)]
+    assert "LOGOUT" in events
+
+
+def test_logout_revocation_converges_across_workers():
+    # A revocation on one worker must reach another via persisted auth_tokens.
+    db = KoreNetPGDatabase(database="korenet_auth_test_logout")
+    engine1 = KoreNetAuth(secret_key="s", database=db)
+    sys_user = engine1.create_user(
+        username="lo2-sys", password="p", role=Role.OPERATOR, principal_type="system"
+    )
+    mobile = engine1.create_mobile_user(
+        username="lo2-mobile", password="p", linked_system_user_id=sys_user.user_id
+    )
+    tokens = engine1.generate_token_pair(mobile)
+
+    engine2 = KoreNetAuth(secret_key="s", database=db)
+    assert engine2.validate_token(tokens["access_token"]).sub == mobile.user_id
+
+    engine1.logout(tokens["access_token"], tokens["refresh_token"])
+
+    # Force the other worker past its state-refresh throttle
+    engine2._last_state_load = 0.0
+    with pytest.raises(AuthenticationError):
+        engine2.validate_token(tokens["access_token"])
+    with pytest.raises(AuthenticationError):
+        engine2.refresh_access_token(tokens["refresh_token"])
+
+
+def test_logout_rejects_unverifiable_token(engine):
+    assert engine.logout("not.a.token") is False

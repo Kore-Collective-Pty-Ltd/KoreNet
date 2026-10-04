@@ -469,7 +469,13 @@ class KoreNetAuth:
         try:
             now = datetime.now(timezone.utc).isoformat()
             for t in self._db.get_auth_tokens(limit=10000):
+                tid = str(t["token_id"])
                 if t.get("revoked"):
+                    # Revocation must converge across workers/replicas: a token
+                    # revoked on another process is rejected here too, and a
+                    # locally-cached refresh jti is dropped.
+                    self._revoked_tokens.add(tid)
+                    self._refresh_tokens.pop(tid, None)
                     continue
                 if t.get("token_type", "refresh") != "refresh":
                     continue
@@ -478,7 +484,7 @@ class KoreNetAuth:
                     continue
                 user_id = t.get("user_id") or ""
                 if user_id:
-                    self._refresh_tokens[str(t["token_id"])] = user_id
+                    self._refresh_tokens[tid] = user_id
         except Exception as exc:
             logger.warning("auth_tokens load failed (refresh is per-replica): %s", exc)
         self._last_state_load = time.time()
@@ -787,7 +793,9 @@ class KoreNetAuth:
         if payload.exp < now:
             raise AuthenticationError("Token has expired")
 
-        # Check revocation
+        # Check revocation — pull persisted revocations from other
+        # workers/replicas first (throttled reload).
+        self._maybe_refresh_state()
         if payload.jti in self._revoked_tokens:
             raise AuthenticationError("Token has been revoked")
 
@@ -828,20 +836,58 @@ class KoreNetAuth:
         return self.generate_token_pair(user)
 
     def revoke_token(self, token: str) -> bool:
-        """Revoke a token."""
+        """Revoke a token (access or refresh) and persist the revocation.
+
+        Access tokens have no auth_tokens row at issue time, so a revoked
+        marker row is upserted for them; for refresh tokens the existing row
+        is flipped to revoked via the same upsert. Other workers/replicas
+        pick the revocation up on their next state refresh.
+        """
         try:
-            payload = self._decode_jwt(token)
-            self._revoked_tokens.add(payload.jti)
-            if payload.jti in self._refresh_tokens:
-                del self._refresh_tokens[payload.jti]
-            if self._db is not None:
-                try:
-                    self._db.revoke_auth_token(payload.jti)
-                except Exception:
-                    pass
-            return True
+            payload = self._decode_jwt_standard(token)
+            if payload is None:
+                payload = self._decode_jwt(token)
         except Exception:
             return False
+        self._revoked_tokens.add(payload.jti)
+        self._refresh_tokens.pop(payload.jti, None)
+        if self._db is not None:
+            try:
+                self._db.save_auth_token(
+                    payload.jti,
+                    {
+                        "user_id": payload.sub,
+                        "token_type": payload.token_type,
+                        "expires_at": datetime.fromtimestamp(
+                            payload.exp, timezone.utc
+                        ).isoformat()
+                        if payload.exp
+                        else "",
+                        "revoked": True,
+                    },
+                )
+            except Exception:
+                pass
+        return True
+
+    def logout(self, access_token: str, refresh_token: str = "") -> bool:
+        """Revoke the caller's access token and, when supplied, refresh token.
+
+        The access token must be signature-verifiable (expired is fine —
+        revocation still matters for an unexpired replay window). Returns
+        False when the access token cannot be decoded.
+        """
+        try:
+            payload = self._decode_jwt_standard(access_token)
+            if payload is None:
+                payload = self._decode_jwt(access_token)
+        except Exception:
+            return False
+        revoked = self.revoke_token(access_token)
+        if refresh_token:
+            revoked = self.revoke_token(refresh_token) or revoked
+        self._log_event("LOGOUT", payload.sub, payload.username, True)
+        return revoked
 
     # --- Authorization ---
 
