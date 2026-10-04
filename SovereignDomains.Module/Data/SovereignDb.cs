@@ -1,19 +1,21 @@
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Npgsql;
 
 namespace SovereignDomains.Module.Data;
 
 /// <summary>
-/// Shared Postgres access for the sovereign-domain services. Resolves the
+/// Shared database access for the sovereign-domain services. Resolves the
 /// connection string from configuration, lazily opens a pooled data source,
-/// and owns per-domain schema initialization. Fail-closed: services report
+/// and owns per-domain schema initialization. Provider is selected by KoreDb
+/// (PostgreSQL or consolidated Azure SQL). Fail-closed: services report
 /// not-ready and return 503 on writes when no connection is configured.
 /// </summary>
 public sealed class SovereignDb
 {
     private readonly IConfiguration _config;
     private readonly ILogger<SovereignDb> _log;
-    private readonly Lazy<NpgsqlDataSource?> _ds;
+    private readonly Lazy<DbDataSource?> _ds;
     private readonly HashSet<string> _initialized = new(StringComparer.Ordinal);
     private readonly object _initLock = new();
 
@@ -21,24 +23,30 @@ public sealed class SovereignDb
     {
         _config = config;
         _log = log;
-        _ds = new Lazy<NpgsqlDataSource?>(() =>
+        _ds = new Lazy<DbDataSource?>(() =>
         {
-            var cs = config.GetConnectionString("Postgres")
+            var provider = KoreDb.Provider(config);
+            var cs = KoreDb.IsSqlServer(provider)
+                ? KoreDb.ResolveConnectionString(config, null, provider)
+                : config.GetConnectionString("Postgres")
                      ?? config.GetConnectionString("Default")
                      ?? config["KORENET_PG_CONNECTION_STRING"]
                      ?? config["Postgres__ConnectionString"];
             if (string.IsNullOrWhiteSpace(cs))
             {
-                _log.LogWarning("[SOVEREIGN-DB] no Postgres connection string configured; domain writes fail closed");
+                _log.LogWarning("[SOVEREIGN-DB] no {Provider} connection string configured; domain writes fail closed", provider);
                 return null;
             }
-            return NpgsqlDataSource.Create(cs);
+            return KoreDb.CreateDataSource(cs, provider);
         });
     }
 
     public bool Configured => _ds.Value is not null;
 
-    public NpgsqlDataSource? Source => _ds.Value;
+    /// <summary>True when the resolved provider is SQL Server / Azure SQL.</summary>
+    public bool IsSqlServer => KoreDb.IsSqlServer(KoreDb.Provider(_config));
+
+    public DbDataSource? Source => _ds.Value;
 
     /// <summary>Executes a query returning rows as dictionaries.</summary>
     public async Task<List<Dictionary<string, object?>>> QueryAsync(
@@ -46,8 +54,8 @@ public sealed class SovereignDb
     {
         var ds = _ds.Value ?? throw new InvalidOperationException("postgres-not-configured");
         await using var conn = await ds.OpenConnectionAsync(ct);
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        foreach (var (n, v) in ps) cmd.Parameters.AddWithValue(n, v ?? DBNull.Value);
+        await using var cmd = conn.Command(KoreDb.Sql(sql));
+        foreach (var (n, v) in ps) cmd.AddParam(n, v);
         var rows = new List<Dictionary<string, object?>>();
         await using var rd = await cmd.ExecuteReaderAsync(ct);
         while (await rd.ReadAsync(ct))
@@ -66,8 +74,8 @@ public sealed class SovereignDb
     {
         var ds = _ds.Value ?? throw new InvalidOperationException("postgres-not-configured");
         await using var conn = await ds.OpenConnectionAsync(ct);
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        foreach (var (n, v) in ps) cmd.Parameters.AddWithValue(n, v ?? DBNull.Value);
+        await using var cmd = conn.Command(KoreDb.Sql(sql));
+        foreach (var (n, v) in ps) cmd.AddParam(n, v);
         return await cmd.ExecuteNonQueryAsync(ct);
     }
 
@@ -81,7 +89,8 @@ public sealed class SovereignDb
             if (!_initialized.Add(domain)) return;
         }
         await using var conn = await ds.OpenConnectionAsync(ct);
-        await using var cmd = new NpgsqlCommand(ddl, conn) { CommandTimeout = 60 };
+        await using var cmd = conn.Command(KoreDb.Ddl(ddl));
+        cmd.CommandTimeout = 60;
         await cmd.ExecuteNonQueryAsync(ct);
         _log.LogInformation("[SOVEREIGN-DB] schema ensured for domain {Domain}", domain);
     }
