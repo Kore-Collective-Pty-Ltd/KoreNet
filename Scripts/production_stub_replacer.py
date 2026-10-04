@@ -50,11 +50,7 @@ SKIP_FILE_PATTERNS = {
     "PRODUCTION_STUB_AUDIT_REPORT.md",
     "production_compliance_audit.py",
     "comprehensive_topology_validation.py",
-<<<<<<< Updated upstream
     "Scripts/generate_triage_csv.py",
-=======
-    "scripts/generate_triage_csv.py",
->>>>>>> Stashed changes
     "tests/test_fail_gate_enforcer.py",
     "tests/test_sovereign_engines.py",
 }
