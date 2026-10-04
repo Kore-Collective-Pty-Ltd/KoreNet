@@ -1,0 +1,75 @@
+{
+ "generatedAt": "2026-10-01",
+ "contracts": [
+  {
+   "name": "KoreStableV2",
+   "chain": "korechain-mainnet",
+   "chainId": 7777,
+   "address": "0x59b670e9fA9D0A427751Af201D676719a970857b",
+   "deployedState": "DEPLOYED_UNVERIFIED",
+   "evidence": "deployments/korechain-mainnet/v2-addresses.json",
+   "blockDeployed": 46135,
+   "note": "deployer is Hardhat default acct 0xf39F...266; bytecode/ABI verification pending"
+  },
+  {
+   "name": "KoreSovereignV2",
+   "chain": "korechain-mainnet",
+   "chainId": 7777,
+   "address": "0x4ed7c70F96B99c776995fB64377f0d4aB3B0e1C1",
+   "deployedState": "DEPLOYED_UNVERIFIED",
+   "evidence": "deployments/korechain-mainnet/v2-addresses.json",
+   "blockDeployed": 46135,
+   "note": "deployer is Hardhat default acct 0xf39F...266; bytecode/ABI verification pending"
+  },
+  {
+   "name": "MonetaryLayerV2",
+   "chain": "korechain-mainnet",
+   "chainId": 7777,
+   "address": "0x67d269191c92Caf3cD7723F116c85e6E9bf55933",
+   "deployedState": "DEPLOYED_UNVERIFIED",
+   "evidence": "deployments/korechain-mainnet/v2-addresses.json",
+   "blockDeployed": null,
+   "note": "deployer is Hardhat default acct 0xf39F...266; bytecode/ABI verification pending"
+  },
+  {
+   "name": "omniversal-escrow-contract",
+   "chain": "korechain/evm",
+   "address": null,
+   "deployedState": "CONFIGURED_NOT_DEPLOYED",
+   "evidence": "Infrastructure/blockchain/omniversal-escrow-contract.sol",
+   "note": "source present; no deployed-address evidence in repo scan"
+  },
+  {
+   "name": "KoreChainNotary",
+   "chain": "korechain/evm",
+   "address": null,
+   "deployedState": "CONFIGURED_NOT_DEPLOYED",
+   "evidence": "Infrastructure/korechain-anchoring/contracts/KoreChainNotary.sol",
+   "note": "source present; no deployed-address evidence in repo scan"
+  },
+  {
+   "name": "KoreEscrow",
+   "chain": "korechain/evm",
+   "address": null,
+   "deployedState": "CONFIGURED_NOT_DEPLOYED",
+   "evidence": "ITT-Transmission-Settlement-Escrow/contracts/KoreEscrow.sol",
+   "note": "source present; no deployed-address evidence in repo scan"
+  },
+  {
+   "name": "KoreChainNotary",
+   "chain": "korechain_1337",
+   "address": null,
+   "deployedState": "DEPLOYED_UNVERIFIED",
+   "evidence": "Infrastructure/korechain-anchoring/deployments/KoreChainNotary_korechain_1337.json",
+   "note": "anchoring deployment record on file"
+  },
+  {
+   "name": "KMIRROR (ERC-20)",
+   "chain": "ethereum",
+   "address": "0xcbEAF3BDe82155F56486Fb5a1072cb8baAf547cc",
+   "deployedState": "VERIFIED_ON_CHAIN_CONFIRMED",
+   "evidence": "emp001 verification output 2026-10-01",
+   "note": "self-issued token; NOT fiat settlement"
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Generate JWT tokens with Azure Identity integration for KoreNet API
 Based on Azure configuration format with korenet.cloud issuer and korenet.api audience

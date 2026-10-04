@@ -1,0 +1,145 @@
+# KoreBrandAssetRegistry — v1.0.0
+# Canonical brand asset authority for all KoreNet portals.
+# Source authority: Kore Ecosystem Final Publication Release (Oct 2026),
+#   Kore Brand Identity & Publication Standard (Publication_Standards/31).
+# Masters live in assets/branding/; production web derivatives in
+#   assets/branding/derivatives/ (content-trimmed, alpha preserved).
+# Applications MUST consume registry paths — no uncontrolled copies.
+version: 1.0.0
+generated: 2026-10-03
+authority: Kore_Brand_Identity_and_Publication_Standard_Final_Oct2026
+registry: kore-brand-asset-registry.v1
+
+brandHierarchy:
+  - brand: Kore Society Sovereign DAO Co-Operative
+    role: cooperative governance apex
+  - brand: KoreNation
+    role: constitutional trust anchor / neutral infrastructure layer
+    marks: [crest, seal, wordmark]
+  - brand: KSSCP
+    role: machine policy / control plane
+    marks: []
+  - brand: Kore Collective
+    role: treasury / institutional execution & ecosystem coordination
+    marks: [goldLogo]
+
+placementRules:
+  principalSovereignIdentity: korenation-royal-eagle-crest
+  ceremonialAuthority: korenation-sovereign-authority-seal
+  wordmarkHorizontal: korenation-royal-wordmark
+  koreCollectiveContexts: korecollective-gold-logo
+  maxSimultaneousMarks: 2   # never overcrowd screens with every mark
+  darkSurfaces: use alpha masters/derivatives directly (gold+navy safe)
+  lightSurfaces: use alpha masters/derivatives; never invert or recolor gold
+
+assets:
+  - assetId: korenation-royal-eagle-crest
+    brand: KoreNation
+    assetType: crest
+    masterAsset: assets/branding/korenation/korenation-crest-alpha.png   # 640x640 RGBA, real alpha
+    checksum: sha256:88cb4e7fd457ad99
+    transparentDerivative: assets/branding/derivatives/korenation-royal-eagle-crest-512.png
+    webDerivatives: [512, 256, 128, 64, 32]
+    version: 1.0.0
+    usage: principal sovereign identity; login; command surfaces; document headers
+    minimumSize: 32px
+    clearSpace: 0.25x mark height on all sides
+    darkBackgroundVariant: same asset (metallic gold reads on navy)
+    lightBackgroundVariant: same asset
+    notes: crown + twin eagles + split shield + KORENATION banner; covers
+      "Royal Eagle Crest" role. Also the closest available to "Royal Africa
+      Crest" — no separate Africa-map mark exists in repo or supplied release.
+
+  - assetId: korenation-royal-crest
+    brand: KoreNation
+    assetType: crest-alt
+    masterAsset: assets/branding/korenation_crest.png                     # 519x567 RGBA, real alpha
+    checksum: sha256:7a842a296d859eea
+    transparentDerivative: assets/branding/derivatives/korenation-royal-crest-512.png
+    webDerivatives: [512, 256, 128, 64]
+    version: 1.0.0
+    usage: alternate crest composition (taller aspect) where square space limited
+    minimumSize: 32px
+    clearSpace: 0.25x mark height
+    darkBackgroundVariant: same asset
+    lightBackgroundVariant: same asset
+
+  - assetId: korenation-sovereign-authority-seal
+    brand: KoreNation
+    assetType: seal
+    masterAsset: assets/branding/korenation_seal.png                      # 469x496 RGBA, real alpha
+    checksum: sha256:cb1f9291bafc9dd8
+    transparentDerivative: assets/branding/derivatives/korenation-sovereign-authority-seal-512.png
+    webDerivatives: [512, 256, 128, 64, 32]
+    version: 1.0.0
+    usage: ceremonial/authority contexts — approvals, attestation, seal moments,
+      privileged-control surfaces, favicon source
+    minimumSize: 24px
+    clearSpace: 0.25x mark height
+    darkBackgroundVariant: same asset
+    lightBackgroundVariant: same asset
+
+  - assetId: korenation-royal-wordmark
+    brand: KoreNation
+    assetType: wordmark
+    masterAsset: assets/branding/korelation_logo.png                      # 420x419 RGBA (file misnamed; mark = crown + KoreNation)
+    checksum: sha256:bf2321783e3befd5
+    transparentDerivative: assets/branding/derivatives/korenation-royal-wordmark-512.png
+    webDerivatives: [512, 256, 128, 64]
+    version: 1.0.0
+    usage: compact identity where crest is too tall (nav headers, footer)
+    minimumSize: 24px height
+    clearSpace: 0.5x crown height
+    darkBackgroundVariant: same asset
+    lightBackgroundVariant: same asset
+    notes: filename "korelation" is a legacy typo — canonical AssetId is
+      korenation-royal-wordmark; do not ship new copies under the typo name.
+
+  - assetId: korecollective-gold-logo
+    brand: Kore Collective
+    assetType: logo
+    masterAsset: assets/branding/korecollective_gold_logo.png             # 2008x783 RGBA, real alpha
+    checksum: sha256:ed985fec9d971b99
+    transparentDerivative: assets/branding/derivatives/korecollective-gold-logo-1024.png
+    webDerivatives: [1024, 512, 256, 128]
+    version: 1.0.0
+    usage: Kore Collective contexts only — treasury/execution surfaces,
+      collective-branded documents; not a substitute KoreNation mark
+    minimumSize: 128px width
+    clearSpace: 0.5x logotype height
+    darkBackgroundVariant: same asset (metallic gold designed for dark/light)
+    lightBackgroundVariant: same asset
+    notes: includes tagline "SHAPING THE CHARACTER OF AFRICA" — keep with mark.
+
+  - assetId: korenation-royal-africa-crest
+    brand: KoreNation
+    assetType: crest
+    masterAsset: null
+    status: NEEDS_MASTER
+    notes: named in the OMEGAFINAL brief; no Africa-map crest file exists in
+      the supplied release or repo. Do not substitute a generic or generated mark.
+
+favicons:
+  source: korenation-sovereign-authority-seal
+  derivatives:
+    - assets/branding/derivatives/favicon-korenation-16.png
+    - assets/branding/derivatives/favicon-korenation-32.png
+    - assets/branding/derivatives/favicon-korenation-48.png
+    - assets/branding/derivatives/favicon-korenation-64.png
+    - assets/branding/derivatives/favicon-korenation-180.png   # apple-touch
+    - assets/branding/derivatives/favicon-korenation.ico        # 16/32/48/64 multi
+
+knownIssues:
+  - id: stale-name-transparent
+    asset: assets/branding/korenation/korenation-crest-transparent.png
+    problem: filename claims transparent; file is opaque RGB
+    action: deprecated — use korenation-royal-eagle-crest derivatives
+  - id: uncontrolled-copies
+    problem: mark copies exist in Verify.Service/public, SentinelWebApp/wwwroot/branding,
+      services/ncd-portal/assets, korenet_portal/app/static, assets/, docs/whitepapers/assets,
+      korenet-fresh/*
+    action: migrate references to registry paths; remove duplicates after dependency proof
+  - id: supplied-release-masters
+    problem: Kore Ecosystem Final Publication Release contains no standalone logo
+      masters — marks are vector-drawn inside PDFs; repo masters above are the
+      operative files pending owner confirmation they ARE the "FINAL" marks

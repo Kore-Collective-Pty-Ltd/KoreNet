@@ -41,6 +41,7 @@ Generated from repository records.
 - [config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml](../config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml)
 - [config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml](../config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml)
 - [config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml](../config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml)
+- [config/runbooks/RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001.yaml](../config/runbooks/RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001.yaml)
 - [config/runbooks/RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001.yaml](../config/runbooks/RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001.yaml)
 - [config/runbooks/RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001.yaml](../config/runbooks/RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001.yaml)
 - [config/runbooks/RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001.yaml](../config/runbooks/RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001.yaml)

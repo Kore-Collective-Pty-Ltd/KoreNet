@@ -1,0 +1,2987 @@
+{
+ "schema": "korenet.estate-gap-register/v1",
+ "generated": "2026-10-04T20:24:06.938642+00:00",
+ "counts": {
+  "total": 371,
+  "bySeverity": {
+   "high": 13,
+   "medium": 358
+  },
+  "byGap": {
+   "missing-connected": 8,
+   "missing-deployed": 340,
+   "missing-observable": 10,
+   "missing-secured": 13
+  }
+ },
+ "items": [
+  {
+   "moduleId": "KORE-MOD-00875",
+   "name": "admiral-togo",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/admiral-togo.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00876",
+   "name": "ananzi",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/ananzi.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00877",
+   "name": "anna",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/anna.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00878",
+   "name": "automation-architect",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/automation-architect.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00879",
+   "name": "autonomous-operator",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/autonomous-operator.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00881",
+   "name": "bob-the-builder",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/bob-the-builder.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00882",
+   "name": "bryan-fury",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/bryan-fury.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00883",
+   "name": "builder-agent",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/builder-agent.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00884",
+   "name": "bunny",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/bunny.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00885",
+   "name": "captain-balto",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/captain-balto.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00886",
+   "name": "captain-benton",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/captain-benton.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00887",
+   "name": "chain-index-agent",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/chain-index-agent.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00888",
+   "name": "copilot-prime",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/copilot-prime.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00889",
+   "name": "corridor-agent",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/corridor-agent.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00890",
+   "name": "csob-sk-bank",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/csob-sk-bank.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00891",
+   "name": "csob-sk-edge",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/csob-sk-edge.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00892",
+   "name": "csob-sk-rail",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/csob-sk-rail.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00893",
+   "name": "deployer-agent",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/deployer-agent.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00894",
+   "name": "emperor-satoshi",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/emperor-satoshi.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00895",
+   "name": "eternal-dragon-kingdom",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/eternal-dragon-kingdom.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00897",
+   "name": "graph-agent",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/graph-agent.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00898",
+   "name": "hachiko",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/hachiko.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00899",
+   "name": "hardkore-team",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/hardkore-team.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00901",
+   "name": "hydration-agent",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/hydration-agent.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00902",
+   "name": "inspector-gadget",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/inspector-gadget.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00903",
+   "name": "invisible-force",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/invisible-force.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00904",
+   "name": "invisible-hand",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/invisible-hand.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00905",
+   "name": "king-kong",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/king-kong.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00906",
+   "name": "kore-ops-01",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/kore-ops-01.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00910",
+   "name": "korenet-fleet",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/korenet-fleet.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00911",
+   "name": "krypto",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/krypto.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00912",
+   "name": "lex",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/lex.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00913",
+   "name": "liquidity-agent",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/liquidity-agent.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00914",
+   "name": "liquidity-oracle-agent",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/liquidity-oracle-agent.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00915",
+   "name": "livinci-codex",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/livinci-codex.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00916",
+   "name": "livinci",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/livinci.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00917",
+   "name": "lord-vader",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/lord-vader.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00918",
+   "name": "mass",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/mass.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00920",
+   "name": "omegafinal-certification-authority",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/omegafinal-certification-authority.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00921",
+   "name": "omegafinal-librarian",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/omegafinal-librarian.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00922",
+   "name": "omegafinal-training-director",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/omegafinal-training-director.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00924",
+   "name": "quantum-satellite-mesh",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/quantum-satellite-mesh.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00926",
+   "name": "settlement-reconciliation-agent",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/settlement-reconciliation-agent.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00927",
+   "name": "smart-contract-auditor",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/smart-contract-auditor.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00928",
+   "name": "sniff-sniff",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/sniff-sniff.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00929",
+   "name": "sovereign-cloud",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/sovereign-cloud.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00930",
+   "name": "the-commander",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/the-commander.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00931",
+   "name": "the-dominatrix",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/the-dominatrix.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00932",
+   "name": "the-jurist",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/the-jurist.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00933",
+   "name": "the-oracle",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/the-oracle.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00934",
+   "name": "the-scribe",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/the-scribe.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00935",
+   "name": "the-tart",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/the-tart.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00936",
+   "name": "tokoloshe",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/tokoloshe.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00937",
+   "name": "topology-agent",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/topology-agent.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-00938",
+   "name": "worker-swarm",
+   "kind": "fleet-agent",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": ".github/agents/worker-swarm.agent.md"
+  },
+  {
+   "moduleId": "KORE-MOD-01007",
+   "name": "ALIE.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "ALIE.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01008",
+   "name": "AdminPortal",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "AdminPortal"
+  },
+  {
+   "moduleId": "KORE-MOD-01009",
+   "name": "AfricanAI.Engine",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "AfricanAI.Engine"
+  },
+  {
+   "moduleId": "KORE-MOD-01011",
+   "name": "ApiKoreMesh.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "ApiKoreMesh.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01012",
+   "name": "AtomicSettlement.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "AtomicSettlement.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01013",
+   "name": "AtomicSwap.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "AtomicSwap.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01014",
+   "name": "AzureAIFoundry.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "AzureAIFoundry.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01015",
+   "name": "AzureEventGrid.Integration.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "AzureEventGrid.Integration.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01017",
+   "name": "BankOnboarding.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "BankOnboarding.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01019",
+   "name": "Banks.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Banks.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01020",
+   "name": "Binance.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Binance.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01021",
+   "name": "BitcoinService.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "BitcoinService.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01023",
+   "name": "BlockchainMonitor.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "BlockchainMonitor.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01024",
+   "name": "BridgeDeployment.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "BridgeDeployment.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01025",
+   "name": "CardCorrespondence.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "CardCorrespondence.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01026",
+   "name": "CardManagementPortal.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "CardManagementPortal.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01027",
+   "name": "CardProcessor.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "CardProcessor.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01028",
+   "name": "CardTokenVault.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "CardTokenVault.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01029",
+   "name": "CelestialQuantumOrchestrator.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "CelestialQuantumOrchestrator.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01030",
+   "name": "ChainDeployment.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "ChainDeployment.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01031",
+   "name": "_root",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Chart.yaml"
+  },
+  {
+   "moduleId": "KORE-MOD-01031",
+   "name": "_root",
+   "kind": "module",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "Chart.yaml"
+  },
+  {
+   "moduleId": "KORE-MOD-01033",
+   "name": "Complete_Investec_Deliverables_Final",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Complete_Investec_Deliverables_Final"
+  },
+  {
+   "moduleId": "KORE-MOD-01033",
+   "name": "Complete_Investec_Deliverables_Final",
+   "kind": "module",
+   "gap": "missing-connected",
+   "severity": "medium",
+   "path": "Complete_Investec_Deliverables_Final"
+  },
+  {
+   "moduleId": "KORE-MOD-01033",
+   "name": "Complete_Investec_Deliverables_Final",
+   "kind": "module",
+   "gap": "missing-observable",
+   "severity": "medium",
+   "path": "Complete_Investec_Deliverables_Final"
+  },
+  {
+   "moduleId": "KORE-MOD-01036",
+   "name": "CorridorManagement.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "CorridorManagement.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01037",
+   "name": "CredentialLifecycle.Host",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "CredentialLifecycle.Host"
+  },
+  {
+   "moduleId": "KORE-MOD-01039",
+   "name": "DeadManSwitch.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "DeadManSwitch.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01040",
+   "name": "DeploymentOrchestrator.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "DeploymentOrchestrator.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01041",
+   "name": "DevinAI.Integration.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "DevinAI.Integration.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01043",
+   "name": "ESSL",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "ESSL"
+  },
+  {
+   "moduleId": "KORE-MOD-01044",
+   "name": "EdgeNode.Service",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "EdgeNode.Service"
+  },
+  {
+   "moduleId": "KORE-MOD-01046",
+   "name": "EmiratesIslamicBank.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "EmiratesIslamicBank.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01047",
+   "name": "EmperorSatoshi.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "EmperorSatoshi.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01048",
+   "name": "Enterprise.Orchestration.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Enterprise.Orchestration.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01049",
+   "name": "Escrow.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Escrow.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01050",
+   "name": "EscrowWebhook.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "EscrowWebhook.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01051",
+   "name": "EternalDragon.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "EternalDragon.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01052",
+   "name": "EternalGateway.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "EternalGateway.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01053",
+   "name": "ExchangeLiquidity.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "ExchangeLiquidity.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01054",
+   "name": "ExecuteCapitecCreditLine",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "ExecuteCapitecCreditLine"
+  },
+  {
+   "moduleId": "KORE-MOD-01055",
+   "name": "Extensions.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Extensions.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01056",
+   "name": "FX.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "FX.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01058",
+   "name": "Fabric.LedgerApi",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Fabric.LedgerApi"
+  },
+  {
+   "moduleId": "KORE-MOD-01059",
+   "name": "FastPass.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "FastPass.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01060",
+   "name": "FinancialDataProviders.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "FinancialDataProviders.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01061",
+   "name": "FlashLoan.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "FlashLoan.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01062",
+   "name": "FlashMint.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "FlashMint.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01065",
+   "name": "GBCC.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "GBCC.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01066",
+   "name": "GBCC.PerBankAutomation.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "GBCC.PerBankAutomation.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01069",
+   "name": "GSSC.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "GSSC.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01070",
+   "name": "GeneralBenjii.Allocation.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "GeneralBenjii.Allocation.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01071",
+   "name": "GeneralBenjii.CommandCenter.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "GeneralBenjii.CommandCenter.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01072",
+   "name": "Genesis.Reconcile.Service",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Genesis.Reconcile.Service"
+  },
+  {
+   "moduleId": "KORE-MOD-01073",
+   "name": "GenesisBlock07.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "GenesisBlock07.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01076",
+   "name": "GlobalMesh.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "GlobalMesh.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01078",
+   "name": "Hummingbird.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Hummingbird.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01079",
+   "name": "IFICH.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "IFICH.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01080",
+   "name": "ITT-Transmission-Settlement-Escrow",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "ITT-Transmission-Settlement-Escrow"
+  },
+  {
+   "moduleId": "KORE-MOD-01081",
+   "name": "InspectorGadget.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "InspectorGadget.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01083",
+   "name": "Integrations.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Integrations.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01084",
+   "name": "InternationalReceptors.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "InternationalReceptors.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01085",
+   "name": "JPM.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "JPM.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01086",
+   "name": "JPMPrimevalSource.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "JPMPrimevalSource.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01088",
+   "name": "KCSA.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KCSA.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01089",
+   "name": "KESF.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KESF.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01090",
+   "name": "KMA.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KMA.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01091",
+   "name": "KORS.GoLive.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KORS.GoLive.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01092",
+   "name": "KoreAI.Integration.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreAI.Integration.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01093",
+   "name": "KoreAegis.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreAegis.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01094",
+   "name": "KoreApprovals.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreApprovals.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01095",
+   "name": "KoreAudit.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreAudit.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01096",
+   "name": "KoreBridge.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreBridge.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01097",
+   "name": "KoreCRM.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreCRM.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01098",
+   "name": "KoreCard.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreCard.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01099",
+   "name": "KoreCardGateway.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreCardGateway.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01100",
+   "name": "KoreCardOrchestrator.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreCardOrchestrator.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01101",
+   "name": "KoreChain.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreChain.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01102",
+   "name": "KoreChain.Orchestration.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreChain.Orchestration.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01104",
+   "name": "KoreCompliance.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreCompliance.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01105",
+   "name": "KoreConsensus.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreConsensus.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01106",
+   "name": "KoreConsensus.Rootmetric",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreConsensus.Rootmetric"
+  },
+  {
+   "moduleId": "KORE-MOD-01107",
+   "name": "KoreDex.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreDex.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01108",
+   "name": "KoreDiplomat.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreDiplomat.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01109",
+   "name": "KoreDoctor.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreDoctor.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01110",
+   "name": "KoreEcoSystem",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreEcoSystem"
+  },
+  {
+   "moduleId": "KORE-MOD-01111",
+   "name": "KoreExchange.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreExchange.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01112",
+   "name": "KoreGlobal.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreGlobal.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01113",
+   "name": "KoreGuard.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreGuard.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01114",
+   "name": "KoreID.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreID.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01115",
+   "name": "KoreISO20022.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreISO20022.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01116",
+   "name": "KoreIdBankSettlement.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreIdBankSettlement.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01117",
+   "name": "KoreLedger.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreLedger.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01118",
+   "name": "KoreMesh.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreMesh.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01119",
+   "name": "KoreNation.Genesis",
+   "kind": "module",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "KoreNation.Genesis"
+  },
+  {
+   "moduleId": "KORE-MOD-01120",
+   "name": "KoreNation.Genesis.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNation.Genesis.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01121",
+   "name": "KoreNation.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNation.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01123",
+   "name": "KoreNet.API.BounceHarness",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.API.BounceHarness"
+  },
+  {
+   "moduleId": "KORE-MOD-01124",
+   "name": "KoreNet.API.HealthProbe",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.API.HealthProbe"
+  },
+  {
+   "moduleId": "KORE-MOD-01125",
+   "name": "KoreNet.AccountsOrchestrator.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.AccountsOrchestrator.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01132",
+   "name": "KoreNet.CrossIntegration",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.CrossIntegration"
+  },
+  {
+   "moduleId": "KORE-MOD-01132",
+   "name": "KoreNet.CrossIntegration",
+   "kind": "module",
+   "gap": "missing-connected",
+   "severity": "medium",
+   "path": "KoreNet.CrossIntegration"
+  },
+  {
+   "moduleId": "KORE-MOD-01132",
+   "name": "KoreNet.CrossIntegration",
+   "kind": "module",
+   "gap": "missing-observable",
+   "severity": "medium",
+   "path": "KoreNet.CrossIntegration"
+  },
+  {
+   "moduleId": "KORE-MOD-01134",
+   "name": "KoreNet.Data.Migrator",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.Data.Migrator"
+  },
+  {
+   "moduleId": "KORE-MOD-01135",
+   "name": "KoreNet.Data.Reconciler",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.Data.Reconciler"
+  },
+  {
+   "moduleId": "KORE-MOD-01137",
+   "name": "KoreNet.GovernanceDashboard",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.GovernanceDashboard"
+  },
+  {
+   "moduleId": "KORE-MOD-01138",
+   "name": "KoreNet.JPM.Genesis.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.JPM.Genesis.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01139",
+   "name": "KoreNet.JPM.Totality",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.JPM.Totality"
+  },
+  {
+   "moduleId": "KORE-MOD-01144",
+   "name": "KoreNet.Platform.Host",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.Platform.Host"
+  },
+  {
+   "moduleId": "KORE-MOD-01145",
+   "name": "KoreNet.SAPaymentVisibility.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.SAPaymentVisibility.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01149",
+   "name": "KoreNet.StripeWebhook",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.StripeWebhook"
+  },
+  {
+   "moduleId": "KORE-MOD-01151",
+   "name": "KoreNet.Tools.LickSigner",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNet.Tools.LickSigner"
+  },
+  {
+   "moduleId": "KORE-MOD-01154",
+   "name": "KoreNetMobileApp",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNetMobileApp"
+  },
+  {
+   "moduleId": "KORE-MOD-01155",
+   "name": "KoreNext.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNext.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01156",
+   "name": "KoreNow.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreNow.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01157",
+   "name": "KoreOps.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreOps.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01159",
+   "name": "KoreOps.PNR.StandaloneHost",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreOps.PNR.StandaloneHost"
+  },
+  {
+   "moduleId": "KORE-MOD-01160",
+   "name": "KoreOracle.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreOracle.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01161",
+   "name": "KoreOrch.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreOrch.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01162",
+   "name": "KoreOrchestrator.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreOrchestrator.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01163",
+   "name": "KorePassport.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KorePassport.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01164",
+   "name": "KorePay.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KorePay.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01165",
+   "name": "KorePayX.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KorePayX.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01166",
+   "name": "KorePaymentMirror.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KorePaymentMirror.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01167",
+   "name": "KorePerformance.Benchmarking",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KorePerformance.Benchmarking"
+  },
+  {
+   "moduleId": "KORE-MOD-01168",
+   "name": "KorePerformance.Monitoring",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KorePerformance.Monitoring"
+  },
+  {
+   "moduleId": "KORE-MOD-01169",
+   "name": "KorePraetor.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KorePraetor.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01170",
+   "name": "KorePulse.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KorePulse.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01171",
+   "name": "KoreQuantum.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreQuantum.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01172",
+   "name": "KoreQuantum.Security",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreQuantum.Security"
+  },
+  {
+   "moduleId": "KORE-MOD-01173",
+   "name": "KoreRecognition.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreRecognition.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01176",
+   "name": "KoreReconcile.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreReconcile.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01177",
+   "name": "KoreReconcile.Services",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreReconcile.Services"
+  },
+  {
+   "moduleId": "KORE-MOD-01178",
+   "name": "KoreRouter.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreRouter.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01179",
+   "name": "KoreS2SIBAN.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreS2SIBAN.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01180",
+   "name": "KoreSafe.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreSafe.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01181",
+   "name": "KoreSettlement",
+   "kind": "module",
+   "gap": "missing-observable",
+   "severity": "medium",
+   "path": "KoreSettlement"
+  },
+  {
+   "moduleId": "KORE-MOD-01182",
+   "name": "KoreSettlement.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreSettlement.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01183",
+   "name": "KoreSshDelivery.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreSshDelivery.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01184",
+   "name": "KoreSwiftNet.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreSwiftNet.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01185",
+   "name": "KoreTradeX.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreTradeX.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01186",
+   "name": "KoreTreasury.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreTreasury.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01187",
+   "name": "KoreTunnel.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreTunnel.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01188",
+   "name": "KoreValues.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreValues.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01189",
+   "name": "KoreVault.CreditReconciliation",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreVault.CreditReconciliation"
+  },
+  {
+   "moduleId": "KORE-MOD-01191",
+   "name": "KoreVault.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreVault.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01192",
+   "name": "KoreVaultDAO.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreVaultDAO.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01193",
+   "name": "KoreVeritas.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreVeritas.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01194",
+   "name": "KoreVirtualCardManager.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "KoreVirtualCardManager.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01195",
+   "name": "Kraken.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Kraken.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01197",
+   "name": "LICK.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "LICK.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01199",
+   "name": "LICKSovereign.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "LICKSovereign.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01201",
+   "name": "LiquidityCard.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "LiquidityCard.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01202",
+   "name": "M1TokenDeployment.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "M1TokenDeployment.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01203",
+   "name": "MLG.AnomalyHunt.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "MLG.AnomalyHunt.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01204",
+   "name": "MSTeamsNotification.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "MSTeamsNotification.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01205",
+   "name": "MessagingRail.Adapters.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "MessagingRail.Adapters.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01206",
+   "name": "MicrosoftFabric.Integration.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "MicrosoftFabric.Integration.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01207",
+   "name": "MoneySupply.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "MoneySupply.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01208",
+   "name": "Monitoring.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Monitoring.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01210",
+   "name": "NFT.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "NFT.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01211",
+   "name": "NetworkTokenService.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "NetworkTokenService.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01212",
+   "name": "NodeManagement.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "NodeManagement.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01213",
+   "name": "NostroManagement.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "NostroManagement.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01214",
+   "name": "NvidiaAIFoundry.Integration.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "NvidiaAIFoundry.Integration.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01215",
+   "name": "OKX.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "OKX.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01216",
+   "name": "OmegaOmega.KoreNet.PortalModule",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "OmegaOmega.KoreNet.PortalModule"
+  },
+  {
+   "moduleId": "KORE-MOD-01218",
+   "name": "OmniView.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "OmniView.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01219",
+   "name": "OnOffRamp.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "OnOffRamp.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01220",
+   "name": "One.KoreNet.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "One.KoreNet.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01222",
+   "name": "PayBlockX.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "PayBlockX.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01223",
+   "name": "PayLockX",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "PayLockX"
+  },
+  {
+   "moduleId": "KORE-MOD-01224",
+   "name": "PayLocksX.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "PayLocksX.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01225",
+   "name": "PaymentDiagnostics.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "PaymentDiagnostics.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01227",
+   "name": "PaymentReconciliation.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "PaymentReconciliation.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01228",
+   "name": "Protos",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Protos"
+  },
+  {
+   "moduleId": "KORE-MOD-01229",
+   "name": "QuantumHandshake.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "QuantumHandshake.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01230",
+   "name": "QuantumSovereignLauncher",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "QuantumSovereignLauncher"
+  },
+  {
+   "moduleId": "KORE-MOD-01231",
+   "name": "Quarantine",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Quarantine"
+  },
+  {
+   "moduleId": "KORE-MOD-01231",
+   "name": "Quarantine",
+   "kind": "module",
+   "gap": "missing-connected",
+   "severity": "medium",
+   "path": "Quarantine"
+  },
+  {
+   "moduleId": "KORE-MOD-01232",
+   "name": "Quest.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Quest.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01233",
+   "name": "RTGSConnector.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "RTGSConnector.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01235",
+   "name": "RailSync.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "RailSync.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01236",
+   "name": "Rails.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Rails.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01237",
+   "name": "RegulatoryGateway.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "RegulatoryGateway.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01239",
+   "name": "Sahara.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Sahara.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01240",
+   "name": "SatelliteMesh.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SatelliteMesh.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01241",
+   "name": "Scripts",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Scripts"
+  },
+  {
+   "moduleId": "KORE-MOD-01249",
+   "name": "Sentinel.ForceClear.Smoke",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Sentinel.ForceClear.Smoke"
+  },
+  {
+   "moduleId": "KORE-MOD-01250",
+   "name": "Sentinel.Inbound.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Sentinel.Inbound.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01252",
+   "name": "Sentinel.LedgerFinality",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Sentinel.LedgerFinality"
+  },
+  {
+   "moduleId": "KORE-MOD-01254",
+   "name": "Sentinel.Persona.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Sentinel.Persona.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01256",
+   "name": "SentinelDesktop",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SentinelDesktop"
+  },
+  {
+   "moduleId": "KORE-MOD-01257",
+   "name": "SentinelLiveMonitor.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SentinelLiveMonitor.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01258",
+   "name": "SentinelMobileApp",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SentinelMobileApp"
+  },
+  {
+   "moduleId": "KORE-MOD-01259",
+   "name": "SentinelWebApi",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SentinelWebApi"
+  },
+  {
+   "moduleId": "KORE-MOD-01260",
+   "name": "SentinelWebApp",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SentinelWebApp"
+  },
+  {
+   "moduleId": "KORE-MOD-01261",
+   "name": "SettlementClearing.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SettlementClearing.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01262",
+   "name": "SignalR.Integration.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SignalR.Integration.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01263",
+   "name": "SmartContractDeployment.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SmartContractDeployment.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01264",
+   "name": "SmartContracts.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SmartContracts.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01265",
+   "name": "SniffSniff.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SniffSniff.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01266",
+   "name": "SovereignDomains.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SovereignDomains.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01268",
+   "name": "SovereignEscrow.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SovereignEscrow.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01270",
+   "name": "Stablecoin.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Stablecoin.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01271",
+   "name": "Supersonic.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Supersonic.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01272",
+   "name": "SwiftGateway.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "SwiftGateway.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01273",
+   "name": "Teams.Integration.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Teams.Integration.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01274",
+   "name": "TestCanonical",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "TestCanonical"
+  },
+  {
+   "moduleId": "KORE-MOD-01275",
+   "name": "TestLickSignature",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "TestLickSignature"
+  },
+  {
+   "moduleId": "KORE-MOD-01276",
+   "name": "ToggleManagement.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "ToggleManagement.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01277",
+   "name": "TokenLaunch.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "TokenLaunch.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01278",
+   "name": "Tokenization.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Tokenization.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01279",
+   "name": "Tools",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Tools"
+  },
+  {
+   "moduleId": "KORE-MOD-01280",
+   "name": "Treasury.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Treasury.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01282",
+   "name": "UAL.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "UAL.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01284",
+   "name": "UCC.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "UCC.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01285",
+   "name": "UFG.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "UFG.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01286",
+   "name": "ULL.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "ULL.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01287",
+   "name": "UMA.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "UMA.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01288",
+   "name": "USA.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "USA.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01289",
+   "name": "UnifiedAccountView.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "UnifiedAccountView.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01290",
+   "name": "UniversalBridges.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "UniversalBridges.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01291",
+   "name": "UniversalBridges.Service",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "UniversalBridges.Service"
+  },
+  {
+   "moduleId": "KORE-MOD-01292",
+   "name": "UniversalOnboarding.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "UniversalOnboarding.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01293",
+   "name": "Validation.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Validation.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01294",
+   "name": "Verify.Service",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Verify.Service"
+  },
+  {
+   "moduleId": "KORE-MOD-01295",
+   "name": "WCF-Integration",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "WCF-Integration"
+  },
+  {
+   "moduleId": "KORE-MOD-01296",
+   "name": "Watchdog.Module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "Watchdog.Module"
+  },
+  {
+   "moduleId": "KORE-MOD-01297",
+   "name": "_publish",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "_publish"
+  },
+  {
+   "moduleId": "KORE-MOD-01298",
+   "name": "aed_1m_barclays_adcb_20260220_094018",
+   "kind": "module",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "aed_1m_barclays_adcb_20260220_094018"
+  },
+  {
+   "moduleId": "KORE-MOD-01299",
+   "name": "agents",
+   "kind": "module",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "agents"
+  },
+  {
+   "moduleId": "KORE-MOD-01300",
+   "name": "api",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "api"
+  },
+  {
+   "moduleId": "KORE-MOD-01301",
+   "name": "apps",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "apps"
+  },
+  {
+   "moduleId": "KORE-MOD-01302",
+   "name": "archive",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "archive"
+  },
+  {
+   "moduleId": "KORE-MOD-01306",
+   "name": "bank-korenet-deployment",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "bank-korenet-deployment"
+  },
+  {
+   "moduleId": "KORE-MOD-01308",
+   "name": "branding",
+   "kind": "module",
+   "gap": "missing-observable",
+   "severity": "medium",
+   "path": "branding"
+  },
+  {
+   "moduleId": "KORE-MOD-01308",
+   "name": "branding",
+   "kind": "module",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "branding"
+  },
+  {
+   "moduleId": "KORE-MOD-01309",
+   "name": "canvases",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "canvases"
+  },
+  {
+   "moduleId": "KORE-MOD-01309",
+   "name": "canvases",
+   "kind": "module",
+   "gap": "missing-connected",
+   "severity": "medium",
+   "path": "canvases"
+  },
+  {
+   "moduleId": "KORE-MOD-01309",
+   "name": "canvases",
+   "kind": "module",
+   "gap": "missing-observable",
+   "severity": "medium",
+   "path": "canvases"
+  },
+  {
+   "moduleId": "KORE-MOD-01339",
+   "name": "korechain-listener",
+   "kind": "module",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "charts/korechain-listener"
+  },
+  {
+   "moduleId": "KORE-MOD-01340",
+   "name": "koredoctor-module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "charts/koredoctor-module"
+  },
+  {
+   "moduleId": "KORE-MOD-01341",
+   "name": "koreid-module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "charts/koreid-module"
+  },
+  {
+   "moduleId": "KORE-MOD-01343",
+   "name": "koreoracle-module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "charts/koreoracle-module"
+  },
+  {
+   "moduleId": "KORE-MOD-01344",
+   "name": "korepulse-module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "charts/korepulse-module"
+  },
+  {
+   "moduleId": "KORE-MOD-01345",
+   "name": "korerouter-module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "charts/korerouter-module"
+  },
+  {
+   "moduleId": "KORE-MOD-01346",
+   "name": "korevalues-module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "charts/korevalues-module"
+  },
+  {
+   "moduleId": "KORE-MOD-01347",
+   "name": "korevault-ledger",
+   "kind": "module",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "charts/korevault-ledger"
+  },
+  {
+   "moduleId": "KORE-MOD-01348",
+   "name": "lick-module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "charts/lick-module"
+  },
+  {
+   "moduleId": "KORE-MOD-01353",
+   "name": "reconciliation-cron",
+   "kind": "module",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "charts/reconciliation-cron"
+  },
+  {
+   "moduleId": "KORE-MOD-01358",
+   "name": "stablecoin-module",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "charts/stablecoin-module"
+  },
+  {
+   "moduleId": "KORE-MOD-01362",
+   "name": "clients",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "clients"
+  },
+  {
+   "moduleId": "KORE-MOD-01363",
+   "name": "cmd",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "cmd"
+  },
+  {
+   "moduleId": "KORE-MOD-01364",
+   "name": "compliance",
+   "kind": "module",
+   "gap": "missing-observable",
+   "severity": "medium",
+   "path": "compliance"
+  },
+  {
+   "moduleId": "KORE-MOD-01366",
+   "name": "core",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "core"
+  },
+  {
+   "moduleId": "KORE-MOD-01367",
+   "name": "dashboards",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "dashboards"
+  },
+  {
+   "moduleId": "KORE-MOD-01367",
+   "name": "dashboards",
+   "kind": "module",
+   "gap": "missing-connected",
+   "severity": "medium",
+   "path": "dashboards"
+  },
+  {
+   "moduleId": "KORE-MOD-01367",
+   "name": "dashboards",
+   "kind": "module",
+   "gap": "missing-observable",
+   "severity": "medium",
+   "path": "dashboards"
+  },
+  {
+   "moduleId": "KORE-MOD-01369",
+   "name": "deliverables",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "deliverables"
+  },
+  {
+   "moduleId": "KORE-MOD-01371",
+   "name": "deploy_packages",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "deploy_packages"
+  },
+  {
+   "moduleId": "KORE-MOD-01378",
+   "name": "infra",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "infra"
+  },
+  {
+   "moduleId": "KORE-MOD-01379",
+   "name": "internal",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "internal"
+  },
+  {
+   "moduleId": "KORE-MOD-01380",
+   "name": "iso20022",
+   "kind": "module",
+   "gap": "missing-observable",
+   "severity": "medium",
+   "path": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-01380",
+   "name": "iso20022",
+   "kind": "module",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "iso20022"
+  },
+  {
+   "moduleId": "KORE-MOD-01383",
+   "name": "k8s",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "k8s"
+  },
+  {
+   "moduleId": "KORE-MOD-01384",
+   "name": "k8s-deploy",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "k8s-deploy"
+  },
+  {
+   "moduleId": "KORE-MOD-01385",
+   "name": "kip",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "kip"
+  },
+  {
+   "moduleId": "KORE-MOD-01387",
+   "name": "korechain_dlt_integration_20260218_162539",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "korechain_dlt_integration_20260218_162539"
+  },
+  {
+   "moduleId": "KORE-MOD-01387",
+   "name": "korechain_dlt_integration_20260218_162539",
+   "kind": "module",
+   "gap": "missing-connected",
+   "severity": "medium",
+   "path": "korechain_dlt_integration_20260218_162539"
+  },
+  {
+   "moduleId": "KORE-MOD-01388",
+   "name": "koreid-portal",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "koreid-portal"
+  },
+  {
+   "moduleId": "KORE-MOD-01389",
+   "name": "korenet-omega777",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "korenet-omega777"
+  },
+  {
+   "moduleId": "KORE-MOD-01390",
+   "name": "korenet_autonomous_final (1)",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "korenet_autonomous_final (1)"
+  },
+  {
+   "moduleId": "KORE-MOD-01402",
+   "name": "local-manual-payment",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "local-manual-payment"
+  },
+  {
+   "moduleId": "KORE-MOD-01403",
+   "name": "manifests",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "manifests"
+  },
+  {
+   "moduleId": "KORE-MOD-01404",
+   "name": "migrations-sql",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "migrations-sql"
+  },
+  {
+   "moduleId": "KORE-MOD-01404",
+   "name": "migrations-sql",
+   "kind": "module",
+   "gap": "missing-connected",
+   "severity": "medium",
+   "path": "migrations-sql"
+  },
+  {
+   "moduleId": "KORE-MOD-01404",
+   "name": "migrations-sql",
+   "kind": "module",
+   "gap": "missing-observable",
+   "severity": "medium",
+   "path": "migrations-sql"
+  },
+  {
+   "moduleId": "KORE-MOD-01406",
+   "name": "nostro-operations",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "nostro-operations"
+  },
+  {
+   "moduleId": "KORE-MOD-01409",
+   "name": "ops",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "ops"
+  },
+  {
+   "moduleId": "KORE-MOD-01414",
+   "name": "patch",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "patch"
+  },
+  {
+   "moduleId": "KORE-MOD-01415",
+   "name": "patches",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "patches"
+  },
+  {
+   "moduleId": "KORE-MOD-01416",
+   "name": "portals",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "portals"
+  },
+  {
+   "moduleId": "KORE-MOD-01417",
+   "name": "proof",
+   "kind": "module",
+   "gap": "missing-observable",
+   "severity": "medium",
+   "path": "proof"
+  },
+  {
+   "moduleId": "KORE-MOD-01418",
+   "name": "release",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "release"
+  },
+  {
+   "moduleId": "KORE-MOD-01421",
+   "name": "simple-validator-api",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "simple-validator-api"
+  },
+  {
+   "moduleId": "KORE-MOD-01422",
+   "name": "simple-validator-api-production",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "simple-validator-api-production"
+  },
+  {
+   "moduleId": "KORE-MOD-01423",
+   "name": "src",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "src"
+  },
+  {
+   "moduleId": "KORE-MOD-01424",
+   "name": "swagger-static",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "swagger-static"
+  },
+  {
+   "moduleId": "KORE-MOD-01426",
+   "name": "symbolic-login",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "symbolic-login"
+  },
+  {
+   "moduleId": "KORE-MOD-01427",
+   "name": "teams",
+   "kind": "module",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "teams"
+  },
+  {
+   "moduleId": "KORE-MOD-01432",
+   "name": "umbrella-services",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "umbrella-services"
+  },
+  {
+   "moduleId": "KORE-MOD-01434",
+   "name": "user-portal",
+   "kind": "module",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "user-portal"
+  },
+  {
+   "moduleId": "KORE-MOD-07239",
+   "name": "LickFundDissolutionService.cs",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/LickFundDissolutionService.cs"
+  },
+  {
+   "moduleId": "KORE-MOD-07239",
+   "name": "LickFundDissolutionService.cs",
+   "kind": "service-app",
+   "gap": "missing-connected",
+   "severity": "medium",
+   "path": "services/LickFundDissolutionService.cs"
+  },
+  {
+   "moduleId": "KORE-MOD-07240",
+   "name": "TransactionService.cs",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/TransactionService.cs"
+  },
+  {
+   "moduleId": "KORE-MOD-07248",
+   "name": "bank-agent-node",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/bank-agent-node"
+  },
+  {
+   "moduleId": "KORE-MOD-07250",
+   "name": "bank-node",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/bank-node"
+  },
+  {
+   "moduleId": "KORE-MOD-07264",
+   "name": "edge-gateway",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/edge-gateway"
+  },
+  {
+   "moduleId": "KORE-MOD-07270",
+   "name": "fnb-agent-node",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/fnb-agent-node"
+  },
+  {
+   "moduleId": "KORE-MOD-07271",
+   "name": "fnb-bank-node",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/fnb-bank-node"
+  },
+  {
+   "moduleId": "KORE-MOD-07272",
+   "name": "fnb-edge",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/fnb-edge"
+  },
+  {
+   "moduleId": "KORE-MOD-07273",
+   "name": "fnb-qa-harness",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/fnb-qa-harness"
+  },
+  {
+   "moduleId": "KORE-MOD-07298",
+   "name": "korekyc-register-sync",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/korekyc-register-sync"
+  },
+  {
+   "moduleId": "KORE-MOD-07311",
+   "name": "koreshadow",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/koreshadow"
+  },
+  {
+   "moduleId": "KORE-MOD-07319",
+   "name": "livinci-orchestrator",
+   "kind": "service-app",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "services/livinci-orchestrator"
+  },
+  {
+   "moduleId": "KORE-MOD-07323",
+   "name": "omega10",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/omega10"
+  },
+  {
+   "moduleId": "KORE-MOD-07324",
+   "name": "omega20",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/omega20"
+  },
+  {
+   "moduleId": "KORE-MOD-07325",
+   "name": "omega30",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/omega30"
+  },
+  {
+   "moduleId": "KORE-MOD-07326",
+   "name": "omega40",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/omega40"
+  },
+  {
+   "moduleId": "KORE-MOD-07331",
+   "name": "payment",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/payment"
+  },
+  {
+   "moduleId": "KORE-MOD-07332",
+   "name": "payment-confirmation-fabric",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/payment-confirmation-fabric"
+  },
+  {
+   "moduleId": "KORE-MOD-07340",
+   "name": "sovereignbridge",
+   "kind": "service-app",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "services/sovereignbridge"
+  },
+  {
+   "moduleId": "KORE-MOD-07344",
+   "name": "swift-gpi-oracle",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/swift-gpi-oracle"
+  },
+  {
+   "moduleId": "KORE-MOD-07348",
+   "name": "treasury-assert",
+   "kind": "service-app",
+   "gap": "missing-secured",
+   "severity": "high",
+   "path": "services/treasury-assert"
+  },
+  {
+   "moduleId": "KORE-MOD-07352",
+   "name": "wise-portal",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/wise-portal"
+  }
+ ]
+}
