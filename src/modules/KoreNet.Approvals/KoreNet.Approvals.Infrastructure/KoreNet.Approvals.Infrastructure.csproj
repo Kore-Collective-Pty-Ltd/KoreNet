@@ -27,5 +27,6 @@
     <ProjectReference Include="../KoreNet.Approvals.Core/KoreNet.Approvals.Core.csproj" />
     <ProjectReference Include="../KoreNet.Approvals.Application/KoreNet.Approvals.Application.csproj" />
     <ProjectReference Include="../../../KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
+    <ProjectReference Include="..\..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 </Project>

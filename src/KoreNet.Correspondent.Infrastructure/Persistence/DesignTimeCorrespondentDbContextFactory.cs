@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Correspondent.Infrastructure.Persistence;
 
@@ -15,7 +16,7 @@ public sealed class DesignTimeCorrespondentDbContextFactory : IDesignTimeDbConte
         var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? "Host=localhost;Database=korenet_correspondent;Username=postgres;SSL Mode=Prefer";
 
-        optionsBuilder.UseNpgsql(connectionString);
+        optionsBuilder.UseKoreDb(connectionString);
 
         return new CorrespondentDbContext(optionsBuilder.Options);
     }

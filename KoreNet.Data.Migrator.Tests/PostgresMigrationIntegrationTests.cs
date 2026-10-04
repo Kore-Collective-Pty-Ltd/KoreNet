@@ -11,6 +11,8 @@ using System.Diagnostics;
 using Testcontainers.PostgreSql;
 using Xunit;
 using YamlDotNet.RepresentationModel;
+using KoreNet.Common.Persistence;
+using System.Data.Common;
 
 namespace KoreNet.Data.Migrator.Tests;
 
@@ -66,9 +68,9 @@ public sealed class MigrationDatabase : IAsyncLifetime
 
     public async Task<object?> ScalarAsync(string sql)
     {
-        await using var connection = new NpgsqlConnection(ConnectionString);
+        await using var connection = KoreDb.CreateResolved(ConnectionString);
         await connection.OpenAsync();
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = connection.Command(KoreDb.Sql(sql, null, null));
         return await command.ExecuteScalarAsync();
     }
 
@@ -108,9 +110,9 @@ public sealed class MigrationDatabase : IAsyncLifetime
 
     public async Task ExecuteAsync(string sql)
     {
-        await using var connection = new NpgsqlConnection(ConnectionString);
+        await using var connection = KoreDb.CreateResolved(ConnectionString);
         await connection.OpenAsync();
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = connection.Command(KoreDb.Sql(sql, null, null));
         await command.ExecuteNonQueryAsync();
     }
 
@@ -176,7 +178,7 @@ public class PostgresMigrationIntegrationTests(MigrationDatabase database) : ICl
     public void LegacyVersionColumnsRemainMappedAlongsidePostgresConcurrency()
     {
         var options = new DbContextOptionsBuilder<KoreNetLedgerDbContext>()
-            .UseNpgsql(database.ConnectionString).Options;
+            .UseKoreDb(database.ConnectionString).Options;
         using var context = new KoreNetLedgerDbContext(options);
         Assert.NotNull(context.GetService<IMigrationsAssembly>().ModelSnapshot);
         Assert.False(context.Database.HasPendingModelChanges());
@@ -206,7 +208,7 @@ public class PostgresMigrationIntegrationTests(MigrationDatabase database) : ICl
     {
         await database.ResetAsync();
         var options = new DbContextOptionsBuilder<KoreNetLedgerDbContext>()
-            .UseNpgsql(database.ConnectionString, postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "ledger")).Options;
+            .UseKoreDb(database.ConnectionString, null, npgsql: postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "ledger"), sqlserver: postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "ledger")).Options;
         await using var setup = new KoreNetLedgerDbContext(options);
         Assert.EndsWith("_PostgreSqlLedgerBaseline", Assert.Single(setup.Database.GetMigrations()));
         await setup.Database.MigrateAsync();
@@ -273,7 +275,7 @@ public class PostgresMigrationIntegrationTests(MigrationDatabase database) : ICl
         Assert.NotNull(originalRow);
         Assert.NotNull(originalSchema);
         var options = new DbContextOptionsBuilder<KoreNetLedgerDbContext>()
-            .UseNpgsql(database.ConnectionString, postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "ledger")).Options;
+            .UseKoreDb(database.ConnectionString, null, npgsql: postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "ledger"), sqlserver: postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "ledger")).Options;
         await using var context = new KoreNetLedgerDbContext(options);
 
         var migration = Assert.Single(context.Database.GetMigrations());
@@ -302,7 +304,7 @@ public class PostgresMigrationIntegrationTests(MigrationDatabase database) : ICl
             INSERT INTO ledger."LedgerAccounts" VALUES (42, 'RECORDED_UNVERIFIED');
             """);
         var options = new DbContextOptionsBuilder<KoreNetLedgerDbContext>()
-            .UseNpgsql(database.ConnectionString, postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "ledger")).Options;
+            .UseKoreDb(database.ConnectionString, null, npgsql: postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "ledger"), sqlserver: postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "ledger")).Options;
         await using var context = new KoreNetLedgerDbContext(options);
         var error = await Assert.ThrowsAsync<PostgresException>(() => context.Database.MigrateAsync());
         Assert.Equal(PostgresErrorCodes.DuplicateTable, error.SqlState);
@@ -419,12 +421,12 @@ public class PostgresMigrationIntegrationTests(MigrationDatabase database) : ICl
             }
         }
         await database.ExecuteAsync(validation);
-        await using var connection = new NpgsqlConnection(database.ConnectionString);
+        await using var connection = KoreDb.CreateResolved(database.ConnectionString);
         await connection.OpenAsync();
-        await using var command = new NpgsqlCommand("""
+        await using var command = connection.Command(KoreDb.Sql("""
             SELECT (SELECT count(*) FROM ledger."GenesisAnchors" WHERE payload = 'test fixture')
                  + (SELECT count(*) FROM ledger."ForensicEvents" WHERE payload = 'test fixture')
-            """, connection);
+            """, null, null));
         Assert.Equal(2L, await command.ExecuteScalarAsync());
     }
 
@@ -490,10 +492,10 @@ public class PostgresMigrationIntegrationTests(MigrationDatabase database) : ICl
     public async Task PreflightDetectsHeldMigrationAdvisoryLock()
     {
         await database.ResetAsync();
-        await using var connection = new NpgsqlConnection(database.ConnectionString);
+        await using var connection = KoreDb.CreateResolved(database.ConnectionString);
         await connection.OpenAsync();
         await using var transaction = await connection.BeginTransactionAsync();
-        await using var command = new NpgsqlCommand("SELECT pg_advisory_xact_lock(777777)", connection, transaction);
+        await using var command = connection.Command(KoreDb.Sql("SELECT pg_advisory_xact_lock(777777)", null, null), transaction);
         await command.ExecuteNonQueryAsync();
         var verifier = new PreFlightValidator(database.ConnectionString, NullLogger<PreFlightValidator>.Instance);
         var result = await verifier.ValidateAsync();
@@ -650,12 +652,12 @@ public class PostgresMigrationIntegrationTests(MigrationDatabase database) : ICl
             INSERT INTO public._migration_tx_test VALUES ('preserve');
             """);
         Assert.True((await PostVerifier().VerifyAsync()).Passed);
-        await using var connection = new NpgsqlConnection(database.ConnectionString);
+        await using var connection = KoreDb.CreateResolved(database.ConnectionString);
         await connection.OpenAsync();
-        await using var command = new NpgsqlCommand("""
+        await using var command = connection.Command(KoreDb.Sql("""
             SELECT (SELECT marker FROM public._migration_write_test) = 'preserve'
                AND (SELECT marker FROM public._migration_tx_test) = 'preserve'
-            """, connection);
+            """, null, null));
         Assert.Equal(true, await command.ExecuteScalarAsync());
     }
 }

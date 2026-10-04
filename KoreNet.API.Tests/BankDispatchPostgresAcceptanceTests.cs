@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Moq;
 using Npgsql;
 using Xunit;
+using KoreNet.Common.Persistence;
+using System.Data.Common;
 
 namespace KoreNet.API.Tests;
 
@@ -193,18 +195,18 @@ public sealed class BankDispatchPostgresAcceptanceTests
             settings.SearchPath = schema._name;
             schema._scopedConnectionString = settings.ConnectionString;
 
-            await using (var connection = new NpgsqlConnection(schema._adminConnectionString))
+            await using (var connection = KoreDb.CreateResolved(schema._adminConnectionString))
             {
                 await connection.OpenAsync();
-                await using var create = new NpgsqlCommand($"CREATE SCHEMA \"{schema._name}\"", connection);
+                await using var create = connection.Command(KoreDb.Sql($"CREATE SCHEMA \"{schema._name}\"", null, "ledger_freeze_acceptance_20260915"));
                 await create.ExecuteNonQueryAsync();
             }
 
             await using (var context = schema.CreateContext())
-            await using (var connection = new NpgsqlConnection(schema._scopedConnectionString))
+            await using (var connection = KoreDb.CreateResolved(schema._scopedConnectionString))
             {
                 await connection.OpenAsync();
-                await using var create = new NpgsqlCommand(BuildCreateTable(context, schema._name), connection);
+                await using var create = connection.Command(KoreDb.Sql(BuildCreateTable(context, schema._name), null, "ledger_freeze_acceptance_20260915"));
                 await create.ExecuteNonQueryAsync();
             }
 
@@ -213,7 +215,7 @@ public sealed class BankDispatchPostgresAcceptanceTests
 
         public FabricDbContext CreateContext() =>
             new(new DbContextOptionsBuilder<FabricDbContext>()
-                .UseNpgsql(_scopedConnectionString)
+                .UseKoreDb(_scopedConnectionString)
                 .Options);
 
         public async Task<TreasuryTransfer> SeedAsync(string movementStatus, DateTime leaseUntil)
@@ -262,9 +264,9 @@ public sealed class BankDispatchPostgresAcceptanceTests
 
         public async ValueTask DisposeAsync()
         {
-            await using var connection = new NpgsqlConnection(_adminConnectionString);
+            await using var connection = KoreDb.CreateResolved(_adminConnectionString);
             await connection.OpenAsync();
-            await using var drop = new NpgsqlCommand($"DROP SCHEMA IF EXISTS \"{_name}\" CASCADE", connection);
+            await using var drop = connection.Command(KoreDb.Sql($"DROP SCHEMA IF EXISTS \"{_name}\" CASCADE", null, "ledger_freeze_acceptance_20260915"));
             await drop.ExecuteNonQueryAsync();
         }
     }

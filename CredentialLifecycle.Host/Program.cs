@@ -1,6 +1,7 @@
 using Fabric.Data.Data;
 using KoreNet.API.Services.CorePlatform;
 using Microsoft.EntityFrameworkCore;
+using KoreNet.Common.Persistence;
 
 static bool IsMissingOrPlaceholder(string? value)
 {
@@ -54,7 +55,7 @@ builder.Services.AddControllers();
 builder.Services.AddAuthorization();
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(fabricDbConnectionString));
+    options.UseKoreDb(fabricDbConnectionString, builder.Configuration));
 
 builder.Services.AddScoped<ICredentialLifecycleService, CredentialLifecycleService>();
 
