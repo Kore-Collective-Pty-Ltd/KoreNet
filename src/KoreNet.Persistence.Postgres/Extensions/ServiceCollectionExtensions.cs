@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Persistence.Postgres.Extensions;
 
@@ -36,7 +37,7 @@ public static class ServiceCollectionExtensions
             var auditInterceptor = sp.GetRequiredService<AuditInterceptor>();
             var domainEventInterceptor = sp.GetRequiredService<DomainEventInterceptor>();
 
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
             {
                 npgsqlOptions.MigrationsHistoryTable("__ef_migrations_history", schemaName ?? "public");
                 npgsqlOptions.CommandTimeout(30);
@@ -44,6 +45,14 @@ public static class ServiceCollectionExtensions
                     maxRetryCount: 3,
                     maxRetryDelay: TimeSpan.FromSeconds(10),
                     errorCodesToAdd: null);
+            }, sqlserver: npgsqlOptions =>
+            {
+                npgsqlOptions.MigrationsHistoryTable("__ef_migrations_history", schemaName ?? "public");
+                npgsqlOptions.CommandTimeout(30);
+                npgsqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 3,
+                    maxRetryDelay: TimeSpan.FromSeconds(10),
+                    errorNumbersToAdd: null);
             });
 
             options.AddInterceptors(auditInterceptor, domainEventInterceptor);

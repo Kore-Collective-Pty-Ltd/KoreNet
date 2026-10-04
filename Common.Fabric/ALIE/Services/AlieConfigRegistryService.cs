@@ -13,6 +13,7 @@ using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Persistence;
+using KoreNet.Common.Persistence;
 
 namespace Common.Fabric.ALIE.Services;
 

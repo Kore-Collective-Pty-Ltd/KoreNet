@@ -240,7 +240,12 @@ public sealed class IotRfidService
     {
         await _db.EnsureSchemaAsync("iot_rfid", Ddl, ct);
         await _db.ExecuteAsync(
-            "INSERT INTO iot_rfid.tags(tag_id,asset_ref) VALUES(@t,@a) ON CONFLICT(tag_id) DO UPDATE SET asset_ref=@a",
+            _db.IsSqlServer
+                ? @"MERGE iot_rfid.tags WITH (HOLDLOCK) AS T
+                    USING (SELECT @t AS tag_id) S ON T.tag_id = S.tag_id
+                    WHEN MATCHED THEN UPDATE SET asset_ref = @a
+                    WHEN NOT MATCHED THEN INSERT (tag_id, asset_ref) VALUES (@t, @a);"
+                : "INSERT INTO iot_rfid.tags(tag_id,asset_ref) VALUES(@t,@a) ON CONFLICT(tag_id) DO UPDATE SET asset_ref=@a",
             ct, ("t", tagId), ("a", assetRef));
     }
 
