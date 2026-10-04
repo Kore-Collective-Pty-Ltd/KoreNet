@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace KoreNet.Data.Migrations
+namespace KoreNet.Data.Migrations.PostgreSql
 {
     /// <inheritdoc />
     public partial class AddGlobalBankStructures : Migration

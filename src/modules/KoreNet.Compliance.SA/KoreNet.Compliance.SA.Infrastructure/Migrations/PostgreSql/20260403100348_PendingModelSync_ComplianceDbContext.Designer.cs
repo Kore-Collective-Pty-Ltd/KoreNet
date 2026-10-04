@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
-namespace KoreNet.Compliance.SA.Infrastructure.Migrations
+namespace KoreNet.Compliance.SA.Infrastructure.Migrations.PostgreSql
 {
     [DbContext(typeof(ComplianceDbContext))]
     [Migration("20260403100348_PendingModelSync_ComplianceDbContext")]
