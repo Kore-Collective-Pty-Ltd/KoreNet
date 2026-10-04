@@ -1415,7 +1415,7 @@ KORE-MOD-01413,output,module,platform,True,False,,,,True,True,True,True,True,Tru
 KORE-MOD-01414,patch,module,platform,True,True,True,False,True,True,True,True,True,True,True,True,True,True,True,True,93.8
 KORE-MOD-01415,patches,module,platform,True,True,True,False,True,True,True,True,True,True,True,True,True,True,True,True,93.8
 KORE-MOD-01416,portals,module,portal-ux,True,True,True,False,True,True,True,True,True,True,True,True,True,True,True,True,93.8
-KORE-MOD-01417,proof,module,platform,True,False,,,,True,True,True,True,True,False,True,True,True,True,True,92.3
+KORE-MOD-01417,proof,module,platform,True,False,,,,True,True,True,True,True,True,True,True,True,True,True,100.0
 KORE-MOD-01418,release,module,platform,True,True,True,False,True,True,True,True,True,True,True,True,True,True,True,True,93.8
 KORE-MOD-01419,release_procedure_1769923866,module,platform,True,False,,,,True,True,True,True,True,True,True,True,True,True,True,100.0
 KORE-MOD-01420,settlement_package,module,settlement,True,False,,,,True,True,True,True,True,True,True,True,True,True,True,100.0
