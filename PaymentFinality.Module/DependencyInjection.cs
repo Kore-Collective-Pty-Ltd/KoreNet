@@ -6,6 +6,7 @@ using PaymentFinality.Module.Services;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
 using StackExchange.Redis;
+using KoreNet.Common.Persistence;
 
 namespace PaymentFinality.Module
 {
@@ -38,12 +39,19 @@ namespace PaymentFinality.Module
 
             services.AddDbContext<PaymentFinalityDbContext>(options =>
             {
-                options.UseNpgsql(dbConnectionString, npgsqlOptions =>
+                options.UseKoreDb(dbConnectionString, configuration, npgsql: npgsqlOptions =>
                 {
                     npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
                         errorCodesToAdd: null);
+                    npgsqlOptions.CommandTimeout(60);
+                }, sqlserver: npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(30),
+                        errorNumbersToAdd: null);
                     npgsqlOptions.CommandTimeout(60);
                 });
             });

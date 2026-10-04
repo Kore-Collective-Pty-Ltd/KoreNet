@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Npgsql;
 using RTGSConnector.Module.Models;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace RTGSConnector.Module.Services;
 
@@ -41,9 +43,9 @@ public sealed class PostgresRtgsLedger : IRtgsLedger
     {
         try
         {
-            await using var c = new NpgsqlConnection(_connectionString);
+            await using var c = KoreDb.CreateResolved(_connectionString);
             await c.OpenAsync();
-            await using var cmd = new NpgsqlCommand("SELECT 1;", c);
+            await using var cmd = c.Command(KoreDb.Sql("SELECT 1;", null, null));
             return (int)(await cmd.ExecuteScalarAsync() ?? 0) == 1;
         }
         catch (Exception ex)
@@ -60,7 +62,7 @@ public sealed class PostgresRtgsLedger : IRtgsLedger
         try
         {
             if (_schemaInitialised) return;
-            await using var c = new NpgsqlConnection(_connectionString);
+            await using var c = KoreDb.CreateResolved(_connectionString);
             await c.OpenAsync();
             const string ddl = @"
                 CREATE TABLE IF NOT EXISTS rtgs_settlement (
@@ -78,7 +80,7 @@ public sealed class PostgresRtgsLedger : IRtgsLedger
                     ON rtgs_settlement (rail, state);
                 CREATE INDEX IF NOT EXISTS ix_rtgs_settlement_updated_at
                     ON rtgs_settlement (updated_at DESC);";
-            await using var cmd = new NpgsqlCommand(ddl, c);
+            await using var cmd = c.Command(KoreDb.Sql(ddl, null, null));
             await cmd.ExecuteNonQueryAsync();
             _schemaInitialised = true;
         }
@@ -88,7 +90,7 @@ public sealed class PostgresRtgsLedger : IRtgsLedger
     public async Task UpsertAsync(SettlementRecord r)
     {
         await EnsureSchemaAsync();
-        await using var c = new NpgsqlConnection(_connectionString);
+        await using var c = KoreDb.CreateResolved(_connectionString);
         await c.OpenAsync();
         const string sql = @"
             INSERT INTO rtgs_settlement(uetr, rail, amount, currency, state, rail_reference, payload, created_at, updated_at)
@@ -101,28 +103,28 @@ public sealed class PostgresRtgsLedger : IRtgsLedger
                     rail_reference = EXCLUDED.rail_reference,
                     payload = EXCLUDED.payload,
                     updated_at = EXCLUDED.updated_at;";
-        await using var cmd = new NpgsqlCommand(sql, c);
-        cmd.Parameters.AddWithValue("uetr", r.Uetr);
-        cmd.Parameters.AddWithValue("rail", r.Rail.ToString());
-        cmd.Parameters.AddWithValue("amount", r.Amount);
-        cmd.Parameters.AddWithValue("currency", r.Currency);
-        cmd.Parameters.AddWithValue("state", r.State.ToString());
-        cmd.Parameters.AddWithValue("ref", (object?)r.RailReference ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("payload", r.PayloadJson);
-        cmd.Parameters.AddWithValue("created", r.CreatedAt);
-        cmd.Parameters.AddWithValue("updated", r.UpdatedAt);
+        await using var cmd = c.Command(KoreDb.Sql(sql, null, null));
+        cmd.AddParam("uetr", r.Uetr);
+        cmd.AddParam("rail", r.Rail.ToString());
+        cmd.AddParam("amount", r.Amount);
+        cmd.AddParam("currency", r.Currency);
+        cmd.AddParam("state", r.State.ToString());
+        cmd.AddParam("ref", (object?)r.RailReference ?? DBNull.Value);
+        cmd.AddParam("payload", r.PayloadJson);
+        cmd.AddParam("created", r.CreatedAt);
+        cmd.AddParam("updated", r.UpdatedAt);
         await cmd.ExecuteNonQueryAsync();
     }
 
     public async Task<SettlementRecord?> GetAsync(string uetr)
     {
         await EnsureSchemaAsync();
-        await using var c = new NpgsqlConnection(_connectionString);
+        await using var c = KoreDb.CreateResolved(_connectionString);
         await c.OpenAsync();
         const string sql = @"SELECT rail, amount, currency, state, rail_reference, payload, created_at, updated_at
                              FROM rtgs_settlement WHERE uetr=@uetr;";
-        await using var cmd = new NpgsqlCommand(sql, c);
-        cmd.Parameters.AddWithValue("uetr", uetr);
+        await using var cmd = c.Command(KoreDb.Sql(sql, null, null));
+        cmd.AddParam("uetr", uetr);
         await using var rd = await cmd.ExecuteReaderAsync();
         if (!await rd.ReadAsync()) return null;
         return new SettlementRecord(
@@ -140,14 +142,14 @@ public sealed class PostgresRtgsLedger : IRtgsLedger
     public async Task<IReadOnlyList<SettlementRecord>> ListAsync(SettlementRail rail, int limit = 100)
     {
         await EnsureSchemaAsync();
-        await using var c = new NpgsqlConnection(_connectionString);
+        await using var c = KoreDb.CreateResolved(_connectionString);
         await c.OpenAsync();
         const string sql = @"SELECT uetr, amount, currency, state, rail_reference, payload, created_at, updated_at
                              FROM rtgs_settlement WHERE rail=@rail
                              ORDER BY updated_at DESC LIMIT @lim;";
-        await using var cmd = new NpgsqlCommand(sql, c);
-        cmd.Parameters.AddWithValue("rail", rail.ToString());
-        cmd.Parameters.AddWithValue("lim", limit);
+        await using var cmd = c.Command(KoreDb.Sql(sql, null, null));
+        cmd.AddParam("rail", rail.ToString());
+        cmd.AddParam("lim", limit);
         var list = new List<SettlementRecord>();
         await using var rd = await cmd.ExecuteReaderAsync();
         while (await rd.ReadAsync())
@@ -169,15 +171,15 @@ public sealed class PostgresRtgsLedger : IRtgsLedger
     public async Task UpdateStateAsync(string uetr, ApoState newState, string? railReference = null)
     {
         await EnsureSchemaAsync();
-        await using var c = new NpgsqlConnection(_connectionString);
+        await using var c = KoreDb.CreateResolved(_connectionString);
         await c.OpenAsync();
         const string sql = @"UPDATE rtgs_settlement
                              SET state=@state, rail_reference=COALESCE(@ref, rail_reference), updated_at=NOW()
                              WHERE uetr=@uetr;";
-        await using var cmd = new NpgsqlCommand(sql, c);
-        cmd.Parameters.AddWithValue("uetr", uetr);
-        cmd.Parameters.AddWithValue("state", newState.ToString());
-        cmd.Parameters.AddWithValue("ref", (object?)railReference ?? DBNull.Value);
+        await using var cmd = c.Command(KoreDb.Sql(sql, null, null));
+        cmd.AddParam("uetr", uetr);
+        cmd.AddParam("state", newState.ToString());
+        cmd.AddParam("ref", (object?)railReference ?? DBNull.Value);
         await cmd.ExecuteNonQueryAsync();
     }
 }

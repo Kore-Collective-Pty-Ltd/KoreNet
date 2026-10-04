@@ -3,6 +3,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.JPM.CallbackUnifier.Services
 {
@@ -48,9 +50,9 @@ CREATE INDEX IF NOT EXISTS ix_jpm_callback_archive_received
 
         public async Task InitializeAsync(CancellationToken ct = default)
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(Schema, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(Schema, null, null));
             await cmd.ExecuteNonQueryAsync(ct);
             _logger.LogInformation("Callback archive schema ready (table jpm_callback_archive, no row expiry)");
         }
@@ -67,20 +69,20 @@ ON CONFLICT (correlation_id, payload_sha256)
 DO UPDATE SET correlation_id = EXCLUDED.correlation_id
 RETURNING callback_id;";
 
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("id", record.CallbackId);
-            cmd.Parameters.AddWithValue("corr", record.CorrelationId);
-            cmd.Parameters.AddWithValue("sha", record.PayloadSha256);
-            cmd.Parameters.AddWithValue("src", record.Source);
-            cmd.Parameters.AddWithValue("ctype", record.ContentType);
-            cmd.Parameters.AddWithValue("alg", record.SignatureAlgorithm);
-            cmd.Parameters.AddWithValue("sig", record.SignatureHex);
-            cmd.Parameters.AddWithValue("raw", record.RawPayload);
-            cmd.Parameters.AddWithValue("recv", record.ReceivedAtUtc);
-            cmd.Parameters.AddWithValue("disp", record.Disposition);
-            cmd.Parameters.AddWithValue("reason", (object?)record.DeadLetterReason ?? DBNull.Value);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            cmd.AddParam("id", record.CallbackId);
+            cmd.AddParam("corr", record.CorrelationId);
+            cmd.AddParam("sha", record.PayloadSha256);
+            cmd.AddParam("src", record.Source);
+            cmd.AddParam("ctype", record.ContentType);
+            cmd.AddParam("alg", record.SignatureAlgorithm);
+            cmd.AddParam("sig", record.SignatureHex);
+            cmd.AddParam("raw", record.RawPayload);
+            cmd.AddParam("recv", record.ReceivedAtUtc);
+            cmd.AddParam("disp", record.Disposition);
+            cmd.AddParam("reason", (object?)record.DeadLetterReason ?? DBNull.Value);
 
             var persistedId = (string?)await cmd.ExecuteScalarAsync(ct);
             if (string.IsNullOrEmpty(persistedId))
@@ -97,20 +99,20 @@ RETURNING callback_id;";
         {
             var sql = $"SELECT {SelectColumns} FROM jpm_callback_archive " +
                       "WHERE correlation_id = @corr ORDER BY received_at_utc DESC LIMIT 1;";
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("corr", correlationId);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            cmd.AddParam("corr", correlationId);
             return await ReadSingleAsync(cmd, ct);
         }
 
         public async Task<ArchivedCallback?> GetByCallbackIdAsync(string callbackId, CancellationToken ct = default)
         {
             var sql = $"SELECT {SelectColumns} FROM jpm_callback_archive WHERE callback_id = @id;";
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("id", callbackId);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            cmd.AddParam("id", callbackId);
             return await ReadSingleAsync(cmd, ct);
         }
 
@@ -124,11 +126,11 @@ SELECT
 FROM jpm_callback_archive
 WHERE received_at_utc >= @from AND received_at_utc < @to;";
 
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("from", DateTime.SpecifyKind(fromUtc, DateTimeKind.Utc));
-            cmd.Parameters.AddWithValue("to", DateTime.SpecifyKind(toUtc, DateTimeKind.Utc));
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            cmd.AddParam("from", DateTime.SpecifyKind(fromUtc, DateTimeKind.Utc));
+            cmd.AddParam("to", DateTime.SpecifyKind(toUtc, DateTimeKind.Utc));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             if (!await reader.ReadAsync(ct))
             {
@@ -143,7 +145,7 @@ WHERE received_at_utc >= @from AND received_at_utc < @to;";
             };
         }
 
-        private static async Task<ArchivedCallback?> ReadSingleAsync(NpgsqlCommand cmd, CancellationToken ct)
+        private static async Task<ArchivedCallback?> ReadSingleAsync(DbCommand cmd, CancellationToken ct)
         {
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             if (!await reader.ReadAsync(ct))

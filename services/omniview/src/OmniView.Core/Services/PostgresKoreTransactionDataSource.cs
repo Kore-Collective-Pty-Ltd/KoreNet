@@ -1,7 +1,9 @@
 using System;
+using System.Data.Common;
+using System.Linq;
 using System.Runtime.CompilerServices;
+using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using OmniView.Core.Models;
 
 namespace OmniView.Core.Services;
@@ -20,6 +22,34 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
     private const string DefaultHost = "korenetprog.postgres.database.azure.com";
     private const string DefaultDatabase = "korenet_fabric";
     private const string DefaultUser = "bryanadmin";
+
+    // The original query shape targeted a dormant settlement_transactions table
+    // that exists in no database. On SqlServer the consolidated Kore transaction
+    // twin persistence.transactions is authoritative instead. It has no GUID
+    // key (kore_id is a digest string) and created_at is text, so the twin arm
+    // derives a stable GUID via MD5(kore_id) — deterministic, so GetById/
+    // GetByIds round-trip within this datasource — and parses the timestamp
+    // prefix. Unmapped twin columns select typed NULLs; MapTransaction
+    // defaults apply.
+    private const string TwinIdExpr =
+        "CAST(HASHBYTES('MD5', kore_id) AS uniqueidentifier)";
+
+    private const string TwinSelect =
+        "SELECT " + TwinIdExpr + " AS id, kore_id, " +
+        "CAST(NULL AS nvarchar(1)) AS vault_id, " +
+        "sender_account AS bank_account_number, sender_bank AS bank_name, sender_bic AS bank_swift, " +
+        "beneficiary_name, beneficiary_account, beneficiary_bank, beneficiary_bic AS beneficiary_bank_swift, " +
+        "ISNULL(CAST(amount AS decimal(38,10)), 0) AS amount, currency, " +
+        "CAST(NULL AS nvarchar(1)) AS direction, " +
+        "COALESCE(status, kore_status, core_status) AS status, uetr, " +
+        "payment_reference AS payment_id, transaction_reference AS settlement_reference, " +
+        "TRY_CAST(SUBSTRING(created_at,1,23) AS datetime2) AS created_at_utc, " +
+        "CAST(NULL AS datetime2) AS value_date, CAST(NULL AS datetime2) AS settled_at_utc, " +
+        "CAST(NULL AS nvarchar(1)) AS source_system, payment_type AS transaction_type, " +
+        "remittance_info AS description, data AS metadata_json, " +
+        "CAST(NULL AS nvarchar(1)) AS gl_account, CAST(NULL AS bit) AS gl_posted, " +
+        "CAST(NULL AS nvarchar(1)) AS last_error, 0 AS retry_count " +
+        "FROM persistence.transactions ";
 
     public PostgresKoreTransactionDataSource(ILogger<PostgresKoreTransactionDataSource>? logger = null)
     {
@@ -62,19 +92,21 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.IsSqlServer(KoreDb.Provider())
+                ? TwinSelect + "WHERE " + TwinIdExpr + " = @id"
+                : @"
                 SELECT id, kore_id, vault_id, bank_account_number, bank_name, bank_swift,
                        beneficiary_name, beneficiary_account, beneficiary_bank, beneficiary_bank_swift,
                        amount, currency, direction, status, uetr, payment_id, settlement_reference,
                        created_at_utc, value_date, settled_at_utc, source_system, transaction_type,
                        description, metadata_json, gl_account, gl_posted, last_error, retry_count
                 FROM settlement_transactions
-                WHERE id = @id", conn);
+                WHERE id = @id");
 
-            cmd.Parameters.AddWithValue("id", transactionId);
+            cmd.AddParam("id", transactionId);
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             if (await reader.ReadAsync(ct))
@@ -105,19 +137,28 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            var sqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
+            var whereClause = sqlServer
+                ? $"{TwinIdExpr} IN ({string.Join(", ", ids.Select((_, i) => $"@id{i}"))})"
+                : "id = ANY(@ids)";
+            await using var cmd = conn.Command(sqlServer
+                ? TwinSelect + $"WHERE {whereClause}"
+                : $@"
                 SELECT id, kore_id, vault_id, bank_account_number, bank_name, bank_swift,
                        beneficiary_name, beneficiary_account, beneficiary_bank, beneficiary_bank_swift,
                        amount, currency, direction, status, uetr, payment_id, settlement_reference,
                        created_at_utc, value_date, settled_at_utc, source_system, transaction_type,
                        description, metadata_json, gl_account, gl_posted, last_error, retry_count
                 FROM settlement_transactions
-                WHERE id = ANY(@ids)", conn);
+                WHERE {whereClause}");
 
-            cmd.Parameters.AddWithValue("ids", ids);
+            if (sqlServer)
+                for (var i = 0; i < ids.Length; i++) cmd.AddParam($"id{i}", ids[i]);
+            else
+                cmd.AddParam("ids", ids);
 
             var results = new List<KoreTransaction>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -145,10 +186,14 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.IsSqlServer(KoreDb.Provider())
+                ? TwinSelect +
+                "ORDER BY TRY_CAST(SUBSTRING(created_at,1,23) AS datetime2) DESC\n" +
+                "OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY"
+                : @"
                 SELECT id, kore_id, vault_id, bank_account_number, bank_name, bank_swift,
                        beneficiary_name, beneficiary_account, beneficiary_bank, beneficiary_bank_swift,
                        amount, currency, direction, status, uetr, payment_id, settlement_reference,
@@ -156,10 +201,10 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
                        description, metadata_json, gl_account, gl_posted, last_error, retry_count
                 FROM settlement_transactions
                 ORDER BY created_at_utc DESC
-                OFFSET @skip LIMIT @take", conn);
+                OFFSET @skip LIMIT @take");
 
-            cmd.Parameters.AddWithValue("skip", skip);
-            cmd.Parameters.AddWithValue("take", take);
+            cmd.AddParam("skip", skip);
+            cmd.AddParam("take", take);
 
             var results = new List<KoreTransaction>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -190,10 +235,12 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand("SELECT COUNT(*) FROM settlement_transactions", conn);
+            await using var cmd = conn.Command(KoreDb.IsSqlServer(KoreDb.Provider())
+                ? "SELECT COUNT(*) FROM persistence.transactions"
+                : "SELECT COUNT(*) FROM settlement_transactions");
             var result = await cmd.ExecuteScalarAsync(ct);
             var count = Convert.ToInt32(result);
 
@@ -235,7 +282,7 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
         }
     }
 
-    private static KoreTransaction MapTransaction(NpgsqlDataReader reader)
+    private static KoreTransaction MapTransaction(DbDataReader reader)
     {
         return new KoreTransaction
         {

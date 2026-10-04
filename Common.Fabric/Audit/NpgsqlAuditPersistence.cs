@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace Common.Fabric.Audit
 {
@@ -33,15 +35,15 @@ namespace Common.Fabric.Audit
 
             try
             {
-                await using var conn = new NpgsqlConnection(_connectionString);
+                await using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
-                await using var cmd = new NpgsqlCommand(sql, conn);
-                cmd.Parameters.AddWithValue("@id", Guid.NewGuid().ToString());
-                cmd.Parameters.AddWithValue("@action", action);
-                cmd.Parameters.AddWithValue("@entityId", traceId);
-                cmd.Parameters.AddWithValue("@details", encryptedPayload);
-                cmd.Parameters.AddWithValue("@module", "common-fabric");
-                cmd.Parameters.AddWithValue("@timestamp", DateTime.UtcNow.ToString("O"));
+                await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
+                cmd.AddParam("@id", Guid.NewGuid().ToString());
+                cmd.AddParam("@action", action);
+                cmd.AddParam("@entityId", traceId);
+                cmd.AddParam("@details", encryptedPayload);
+                cmd.AddParam("@module", "common-fabric");
+                cmd.AddParam("@timestamp", DateTime.UtcNow.ToString("O"));
                 await cmd.ExecuteNonQueryAsync();
             }
             catch (Exception ex)

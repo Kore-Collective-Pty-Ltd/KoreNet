@@ -5,6 +5,7 @@ using KoreNet.API.Services.BankOnboarding;
 using KoreNet.API.Services.Sovereign;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,7 +30,7 @@ var connectionString = builder.Configuration.GetConnectionString("FabricDb")
     ?? throw new InvalidOperationException(
         "FAIL-CLOSED: no database connection string configured (DATABASE_CONNECTION_STRING / POSTGRES_CONNECTION_STRING).");
 
-builder.Services.AddDbContext<FabricDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDbContext<FabricDbContext>(options => options.UseKoreDb(connectionString, builder.Configuration));
 
 // Onboarding uses IDistributedCache for idempotency keys; Redis when configured, in-memory
 // otherwise so a missing Redis endpoint cannot silently disable idempotency checks.

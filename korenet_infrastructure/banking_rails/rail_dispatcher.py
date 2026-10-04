@@ -31,6 +31,8 @@ Supported banks (International):
 import copy
 import json
 import logging
+import os
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -93,6 +95,17 @@ def _get_swift_connector_class():
 
 
 logger = logging.getLogger("KoreNet.BankingRails.Dispatcher")
+
+# BankStatementRetrievalFailed emit throttle. A fresh RailDispatcher is
+# constructed per orchestrator/ledger-puller cycle, so throttle state is
+# module-level (keyed by BIC). First failure per BIC emits immediately;
+# repeats of the same exception class are suppressed and counted until the
+# heartbeat interval elapses (default 1h, override via
+# RAIL_STATEMENT_FAIL_HEARTBEAT_SECONDS).
+_STATEMENT_FAIL_EMIT: Dict[str, Dict[str, Any]] = {}
+_STATEMENT_FAIL_HEARTBEAT_SECONDS = float(
+    os.environ.get("RAIL_STATEMENT_FAIL_HEARTBEAT_SECONDS", "3600")
+)
 
 # BIC to connector mapping for SA banks
 SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
@@ -805,7 +818,23 @@ class RailDispatcher:
                     "exceptionType": type(exc).__name__,
                 }
                 logger.error(json.dumps(failure))
-                _default_publish("korenet-infrastructure-errors", failure)
+                state = _STATEMENT_FAIL_EMIT.setdefault(
+                    bic, {"sig": None, "last_emit": 0.0, "suppressed": 0}
+                )
+                sig = type(exc).__name__
+                now = time.monotonic()
+                if (
+                    state["sig"] != sig
+                    or (now - state["last_emit"])
+                    >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
+                ):
+                    state["sig"] = sig
+                    state["last_emit"] = now
+                    failure["suppressedCount"] = state["suppressed"]
+                    state["suppressed"] = 0
+                    _default_publish("korenet-infrastructure-errors", failure)
+                else:
+                    state["suppressed"] += 1
         results = self.ingest_all_ledgers(
             statements, max_workers=max_workers, correlation_id=correlation_id
         )
