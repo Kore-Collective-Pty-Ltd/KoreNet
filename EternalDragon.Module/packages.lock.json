@@ -92,12 +92,12 @@
       },
       "Azure.Identity": {
         "type": "Transitive",
-        "resolved": "1.14.1",
-        "contentHash": "qqZL9kBS/vi9dGqs3w4jfrHzg+Nk0Ko0lZh/rhYRrb0rMcc5A2VprLFNI24g/bT2A6bO1Og93Llc+pMhplxNLA==",
+        "resolved": "1.14.2",
+        "contentHash": "YhNMwOTwT+I2wIcJKSdP0ADyB2aK+JaYWZxO8LSRDm5w77LFr0ykR9xmt2ZV5T1gaI7xU6iNFIh/yW1dAlpddQ==",
         "dependencies": {
           "Azure.Core": "1.46.1",
-          "Microsoft.Identity.Client": "4.71.1",
-          "Microsoft.Identity.Client.Extensions.Msal": "4.71.1"
+          "Microsoft.Identity.Client": "4.73.1",
+          "Microsoft.Identity.Client.Extensions.Msal": "4.73.1"
         }
       },
       "Azure.Messaging.EventHubs": {
@@ -830,7 +830,7 @@
       "common.fabric": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventHubs": "[5.11.5, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
@@ -871,7 +871,7 @@
       "fabric.data": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
