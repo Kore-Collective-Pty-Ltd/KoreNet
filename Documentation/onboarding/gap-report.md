@@ -33,36 +33,59 @@ Classification: EXISTING | PARTIAL | MISSING | DUPLICATED | DEPRECATED | BROKEN 
 | Drift detection (§29) | `DriftEngine` + `drift_reports` + reconcile endpoint |
 | Resource graph (§30) | `ResourceGraphBuilder` + `GET /api/graph/{id}` |
 | Policy-as-code (§31) | `policy.policies`, `PolicyEngine`, §31 exemplar pack |
-| Jurisdiction engine (§32) | `registry.jurisdiction_packs` (ZA, GB, KE, NG, AE, EU, GLOBAL) |
-| Approval engine serial/parallel/threshold/quorum (§33) | `onboarding.approvals` + `dsm.dsm_approvals` + chain evaluation |
+| Jurisdiction engine (§32) | `registry.jurisdiction_packs` — 38 packs (original corridor set + African corridors, GCC, EU members, Americas, APAC) |
+| Approval engine serial/parallel/threshold/quorum/delegated (§33) | `onboarding.approvals` + `dsm.dsm_approvals` + `ApprovalEngine` chain modes (`sql/036`) |
 | PLAN→APPROVE→APPLY→VERIFY (§34–35) | `ProvisioningPlanner` + `PreflightEngine` + plan table |
 | Control-plane handoff (§36) | `ApplyAsync`/`CompleteApplyAsync` seam |
-| Cost/capacity model (§45) | cost_class/capacity_class on plans |
-| Digital signing / hash chain (§47) | canonical JSON SHA-256 on manifests, plans, audit events |
+| Change management + rollback (§40–41) | `ChangeManagementService`, DSM `NewVersionAsync`, rollback plans (`sql/021`) |
+| DR / reconstruction bundle (§42) | `ResilienceService` reconstruction bundle + DR classes (`sql/031`) |
+| Safe decommissioning (§44) | `DecommissioningStateMachine` + `DecommissioningService` (`sql/020`) |
+| Cost/capacity/blue-green model (§45–46) | cost_class/capacity_class on plans + `CostCapacityEngine` |
+| Digital signing / hash chain (§47) | canonical JSON SHA-256 on manifests, plans, audit events; signed `DocumentFactoryService` |
+| Kore Academy gating (§50) | `AcademyService` + curriculum engine; outstanding training blocks activation (`sql/032`) |
+| Lifecycle event outbox (§51) | `LifecycleEvents` canonical vocabulary + `LifecycleEventService` FIFO claim (`sql/024`) |
+| Beneficiary validation + dedupe (§22) | `BeneficiaryService` + `BeneficiaryRulesEngine` (`sql/025`) |
+| Vendor onboarding + tiers/KYV (§19) | `VendorService` + `VendorAssessmentEngine` tier matrix (`sql/026`) |
+| Relationship graph (§48) | `RelationshipGraphService` + edges (`sql/027`) |
+| Sovereign hierarchy (§16–17) | `SovereignOnboardingService` auto-creates child applications (`sql/028`) |
+| Bank profile + provenance (§18) | `BankProfileService` + provenance ledger (`sql/029`) |
+| User onboarding + RBAC/SoD (§15) | `UserOnboardingService` + `UserAccessEngine` (`sql/030`) |
+| Schema registry (§55) | `SchemaRegistryService` — canonical schemas + instance validation (`sql/033`) |
+| Operational registries (§56) | `OperationalRegistryService` — notifications, certs, roles, permissions… (`sql/034`) |
+| Command centre queries (§54) | `CommandCentreService` — funnel, SLA, risk, drift, backlog (`sql/035`) |
+| Audit query + hash-chain verify (§57) | `AuditQueryService` — trail, coverage, per-onboarding chain verification (`sql/037`) |
+| Template certification + upgrade preview | `TemplateCertificationService` + audit engine (`sql/038`) |
+| Module enrichment queue (§13) | `EnrichmentQueueService` (`sql/039`) |
+| Discovery wizard (§14) | `DiscoveryWizardService`/`Engine`/`Controller` — 4 modes, compare, clone, import |
+| DSM impact analysis | `ImpactAnalysisService` (`sql/041`) |
+| Credential policy/factory (§46) | `CredentialFactoryService` + `CredentialPolicyEngine` (`sql/042`) |
+| Form schemas — configuration-as-data (§54) | `FormSchemaService` + validation (`sql/043`) |
+| Evidence packs + document factory (§58) | `EvidencePackService` + `DocumentFactoryService` — hash-verified packs, signed/versioned documents (`sql/023`) |
+| Bulk onboarding (§63) | `BulkOnboardingService` — CSV batch → per-row standard initiation (`sql/022`) |
+| MSSQL migration validation | `Tools/mssql-migration/` — manifest-driven count/schema validator + rollback template |
 | Master audit fabric (§57) | `audit.audit_events` append-only + per-onboarding hash chain |
 | API-first §53 | all endpoints implemented |
-| Configuration-as-data (§54) | templates/capabilities/modules/policies/jurisdictions all data-driven |
+| Configuration-as-data (§54) | templates/capabilities/modules/policies/jurisdictions/form-schemas all data-driven |
 
 ## What remains (follow-on work, honestly scoped)
 
 | Item | Status | Notes |
 |---|---|---|
-| KoreNation Portal UX / SuperAdmin command centre UI | MISSING | `AdminPortal` + `services/admin-portal` exist; wire to this API |
-| KoreID / KoreCRM / Kore Academy live integration | PARTIAL | Declared as DSM capabilities + adapter modules; live service calls are integration seams |
+| KoreNation Portal UX / SuperAdmin command centre UI | MISSING | `AdminPortal` + `services/admin-portal` exist; `api/command-centre/*` + `api/discovery/*` surfaces are the query/intake seams — wire-up is the remaining work |
+| KoreID / KoreCRM / Kore Academy live integration | PARTIAL | Academy catalogue/assignments/gate delivered in-module; live KoreID/CRM calls remain integration seams |
 | Azure Functions / Logic Apps / durable workflow host | PARTIAL | State machine is in-process; external orchestration is a seam |
-| Document Factory output artefacts (PDFs, certificates) | PARTIAL | section modelled; generation service exists elsewhere in estate — wire-up needed |
-| Bulk onboarding (CSV/API, §63) | MISSING | engine supports it; bulk endpoint + validators needed |
-| Evidence Pack generator (§58) | PARTIAL | audit + manifests provide inputs; pack assembly service needed |
-| Blue/green + DR orchestration (§42–43) | MISSING | plan model carries the data; execution is control-plane side |
-| Safe decommissioning flow (§44) | MISSING | states exist (TERMINATED→ARCHIVED); offboarding workflow needed |
-| AI concierge (§60) | MISSING | recommend endpoint exists; conversational layer separate |
-| Event Bus publication of §51 events | PARTIAL | topic declared in DSM; live publisher adapter needed |
-| Migration of existing onboarding stores to MSSQL | MIGRATION_REQUIRED | see mssql-migration-assessment.md |
+| Document Factory output artefacts (PDFs, certificates) | PARTIAL | `DocumentFactoryService` renders signed/versioned documents in-module; binary PDF rendering is an estate-side artefact seam |
+| Blue/green + DR execution (§42–43) | PARTIAL | reconstruction bundle + DR classes modelled; live execution is control-plane side |
+| AI concierge (§60) | MISSING | `api/discovery/*` recommend/compare surfaces exist; conversational layer separate |
+| Event Bus publication of §51 events | PARTIAL | canonical outbox + FIFO claim delivered in-module; live Service Bus publisher adapter needed |
+| Migration of existing onboarding stores to MSSQL | MIGRATION_REQUIRED | validator toolset delivered (`Tools/mssql-migration/`); the actual data cutover remains |
 | E2E/DR/backup-restore test suites against real Azure SQL | PARTIAL | unit + service tests done; live-Azure suites pending environment |
 
 ## Verification
 
 - `dotnet build UniversalOnboarding.Module` — clean.
-- `dotnet test UniversalOnboarding.Module.Tests` — 64/64 pass, including a
-  full lifecycle E2E: initiate → submit → approve → template → blueprint →
-  DSM → validate → approve → plan → apply → OSM → IN_SYNC → ACTIVE.
+- `dotnet test UniversalOnboarding.Module.Tests` — **324/324 pass**, including
+  the full lifecycle E2E: initiate → submit → approve → template → blueprint →
+  DSM → validate → approve → plan → apply → OSM → IN_SYNC → ACTIVE (in-sync
+  reconcile now walks the application through the post-provisioning pipeline
+  to ACTIVE, holding at TRAINING while Academy assignments are outstanding).

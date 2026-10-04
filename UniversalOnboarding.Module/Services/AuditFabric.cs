@@ -71,6 +71,13 @@ public class AuditFabric
         });
 
         _db.AuditEvents.Add(evt);
+
+        // §51: canonical lifecycle actions also land in the outbox in the same
+        // transaction — drained to Service Bus by the publisher adapter.
+        if (LifecycleEvents.All.Contains(action))
+            _db.LifecycleEvents.Add(LifecycleEvents.ToOutbox(
+                action, evt.OnboardingId, evt.TenantId, correlationId, evt.DetailJson));
+
         return evt;
     }
 }

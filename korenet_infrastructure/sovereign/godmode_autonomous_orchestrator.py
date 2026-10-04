@@ -1,4 +1,4 @@
-﻿"""GodModeAutonomousOrchestrator — real LICK-anchored autonomous sub-orchestrator supervisor.
+"""GodModeAutonomousOrchestrator — real LICK-anchored autonomous sub-orchestrator supervisor.
 
 Replaces narrative rubber-stamp with a supervisor that resolves the real
 registered sub-orchestrators, invokes their real phase entry points,

@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Satellite Network — Sovereign Orbital Mesh
 
 Manages the KoreNet global satellite communications infrastructure:

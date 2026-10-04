@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Direct test of vault creation endpoint to debug 400 error
 """
