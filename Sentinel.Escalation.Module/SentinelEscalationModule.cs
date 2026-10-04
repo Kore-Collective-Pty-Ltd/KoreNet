@@ -12,6 +12,7 @@ using Sentinel.Escalation.Module.Data;
 using Sentinel.Escalation.Module.KRPT;
 using Sentinel.Escalation.Module.Services;
 using Sentinel.Escalation.Module.StateMachine;
+using KoreNet.Common.Persistence;
 
 namespace Sentinel.Escalation.Module;
 
@@ -46,7 +47,11 @@ public static class SentinelEscalationModule
 
         services.AddDbContext<SentinelDbContext>(options =>
         {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+            {
+                npgsqlOptions.EnableRetryOnFailure(3);
+                npgsqlOptions.CommandTimeout(30);
+            }, sqlserver: npgsqlOptions =>
             {
                 npgsqlOptions.EnableRetryOnFailure(3);
                 npgsqlOptions.CommandTimeout(30);

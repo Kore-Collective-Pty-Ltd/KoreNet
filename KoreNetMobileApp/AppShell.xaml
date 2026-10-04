@@ -7,55 +7,60 @@
     Shell.FlyoutBehavior="Flyout"
     Title="KoreNet">
 
-    <ShellContent
-        Title="Dashboard"
-        ContentTemplate="{DataTemplate local:DashboardPage}"
-        Route="dashboard"
-        Icon="dashboard.png" />
+    <!-- Core workspace -->
+    <FlyoutItem Title="Dashboard">
+        <ShellContent ContentTemplate="{DataTemplate local:DashboardPage}" Route="dashboard" />
+    </FlyoutItem>
+    <FlyoutItem Title="Accounts">
+        <ShellContent ContentTemplate="{DataTemplate local:AccountsPage}" Route="accounts" />
+    </FlyoutItem>
+    <FlyoutItem Title="Vaults">
+        <ShellContent ContentTemplate="{DataTemplate local:VaultPage}" Route="vaults" />
+    </FlyoutItem>
 
-    <ShellContent
-        Title="Vaults"
-        ContentTemplate="{DataTemplate local:VaultPage}"
-        Route="vaults"
-        Icon="vault.png" />
+    <!-- Money movement -->
+    <FlyoutItem Title="Payments">
+        <ShellContent ContentTemplate="{DataTemplate local:PaymentPage}" Route="payments" />
+    </FlyoutItem>
+    <FlyoutItem Title="Transfers">
+        <ShellContent ContentTemplate="{DataTemplate local:TransferPage}" Route="transfers" />
+    </FlyoutItem>
+    <FlyoutItem Title="Beneficiaries">
+        <ShellContent ContentTemplate="{DataTemplate local:BeneficiariesPage}" Route="beneficiaries" />
+    </FlyoutItem>
+    <FlyoutItem Title="Approvals">
+        <ShellContent ContentTemplate="{DataTemplate local:ApprovalsPage}" Route="approvals" />
+    </FlyoutItem>
 
-    <ShellContent
-        Title="Payments"
-        ContentTemplate="{DataTemplate local:PaymentPage}"
-        Route="payments"
-        Icon="payment.png" />
+    <!-- Ledger & settlement -->
+    <FlyoutItem Title="Ledger Explorer">
+        <ShellContent ContentTemplate="{DataTemplate local:LedgerExplorerPage}" Route="ledger" />
+    </FlyoutItem>
+    <FlyoutItem Title="Settlement">
+        <ShellContent ContentTemplate="{DataTemplate local:SettlementPage}" Route="settlement" />
+    </FlyoutItem>
+    <FlyoutItem Title="Reconciliation">
+        <ShellContent ContentTemplate="{DataTemplate local:ReconciliationPage}" Route="reconciliation" />
+    </FlyoutItem>
+    <FlyoutItem Title="Documents">
+        <ShellContent ContentTemplate="{DataTemplate local:DocumentsPage}" Route="documents" />
+    </FlyoutItem>
 
-    <ShellContent
-        Title="Transfers"
-        ContentTemplate="{DataTemplate local:TransferPage}"
-        Route="transfers"
-        Icon="transfer.png" />
-
-    <ShellContent
-        Title="Blockchain"
-        ContentTemplate="{DataTemplate local:BlockchainPage}"
-        Route="blockchain"
-        Icon="blockchain.png" />
-
-    <ShellContent
-        Title="Settings"
-        ContentTemplate="{DataTemplate local:SettingsPage}"
-        Route="settings"
-        Icon="settings.png" />
-
-    <ShellContent
-        Title="Orchestration"
-        ContentTemplate="{DataTemplate local:OrchestrationDashboardPage}"
-        Route="orchestration" />
-
-    <ShellContent
-        Title="Module Health"
-        ContentTemplate="{DataTemplate local:ModuleHealthDashboardPage}"
-        Route="modulehealth" />
-
-    <ShellContent
-        Title="Quantum Ledger"
-        ContentTemplate="{DataTemplate local:QuantumLedgerPage}"
-        Route="quantumledger" />
+    <!-- Infrastructure -->
+    <FlyoutItem Title="Blockchain">
+        <ShellContent ContentTemplate="{DataTemplate local:BlockchainPage}" Route="blockchain" />
+    </FlyoutItem>
+    <FlyoutItem Title="Module Health">
+        <ShellContent ContentTemplate="{DataTemplate local:ModuleHealthDashboardPage}" Route="modulehealth" />
+    </FlyoutItem>
+    <FlyoutItem Title="Orchestration">
+        <ShellContent ContentTemplate="{DataTemplate local:OrchestrationDashboardPage}" Route="orchestration" />
+    </FlyoutItem>
+    <FlyoutItem Title="Ledger Sync">
+        <ShellContent ContentTemplate="{DataTemplate local:QuantumLedgerPage}" Route="quantumledger" />
+    </FlyoutItem>
+    <FlyoutItem Title="Settings">
+        <ShellContent ContentTemplate="{DataTemplate local:SettingsPage}" Route="settings" />
+    </FlyoutItem>
 
 </Shell>

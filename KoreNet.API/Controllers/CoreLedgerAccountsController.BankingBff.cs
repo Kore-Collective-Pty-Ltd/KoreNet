@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Sentinel.LedgerFinality.Enums;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Controllers
 {
@@ -25,7 +27,7 @@ namespace KoreNet.API.Controllers
             ?? Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? Guid.NewGuid().ToString();
 
-        private NpgsqlConnection OpenFabricConnection()
+        private DbConnection OpenFabricConnection()
         {
             var cs = _configuration.GetConnectionString("Default")
                      ?? _configuration["ConnectionStrings:Default"]
@@ -40,7 +42,7 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrWhiteSpace(cs))
                 throw new InvalidOperationException("PostgreSQL connection string not configured");
 
-            return new NpgsqlConnection(cs);
+            return KoreDb.CreateResolved(cs);
         }
 
         private static string NormalizeBankingEmail(string? email) =>

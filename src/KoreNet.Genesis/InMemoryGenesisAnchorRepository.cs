@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using KoreNet.Genesis.Models;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Genesis;
 
@@ -21,47 +23,47 @@ public class PostgresGenesisAnchorRepository : IGenesisAnchorRepository
 
     public async Task InsertAnchorAsync(GenesisAnchorRecord anchor, CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = @"INSERT INTO genesis_anchors (epoch_id, state, anchored_at_utc, anchor_json)
-            VALUES (@epochId, @state, @anchoredAt, @json) RETURNING id";
-        cmd.Parameters.AddWithValue("epochId", anchor.EpochId);
-        cmd.Parameters.AddWithValue("state", anchor.State.ToString());
-        cmd.Parameters.AddWithValue("anchoredAt", anchor.AnchoredAtUtc);
-        cmd.Parameters.AddWithValue("json", JsonSerializer.Serialize(anchor));
+        cmd.CommandText = KoreDb.Sql(@"INSERT INTO ledger.genesis_anchors (epoch_id, state, anchored_at_utc, anchor_json)
+            VALUES (@epochId, @state, @anchoredAt, @json) RETURNING id", null, null);
+        cmd.AddParam("epochId", anchor.EpochId);
+        cmd.AddParam("state", anchor.State.ToString());
+        cmd.AddParam("anchoredAt", anchor.AnchoredAtUtc);
+        cmd.AddParam("json", JsonSerializer.Serialize(anchor));
         var id = await cmd.ExecuteScalarAsync(ct);
         anchor.Id = Convert.ToInt64(id);
     }
 
     public async Task<GenesisAnchorRecord?> GetCurrentEpochAsync(CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT anchor_json FROM genesis_anchors WHERE state = 'ANCHORED' ORDER BY anchored_at_utc DESC LIMIT 1";
+        cmd.CommandText = KoreDb.Sql("SELECT anchor_json FROM ledger.genesis_anchors WHERE state = 'ANCHORED' ORDER BY anchored_at_utc DESC LIMIT 1", null, null);
         var json = await cmd.ExecuteScalarAsync(ct) as string;
         return json != null ? JsonSerializer.Deserialize<GenesisAnchorRecord>(json) : null;
     }
 
     public async Task<GenesisAnchorRecord?> GetEpochByIdAsync(string epochId, CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT anchor_json FROM genesis_anchors WHERE epoch_id = @epochId";
-        cmd.Parameters.AddWithValue("epochId", epochId);
+        cmd.CommandText = KoreDb.Sql("SELECT anchor_json FROM ledger.genesis_anchors WHERE epoch_id = @epochId", null, null);
+        cmd.AddParam("epochId", epochId);
         var json = await cmd.ExecuteScalarAsync(ct) as string;
         return json != null ? JsonSerializer.Deserialize<GenesisAnchorRecord>(json) : null;
     }
 
     public async Task<List<GenesisAnchorRecord>> GetEpochHistoryAsync(int limit = 100, CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT anchor_json FROM genesis_anchors ORDER BY anchored_at_utc DESC LIMIT @limit";
-        cmd.Parameters.AddWithValue("limit", limit);
+        cmd.CommandText = KoreDb.Sql("SELECT anchor_json FROM ledger.genesis_anchors ORDER BY anchored_at_utc DESC LIMIT @limit", null, null);
+        cmd.AddParam("limit", limit);
         var results = new List<GenesisAnchorRecord>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
@@ -75,47 +77,49 @@ public class PostgresGenesisAnchorRepository : IGenesisAnchorRepository
 
     public async Task MarkEpochSupersededAsync(string epochId, CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "UPDATE genesis_anchors SET state = 'SUPERSEDED' WHERE epoch_id = @epochId";
-        cmd.Parameters.AddWithValue("epochId", epochId);
+        cmd.CommandText = KoreDb.Sql("UPDATE ledger.genesis_anchors SET state = 'SUPERSEDED' WHERE epoch_id = @epochId", null, null);
+        cmd.AddParam("epochId", epochId);
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
     public async Task UpdateEpochStateAsync(GenesisAnchorRecord anchor, CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "UPDATE genesis_anchors SET state = @state, anchor_json = @json WHERE epoch_id = @epochId";
-        cmd.Parameters.AddWithValue("state", anchor.State.ToString());
-        cmd.Parameters.AddWithValue("json", JsonSerializer.Serialize(anchor));
-        cmd.Parameters.AddWithValue("epochId", anchor.EpochId);
+        cmd.CommandText = KoreDb.Sql("UPDATE ledger.genesis_anchors SET state = @state, anchor_json = @json WHERE epoch_id = @epochId", null, null);
+        cmd.AddParam("state", anchor.State.ToString());
+        cmd.AddParam("json", JsonSerializer.Serialize(anchor));
+        cmd.AddParam("epochId", anchor.EpochId);
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
     public async Task InsertAuditLogAsync(GenesisAuditLogEntry entry, CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = @"INSERT INTO genesis_audit_logs (epoch_id, timestamp_utc, entry_json)
-            VALUES (@epochId, @ts, @json) RETURNING id";
-        cmd.Parameters.AddWithValue("epochId", entry.EpochId);
-        cmd.Parameters.AddWithValue("ts", entry.TimestampUtc);
-        cmd.Parameters.AddWithValue("json", JsonSerializer.Serialize(entry));
+        cmd.CommandText = KoreDb.Sql(@"INSERT INTO genesis_audit_logs (epoch_id, timestamp_utc, entry_json)
+            VALUES (@epochId, @ts, @json) RETURNING id", null, null);
+        cmd.AddParam("epochId", entry.EpochId);
+        cmd.AddParam("ts", entry.TimestampUtc);
+        cmd.AddParam("json", JsonSerializer.Serialize(entry));
         var id = await cmd.ExecuteScalarAsync(ct);
         entry.Id = Convert.ToInt64(id);
     }
 
     public IEnumerable<GenesisAuditLogEntry> GetAuditLogs(string epochId)
     {
-        using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        using var conn = KoreDb.CreateResolved(_connectionString);
         conn.Open();
+        if (!KoreDb.RelationExistsAsync(conn, null, "genesis_audit_logs").GetAwaiter().GetResult())
+            return new List<GenesisAuditLogEntry>();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT entry_json FROM genesis_audit_logs WHERE epoch_id = @epochId ORDER BY timestamp_utc";
-        cmd.Parameters.AddWithValue("epochId", epochId);
+        cmd.CommandText = KoreDb.Sql("SELECT entry_json FROM genesis_audit_logs WHERE epoch_id = @epochId ORDER BY timestamp_utc", null, null);
+        cmd.AddParam("epochId", epochId);
         var results = new List<GenesisAuditLogEntry>();
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
@@ -129,10 +133,10 @@ public class PostgresGenesisAnchorRepository : IGenesisAnchorRepository
 
     public IEnumerable<GenesisAnchorRecord> ExportAll()
     {
-        using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        using var conn = KoreDb.CreateResolved(_connectionString);
         conn.Open();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT anchor_json FROM genesis_anchors ORDER BY id";
+        cmd.CommandText = KoreDb.Sql("SELECT anchor_json FROM ledger.genesis_anchors ORDER BY id", null, null);
         var results = new List<GenesisAnchorRecord>();
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
@@ -146,17 +150,17 @@ public class PostgresGenesisAnchorRepository : IGenesisAnchorRepository
 
     public void ImportAll(IEnumerable<GenesisAnchorRecord> anchors)
     {
-        using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        using var conn = KoreDb.CreateResolved(_connectionString);
         conn.Open();
         foreach (var anchor in anchors)
         {
             using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"INSERT INTO genesis_anchors (epoch_id, state, anchored_at_utc, anchor_json)
-                VALUES (@epochId, @state, @anchoredAt, @json) ON CONFLICT (epoch_id) DO NOTHING";
-            cmd.Parameters.AddWithValue("epochId", anchor.EpochId);
-            cmd.Parameters.AddWithValue("state", anchor.State.ToString());
-            cmd.Parameters.AddWithValue("anchoredAt", anchor.AnchoredAtUtc);
-            cmd.Parameters.AddWithValue("json", JsonSerializer.Serialize(anchor));
+            cmd.CommandText = KoreDb.Sql(@"INSERT INTO ledger.genesis_anchors (epoch_id, state, anchored_at_utc, anchor_json)
+                VALUES (@epochId, @state, @anchoredAt, @json) ON CONFLICT (epoch_id) DO NOTHING", null, null);
+            cmd.AddParam("epochId", anchor.EpochId);
+            cmd.AddParam("state", anchor.State.ToString());
+            cmd.AddParam("anchoredAt", anchor.AnchoredAtUtc);
+            cmd.AddParam("json", JsonSerializer.Serialize(anchor));
             cmd.ExecuteNonQuery();
         }
     }
