@@ -108,7 +108,7 @@ def _lick_headers(body: Optional[Any] = None) -> Dict[str, str]:
     key = _lick_key_bytes()
     if key is None:
         return {}
-    ts = str(int(time.time() * 1000))
+    ts = str(int(time.time()))
     if body is None:
         canonical = ""
     else:

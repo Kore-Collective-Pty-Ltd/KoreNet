@@ -51,7 +51,7 @@ def lick_headers(body: Optional[Any] = None) -> Dict[str, str]:
     key = _lick_key_bytes()
     if key is None:
         return {}
-    ts = str(int(time.time() * 1000))
+    ts = str(int(time.time()))
     canonical = _lick_canonical(body)
     sig = hmac.new(key, (canonical + "\n" + ts).encode("utf-8"), hashlib.sha256).hexdigest()
     headers = {"x-lick-ts": ts, "x-lick-sig": sig}
