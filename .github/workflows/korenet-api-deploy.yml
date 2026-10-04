@@ -41,7 +41,11 @@ jobs:
   test:
     name: Test Suite
     needs: governance-gate
-    runs-on: ubuntu-latest
+    # ubuntu-latest-labeled runners in this estate are self-hosted machines
+    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
+    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
+    # .github/runner-posture-exemptions.yml.
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -103,7 +107,11 @@ jobs:
   build:
     name: Build Container Image
     needs: test
-    runs-on: ubuntu-latest
+    # ubuntu-latest-labeled runners in this estate are self-hosted machines
+    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
+    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
+    # .github/runner-posture-exemptions.yml.
+    runs-on: [self-hosted, linux, x64]
     if: github.ref == 'refs/heads/main'
     outputs:
       image_tag: ${{ steps.tag.outputs.tag }}
@@ -148,7 +156,11 @@ jobs:
     # deploy on every push to main always failed. Gate it so push-to-main just
     # builds + pushes the image; use workflow_dispatch to exercise this path.
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    # ubuntu-latest-labeled runners in this estate are self-hosted machines
+    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
+    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
+    # .github/runner-posture-exemptions.yml.
+    runs-on: [self-hosted, linux, x64]
     environment: ${{ github.event.inputs.environment || 'staging' }}
 
     steps:
