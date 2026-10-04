@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using KoreNetMobileApp.Configuration;
 using KoreNetMobileApp.Models;
 using KoreNetMobileApp.Services.Api;
 
@@ -7,25 +8,36 @@ namespace KoreNetMobileApp.Services;
 /// <summary>
 /// Typed KoreNet API surface for the app. All calls flow through
 /// <see cref="KoreNetApiClient"/> so auth, correlation, idempotency, LICK
-/// signing, retry and error classification are uniform.
+/// signing, retry and error classification are uniform. Principal-scoped
+/// surfaces (profile, organisations, device enrolment, push registration,
+/// remote config) live on the identity host — those calls pass absolute
+/// IdentityBaseUrl paths, which ResolveUrl forwards through the same
+/// pipeline unchanged.
 /// </summary>
 public class KoreNetApiService : IKoreNetApiService
 {
     private readonly KoreNetApiClient _client;
+    private readonly string _identityBase;
 
-    public KoreNetApiService(KoreNetApiClient client)
+    public KoreNetApiService(KoreNetApiClient client, MobileEnvironmentConfig config)
     {
         _client = client;
+        _identityBase = config.IdentityBaseUrl.TrimEnd('/');
     }
 
+    /// <summary>Verified route (GET /api/v1/auth/me on the identity host —
+    /// the caller's own principal record).</summary>
     public Task<ApiResult<UserProfile>> GetUserProfileAsync(CancellationToken cancellationToken = default) =>
-        _client.GetAsync<UserProfile>("user/profile", cancellationToken);
+        _client.GetAsync<UserProfile>($"{_identityBase}/auth/me", cancellationToken);
 
+    /// <summary>Verified route on the identity host — org scope derived from
+    /// the caller's principal record (tenant + allowed_entities).</summary>
     public Task<ApiResult<List<OrganisationContext>>> GetOrganisationsAsync(CancellationToken cancellationToken = default) =>
-        _client.GetAsync<List<OrganisationContext>>("organisations", cancellationToken);
+        _client.GetAsync<List<OrganisationContext>>($"{_identityBase}/organisations", cancellationToken);
 
+    /// <summary>Verified route — proxies the KoreNetTools banking/accounts surface.</summary>
     public Task<ApiResult<List<KoreAccount>>> GetAccountsAsync(CancellationToken cancellationToken = default) =>
-        _client.GetAsync<List<KoreAccount>>("accounts", cancellationToken);
+        GetListAsync<KoreAccount>("korenet/banking/accounts", "accounts", "items", cancellationToken);
 
     /// <summary>Verified route (200, paginated envelope).</summary>
     public Task<ApiResult<VaultListResponse>> GetVaultsAsync(CancellationToken cancellationToken = default) =>
@@ -52,8 +64,8 @@ public class KoreNetApiService : IKoreNetApiService
         if (!string.IsNullOrEmpty(correlationId)) query.Add($"correlationId={Uri.EscapeDataString(correlationId)}");
         if (!string.IsNullOrEmpty(uetr)) query.Add($"uetr={Uri.EscapeDataString(uetr)}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : string.Empty;
-        // Verified route family exists under `ledgerentries`/`ledger-entries`
-        // (zero-trust gated); keep both filter params.
+        // No verified upstream surface — sa-topology/ledger-entries is a
+        // different (SA-topology) domain. Wired call fails closed NotFound.
         return GetListAsync<LedgerEntry>($"ledgerentries{suffix}", "entries", "ledgerEntries", cancellationToken);
     }
 
@@ -105,11 +117,21 @@ public class KoreNetApiService : IKoreNetApiService
     public Task<ApiResult<List<Beneficiary>>> GetBeneficiariesAsync(CancellationToken cancellationToken = default) =>
         GetListAsync<Beneficiary>("beneficiaries", "beneficiaries", "items", cancellationToken);
 
+    /// <summary>Verified route POST /beneficiaries — field names mapped to the
+    /// upstream create_beneficiary contract (beneficiaries/create is absent).</summary>
     public Task<ApiResult<Beneficiary>> CreateBeneficiaryAsync(Beneficiary beneficiary, string idempotencyScope,
         CancellationToken cancellationToken = default) =>
-        _client.PostAsync<Beneficiary>("beneficiaries/create", beneficiary, idempotencyScope,
-            requireLick: true, cancellationToken);
+        _client.PostAsync<Beneficiary>("beneficiaries", new
+        {
+            name = beneficiary.DisplayName,
+            account_number = beneficiary.AccountIdentifier ?? string.Empty,
+            bic = beneficiary.BankIdentifier ?? string.Empty,
+            bank_name = string.Empty,
+        }, idempotencyScope, requireLick: true, cancellationToken);
 
+    /// <summary>No verified upstream surface for pending approvals — the
+    /// power-automate/payment-multi-approval families are a different
+    /// approval domain. Wired calls fail closed with classified NotFound.</summary>
     public Task<ApiResult<List<ApprovalItem>>> GetPendingApprovalsAsync(CancellationToken cancellationToken = default) =>
         GetListAsync<ApprovalItem>("approvals/pending", "approvals", "items", cancellationToken);
 
@@ -118,14 +140,16 @@ public class KoreNetApiService : IKoreNetApiService
         _client.PostAsync<ApprovalItem>($"approvals/{approvalId}/decision",
             new { approve, comment }, idempotencyScope, requireLick: true, cancellationToken);
 
+    /// <summary>Verified route — settlement/confirmations/{kore_id}
+    /// (confirmations/payments/* is absent upstream).</summary>
     public Task<ApiResult<PaymentConfirmation>> GetPaymentConfirmationAsync(string paymentId,
         CancellationToken cancellationToken = default) =>
-        _client.GetAsync<PaymentConfirmation>($"confirmations/payments/{Uri.EscapeDataString(paymentId)}", cancellationToken);
+        _client.GetAsync<PaymentConfirmation>($"settlement/confirmations/{Uri.EscapeDataString(paymentId)}", cancellationToken);
 
-    /// <summary>Verified route family (403 = exists, policy-gated).</summary>
+    /// <summary>Verified route — settlement/confirmations.</summary>
     public Task<ApiResult<List<PaymentConfirmation>>> GetConfirmationsListAsync(
         CancellationToken cancellationToken = default) =>
-        GetListAsync<PaymentConfirmation>("confirmations", "confirmations", "items", cancellationToken);
+        GetListAsync<PaymentConfirmation>("settlement/confirmations", "confirmations", "items", cancellationToken);
 
     public Task<ApiResult<SettlementRecord>> GetSettlementStatusAsync(string instructionId,
         CancellationToken cancellationToken = default) =>
@@ -147,8 +171,9 @@ public class KoreNetApiService : IKoreNetApiService
         GetListAsync<ReconciliationRecord>("reconciliation/discrepancies", "discrepancies", "items", cancellationToken);
 
     /// <summary>
-    /// Verified family: chain data lives under `chain/*` (401 = gated).
-    /// `blockchain/*` returned 404 in the probe.
+    /// No verified upstream surface for chain data — authenticated probes
+    /// 404 on chain/*. Wired calls fail closed with classified NotFound;
+    /// the chain tracker dashboards are a different domain.
     /// </summary>
     public Task<ApiResult<List<BlockchainTransaction>>> GetBlockchainTransactionsAsync(string network,
         CancellationToken cancellationToken = default) =>
@@ -296,35 +321,47 @@ public class KoreNetApiService : IKoreNetApiService
 
     // ---------- Mobile platform (routes verified auth-gated 2026-10-03) ----------
 
+    /// <summary>Verified route on the identity host — remote capability map.</summary>
     public Task<ApiResult<MobileConfigResponse>> GetRemoteConfigAsync(CancellationToken cancellationToken = default) =>
-        _client.GetAsync<MobileConfigResponse>("mobile/config", cancellationToken);
+        _client.GetAsync<MobileConfigResponse>($"{_identityBase}/mobile/config", cancellationToken);
 
     /// <summary>
-    /// Device enrolment — the path that provisions this device's LICK signing
-    /// key. Until enrolment succeeds, LICK-protected mutations fail closed.
+    /// Device enrolment on the identity host — records the device and
+    /// provisions the returned device-bound LICK key into platform secure
+    /// storage (single choke point; no caller can forget to provision).
+    /// Re-enrolling rotates the key.
     /// </summary>
-    public Task<ApiResult<DeviceEnrolmentResponse>> EnrollDeviceAsync(DeviceEnrolmentRequest request,
-        string idempotencyScope, CancellationToken cancellationToken = default) =>
-        _client.PostAsync<DeviceEnrolmentResponse>("devices/enroll", request, idempotencyScope,
-            requireLick: false, cancellationToken);
+    public async Task<ApiResult<DeviceEnrolmentResponse>> EnrollDeviceAsync(DeviceEnrolmentRequest request,
+        string idempotencyScope, CancellationToken cancellationToken = default)
+    {
+        var result = await _client.PostAsync<DeviceEnrolmentResponse>(
+            $"{_identityBase}/devices/enroll", request,
+            idempotencyScope, requireLick: false, cancellationToken);
+        if (result.Success && !string.IsNullOrEmpty(result.Data?.LickKey))
+            await SecureLickKeyProvider.ProvisionAsync(result.Data!.LickKey!);
+        return result;
+    }
 
     public Task<ApiResult<DeviceEnrolmentResponse>> GetDeviceEnrolmentStatusAsync(
         CancellationToken cancellationToken = default) =>
-        _client.GetAsync<DeviceEnrolmentResponse>("devices/enroll/status", cancellationToken);
+        _client.GetAsync<DeviceEnrolmentResponse>($"{_identityBase}/devices/enroll/status", cancellationToken);
 
     public Task<ApiResult<List<KoreNotification>>> GetNotificationsAsync(CancellationToken cancellationToken = default) =>
         // Verified upstream route is notifications/history (exists; gated by
         // COMPLIANCE_READ) — bare notifications 404s post-auth.
         GetListAsync<KoreNotification>("notifications/history", "notifications", "items", cancellationToken);
 
+    /// <summary>Verified route on the identity host — registration is stored
+    /// state only; no delivery channel is provisioned.</summary>
     public Task<ApiResult<object>> RegisterPushTokenAsync(PushRegistration registration,
         string idempotencyScope, CancellationToken cancellationToken = default) =>
-        _client.PostAsync<object>("push/register", registration, idempotencyScope,
+        _client.PostAsync<object>($"{_identityBase}/push/register", registration, idempotencyScope,
             requireLick: false, cancellationToken);
 
     /// <summary>
     /// Cross-module orchestration. State-changing: always idempotency-scoped
     /// and LICK-signed; the caller must surface Indeterminate outcomes honestly.
+    /// No verified upstream surface exists — wired calls fail closed NotFound.
     /// </summary>
     public Task<ApiResult<WorkflowExecutionResult>> ExecuteWorkflowAsync(WorkflowExecutionRequest request,
         string idempotencyScope, CancellationToken cancellationToken = default) =>
