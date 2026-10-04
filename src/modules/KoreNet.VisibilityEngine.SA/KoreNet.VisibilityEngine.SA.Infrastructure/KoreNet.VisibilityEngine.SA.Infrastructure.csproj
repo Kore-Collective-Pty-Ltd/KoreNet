@@ -30,4 +30,7 @@
     <ProjectReference Include="../../../KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj" />
     <ProjectReference Include="..\..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Migrations\PostgreSql\*.cs" />
+  </ItemGroup>
 </Project>
