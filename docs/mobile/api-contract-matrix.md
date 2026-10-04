@@ -27,7 +27,7 @@ Status semantics observed:
 | `GET /api/v1/auth/me` | id | live | deployed `7.7.11-mobile-routes`; caller's own principal record (snake_case canonical + `id`/`name`/`isSuperAdmin`/`createdAt` client aliases); service principals get an honest synthetic profile |
 | `GET /api/v1/organisations` | id | live | `7.7.11`; derived from caller's `tenant_id` + `allowed_entities` — empty list for principals without org scope, never fabricated |
 | `GET /api/v1/mobile/config` | id | live | `7.7.11`; remote capability map — every `featureFlags` entry reflects a verified upstream route |
-| `POST /api/v1/devices/enroll`, `GET /api/v1/devices/enroll/status` | id | live | `7.7.11`; enrolment persists on the caller's user record (`enrolled_devices`, audit `DEVICE_ENROLLED`); does NOT provision a LICK key — `lickKeyId` absent, LICK mutations stay fail-closed |
+| `POST /api/v1/devices/enroll`, `GET /api/v1/devices/enroll/status` | id | live | `7.7.13`; enrolment persists on the caller's user record (`enrolled_devices`, audit `DEVICE_ENROLLED`) and issues a **device-bound LICK HMAC key** (`lickKey` returned once; status exposes only `lick_key_id`); re-enrol rotates |
 | `POST /api/v1/push/register` | id | live | `7.7.11`; `{device_id|deviceId, platform, token}` stored on caller's record (audit `PUSH_TOKEN_REGISTERED`); recorded state only — no delivery channel provisioned |
 | `GET /api/v1/korenet/banking/accounts` | api | live | proxies the KoreNetTools `banking/accounts` surface |
 | `GET /api/v1/settlement/confirmations[/{kore_id}]` | api | live | real confirmation store — replaces `confirmations*` client paths |
@@ -104,8 +104,19 @@ bare `notifications`, `reconciliation/exceptions`,
 `confirmations/payments/{id}` (→ `settlement/confirmations/{kore_id}`),
 `beneficiaries/create` (→ `POST beneficiaries`), `accounts`
 (→ `korenet/banking/accounts`), `user/profile` (→ `auth/me`),
-`mobile/config` (real on id.* since `7.7.11`), `devices/enroll*` (real),
-`push/register` (real).
+`mobile/config` (real on id.* since `7.7.11`), `devices/enroll*` (real,
+device-LICK issuance since `7.7.13`), `push/register` (real).
+
+**Device-bound LICK (deployed `7.7.13-device-lick-nonce`).** Enrolment
+issues a per-device HMAC key returned once as `lickKey`; the client stores
+it via `SecureLickKeyProvider.ProvisionAsync` and signs
+`{METHOD}:{path}:{correlationId}:{ts}:{nonce}` where `path` is the request
+URI minus the `/api/v1/` prefix. The middleware verifies
+`X-Kore-LICK-Signature`/`-Timestamp`/`-Nonce` on JWT-authenticated requests
+against the caller's enrolled keys (±300s window; persisted single-use
+nonces — replay across workers/replicas verified 401). Scope: verification
+runs on the identity plane (`id.*`); api.* upstreams that do not share the
+auth engine carry the headers but do not verify them.
 
 **Logout:** `POST /api/v1/auth/logout` now exists on the identity surface
 (deployed in `7.7.10-mobile-logout`) — revokes the bearer access token and

@@ -11,6 +11,7 @@ Covers the provisioning contract in korenet_infrastructure/services/auth.py:
 """
 
 import json
+import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -424,3 +425,97 @@ def test_push_registration_rejects_empty_token(engine, system_user):
     )
     with pytest.raises(ValueError):
         engine.register_push_token(mobile.user_id, "dev-1", "")
+
+
+def _sign(key: str, payload: str) -> str:
+    import base64 as b64, hashlib as hl, hmac as hm
+    return b64.b64encode(
+        hm.new(key.encode(), payload.encode(), hl.sha256).digest()
+    ).decode()
+
+
+def test_enrolment_issues_device_lick_key(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="lick-mobile", password="p",
+        linked_system_user_id=system_user.user_id,
+    )
+    record = engine.enroll_device(mobile.user_id, "dev-1", platform="android")
+    assert record["lick_key"]
+    assert record["lick_key_id"].endswith("dev-1")
+
+    # Status exposes the key id but never the key material
+    status = engine.enrollment_status(mobile.user_id)
+    dev = status["devices"][0]
+    assert dev["lick_key_id"] == record["lick_key_id"]
+    assert dev["has_lick_key"] is True
+    assert "lick_key" not in dev
+
+
+def test_device_signature_verifies(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="sig-mobile", password="p",
+        linked_system_user_id=system_user.user_id,
+    )
+    rec = engine.enroll_device(mobile.user_id, "dev-1")
+    ts = str(int(time.time()))
+    payload = f"POST:devices/enroll:corr-1:{ts}:nonce-1"
+    sig = _sign(rec["lick_key"], payload)
+    assert engine.verify_device_signature(
+        mobile.user_id, "POST", "devices/enroll", "corr-1", ts, "nonce-1", sig
+    ) is True
+
+
+def test_device_signature_rejects_wrong_key_and_replay(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="sig-bad", password="p",
+        linked_system_user_id=system_user.user_id,
+    )
+    rec = engine.enroll_device(mobile.user_id, "dev-1")
+    ts = str(int(time.time()))
+    payload = f"POST:x:c:{ts}:n1"
+
+    assert engine.verify_device_signature(
+        mobile.user_id, "POST", "x", "c", ts, "n1",
+        _sign("wrong-key", payload),
+    ) is False
+
+    good = _sign(rec["lick_key"], payload)
+    assert engine.verify_device_signature(
+        mobile.user_id, "POST", "x", "c", ts, "n1", good
+    ) is True
+    # Replay: same nonce must be rejected
+    assert engine.verify_device_signature(
+        mobile.user_id, "POST", "x", "c", ts, "n1", good
+    ) is False
+
+
+def test_device_signature_rejects_stale_timestamp(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="sig-stale", password="p",
+        linked_system_user_id=system_user.user_id,
+    )
+    rec = engine.enroll_device(mobile.user_id, "dev-1")
+    stale_ts = str(int(time.time()) - 3600)
+    payload = f"GET:x:c:{stale_ts}:n9"
+    assert engine.verify_device_signature(
+        mobile.user_id, "GET", "x", "c", stale_ts, "n9",
+        _sign(rec["lick_key"], payload),
+    ) is False
+
+
+def test_reenrolment_rotates_lick_key(engine, system_user):
+    mobile = engine.create_mobile_user(
+        username="rot-mobile", password="p",
+        linked_system_user_id=system_user.user_id,
+    )
+    first = engine.enroll_device(mobile.user_id, "dev-1")
+    second = engine.enroll_device(mobile.user_id, "dev-1")
+    assert first["lick_key"] != second["lick_key"]
+
+    # Old key must no longer verify
+    ts = str(int(time.time()))
+    payload = f"POST:x:c:{ts}:nr"
+    assert engine.verify_device_signature(
+        mobile.user_id, "POST", "x", "c", ts, "nr",
+        _sign(first["lick_key"], payload),
+    ) is False
