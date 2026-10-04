@@ -755,7 +755,7 @@ elite-bank:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/elite-bank
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
   service:
     type: ClusterIP
     port: 80
@@ -786,7 +786,7 @@ customer-portal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/customer-portal
-    tag: "77.7.8"
+    tag: "77.7.8-lick"
   service:
     type: ClusterIP
     port: 80
@@ -815,7 +815,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
   autoscaling:
     enabled: false
   service:
@@ -1059,13 +1059,20 @@ admin-portal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/admin-portal
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
+  env:
+  - name: LICK__HmacKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+        optional: true
 omniview:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/omniview
-    tag: "77.7.7"
+    tag: "77.7.7-sql1"
   service:
     type: ClusterIP
     httpPort: 80
@@ -1116,6 +1123,20 @@ omniview:
       value: "http://ull.default.svc.cluster.local"
     - name: OmniView__ChainId
       value: "korenet-mainnet-1"
+    - name: KORE_DB_PROVIDER
+      value: "sqlserver"
+    - name: FABRIC_DB_PROVIDER
+      value: "sqlserver"
+    - name: KORENET_SQL_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: korenet-sql-connection
+          key: KORENET_SQL_CONNECTION_STRING
+    - name: CONNECTIONSTRINGS__FABRICSQLDB
+      valueFrom:
+        secretKeyRef:
+          name: korenet-sql-connection
+          key: ConnectionStrings__FabricSqlDb
 sentinel-omniview:
   enabled: true
   replicaCount: 1
@@ -2050,7 +2071,7 @@ treasury-assert:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/treasury-assert
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2884,7 +2905,7 @@ treasury-dashboard-build:
   command: ["sh", "-c", "echo one-shot workload parked-idle; exec sleep infinity"]
   image:
     repository: korenetsacr.azurecr.io/treasury-dashboard-build
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
 
 physical-storage-network:
   enabled: true
@@ -2947,7 +2968,7 @@ africa-dashboard:
   image:
     repository: korenetsacr.azurecr.io/africa-dashboard
     # Real dashboard (HTML + read-only /api/africa-dashboard/*); 77.7.7 was a placeholder.
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
 
 spot-commodity-exchange:
   enabled: true
