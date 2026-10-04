@@ -33,7 +33,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/initiate")]
-        [AllowAnonymous]
+        [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
         [ProducesResponseType(typeof(EscrowSettlementResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]

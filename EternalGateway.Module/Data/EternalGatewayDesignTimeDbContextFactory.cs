@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace EternalGateway.Module.Data;
 
@@ -13,7 +14,7 @@ public sealed class EternalGatewayDesignTimeDbContextFactory
             ?? "Host=localhost;Database=eternal_gateway;Username=postgres;Password=postgres";
 
         var options = new DbContextOptionsBuilder<EternalGatewayDbContext>()
-            .UseNpgsql(connectionString)
+            .UseKoreDb(connectionString)
             .Options;
 
         return new EternalGatewayDbContext(options);

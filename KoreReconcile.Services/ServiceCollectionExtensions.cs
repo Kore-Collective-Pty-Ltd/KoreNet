@@ -11,6 +11,7 @@ using KoreReconcile.Data;
 using KoreReconcile.Data.Repositories;
 using KoreReconcile.Services.Connectors;
 using KoreReconcile.Services.Workers;
+using KoreNet.Common.Persistence;
 
 namespace KoreReconcile.Services
 {
@@ -59,7 +60,11 @@ namespace KoreReconcile.Services
             if (!string.IsNullOrEmpty(connectionString))
             {
                 services.AddDbContext<ReconcileDbContext>(options =>
-                    options.UseNpgsql(connectionString, npgsqlOptions =>
+                    options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+                    {
+                        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "reconcile");
+                        npgsqlOptions.EnableRetryOnFailure(3);
+                    }, sqlserver: npgsqlOptions =>
                     {
                         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "reconcile");
                         npgsqlOptions.EnableRetryOnFailure(3);
@@ -73,7 +78,7 @@ namespace KoreReconcile.Services
                     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
                     ?? throw new InvalidOperationException("ReconcileDb connection string is not configured.");
                 services.AddDbContext<ReconcileDbContext>(options =>
-                    options.UseNpgsql(azureConnectionString));
+                    options.UseKoreDb(azureConnectionString, configuration));
             }
 
             services.AddScoped<IReconcileTransactionRepository, ReconcileTransactionRepository>();

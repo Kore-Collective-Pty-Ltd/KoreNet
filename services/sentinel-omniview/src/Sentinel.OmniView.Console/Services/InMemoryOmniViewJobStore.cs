@@ -1,7 +1,8 @@
 using System;
+using System.Data.Common;
 using System.Text.Json;
+using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using Sentinel.OmniView.Console.Models;
 
 namespace Sentinel.OmniView.Console.Services;
@@ -89,22 +90,27 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.IsSqlServer(KoreDb.Provider())
+                ? @"
+                INSERT INTO dbo.omniview_jobs (job_run_id, krpt_id, mode, status, created_at, triggered_by, triggered_by_role, parameters_json)
+                SELECT @job_run_id, @krpt_id, @mode, @status, @created_at, @triggered_by, @triggered_by_role, @parameters_json
+                WHERE NOT EXISTS (SELECT 1 FROM dbo.omniview_jobs WHERE job_run_id = @job_run_id)"
+                : @"
                 INSERT INTO omniview_jobs (job_run_id, krpt_id, mode, status, created_at, triggered_by, triggered_by_role, parameters_json)
                 VALUES (@job_run_id, @krpt_id, @mode, @status, @created_at, @triggered_by, @triggered_by_role, @parameters_json)
-                ON CONFLICT (job_run_id) DO NOTHING", conn);
+                ON CONFLICT (job_run_id) DO NOTHING");
 
-            cmd.Parameters.AddWithValue("job_run_id", job.JobRunId);
-            cmd.Parameters.AddWithValue("krpt_id", job.KrptId);
-            cmd.Parameters.AddWithValue("mode", (int)job.Mode);
-            cmd.Parameters.AddWithValue("status", (int)job.Status);
-            cmd.Parameters.AddWithValue("created_at", job.CreatedAt);
-            cmd.Parameters.AddWithValue("triggered_by", (object?)job.TriggeredBy ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("triggered_by_role", (object?)job.TriggeredByRole ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("parameters_json", JsonSerializer.Serialize(job.Parameters));
+            cmd.AddParam("job_run_id", job.JobRunId);
+            cmd.AddParam("krpt_id", job.KrptId);
+            cmd.AddParam("mode", (int)job.Mode);
+            cmd.AddParam("status", (int)job.Status);
+            cmd.AddParam("created_at", job.CreatedAt);
+            cmd.AddParam("triggered_by", (object?)job.TriggeredBy ?? DBNull.Value);
+            cmd.AddParam("triggered_by_role", (object?)job.TriggeredByRole ?? DBNull.Value);
+            cmd.AddParam("parameters_json", JsonSerializer.Serialize(job.Parameters));
 
             await cmd.ExecuteNonQueryAsync(ct);
             _logger?.LogDebug("Created OmniView job {JobRunId} in PostgreSQL", job.JobRunId);
@@ -127,16 +133,16 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.Sql(@"
                 SELECT job_run_id, krpt_id, mode, status, created_at, started_at, completed_at, 
                        triggered_by, triggered_by_role, parameters_json, summary_json, error_message
                 FROM omniview_jobs
-                WHERE job_run_id = @job_run_id", conn);
+                WHERE job_run_id = @job_run_id"));
 
-            cmd.Parameters.AddWithValue("job_run_id", jobRunId);
+            cmd.AddParam("job_run_id", jobRunId);
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             if (await reader.ReadAsync(ct))
@@ -166,7 +172,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
             var sql = @"
@@ -181,11 +187,11 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
 
             sql += " ORDER BY created_at DESC LIMIT @take";
 
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("take", take);
+            await using var cmd = conn.Command(KoreDb.Sql(sql));
+            cmd.AddParam("take", take);
             if (status.HasValue)
             {
-                cmd.Parameters.AddWithValue("status", (int)status.Value);
+                cmd.AddParam("status", (int)status.Value);
             }
 
             var results = new List<OmniViewJob>();
@@ -247,21 +253,21 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(@"
                 UPDATE omniview_jobs 
                 SET status = @status, started_at = @started_at, completed_at = @completed_at,
                     summary_json = @summary_json, error_message = @error_message
-                WHERE job_run_id = @job_run_id", conn);
+                WHERE job_run_id = @job_run_id");
 
-            cmd.Parameters.AddWithValue("job_run_id", jobRunId);
-            cmd.Parameters.AddWithValue("status", (int)status);
-            cmd.Parameters.AddWithValue("started_at", (object?)job.StartedAt ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("completed_at", (object?)job.CompletedAt ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("summary_json", summary != null ? JsonSerializer.Serialize(summary) : DBNull.Value);
-            cmd.Parameters.AddWithValue("error_message", (object?)errorMessage ?? DBNull.Value);
+            cmd.AddParam("job_run_id", jobRunId);
+            cmd.AddParam("status", (int)status);
+            cmd.AddParam("started_at", (object?)job.StartedAt ?? DBNull.Value);
+            cmd.AddParam("completed_at", (object?)job.CompletedAt ?? DBNull.Value);
+            cmd.AddParam("summary_json", summary != null ? JsonSerializer.Serialize(summary) : DBNull.Value);
+            cmd.AddParam("error_message", (object?)errorMessage ?? DBNull.Value);
 
             await cmd.ExecuteNonQueryAsync(ct);
             _logger?.LogDebug("Updated OmniView job {JobRunId} status to {Status}", jobRunId, status);
@@ -284,7 +290,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
             var sql = "SELECT COUNT(*) FROM omniview_jobs";
@@ -293,10 +299,10 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
                 sql += " WHERE status = @status";
             }
 
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql));
             if (status.HasValue)
             {
-                cmd.Parameters.AddWithValue("status", (int)status.Value);
+                cmd.AddParam("status", (int)status.Value);
             }
 
             var result = await cmd.ExecuteScalarAsync(ct);
@@ -312,7 +318,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
         }
     }
 
-    private static OmniViewJob MapJobFromReader(NpgsqlDataReader reader)
+    private static OmniViewJob MapJobFromReader(DbDataReader reader)
     {
         var job = new OmniViewJob
         {
