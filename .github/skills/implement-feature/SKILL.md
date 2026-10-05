@@ -1,8 +1,8 @@
 ---
 name: implement-feature
 description: Turn a requested feature into code-ready architecture, tasks, and scaffold implementation.
+disable-model-invocation: true
 argument-hint: feature-request
-agent: agent
 ---
 Feature to implement: ${input:feature_request}
 

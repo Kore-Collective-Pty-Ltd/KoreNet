@@ -1,8 +1,8 @@
 ---
 name: implement-ecosystem
 description: Implement an ecosystem feature or module with architecture, code plan, contracts, tests, and rollout guidance.
+disable-model-invocation: true
 argument-hint: feature-or-module-to-implement
-agent: agent
 ---
 # Implement a Kore ecosystem capability
 

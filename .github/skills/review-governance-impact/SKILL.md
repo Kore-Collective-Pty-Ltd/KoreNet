@@ -1,8 +1,8 @@
 ---
 name: review-governance-impact
 description: Review a change for governance, compliance, signing, approval, traceability, and operational risk impact.
+disable-model-invocation: true
 argument-hint: describe-change-or-select-files
-agent: ask
 ---
 # Review governance and control-plane impact
 
