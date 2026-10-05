@@ -55,7 +55,8 @@ public sealed class ShadowLedgerAmountPrecisionTests
             new Mock<IHttpClientFactory>(MockBehavior.Strict).Object,
             new ConfigurationBuilder().AddInMemoryCollection().Build(),
             new HttpContextAccessor(),
-            NullLogger<UniversalBlockchainLedgerBridgeService>.Instance);
+            NullLogger<UniversalBlockchainLedgerBridgeService>.Instance,
+            new Mock<global::Common.Fabric.Services.IKoreIdService>(MockBehavior.Strict).Object);
 
         var result = await service.SeedShadowLedgerAsync(new UniversalLedgerBridgeRequest
         {
