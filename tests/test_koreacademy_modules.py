@@ -77,14 +77,27 @@ def _require_callable(module, name):
 # --------------------------------------------------------------------------- #
 # curriculum (filesystem artefacts)                                            #
 # --------------------------------------------------------------------------- #
+def _canonical_packs():
+    curriculum = pytest.importorskip("curriculum")
+    assert len(curriculum.UNITS) == _EXPECTED_UNITS
+    packs = []
+    for unit in curriculum.UNITS:
+        directory = os.path.join(
+            _COURSES_ROOT, unit.programme, unit.track.slug, unit.level_key
+        )
+        assert os.path.isdir(directory), f"missing canonical course pack: {directory}"
+        packs.append((directory, [name for name in os.listdir(directory) if name.endswith(".md")]))
+    assert len({directory for directory, _ in packs}) == _EXPECTED_UNITS
+    return packs
+
+
 def test_curriculum_artefact_files_total_count():
-    """docs/whitepapers/courses must hold exactly 390 canonical artefacts."""
+    """The 65 canonical units must hold exactly 390 artefacts."""
     if not os.path.isdir(_COURSES_ROOT):
         pytest.skip(f"courses tree not built yet: {_COURSES_ROOT}")
 
-    md_files = []
-    for root, _dirs, files in os.walk(_COURSES_ROOT):
-        md_files.extend(f for f in files if f.endswith(".md"))
+    # Supplementary capstone packs are outside the frozen canonical roster.
+    md_files = [name for _, files in _canonical_packs() for name in files]
 
     assert len(md_files) == _EXPECTED_ARTEFACTS, (
         f"expected {_EXPECTED_ARTEFACTS} markdown artefacts under "
@@ -98,7 +111,8 @@ def test_curriculum_artefact_files_six_per_unit():
         pytest.skip(f"courses tree not built yet: {_COURSES_ROOT}")
 
     counts = {stem: 0 for stem in _ARTEFACT_STEMS}
-    for root, _dirs, files in os.walk(_COURSES_ROOT):
+    for directory, files in _canonical_packs():
+        assert set(files) == {f"{stem}.md" for stem in _ARTEFACT_STEMS}, directory
         for fname in files:
             if not fname.endswith(".md"):
                 continue
