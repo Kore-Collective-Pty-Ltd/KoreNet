@@ -50,7 +50,14 @@ _COMPLIANCE_TAGS = {
 
 
 def _tokens(rec: ModuleRecord) -> str:
-    parts = [rec.canonical_name, rec.source_location, rec.description, " ".join(rec.aliases), rec.parent_system or "", rec.owning_domain or ""]
+    parts = [
+        rec.canonical_name,
+        rec.source_location,
+        rec.description,
+        " ".join(rec.aliases),
+        rec.parent_system or "",
+        rec.owning_domain or "",
+    ]
     text = " ".join(p for p in parts if p).lower()
     # normalise separators so "KoreVault.Module" and "kore-vault" both tokenise
     return re.sub(r"[._/\\\-]+", " ", text) + " " + text
@@ -65,7 +72,11 @@ def _hit(keyword: str, text: str) -> int:
 
 def score_schools(rec: ModuleRecord) -> List[Tuple[str, int]]:
     text = _tokens(rec)
-    name_text = re.sub(r"[._/\\\-]+", " ", rec.canonical_name.lower()) + " " + rec.canonical_name.lower()
+    name_text = (
+        re.sub(r"[._/\\\-]+", " ", rec.canonical_name.lower())
+        + " "
+        + rec.canonical_name.lower()
+    )
     scored = []
     for school in SCHOOLS:
         score = 0
@@ -96,11 +107,17 @@ def classify(rec: ModuleRecord) -> ModuleRecord:
     rec.school = home
     rec.domain = rec.owning_domain or home
     secondary = [k for k, s in scored[1:4] if s >= 3 and k != home]
-    rec.competencies = [f"{home}:{rec.category}"] + [f"{k}:{rec.category}" for k in secondary]
+    rec.competencies = [f"{home}:{rec.category}"] + [
+        f"{k}:{rec.category}" for k in secondary
+    ]
 
     text = _tokens(rec)
-    rec.security_requirements = sorted({tag for kw, tag in _SECURITY_TAGS.items() if kw in text})
-    rec.compliance_requirements = sorted({tag for kw, tag in _COMPLIANCE_TAGS.items() if kw in text})
+    rec.security_requirements = sorted(
+        {tag for kw, tag in _SECURITY_TAGS.items() if kw in text}
+    )
+    rec.compliance_requirements = sorted(
+        {tag for kw, tag in _COMPLIANCE_TAGS.items() if kw in text}
+    )
     return rec
 
 
@@ -108,5 +125,7 @@ def classify_all(records: List[ModuleRecord]) -> Dict[str, int]:
     counts: Dict[str, int] = {}
     for rec in records:
         classify(rec)
-        counts[rec.school or "unclassified"] = counts.get(rec.school or "unclassified", 0) + 1
+        counts[rec.school or "unclassified"] = (
+            counts.get(rec.school or "unclassified", 0) + 1
+        )
     return dict(sorted(counts.items()))
