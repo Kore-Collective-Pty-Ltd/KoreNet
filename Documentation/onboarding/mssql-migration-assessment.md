@@ -20,8 +20,9 @@ current PostgreSQL usage, assesses migration feasibility, and defines the path.
 `KoreNet.Common/Persistence/KoreDb.cs` is a provider-abstraction layer that
 implements exactly this directive's intent:
 
-- `KORENET_DB_PROVIDER` / `KoreDb:Provider` selects `postgres` (default) or
-  `sqlserver`/`mssql`/`azuresql`.
+- `KORENET_DB_PROVIDER` / `KoreDb:Provider` defaults to `sqlserver`;
+  `mssql`/`azuresql` are aliases. PostgreSQL requires an explicit legacy or
+  rollback selection. Blank or unsupported provider values fail closed.
 - `UseKoreDb` is a drop-in replacement for per-module `UseNpgsql` — already
   wired through ~40+ services (`BankOnboarding.Module`, `KoreNet.API`,
   Sentinel/Watchdog/LiquidityCard/etc.).
@@ -56,6 +57,67 @@ cost is not code — it is data migration, validation and cutover per database.
    retain rollback until migration is proven).
 6. **Python services** — same inventory → pyodbc/`pymssql` or route through
    .NET data services; do not expand SQLAlchemy/PostgreSQL usage.
+
+## Default-provider cutover
+
+The shared `KoreDb` entry points now consistently select SQL Server when no
+provider is supplied: EF options, connections, data sources and timestamp SQL.
+Configure the SQL connection through the existing Key Vault-backed
+`KORENET_SQL_CONNECTION_STRING` or named SQL connection configuration before
+rollout. A missing SQL connection must not fall back to a PostgreSQL connection.
+
+Payment Confirmation Fabric uses MSSQL exclusively (`PCF_DB_PROVIDER=mssql`),
+with pyodbc and Microsoft ODBC Driver 18 in its container. Its deployment
+requires the SQL secret reference; PostgreSQL variables are not a fallback.
+The legacy adapter remains migration/rollback source code, not the active PCF
+read path.
+
+Changing defaults is not evidence of a completed data migration. Per-service
+schema/data parity, immutable candidate images, health checks and rollback
+evidence are still required before confirmed runbook execution. Explicit legacy
+configurations and adapters must be inventoried and migrated separately; do not
+represent the entire live estate as SQL-only from this code change.
+
+## Onboarding startup repair
+
+The shipped SQL schema enforces `FK_templates_parent`, but the original EF model
+did not describe that relationship. Catalogue insertion could consequently fail
+with SQL error 547 during startup. `TemplateInheritanceConfiguration` now maps
+the parent business key to `TemplateKey`, so EF orders parent and child inserts.
+No foreign key is disabled and no existing template is deleted.
+
+The default settings also no longer supply an empty `OnboardingSqlDb` value
+that can shadow the existing SQL environment-variable fallback. Operators still
+must supply a valid SQL connection through the approved secret references.
+
+Run the startup regression against an isolated SQL Server LocalDB database:
+
+```powershell
+$env:KORENET_RUN_LOCALDB_TESTS = 'true'
+dotnet test UniversalOnboarding.Module.Tests\UniversalOnboarding.Module.Tests.csproj --filter FullyQualifiedName~CatalogueStartupTests
+```
+
+The relational test seeds the complete catalogue with the parent foreign key
+enabled, repeats the seed and verifies there are no missing parents. It removes
+only its uniquely named test database. This is not a production migration or
+approval to alter production data.
+
+## PCF production readiness prerequisites
+
+PCF separates `/health` liveness from `/readyz` readiness. Readiness requires an
+MSSQL evidence connection, a separately provisioned evidence-writer connection,
+approved registered sources, verified JWT ingest authentication, Service Bus
+transport and a successful bounded SQL probe. A failed SQL probe emits a
+sanitized infrastructure error; credentials must not appear in probe responses.
+The container includes pyodbc, PyYAML, PyJWT crypto and Azure Identity for these
+runtime paths.
+
+The canonical source registry currently declares `sources: []`. Do not invent
+bank registrations or approval references to make readiness pass. Provision the
+approved source registry through `PCF_LEDGER_SOURCES_CONFIG`, the dedicated
+`PCF_LEDGER_SQL_WRITER_CONNECTION_STRING`, and the existing JWT/Service Bus
+configuration using the approved identity and secret-projection paths.
+Read-only evidence credentials must never be repurposed for writer access.
 
 ## What this implementation does
 
