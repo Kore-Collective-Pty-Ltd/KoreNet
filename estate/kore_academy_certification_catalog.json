@@ -1,6 +1,6 @@
 {
  "schema": "korenet.academy-certification-catalog/v1",
- "generated": "2026-10-04T23:22:49.057361+00:00",
+ "generated": "2026-10-04T23:38:46.648231+00:00",
  "count": 37,
  "certifications": [
   {
@@ -396,7 +396,15 @@
    "title": "KoreNet Master Architect",
    "courseId": null,
    "examId": null,
-   "state": "CAPSTONE_PATH_DEFINED_CONTENT_PENDING"
+   "capstone": true,
+   "prerequisites": [
+    "Architect credential (KN-X-*) on any Kore Academy track",
+    "48 months aggregate sovereign operating experience",
+    "Ratified sovereign design document on record",
+    "Board nomination with seconding officer"
+   ],
+   "state": "CAPSTONE_PATH_DEFINED_CONTENT_PENDING",
+   "credentialService": "services/korecert (implemented; issuance evidence not yet audited)"
   },
   {
    "certificationId": "KCERT-MASTER-QSG-ARCHITECT",
@@ -406,7 +414,15 @@
    "title": "KoreNet Master Quantum Sovereign Global Architect",
    "courseId": null,
    "examId": null,
-   "state": "CAPSTONE_PATH_DEFINED_CONTENT_PENDING"
+   "capstone": true,
+   "prerequisites": [
+    "KCERT-MASTER-ARCHITECT",
+    "60 months aggregate sovereign operating experience",
+    "Board nomination with two seconding officers",
+    "Ratified system-of-systems design on record"
+   ],
+   "state": "CAPSTONE_PATH_DEFINED_CONTENT_PENDING",
+   "credentialService": "services/korecert (implemented; issuance evidence not yet audited)"
   }
  ]
 }

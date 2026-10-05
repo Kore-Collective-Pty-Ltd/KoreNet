@@ -1,0 +1,12 @@
+{
+  "name": "canvases",
+  "kind": "module",
+  "registerPath": "canvases",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Cursor/canvas .tsx data canvases (bank-integration signoff dashboards) — UI asset files, not deployable; generated stub Dockerfile references nonexistent main.py."
+}

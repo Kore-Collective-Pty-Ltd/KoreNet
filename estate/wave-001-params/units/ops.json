@@ -1,0 +1,16 @@
+{
+  "name": "ops",
+  "kind": "module",
+  "registerPath": "ops",
+  "manifestPath": "ops/k8s",
+  "hasK8s": true,
+  "manifestSha256": "615502e776dd8343263258cf68cea7819edd8fde687bc13b3f7e9c7228bf4aeb",
+  "imageRef": [
+    "korenetsacr.azurecr.io/autoheal-controller:0.1.0",
+    "korenetsacr.azurecr.io/autoheal-monitoring:7.7.7",
+    "python:3.11-slim"
+  ],
+  "imageDigest": null,
+  "verdict": "WAVE-READY",
+  "notes": "Primary set = ops/k8s (Deployments autoheal-controller, autoheal-monitoring, monitoring-dashboard in ns korenet-autoheal); sibling sets ops/autoheal-controller/k8s.yaml (variant tag), ops/ingress (11 ingresses), ops/patches (korenet-api patches) not hashed."
+}
