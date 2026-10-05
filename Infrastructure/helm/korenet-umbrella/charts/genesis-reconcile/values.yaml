@@ -56,6 +56,16 @@ config:
   serviceBusTopic: korenet.genesis.reconcile
   serviceBusSubscription: sentinel.genesis.reconcile.worker
   auditStoragePath: /data/audit
+evidence:
+  enabled: true
+  auditPath: /data/audit
+  subPath: genesis-reconcile/audit
+  pvName: genesis-reconcile-evidence-pv
+  pvcName: genesis-reconcile-evidence
+  storageClassName: runbook-evidence-retain
+  shareName: pvc-c81888c1-8396-4f36-a84d-9a4d992cefb9
+  storageAccountSecret: azure-storage-account-faa6c0f3c19b74c5690e5dc-secret
+  size: 5Gi
 health:
   liveness:
     path: /health/live
@@ -127,6 +137,8 @@ env:
     value: 'true'
   - name: LICK_GRPC_ENABLED
     value: 'true'
+  - name: GENESIS_LOCAL_AUDIT_PATH
+    value: /data/audit
   - name: LICK_AUDIT_ENABLED
     value: 'true'
   - name: UV_ENABLED
