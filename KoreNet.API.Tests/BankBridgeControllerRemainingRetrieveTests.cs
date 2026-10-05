@@ -35,7 +35,8 @@ public class BankBridgeControllerRemainingRetrieveTests
             NullLogger<BankBridgeController>.Instance,
             new Mock<IUniversalLickService>().Object,
             new Mock<IUniversalVisibilityService>().Object,
-            null!);
+            null!,
+            new Mock<IKoreIdService>().Object);
     }
 
     private static SettlementTransactionEntity VerifiedSettlement(string uetr, string paymentId) => new()
