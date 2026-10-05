@@ -1,12 +1,12 @@
 # stripe-webhook-injector
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T23:38:46.648231+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T00:04:08.845658+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06561 |
+| Module ID | KORE-MOD-06562 |
 | Kind | service-app |
 | Category | api |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `services/stripe-webhook-injector`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06561` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06562` for the full
 evidence map backing every truth state above.

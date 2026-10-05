@@ -6,19 +6,19 @@
 -- Convention: expected_count(dim,bucket,expected) carries every
 -- published JSON count; each SELECT returns the observed figure.
 
--- load.modules :: modules loaded (expected=10778, observed=10778, PASS)
+-- load.modules :: modules loaded (expected=10779, observed=10779, PASS)
 SELECT COUNT(*) FROM estate_module;
 
--- load.states :: state rows loaded (expected=124558, observed=124558, PASS)
+-- load.states :: state rows loaded (expected=124585, observed=124585, PASS)
 SELECT COUNT(*) FROM estate_module_state;
 
 -- load.edges :: dependency edges loaded (expected=25436, observed=25436, PASS)
 SELECT COUNT(*) FROM estate_edge;
 
--- load.matrix :: completion matrix rows loaded (expected=10778, observed=10778, PASS)
+-- load.matrix :: completion matrix rows loaded (expected=10779, observed=10779, PASS)
 SELECT COUNT(*) FROM estate_matrix;
 
--- load.gaps :: gap register rows loaded (expected=176, observed=176, PASS)
+-- load.gaps :: gap register rows loaded (expected=165, observed=165, PASS)
 SELECT COUNT(*) FROM estate_gap;
 
 -- load.courses :: academy courses loaded (expected=37, observed=37, PASS)
@@ -30,16 +30,16 @@ SELECT COUNT(*) FROM academy_exam;
 -- load.certifications :: certification tracks loaded (expected=37, observed=37, PASS)
 SELECT COUNT(*) FROM academy_certification;
 
--- load.omegafull :: omega_full capabilities loaded (expected=10778, observed=10778, PASS)
+-- load.omegafull :: omega_full capabilities loaded (expected=10779, observed=10779, PASS)
 SELECT COUNT(*) FROM omega_full_capability;
 
--- load.omegafinal :: omega_final convergence rows loaded (expected=10778, observed=10778, PASS)
+-- load.omegafinal :: omega_final convergence rows loaded (expected=10779, observed=10779, PASS)
 SELECT COUNT(*) FROM omega_final_convergence;
 
--- audit.existence.verified :: AUDIT_EXISTENCE_VERIFIED (expected=10778, observed=10778, PASS)
+-- audit.existence.verified :: AUDIT_EXISTENCE_VERIFIED (expected=10779, observed=10779, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='AUDIT_EXISTENCE_VERIFIED';
 
--- audit.source.verified :: SOURCE_VERIFIED (expected=10555, observed=10555, PASS)
+-- audit.source.verified :: SOURCE_VERIFIED (expected=10556, observed=10556, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='SOURCE_VERIFIED';
 
 -- audit.deploy.config :: DEPLOY_CONFIG_PRESENT (expected=487, observed=487, PASS)
@@ -51,10 +51,10 @@ SELECT COUNT(*) FROM estate_module_state WHERE state='DEPLOYED';
 -- audit.deploy.ready :: READY_REPLICAS_OBSERVED (expected=0, observed=0, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='READY_REPLICAS_OBSERVED';
 
--- audit.integration.connected :: CONNECTED (expected=1031, observed=1031, PASS)
+-- audit.integration.connected :: CONNECTED (expected=1034, observed=1034, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='CONNECTED';
 
--- audit.security.secured :: SECURED (expected=1339, observed=1339, PASS)
+-- audit.security.secured :: SECURED (expected=1348, observed=1348, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='SECURED';
 
 -- audit.testing.artifacts :: TEST_ARTIFACTS_PRESENT (expected=504, observed=504, PASS)
@@ -63,22 +63,22 @@ SELECT COUNT(*) FROM estate_module_state WHERE state='TEST_ARTIFACTS_PRESENT';
 -- audit.build.buildable :: BUILDABLE (expected=503, observed=503, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='BUILDABLE';
 
--- audit.build.syntax :: SYNTAX_VERIFIED (expected=10538, observed=10538, PASS)
+-- audit.build.syntax :: SYNTAX_VERIFIED (expected=10539, observed=10539, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='SYNTAX_VERIFIED';
 
--- audit.docs.documented :: DOCUMENTED (expected=10778, observed=10778, PASS)
+-- audit.docs.documented :: DOCUMENTED (expected=10779, observed=10779, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='DOCUMENTED';
 
--- audit.academy.covered :: ACADEMY_COVERED (expected=10778, observed=10778, PASS)
+-- audit.academy.covered :: ACADEMY_COVERED (expected=10779, observed=10779, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='ACADEMY_COVERED';
 
--- audit.certification.covered :: CERTIFICATION_COVERED (expected=10778, observed=10778, PASS)
+-- audit.certification.covered :: CERTIFICATION_COVERED (expected=10779, observed=10779, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='CERTIFICATION_COVERED';
 
--- audit.omegafull :: OMEGA_FULL (expected=10778, observed=10778, PASS)
+-- audit.omegafull :: OMEGA_FULL (expected=10779, observed=10779, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='OMEGA_FULL';
 
--- audit.omegafinal :: OMEGA_FINAL (expected=10778, observed=10778, PASS)
+-- audit.omegafinal :: OMEGA_FINAL (expected=10779, observed=10779, PASS)
 SELECT COUNT(*) FROM estate_module_state WHERE state='OMEGA_FINAL';
 
 -- audit.production_verified :: PRODUCTION_VERIFIED (policy: 0) (expected=0, observed=0, PASS)
@@ -120,10 +120,10 @@ SELECT ROUND(100.0*COUNT(*)/(SELECT COUNT(*) FROM estate_module),1) FROM estate_
 -- coverage.audit_indexed :: audit-indexed coverage % (expected=8.1, observed=8.1, PASS)
 SELECT ROUND(100.0*COUNT(*)/(SELECT COUNT(*) FROM estate_module),1) FROM estate_module_state WHERE state='AUDIT_INDEXED';
 
--- matrix.fully_complete :: modules completion_pct >= 100 (expected=10616, observed=10616, PASS)
+-- matrix.fully_complete :: modules completion_pct >= 100 (expected=10624, observed=10624, PASS)
 SELECT COUNT(*) FROM estate_matrix WHERE completion_pct>=100;
 
--- matrix.partial :: modules 0 < completion_pct < 100 (expected=162, observed=162, PASS)
+-- matrix.partial :: modules 0 < completion_pct < 100 (expected=155, observed=155, PASS)
 SELECT COUNT(*) FROM estate_matrix WHERE completion_pct>0 AND completion_pct<100;
 
 -- matrix.avg_completion :: average completion % (expected=99.9, observed=99.9, PASS)
@@ -150,7 +150,7 @@ SELECT COUNT(*) FROM academy_certification c WHERE c.course_id IS NOT NULL AND N
 -- integrity.certs_missing_exam :: certifications whose exam_id is unknown (expected=0, observed=0, PASS)
 SELECT COUNT(*) FROM academy_certification c WHERE c.exam_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM academy_exam x WHERE x.exam_id=c.exam_id);
 
--- integrity.capstone_pending :: capstone certifications awaiting course/exam content (info) (expected=None, observed=2, INFO)
+-- integrity.capstone_pending :: capstone certifications awaiting course/exam content (info) (expected=None, observed=0, INFO)
 SELECT COUNT(*) FROM academy_certification WHERE course_id IS NULL OR exam_id IS NULL;
 
 -- integrity.exams_orphan_course :: exams pointing at unknown course (expected=0, observed=0, PASS)
@@ -168,13 +168,13 @@ SELECT COUNT(*) FROM omega_final_convergence WHERE deployed=1;
 -- convergence.runtime :: runtime-orchestrated units (expected=6349, observed=6349, PASS)
 SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT LIKE 'indexed-only%' AND (mechanism LIKE '%deploy%' OR mechanism LIKE '%workload%' OR mechanism LIKE '%runtime%');
 
--- convergence.indexed_only :: indexed-only units (expected=4429, observed=4429, PASS)
+-- convergence.indexed_only :: indexed-only units (expected=4430, observed=4430, PASS)
 SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE '%indexed-only%';
 
 -- convergence.unclassified :: units neither runtime nor indexed-only (expected=0, observed=0, PASS)
 SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT LIKE 'indexed-only%' AND mechanism NOT LIKE '%deploy%' AND mechanism NOT LIKE '%workload%' AND mechanism NOT LIKE '%runtime%';
 
--- convergence.total_disjoint :: runtime + indexed + unclassified vs total (expected=10778, observed=10778, PASS)
+-- convergence.total_disjoint :: runtime + indexed + unclassified vs total (expected=10779, observed=10779, PASS)
 SELECT (SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT LIKE 'indexed-only%' AND (mechanism LIKE '%deploy%' OR mechanism LIKE '%workload%' OR mechanism LIKE '%runtime%')) + (SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE '%indexed-only%') + (SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT LIKE 'indexed-only%' AND mechanism NOT LIKE '%deploy%' AND mechanism NOT LIKE '%workload%' AND mechanism NOT LIKE '%runtime%');
 
 -- wiring.runtime_integrated :: runtime-integrated wired units (importable via hosts) (expected=None, observed=5737, INFO)
@@ -198,7 +198,7 @@ SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism LIKE '%wired%' 
 -- validated.wired_syntax :: runtime-integrated units missing SYNTAX_VERIFIED (info) (expected=None, observed=0, INFO)
 SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism LIKE '%wired%' AND NOT EXISTS (SELECT 1 FROM estate_module_state s WHERE s.module_id=c.module_id AND s.state='SYNTAX_VERIFIED');
 
--- monitored.observable_runtime :: runtime-class units carrying OBSERVABLE (info) (expected=None, observed=1037, INFO)
+-- monitored.observable_runtime :: runtime-class units carrying OBSERVABLE (info) (expected=None, observed=1039, INFO)
 SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism NOT LIKE 'indexed-only%' AND (c.mechanism LIKE '%deploy%' OR c.mechanism LIKE '%workload%' OR c.mechanism LIKE '%runtime%') AND EXISTS (SELECT 1 FROM estate_module_state s WHERE s.module_id=c.module_id AND s.state='OBSERVABLE');
 
 -- monitored.deployed_ready_gap :: DEPLOYED units lacking READY_REPLICAS_OBSERVED (info) (expected=None, observed=432, INFO)
