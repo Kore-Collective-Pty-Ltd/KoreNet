@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,7 +29,7 @@ namespace Common.Fabric.RetroOps.Idempotency
         {
             var createTablesSql = KoreDb.IsSqlServer(KoreDb.Provider())
                 ? $@"
-                IF OBJECT_ID(N'dbo.{TableName}', 'U') IS NULL
+                IF OBJECT_ID(N'dbo.{TableName}') IS NULL
                 CREATE TABLE dbo.{TableName} (
                     idempotency_key NVARCHAR(128) NOT NULL PRIMARY KEY,
                     completion_hash NVARCHAR(128) NOT NULL,
@@ -38,19 +38,19 @@ namespace Common.Fabric.RetroOps.Idempotency
                     is_complete BIT NOT NULL DEFAULT 1,
                     created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
                 );
-                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_{TableName}_run_id' AND object_id = OBJECT_ID('dbo.{TableName}'))
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_{TableName}_run_id' AND object_id = OBJECT_ID('dbo.{TableName}')) AND OBJECTPROPERTY(OBJECT_ID('dbo.{TableName}'),'IsTable') = 1
                 CREATE INDEX ix_{TableName}_run_id ON dbo.{TableName}(run_id);
-                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_{TableName}_completed_at' AND object_id = OBJECT_ID('dbo.{TableName}'))
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_{TableName}_completed_at' AND object_id = OBJECT_ID('dbo.{TableName}')) AND OBJECTPROPERTY(OBJECT_ID('dbo.{TableName}'),'IsTable') = 1
                 CREATE INDEX ix_{TableName}_completed_at ON dbo.{TableName}(completed_at);
 
-                IF OBJECT_ID(N'dbo.{LockTableName}', 'U') IS NULL
+                IF OBJECT_ID(N'dbo.{LockTableName}') IS NULL
                 CREATE TABLE dbo.{LockTableName} (
                     lock_key NVARCHAR(128) NOT NULL PRIMARY KEY,
                     lock_holder NVARCHAR(256) NOT NULL,
                     acquired_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
                     expires_at DATETIME2 NOT NULL
                 );
-                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_{LockTableName}_expires_at' AND object_id = OBJECT_ID('dbo.{LockTableName}'))
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_{LockTableName}_expires_at' AND object_id = OBJECT_ID('dbo.{LockTableName}')) AND OBJECTPROPERTY(OBJECT_ID('dbo.{LockTableName}'),'IsTable') = 1
                 CREATE INDEX ix_{LockTableName}_expires_at ON dbo.{LockTableName}(expires_at);"
                 : $@"
                 CREATE TABLE IF NOT EXISTS {TableName} (
