@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """RB-CSRB-PAIRED-WALLET-FUNDING-001 — execute the CSRB paired-wallet funding leg.
 
-Consumes the posted CSRB instruction rows in public.vault_forced_credits
-(correlation_id '<sourceCorrelationId>:<allocationId>') and executes the
+Consumes the posted CSRB instruction rows in fabric.vault_forced_credits
+(Azure SQL / MSSQL — correlation_id '<sourceCorrelationId>:<allocationId>')
+and executes the
 declared hub->corridor paired-wallet funding for each lane via the deployed
 infrastructure rail endpoints on korenet-infrastructure-fastapi:
 
@@ -44,6 +45,12 @@ Fail-closed rules:
     advance that row; other rows continue
   - rows never become is_spendable here — spendability requires bank-side
     confirmation evidence downstream
+  - parameters.vaultCreditOnly == true bounds execution to leg 1 only
+    (vault-credit state advance); leg 2 rail dispatch is skipped entirely
+
+Persistence is MSSQL-only: korenet_mssql resolves KORENET_SQL_CONNECTION_STRING
+(or an Azure-SQL KORENET_VAULT_DB_DSN) with AAD token auth. PostgreSQL DSNs
+are not honoured.
 """
 from __future__ import annotations
 
@@ -61,6 +68,7 @@ from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import korenet_cluster_keys as keys  # noqa: E402
+import korenet_mssql  # noqa: E402
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 RUNBOOK_ID = "RB-CSRB-PAIRED-WALLET-FUNDING-001"
@@ -155,21 +163,9 @@ FUNDED_CLASSES = {
 SETTLED_STATUSES = {"FINAL_SETTLED", "SETTLED"}
 
 
-def _dsn() -> str:
-    for var in ("KORENET_VAULT_DB_DSN", "KORENET_PG_CONNECTION_STRING"):
-        d = os.environ.get(var, "").strip()
-        if d:
-            return d
-    host = os.environ.get("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
-    db = os.environ.get("KORENET_PG_DB", "korenet_fabric")
-    user = os.environ.get("KORENET_PG_USER", "")
-    pw = os.environ.get("KORENET_PG_PASS", "")
-    port = int(os.environ.get("KORENET_PG_PORT", "5432"))
-    if not (user and pw):
-        raise SystemExit("FAIL-CLOSED: no write DSN resolvable")
-    return (
-        f"host={host} port={port} dbname={db} user={user} password={pw} sslmode=require"
-    )
+def _connect():
+    """MSSQL-only write connection (Azure SQL, AAD token auth)."""
+    return korenet_mssql.connect()
 
 
 def _post(path: str, body: dict) -> dict:
@@ -212,20 +208,19 @@ def main() -> int:
     if only is not None and not isinstance(only, list):
         raise SystemExit("FAIL-CLOSED: allocationIds must be a list")
 
-    import psycopg2
-
-    conn = psycopg2.connect(_dsn())
+    conn = _connect()
     try:
-        with conn.cursor() as cur:
-            cur.execute(
-                "SELECT id, vault_id, correlation_id, amount, currency, "
-                "beneficiary_name, target_bank_name, target_bank_swift, "
-                "status, classification, is_spendable, settlement_reference "
-                "FROM public.vault_forced_credits "
-                "WHERE correlation_id LIKE %s ORDER BY correlation_id",
-                (f"{source_corr}:%",),
-            )
-            rows = cur.fetchall()
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT id, vault_id, correlation_id, amount, currency, "
+            "beneficiary_name, target_bank_name, target_bank_swift, "
+            "status, classification, is_spendable, settlement_reference "
+            "FROM fabric.vault_forced_credits "
+            "WHERE correlation_id LIKE ? ORDER BY correlation_id",
+            (f"{source_corr}:%",),
+        )
+        rows = cur.fetchall()
+        cur.close()
     finally:
         pass
 
@@ -268,18 +263,26 @@ def main() -> int:
         conn.close()
         return 0
 
-    with conn, conn.cursor() as cur:
-        require_autonomy(cur, "csrb_paired_wallet_funding")
+    with korenet_mssql.transaction(conn) as cur:
+        require_autonomy(cur, "csrb_paired_wallet_funding", dialect="mssql")
         # leg 1 — vault-credit state advance (bounded to selected rows only)
+        placeholders = ",".join("?" for _ in rows)
         cur.execute(
-            "UPDATE public.vault_forced_credits "
-            "SET classification='IN_VAULT_ONLY', updated_at=now() "
-            "WHERE correlation_id = ANY(%s) AND classification='CSRB_DISBURSEMENT'",
-            ([r[2] for r in rows],),
+            "UPDATE fabric.vault_forced_credits "
+            "SET classification='IN_VAULT_ONLY', updated_at=SYSUTCDATETIME() "
+            f"WHERE correlation_id IN ({placeholders}) "
+            "AND classification='CSRB_DISBURSEMENT'",
+            tuple(r[2] for r in rows),
         )
         result["leg1VaultCredit"]["reclassified"] = cur.rowcount
 
-    for r in rows:
+    vault_credit_only = parameters.get("vaultCreditOnly") is True
+    if vault_credit_only:
+        result["leg2Funding"]["mode"] = (
+            "skipped — vaultCreditOnly parameter set (vault-credit scope)"
+        )
+
+    for r in [] if vault_credit_only else rows:
         (
             row_id,
             vault_id,
@@ -315,14 +318,15 @@ def main() -> int:
             # settlement evidence is authoritative — post on evidence,
             # never on the mere fact of dispatch
             if settle_ref:
-                with conn, conn.cursor() as cur:
+                with korenet_mssql.transaction(conn) as cur:
                     cur.execute(
-                        "UPDATE public.vault_forced_credits "
+                        "UPDATE fabric.vault_forced_credits "
                         "SET status='SETTLED', "
                         "    classification='VISIBLE_AND_SPENDABLE', "
-                        "    is_spendable=true, visibility_status='VISIBLE', "
-                        "    settled_at=now(), updated_at=now() "
-                        "WHERE id=%s",
+                        "    is_spendable=1, visibility_status='VISIBLE', "
+                        "    settled_at=SYSUTCDATETIME(), "
+                        "    updated_at=SYSUTCDATETIME() "
+                        "WHERE id=?",
                         (row_id,),
                     )
                 entry["outcome"] = "postedOnSettlementEvidence"
@@ -349,11 +353,12 @@ def main() -> int:
             # bind the vault's bound deposit address to the ledger row, then
             # deliver on-chain via the liquidity-bridge crypto transfer
             to_addr = lane["destinationAccountId"]
-            with conn, conn.cursor() as cur:
+            with korenet_mssql.transaction(conn) as cur:
                 cur.execute(
-                    "UPDATE public.vault_forced_credits "
-                    "SET beneficiary_account_number=%s, updated_at=now() "
-                    "WHERE id=%s",
+                    "UPDATE fabric.vault_forced_credits "
+                    "SET beneficiary_account_number=?, "
+                    "    updated_at=SYSUTCDATETIME() "
+                    "WHERE id=?",
                     (to_addr, row_id),
                 )
             body = {
@@ -401,23 +406,25 @@ def main() -> int:
                     "CONFIRMED",
                     "SUCCESS",
                 )
-                with conn, conn.cursor() as cur:
+                with korenet_mssql.transaction(conn) as cur:
                     if settled:
                         cur.execute(
-                            "UPDATE public.vault_forced_credits "
+                            "UPDATE fabric.vault_forced_credits "
                             "SET status='SETTLED', "
                             "    classification='VISIBLE_AND_SPENDABLE', "
-                            "    is_spendable=true, visibility_status='VISIBLE', "
-                            "    settlement_reference=%s, uetr=%s, "
-                            "    settled_at=now(), updated_at=now() WHERE id=%s",
+                            "    is_spendable=1, visibility_status='VISIBLE', "
+                            "    settlement_reference=?, uetr=?, "
+                            "    settled_at=SYSUTCDATETIME(), "
+                            "    updated_at=SYSUTCDATETIME() WHERE id=?",
                             (str(tx)[:255], uetr, row_id),
                         )
                     else:
                         cur.execute(
-                            "UPDATE public.vault_forced_credits "
+                            "UPDATE fabric.vault_forced_credits "
                             "SET classification='IN_TRANSIT_TO_PAIRED_WALLET', "
-                            "    settlement_reference=%s, uetr=%s, updated_at=now() "
-                            "WHERE id=%s",
+                            "    settlement_reference=?, uetr=?, "
+                            "    updated_at=SYSUTCDATETIME() "
+                            "WHERE id=?",
                             (str(tx)[:255], uetr, row_id),
                         )
                 entry["outcome"] = (
@@ -490,25 +497,27 @@ def main() -> int:
                     status in SETTLED_STATUSES
                     or str(rail_body.get("status") or "").upper() in SETTLED_STATUSES
                 )
-                with conn, conn.cursor() as cur:
+                with korenet_mssql.transaction(conn) as cur:
                     if settled:
                         cur.execute(
-                            "UPDATE public.vault_forced_credits "
+                            "UPDATE fabric.vault_forced_credits "
                             "SET status='SETTLED', "
                             "    classification='VISIBLE_AND_SPENDABLE', "
-                            "    is_spendable=true, "
+                            "    is_spendable=1, "
                             "    visibility_status='VISIBLE', "
-                            "    settlement_reference=%s, uetr=%s, "
-                            "    settled_at=now(), updated_at=now() "
-                            "WHERE id=%s",
+                            "    settlement_reference=?, uetr=?, "
+                            "    settled_at=SYSUTCDATETIME(), "
+                            "    updated_at=SYSUTCDATETIME() "
+                            "WHERE id=?",
                             (str(ref)[:255], obs_uetr, row_id),
                         )
                     else:
                         cur.execute(
-                            "UPDATE public.vault_forced_credits "
+                            "UPDATE fabric.vault_forced_credits "
                             "SET classification='IN_TRANSIT_TO_PAIRED_WALLET', "
-                            "    settlement_reference=%s, uetr=%s, updated_at=now() "
-                            "WHERE id=%s",
+                            "    settlement_reference=?, uetr=?, "
+                            "    updated_at=SYSUTCDATETIME() "
+                            "WHERE id=?",
                             (str(ref)[:255], obs_uetr, row_id),
                         )
                 entry["outcome"] = (
@@ -533,20 +542,20 @@ def main() -> int:
 
         if lane["mode"] == "instruct" or fallback_to_instruct:
             # record canonical payment for bank placement
-            with conn, conn.cursor() as cur:
+            with korenet_mssql.transaction(conn) as cur:
                 # informational check only: corridor pairings are declared in
                 # the pairing YAMLs (source of truth); DB pairing presence is
                 # evidence, not a gate, since placement is bank-side.
                 cur.execute(
-                    'SELECT count(*) FROM public."BankAccountPairings" '
-                    'WHERE "VaultId"=%s AND "IsActive"',
+                    "SELECT count(*) FROM fabric.BankAccountPairings "
+                    "WHERE VaultId=? AND IsActive=1",
                     (f"{lane['destinationBankBic']}_CORRIDOR",),
                 )
                 entry["destinationPairingActive"] = bool(cur.fetchone()[0])
 
                 cur.execute(
                     "SELECT id, finality_state FROM railsync.canonical_payment "
-                    "WHERE uetr=%s OR kore_id=%s",
+                    "WHERE uetr=? OR kore_id=?",
                     (uetr, f"CSRB-{alloc}"[:64]),
                 )
                 existing = cur.fetchone()
@@ -567,41 +576,44 @@ def main() -> int:
                            source_rail, nostro_account_id,
                            nostro_posted, gl_posted, subledger_posted,
                            reconciliation_status, updated_at, metadata_json)
+                        OUTPUT INSERTED.id
                         VALUES
-                          (gen_random_uuid(), %(kore)s, %(uetr)s,
-                           'outbound', %(corridor)s,
-                           %(amt)s, %(amt)s, %(cur)s,
-                           %(payer_id)s, %(payer_name)s, %(payer_acct)s, %(payer_bic)s,
-                           %(payee_id)s, %(payee_name)s, %(payee_acct)s, %(payee_bic)s,
-                           %(payer_acct)s, %(payee_acct)s,
-                           NOW(), CURRENT_DATE,
+                          (NEWID(), ?, ?,
+                           'outbound', ?,
+                           ?, ?, ?,
+                           ?, ?, ?, ?,
+                           ?, ?, ?, ?,
+                           ?, ?,
+                           SYSUTCDATETIME(), CAST(SYSUTCDATETIME() AS date),
                            'MANUAL_PLACEMENT_PENDING',
                            'DUAL_APPROVAL_REQUIRED,CSRB_PAIRED_WALLET_FUNDING',
-                           'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
-                           %(rail)s, %(nostro)s,
-                           false, false, false,
-                           'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
-                        RETURNING id
+                           'INSTRUCTION_RECORDED', 0, 'NOT_SYNCED',
+                           ?, ?,
+                           0, 0, 0,
+                           'PENDING_EVIDENCE', SYSUTCDATETIME(), ?)
                         """,
-                        {
-                            "kore": f"CSRB-{alloc}"[:64],
-                            "uetr": uetr,
-                            "corridor": f"{lane['sourceBankBic']}-{lane['destinationBankBic']}"[
+                        (
+                            f"CSRB-{alloc}"[:64],
+                            uetr,
+                            f"{lane['sourceBankBic']}-{lane['destinationBankBic']}"[
                                 :20
                             ],
-                            "amt": float(amount),
-                            "cur": currency,
-                            "payer_id": lane["sourceVault"],
-                            "payer_name": f"KoreNet Sovereign Hub ({lane['sourceBankBic']})",
-                            "payer_acct": lane["sourceAccountId"],
-                            "payer_bic": lane["sourceBankBic"],
-                            "payee_id": vault_id,
-                            "payee_name": f"{ben} — paired wallet ({lane['receiverBank']})",
-                            "payee_acct": lane["destinationAccountId"],
-                            "payee_bic": lane["destinationBankBic"],
-                            "rail": lane["rail"],
-                            "nostro": f"{lane['sourceVault']}-{lane['sourceAccountId']}",
-                            "meta": json.dumps(
+                            float(amount),
+                            float(amount),
+                            currency,
+                            lane["sourceVault"],
+                            f"KoreNet Sovereign Hub ({lane['sourceBankBic']})",
+                            lane["sourceAccountId"],
+                            lane["sourceBankBic"],
+                            vault_id,
+                            f"{ben} — paired wallet ({lane['receiverBank']})",
+                            lane["destinationAccountId"],
+                            lane["destinationBankBic"],
+                            lane["sourceAccountId"],
+                            lane["destinationAccountId"],
+                            lane["rail"],
+                            f"{lane['sourceVault']}-{lane['sourceAccountId']}",
+                            json.dumps(
                                 {
                                     "runbookId": RUNBOOK_ID,
                                     "correlationId": corr,
@@ -614,15 +626,16 @@ def main() -> int:
                                     "evidenceContract": "bank-confirmation-before-spendable",
                                 }
                             ),
-                        },
+                        ),
                     )
                     pay_id = str(cur.fetchone()[0])
 
                 cur.execute(
-                    "UPDATE public.vault_forced_credits "
+                    "UPDATE fabric.vault_forced_credits "
                     "SET classification='FUNDING_INSTRUCTION_RECORDED', "
-                    "    settlement_reference=%s, uetr=%s, updated_at=now() "
-                    "WHERE id=%s",
+                    "    settlement_reference=?, uetr=?, "
+                    "    updated_at=SYSUTCDATETIME() "
+                    "WHERE id=?",
                     (f"CP:{pay_id}", uetr, row_id),
                 )
 
