@@ -1,6 +1,6 @@
 {
   "schema": "korenet.master-quantum-sovereign-global-audit-sql/v1",
-  "generated": "2026-10-04T23:42:19.230347+00:00",
+  "generated": "2026-10-05T00:07:23.770888+00:00",
   "method": "Relational re-verification: every estate artifact was loaded into SQL tables and every published audit figure recomputed from raw rows. Comparisons run inside SQL against expected_count buckets and the JSON-published reconciliation values.",
   "engine": "sqlite 3.49.1",
   "database": "estate\\sql\\estate_audit.db",
@@ -29,16 +29,16 @@
       "check_id": "load.modules",
       "metric": "modules loaded",
       "sql": "SELECT COUNT(*) FROM estate_module",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
       "check_id": "load.states",
       "metric": "state rows loaded",
       "sql": "SELECT COUNT(*) FROM estate_module_state",
-      "expected": 124558,
-      "observed": 124558,
+      "expected": 124585,
+      "observed": 124585,
       "status": "PASS"
     },
     {
@@ -53,16 +53,16 @@
       "check_id": "load.matrix",
       "metric": "completion matrix rows loaded",
       "sql": "SELECT COUNT(*) FROM estate_matrix",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
       "check_id": "load.gaps",
       "metric": "gap register rows loaded",
       "sql": "SELECT COUNT(*) FROM estate_gap",
-      "expected": 176,
-      "observed": 176,
+      "expected": 165,
+      "observed": 165,
       "status": "PASS"
     },
     {
@@ -93,32 +93,32 @@
       "check_id": "load.omegafull",
       "metric": "omega_full capabilities loaded",
       "sql": "SELECT COUNT(*) FROM omega_full_capability",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
       "check_id": "load.omegafinal",
       "metric": "omega_final convergence rows loaded",
       "sql": "SELECT COUNT(*) FROM omega_final_convergence",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
       "check_id": "audit.existence.verified",
       "metric": "AUDIT_EXISTENCE_VERIFIED",
       "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='AUDIT_EXISTENCE_VERIFIED'",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
       "check_id": "audit.source.verified",
       "metric": "SOURCE_VERIFIED",
       "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='SOURCE_VERIFIED'",
-      "expected": 10555,
-      "observed": 10555,
+      "expected": 10556,
+      "observed": 10556,
       "status": "PASS"
     },
     {
@@ -149,16 +149,16 @@
       "check_id": "audit.integration.connected",
       "metric": "CONNECTED",
       "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='CONNECTED'",
-      "expected": 1031,
-      "observed": 1031,
+      "expected": 1034,
+      "observed": 1034,
       "status": "PASS"
     },
     {
       "check_id": "audit.security.secured",
       "metric": "SECURED",
       "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='SECURED'",
-      "expected": 1339,
-      "observed": 1339,
+      "expected": 1348,
+      "observed": 1348,
       "status": "PASS"
     },
     {
@@ -181,48 +181,48 @@
       "check_id": "audit.build.syntax",
       "metric": "SYNTAX_VERIFIED",
       "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='SYNTAX_VERIFIED'",
-      "expected": 10538,
-      "observed": 10538,
+      "expected": 10539,
+      "observed": 10539,
       "status": "PASS"
     },
     {
       "check_id": "audit.docs.documented",
       "metric": "DOCUMENTED",
       "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='DOCUMENTED'",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
       "check_id": "audit.academy.covered",
       "metric": "ACADEMY_COVERED",
       "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='ACADEMY_COVERED'",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
       "check_id": "audit.certification.covered",
       "metric": "CERTIFICATION_COVERED",
       "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='CERTIFICATION_COVERED'",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
       "check_id": "audit.omegafull",
       "metric": "OMEGA_FULL",
       "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='OMEGA_FULL'",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
       "check_id": "audit.omegafinal",
       "metric": "OMEGA_FINAL",
       "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='OMEGA_FINAL'",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
@@ -333,16 +333,16 @@
       "check_id": "matrix.fully_complete",
       "metric": "modules completion_pct >= 100",
       "sql": "SELECT COUNT(*) FROM estate_matrix WHERE completion_pct>=100",
-      "expected": 10616,
-      "observed": 10616,
+      "expected": 10624,
+      "observed": 10624,
       "status": "PASS"
     },
     {
       "check_id": "matrix.partial",
       "metric": "modules 0 < completion_pct < 100",
       "sql": "SELECT COUNT(*) FROM estate_matrix WHERE completion_pct>0 AND completion_pct<100",
-      "expected": 162,
-      "observed": 162,
+      "expected": 155,
+      "observed": 155,
       "status": "PASS"
     },
     {
@@ -414,7 +414,7 @@
       "metric": "capstone certifications awaiting course/exam content (info)",
       "sql": "SELECT COUNT(*) FROM academy_certification WHERE course_id IS NULL OR exam_id IS NULL",
       "expected": null,
-      "observed": 2,
+      "observed": 0,
       "status": "INFO"
     },
     {
@@ -461,8 +461,8 @@
       "check_id": "convergence.indexed_only",
       "metric": "indexed-only units",
       "sql": "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE '%indexed-only%'",
-      "expected": 4429,
-      "observed": 4429,
+      "expected": 4430,
+      "observed": 4430,
       "status": "PASS"
     },
     {
@@ -477,8 +477,8 @@
       "check_id": "convergence.total_disjoint",
       "metric": "runtime + indexed + unclassified vs total",
       "sql": "SELECT (SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT LIKE 'indexed-only%' AND (mechanism LIKE '%deploy%' OR mechanism LIKE '%workload%' OR mechanism LIKE '%runtime%')) + (SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE '%indexed-only%') + (SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT LIKE 'indexed-only%' AND mechanism NOT LIKE '%deploy%' AND mechanism NOT LIKE '%workload%' AND mechanism NOT LIKE '%runtime%')",
-      "expected": 10778,
-      "observed": 10778,
+      "expected": 10779,
+      "observed": 10779,
       "status": "PASS"
     },
     {
@@ -542,7 +542,7 @@
       "metric": "runtime-class units carrying OBSERVABLE (info)",
       "sql": "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism NOT LIKE 'indexed-only%' AND (c.mechanism LIKE '%deploy%' OR c.mechanism LIKE '%workload%' OR c.mechanism LIKE '%runtime%') AND EXISTS (SELECT 1 FROM estate_module_state s WHERE s.module_id=c.module_id AND s.state='OBSERVABLE')",
       "expected": null,
-      "observed": 1037,
+      "observed": 1039,
       "status": "INFO"
     },
     {

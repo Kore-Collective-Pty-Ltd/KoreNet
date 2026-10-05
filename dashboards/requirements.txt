@@ -1,2 +1,4 @@
-# GENERATED build manifest — detected third-party imports.
-# Produced by Scripts/remediate_estate_gaps.py; review pins before release.
+flask==3.0.0
+gunicorn==21.2.0
+requests==2.31.0
+azure-monitor-opentelemetry>=1.1.0
