@@ -53,8 +53,8 @@ config:
   maxRetries: '3'
   initialBackoffMs: '1000'
   backoffMultiplier: '2.0'
-  serviceBusTopic: korenet-events
-  serviceBusSubscription: genesis-reconcile
+  serviceBusTopic: korenet.genesis.reconcile
+  serviceBusSubscription: sentinel.genesis.reconcile.worker
   auditStoragePath: /data/audit
 health:
   liveness:
