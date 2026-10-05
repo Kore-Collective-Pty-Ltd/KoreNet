@@ -1,0 +1,12 @@
+{
+  "name": "Complete_Investec_Deliverables_Final",
+  "kind": "module",
+  "registerPath": "Complete_Investec_Deliverables_Final",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Client deliverables archive (33 welcome packs, login-credential masters, vault-pairing SQL/JSON); only a GENERATED remediate_estate_gaps.py Dockerfile (python main.py stub); no k8s/helm manifests - not a deployable workload."
+}

@@ -1,0 +1,12 @@
+{
+  "name": "sovereign-cloud",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/sovereign-cloud.agent.md",
+  "manifestPath": "MSTeamsNotification.Module/TeamsAgentManifests/sovereign-cloud",
+  "hasK8s": false,
+  "manifestSha256": "375ba7df35e8b5949a915feefb22b5002e18231b82b36c32d0f0099d1c6e2c5c",
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Declarative Teams/Copilot agent manifest set (7 files) mounted into korenet-api pods at /tmp/fleet-manifests/sovereign-cloud via deploy/staging/prod-deploy.yaml ConfigMap parts; no dedicated Deployment or container image."
+}

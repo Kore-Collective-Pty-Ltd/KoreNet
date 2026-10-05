@@ -1,0 +1,12 @@
+{
+  "name": "hydration-agent",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/hydration-agent.agent.md",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "shared-agent-runtime fleet agent; no per-agent Deployment/chart/deploy_package and no identity bundle (korenet-topology-hydration/korenet-uv-hydration configmaps are platform hydration, not this agent) — only botAgents slug in teams-integration values."
+}

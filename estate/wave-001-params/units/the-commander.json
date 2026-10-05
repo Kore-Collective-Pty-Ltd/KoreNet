@@ -1,0 +1,12 @@
+{
+  "name": "the-commander",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/the-commander.agent.md",
+  "manifestPath": "MSTeamsNotification.Module/TeamsAgentManifests/the-commander",
+  "hasK8s": false,
+  "manifestSha256": "126c8d4f2bde95505da0981d7a926b2edc8f9a250335bae9e6ab72211ea5ee5a",
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Declarative Teams/Copilot agent manifest set (7 files) mounted into korenet-api pods at /tmp/fleet-manifests/the-commander via deploy/staging/prod-deploy.yaml ConfigMap parts; no dedicated Deployment or container image."
+}

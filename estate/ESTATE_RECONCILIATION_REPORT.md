@@ -141,7 +141,7 @@ Three legitimate remediation tracks ran inside the builder:
 | SYNTAX_VERIFIED | 10,539 | real parse: `compile()`, bash -n, node --check, pwsh AST, manifest/doc artifact checks |
 | BUILDABLE | 506 | build manifest present |
 | DEPLOY_CONFIG_PRESENT | 490 | Dockerfile/k8s/chart |
-| DEPLOYED | 433 | matched in live K8s inventory snapshot (re-captured 2026-10-05 without truncation: 1,741 workloads, 961 images, 633 ingresses, 337 nodes — read-only `akskoreneet` API read, hash-verified; earlier capture silently dropped ~170 workloads) |
+| DEPLOYED | 432 | matched in live K8s inventory snapshot (re-captured 2026-10-05 without truncation: 1,741 workloads, 961 images, 633 ingresses, 337 nodes — read-only `akskoreneet` API read, hash-verified; earlier capture silently dropped ~170 workloads) |
 | READY_REPLICAS_OBSERVED | 354 | all desired replicas ready in snapshot |
 | CONNECTED | 1,091 | messaging/API/DB signals from source imports + manifests + config endpoints |
 | OBSERVABLE / SECURED | 1,300 / 1,884 | OTel/health/logging · KeyVault/JWT/mTLS/LICK/auth signals incl. source + k8s manifest evidence (probes, secretKeyRef, managedIdentity) + authored controls |
@@ -186,7 +186,7 @@ ASABACQ.
 
 | Gap | Count | Severity | What it really is |
 |---|---|---|---|
-| missing-deployed | 153 | medium | Units with entrypoints/deploy config but no observed workload — **cannot be fabricated**; needs real deployment or workload evidence — **153 residual**: no authored manifest and/or no ACR image; manifest authoring + image build are prerequisites |
+| missing-deployed | 148 | medium | Units with entrypoints/deploy config but no observed workload — **cannot be fabricated**; needs real deployment or workload evidence — **153 residual**: no authored manifest and/or no ACR image; manifest authoring + image build are prerequisites |
 | missing-secured | 13 | high | Units with no KeyVault/JWT/mTLS/auth/secretRef signals — real hardening work |
 | missing-observable | 9 | medium | Units with no OTel/health/metrics/probe/logging signals — real instrumentation work |
 | missing-connected | 8 | medium | Services/modules with no messaging/API/endpoint surface detected |
@@ -286,3 +286,17 @@ Post-refresh remediation (2026-10-04 pass, 50 workers):
 9. **Benjii fabric mirror degraded** — orchestrate returned
    `fabric-proxy unreachable: HTTP 405` during plan attestation; plan
    anchored on-chain regardless. Flag for fleet diagnostics.
+
+- **2026-10-05 (post-prune rebase)**: owner-side sync pruned ~780 generated
+  artifact bundles (archived to blob evidence vault) — estate now 10,778
+  units. Manifest-declared deployment-name matching added (a unit's own
+  k8s.yaml Deployment name is the authored unit->workload binding):
+  cardportal/fx/gbcc/stripehook credited live. DEPLOYED 432,
+  missing-deployed 148, gaps 176 (13 high, 0 critical), verified
+  10,778/10,778.
+- **2026-10-05 (wave-001 extended + signing pack)**: RB-ESTATE-DEPLOY-WAVE-001
+  grew to 13 units (7 root-module manifests added, digest-pinned). Server
+  dry-run: 10 already live; credential-lifecycle, sentinel-web-api,
+  sentinel-web-app validated server-side. Envelope signing package at
+  deliverables/runbook-approval-estate-wave-001/ — signature requires the
+  owner's bryan-maiden key (not present in reachable vaults; designed gate).
