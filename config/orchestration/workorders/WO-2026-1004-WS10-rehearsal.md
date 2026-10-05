@@ -120,8 +120,9 @@ Alternative (cleaner for fresh deploys): strip the EF-owned CREATE statements
 from consolidated output permanently once Pass A evidence is green, per PD-5.
 
 Decision must be recorded in `persistence-divergence.v1.yaml` before WS-10
-is marked satisfied. **Recorded as PD-9 (OPEN)** — recommendation (a):
-seed history, do not replay; awaiting owner ruling.
+is marked satisfied. **RESOLVED as PD-9** — owner ruled "seed" 2026-10-05.
+Implemented in `db/azure-sql/040_seed_ef_history.sql` (guarded, idempotent,
+all 17 contexts; verified live on the rehearsal DB).
 
 ---
 
