@@ -19,7 +19,11 @@ def _now() -> str:
 class ModuleRegistry:
     """In-memory registry with JSON persistence and ID-preserving reconcile."""
 
-    def __init__(self, records: Optional[Iterable[ModuleRecord]] = None, meta: Optional[Dict] = None):
+    def __init__(
+        self,
+        records: Optional[Iterable[ModuleRecord]] = None,
+        meta: Optional[Dict] = None,
+    ):
         self._by_id: Dict[str, ModuleRecord] = {}
         for r in records or []:
             self._by_id[r.module_id] = r
@@ -30,7 +34,12 @@ class ModuleRegistry:
         return len(self._by_id)
 
     def __iter__(self):
-        return iter(sorted(self._by_id.values(), key=lambda r: (r.category, r.canonical_name.lower())))
+        return iter(
+            sorted(
+                self._by_id.values(),
+                key=lambda r: (r.category, r.canonical_name.lower()),
+            )
+        )
 
     def get(self, module_id: str) -> Optional[ModuleRecord]:
         return self._by_id.get(module_id)
@@ -39,7 +48,13 @@ class ModuleRegistry:
         """Sorted IDs — stable regardless of insertion order (fresh vs loaded)."""
         return sorted(self._by_id.keys())
 
-    def find(self, *, category: Optional[str] = None, school: Optional[str] = None, status: str = "active") -> List[ModuleRecord]:
+    def find(
+        self,
+        *,
+        category: Optional[str] = None,
+        school: Optional[str] = None,
+        status: str = "active",
+    ) -> List[ModuleRecord]:
         out = []
         for r in self:
             if status and r.status != status:
@@ -116,7 +131,7 @@ class ModuleRegistry:
     def save(self, path: str) -> str:
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:
-            json.dump(self.to_dict(), fh, indent=2, ensure_ascii=False)
+            json.dump(self.to_dict(), fh, separators=(",", ":"), ensure_ascii=False)
             fh.write("\n")
         return path
 
@@ -128,7 +143,20 @@ class ModuleRegistry:
             data = json.load(fh)
         records = []
         for m in data.get("modules", []):
-            known = {k: v for k, v in m.items() if k in ModuleRecord.__dataclass_fields__}
+            known = {
+                k: v for k, v in m.items() if k in ModuleRecord.__dataclass_fields__
+            }
             records.append(ModuleRecord(**known))
-        meta = {k: v for k, v in (data.get("meta") or {}).items() if k not in ("generated_at", "summary", "total_modules", "active_modules", "retired_modules")}
+        meta = {
+            k: v
+            for k, v in (data.get("meta") or {}).items()
+            if k
+            not in (
+                "generated_at",
+                "summary",
+                "total_modules",
+                "active_modules",
+                "retired_modules",
+            )
+        }
         return cls(records, meta)

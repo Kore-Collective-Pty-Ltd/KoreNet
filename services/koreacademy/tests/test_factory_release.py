@@ -63,6 +63,23 @@ def test_empty_question_pool_is_rejected():
         engine.build_form(target="missing-course")
 
 
+def test_wrong_candidate_is_rejected_before_grading_side_effects():
+    bank = load("question_bank.json")
+    target = next(
+        question["tags"]["courses"][0]
+        for question in bank["questions"]
+        if question["tags"].get("courses")
+    )
+    engine = ExamEngine(bank)
+    form = engine.build_form(
+        target=target, n_questions=10, seed=43, candidate="owner@example.invalid"
+    )
+    before = list(engine.audit_log)
+    with pytest.raises(PermissionError, match="different candidate"):
+        engine.grade(form["form_id"], {}, candidate="other@example.invalid")
+    assert engine.audit_log == before
+
+
 def test_credential_verification_rejects_tampering_and_hides_email():
     key = b"isolated-release-test-key"
     record = {
