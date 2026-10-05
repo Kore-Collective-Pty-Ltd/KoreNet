@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Fabric.Data.Migrations
 {
     [DbContext(typeof(FabricDbContext))]
-    [Migration("20261005065257_SqlServerBaseline")]
+    [Migration("20261005092932_SqlServerBaseline")]
     partial class SqlServerBaseline
     {
         /// <inheritdoc />
@@ -107,8 +107,8 @@ namespace Fabric.Data.Migrations
 
                     b.Property<string>("VaultId")
                         .IsRequired()
-                        .HasMaxLength(34)
-                        .HasColumnType("nvarchar(34)");
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
@@ -14080,7 +14080,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("KoreId", "AccountType")
                         .IsUnique()
-                        .HasFilter("\"AccountType\" IN ('koresafe_wallet', 'koresafe_vault')");
+                        .HasFilter("[AccountType] IN ('koresafe_wallet', 'koresafe_vault')");
 
                     b.ToTable("KmaLinkedAccounts", "fabric");
                 });
@@ -23712,7 +23712,7 @@ namespace Fabric.Data.Migrations
 
                     b.HasIndex("FacetType", "FacetValue")
                         .IsUnique()
-                        .HasFilter("\"Revoked\" = FALSE");
+                        .HasFilter("[Revoked] = 0");
 
                     b.ToTable("QgmKoreIdFacets", "fabric");
                 });
