@@ -1,0 +1,67 @@
+# Rtn.Module — Rail Terminal Node fleet agent (OmegaFinal production profile)
+# Consumes bank.transaction.visible / chain.tx.indexed / rtn.swift.inbound,
+# verifies claims against independent evidence, seals envelopes with a
+# Key Vault RSA-HSM key + PQ layer. No secrets in this manifest: the pod
+# authenticates to Key Vault and messaging via the managed identity bound
+# to the service account.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rtn-agent
+  namespace: korenet
+  labels:
+    app: rtn-agent
+    tier: omega-final
+spec:
+  replicas: 2          # failover pair — subscriptions are idempotent
+  selector:
+    matchLabels:
+      app: rtn-agent
+  template:
+    metadata:
+      labels:
+        app: rtn-agent
+      annotations:
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: rtn-agent-sa   # federated to a managed identity with
+                                         # Key Vault Crypto Officer on the
+                                         # envelope key (sign/verify only)
+      containers:
+        - name: rtn-agent
+          image: korenetsacr.azurecr.io/korenet/rtn-module:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DOTNET_ENVIRONMENT
+              value: Production
+            - name: Azure__VaultUri
+              value: "https://korenet-vault.vault.azure.net"
+            - name: Rtn__EnvelopeKeyId
+              value: "rtn-envelope-signing"   # Key Vault key name (RSA-HSM)
+            - name: Rtn__Profile
+              value: OMEGA_FINAL
+            - name: Messaging__ServiceBusNamespace
+              value: "korenet-bus.servicebus.windows.net"
+            - name: Messaging__EventHubNamespace
+              value: "korenet-events.servicebus.windows.net"
+            - name: Messaging__EventGridTopic
+              value: "korenet-grid.eastus-1.eventgrid.azure.net"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          # worker has no HTTP listener; liveness = process + bus heartbeat
+          # (agent publishes rtn.agent.heartbeat telemetry every cycle)
+      imagePullSecrets:
+        - name: acr-credentials
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rtn-agent-sa
+  namespace: korenet
+  annotations:
+    azure.workload.identity/client-id: "<rtn-agent-managed-identity-client-id>"
