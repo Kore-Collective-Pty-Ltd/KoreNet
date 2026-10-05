@@ -55,7 +55,16 @@ _META_FILES = (
     "appsettings.json",
 )
 _MAX_META_BYTES = 64 * 1024
-_SKIP_DIRS = {".git", "node_modules", "__pycache__", "bin", "obj", "dist", ".venv", "venv"}
+_SKIP_DIRS = {
+    ".git",
+    "node_modules",
+    "__pycache__",
+    "bin",
+    "obj",
+    "dist",
+    ".venv",
+    "venv",
+}
 
 
 @dataclass
@@ -103,7 +112,9 @@ class ModuleRecord:
 # --------------------------------------------------------------------------- #
 def make_module_id(category: str, rel_path: str) -> str:
     abbr = CATEGORY_ABBR.get(category, "GEN")
-    digest = hashlib.sha1(f"{category}:{rel_path.replace(os.sep, '/').lower()}".encode("utf-8")).hexdigest()
+    digest = hashlib.sha1(
+        f"{category}:{rel_path.replace(os.sep, '/').lower()}".encode("utf-8")
+    ).hexdigest()
     return f"KORE-MODULE-{abbr}-{digest[:10].upper()}"
 
 
@@ -122,7 +133,12 @@ def _read_text(path: str, limit: int = _MAX_META_BYTES) -> str:
 def _first_paragraph(text: str) -> str:
     for block in re.split(r"\n\s*\n", text.strip()):
         block = block.strip()
-        if not block or block.startswith("#") or block.startswith("---") or block.startswith("```"):
+        if (
+            not block
+            or block.startswith("#")
+            or block.startswith("---")
+            or block.startswith("```")
+        ):
             continue
         return re.sub(r"\s+", " ", block)[:400]
     return ""
@@ -137,7 +153,10 @@ def _frontmatter(text: str) -> Dict[str, str]:
         try:
             data = yaml.safe_load(m.group(1)) or {}
             if isinstance(data, dict):
-                return {str(k): (v if isinstance(v, str) else json.dumps(v)) for k, v in data.items()}
+                return {
+                    str(k): (v if isinstance(v, str) else json.dumps(v))
+                    for k, v in data.items()
+                }
         except Exception:
             pass
     for line in m.group(1).splitlines():
@@ -192,15 +211,20 @@ def _evidence(dir_path: str) -> Dict[str, bool]:
             break
     if not tests:
         try:
-            tests = any(re.search(r"(test|spec)\.(py|ts|js|cs)$", n) or n.startswith("test_") for n in os.listdir(dir_path))
+            tests = any(
+                re.search(r"(test|spec)\.(py|ts|js|cs)$", n) or n.startswith("test_")
+                for n in os.listdir(dir_path)
+            )
         except OSError:
             tests = False
     return {
         "dockerfile": has("Dockerfile"),
-        "k8s_manifest": has("k8s.yaml", "deployment.yaml", "k8s") or os.path.isdir(os.path.join(dir_path, "k8s")),
+        "k8s_manifest": has("k8s.yaml", "deployment.yaml", "k8s")
+        or os.path.isdir(os.path.join(dir_path, "k8s")),
         "readme": has("README.md", "readme.md"),
         "tests": tests,
-        "package_manifest": has("package.json", "requirements.txt", "pyproject.toml") or any(n.endswith(".csproj") for n in _safe_listdir(dir_path)),
+        "package_manifest": has("package.json", "requirements.txt", "pyproject.toml")
+        or any(n.endswith(".csproj") for n in _safe_listdir(dir_path)),
     }
 
 
@@ -236,14 +260,22 @@ def _package_meta(dir_path: str) -> Tuple[Optional[str], Optional[str], str]:
     if os.path.isfile(pj):
         try:
             data = json.loads(_read_text(pj))
-            return data.get("name"), data.get("version"), data.get("description", "") or ""
+            return (
+                data.get("name"),
+                data.get("version"),
+                data.get("description", "") or "",
+            )
         except Exception:
             pass
     for chart in ("Chart.yaml", "chart.yaml"):
         cp = os.path.join(dir_path, chart)
         if os.path.isfile(cp):
             data = _load_yaml(cp)
-            return data.get("name"), str(data.get("version") or data.get("appVersion") or "") or None, data.get("description", "") or ""
+            return (
+                data.get("name"),
+                str(data.get("version") or data.get("appVersion") or "") or None,
+                data.get("description", "") or "",
+            )
     for n in _safe_listdir(dir_path):
         if n.endswith(".csproj"):
             txt = _read_text(os.path.join(dir_path, n))
@@ -256,7 +288,13 @@ def _package_meta(dir_path: str) -> Tuple[Optional[str], Optional[str], str]:
 # --------------------------------------------------------------------------- #
 # Source-specific scanners                                                     #
 # --------------------------------------------------------------------------- #
-def _scan_dirs(root: str, parent: str, category: str, parent_system: str, pattern: Optional[str] = None) -> List[ModuleRecord]:
+def _scan_dirs(
+    root: str,
+    parent: str,
+    category: str,
+    parent_system: str,
+    pattern: Optional[str] = None,
+) -> List[ModuleRecord]:
     out: List[ModuleRecord] = []
     base = os.path.join(root, parent)
     if not os.path.isdir(base):
@@ -278,7 +316,11 @@ def _scan_dirs(root: str, parent: str, category: str, parent_system: str, patter
             for entry in ("app.py", "main.py", "server.py"):
                 ep = os.path.join(full, entry)
                 if os.path.isfile(ep):
-                    m = re.match(r'^(?:#![^\n]*\n)?\s*(?:"""|\'\'\')(.*?)(?:"""|\'\'\')', _read_text(ep, 4096), re.S)
+                    m = re.match(
+                        r'^(?:#![^\n]*\n)?\s*(?:"""|\'\'\')(.*?)(?:"""|\'\'\')',
+                        _read_text(ep, 4096),
+                        re.S,
+                    )
                     if m:
                         desc = re.sub(r"\s+", " ", m.group(1).strip())[:400]
                         break
@@ -318,13 +360,20 @@ def _scan_agents(root: str) -> List[ModuleRecord]:
         tools = []
         tools_m = re.search(r"^tools:\s*\n((?:\s+-\s*.*\n?)+)", text, re.M)
         if tools_m:
-            tools = [t.strip().strip("'\"") for t in re.findall(r"-\s*(.+)", tools_m.group(1))][:60]
+            tools = [
+                t.strip().strip("'\"")
+                for t in re.findall(r"-\s*(.+)", tools_m.group(1))
+            ][:60]
         rec = ModuleRecord(
             module_id=make_module_id("agent", rel),
             canonical_name=display,
             category="agent",
             source_location=rel,
-            aliases=[name[: -len(".agent.md")]] if name[: -len(".agent.md")] != display else [],
+            aliases=(
+                [name[: -len(".agent.md")]]
+                if name[: -len(".agent.md")] != display
+                else []
+            ),
             parent_system="Agent Fleet",
             description=desc,
             api_references=tools,
@@ -355,7 +404,9 @@ def _scan_skills(root: str) -> List[ModuleRecord]:
                 category="skill",
                 source_location=rel,
                 parent_system="Agent Skills",
-                description=re.sub(r"\s+", " ", fm.get("description", "")).strip()[:400],
+                description=re.sub(r"\s+", " ", fm.get("description", "")).strip()[
+                    :400
+                ],
                 documentation=[_rel(root, skill_md)],
                 evidence={"skill_md": True},
                 operational_maturity="declared",
@@ -380,7 +431,9 @@ def _scan_runbooks(root: str) -> List[ModuleRecord]:
                 text = _read_text(full, limit=8 * 1024)
                 title_m = re.search(r"^#\s+(.+)$", text, re.M)
                 title = title_m.group(1).strip() if title_m else os.path.splitext(fn)[0]
-                rb_ids = sorted(set(re.findall(r"\bRB-[A-Z0-9][A-Z0-9-]+\b", text)))[:10]
+                rb_ids = sorted(set(re.findall(r"\bRB-[A-Z0-9][A-Z0-9-]+\b", text)))[
+                    :10
+                ]
                 out.append(
                     ModuleRecord(
                         module_id=make_module_id("runbook", rel),
@@ -415,7 +468,9 @@ def _scan_k8s(root: str) -> List[ModuleRecord]:
         for mf in manifests[:40]:
             txt = _read_text(os.path.join(full, mf), limit=32 * 1024)
             hosts.update(re.findall(r"-\s*host:\s*([a-z0-9.\-]+\.korenet\.cloud)", txt))
-            namespaces.update(re.findall(r"^\s*namespace:\s*([a-z0-9\-]+)\s*$", txt, re.M))
+            namespaces.update(
+                re.findall(r"^\s*namespace:\s*([a-z0-9\-]+)\s*$", txt, re.M)
+            )
         rec = ModuleRecord(
             module_id=make_module_id("k8s-manifest", rel),
             canonical_name=name,
@@ -429,7 +484,9 @@ def _scan_k8s(root: str) -> List[ModuleRecord]:
             },
             evidence={"k8s_manifest": bool(manifests)},
         )
-        rec.operational_maturity = _maturity(rec.evidence, rec.deployed_location) if not hosts else "deployed"
+        rec.operational_maturity = (
+            _maturity(rec.evidence, rec.deployed_location) if not hosts else "deployed"
+        )
         out.append(rec)
     return out
 
@@ -457,7 +514,11 @@ def _scan_fleet_config(root: str) -> List[ModuleRecord]:
                 source_location=rel,
                 parent_system="Fleet Configuration",
                 description=desc,
-                version=str(data.get("version")) if isinstance(data, dict) and data.get("version") is not None else None,
+                version=(
+                    str(data.get("version"))
+                    if isinstance(data, dict) and data.get("version") is not None
+                    else None
+                ),
                 documentation=[rel],
                 evidence={"config": True},
                 operational_maturity="declared",
@@ -483,8 +544,12 @@ def _service_inventory(root: str) -> Dict[str, Dict]:
                 "host": svc.get("host"),
                 "namespace": svc.get("namespace"),
                 "domain": svc.get("domain"),
-                "aliases": [a for a in (svc.get("aliases") or []) if isinstance(a, str)],
-                "adapterHints": [a for a in (svc.get("adapterHints") or []) if isinstance(a, str)],
+                "aliases": [
+                    a for a in (svc.get("aliases") or []) if isinstance(a, str)
+                ],
+                "adapterHints": [
+                    a for a in (svc.get("adapterHints") or []) if isinstance(a, str)
+                ],
             }
             index[str(svc["key"]).lower()] = entry
             for a in entry["aliases"]:
@@ -498,7 +563,11 @@ def _service_inventory(root: str) -> Dict[str, Dict]:
         ns = re.search(r"\n\s*namespace:\s*([^\s]+)", block)
         dom = re.search(r"\n\s*domain:\s*([^\s]+)", block)
         aliases_m = re.search(r"\n\s*aliases:\s*\[([^\]]*)\]", block)
-        aliases = [a.strip() for a in aliases_m.group(1).split(",") if a.strip()] if aliases_m else []
+        aliases = (
+            [a.strip() for a in aliases_m.group(1).split(",") if a.strip()]
+            if aliases_m
+            else []
+        )
         entry = {
             "key": key,
             "host": None if not host or host.group(1) == "null" else host.group(1),
@@ -524,7 +593,10 @@ def _watchdog_registry(root: str) -> Dict[str, Dict]:
         return out
     servers = data.get("servers") if isinstance(data, dict) else data
     if isinstance(servers, dict):
-        servers = [{"name": k, **(v if isinstance(v, dict) else {})} for k, v in servers.items()]
+        servers = [
+            {"name": k, **(v if isinstance(v, dict) else {})}
+            for k, v in servers.items()
+        ]
     for s in servers or []:
         if isinstance(s, dict) and s.get("name"):
             out[str(s["name"]).lower()] = s
@@ -534,7 +606,9 @@ def _watchdog_registry(root: str) -> Dict[str, Dict]:
 # --------------------------------------------------------------------------- #
 # Enrichment                                                                   #
 # --------------------------------------------------------------------------- #
-def _enrich_with_inventory(records: List[ModuleRecord], inventory: Dict[str, Dict]) -> None:
+def _enrich_with_inventory(
+    records: List[ModuleRecord], inventory: Dict[str, Dict]
+) -> None:
     for rec in records:
         if rec.category not in ("service", "mcp-server", "k8s-manifest", "helm-chart"):
             continue
@@ -576,7 +650,11 @@ def _link_dependencies(root: str, records: List[ModuleRecord]) -> None:
         if rec.category in ("runbook", "fleet-config", "skill"):
             continue
         full = os.path.join(root, rec.source_location)
-        text = _meta_text(full).lower() if os.path.isdir(full) else _read_text(full, 16 * 1024).lower()
+        text = (
+            _meta_text(full).lower()
+            if os.path.isdir(full)
+            else _read_text(full, 16 * 1024).lower()
+        )
         if not text:
             continue
         hits = []
@@ -607,7 +685,9 @@ def _link_agents(records: List[ModuleRecord]) -> None:
         if len(name_low) < 5:
             continue
         for ag in agents:
-            if name_low in ag.description.lower() or any(name_low in t.lower() for t in ag.api_references):
+            if name_low in ag.description.lower() or any(
+                name_low in t.lower() for t in ag.api_references
+            ):
                 if ag.canonical_name not in rec.associated_agents:
                     rec.associated_agents.append(ag.canonical_name)
 
@@ -620,12 +700,24 @@ def discover(repo_root: str) -> List[ModuleRecord]:
     repo_root = os.path.abspath(repo_root)
     records: List[ModuleRecord] = []
     records += _scan_dirs(repo_root, "services", "service", "Services")
-    records += _scan_dirs(repo_root, "Tools", "mcp-server", "MCP Servers", pattern=r"^mcp-")
+    records += _scan_dirs(
+        repo_root, "Tools", "mcp-server", "MCP Servers", pattern=r"^mcp-"
+    )
     records += _scan_dirs(repo_root, "Tools", "tool", "Tooling", pattern=r"^(?!mcp-).+")
-    records += _scan_dirs(repo_root, ".", "dotnet-module", ".NET Modules", pattern=r"^[A-Za-z0-9]+(\.[A-Za-z0-9]+)*\.Module$")
+    records += _scan_dirs(
+        repo_root,
+        ".",
+        "dotnet-module",
+        ".NET Modules",
+        pattern=r"^[A-Za-z0-9]+(\.[A-Za-z0-9]+)*\.Module$",
+    )
     records += _scan_dirs(repo_root, "charts", "helm-chart", "Helm Charts")
-    records += _scan_dirs(repo_root, os.path.join("infra", "helm"), "helm-chart", "Helm Charts (infra)")
-    records += _scan_dirs(repo_root, "infra", "infrastructure", "Infrastructure", pattern=r"^(?!helm$).+")
+    records += _scan_dirs(
+        repo_root, os.path.join("infra", "helm"), "helm-chart", "Helm Charts (infra)"
+    )
+    records += _scan_dirs(
+        repo_root, "infra", "infrastructure", "Infrastructure", pattern=r"^(?!helm$).+"
+    )
     records += _scan_k8s(repo_root)
     records += _scan_fleet_config(repo_root)
     records += _scan_agents(repo_root)
@@ -656,4 +748,8 @@ def summarise(records: Iterable[ModuleRecord]) -> Dict:
         total += 1
         by_cat[r.category] = by_cat.get(r.category, 0) + 1
         by_mat[r.operational_maturity] = by_mat.get(r.operational_maturity, 0) + 1
-    return {"total": total, "by_category": dict(sorted(by_cat.items())), "by_maturity": dict(sorted(by_mat.items()))}
+    return {
+        "total": total,
+        "by_category": dict(sorted(by_cat.items())),
+        "by_maturity": dict(sorted(by_mat.items())),
+    }
