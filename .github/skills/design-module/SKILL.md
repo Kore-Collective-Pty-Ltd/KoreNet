@@ -1,8 +1,8 @@
 ---
 name: design-module
 description: Design a new Kore module or activation candidate with contracts, dependencies, governance, and rollout path.
+disable-model-invocation: true
 argument-hint: module-name-and-domain
-agent: plan
 ---
 # Design a Kore module / activation candidate
 
