@@ -269,11 +269,15 @@ workOrderCloseout:
       commits: [6529bdbeca, 7fe741aab5, bf3cc36900, 2187dae3bd, 30fb9db327, 53be8f2be9]
   carriedIntoCutover:
     - >-
-      ~40 Fabric.Data pg seed/backfill EF migrations (SeedVzUsdVault,
-      LinkBryanKmaUmaToBanking, ...) quarantined with pg lineage — port to
-      T-SQL, delegate to Migrations/*.sql + Migrations/SqlServer/*.sql
-      hand-SQL, or replay from source. Decision required before data
-      cutover, not before deprecation staging.
+      RESOLVED 2026-10-05 — Fabric.Data pg data ops ported. Inventory
+      correction: exactly 4 lineage files carry data operations (the
+      "~40" figure included schema-only files). Their *.sql siblings are
+      pg-dialect, not T-SQL delegates. Ported to
+      db/azure-sql/041_fabricdata_dataops_port.sql — Section A seeds 44
+      regulatory_restrictions rows (JPM/FED/OFAC_SDN/CITI/OCC/WELLS_FARGO
+      datastores), Section B carries guarded backfills that no-op on a
+      data-copy cutover. Applied + idempotent-verified on
+      korenet-mssql-rehearsal-20261005.
     - >-
       payments_sa index-name drift: ix_idempotency_keys_message_consumer
       (EF) vs UX_idempotency_keys_message_consumer (020_supplementary.sql)
