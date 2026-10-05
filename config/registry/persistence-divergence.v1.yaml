@@ -140,6 +140,20 @@ openQuestions:
       Root snapshots relocated from PostgreSql/ archives; pg archives restored
       from HEAD. Approvals' stray pg ProductionSync pair quarantined.
       Builds: 16/16 clean; SqlServer substrate tests 43/43 green.
+  - id: PD-8
+    question: >-
+      Live-apply rehearsal on managed Azure SQL (korenet-sql-san-prod /
+      korenet-mssql-rehearsal-20261005) surfaced model-level pg remnants that
+      compile-time checks missed: now() defaults, bytea/xmin MVCC columns,
+      FK length mismatches, pg filtered-index literals, an overlapping
+      EFSyncUpdate, and Fabric.Data EF files never compiled.
+    owner: platform-owner
+    resolution: >-
+      RESOLVED 2026-10-05 - all 17 baselines applied green on managed Azure
+      SQL after fixes (commit bf3cc36900). Evidence: 613 tables, KRPT outbox
+      round-trip + idempotency dedup verified, rollback exercised,
+      010/020 scripts coexist clean with EF DDL. Remaining: mssql_source.py
+      e2e read + history-seeding decision for existing DBs before WS-10.
 
 dispositions:
   targetArchitecture: MSSQL-only (owner directive 2026-10-04)
