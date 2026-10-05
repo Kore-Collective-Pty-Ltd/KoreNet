@@ -1,0 +1,68 @@
+using Common.Fabric;
+using Common.Fabric.Crypto;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Rtn.Module.Crypto;
+using Rtn.Module.Services;
+
+// RTN fleet agent host. Registers Common.Fabric services (message bus,
+// audit trail, encryption, LICK Key Vault service) the same way other
+// KoreNet modules do, then runs the RtnAgentService background worker.
+// Envelope signing: RS256 in Key Vault HSM + real FIPS 204 ML-DSA-65
+// + Lamport (cross-stack with the Python rtn.pqcrypto layer).
+
+// --pqc-selftest <vector.json>: verify a Python-produced signature vector
+// (digest_hex, mldsa_sig, mldsa_pub, lamport_sig) against the real
+// providers — proves Python(liboqs/pqcrypto) <-> .NET(BouncyCastle) parity.
+if (args.Length >= 1 && args[0] == "--crypto-selftest")
+{
+    // In-process provider exercise: ML-DSA sign/verify, ML-KEM roundtrip,
+    // Lamport sign/verify — no external vector required.
+    var d = System.Security.Cryptography.SHA256.HashData(
+        "rtn-selftest"u8.ToArray());
+    var mldsa = new MlDsaProvider();
+    var mldsaSig = await mldsa.SignAsync(d, Array.Empty<byte>());
+    var mldsaOk = await mldsa.VerifyAsync(d, mldsaSig, Array.Empty<byte>());
+    var kem = new MlKemProvider();
+    var plain = "kem-roundtrip"u8.ToArray();
+    var kemCt = await kem.EncryptAsync(plain, Array.Empty<byte>());
+    var kemOk = (await kem.DecryptAsync(kemCt, Array.Empty<byte>()))
+        .SequenceEqual(plain);
+    var hbs = new LamportPqProvider();
+    var hbsSig = await hbs.SignAsync(d, Array.Empty<byte>());
+    var hbsOk = await hbs.VerifyAsync(d, hbsSig, Array.Empty<byte>());
+    Console.WriteLine($"mldsa={mldsaOk} mlkem={kemOk} lamport={hbsOk}");
+    return mldsaOk && kemOk && hbsOk ? 0 : 1;
+}
+
+if (args.Length == 2 && args[0] == "--pqc-selftest")
+{
+    var vec = Newtonsoft.Json.Linq.JObject.Parse(
+        await File.ReadAllTextAsync(args[1]));
+    var digest = Convert.FromHexString(vec["digest_hex"]!.ToObject<string>()!);
+    var mldsaSig = Convert.FromBase64String(vec["mldsa_sig"]!.ToObject<string>()!);
+    var mldsaPub = Convert.FromBase64String(vec["mldsa_pub"]!.ToObject<string>()!);
+    var mldsaOk = Rtn.Module.Crypto.MlDsaProvider.VerifyExternal(
+        digest, mldsaSig, mldsaPub);
+    var lamportOk = true;
+    var lamportField = vec["lamport_sig"]?.ToObject<string>();
+    if (!string.IsNullOrEmpty(lamportField))
+    {
+        var hbs = new Common.Fabric.Crypto.LamportPqProvider();
+        lamportOk = await hbs.VerifyAsync(digest,
+            Convert.FromBase64String(lamportField), Array.Empty<byte>());
+    }
+    Console.WriteLine($"mldsa={mldsaOk} lamport={lamportOk}");
+    return mldsaOk && lamportOk ? 0 : 1;
+}
+
+var builder = Host.CreateApplicationBuilder(args);
+
+builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddSingleton<IPQKeyProvider, MlDsaProvider>();
+builder.Services.AddHostedService<RtnAgentService>();
+builder.Logging.AddConsole();
+
+await builder.Build().RunAsync();
+return 0;
