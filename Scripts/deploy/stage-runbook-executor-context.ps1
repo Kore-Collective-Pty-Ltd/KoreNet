@@ -493,4 +493,23 @@ Copy-RepoPath "docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-P
 Copy-RepoPath "services/benjii-prime/ingress.yaml"
 Copy-RepoPath "services/search-events/searchevents/pipeline-project-discovery-catalog.json"
 
+# Dockerfile COPY sources added by the estate-deploy wave and fleet k8s wave;
+# parity-guarded by tests/test_stage_runbook_executor_ps1_parity.py.
+Copy-RepoPath "Scripts/rb_estate_deploy_wave_001.py"
+Copy-RepoPath "config/runbooks/RB-ESTATE-DEPLOY-WAVE-001.yaml"
+Copy-RepoPath "services/bank-node/k8s.yaml"
+Copy-RepoPath "services/fnb-agent-node/k8s.yaml"
+Copy-RepoPath "services/fnb-qa-harness/k8s.yaml"
+Copy-RepoPath "services/korekyc-register-sync/k8s.yaml"
+Copy-RepoPath "services/payment-confirmation-fabric/k8s.yaml"
+Copy-RepoPath "services/swift-gpi-oracle/k8s.yaml"
+Copy-RepoPath "CardManagementPortal.Module/k8s.yaml"
+Copy-RepoPath "CredentialLifecycle.Host/k8s.yaml"
+Copy-RepoPath "FX.Module/k8s.yaml"
+Copy-RepoPath "GBCC.PerBankAutomation.Module/k8s.yaml"
+Copy-RepoPath "KoreNet.StripeWebhook/k8s.yaml"
+Copy-RepoPath "SentinelWebApi/k8s.yaml"
+Copy-RepoPath "SentinelWebApp/k8s.yaml"
+Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
+
 Write-Output $StageRoot
