@@ -1,0 +1,14 @@
+{
+  "name": "csob-sk-rail",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/csob-sk-rail.agent.md",
+  "manifestPath": "deploy/k8s/banks-westeurope/csob-sk-pipelines.yaml",
+  "hasK8s": true,
+  "manifestSha256": "8e4d7495fe93ddc740515674a319a56fa5ed01c867ee06996a81c1b875384829",
+  "imageRef": [
+    "korenetsacr.azurecr.io/bank-ledger-puller:77.7.7@sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207"
+  ],
+  "imageDigest": "sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207",
+  "verdict": "WAVE-READY",
+  "notes": "CronJob csob-sk-statement-collector runs on SA csob-sk-rail (defined in sibling csob-sk-edge.yaml); image digest pinned inline; CronJob suspend:true by design pending connector routing."
+}

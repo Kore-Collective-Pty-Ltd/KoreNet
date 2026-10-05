@@ -1,12 +1,12 @@
 # KoreReconcile.Core
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T23:22:49.057361+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T23:38:46.648231+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-01173 |
+| Module ID | KORE-MOD-00394 |
 | Kind | module |
 | Category | reconciliation |
 | Family | KoreNet |
@@ -26,5 +26,5 @@ Implementation lives at `KoreReconcile.Core`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-01173` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00394` for the full
 evidence map backing every truth state above.
