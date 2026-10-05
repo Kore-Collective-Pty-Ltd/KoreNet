@@ -29,14 +29,7 @@ DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
 # presence against the running image before any handler is spawned, so an entry here
 # is refused with a stated reason rather than failing as an opaque python exit code
 # after the confirmation phrase and PNR preflight have already been satisfied.
-KNOWN_NOT_IN_IMAGE = {
-    "Scripts/execute_godmode_autonomous_orchestrator.py",
-    "Scripts/execute_pnr_golive_arm_20260612.py",
-    "Scripts/force_lift_liquidity_blanket_quantum_sovereign.py",
-    "Scripts/verify_emp001_january_payroll_runbook.py",
-    "runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py",
-    "runbooks/RB-STRIPE-CARD-ISSUING-001.py",
-}
+KNOWN_NOT_IN_IMAGE: set[str] = set()
 
 # path.join(REPO_ROOT, 'Scripts', 'handler.py') -> Scripts/handler.py
 JOIN = re.compile(

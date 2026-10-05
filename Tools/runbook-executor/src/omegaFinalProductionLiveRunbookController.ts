@@ -28,8 +28,14 @@ export function dispatchOmegaFinalProductionLiveRunbook(
   options: DispatchOptions
 ): OmegaFinalProductionLiveRunbookResult {
   const { parameters, correlationId } = options;
+  const allowedParameters = new Set([
+    'executionIntentObject',
+    'documentEvidence',
+    'terminalEvidence',
+    'phaseEvidence',
+  ]);
   const unexpectedParameters = Object.keys(parameters).filter(
-    (key) => key !== 'executionIntentObject' && key !== 'documentEvidence'
+    (key) => !allowedParameters.has(key)
   );
   if (unexpectedParameters.length > 0) {
     throw new Error(`Unsupported parameters for verification-only runbook: ${unexpectedParameters.join(', ')}`);
@@ -61,5 +67,23 @@ export function dispatchOmegaFinalProductionLiveRunbook(
     lastModifiedUtc: requiredString(evidence['lastModifiedUtc'], 'documentEvidence.lastModifiedUtc'),
   };
 
-  return verifyOmegaFinalProductionLiveDocument({ documentEvidence, correlationId });
+  const digestRecord = (name: string): Record<string, string> | undefined => {
+    const value = parameters[name];
+    if (value === undefined) return undefined;
+    const record = requiredObject(value, name);
+    for (const [key, digest] of Object.entries(record)) {
+      if (typeof digest !== 'string' || !/^[a-fA-F0-9]{64}$/.test(digest.trim())) {
+        throw new Error(`${name}.${key} must be a 64-character hexadecimal SHA-256 digest`);
+      }
+      record[key] = digest.trim().toLowerCase();
+    }
+    return record as Record<string, string>;
+  };
+
+  return verifyOmegaFinalProductionLiveDocument({
+    documentEvidence,
+    correlationId,
+    terminalEvidence: digestRecord('terminalEvidence'),
+    phaseEvidence: digestRecord('phaseEvidence'),
+  });
 }

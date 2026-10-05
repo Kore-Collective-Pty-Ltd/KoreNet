@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "correlationId": "DSM-ARENA-20261005",
+    "generatedAt": "2026-10-05T00:00:00Z",
+    "authority": "Bryan Maiden",
+    "classification": "STRICTLY CONFIDENTIAL / SOVEREIGN DISTRIBUTION ONLY",
+    "capability": "arena",
+    "version": "1.0.0"
+  },
+  "service": {
+    "key": "arena",
+    "domain": "operations-control",
+    "namespace": "default",
+    "image": "korenetsacr.azurecr.io/arena",
+    "replicas": 2,
+    "port": 8080,
+    "host": "arena.korenet.cloud",
+    "deploymentManifest": "services/arena/k8s.yaml",
+    "dockerfile": "services/arena/Dockerfile",
+    "source": "services/arena/arena"
+  },
+  "healthContract": {
+    "liveness": "/health",
+    "readiness": "/readyz",
+    "readinessChecks": [
+      "authEnforced",
+      "jwtKeyProvisioned",
+      "auditPersistence",
+      "pcfConfigured",
+      "bridgeConfigured"
+    ]
+  },
+  "identity": {
+    "tier": "quantum-sovereign",
+    "jwtIssuer": "https://auth.korenet.cloud",
+    "jwtAudience": "korenet-fleet",
+    "jwtAlgorithm": "RS256",
+    "jwtKeySource": "KeyVault:KORENET_JWT_PUBLIC_KEY",
+    "lick": {
+      "required": "on-presented-headers",
+      "keySource": "KeyVault:ARENA_LICK_KEY|KORE_LICK_HMAC_KEY"
+    },
+    "authEnforce": "ARENA_AUTH_ENFORCE=true",
+    "rbac": {
+      "personaSource": "verified JWT roles/scp/groups",
+      "unprovisionedDefault": "UNPROVISIONED — health-tier visibility, zero actions",
+      "personas": [
+        "EXECUTIVE", "TREASURY", "TREASURY_OPERATIONS", "PAYMENTS_OPERATIONS",
+        "SETTLEMENT_OPERATIONS", "BANK_OPERATIONS", "UNIVERSAL_BANKER",
+        "COMPLIANCE", "RISK", "AUDIT", "RECONCILIATION",
+        "TECHNICAL_OPERATIONS", "PLATFORM_OPERATIONS", "SUPER_ADMIN"
+      ]
+    }
+  },
+  "api": {
+    "prefix": "/api/v1/arena",
+    "endpoints": [
+      "/me", "/workspaces", "/workspaces/{id}", "/status", "/map",
+      "/twins/{payment_id}", "/twins/{payment_id}/sla",
+      "/actions", "/actions/{id}",
+      "/proposals", "/proposals/{id}/approve", "/proposals/{id}/reject",
+      "/proposals/{id}/handoff",
+      "/cases", "/audit", "/audit/verify", "/sla", "/events"
+    ],
+    "ui": "/",
+    "openapi": "docs/openapi/arena.openapi.json"
+  },
+  "actionModel": {
+    "riskClasses": {
+      "OBSERVE": "read-only upstream re-query — executes immediately",
+      "SAFE_REMEDIATE": "non-financial remediation — observational replay allowlist only",
+      "CASE": "case-management writes inside Arena",
+      "GOVERNED": "proposal + distinct-approver quorum + HANDED_OFF to governed runbook-executor — Arena never executes"
+    },
+    "governedApprovalsRequired": "ARENA_GOVERNED_APPROVALS_REQUIRED (default 1, requester never counts)",
+    "safeReplayAllowlist": [
+      "ledger.entry.detected", "ledger.balance.changed", "ledger.transaction.posted",
+      "ledger.source.conflict", "ledger.authority.changed", "ledger.reconciliation.completed",
+      "bridge.route.selected", "bridge.connector.degraded", "bridge.connector.restored"
+    ],
+    "duplicateGuard": "retry-payment precheck refuses when ledger truth shows ACCEPTED or beyond"
+  },
+  "noFakeFinality": {
+    "displayLevelSettled": "ARENA_DISPLAY_LEVEL_SETTLED (default 7 — external clearing)",
+    "displayLevelCredited": "ARENA_DISPLAY_LEVEL_CREDITED (default 8 — destination credit)",
+    "displayLevelFinal": "ARENA_DISPLAY_LEVEL_FINAL (default 9 — reconciled)",
+    "belowThreshold": "PENDING_EXTERNAL_CONFIRMATION",
+    "evidenceGrades": [
+      "KORENET_INTERNAL", "KORENET_SUBMITTED", "CONNECTOR_ACK", "BANK_AGENT",
+      "BANK_POSTING_ADAPTER", "BANK_LEDGER_OBSERVED", "BANK_LEDGER",
+      "EXTERNAL_CLEARING", "BENEFICIARY_CREDIT", "RECONCILED_FINAL"
+    ]
+  },
+  "upstreams": {
+    "pcf": "ARENA_PCF_BASE_URL — confirmation, twin, convergence, ledger-truth, ledger events, sources, topics, watch",
+    "continentalBridge": "ARENA_BRIDGE_BASE_URL — topology, banks, nodes, routes, connectors, readiness, gaps, discovery, map, status, events",
+    "honesty": "UNAVAILABLE is a first-class response — never fabricated"
+  },
+  "events": {
+    "topic": "arena.operations.events",
+    "catalog": [
+      "arena.action.executed", "arena.action.proposed", "arena.action.approved",
+      "arena.action.rejected", "arena.incident.opened", "arena.exception.escalated",
+      "arena.bank-status.requested", "arena.sla.breach", "arena.slo.warning",
+      "arena.infrastructure.error"
+    ],
+    "idempotency": "deterministic messageId sha256(arena|event|key)"
+  },
+  "persistence": {
+    "engine": "Azure SQL / MSSQL",
+    "dsn": "KeyVault:ARENA_SQL_DSN",
+    "auditRequirePersistence": "ARENA_AUDIT_REQUIRE_PERSISTENCE=true → actions fail closed without sink",
+    "migration": "db/azure-sql/030_bridge_arena_ledgerlive.sql",
+    "schemas": ["arena", "operations"],
+    "tables": [
+      "arena.AuditEvents (hash-chained)", "arena.Cases",
+      "operations.Exceptions", "operations.IdempotencyKeys",
+      "operations.SlaMonitors", "operations.SlaBreaches"
+    ]
+  },
+  "prohibitions": [
+    "never executes governed actions — proposal + handoff only",
+    "never displays SETTLED/CREDITED/AVAILABLE/FINAL below authority threshold",
+    "never fabricates upstream state",
+    "requester can never approve own proposal"
+  ],
+  "dependencies": {
+    "services": ["payment-confirmation-fabric", "continental-bridge"],
+    "messaging": ["azure-servicebus (optional)"],
+    "secrets": ["KORENET_JWT_PUBLIC_KEY", "ARENA_LICK_KEY", "ARENA_SQL_DSN", "SERVICE_BUS_FQDN"]
+  }
+}
