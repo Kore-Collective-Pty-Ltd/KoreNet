@@ -8,7 +8,7 @@ metadata:
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
-  {{- end }}}
+  {{- end }}
   selector:
     matchLabels: {{ include "koreorchestrator.selectorLabels" . | nindent 6 }}
   template:
@@ -18,10 +18,10 @@ spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
-      {{- end }}}
+      {{- end }}
       containers:
       - name: {{ .Chart.Name }}
-        image: "{{ .Values.image.repository }}{{- if .Values.image.digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag | default .Chart.AppVersion }}{{- end }}}"
+        image: "{{ .Values.image.repository }}{{- if .Values.image.digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag | default .Chart.AppVersion }}{{- end }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
         - name: http
@@ -60,7 +60,7 @@ spec:
           periodSeconds: {{ .Values.healthCheck.periodSeconds }}
           timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds }}
           failureThreshold: {{ .Values.healthCheck.failureThreshold }}
-        {{- end }}}
+        {{- end }}
         {{- $envNames := dict }}
         {{- range .Values.env }}{{- $_ := set $envNames .name true }}{{- end }}
         env:
@@ -71,8 +71,8 @@ spec:
             {{- .valueFrom | toYaml | nindent 12 }}
           {{- else }}
           value: {{ .value | default "" | quote }}
-          {{- end }}}
-        {{- end }}}
+          {{- end }}
+        {{- end }}
         - name: MicrosoftGraph__TenantId
           valueFrom:
             secretKeyRef:
@@ -173,7 +173,7 @@ spec:
         {{- range .Values.envFrom }}
         - secretRef:
             name: {{ .secretRef.name }}
-        {{- end }}}
+        {{- end }}
         - configMapRef:
             name: korenet-topology-hydration
         - configMapRef:
