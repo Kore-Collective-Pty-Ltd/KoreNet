@@ -84,6 +84,14 @@ Copy-RepoPath "Scripts/rb_vault_attribute_confirmed_credit_001.py"
 Copy-RepoPath "config/treasury/treasury-accounts-global.yaml"
 Copy-RepoPath "config/treasury/pipeline-project-treasury.proposal.yaml"
 
+Copy-RepoPath "Scripts/master_vault_hydrate_topology.py"
+Copy-RepoPath "Scripts/korenet_lick_client.py"
+Copy-RepoPath "Scripts/execute_sovereign_liquidity_production_deploy_v1.py"
+Copy-RepoPath "docs/treasury/sovereign-liquidity/scripts" -Recurse
+Copy-RepoPath "KoreNet.Blockchain/deployments/korechain-production-20260611.json"
+Copy-RepoPath "KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json"
+Copy-RepoPath "KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json"
+
 Copy-RepoPath "MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py"
 Copy-RepoPath "RTGSConnector.Module/k8s.yaml"
 Copy-RepoPath "Scripts/rb_all_account_unification_orchestrator_001.py"
@@ -140,6 +148,7 @@ $scriptFiles = @(
     "Scripts/pnr_preflight_check.py",
     "Scripts/execute_korenet_go_live_prod_001.py",
     "Scripts/execute_customer_visible_full_stack_go_live_v1.py",
+    "Scripts/execute_godmode_autonomous_orchestrator.py",
     "Scripts/probe_life_ladder_phase0.py",
     "Scripts/execute_ingress_wave_runbook.py",
     "Scripts/rb_corridor_rescore_001.py",
