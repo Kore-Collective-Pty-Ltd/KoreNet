@@ -28,6 +28,6 @@ describe('KorePulse governed runbook registration', () => {
     expect(dockerfile).toContain('Scripts/rb_korepulse_rollout_001.py');
     expect(dockerfile).toContain('config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml');
     expect(dockerfile).toContain('config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml');
-    expect(dockerfile).toContain('COPY Infrastructure/helm/korenet-umbrella/charts/korepulse');
+    expect(dockerfile).toContain('COPY Infrastructure/helm/KoreNet-umbrella/charts/korepulse');
   });
 });

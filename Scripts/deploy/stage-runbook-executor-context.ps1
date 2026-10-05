@@ -149,6 +149,11 @@ $scriptFiles = @(
     "Scripts/execute_korenet_go_live_prod_001.py",
     "Scripts/execute_customer_visible_full_stack_go_live_v1.py",
     "Scripts/execute_godmode_autonomous_orchestrator.py",
+    "Scripts/execute_pnr_golive_arm_20260612.py",
+    "Scripts/force_lift_liquidity_blanket_quantum_sovereign.py",
+    "Scripts/verify_emp001_january_payroll_runbook.py",
+    "runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py",
+    "runbooks/RB-STRIPE-CARD-ISSUING-001.py",
     "Scripts/probe_life_ladder_phase0.py",
     "Scripts/execute_ingress_wave_runbook.py",
     "Scripts/rb_corridor_rescore_001.py",
@@ -511,5 +516,19 @@ Copy-RepoPath "KoreNet.StripeWebhook/k8s.yaml"
 Copy-RepoPath "SentinelWebApi/k8s.yaml"
 Copy-RepoPath "SentinelWebApp/k8s.yaml"
 Copy-RepoPath "Infrastructure/helm/KoreNet-umbrella" -Recurse
+
+# The five previously known-not-in-image script handlers are staged via
+# $scriptFiles above. Universal Node Mesh allocation manifests and
+# Bridge/Arena/Ledger-Live deploy artifacts verified in-process by the
+# evidence-verifier dispatchers:
+Copy-RepoPath "config/fleet/universal-validator-regional-allocation.omegafinal.json"
+Copy-RepoPath "config/fleet/universal-core-regional-allocation.omegafinal.json"
+Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml"
+Copy-RepoPath "db/azure-sql/030_bridge_arena_ledgerlive.sql"
+Copy-RepoPath "services/continental-bridge/k8s.yaml"
+Copy-RepoPath "services/arena/k8s.yaml"
+Copy-RepoPath "manifests/continental-bridge.desired-state.json"
+Copy-RepoPath "manifests/arena.desired-state.json"
+Copy-RepoPath "manifests/ledger-live-bridge.desired-state.json"
 
 Write-Output $StageRoot
