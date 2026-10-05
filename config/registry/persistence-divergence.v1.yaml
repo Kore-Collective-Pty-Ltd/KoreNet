@@ -152,8 +152,28 @@ openQuestions:
       RESOLVED 2026-10-05 - all 17 baselines applied green on managed Azure
       SQL after fixes (commit bf3cc36900). Evidence: 613 tables, KRPT outbox
       round-trip + idempotency dedup verified, rollback exercised,
-      010/020 scripts coexist clean with EF DDL. Remaining: mssql_source.py
-      e2e read + history-seeding decision for existing DBs before WS-10.
+      010/020 scripts coexist clean with EF DDL. Follow-on 2026-10-05:
+      mssql_source.py e2e read PASS via source_factory (payment + linked
+      bank_ack/settlement_confirmation mapped; missing evidence tables
+      degrade to [] fail-closed). Remaining before WS-10: PD-9
+      history-seeding decision for existing DBs.
+  - id: PD-9
+    question: >-
+      payments_sa history-seeding for EXISTING databases: where
+      010_consolidated.sql already created the EF-owned tables
+      (outbox_messages, idempotency_keys), EF replay would collide. Options:
+      (a) seed __EFMigrationsHistory with the baseline IDs without replay
+      (recommended — preserves EF as forward DDL authority per PD-5), or
+      (b) let EF own those DBs greenfield-only and keep script-created DBs
+      on script-managed schema.
+    owner: platform-owner
+    recommendation: >-
+      (a) seed history, do not replay. The baseline is a pure-CREATE
+      snapshot of the same logical schema; seeding aligns history without
+      replaying DDL. Requires a one-time seed script keyed on
+      OBJECT_ID('payments_sa.outbox_messages') IS NOT NULL AND the
+      baseline row absent from __EFMigrationsHistory.
+    status: OPEN — owner decision required before WS-10 staging
 
 dispositions:
   targetArchitecture: MSSQL-only (owner directive 2026-10-04)
