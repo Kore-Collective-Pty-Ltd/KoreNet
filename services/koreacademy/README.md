@@ -17,10 +17,17 @@ KoreChain-DLT + 4 Role Family units) that is built from
 `data/curriculum_catalogue.json`. Live course/track counts are reported by
 `/health/ready`.
 
-Every module in this service is designed to **fail open**: it imports with zero
-required environment, never raises on a degraded dependency, and degrades to a
-safe local behaviour (in-memory store, offline tutor, local LICK anchor) rather
-than erroring a learner's request.
+Production learner, credential and exam state uses **MSSQL only**, selected by
+`KOREACADEMY_SQL_CONNECTION_STRING` or `KORENET_SQL_CONNECTION_STRING` (ODBC).
+Provision the `koreacademy` schema through the approved migration service, then
+apply `sql/001_academy_mssql.sql`. The application never creates that schema or
+falls back to memory after a SQL error. `/health/ready` returns 503 until the SQL
+schema is reachable and complete.
+
+Unconfigured local development retains an explicitly volatile store; it does
+not pass production readiness. Production without SQL and legacy-only
+PostgreSQL configuration fail closed. Offline tutor behavior remains available
+independently of persistence.
 
 ---
 
