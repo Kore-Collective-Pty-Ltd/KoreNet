@@ -53,13 +53,9 @@ try:
 except Exception:  # pragma: no cover - metrics are enhancement-only
     academy_metrics = None
 
-try:
-    import store as academy_store
+import store as academy_store
 
-    _STORE = academy_store.get_store()
-except Exception:  # pragma: no cover
-    academy_store = None
-    _STORE = None
+_STORE = academy_store.get_store()
 
 try:
     import anchor as academy_anchor
@@ -203,10 +199,7 @@ def _render(body: str, title: str, **ctx) -> str:
 
 def _earned_for(email: str) -> dict[str, dict]:
     if _STORE is not None:
-        try:
-            return _STORE.get_credentials(email)
-        except Exception:
-            pass
+        return _STORE.get_credentials(email)
     with _LOCK:
         return dict(_CREDENTIALS.get(email, {}))
 
@@ -215,10 +208,7 @@ def _persist_credential(email: str, course_id: str, record: dict) -> dict:
     """Persist a credential, keeping the best score. Uses the durable store
     when available, otherwise the in-memory map."""
     if _STORE is not None:
-        try:
-            return _STORE.save_credential(email, record)
-        except Exception:
-            pass
+        return _STORE.save_credential(email, record)
     with _LOCK:
         user_creds = _CREDENTIALS.setdefault(email, {})
         existing = user_creds.get(course_id)
@@ -359,6 +349,7 @@ if academy_factory_api is not None:
             credentials_for=_earned_for,
             all_credentials=_all_credentials,
             issue_credential=_issue_credential,
+            attempt_store=_STORE if _STORE.backend == "mssql" else None,
             publish_event=(academy_eventbus.publish_event if academy_eventbus is not None else None),
         )
     )
@@ -413,12 +404,18 @@ def health_live():
 
 @app.route("/health/ready")
 def health_ready():
+    try:
+        storage = _STORE.health()
+    except RuntimeError:
+        storage = {"status": "unreachable", "backend": _STORE.backend}
+    ready = storage["status"] == "ok" and storage["backend"] == "mssql"
     return {
-        "status": "ok",
+        "status": "ok" if ready else "not-ready",
         "service": "koreacademy",
         "courses": len(catalogue.COURSES),
         "tracks": len(catalogue.TRACKS),
-    }
+        "store": storage,
+    }, (200 if ready else 503)
 
 
 # --------------------------------------------------------------------------- #
@@ -455,10 +452,7 @@ def course_detail(cid: str):
         abort(404)
     email = _user_email()
     if _STORE is not None:
-        try:
-            _STORE.record_enrollment(email, cid, correlation_id=_corr())
-        except Exception:
-            pass
+        _STORE.record_enrollment(email, cid, correlation_id=_corr())
     if academy_metrics is not None:
         try:
             academy_metrics.record_enrollment(course.get("track"))
@@ -507,10 +501,7 @@ def exam(cid: str):
         except Exception:
             pass
     if _STORE is not None:
-        try:
-            _STORE.record_attempt(email, cid, score, passed, correlation_id=corr)
-        except Exception:
-            pass
+        _STORE.record_attempt(email, cid, score, passed, correlation_id=corr)
     if academy_eventbus is not None:
         try:
             academy_eventbus.publish_event(
@@ -675,15 +666,11 @@ def admin():
     all_records: list[dict] = []
     attempts = 0
     if _STORE is not None:
-        try:
-            st = _STORE.stats()
-            learner_count = st.get("learners", 0)
-            attempts = st.get("attempts", 0)
-            all_records = _STORE.all_credentials()
-        except Exception:
-            _STORE_OK = False
-        else:
-            _STORE_OK = True
+        st = _STORE.stats()
+        learner_count = st.get("learners", 0)
+        attempts = st.get("attempts", 0)
+        all_records = _STORE.all_credentials()
+        _STORE_OK = True
     else:
         _STORE_OK = False
     if not _STORE_OK:
@@ -949,10 +936,7 @@ def api_sitrep():
             snap = {}
     store_stats = {}
     if _STORE is not None:
-        try:
-            store_stats = _STORE.stats()
-        except Exception:
-            store_stats = {}
+        store_stats = _STORE.stats()
     sitrep = {
         "service": "koreacademy",
         "correlationId": _corr(),
