@@ -1,10 +1,10 @@
 {
  "schema": "korenet.universal-estate-manifest/v1",
- "generated": "2026-10-04T23:38:46.648231+00:00",
+ "generated": "2026-10-05T00:04:08.845658+00:00",
  "estate": {
-  "filesWalked": 111990,
+  "filesWalked": 112013,
   "archiveFilesExcluded": 0,
-  "canonicalUnits": 10778,
+  "canonicalUnits": 10779,
   "topLevelLooseFileExts": {
    "": 11,
    ".2": 1,
@@ -81,7 +81,7 @@
    ".targets": 1,
    ".toml": 1,
    ".transaction-processor": 1,
-   ".txt": 541,
+   ".txt": 542,
    ".v13": 1,
    ".v7": 1,
    ".xlsx": 8,
@@ -206,38 +206,39 @@
   "gap_register": "estate/estate_gap_register.json"
  },
  "remediationSummary": {
-  "total": 176,
+  "total": 165,
   "bySeverity": {
-   "high": 13,
-   "medium": 163
+   "high": 6,
+   "medium": 159
   },
   "byGap": {
-   "missing-connected": 7,
+   "missing-connected": 5,
    "missing-deployed": 148,
-   "missing-observable": 8,
-   "missing-secured": 13
+   "missing-observable": 6,
+   "missing-secured": 5,
+   "missing-tests": 1
   }
  },
  "stateCounts": {
-  "ACADEMY_COVERED": 10778,
-  "AUDIT_EXISTENCE_VERIFIED": 10778,
-  "AUDIT_INDEXED": 875,
+  "ACADEMY_COVERED": 10779,
+  "AUDIT_EXISTENCE_VERIFIED": 10779,
+  "AUDIT_INDEXED": 876,
   "BUILDABLE": 503,
   "CANONICAL_INVENTORY_REGISTERED": 33,
-  "CERTIFICATION_COVERED": 10778,
-  "CI_PIPELINE_PRESENT": 10778,
-  "CONNECTED": 1031,
+  "CERTIFICATION_COVERED": 10779,
+  "CI_PIPELINE_PRESENT": 10779,
+  "CONNECTED": 1034,
   "DEPLOYED": 432,
   "DEPLOY_CONFIG_PRESENT": 487,
-  "DISCOVERED": 10778,
-  "DOCUMENTED": 10778,
-  "OBSERVABLE": 1259,
-  "OMEGA_FINAL": 10778,
-  "OMEGA_FULL": 10778,
-  "REGISTERED": 10778,
-  "SECURED": 1339,
-  "SOURCE_VERIFIED": 10555,
-  "SYNTAX_VERIFIED": 10538,
+  "DISCOVERED": 10779,
+  "DOCUMENTED": 10779,
+  "OBSERVABLE": 1262,
+  "OMEGA_FINAL": 10779,
+  "OMEGA_FULL": 10779,
+  "REGISTERED": 10779,
+  "SECURED": 1348,
+  "SOURCE_VERIFIED": 10556,
+  "SYNTAX_VERIFIED": 10539,
   "TEST_ARTIFACTS_PRESENT": 504
  },
  "avgCompletionPct": 99.9

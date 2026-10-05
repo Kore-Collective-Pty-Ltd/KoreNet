@@ -1,37 +1,37 @@
 # Estate SQL Audit — OMEGAFINAL / OMEGAFULL Master Quantum Sovereign Global Audit
 
-- Generated: `2026-10-04T23:42:19.230347+00:00`
+- Generated: `2026-10-05T00:07:23.770888+00:00`
 - Engine: `sqlite 3.49.1`
 - Database: `estate\sql\estate_audit.db`
 - Verdict: **PASS** (57/67 checks passed, 10 informational)
 
 | Check | Metric | Expected | Observed | Status |
 |---|---|---|---|---|
-| `load.modules` | modules loaded | 10778 | 10778 | PASS |
-| `load.states` | state rows loaded | 124558 | 124558 | PASS |
+| `load.modules` | modules loaded | 10779 | 10779 | PASS |
+| `load.states` | state rows loaded | 124585 | 124585 | PASS |
 | `load.edges` | dependency edges loaded | 25436 | 25436 | PASS |
-| `load.matrix` | completion matrix rows loaded | 10778 | 10778 | PASS |
-| `load.gaps` | gap register rows loaded | 176 | 176 | PASS |
+| `load.matrix` | completion matrix rows loaded | 10779 | 10779 | PASS |
+| `load.gaps` | gap register rows loaded | 165 | 165 | PASS |
 | `load.courses` | academy courses loaded | 37 | 37 | PASS |
 | `load.exams` | academy exams loaded | 37 | 37 | PASS |
 | `load.certifications` | certification tracks loaded | 37 | 37 | PASS |
-| `load.omegafull` | omega_full capabilities loaded | 10778 | 10778 | PASS |
-| `load.omegafinal` | omega_final convergence rows loaded | 10778 | 10778 | PASS |
-| `audit.existence.verified` | AUDIT_EXISTENCE_VERIFIED | 10778 | 10778 | PASS |
-| `audit.source.verified` | SOURCE_VERIFIED | 10555 | 10555 | PASS |
+| `load.omegafull` | omega_full capabilities loaded | 10779 | 10779 | PASS |
+| `load.omegafinal` | omega_final convergence rows loaded | 10779 | 10779 | PASS |
+| `audit.existence.verified` | AUDIT_EXISTENCE_VERIFIED | 10779 | 10779 | PASS |
+| `audit.source.verified` | SOURCE_VERIFIED | 10556 | 10556 | PASS |
 | `audit.deploy.config` | DEPLOY_CONFIG_PRESENT | 487 | 487 | PASS |
 | `audit.deploy.observed` | DEPLOYED (k8s snapshot) | 432 | 432 | PASS |
 | `audit.deploy.ready` | READY_REPLICAS_OBSERVED | 0 | 0 | PASS |
-| `audit.integration.connected` | CONNECTED | 1031 | 1031 | PASS |
-| `audit.security.secured` | SECURED | 1339 | 1339 | PASS |
+| `audit.integration.connected` | CONNECTED | 1034 | 1034 | PASS |
+| `audit.security.secured` | SECURED | 1348 | 1348 | PASS |
 | `audit.testing.artifacts` | TEST_ARTIFACTS_PRESENT | 504 | 504 | PASS |
 | `audit.build.buildable` | BUILDABLE | 503 | 503 | PASS |
-| `audit.build.syntax` | SYNTAX_VERIFIED | 10538 | 10538 | PASS |
-| `audit.docs.documented` | DOCUMENTED | 10778 | 10778 | PASS |
-| `audit.academy.covered` | ACADEMY_COVERED | 10778 | 10778 | PASS |
-| `audit.certification.covered` | CERTIFICATION_COVERED | 10778 | 10778 | PASS |
-| `audit.omegafull` | OMEGA_FULL | 10778 | 10778 | PASS |
-| `audit.omegafinal` | OMEGA_FINAL | 10778 | 10778 | PASS |
+| `audit.build.syntax` | SYNTAX_VERIFIED | 10539 | 10539 | PASS |
+| `audit.docs.documented` | DOCUMENTED | 10779 | 10779 | PASS |
+| `audit.academy.covered` | ACADEMY_COVERED | 10779 | 10779 | PASS |
+| `audit.certification.covered` | CERTIFICATION_COVERED | 10779 | 10779 | PASS |
+| `audit.omegafull` | OMEGA_FULL | 10779 | 10779 | PASS |
+| `audit.omegafinal` | OMEGA_FINAL | 10779 | 10779 | PASS |
 | `audit.production_verified` | PRODUCTION_VERIFIED (policy: 0) | 0 | 0 | PASS |
 | `dim.kind.mismatch` | byKind distribution mismatches | 0 | 0 | PASS |
 | `dim.category.mismatch` | byCategory distribution mismatches | 0 | 0 | PASS |
@@ -45,8 +45,8 @@
 | `coverage.tests` | test coverage % | 4.7 | 4.7 | PASS |
 | `coverage.deployed` | deployed-observed coverage % | 4.0 | 4.0 | PASS |
 | `coverage.audit_indexed` | audit-indexed coverage % | 8.1 | 8.1 | PASS |
-| `matrix.fully_complete` | modules completion_pct >= 100 | 10616 | 10616 | PASS |
-| `matrix.partial` | modules 0 < completion_pct < 100 | 162 | 162 | PASS |
+| `matrix.fully_complete` | modules completion_pct >= 100 | 10624 | 10624 | PASS |
+| `matrix.partial` | modules 0 < completion_pct < 100 | 155 | 155 | PASS |
 | `matrix.avg_completion` | average completion % | 99.9 | 99.9 | PASS |
 | `matrix.audit_equals_indexed` | matrix.audit=1 minus AUDIT_INDEXED states | 0 | 0 | PASS |
 | `integrity.edges_dangling` | edges referencing unknown modules | 0 | 0 | PASS |
@@ -55,15 +55,15 @@
 | `integrity.modules_missing_omegafull` | modules missing from omega_full | 0 | 0 | PASS |
 | `integrity.certs_missing_course` | certifications whose course_id is unknown | 0 | 0 | PASS |
 | `integrity.certs_missing_exam` | certifications whose exam_id is unknown | 0 | 0 | PASS |
-| `integrity.capstone_pending` | capstone certifications awaiting course/exam content (info) | — | 2 | INFO |
+| `integrity.capstone_pending` | capstone certifications awaiting course/exam content (info) | — | 0 | INFO |
 | `integrity.exams_orphan_course` | exams pointing at unknown course | 0 | 0 | PASS |
 | `integrity.courses_artifact_gaps` | course packages with a missing artefact | 0 | 0 | PASS |
 | `integrity.convergence_no_mechanism` | convergence rows without a mechanism | 0 | 0 | PASS |
 | `convergence.deployed` | convergence deployed flag | 432 | 432 | PASS |
 | `convergence.runtime` | runtime-orchestrated units | 6349 | 6349 | PASS |
-| `convergence.indexed_only` | indexed-only units | 4429 | 4429 | PASS |
+| `convergence.indexed_only` | indexed-only units | 4430 | 4430 | PASS |
 | `convergence.unclassified` | units neither runtime nor indexed-only | 0 | 0 | PASS |
-| `convergence.total_disjoint` | runtime + indexed + unclassified vs total | 10778 | 10778 | PASS |
+| `convergence.total_disjoint` | runtime + indexed + unclassified vs total | 10779 | 10779 | PASS |
 | `wiring.runtime_integrated` | runtime-integrated wired units (importable via hosts) | — | 5737 | INFO |
 | `fanout.modules_with_edges` | modules incident to >=1 dependency edge (info) | — | 4475 | INFO |
 | `fanout.cross_integrated` | modules cross-integrated via >=2 edge types (info) | — | 208 | INFO |
@@ -71,7 +71,7 @@
 | `validated.wired_units` | runtime-integrated units with no validation state at all | 0 | 0 | PASS |
 | `validated.wired_source` | wired non-code file-units w/o SOURCE_VERIFIED (info) | — | 11 | INFO |
 | `validated.wired_syntax` | runtime-integrated units missing SYNTAX_VERIFIED (info) | — | 0 | INFO |
-| `monitored.observable_runtime` | runtime-class units carrying OBSERVABLE (info) | — | 1037 | INFO |
+| `monitored.observable_runtime` | runtime-class units carrying OBSERVABLE (info) | — | 1039 | INFO |
 | `monitored.deployed_ready_gap` | DEPLOYED units lacking READY_REPLICAS_OBSERVED (info) | — | 432 | INFO |
 | `info.gaps_on_complete` | gap rows on completion_pct>=100 modules (info) | — | 0 | INFO |
 
