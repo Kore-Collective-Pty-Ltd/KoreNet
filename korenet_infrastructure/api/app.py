@@ -2621,6 +2621,22 @@ def create_app(
     # a governed BPM workflow and never invokes a runbook directly.
     app.include_router(autonomous_operator_router)
 
+    # L.I.F.E. Bridge (KoreChain<->Ethereum sovereign corridor) — quote /
+    # transfer / status / resume / sovereign orchestration. Value-bearing routes
+    # carry their own auth + PNR preflight + fail-closed BridgeError surface in
+    # life_bridge_router; the orchestrator fails closed on missing oracle
+    # signers, relayer key, or RPC config rather than fabricating success.
+    try:
+        from korenet_infrastructure.api.life_bridge_router import (
+            life_bridge_router,
+        )
+
+        app.include_router(life_bridge_router)
+        logger.info("L.I.F.E. Bridge endpoints loaded")
+    except Exception as exc:  # noqa: BLE001
+        logger.error("FAIL-GATE: L.I.F.E. Bridge endpoints unavailable: %s", exc)
+        raise
+
     # Business Suite - mounts all eleven modules (BPM, Workspace, Intranet,
     # Neobank, Ticketing, HR, Accounting, Finance, Fleet, Driver, suite index)
     # under /api/v1/*. Only bpm_router used to be included because
