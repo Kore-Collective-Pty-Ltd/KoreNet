@@ -44,7 +44,7 @@ spec:
           # RUNBOOK_EXECUTOR_DEFER_PHASE0 is unset (this manifest) and defers
           # Phase-0 artifact construction only when that env is "true"
           # (deployment.deferred.yaml). Includes the institutional-wallet dispatch.
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:73b096f382d330d92b77864540937242143c6b166d01a19d41cf9f02830035f4"
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:c1ed569369d284ec4a8af25c9590878784adc5f2a18bd55a1b69a7ef66440f05"
           imagePullPolicy: Always
 
           ports:
@@ -318,6 +318,8 @@ spec:
               value: "/var/lib/runbook-executor/evidence"
             - name: RUNBOOK_EVIDENCE_DIR
               value: "/var/lib/runbook-executor/evidence"
+            - name: KORENET_EVIDENCE_SP_SYNC
+              value: "true"
 
           securityContext:
             allowPrivilegeEscalation: false
