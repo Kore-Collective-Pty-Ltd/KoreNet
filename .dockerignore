@@ -279,6 +279,12 @@ korenet-fresh/**
 !Infrastructure/helm/korenet-umbrella/charts/korepulse/**
 !Infrastructure/helm/korenet-umbrella/charts/watchdog/
 !Infrastructure/helm/korenet-umbrella/charts/watchdog/**
+!Infrastructure/helm/KoreNet-umbrella/
+!Infrastructure/helm/KoreNet-umbrella/charts/
+!Infrastructure/helm/KoreNet-umbrella/charts/korepulse/
+!Infrastructure/helm/KoreNet-umbrella/charts/korepulse/**
+!Infrastructure/helm/KoreNet-umbrella/charts/watchdog/
+!Infrastructure/helm/KoreNet-umbrella/charts/watchdog/**
 !Infrastructure/helm/releases/
 !Infrastructure/helm/releases/watchdog.yaml
 !Infrastructure/k8s/abnamro-ingress.yaml
@@ -331,3 +337,4 @@ artifacts/virtual_card_readiness/2026-05/*
 # --- Broken path + credential material: never in any build context ---
 ABN_AMRO_KORENET_BRANDED
 ABN_AMRO_KORENET_BRANDED/**
+!Infrastructure/helm/KoreNet-umbrella/**
