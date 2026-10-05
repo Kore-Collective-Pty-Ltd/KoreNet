@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace KoreNet.Data.Migrations
+namespace KoreNet.Data.Migrations.Legacy
 {
     [DbContext(typeof(KoreNetLedgerDbContext))]
     [Migration("20260215021104_EFSyncUpdate")]
