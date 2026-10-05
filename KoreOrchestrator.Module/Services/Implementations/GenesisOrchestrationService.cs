@@ -808,27 +808,43 @@ CorrelationId = correlationId,
             LastChecked = DateTime.UtcNow
         };
 
-        try
+        var healthEndpoint = $"https://{status.Endpoint}/health";
+        Exception? lastError = null;
+        // Stale pooled connections can surface as mid-stream copy faults on the
+        // first request after an idle period — retry once on a fresh connection.
+        for (var attempt = 0; attempt < 2; attempt++)
         {
-            // Attempt health check
-            var healthEndpoint = $"https://{status.Endpoint}/health";
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            cts.CancelAfter(TimeSpan.FromSeconds(10));
+            try
+            {
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                cts.CancelAfter(TimeSpan.FromSeconds(10));
 
-            var response = await _httpClient.GetAsync(healthEndpoint, cts.Token);
-            status.HealthCheckPassed = response.IsSuccessStatusCode;
-            status.IsReady = response.IsSuccessStatusCode;
-            status.Status = response.IsSuccessStatusCode ? "Ready" : "Unhealthy";
-            if (!response.IsSuccessStatusCode)
-                status.Metadata["httpStatus"] = ((int)response.StatusCode).ToString();
+                using var request = new HttpRequestMessage(HttpMethod.Get, healthEndpoint);
+                if (attempt > 0)
+                    request.Headers.ConnectionClose = true;
+
+                var response = await _httpClient.SendAsync(request, cts.Token);
+                status.HealthCheckPassed = response.IsSuccessStatusCode;
+                status.IsReady = response.IsSuccessStatusCode;
+                status.Status = response.IsSuccessStatusCode ? "Ready" : "Unhealthy";
+                if (!response.IsSuccessStatusCode)
+                    status.Metadata["httpStatus"] = ((int)response.StatusCode).ToString();
+                lastError = null;
+                break;
+            }
+            catch (Exception ex)
+            {
+                lastError = ex;
+            }
         }
-        catch (Exception ex)
+
+        if (lastError != null)
         {
             // Fail closed: an unreachable module is not ready. Genesis must not report false readiness.
             status.HealthCheckPassed = false;
             status.IsReady = false;
             status.Status = "Unhealthy";
-            status.Metadata["error"] = ex.Message;
+            status.Metadata["error"] = lastError.Message;
         }
 
         return status;
