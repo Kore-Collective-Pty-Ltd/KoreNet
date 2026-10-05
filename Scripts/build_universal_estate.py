@@ -1703,6 +1703,55 @@ certifications += [
 ]
 
 # ---------------------------------------------------------------------------
+# Certification pathway graph — dependencies as data, not UI logic
+# (directive §10). "requires" edges chain each family ladder by levelNum;
+# "requires_any" edges encode capstone admission satisfied by ANY listed
+# credential (e.g. any family Architect credential admits to the Master
+# Architect capstone). Capstones sit in family "korenet", so the ladder zip
+# already links MASTER-ARCHITECT -> QSG-ARCHITECT.
+# ---------------------------------------------------------------------------
+
+cert_edges = []
+by_fam = defaultdict(list)
+for c in certifications:
+    by_fam[c["family"]].append(c)
+for fam, cs in by_fam.items():
+    rungs = sorted(cs, key=lambda c: c["levelNum"])
+    for lower, higher in zip(rungs, rungs[1:]):
+        cert_edges.append({
+            "from": lower["certificationId"],
+            "to": higher["certificationId"],
+            "rel": "requires",
+        })
+for c in certifications:
+    if c["certificationId"] == "KCERT-MASTER-ARCHITECT":
+        for a in certifications:
+            if a["level"] == "architect" and not a.get("capstone"):
+                cert_edges.append({"from": a["certificationId"],
+                                   "to": c["certificationId"],
+                                   "rel": "requires_any"})
+
+rel_counts = defaultdict(int)
+for e in cert_edges:
+    rel_counts[e["rel"]] += 1
+
+cert_graph = {
+    "schema": "korenet.academy-certification-graph/v1",
+    "generated": NOW,
+    "counts": {
+        "nodes": len(certifications),
+        "edges": len(cert_edges),
+        "relTypes": dict(sorted(rel_counts.items())),
+    },
+    "nodes": [{
+        "certificationId": c["certificationId"], "family": c["family"],
+        "level": c["level"], "levelNum": c["levelNum"],
+        "capstone": bool(c.get("capstone")),
+    } for c in certifications],
+    "edges": cert_edges,
+}
+
+# ---------------------------------------------------------------------------
 # OmegaFull / OmegaFinal manifests
 # ---------------------------------------------------------------------------
 
@@ -2071,6 +2120,7 @@ outputs = {
     "kore_academy_certification_catalog.json": {
         "schema": "korenet.academy-certification-catalog/v1", "generated": NOW,
         "count": len(certifications), "certifications": certifications},
+    "kore_academy_certification_graph.json": cert_graph,
     "omega_full_capability_manifest.json": omega_full,
     "omega_final_convergence_manifest.json": omega_final,
     "master_quantum_sovereign_global_audit.json": audit,
