@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
@@ -14,23 +15,52 @@ namespace Fabric.Data
             || string.Equals(provider, "mssql", StringComparison.OrdinalIgnoreCase)
             || string.Equals(provider, "azuresql", StringComparison.OrdinalIgnoreCase);
 
+        private static bool IsPlaceholder(string? cs) =>
+            string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{");
+
+        // Npgsql-style strings use keywords SqlClient rejects ('Host', 'Username',
+        // 'Port'). A FabricDb value shaped that way must never reach UseSqlServer.
+        private static bool IsPostgresShaped(string? cs) =>
+            !string.IsNullOrWhiteSpace(cs) &&
+            cs.Split(';').Any(p =>
+            {
+                var k = p.TrimStart();
+                return k.StartsWith("Host=", StringComparison.OrdinalIgnoreCase)
+                    || k.StartsWith("Username=", StringComparison.OrdinalIgnoreCase);
+            });
+
+        /// <summary>
+        /// Resolves the FabricDb connection string for the active provider.
+        /// Under SqlServer, SQL-format keys win; ConnectionStrings:FabricDb is used
+        /// only when it is not Npgsql-shaped. Under Postgres the inverse applies.
+        /// </summary>
+        public static string? ResolveFabricDbConnectionString(IConfiguration cfg, string? provider)
+        {
+            var fabricDbCs = cfg.GetConnectionString("FabricDb");
+            var fabricDbValid = !IsPlaceholder(fabricDbCs) ? fabricDbCs : null;
+
+            if (IsSqlServer(provider))
+            {
+                return Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                       ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+                       ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
+                       ?? (IsPostgresShaped(fabricDbValid) ? null : fabricDbValid);
+            }
+
+            return !IsPlaceholder(fabricDbCs)
+                ? fabricDbCs
+                : Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                  ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                  ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
+        }
+
         public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
         {
             var provider = cfg["FabricDb:Provider"]
                            ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
                            ?? "postgres";
 
-            var fabricDbCs = cfg.GetConnectionString("FabricDb");
-            if (string.IsNullOrWhiteSpace(fabricDbCs) || fabricDbCs.StartsWith("${") || fabricDbCs.StartsWith("#{"))
-            {
-                fabricDbCs = IsSqlServer(provider)
-                    ? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-                        ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
-                        ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
-                    : Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                        ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
-                        ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
-            }
+            var fabricDbCs = ResolveFabricDbConnectionString(cfg, provider);
 
             services.AddDbContext<FabricDbContext>((sp, o) =>
             {

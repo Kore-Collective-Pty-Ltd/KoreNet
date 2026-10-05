@@ -60,7 +60,7 @@ public sealed record InsuranceEvidenceAssessment(
     ];
 }
 
-public sealed class InsuranceEvidenceService(IConfiguration configuration)
+public sealed class InsuranceEvidenceService(IConfiguration configuration, KoreNet.API.Data.IDbConnectionSource connections)
 {
     public static decimal Validate(InsuranceEvidenceRequest request)
     {
@@ -86,7 +86,7 @@ public sealed class InsuranceEvidenceService(IConfiguration configuration)
         var connectionString = configuration.GetConnectionString("InsuranceEvidence");
         if (string.IsNullOrWhiteSpace(connectionString))
             throw new InvalidOperationException("Insurance evidence data source is not configured.");
-        await using var connection = KoreDb.CreateResolved(connectionString);
+        await using var connection = connections.CreateConnection(connectionString);
         await connection.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
         await connection.ExecuteAsync(new CommandDefinition("SET TRANSACTION READ ONLY", transaction: transaction, cancellationToken: ct));

@@ -4,6 +4,7 @@
 without executing it, so a malformed script is caught before it touches the
 database.
 """
+import os
 import re
 import struct
 import subprocess
@@ -11,8 +12,8 @@ import sys
 
 import pyodbc
 
-SERVER = "korenet-sql-san-prod.database.windows.net"
-DB = "KoreNetProd"
+SERVER = os.environ.get("AZURE_SQL_SERVER", "korenet-sql-san-prod.database.windows.net")
+DB = os.environ.get("AZURE_SQL_DB", "KoreNetProd")
 
 
 def connect():
