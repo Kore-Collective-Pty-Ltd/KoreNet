@@ -1,18 +1,18 @@
 # korehq
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T07:21:19.148843+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00128 |
+| Module ID | KORE-MOD-00130 |
 | Kind | fleet-agent |
 | Category | platform |
 | Family | KoreNet |
 | Path | `.github/agents/korehq.agent.md` |
 | Files / size | 1 / 7879 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
 | OmegaFinal mechanism | agent-runtime (declarative/Teams manifest surface) |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/korehq.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00128` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00130` for the full
 evidence map backing every truth state above.

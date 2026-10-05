@@ -1,18 +1,18 @@
 # banks
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T07:21:19.148843+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00182 |
+| Module ID | KORE-MOD-00184 |
 | Kind | infrastructure-package |
 | Category | banking |
 | Family | unclassified |
 | Path | `Infrastructure/banks` |
 | Files / size | 40 / 147733 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CANONICAL_INVENTORY_REGISTERED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CANONICAL_INVENTORY_REGISTERED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | none detected |
 | Academy families | settlement-card-rails |
 | OmegaFinal mechanism | k8s workload (observed) |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/banks`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00182` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00184` for the full
 evidence map backing every truth state above.

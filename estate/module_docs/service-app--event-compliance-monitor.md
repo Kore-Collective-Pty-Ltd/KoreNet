@@ -1,18 +1,18 @@
 # event-compliance-monitor
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T07:21:19.148843+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06494 |
+| Module ID | KORE-MOD-06496 |
 | Kind | service-app |
 | Category | compliance |
 | Family | unclassified |
 | Path | `services/event-compliance-monitor` |
 | Files / size | 19 / 106336 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CANONICAL_INVENTORY_REGISTERED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CANONICAL_INVENTORY_REGISTERED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | compliance-enforcement-sovereignty, observability-operations |
 | OmegaFinal mechanism | k8s workload (observed) |
@@ -26,5 +26,5 @@ Implementation lives at `services/event-compliance-monitor`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06494` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06496` for the full
 evidence map backing every truth state above.
