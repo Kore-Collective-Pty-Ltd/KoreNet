@@ -92,7 +92,5 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Remove="Migrations\PostgreSql\**\*.cs" />
-    <Compile Remove="Migrations\EF\PostgreSql\**\*.cs" />
   </ItemGroup>
 </Project>

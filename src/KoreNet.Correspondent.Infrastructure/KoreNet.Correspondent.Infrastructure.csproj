@@ -22,6 +22,5 @@
     <ProjectReference Include="..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Remove="Migrations\PostgreSql\*.cs" />
   </ItemGroup>
 </Project>
