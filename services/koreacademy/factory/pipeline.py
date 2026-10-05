@@ -22,7 +22,12 @@ from .discovery import discover, summarise
 from .generate import CURRICULUM_VERSION, generate_curriculum
 from .questions import build_question_bank
 from .registry import ModuleRegistry
-from .schools import CERTIFICATIONS, MIN_QUESTIONS_PER_CERT_DOMAIN, MIN_QUESTIONS_PER_COURSE, certification_graph
+from .schools import (
+    CERTIFICATIONS,
+    MIN_QUESTIONS_PER_CERT_DOMAIN,
+    MIN_QUESTIONS_PER_COURSE,
+    certification_graph,
+)
 
 DATA_FILES = {
     "registry": "module_registry.json",
@@ -38,50 +43,121 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _write(path: str, data: Dict) -> None:
+def _write(path: str, data: Dict, *, compact: bool = False) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, indent=2, ensure_ascii=False)
+        if compact:
+            json.dump(data, fh, separators=(",", ":"), ensure_ascii=False)
+        else:
+            json.dump(data, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
 
 
-def qa_report(registry: ModuleRegistry, curriculum: Dict, bank: Dict, coverage: Dict) -> Dict:
+def qa_report(
+    registry: ModuleRegistry, curriculum: Dict, bank: Dict, coverage: Dict
+) -> Dict:
     """Machine-checkable QA gate. ``passed`` is True only when every check passes."""
     checks: List[Dict] = []
 
     def check(name: str, ok: bool, detail: str) -> None:
-        checks.append({"check": name, "status": "PASS" if ok else "FAIL", "detail": detail})
+        checks.append(
+            {"check": name, "status": "PASS" if ok else "FAIL", "detail": detail}
+        )
 
     active = registry.active()
     check("modules_discovered", len(active) > 0, f"{len(active)} active modules")
-    check("no_orphan_modules", coverage["meta"]["orphans"] == 0, f"{coverage['meta']['orphans']} orphans")
-    check("coverage_100_percent", coverage["meta"]["coverage_percent"] == 100.0, f"{coverage['meta']['coverage_percent']}%")
+    check(
+        "no_orphan_modules",
+        coverage["meta"]["orphans"] == 0,
+        f"{coverage['meta']['orphans']} orphans",
+    )
+    check(
+        "coverage_100_percent",
+        coverage["meta"]["coverage_percent"] == 100.0,
+        f"{coverage['meta']['coverage_percent']}%",
+    )
     codes = [c["course_code"] for c in curriculum["courses"]]
     check("course_codes_unique", len(codes) == len(set(codes)), f"{len(codes)} courses")
     lesson_ids = [l["lesson_id"] for c in curriculum["courses"] for l in c["lessons"]]
-    check("lesson_ids_unique", len(lesson_ids) == len(set(lesson_ids)), f"{len(lesson_ids)} lessons")
-    unknown_school = [c["course_code"] for c in curriculum["courses"] if not c.get("school")]
-    check("every_course_has_school", not unknown_school, f"{len(unknown_school)} without school")
-    no_cert = [c["course_code"] for c in curriculum["courses"] if c["course_type"] != "awareness" and not c["associated_certifications"]]
-    check("every_substantial_course_maps_to_certification", not no_cert, f"{len(no_cert)} unmapped: {no_cert[:5]}")
+    check(
+        "lesson_ids_unique",
+        len(lesson_ids) == len(set(lesson_ids)),
+        f"{len(lesson_ids)} lessons",
+    )
+    unknown_school = [
+        c["course_code"] for c in curriculum["courses"] if not c.get("school")
+    ]
+    check(
+        "every_course_has_school",
+        not unknown_school,
+        f"{len(unknown_school)} without school",
+    )
+    no_cert = [
+        c["course_code"]
+        for c in curriculum["courses"]
+        if c["course_type"] != "awareness" and not c["associated_certifications"]
+    ]
+    check(
+        "every_substantial_course_maps_to_certification",
+        not no_cert,
+        f"{len(no_cert)} unmapped: {no_cert[:5]}",
+    )
     for q in bank["questions"]:
-        if q["type"] in ("mcq", "true_false") and not (0 <= int(q["answer"]) < len(q["options"])):
+        if q["type"] in ("mcq", "true_false") and not (
+            0 <= int(q["answer"]) < len(q["options"])
+        ):
             check("answer_indices_valid", False, q["question_id"])
             break
     else:
         check("answer_indices_valid", True, f"{len(bank['questions'])} questions")
-    under = [r for r in bank["meta"]["course_pool_report"] if r["meets_target"] is False]
-    check("course_pools_meet_minimum", not under, f"{len(under)} course pools below {MIN_QUESTIONS_PER_COURSE}: {[u['course_code'] for u in under[:5]]}")
-    under_cert = [r for r in bank["meta"]["certification_pool_report"] if not r["meets_target"]]
-    check("certification_pools_meet_minimum", not under_cert, f"{len(under_cert)} cert pools below {MIN_QUESTIONS_PER_CERT_DOMAIN}: {[u['certification'] for u in under_cert[:5]]}")
+    under = [
+        r for r in bank["meta"]["course_pool_report"] if r["meets_target"] is False
+    ]
+    check(
+        "course_pools_meet_minimum",
+        not under,
+        f"{len(under)} course pools below {MIN_QUESTIONS_PER_COURSE}: {[u['course_code'] for u in under[:5]]}",
+    )
+    under_cert = [
+        r for r in bank["meta"]["certification_pool_report"] if not r["meets_target"]
+    ]
+    check(
+        "certification_pools_meet_minimum",
+        not under_cert,
+        f"{len(under_cert)} cert pools below {MIN_QUESTIONS_PER_CERT_DOMAIN}: {[u['certification'] for u in under_cert[:5]]}",
+    )
     graph = certification_graph()
     node_codes = {n["code"] for n in graph["nodes"]}
-    dangling = [e for e in graph["edges"] if e["from"] not in node_codes or e["to"] not in node_codes]
-    check("certification_graph_closed", not dangling, f"{len(graph['nodes'])} nodes, {len(graph['edges'])} edges")
+    dangling = [
+        e
+        for e in graph["edges"]
+        if e["from"] not in node_codes or e["to"] not in node_codes
+    ]
+    check(
+        "certification_graph_closed",
+        not dangling,
+        f"{len(graph['nodes'])} nodes, {len(graph['edges'])} edges",
+    )
     check("certification_graph_acyclic", _acyclic(graph), "prerequisite edges")
-    lab_prod = [c["course_code"] for c in curriculum["courses"] if c.get("lab") and (c["lab"]["environment"].get("financial_execution") or not c["lab"]["environment"].get("production_actions_forbidden"))]
-    check("labs_never_execute_production_or_money", not lab_prod, f"{len(lab_prod)} unsafe labs")
-    check("every_question_has_explanation", all(q.get("explanation") for q in bank["questions"]), "")
+    lab_prod = [
+        c["course_code"]
+        for c in curriculum["courses"]
+        if c.get("lab")
+        and (
+            c["lab"]["environment"].get("financial_execution")
+            or not c["lab"]["environment"].get("production_actions_forbidden")
+        )
+    ]
+    check(
+        "labs_never_execute_production_or_money",
+        not lab_prod,
+        f"{len(lab_prod)} unsafe labs",
+    )
+    check(
+        "every_question_has_explanation",
+        all(q.get("explanation") for q in bank["questions"]),
+        "",
+    )
     return {
         "generated_at": _now(),
         "curriculum_version": CURRICULUM_VERSION,
@@ -130,7 +206,13 @@ def drift_report(previous: Optional[Dict], registry: ModuleRegistry) -> Dict:
         if old.get("status") == "active" and rec.status == "retired":
             retired.append(rec.module_id)
         if (old.get("version") or None) != (rec.version or None):
-            version_changed.append({"module_id": rec.module_id, "from": old.get("version"), "to": rec.version})
+            version_changed.append(
+                {
+                    "module_id": rec.module_id,
+                    "from": old.get("version"),
+                    "to": rec.version,
+                }
+            )
             retrain.append(rec.module_id)
     return {
         "generated_at": _now(),
@@ -142,7 +224,9 @@ def drift_report(previous: Optional[Dict], registry: ModuleRegistry) -> Dict:
     }
 
 
-def run_pipeline(repo_root: str, data_dir: str, *, seed: int = 20261005, write: bool = True) -> Dict:
+def run_pipeline(
+    repo_root: str, data_dir: str, *, seed: int = 20261005, write: bool = True
+) -> Dict:
     repo_root = os.path.abspath(repo_root)
     data_dir = os.path.abspath(data_dir)
     paths = {k: os.path.join(data_dir, v) for k, v in DATA_FILES.items()}
@@ -157,7 +241,9 @@ def run_pipeline(repo_root: str, data_dir: str, *, seed: int = 20261005, write: 
     counts = registry.reconcile(discovered)
     school_counts = classify_all(registry.active())
     curriculum = generate_curriculum(registry)
-    bank = build_question_bank(curriculum, registry, seed=seed).to_dict(curriculum["courses"])
+    bank = build_question_bank(curriculum, registry, seed=seed).to_dict(
+        curriculum["courses"]
+    )
     coverage = build_coverage(registry, curriculum, bank)
     qa = qa_report(registry, curriculum, bank, coverage)
     drift = drift_report(previous, registry)
@@ -165,13 +251,19 @@ def run_pipeline(repo_root: str, data_dir: str, *, seed: int = 20261005, write: 
     graph["generated_at"] = _now()
     graph["certifications"] = CERTIFICATIONS
 
-    registry.meta.update({"discovery_summary": summarise(discovered), "school_counts": school_counts, "drift": drift})
+    registry.meta.update(
+        {
+            "discovery_summary": summarise(discovered),
+            "school_counts": school_counts,
+            "drift": drift,
+        }
+    )
 
     if write:
         registry.save(paths["registry"])
-        _write(paths["curriculum"], curriculum)
-        _write(paths["question_bank"], bank)
-        _write(paths["coverage"], coverage)
+        _write(paths["curriculum"], curriculum, compact=True)
+        _write(paths["question_bank"], bank, compact=True)
+        _write(paths["coverage"], coverage, compact=True)
         _write(paths["certification_graph"], graph)
         _write(paths["qa"], qa)
 
