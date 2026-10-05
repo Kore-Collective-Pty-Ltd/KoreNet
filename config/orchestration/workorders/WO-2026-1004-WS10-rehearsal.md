@@ -120,7 +120,8 @@ Alternative (cleaner for fresh deploys): strip the EF-owned CREATE statements
 from consolidated output permanently once Pass A evidence is green, per PD-5.
 
 Decision must be recorded in `persistence-divergence.v1.yaml` before WS-10
-is marked satisfied.
+is marked satisfied. **Recorded as PD-9 (OPEN)** — recommendation (a):
+seed history, do not replay; awaiting owner ruling.
 
 ---
 
@@ -183,7 +184,7 @@ pass; the gate does not partially open.
 `korenet-mssql-rehearsal-20261005` (Basic, disposable, Entra auth via
 `Active Directory Default`). `koresql0001` was unreachable — public endpoint
 disabled, correct posture, not weakened. A scratch DB was also created on
-`koresql0001` before this was known; it is unreachable and flagged for drop.
+`koresql0001` before this was known — **dropped post-run**.
 
 ### Results
 
@@ -195,10 +196,10 @@ disabled, correct posture, not weakened. A scratch DB was also created on
 | `executor_persistence.*` | **PASS** — `runs`, `artifacts`, `migrations`, `operation_claims`, `schema_version` all present |
 | KRPT outbox round-trip | **PASS** — enqueue → `UPDLOCK,READPAST` claim → `dispatched` on `payments_sa.outbox_messages`; columns match substrate contract exactly |
 | Idempotency dedup | **PASS** — duplicate `message_id`/`consumer_name` insert rejected by unique constraint |
-| `mssql_source.py` | not exercised — deferred (read adapter; python env wiring) |
+| `mssql_source.py` | **PASS** — `source_factory` → `adapter()` → `collect()` against live Azure SQL: `railsync.canonical_payment` row mapped to dict; `settlement.bank_ack` + `settlement.settlement_confirmation` joined and mapped (`REHEARSAL-BANK`/`ACK`, `SWIFT`/`CONFIRMED`); missing evidence tables (`inward_confirmations`, `inward_statement_entries`) degrade to `[]` per fail-closed contract. Param-binding parity with `pg_source` verified (settlement-side `payment_id` binds the uetr — estate semantic, not a port defect). Note: server enforces AAD-only auth, so the adapter's `connect()` needs a token-auth connstring or a passed-in conn at deploy time |
 | Interceptor live-fire | covered by `KoreNet.Persistence.SqlServer.Tests` 43/43 (binding + stamping); live insert not exercised |
 | Rollback | **PASS** — `database update 0` → `database update` on ChannelDbContext |
-| No Npgsql in runtime deps | implied by builds; dependency-list check deferred |
+| No Npgsql in runtime deps | **PASS** — `dotnet list package` on `KoreNet.Persistence.SqlServer`: EF Core SqlServer stack only, zero Npgsql. `KoreNet.Common`'s `UseKoreDb` retains the dual-provider signature by design (config-driven transition shim) |
 | History-table convention | observed: `dbo.__EFMigrationsHistory`, `ledger.__EFMigrationsHistory`, `verification_core.__ef_migrations_history`, `readiness_core.__ef_migrations_history` — cosmetic casing delta stands |
 
 ### Defects found by the live apply (all fixed in `bf3cc36900`)
@@ -225,11 +226,24 @@ disabled, correct posture, not weakened. A scratch DB was also created on
 
 ### Gate assessment
 
-8 of 10 acceptance checks evidenced green on managed Azure SQL. Two
-deferred: `mssql_source.py` end-to-end read and live interceptor firing
-(unit-tested). WS-10 deprecation staging is justified **once** the
-`payments_sa` history-seeding decision (§4) is recorded for existing
-databases and the deferred checks are either exercised or formally waived.
+9 of 10 acceptance checks evidenced green on managed Azure SQL. The one
+remaining item — live interceptor firing — is unit-covered 43/43 and has
+no DDL dependency (it is a code-behavior check, exercisable in any
+context that saves a `BaseEntity`). WS-10 deprecation staging is
+justified **once** the `payments_sa` history-seeding decision (§4) is
+recorded for existing databases and the owner accepts the interceptor
+unit-evidence in lieu of a live insert.
+
+Additional follow-on notes from the e2e pass:
+
+- `korenet-sql-san-prod` enforces **AAD-only authentication** — contained
+  SQL users cannot authenticate. `mssql_source.connect()` accepts any
+  ODBC connstring, so deploy-time wiring must use
+  `Authentication=ActiveDirectory*` or pass an already-open token-auth
+  conn (`apply_sql.py` pattern). Deployment note, not a code defect.
+- `020_supplementary.sql`'s missing `CREATE SCHEMA` preamble for
+  `koreid_control`/`korenet_fabric`/`public` remains an open script gap
+  (worked around manually in this rehearsal).
 
 ---
 *Drafted under WO-2026-1004 / WS-10 gate; §8 execution appended post-run.*
