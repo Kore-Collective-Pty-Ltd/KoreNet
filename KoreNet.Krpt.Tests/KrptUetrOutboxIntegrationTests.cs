@@ -1,7 +1,8 @@
 using KoreNet.API.Messaging;
-using KoreNet.Persistence.Postgres.Krpt;
+using KoreNet.Persistence.SqlServer.Krpt;
 using KoreReconcile.Core.Validation;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -9,8 +10,8 @@ using Xunit;
 
 namespace KoreNet.Krpt.Tests;
 
-[Collection(KrptPostgresCollection.Name)]
-public sealed class KrptUetrOutboxIntegrationTests(KrptPostgresFixture fixture)
+[Collection(KrptSqlServerCollection.Name)]
+public sealed class KrptUetrOutboxIntegrationTests(KrptSqlServerFixture fixture)
 {
     [Fact]
     public async Task EnqueueAcceptanceDoesNotAttestDeliveryAndReplayLeavesFinancialRowsPending()
@@ -20,18 +21,18 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptPostgresFixture fixture)
         var unrelatedId = Guid.NewGuid();
         var wrongTopicId = Guid.NewGuid();
         await using var insert = source.CreateCommand("""
-            INSERT INTO outbox_messages
+            INSERT INTO payments_sa.outbox_messages
                 (id, tenant_id, event_type, topic, payload, correlation_id, created_at, status, retry_count)
-            VALUES ($1, $2, 'payment.execute', 'payments', '{}', 'isolated-test', CURRENT_TIMESTAMP, 'pending', 0),
-                ($3, $2, 'krpt.uetr.audit.delivery.v1', 'unrelated', '{}', 'isolated-test', CURRENT_TIMESTAMP, 'pending', 0)
+            VALUES (@unrelated, @tenant, 'payment.execute', 'payments', '{}', 'isolated-test', SYSUTCDATETIME(), 'pending', 0),
+                (@wrongTopic, @tenant, 'krpt.uetr.audit.delivery.v1', 'unrelated', '{}', 'isolated-test', SYSUTCDATETIME(), 'pending', 0)
             """);
-        insert.Parameters.AddWithValue(unrelatedId);
-        insert.Parameters.AddWithValue(tenantId);
-        insert.Parameters.AddWithValue(wrongTopicId);
+        insert.Parameters.Add(new SqlParameter("@unrelated", unrelatedId));
+        insert.Parameters.Add(new SqlParameter("@tenant", tenantId));
+        insert.Parameters.Add(new SqlParameter("@wrongTopic", wrongTopicId));
         await insert.ExecuteNonQueryAsync();
         var delivery = new RecordingDelivery();
         var sink = new KrptUetrOutboxAuditSink(tenantId,
-            new PostgresKrptAuditOutbox(source, NullLogger<PostgresKrptAuditOutbox>.Instance), delivery);
+            new SqlServerKrptAuditOutbox(source, NullLogger<SqlServerKrptAuditOutbox>.Instance), delivery);
         var audit = new KrptUetrAudit("krpt.uetr.failed", Guid.NewGuid().ToString(), Guid.NewGuid().ToString(),
             DateTimeOffset.UtcNow, "KRPT.UETR.INVALID", "INVALID_FORMAT");
 
@@ -40,10 +41,10 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptPostgresFixture fixture)
         Assert.True(await sink.DeliverNextAsync(2));
         Assert.Equal(audit, Assert.Single(delivery.Audits));
         Assert.False(await sink.DeliverNextAsync(2));
-        await using var query = source.CreateCommand("SELECT COUNT(*) FROM outbox_messages WHERE id IN ($1, $2) AND status = 'pending'");
-        query.Parameters.AddWithValue(unrelatedId);
-        query.Parameters.AddWithValue(wrongTopicId);
-        Assert.Equal(2L, await query.ExecuteScalarAsync());
+        await using var query = source.CreateCommand("SELECT COUNT(*) FROM payments_sa.outbox_messages WHERE id IN (@a, @b) AND status = 'pending'");
+        query.Parameters.Add(new SqlParameter("@a", unrelatedId));
+        query.Parameters.Add(new SqlParameter("@b", wrongTopicId));
+        Assert.Equal(2, (int)(await query.ExecuteScalarAsync())!);
     }
 
     [Fact]
@@ -52,10 +53,10 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptPostgresFixture fixture)
         await using var source = fixture.CreateDataSource();
         var delivery = new RecordingDelivery();
         var sink = new KrptUetrOutboxAuditSink(Guid.NewGuid(),
-            new PostgresKrptAuditOutbox(source, NullLogger<PostgresKrptAuditOutbox>.Instance), delivery);
+            new SqlServerKrptAuditOutbox(source, NullLogger<SqlServerKrptAuditOutbox>.Instance), delivery);
         var id = await sink.EnqueueAsync(Audit());
-        await using var corrupt = source.CreateCommand("UPDATE public.outbox_messages SET idempotency_key = NULL WHERE id = $1");
-        corrupt.Parameters.AddWithValue(id);
+        await using var corrupt = source.CreateCommand("UPDATE payments_sa.outbox_messages SET idempotency_key = NULL WHERE id = @id");
+        corrupt.Parameters.Add(new SqlParameter("@id", id));
         await corrupt.ExecuteNonQueryAsync();
 
         for (var attempt = 0; attempt < 2; attempt++)
@@ -63,8 +64,8 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptPostgresFixture fixture)
 
         Assert.Empty(delivery.Audits);
         Assert.False(await sink.DeliverNextAsync(2));
-        await using var query = source.CreateCommand("SELECT status || ':' || retry_count::text FROM public.outbox_messages WHERE id = $1");
-        query.Parameters.AddWithValue(id);
+        await using var query = source.CreateCommand("SELECT status + ':' + CONVERT(nvarchar(20), retry_count) FROM payments_sa.outbox_messages WHERE id = @id");
+        query.Parameters.Add(new SqlParameter("@id", id));
         Assert.Equal("failed:2", await query.ExecuteScalarAsync());
     }
 
@@ -73,13 +74,13 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptPostgresFixture fixture)
     {
         await using var source = fixture.CreateDataSource();
         var sink = new KrptUetrOutboxAuditSink(Guid.NewGuid(),
-            new PostgresKrptAuditOutbox(source, NullLogger<PostgresKrptAuditOutbox>.Instance), new HangingDelivery());
+            new SqlServerKrptAuditOutbox(source, NullLogger<SqlServerKrptAuditOutbox>.Instance), new HangingDelivery());
         var id = await sink.EnqueueAsync(Audit());
         for (var attempt = 0; attempt < 2; attempt++)
             await Assert.ThrowsAsync<InvalidOperationException>(() => sink.DeliverNextAsync(2, TimeSpan.FromMilliseconds(50)));
         Assert.False(await sink.DeliverNextAsync(2));
-        await using var query = source.CreateCommand("SELECT status || ':' || retry_count::text FROM public.outbox_messages WHERE id = $1");
-        query.Parameters.AddWithValue(id);
+        await using var query = source.CreateCommand("SELECT status + ':' + CONVERT(nvarchar(20), retry_count) FROM payments_sa.outbox_messages WHERE id = @id");
+        query.Parameters.Add(new SqlParameter("@id", id));
         Assert.Equal("failed:2", await query.ExecuteScalarAsync());
     }
 
@@ -92,7 +93,7 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptPostgresFixture fixture)
         await using var source = fixture.CreateDataSource();
         var delivery = new RecordingDelivery();
         var sink = new KrptUetrOutboxAuditSink(Guid.NewGuid(),
-            new PostgresKrptAuditOutbox(source, NullLogger<PostgresKrptAuditOutbox>.Instance), delivery);
+            new SqlServerKrptAuditOutbox(source, NullLogger<SqlServerKrptAuditOutbox>.Instance), delivery);
         var audit = Audit();
         var id = await sink.EnqueueAsync(audit);
         var corrupted = change switch
@@ -101,9 +102,9 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptPostgresFixture fixture)
             "correlation" => audit with { CorrelationId = "other-correlation" },
             _ => audit with { Status = "altered-status" },
         };
-        await using var update = source.CreateCommand("UPDATE public.outbox_messages SET payload = $2 WHERE id = $1");
-        update.Parameters.AddWithValue(id);
-        update.Parameters.AddWithValue(NpgsqlTypes.NpgsqlDbType.Jsonb, System.Text.Json.JsonSerializer.Serialize(corrupted));
+        await using var update = source.CreateCommand("UPDATE payments_sa.outbox_messages SET payload = @payload WHERE id = @id");
+        update.Parameters.Add(new SqlParameter("@id", id));
+        update.Parameters.Add(new SqlParameter("@payload", System.Text.Json.JsonSerializer.Serialize(corrupted)));
         await update.ExecuteNonQueryAsync();
         await Assert.ThrowsAsync<InvalidOperationException>(() => sink.DeliverNextAsync(1));
         Assert.Empty(delivery.Audits);
@@ -114,7 +115,7 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptPostgresFixture fixture)
     public async Task LoweredRetryLimitDoesNotDeliverAnAlreadyExhaustedPendingRow()
     {
         await using var source = fixture.CreateDataSource();
-        var outbox = new PostgresKrptAuditOutbox(source, NullLogger<PostgresKrptAuditOutbox>.Instance);
+        var outbox = new SqlServerKrptAuditOutbox(source, NullLogger<SqlServerKrptAuditOutbox>.Instance);
         var tenantId = Guid.NewGuid();
         var sink = new KrptUetrOutboxAuditSink(tenantId, outbox, new RecordingDelivery());
         await sink.EnqueueAsync(Audit());
@@ -174,7 +175,7 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptPostgresFixture fixture)
         var teams = new KrptUetrOutboxRegistrationTests.Teams();
         using var provider = KrptUetrOutboxRegistrationTests.CreateProvider(publisher, teams, binding);
         var sink = new KrptUetrOutboxAuditSink(tenantId,
-            new PostgresKrptAuditOutbox(source, NullLogger<PostgresKrptAuditOutbox>.Instance), new RecordingDelivery());
+            new SqlServerKrptAuditOutbox(source, NullLogger<SqlServerKrptAuditOutbox>.Instance), new RecordingDelivery());
         await sink.EnqueueAsync(Audit());
         var worker = Assert.IsType<KrptUetrOutboxReplayWorker>(Assert.Single(provider.GetServices<IHostedService>()));
         if (reportingFails)
