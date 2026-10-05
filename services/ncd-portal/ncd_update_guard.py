@@ -122,15 +122,12 @@ def save_input_errors(data: dict[str, Any]) -> dict[str, str]:
     for field, label in {
         "bank_name": "Bank name",
         "bank_jurisdiction": "Jurisdiction",
+        "issuer_name": "Issuer",
     }.items():
         if field in data and (
             not isinstance(data[field], str) or not data[field].strip()
         ):
             errors[field] = f"{label} must be provided as non-empty text"
-    # issuer_name is optional sub-branding (blank falls back to bank_name in
-    # the update handler) — only reject non-text values.
-    if "issuer_name" in data and not isinstance(data["issuer_name"], str):
-        errors["issuer_name"] = "Issuer must be provided as text"
     for field, label in {
         "swift_code": "SWIFT/BIC",
         "beneficiary_swift_code": "Beneficiary SWIFT/BIC",

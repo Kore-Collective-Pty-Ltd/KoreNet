@@ -7455,12 +7455,6 @@ def api_update_instrument(ncd_id):
                 ),
                 409,
             )
-        # issuer_name is optional sub-branding — blank falls back to bank_name
-        # (same derivation as create) instead of failing validation.
-        if isinstance(data.get("issuer_name"), str) and not data["issuer_name"].strip():
-            data["issuer_name"] = str(
-                data.get("bank_name") or matches[0].get("bank_name") or ""
-            ).strip()
         before_registry = json.loads(json.dumps(instruments, default=str))
         target_before = json.loads(json.dumps(matches[0], default=str))
         for instrument in instruments:
