@@ -173,7 +173,14 @@ openQuestions:
       replaying DDL. Requires a one-time seed script keyed on
       OBJECT_ID('payments_sa.outbox_messages') IS NOT NULL AND the
       baseline row absent from __EFMigrationsHistory.
-    status: OPEN — owner decision required before WS-10 staging
+    status: >-
+      RESOLVED 2026-10-05 — owner ruled "seed". Implemented as
+      db/azure-sql/040_seed_ef_history.sql: guarded, idempotent, covers
+      all 17 baseline contexts (probe table per context; creates the
+      history table if absent; skips greenfield so EF still owns fresh
+      deploys). Exercised live on the rehearsal DB: deleted Channel +
+      PaymentsSA history rows re-seeded, re-run idempotent, final count
+      17/17.
 
 dispositions:
   targetArchitecture: MSSQL-only (owner directive 2026-10-04)
