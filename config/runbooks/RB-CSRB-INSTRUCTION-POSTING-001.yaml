@@ -20,7 +20,7 @@ implementation:
   runtimePrerequisites:
     - RB-CSRB-DISBURSEMENT-001 executed (sealed emission exists)
     - RB-BANK-VAULT-SEEDING-001 executed (receiving vaults seeded)
-    - KORENET_PG_CONNECTION_STRING write-capable connectivity to korenet_fabric
+    - KORENET_SQL_CONNECTION_STRING connectivity to KoreNetProd (Azure SQL, AAD token auth)
     - public.vault_forced_credits present with correlation_id UNIQUE
 effects:
   imageOnly: false
