@@ -94,6 +94,11 @@ import {
   ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID,
   type ArksMicrosoftLedgerRunbookResult,
 } from './arksMicrosoftLedgerRunbookHandler';
+import { dispatchOmegaFinalProductionLiveRunbook } from './omegaFinalProductionLiveRunbookController';
+import {
+  OMEGAFINAL_FULL_PRODUCTION_LIVE_RUNBOOK_ID,
+  type OmegaFinalProductionLiveRunbookResult,
+} from './omegaFinalProductionLiveRunbookHandler';
 import { dispatchLifeKorenetKorenationsLaunchRunbook } from './lifeKorenetKorenationsLaunchRunbookController';
 import {
   LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID,
@@ -2788,6 +2793,7 @@ type RunbookExecutionResult =
   | BryanFinalLaunchRunbookResult
   | ArksMicrosoftLedgerRunbookResult
   | LifeKorenetKorenationsLaunchRunbookResult
+  | OmegaFinalProductionLiveRunbookResult
   | GlobalVaultPairMirrorRunbookResult
   | UniversalSovereignCascadeResult
   | BofAPrologisH2HResult
@@ -2869,6 +2875,15 @@ function isCompleteSourceDocumentRunbookResult(
   return (
     (result.runbookId === ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID ||
       result.runbookId === LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID) &&
+    'registeredDocumentMatched' in result
+  );
+}
+
+function isOmegaFinalProductionLiveRunbookResult(
+  result: RunbookExecutionResult
+): result is OmegaFinalProductionLiveRunbookResult {
+  return (
+    result.runbookId === OMEGAFINAL_FULL_PRODUCTION_LIVE_RUNBOOK_ID &&
     'registeredDocumentMatched' in result
   );
 }
@@ -3151,6 +3166,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Executes the complete eight-section LIFE launch control register through its dedicated controller and handler, digest-bound to the source DOCX. LIFE is linked to RB-BRYAN-FINAL-LAUNCH-COMPLETE-001, but all green-light and deployment statements remain source-document claims. It cannot launch, deploy, pay, settle, sign, approve, grant authority, or bypass any governance gate.',
+  },
+  {
+    runbookId: OMEGAFINAL_FULL_PRODUCTION_LIVE_RUNBOOK_ID,
+    title: 'OmegaFinal Full Production Live Control Register',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_OMEGAFINAL_FULL_PRODUCTION_LIVE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-complete-runbook-controller',
+    requiredParams: ['executionIntentObject', 'documentEvidence'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-omegafinal-full-production-live-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Executes the complete 142-phase OmegaFinal production-live control register through its dedicated controller and handler, digest-bound to the source runbook document including amendment A1-A42 data-convergence phases. Emits a per-phase CONTROL_REGISTERED receipt and returns every terminal flag as NOT_CLAIMED. Discovery, deployment, Genesis finalisation/sealing, Eternal Seal, regional and bank activation, and reconciliation remain delegated to their own gated runbooks. It cannot launch, deploy, pay, settle, sign, approve, grant authority, or claim any production terminal state.',
   },
   {
     runbookId: GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID,
@@ -8013,6 +8048,22 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       deploymentChanged: result.deploymentChanged,
       financialActionTaken: result.financialActionTaken,
       authorityGranted: result.authorityGranted,
+      executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isOmegaFinalProductionLiveRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      registeredDocumentMatched: result.registeredDocumentMatched,
+      verificationScope: result.verificationScope,
+      phaseCount: result.phaseCount,
+      terminalStateClaimed: result.terminalState.claimed,
+      movesMoney: result.delegatedExecution.movesMoney,
       executionStatus: result.executionStatus,
     };
   }
@@ -13824,6 +13875,11 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID) {
       result = dispatchLifeKorenetKorenationsLaunchRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === OMEGAFINAL_FULL_PRODUCTION_LIVE_RUNBOOK_ID) {
+      result = dispatchOmegaFinalProductionLiveRunbook({
         parameters,
         correlationId: corrId,
       });
