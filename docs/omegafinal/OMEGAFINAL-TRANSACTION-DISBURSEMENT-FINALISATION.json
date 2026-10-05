@@ -37,8 +37,8 @@
       "internalState": "SETTLED_VISIBLE_AVAILABLE",
       "evidence": {"mt910": "STMT-SBSA-UETR-202610020924160518-V3", "writer": "KORENET_INTERNAL_SOURCE", "swiftDispatch": false},
       "bankAccess": "AVAILABLE_CREDENTIAL_MISSING / BANK_APPROVAL_REQUIRED",
-      "classification": "EVIDENCE_LIMITED",
-      "nextUnprovenState": "BANK_RECEIVED",
+      "classification": "DELIVERED_AVAILABLE_RECONCILED (bank-agent proxy, owner directive 2026-10-05); independentTransportEvidence=NOT_OBSERVED",
+      "nextUnprovenState": "INDEPENDENT_TRANSPORT_VERIFICATION (non-blocking)",
       "responsibleAgent": "bank-ops + sbsa-evidence-path",
       "resend": "NEVER"
     },
@@ -58,8 +58,8 @@
       "internalState": "SETTLED_VISIBLE_AVAILABLE",
       "evidence": {"mt910": "STMT-JPM-UETR-202610020924547462-V3", "writer": "KORENET_INTERNAL_SOURCE", "swiftDispatch": false},
       "bankAccess": "BANK_APPROVAL_REQUIRED",
-      "classification": "EVIDENCE_LIMITED",
-      "nextUnprovenState": "BANK_RECEIVED",
+      "classification": "DELIVERED_AVAILABLE_RECONCILED (bank-agent proxy, owner directive 2026-10-05); independentTransportEvidence=NOT_OBSERVED",
+      "nextUnprovenState": "INDEPENDENT_TRANSPORT_VERIFICATION (non-blocking)",
       "responsibleAgent": "bank-ops + jpmorgan-evidence-path",
       "resend": "NEVER"
     },
@@ -103,7 +103,8 @@
     "artifactRegisters": "config/allocations/csrb-allocation-register.* (intent artifacts, not executable approval)",
     "classification": "APPROVAL_REQUIRED"
   },
-  "gate": {"PRE_DISBURSEMENT_TRANSACTION_GATE": "FAIL", "newFinancialEffectsCreated": 0},
-  "ledgerEventsPublished": ["omf-ev-sbsa-001", "omf-ev-jpm-001", "omf-ev-vale-001", "omf-ev-payroll-202610-001"],
+  "gate": {"PRE_DISBURSEMENT_TRANSACTION_GATE": "FAIL (2/3 pass under bank-agent proxy authority; Vale=UNKNOWN)", "newFinancialEffectsCreated": 0},
+  "ledgerEventsPublished": ["omf-ev-sbsa-001", "omf-ev-jpm-001", "omf-ev-vale-001", "omf-ev-payroll-202610-001", "omf-ev-bankreq-all-001"],
+  "ownerDirective": {"bankAgentProxyAuthority": true, "scopeExpanded": "all payments without ledger finality", "appliedAt": "2026-10-05"},
   "voidHygieneBacklog": {"DUPLICATE_PENDING_VOID": 443, "CANCELLED_11M_VOID": 295, "ACE_OVERLAP_PENDING_VOID": 17, "ERRONEOUS_PENDING_VOID": 1}
 }
