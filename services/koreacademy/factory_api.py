@@ -151,6 +151,7 @@ def create_blueprint(
     issue_credential: Callable[[str, Dict, int], Dict],
     publish_event: Optional[Callable[..., Any]] = None,
     data_dir: str = _DATA_DIR,
+    attempt_store=None,
 ) -> Blueprint:
     bp = Blueprint("factory_api", __name__)
     art = _Artefacts(data_dir)
@@ -160,7 +161,7 @@ def create_blueprint(
     def engine() -> ExamEngine:
         with _engine_lock:
             if "e" not in _engine:
-                _engine["e"] = ExamEngine(art.get("question_bank"))
+                _engine["e"] = ExamEngine(art.get("question_bank"), attempt_store=attempt_store)
             return _engine["e"]
 
     def _emit(event: str, payload: Dict) -> None:
@@ -203,7 +204,7 @@ def create_blueprint(
                     }
                 )
             )
-            return None
+            abort(503)
 
     def _course_level(course_id: str) -> Optional[int]:
         c = art.course(course_id)

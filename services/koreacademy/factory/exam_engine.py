@@ -115,6 +115,9 @@ class ExamEngine:
         seeded = seed is not None
         seed = seed if seeded else random.SystemRandom().randrange(1 << 31)
         rng = random.Random(seed)
+        exposure_counts = getattr(self._attempts, "exposure_counts", None)
+        if callable(exposure_counts):
+            self._exposure = exposure_counts()
         # Exposure balancing only for unseeded forms; an explicit seed must
         # reproduce the exact same form for audit / exam versioning.
         exposure = (
@@ -172,16 +175,28 @@ class ExamEngine:
                 self._exposure.get(q["question_id"], 0) + 1
             )
 
+        issued = _now()
+        limit = int(round(time_limit_minutes * max(1.0, accommodation_time_multiplier)))
         form_id = (
             "FORM-"
             + hashlib.sha256(
-                f"{target}|{kind}|{seed}|{self.bank_version}".encode("utf-8")
+                json.dumps(
+                    {
+                        "target": target,
+                        "kind": kind,
+                        "seed": seed,
+                        "bank": self.bank_version,
+                        "candidate": candidate,
+                        "questions": [q["question_id"] for q in chosen],
+                        "minutes": limit,
+                        "pass_mark": pass_mark,
+                    },
+                    sort_keys=True,
+                ).encode("utf-8")
             )
             .hexdigest()[:16]
             .upper()
         )
-        issued = _now()
-        limit = int(round(time_limit_minutes * max(1.0, accommodation_time_multiplier)))
         form = {
             "form_id": form_id,
             "target": target,
@@ -198,6 +213,12 @@ class ExamEngine:
             "questions": [_strip_answers(q) for q in chosen],
             "weights": {"difficulty": dweights, "domain": dom_w},
         }
+        save_form = getattr(self._attempts, "save_form", None)
+        if callable(save_form):
+            form = save_form(form)
+        record_exposure = getattr(self._attempts, "record_exposure", None)
+        if callable(record_exposure):
+            record_exposure(form["question_ids"])
         self._forms[form_id] = form
         self._audit(
             "form.issued",
@@ -233,11 +254,17 @@ class ExamEngine:
         correlation_id: Optional[str] = None,
         candidate: Optional[str] = None,
     ) -> Dict:
-        form = self._forms.get(form_id)
+        get_form = getattr(self._attempts, "get_form", None)
+        form = get_form(form_id) if callable(get_form) else self._forms.get(form_id)
         if form is None:
             raise KeyError(f"unknown form {form_id}")
         if candidate is not None and form.get("candidate") != candidate:
             raise PermissionError("exam form belongs to a different candidate")
+        get_grade = getattr(self._attempts, "get_grade", None)
+        if callable(get_grade):
+            existing = get_grade(form_id)
+            if existing is not None:
+                return existing
         now = _now()
         expired = now > datetime.fromisoformat(form["expires_at"])
         results = []
@@ -283,7 +310,15 @@ class ExamEngine:
             "engine_version": ENGINE_VERSION,
             "bank_version": form["bank_version"],
         }
-        if form.get("candidate"):
+        save_grade = getattr(self._attempts, "save_grade", None)
+        if callable(save_grade):
+            key = (
+                self._attempt_key(form["candidate"], form["target"], form["kind"])
+                if form.get("candidate")
+                else None
+            )
+            record = save_grade(form_id, key, record)
+        elif form.get("candidate"):
             self._attempts.append(
                 self._attempt_key(form["candidate"], form["target"], form["kind"]),
                 {
@@ -298,8 +333,8 @@ class ExamEngine:
             form_id=form_id,
             target=form["target"],
             candidate=form.get("candidate"),
-            score=pct,
-            passed=passed,
+            score=record["score"],
+            passed=record["passed"],
             correlation_id=correlation_id,
         )
         return record
@@ -385,14 +420,21 @@ class ExamEngine:
         self.audit_log.append(entry)
 
     def exposure_report(self, top: int = 20) -> List[Dict]:
+        exposure_counts = getattr(self._attempts, "exposure_counts", None)
+        if callable(exposure_counts):
+            self._exposure = exposure_counts()
         items = sorted(self._exposure.items(), key=lambda kv: -kv[1])[:top]
         return [{"question_id": k, "exposure": v} for k, v in items]
 
     def stats(self) -> Dict:
-        return {
+        stats = {
             "engine_version": ENGINE_VERSION,
             "bank_version": self.bank_version,
             "questions": len(self.questions),
             "forms_issued": len(self._forms),
             "audit_entries": len(self.audit_log),
         }
+        exam_stats = getattr(self._attempts, "exam_stats", None)
+        if callable(exam_stats):
+            stats.update(exam_stats())
+        return stats
