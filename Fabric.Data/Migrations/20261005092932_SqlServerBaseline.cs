@@ -9955,7 +9955,7 @@ namespace Fabric.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(34)", maxLength: 34, nullable: false),
-                    VaultId = table.Column<string>(type: "nvarchar(34)", maxLength: 34, nullable: false),
+                    VaultId = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
                     BankName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     SwiftCode = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     RoutingNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -13133,7 +13133,7 @@ namespace Fabric.Data.Migrations
                 table: "KmaLinkedAccounts",
                 columns: new[] { "KoreId", "AccountType" },
                 unique: true,
-                filter: "\"AccountType\" IN ('koresafe_wallet', 'koresafe_vault')");
+                filter: "[AccountType] IN ('koresafe_wallet', 'koresafe_vault')");
 
             migrationBuilder.CreateIndex(
                 name: "IX_KmaRecentActivities_KoreId_TimestampUtc",
@@ -14218,7 +14218,7 @@ namespace Fabric.Data.Migrations
                 table: "QgmKoreIdFacets",
                 columns: new[] { "FacetType", "FacetValue" },
                 unique: true,
-                filter: "\"Revoked\" = FALSE");
+                filter: "[Revoked] = 0");
 
             migrationBuilder.CreateIndex(
                 name: "IX_QgmKoreIdFacets_KoreId",

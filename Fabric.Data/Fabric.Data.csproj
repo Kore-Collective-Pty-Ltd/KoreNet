@@ -19,6 +19,7 @@
     <!-- Files excluded: anything that uses Common.Fabric.* (circular: Common.Fabric → Fabric.Data) -->
     <Compile Include="Data/**/*.cs" />
     <Compile Include="Entities/**/*.cs" />
+    <Compile Include="Migrations/*.cs" />
     <Compile Include="DependencyInjection.cs" />
     <!-- Autonomy latch: EF Core only, no Common.Fabric deps -->
     <Compile Include="Gates/**/*.cs" />
