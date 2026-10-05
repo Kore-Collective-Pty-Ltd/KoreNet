@@ -502,6 +502,29 @@ COPY Infrastructure/helm/KoreNet-umbrella/ ./Infrastructure/helm/KoreNet-umbrell
 COPY KoreNet.Blockchain/deployments/korechain-production-20260611.json ./KoreNet.Blockchain/deployments/korechain-production-20260611.json
 COPY KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json ./KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json
 COPY KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json ./KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json
+# Remaining registered script handlers — copied in so every executable runbook
+# resolves a real handler in the image. Gating posture is unchanged: exact
+# confirmation phrase + RS256 approval envelope + PNR preflight still gate
+# every one of these before a single line runs.
+COPY Scripts/execute_pnr_golive_arm_20260612.py ./Scripts/execute_pnr_golive_arm_20260612.py
+COPY Scripts/force_lift_liquidity_blanket_quantum_sovereign.py ./Scripts/force_lift_liquidity_blanket_quantum_sovereign.py
+COPY Scripts/verify_emp001_january_payroll_runbook.py ./Scripts/verify_emp001_january_payroll_runbook.py
+COPY runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py ./runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py
+COPY runbooks/RB-STRIPE-CARD-ISSUING-001.py ./runbooks/RB-STRIPE-CARD-ISSUING-001.py
+# Universal Node Mesh allocation manifests verified by the in-process
+# phase-evidence verifier (declared counts: 77 validators / 38 regions,
+# 6 core groups / 42 nodes / 6 cores).
+COPY config/fleet/universal-validator-regional-allocation.omegafinal.json ./config/fleet/universal-validator-regional-allocation.omegafinal.json
+COPY config/fleet/universal-core-regional-allocation.omegafinal.json ./config/fleet/universal-core-regional-allocation.omegafinal.json
+# Bridge/Arena/Ledger-Live rollout spec + the deploy artifacts its
+# stage-evidence verifier checks for presence and digest integrity.
+COPY config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
+COPY db/azure-sql/030_bridge_arena_ledgerlive.sql ./db/azure-sql/030_bridge_arena_ledgerlive.sql
+COPY services/continental-bridge/k8s.yaml ./services/continental-bridge/k8s.yaml
+COPY services/arena/k8s.yaml ./services/arena/k8s.yaml
+COPY manifests/continental-bridge.desired-state.json ./manifests/continental-bridge.desired-state.json
+COPY manifests/arena.desired-state.json ./manifests/arena.desired-state.json
+COPY manifests/ledger-live-bridge.desired-state.json ./manifests/ledger-live-bridge.desired-state.json
 
 COPY --from=runtime-payload /payload/ ./
 COPY --from=runtime-payload-2 /payload/ ./
@@ -510,9 +533,15 @@ COPY --from=runtime-payload-3 /payload/ ./
 RUN test -s dist/index.js \
   && test -s dist/ncdSidecarRepairRunbook.js \
   && test -s dist/ncdPortalRolloutRunbook.js \
+  && test -s dist/omegaFinalProductionLiveRunbookHandler.js \
+  && test -s dist/omegaFinalProductionLiveRunbookController.js \
+  && test -s dist/evidenceArtifact.js \
+  && test -s dist/universalNodeMeshOmegaFinalRunbook.js \
+  && test -s dist/mlgIoltaSovereignPayoutRunbook.js \
+  && test -s dist/bridgeArenaLedgerLiveRunbook.js \
   && test -s config/runbooks/rb-ncd-sidecar-port-repair-001.yaml \
   && test -s config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml \
-  && node -e "const assert = require('node:assert/strict'); const repair = require('./dist/ncdSidecarRepairRunbook'); const rollout = require('./dist/ncdPortalRolloutRunbook'); assert.equal(repair.NCD_SIDECAR_REPAIR_RUNBOOK_ID, 'RB-NCD-SIDECAR-PORT-REPAIR-001'); assert.equal(typeof repair.dispatchNcdSidecarRepairRunbook, 'function'); assert.equal(rollout.NCD_PORTAL_ROLLOUT_RUNBOOK_ID, 'RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001'); assert.equal(typeof rollout.dispatchNcdPortalRolloutRunbook, 'function');"
+  && node -e "const assert = require('node:assert/strict'); const repair = require('./dist/ncdSidecarRepairRunbook'); const rollout = require('./dist/ncdPortalRolloutRunbook'); assert.equal(repair.NCD_SIDECAR_REPAIR_RUNBOOK_ID, 'RB-NCD-SIDECAR-PORT-REPAIR-001'); assert.equal(typeof repair.dispatchNcdSidecarRepairRunbook, 'function'); assert.equal(rollout.NCD_PORTAL_ROLLOUT_RUNBOOK_ID, 'RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001'); assert.equal(typeof rollout.dispatchNcdPortalRolloutRunbook, 'function'); const mesh = require('./dist/universalNodeMeshOmegaFinalRunbook'); assert.equal(mesh.UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID, 'RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001'); const iolta = require('./dist/mlgIoltaSovereignPayoutRunbook'); assert.equal(iolta.MLG_IOLTA_SOVEREIGN_PAYOUT_RUNBOOK_ID, 'RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001'); const bridge = require('./dist/bridgeArenaLedgerLiveRunbook'); assert.equal(bridge.BRIDGE_ARENA_LEDGERLIVE_ROLLOUT_RUNBOOK_ID, 'RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001');"
 
 USER mcpuser
 

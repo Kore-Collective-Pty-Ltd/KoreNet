@@ -2259,6 +2259,10 @@ class TestRailDispatcher:
                 "client_id": "test-client",
                 "client_secret": "test-secret",
                 "api_key": "test-api-key",
+                # Exercise dispatch mechanics in the permissive pre-gate mode;
+                # the fail-gated default has its own dedicated coverage
+                # (test_connect_missing_credentials_fail_gated).
+                "fail_gated_no_fallback": False,
             },
             lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
             uv_variants=["UV-CORE"],
