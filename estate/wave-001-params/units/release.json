@@ -1,0 +1,12 @@
+{
+  "name": "release",
+  "kind": "module",
+  "registerPath": "release",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Release-packaging script dir (create-release.sh artifact generator) plus generated stub Dockerfile; no k8s/helm/deploy-package manifests — packaging utility, not a deployable workload."
+}

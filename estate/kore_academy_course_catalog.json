@@ -1,8 +1,58 @@
 {
  "schema": "korenet.academy-course-catalog/v1",
- "generated": "2026-10-04T23:22:49.057361+00:00",
- "count": 35,
+ "generated": "2026-10-04T23:38:46.648231+00:00",
+ "count": 37,
  "courses": [
+  {
+   "courseId": "KAC-CAPSTONE-MASTER-ARCHITECT",
+   "family": "capstone",
+   "level": "master-architect",
+   "levelNum": 0,
+   "title": "Capstone \u2014 master-architect",
+   "path": "docs/whitepapers/courses/kore-academy/capstone/master-architect",
+   "artifacts": [
+    "01-capstone-syllabus.md",
+    "02-candidate-handbook.md",
+    "03-defence-lab-runbook.md",
+    "04-mock-defence.md",
+    "05-case-scenarios.md",
+    "06-assessor-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-CAPSTONE-QUANTUM-SOVEREIGN-GLOBAL",
+   "family": "capstone",
+   "level": "quantum-sovereign-global",
+   "levelNum": 0,
+   "title": "Capstone \u2014 quantum-sovereign-global",
+   "path": "docs/whitepapers/courses/kore-academy/capstone/quantum-sovereign-global",
+   "artifacts": [
+    "01-capstone-syllabus.md",
+    "02-candidate-handbook.md",
+    "03-defence-lab-runbook.md",
+    "04-mock-defence.md",
+    "05-case-scenarios.md",
+    "06-assessor-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
   {
    "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ARCHITECT",
    "family": "compliance-enforcement-sovereignty",

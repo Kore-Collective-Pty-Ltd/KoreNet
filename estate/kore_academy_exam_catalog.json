@@ -1,8 +1,26 @@
 {
  "schema": "korenet.academy-exam-catalog/v1",
- "generated": "2026-10-04T23:22:49.057361+00:00",
- "count": 35,
+ "generated": "2026-10-04T23:38:46.648231+00:00",
+ "count": 37,
  "exams": [
+  {
+   "examId": "KAC-CAPSTONE-MASTER-ARCHITECT-MOCK",
+   "courseId": "KAC-CAPSTONE-MASTER-ARCHITECT",
+   "family": "capstone",
+   "level": "master-architect",
+   "type": "mock-exam",
+   "artifact": "capstone/master-architect/04-mock-defence.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-CAPSTONE-QUANTUM-SOVEREIGN-GLOBAL-MOCK",
+   "courseId": "KAC-CAPSTONE-QUANTUM-SOVEREIGN-GLOBAL",
+   "family": "capstone",
+   "level": "quantum-sovereign-global",
+   "type": "mock-exam",
+   "artifact": "capstone/quantum-sovereign-global/04-mock-defence.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
   {
    "examId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ARCHITECT-MOCK",
    "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ARCHITECT",
