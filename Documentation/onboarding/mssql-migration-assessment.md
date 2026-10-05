@@ -78,6 +78,30 @@ evidence are still required before confirmed runbook execution. Explicit legacy
 configurations and adapters must be inventoried and migrated separately; do not
 represent the entire live estate as SQL-only from this code change.
 
+## Onboarding startup repair
+
+The shipped SQL schema enforces `FK_templates_parent`, but the original EF model
+did not describe that relationship. Catalogue insertion could consequently fail
+with SQL error 547 during startup. `TemplateInheritanceConfiguration` now maps
+the parent business key to `TemplateKey`, so EF orders parent and child inserts.
+No foreign key is disabled and no existing template is deleted.
+
+The default settings also no longer supply an empty `OnboardingSqlDb` value
+that can shadow the existing SQL environment-variable fallback. Operators still
+must supply a valid SQL connection through the approved secret references.
+
+Run the startup regression against an isolated SQL Server LocalDB database:
+
+```powershell
+$env:KORENET_RUN_LOCALDB_TESTS = 'true'
+dotnet test UniversalOnboarding.Module.Tests\UniversalOnboarding.Module.Tests.csproj --filter FullyQualifiedName~CatalogueStartupTests
+```
+
+The relational test seeds the complete catalogue with the parent foreign key
+enabled, repeats the seed and verifies there are no missing parents. It removes
+only its uniquely named test database. This is not a production migration or
+approval to alter production data.
+
 ## What this implementation does
 
 - New relational persistence: **Azure SQL / SQL Server only** (`registry`,
