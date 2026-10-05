@@ -2117,7 +2117,7 @@
       "korenet.bankserv.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
       "korenet.cases.application": {
@@ -2130,7 +2130,7 @@
       "korenet.cases.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
       "korenet.channel.sa.application": {
@@ -2142,7 +2142,7 @@
       "korenet.channel.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
       "korenet.common": {
@@ -2164,7 +2164,7 @@
       "korenet.compliance.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
       "korenet.config": {
@@ -2201,7 +2201,7 @@
       "korenet.genesisfinalization.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
       "korenet.genesisfinalization.host": {
@@ -2218,15 +2218,15 @@
           "KoreNet.Config": "[7.7.7, )",
           "KoreNet.GenesisFinalization.Application": "[7.7.7, )",
           "KoreNet.GenesisFinalization.Core": "[7.7.7, )",
-          "KoreNet.Persistence.Postgres": "[7.7.7, )",
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
         }
       },
       "korenet.glcontrol.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
       "korenet.governance": {
@@ -2296,17 +2296,17 @@
       "korenet.payments.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
-      "korenet.persistence.postgres": {
+      "korenet.persistence.sqlserver": {
         "type": "Project",
         "dependencies": {
           "KoreNet.Common": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
-          "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
+          "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )"
         }
       },
       "korenet.postgenesisverification.application": {
@@ -2321,7 +2321,7 @@
       "korenet.postgenesisverification.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
       "korenet.postgenesisverification.host": {
@@ -2340,7 +2340,7 @@
           "KoreNet.PostGenesisVerification.Application": "[7.7.7, )",
           "KoreNet.PostGenesisVerification.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
         }
       },
       "korenet.pregenesisreadiness.application": {
@@ -2352,7 +2352,7 @@
       "korenet.pregenesisreadiness.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.host": {
@@ -2366,11 +2366,11 @@
         "type": "Project",
         "dependencies": {
           "KoreNet.Common": "[7.7.7, )",
-          "KoreNet.Persistence.Postgres": "[7.7.7, )",
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )",
           "KoreNet.PreGenesisReadiness.Application": "[7.7.7, )",
           "KoreNet.PreGenesisReadiness.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
         }
       },
       "korenet.sentinel": {
@@ -2457,24 +2457,24 @@
       "korenet.treasury.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
       "korenet.treasury.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
           "KoreNet.Common": "[7.7.7, )",
-          "KoreNet.Persistence.Postgres": "[7.7.7, )",
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )",
           "KoreNet.Treasury.SA.Application": "[7.7.7, )",
           "KoreNet.Treasury.SA.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
         }
       },
       "korenet.visibilityengine.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
         }
       },
       "koreops.pnr.module": {

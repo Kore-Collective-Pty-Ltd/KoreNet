@@ -258,9 +258,43 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  # Fabric.Data ULL calls stay in-cluster; the public host sits behind the zero-trust ingress gate (401 for service callers)
+  - name: FABRIC_DATA_API_ENDPOINT
+    value: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1
+  # Persistence: MSSQL / Azure SQL only (KoreDb provider switch + connection strings). No PostgreSQL fallback.
+  - name: DB_PROVIDER
+    value: sqlserver
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
+  - name: KORENET_DB_PROVIDER
+    value: sqlserver
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-sql-connection
+        key: KORENET_SQL_CONNECTION_STRING
+  - name: DATABASE_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-sql-connection
+        key: KORENET_SQL_CONNECTION_STRING
+  - name: ConnectionStrings__FabricDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-sql-connection
+        key: ConnectionStrings__FabricSqlDb
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-sql-connection
+        key: ConnectionStrings__FabricSqlDb
 envFrom:
+# korenet-secrets-mssql is korenet-secrets with every PostgreSQL-shaped key removed (35 keys), so no
+# Postgres connection string can reach this pod's environment.
 - secretRef:
-    name: korenet-secrets
+    name: korenet-secrets-mssql
 nodeSelector: {}
 tolerations: []
 affinity: {}
