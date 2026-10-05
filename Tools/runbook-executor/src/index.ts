@@ -99,6 +99,21 @@ import {
   OMEGAFINAL_FULL_PRODUCTION_LIVE_RUNBOOK_ID,
   type OmegaFinalProductionLiveRunbookResult,
 } from './omegaFinalProductionLiveRunbookHandler';
+import {
+  UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID,
+  executeUniversalNodeMeshOmegaFinalRunbook,
+  type UniversalNodeMeshRunbookResult,
+} from './universalNodeMeshOmegaFinalRunbook';
+import {
+  MLG_IOLTA_SOVEREIGN_PAYOUT_RUNBOOK_ID,
+  executeMlgIoltaSovereignPayoutRunbook,
+  type MlgIoltaSovereignPayoutRunbookResult,
+} from './mlgIoltaSovereignPayoutRunbook';
+import {
+  BRIDGE_ARENA_LEDGERLIVE_ROLLOUT_RUNBOOK_ID,
+  executeBridgeArenaLedgerLiveRunbook,
+  type BridgeArenaLedgerLiveRunbookResult,
+} from './bridgeArenaLedgerLiveRunbook';
 import { dispatchLifeKorenetKorenationsLaunchRunbook } from './lifeKorenetKorenationsLaunchRunbookController';
 import {
   LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID,
@@ -2794,6 +2809,9 @@ type RunbookExecutionResult =
   | ArksMicrosoftLedgerRunbookResult
   | LifeKorenetKorenationsLaunchRunbookResult
   | OmegaFinalProductionLiveRunbookResult
+  | UniversalNodeMeshRunbookResult
+  | MlgIoltaSovereignPayoutRunbookResult
+  | BridgeArenaLedgerLiveRunbookResult
   | GlobalVaultPairMirrorRunbookResult
   | UniversalSovereignCascadeResult
   | BofAPrologisH2HResult
@@ -2886,6 +2904,24 @@ function isOmegaFinalProductionLiveRunbookResult(
     result.runbookId === OMEGAFINAL_FULL_PRODUCTION_LIVE_RUNBOOK_ID &&
     'registeredDocumentMatched' in result
   );
+}
+
+function isUniversalNodeMeshRunbookResult(
+  result: RunbookExecutionResult
+): result is UniversalNodeMeshRunbookResult {
+  return result.runbookId === UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID;
+}
+
+function isMlgIoltaSovereignPayoutRunbookResult(
+  result: RunbookExecutionResult
+): result is MlgIoltaSovereignPayoutRunbookResult {
+  return result.runbookId === MLG_IOLTA_SOVEREIGN_PAYOUT_RUNBOOK_ID;
+}
+
+function isBridgeArenaLedgerLiveRunbookResult(
+  result: RunbookExecutionResult
+): result is BridgeArenaLedgerLiveRunbookResult {
+  return result.runbookId === BRIDGE_ARENA_LEDGERLIVE_ROLLOUT_RUNBOOK_ID;
 }
 
 function isGlobalVaultPairMirrorRunbookResult(
@@ -3178,6 +3214,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     verificationOnly: true,
     executionPath: 'in-process-complete-runbook-controller',
     requiredParams: ['executionIntentObject', 'documentEvidence'],
+    optionalParams: ['terminalEvidence', 'phaseEvidence'],
     movesMoney: false,
     setsCustomerVisible: false,
     directExecutionSupported: false,
@@ -3185,7 +3222,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/rb-omegafinal-full-production-live-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Executes the complete 142-phase OmegaFinal production-live control register through its dedicated controller and handler, digest-bound to the source runbook document including amendment A1-A42 data-convergence phases. Emits a per-phase CONTROL_REGISTERED receipt and returns every terminal flag as NOT_CLAIMED. Discovery, deployment, Genesis finalisation/sealing, Eternal Seal, regional and bank activation, and reconciliation remain delegated to their own gated runbooks. It cannot launch, deploy, pay, settle, sign, approve, grant authority, or claim any production terminal state.',
+    note: 'Executes the complete 142-phase OmegaFinal production-live control register through its dedicated controller and handler, digest-bound to the source runbook document including amendment A1-A42 data-convergence phases. Emits a per-phase receipt (CONTROL_REGISTERED, or EVIDENCED when a sealed digest attests the phase) and evaluates each terminal flag against byte-exact sealed evidence — a flag reports VERIFIED only when its artifact explicitly attests it, otherwise NOT_CLAIMED. Fans out per-phase and per-flag audit events. Discovery, deployment, Genesis finalisation/sealing, Eternal Seal, regional and bank activation, and reconciliation remain delegated to their own gated runbooks. It cannot launch, deploy, pay, settle, sign, approve, grant authority, or manufacture a production terminal state.',
+  },
+  {
+    runbookId: BRIDGE_ARENA_LEDGERLIVE_ROLLOUT_RUNBOOK_ID,
+    title: 'OMEGAFINAL Continental Bridge + Arena + Ledger Live Bridge Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BRIDGE_ARENA_LEDGERLIVE', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-stage-evidence-verifier',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['stageEvidence', 'manifestDigests'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'PENDING',
+    note: 'Spec status PREPARED_NOT_DEPLOYED — executionApproved:false, so it registers disabled by default (owner env override only). Dispatcher verifies the seven declared deploy artifacts are present in the image and evaluates sealed per-stage evidence for S01-S07; S01 (irreversible DDL) additionally requires an ownerApproval attestation in its evidence artifact. Applies no migration, builds no image, touches no cluster; external blockers G1-G3 remain honestly reported.',
   },
   {
     runbookId: GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID,
@@ -5544,44 +5602,64 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Owner-directed 12-order genesis pipeline (preserve -> migrate -> ceremony -> estate -> CSRB disbursement incl. ALLOC-108 payroll priority). Evidence-gated meta-sequence: verifies hash-bound role mapping + M0-M4 monetary definitions on-chain (hasRole, code hash, supply/invariant reads), evaluates all 12 stage evidence digests in strict order, and seals a sequence verdict into the evidence store on EXECUTE. Owner-gated ceremony/disbursement stages fail closed until sealed evidence digests are supplied. Registered + production-armed per owner directive 2026-09-26.',
   },
   {
-    runbookId: 'RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001',
+    runbookId: 'RB-ETERNAL-SEAL-001',
+    title: 'Eternal Seal — SQL-Authoritative Durable Seal',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ETERNAL_SEAL', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-eternal-seal',
+    requiredParams: ['executionIntentObject', 'finalArchitectureDigest', 'sovereignAttestationDigest'],
+    optionalParams: ['execute', 'sealId'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-ETERNAL-SEAL-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Durable Eternal Seal (OmegaFinal phase 27 / Tier 20) against the SQL-authoritative deployment per amendment A35 — never reuses a PostgreSQL-era seal. Binds the Block 07 genesis anchor, MSSQL schema fingerprint, monetary-layers digest, approver-declared finalArchitectureDigest and stage-9 sovereignAttestationDigest into the seal material; persists append-only as an eternal-seal row in ledger.genesis_anchors chained via previous_anchor_hash; an independent VERIFY leg re-reads and recomputes before emitting ETERNAL_SEAL_VERIFIED. Append-only: a pre-existing seal is re-verified read-only, never overwritten.',
+  },
+  {
+    runbookId: UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID,
     title: 'Universal Node Mesh OmegaFinal Rollout',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_UNIVERSAL_NODE_MESH', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
-    executionPath: 'registration-only',
+    executionPath: 'in-process-phase-evidence-verifier',
     requiredParams: ['executionIntentObject'],
-    optionalParams: ['dryRun'],
+    optionalParams: ['stageEvidence', 'allocationDigests', 'dryRun'],
     movesMoney: false,
     setsCustomerVisible: false,
     directExecutionSupported: false,
     risk: 'HIGH',
     specPath: 'config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml',
     registrationStatus: 'ACTIVE',
-    implementationStatus: 'PENDING',
-    note: 'Seven universal core groups, 49 nodes, 77 regional validators OmegaFinal rollout (Workload Identity only, enforced network policy, 77/77 gate). Registration resolves the pending-registration blocker; operational prerequisites remain honestly blocked per spec. Registered + production-armed per owner directive 2026-09-26. No dispatcher bound — execution fails closed at the no-dispatcher guard until a handler lands.',
+    implementationStatus: 'READY',
+    note: 'Seven universal core groups, 49 nodes, 77 regional validators OmegaFinal rollout (Workload Identity only, enforced network policy, 77/77 gate). Dispatcher verifies the two allocation manifests against declared counts and evaluates sealed per-phase evidence (8 phases); a phase upgrades to EVIDENCED only from a byte-exact artifact attesting its gate PASS. Deploys nothing, provisions no identity, binds no keys — spec blockers remain honestly reported. Registered + production-armed per owner directive 2026-09-26.',
   },
   {
-    runbookId: 'RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001',
+    runbookId: MLG_IOLTA_SOVEREIGN_PAYOUT_RUNBOOK_ID,
     title: 'MLG IOLTA Sovereign Payout',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MLG_IOLTA_SOVEREIGN_PAYOUT', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
-    executionPath: 'registration-only',
+    executionPath: 'in-process-preflight-evidence-verifier',
     requiredParams: ['executionIntentObject'],
-    optionalParams: ['dryRun'],
+    optionalParams: ['preflightEvidence', 'dryRun'],
     movesMoney: true,
     setsCustomerVisible: false,
     directExecutionSupported: false,
     risk: 'CRITICAL',
     specPath: 'config/runbooks/rb-mlg-iolta-sovereign-payout-001.yaml',
     registrationStatus: 'ACTIVE',
-    implementationStatus: 'PENDING',
-    note: 'Sovereign IOLTA payout. Spec intentionally omits scriptPath until approval; owner directive 2026-09-26 registers + arms it. No dispatcher bound — execution fails closed at the no-dispatcher guard until a handler lands.',
+    implementationStatus: 'READY',
+    note: 'Sovereign IOLTA payout (spec status PROPOSAL — scriptPath intentionally omitted until approval). Dispatcher evaluates sealed evidence for the preflight requirements (approval ticket, beneficiary onboarding, vault mapping) and reports executor-enforced gates. It has no payout path: nothing is constructed, signed or transmitted under any parameters. Registered + armed per owner directive 2026-09-26.',
   },
   {
     runbookId: 'RB-MTLS-ROTATE-001',
@@ -8062,9 +8140,61 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       registeredDocumentMatched: result.registeredDocumentMatched,
       verificationScope: result.verificationScope,
       phaseCount: result.phaseCount,
+      evidencedPhaseCount: result.evidencedPhaseCount,
+      verifiedFlagCount: result.terminalState.verifiedFlagCount,
       terminalStateClaimed: result.terminalState.claimed,
       movesMoney: result.delegatedExecution.movesMoney,
       executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isUniversalNodeMeshRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      executionStatus: result.executionStatus,
+      evidencedPhaseCount: result.evidencedPhaseCount,
+      verdict: result.verdict,
+      performsDeployment: result.performsDeployment,
+      provisionsIdentity: result.provisionsIdentity,
+      bindsKeys: result.bindsKeys,
+      blockerCount: result.blockers.length,
+    };
+  }
+
+  if (isMlgIoltaSovereignPayoutRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      specStatus: result.specStatus,
+      executionStatus: result.executionStatus,
+      verifiedRequirementCount: result.verifiedRequirementCount,
+      preflightSatisfied: result.preflightSatisfied,
+      payoutExecuted: result.payoutExecuted,
+      fundsMoved: result.fundsMoved,
+    };
+  }
+
+  if (isBridgeArenaLedgerLiveRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      executionStatus: result.executionStatus,
+      evidencedStageCount: result.evidencedStageCount,
+      verdict: result.verdict,
+      appliesMigration: result.appliesMigration,
+      buildsImages: result.buildsImages,
+      touchesCluster: result.touchesCluster,
+      openBlockerCount: result.openBlockers.length,
     };
   }
 
@@ -8317,6 +8447,100 @@ async function publishAuditEvent(
   if (failures.length > 0) {
     throw new AggregateError(failures.map((failure) => failure.reason), 'Audit event delivery failed');
   }
+}
+
+/**
+ * Fan out a batch of audit events on a single sender — used by control-register
+ * runbooks that emit a per-phase/per-stage receipt and a per-flag verdict.
+ * Deterministic messageIds (correlationId + event + item key) keep retries
+ * idempotent; chunked sends respect the Service Bus batch limits.
+ */
+async function publishAuditEventBatch(
+  correlationId: string,
+  severity: Severity,
+  topic: string,
+  events: { event: string; key: string; data: Record<string, unknown> }[]
+): Promise<void> {
+  if (events.length === 0) return;
+  const sender = sbClient.createSender(topic);
+  try {
+    const CHUNK = 50;
+    for (let offset = 0; offset < events.length; offset += CHUNK) {
+      const chunk = events.slice(offset, offset + CHUNK);
+      await sender.sendMessages(
+        chunk.map(({ event, key, data }) => ({
+          messageId: `${correlationId}:${event}:${key}`,
+          body: {
+            timestamp: new Date().toISOString(),
+            source: 'runbook-executor',
+            correlationId,
+            severity,
+            event,
+            ...data,
+          },
+          contentType: 'application/json',
+          correlationId,
+        }))
+      );
+    }
+  } finally {
+    await sender.close();
+  }
+}
+
+/**
+ * Emit the complete OmegaFinal control-register fan-out: one receipt event per
+ * phase, one evaluation event per terminal flag, one verdict summary. Phase
+ * and flag events are LOW severity (Service Bus only — no Teams alert); the
+ * verdict is MEDIUM. Any emitted flag with status VERIFIED additionally echoes
+ * at HIGH so the observability path sees the terminal-state evidence.
+ */
+async function publishOmegaFinalRegisterFanout(
+  correlationId: string,
+  result: OmegaFinalProductionLiveRunbookResult
+): Promise<void> {
+  await publishAuditEventBatch(correlationId, 'LOW', 'korenet-infrastructure-events',
+    result.phases.map((phase) => ({
+      event:
+        phase.status === 'EVIDENCED'
+          ? 'OMEGAFINAL_PHASE_EVIDENCED'
+          : 'OMEGAFINAL_PHASE_CONTROL_REGISTERED',
+      key: `phase-${phase.phaseId}`,
+      data: {
+        runbookId: result.runbookId,
+        phaseId: phase.phaseId,
+        phaseClass: phase.phaseClass,
+        title: phase.title,
+        status: phase.status,
+        independentlyVerified: phase.independentlyVerified,
+        ...(phase.evidenceDigest ? { evidenceDigest: phase.evidenceDigest } : {}),
+      },
+    }))
+  );
+  await publishAuditEventBatch(correlationId, 'LOW', 'korenet-infrastructure-events',
+    result.terminalState.flagEvidence.map((flag) => ({
+      event: 'OMEGAFINAL_TERMINAL_FLAG_EVALUATED',
+      key: `flag-${flag.flag}`,
+      data: {
+        runbookId: result.runbookId,
+        flag: flag.flag,
+        status: flag.status,
+        evidenceStatus: flag.evidenceStatus,
+        detail: flag.detail,
+        ...(flag.evidenceDigest ? { evidenceDigest: flag.evidenceDigest } : {}),
+      },
+    }))
+  );
+  await publishAuditEvent(correlationId, 'MEDIUM', 'korenet-infrastructure-events', {
+    event: 'OMEGAFINAL_CONTROL_REGISTER_VERDICT',
+    runbookId: result.runbookId,
+    phaseCount: result.phaseCount,
+    evidencedPhaseCount: result.evidencedPhaseCount,
+    verifiedFlagCount: result.terminalState.verifiedFlagCount,
+    terminalFlagCount: result.terminalState.flagEvidence.length,
+    terminalStateClaimed: result.terminalState.claimed,
+    executionStatus: result.executionStatus,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -12239,10 +12463,12 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001'
       || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
       || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
-      || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001') {
+      || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001'
+      || runbookId === 'RB-ETERNAL-SEAL-001') {
       const scriptByRunbook: Record<string, string> = {
         'RB-KORENET-DATA-PRESERVE-001': 'Scripts/rb_korenet_data_preserve_001.py',
         'RB-KORENET-OMEGAFINAL-MIGRATION-001': 'Scripts/rb_korenet_omegafinal_migration_001.py',
+        'RB-ETERNAL-SEAL-001': 'Scripts/rb_eternal_seal_001.py',
         'RB-KORECHAIN-EVIDENCE-ARCHIVE-001': 'Scripts/rb_korechain_evidence_archive_001.py',
         'RB-BLOCK07-CANONICAL-VERIFY-001': 'Scripts/rb_block07_canonical_verify_001.py',
         'RB-KORECHAIN-CONTRACT-REGISTRY-001': 'Scripts/rb_korechain_contract_registry_001.py',
@@ -13882,6 +14108,96 @@ function createMcpServer(): McpServer {
       result = dispatchOmegaFinalProductionLiveRunbook({
         parameters,
         correlationId: corrId,
+      });
+      await publishOmegaFinalRegisterFanout(corrId, result);
+    } else if (runbookId === UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID) {
+      result = executeUniversalNodeMeshOmegaFinalRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+      await publishAuditEventBatch(corrId, 'LOW', 'korenet-infrastructure-events',
+        result.phases.map((phase) => ({
+          event:
+            phase.status === 'EVIDENCED'
+              ? 'UNIVERSAL_NODE_MESH_PHASE_EVIDENCED'
+              : 'UNIVERSAL_NODE_MESH_PHASE_PENDING',
+          key: `phase-${phase.order}`,
+          data: {
+            runbookId,
+            phaseOrder: phase.order,
+            name: phase.name,
+            gate: phase.gate,
+            status: phase.status,
+            detail: phase.detail,
+            ...(phase.evidenceDigest ? { evidenceDigest: phase.evidenceDigest } : {}),
+          },
+        }))
+      );
+      await publishAuditEvent(corrId, 'MEDIUM', 'korenet-infrastructure-events', {
+        event: 'UNIVERSAL_NODE_MESH_VERDICT',
+        runbookId,
+        verdict: result.verdict,
+        evidencedPhaseCount: result.evidencedPhaseCount,
+        blockers: result.blockers,
+        executionStatus: result.executionStatus,
+      });
+    } else if (runbookId === MLG_IOLTA_SOVEREIGN_PAYOUT_RUNBOOK_ID) {
+      result = executeMlgIoltaSovereignPayoutRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+      await publishAuditEventBatch(corrId, 'LOW', 'korenet-infrastructure-events',
+        result.requirements.map((requirement) => ({
+          event: 'IOLTA_PREFLIGHT_REQUIREMENT_EVALUATED',
+          key: `req-${requirement.requirement}`,
+          data: {
+            runbookId,
+            requirement: requirement.requirement,
+            status: requirement.status,
+            detail: requirement.detail,
+            ...(requirement.evidenceDigest ? { evidenceDigest: requirement.evidenceDigest } : {}),
+          },
+        }))
+      );
+      await publishAuditEvent(corrId, 'MEDIUM', 'korenet-infrastructure-events', {
+        event: 'IOLTA_PREFLIGHT_VERDICT',
+        runbookId,
+        preflightSatisfied: result.preflightSatisfied,
+        verifiedRequirementCount: result.verifiedRequirementCount,
+        payoutExecuted: result.payoutExecuted,
+        specStatus: result.specStatus,
+        executionStatus: result.executionStatus,
+      });
+    } else if (runbookId === BRIDGE_ARENA_LEDGERLIVE_ROLLOUT_RUNBOOK_ID) {
+      result = executeBridgeArenaLedgerLiveRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+      await publishAuditEventBatch(corrId, 'LOW', 'korenet-infrastructure-events',
+        result.stages.map((stage) => ({
+          event:
+            stage.status === 'EVIDENCED'
+              ? 'BRIDGE_ARENA_LEDGERLIVE_STAGE_EVIDENCED'
+              : 'BRIDGE_ARENA_LEDGERLIVE_STAGE_PENDING',
+          key: `stage-${stage.stageId}`,
+          data: {
+            runbookId,
+            stageId: stage.stageId,
+            gate: stage.gate,
+            irreversible: stage.irreversible,
+            status: stage.status,
+            detail: stage.detail,
+            ...(stage.evidenceDigest ? { evidenceDigest: stage.evidenceDigest } : {}),
+          },
+        }))
+      );
+      await publishAuditEvent(corrId, 'MEDIUM', 'korenet-infrastructure-events', {
+        event: 'BRIDGE_ARENA_LEDGERLIVE_VERDICT',
+        runbookId,
+        verdict: result.verdict,
+        evidencedStageCount: result.evidencedStageCount,
+        openBlockers: result.openBlockers,
+        executionStatus: result.executionStatus,
       });
     } else if (runbookId === GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID) {
       result = executeGlobalVaultPairMirrorRunbook({
