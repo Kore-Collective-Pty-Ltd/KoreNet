@@ -61,6 +61,8 @@ spec:
           timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds }}
           failureThreshold: {{ .Values.healthCheck.failureThreshold }}
         {{- end }}}
+        {{- $envNames := dict }}
+        {{- range .Values.env }}{{- $_ := set $envNames .name true }}{{- end }}
         env:
         {{- range .Values.env }}
         - name: {{ .name }}
@@ -128,14 +130,14 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: jwt-secret
-        {{- if not (has "DATABASE_CONNECTION_STRING" (.Values.env | default list | pluck "name")) }}
+        {{- if not (hasKey $envNames "DATABASE_CONNECTION_STRING") }}
         - name: DATABASE_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
               key: database-connection-string
         {{- end }}
-        {{- if not (has "ConnectionStrings__FabricDb" (.Values.env | default list | pluck "name")) }}
+        {{- if not (hasKey $envNames "ConnectionStrings__FabricDb") }}
         - name: ConnectionStrings__FabricDb
           valueFrom:
             secretKeyRef:
