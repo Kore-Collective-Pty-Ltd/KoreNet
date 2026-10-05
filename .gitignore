@@ -165,3 +165,5 @@ korenet-fresh/
 # Local agent rules (personal/operator overrides) - not committed
 AGENTS.local.md
 nul
+.devin-tmp/
+.runbook-params/
