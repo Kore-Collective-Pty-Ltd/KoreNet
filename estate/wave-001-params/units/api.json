@@ -1,0 +1,12 @@
+{
+  "name": "api",
+  "kind": "module",
+  "registerPath": "api",
+  "manifestPath": "api/fastapi",
+  "hasK8s": true,
+  "manifestSha256": "318067a13786f3ffd84f976d03f7a233aa8d97c7081baceae2a4bf4534849b55",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-fastapi:7.7.16"],
+  "imageDigest": "sha256:e0542af59076784e6e89dcdded5707300bf36ba6c8b4510c8c6330f4c940dca9",
+  "verdict": "WAVE-READY",
+  "notes": "api/fastapi/deployment.yaml defines Deployment+Service+Ingress korenet-fastapi; tag 7.7.16 digest resolved via az acr show-manifests."
+}

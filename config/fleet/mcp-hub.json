@@ -205,8 +205,8 @@
    "baseUrlEnvVar": "MCP_POSTGRES_URL",
    "defaultBaseUrl": "https://mcp-postgres.korenet.cloud/mcp",
    "tier": "Read",
-   "deployed": true,
-   "description": "Postgres MCP (read-only SELECT). Quarantine/evidence source only after Azure SQL cutover."
+   "deployed": false,
+   "description": "RETIRED 2026-10-05 — replaced by 'sql'. PostgreSQL MCP no longer deployed; PG remains quarantine/evidence only."
   },
   {
    "key": "sql",

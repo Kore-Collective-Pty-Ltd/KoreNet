@@ -1,0 +1,12 @@
+{
+  "name": "kore-ops-01",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/kore-ops-01.agent.md",
+  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/koreops",
+  "hasK8s": true,
+  "manifestSha256": "7383d16cd6b3b01c6785bea2f8ced923cb03b42bcfec8b12dca070bc63ac0337",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "Umbrella koreops chart renders Deployment korenet-umbrella-koreops (best name match); alternates exist (root koreops-*.yaml set -> koreops-integration, deploy/k8s/koreops-pnr, koreops-readonly prep chart); agent itself is a shared-agent-runtime persona; digest reused from wave-resolved korenet-api:77.7.7."
+}

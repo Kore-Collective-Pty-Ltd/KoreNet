@@ -1,0 +1,12 @@
+{
+  "name": "TestCanonical",
+  "kind": "module",
+  "registerPath": "TestCanonical",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "JSON canonicalization test harness (console app + tests/test_testcanonical_smoke.py) with generated remediate_estate_gaps.py Dockerfile only; no k8s manifests anywhere — test dir, not a deployable workload."
+}

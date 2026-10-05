@@ -1,0 +1,12 @@
+{
+  "name": "KoreApprovals.Module",
+  "kind": "module",
+  "registerPath": "KoreApprovals.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/approvals",
+  "hasK8s": true,
+  "manifestSha256": "84d27f176256ceb702385cb22ec84d60208545a940a5ee43037418c436ef273f",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "No k8s files under unit path (Dockerfile only); umbrella subchart 'approvals' (KoreNet.Approvals service) has Deployment+HPA+Service+secret-provider and is a declared dependency (approvals.enabled); tag digest resolved via az acr show-manifests."
+}

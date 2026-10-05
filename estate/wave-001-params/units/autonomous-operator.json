@@ -1,0 +1,12 @@
+{
+  "name": "autonomous-operator",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/autonomous-operator.agent.md",
+  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/teams-integration",
+  "hasK8s": true,
+  "manifestSha256": "0449b3f4bf3985895891515747f4679d5dd70404ffa7ebc429250ace75ef5615",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "Shared agent runtime; in generated 51-agent values-botagents-fleet.generated.yaml + runtime registry (production, governed-recovery-operator, appId 838c2000) but NOT in default values.yaml 37-bot list nor live export - deploy requires generated overlay; Teams manifest dir + config/roles + config/runbooks present."
+}

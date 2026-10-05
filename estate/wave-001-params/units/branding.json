@@ -1,0 +1,12 @@
+{
+  "name": "branding",
+  "kind": "module",
+  "registerPath": "branding",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Asset library — 43-line reportlab PDF header/footer helper (kore_collective_branding.py); no service, host, or entrypoint to instrument."
+}

@@ -1,0 +1,12 @@
+{
+  "name": "csob-sk-edge",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/csob-sk-edge.agent.md",
+  "manifestPath": "deploy/k8s/banks-westeurope/csob-sk-edge.yaml",
+  "hasK8s": true,
+  "manifestSha256": "54d8ebc7fcdff5879c2d9ec9f8a22305b31134c12da07dacef65633bef36322e",
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Single-file set: Namespace/NetworkPolicy/SA/ConfigMap/SecretProviderClass edge posture only; transmission runs on runbook executor RB-CSOB-SK-MULTICASH-SUBMIT-001 by design, so no container image."
+}
