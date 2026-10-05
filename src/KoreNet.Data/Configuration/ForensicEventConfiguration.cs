@@ -45,10 +45,10 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("INFO");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
 
             builder.Property(e => e.EventTimestamp)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
 
             builder.HasOne(e => e.GenesisAnchor)
                 .WithMany()

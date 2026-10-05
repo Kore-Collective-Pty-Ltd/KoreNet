@@ -27,18 +27,17 @@ namespace KoreNet.Data.Migrations
                     LedgerBalance = table.Column<decimal>(type: "decimal(38,8)", precision: 38, scale: 8, nullable: false, defaultValue: 0m),
                     CurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
                     BalanceDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    BalanceTimestamp = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    BalanceTimestamp = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     LastEntryId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     LastEntryTimestamp = table.Column<DateTime>(type: "datetime2", nullable: true),
                     BalanceHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     PreviousBalanceHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
                     SnapshotType = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false, defaultValue: "REALTIME"),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "bytea", nullable: true),
-                    xmin = table.Column<long>(type: "bigint", rowVersion: true, nullable: false)
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -55,7 +54,7 @@ namespace KoreNet.Data.Migrations
                     AnchorType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     AnchorHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     PreviousAnchorHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
-                    GenesisTimestamp = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    GenesisTimestamp = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     GenesisBlock = table.Column<long>(type: "bigint", nullable: false, defaultValue: 0L),
                     GenesisSequence = table.Column<long>(type: "bigint", nullable: false),
                     SignatureAlgorithm = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false, defaultValue: "SHA256"),
@@ -72,7 +71,7 @@ namespace KoreNet.Data.Migrations
                     BlockchainTxHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
                     BlockchainBlockNumber = table.Column<long>(type: "bigint", nullable: true),
                     BlockchainConfirmations = table.Column<int>(type: "int", nullable: true, defaultValue: 0),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
                 },
                 constraints: table =>
@@ -101,11 +100,11 @@ namespace KoreNet.Data.Migrations
                     MergeId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     LickSignature = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true),
                     MetadataJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    xmin = table.Column<long>(type: "bigint", rowVersion: true, nullable: false)
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -137,12 +136,11 @@ namespace KoreNet.Data.Migrations
                     AmlStatus = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false, defaultValue: "PENDING"),
                     RiskRating = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
                     MetadataJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "bytea", nullable: true),
-                    xmin = table.Column<long>(type: "bigint", rowVersion: true, nullable: false)
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -169,19 +167,18 @@ namespace KoreNet.Data.Migrations
                     MaximumThreshold = table.Column<decimal>(type: "decimal(38,8)", precision: 38, scale: 8, nullable: true),
                     AlertThreshold = table.Column<decimal>(type: "decimal(38,8)", precision: 38, scale: 8, nullable: true),
                     LiquidityStatus = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false, defaultValue: "NORMAL"),
-                    StateTimestamp = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    StateTimestamp = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     StateDate = table.Column<DateOnly>(type: "date", nullable: false),
                     SourceVaultId = table.Column<string>(type: "nvarchar(34)", maxLength: 34, nullable: true),
                     SourceAccountId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     StateHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
                     PreviousStateHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
                     MetadataJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "bytea", nullable: true),
-                    xmin = table.Column<long>(type: "bigint", rowVersion: true, nullable: false)
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -218,14 +215,13 @@ namespace KoreNet.Data.Migrations
                     RetentionExpiryDate = table.Column<DateOnly>(type: "date", nullable: true),
                     ComplianceStatus = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false, defaultValue: "ACTIVE"),
                     GenesisAnchorId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     VerifiedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     VerifiedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "bytea", nullable: true),
-                    xmin = table.Column<long>(type: "bigint", rowVersion: true, nullable: false)
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -260,7 +256,7 @@ namespace KoreNet.Data.Migrations
                     TargetType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     TargetId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     TargetName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    EventTimestamp = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    EventTimestamp = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     EventDescription = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
                     EventDataJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CorrelationId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
@@ -275,7 +271,7 @@ namespace KoreNet.Data.Migrations
                     PreviousEventHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
                     Signature = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true),
                     GenesisAnchorId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
                 },
                 constraints: table =>
@@ -322,14 +318,13 @@ namespace KoreNet.Data.Migrations
                     PreviousEntryHash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
                     GenesisAnchorId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     MetadataJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "now()"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "SYSUTCDATETIME()"),
                     CreatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     PostedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     PostedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "bytea", nullable: true),
-                    xmin = table.Column<long>(type: "bigint", rowVersion: true, nullable: false)
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
                 },
                 constraints: table =>
                 {
