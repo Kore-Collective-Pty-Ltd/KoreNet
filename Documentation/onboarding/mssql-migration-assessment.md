@@ -20,8 +20,9 @@ current PostgreSQL usage, assesses migration feasibility, and defines the path.
 `KoreNet.Common/Persistence/KoreDb.cs` is a provider-abstraction layer that
 implements exactly this directive's intent:
 
-- `KORENET_DB_PROVIDER` / `KoreDb:Provider` selects `postgres` (default) or
-  `sqlserver`/`mssql`/`azuresql`.
+- `KORENET_DB_PROVIDER` / `KoreDb:Provider` defaults to `sqlserver`;
+  `mssql`/`azuresql` are aliases. PostgreSQL requires an explicit legacy or
+  rollback selection. Blank or unsupported provider values fail closed.
 - `UseKoreDb` is a drop-in replacement for per-module `UseNpgsql` — already
   wired through ~40+ services (`BankOnboarding.Module`, `KoreNet.API`,
   Sentinel/Watchdog/LiquidityCard/etc.).
@@ -56,6 +57,26 @@ cost is not code — it is data migration, validation and cutover per database.
    retain rollback until migration is proven).
 6. **Python services** — same inventory → pyodbc/`pymssql` or route through
    .NET data services; do not expand SQLAlchemy/PostgreSQL usage.
+
+## Default-provider cutover
+
+The shared `KoreDb` entry points now consistently select SQL Server when no
+provider is supplied: EF options, connections, data sources and timestamp SQL.
+Configure the SQL connection through the existing Key Vault-backed
+`KORENET_SQL_CONNECTION_STRING` or named SQL connection configuration before
+rollout. A missing SQL connection must not fall back to a PostgreSQL connection.
+
+Payment Confirmation Fabric uses MSSQL exclusively (`PCF_DB_PROVIDER=mssql`),
+with pyodbc and Microsoft ODBC Driver 18 in its container. Its deployment
+requires the SQL secret reference; PostgreSQL variables are not a fallback.
+The legacy adapter remains migration/rollback source code, not the active PCF
+read path.
+
+Changing defaults is not evidence of a completed data migration. Per-service
+schema/data parity, immutable candidate images, health checks and rollback
+evidence are still required before confirmed runbook execution. Explicit legacy
+configurations and adapters must be inventoried and migrated separately; do not
+represent the entire live estate as SQL-only from this code change.
 
 ## What this implementation does
 
