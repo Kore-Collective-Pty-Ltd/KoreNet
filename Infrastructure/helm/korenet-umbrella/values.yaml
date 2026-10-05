@@ -802,6 +802,10 @@ customer-portal:
     hosts:
     - host: portal.korenet.cloud
       paths:
+      - path: /api/v1/tenants
+        pathType: Prefix
+        service: korenet-portal
+        port: 80
       - path: /
         pathType: Prefix
     tls:
