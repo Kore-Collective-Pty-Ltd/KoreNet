@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using UniversalOnboarding.Module.Data;
 using UniversalOnboarding.Module.Engines;
+using UniversalOnboarding.Module.Entities;
 
 namespace UniversalOnboarding.Module.Seeding;
 
@@ -82,10 +83,41 @@ public class CatalogueSeedService : IHostedService
     private static async Task SeedTemplates(OnboardingDbContext db, DsmHasher hasher, CancellationToken ct)
     {
         var existing = await db.Templates.ToDictionaryAsync(t => t.TemplateKey, ct);
-        foreach (var tpl in CatalogueSeed.Templates())
-        {
+        var seed = CatalogueSeed.Templates().ToList();
+        foreach (var tpl in seed)
             tpl.ContentHash = hasher.HashJson(
                 $"{{\"capabilities\":{tpl.CapabilitiesJson},\"definition\":{tpl.DefinitionJson},\"topology\":\"{tpl.DatabaseTopology}\"}}");
+
+        // FK_templates_parent is a same-table self-FK the MERGE batch cannot
+        // defer: new templates insert level-by-level so parents are committed
+        // before their children.
+        var present = new HashSet<string>(existing.Keys, existing.Comparer);
+        var pending = new Queue<TemplateEntity>(seed.Where(t => !existing.ContainsKey(t.TemplateKey)));
+        while (pending.Count > 0)
+        {
+            var deferred = new List<TemplateEntity>();
+            var batch = 0;
+            while (pending.Count > 0)
+            {
+                var tpl = pending.Dequeue();
+                if (tpl.ParentTemplateKey is null || present.Contains(tpl.ParentTemplateKey))
+                {
+                    db.Templates.Add(tpl); present.Add(tpl.TemplateKey); batch++;
+                }
+                else deferred.Add(tpl);
+            }
+            if (batch == 0)
+            {
+                // Dangling/cyclic parent refs — insert and let the constraint report them.
+                foreach (var tpl in deferred) db.Templates.Add(tpl);
+                break;
+            }
+            await db.SaveChangesAsync(ct);
+            foreach (var tpl in deferred) pending.Enqueue(tpl);
+        }
+
+        foreach (var tpl in seed)
+        {
             if (existing.TryGetValue(tpl.TemplateKey, out var row))
             {
                 row.Name = tpl.Name; row.Category = tpl.Category; row.Layer = tpl.Layer;
@@ -97,7 +129,6 @@ public class CatalogueSeedService : IHostedService
                 row.Status = tpl.Status; row.ContentHash = tpl.ContentHash;
                 row.UpdatedAt = DateTime.UtcNow;
             }
-            else db.Templates.Add(tpl);
         }
     }
 
