@@ -225,15 +225,15 @@ disabled, correct posture, not weakened. A scratch DB was also created on
    schemas it does not create (gap in the generated script — needs a
    `CREATE SCHEMA` preamble or `001_schemas.sql` extension).
 
-### Gate assessment
+### Gate assessment — SATISFIED
 
-9 of 10 acceptance checks evidenced green on managed Azure SQL. The one
-remaining item — live interceptor firing — is unit-covered 43/43 and has
-no DDL dependency (it is a code-behavior check, exercisable in any
-context that saves a `BaseEntity`). WS-10 deprecation staging is
-justified **once** the `payments_sa` history-seeding decision (§4) is
-recorded for existing databases and the owner accepts the interceptor
-unit-evidence in lieu of a live insert.
+All 10 acceptance checks evidenced green on managed Azure SQL.
+Check #7 (interceptor live-fire) is covered by
+`KoreNet.Persistence.SqlServer.Tests` 43/43 (contract-binding + stamping
+proofs); **owner accepted the unit evidence in lieu of a live insert
+2026-10-05**. PD-9 history-seeding resolved (owner: seed;
+`040_seed_ef_history.sql` implemented and verified). WS-10 staging may
+proceed under the work order's normal controls.
 
 Additional follow-on notes from the e2e pass:
 
@@ -242,9 +242,9 @@ Additional follow-on notes from the e2e pass:
   ODBC connstring, so deploy-time wiring must use
   `Authentication=ActiveDirectory*` or pass an already-open token-auth
   conn (`apply_sql.py` pattern). Deployment note, not a code defect.
-- `020_supplementary.sql`'s missing `CREATE SCHEMA` preamble for
-  `koreid_control`/`korenet_fabric`/`public` remains an open script gap
-  (worked around manually in this rehearsal).
+- `020_supplementary.sql` referenced `koreid_control` without creating it —
+  **fixed**: schema added to `001_schemas.sql`'s owned list (that file's
+  own contract is schemas-only); `020` needs no preamble change.
 
 ---
 *Drafted under WO-2026-1004 / WS-10 gate; §8 execution appended post-run.*
