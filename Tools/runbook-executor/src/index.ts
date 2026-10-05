@@ -400,10 +400,14 @@ const UNIFIED_MEMORY_BRAIN_CONVERGENCE_RUNBOOK_ID =
   'RB-UNIFIED-MEMORY-BRAIN-CONVERGENCE-001';
 const SA_BANK_EDGE_OBSERVERS_ROLLOUT_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001';
+const SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID =
+  'RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001';
 const SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-IMAGES-BUILD-001';
 const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001';
+const SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
+  'RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001';
 const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
 const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-001';
@@ -6205,6 +6209,37 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Rolls out seven shadow-only EdgeNode observers, seven BIC-scoped read-only bank MCP servers, and seven namespace-local mTLS gateways from immutable ACR digests. Verifies all 21 workloads before transactionally publishing seven A records; DNS and Helm updates roll back on failure.',
   },
   {
+    runbookId: SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID,
+    title: 'SBS Bank Eswatini Observer, Bank MCP, and mTLS Gateway Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'image',
+      'bankServerImage',
+      'gatewayImage',
+      'serviceBusNamespaceFqdn',
+      'dnsZoneResourceId',
+      'bindings',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Rolls out the SBS Bank Eswatini shadow-only EdgeNode observer, BIC-scoped read-only bank MCP server, and namespace-local mTLS gateway from immutable ACR digests. Verifies all 3 workloads before transactionally publishing the sbs.edge.korenet.cloud A record; DNS and Helm updates roll back on failure.',
+  },
+  {
     runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
     title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
     registered: true,
@@ -6231,6 +6266,34 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps exactly seven managed identities by object ID, creates one append-only observation ledger per database, and never accepts or uses a database password.',
+  },
+  {
+    runbookId: SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
+    title: 'SBS Bank Eswatini Observer PostgreSQL Entra Principal Bootstrap',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'postgresHost',
+      'postgresAdminUsername',
+      'identities',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps the SBS Eswatini managed identity by object ID, creates one append-only observation ledger, and never accepts or uses a database password.',
   },
   {
     runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
@@ -8954,6 +9017,27 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Requires exact bindings for ABSA, Standard Bank, FNB, Capitec, Investec, Nedbank, and Bidvest plus three immutable digests. Live execution verifies server-side dry-run, desired and Ready replicas, EndpointSlice addresses, functional readiness, mTLS gateway LoadBalancer addresses, and transactional korenet.cloud A-record publication for all 21 workloads; any partial update is rolled back.',
             },
             {
+              runbookId: SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID,
+              title: 'SBS Bank Eswatini Observer, Bank MCP, and mTLS Gateway Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_sbs_eswatini_edge_observer_rollout_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001',
+              requiredParams: ['image', 'bankServerImage', 'gatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              shadowModeOnly: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              minimumReplicasPerBank: 2,
+              workloadsPerBank: 3,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Requires the sbs_eswatini binding plus three immutable digests. Live execution verifies server-side dry-run, desired and Ready replicas, EndpointSlice addresses, functional readiness, mTLS gateway LoadBalancer address, and transactional sbs.edge.korenet.cloud A-record publication for all 3 workloads; any partial update is rolled back.',
+            },
+            {
               runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
               title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
               executable: true,
@@ -8977,6 +9061,31 @@ function createMcpServer(): McpServer {
               exactIdentityObjectIdsRequired: true,
               risk: 'HIGH',
               note: 'Creates or verifies exactly seven Azure PostgreSQL Entra roles with pgaadauth_create_principal_with_oid and one append-only observation ledger per database. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password.',
+            },
+            {
+              runbookId: SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
+              title: 'SBS Bank Eswatini Observer PostgreSQL Entra Principal Bootstrap',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_sbs_eswatini_edge_postgres_bootstrap_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001',
+              requiredParams: [
+                'postgresHost',
+                'postgresAdminUsername',
+                'identities',
+                'executionIntentObject',
+              ],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              shadowModeOnly: true,
+              passwordAuthenticationAllowed: false,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              exactIdentityObjectIdsRequired: true,
+              risk: 'HIGH',
+              note: 'Creates or verifies the SBS Bank Eswatini Azure PostgreSQL Entra role with pgaadauth_create_principal_with_oid and one append-only observation ledger in edge_ledger_sbs_eswatini. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password.',
             },
             {
               runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
@@ -12790,6 +12899,16 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review seven-bank edge/bank-server rollout and rollback diagnostics.`);
       }
+    } else if (runbookId === SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_sbs_eswatini_edge_observer_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SBS Eswatini edge/bank-server rollout and rollback diagnostics.`);
+      }
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_sa_bank_edge_postgres_bootstrap_001.py'), corrId,
@@ -12799,6 +12918,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review PostgreSQL Entra principal and schema diagnostics.`);
+      }
+    } else if (runbookId === SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_sbs_eswatini_edge_postgres_bootstrap_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SBS Eswatini PostgreSQL Entra principal and schema diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
