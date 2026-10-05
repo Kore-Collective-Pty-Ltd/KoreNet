@@ -33,6 +33,7 @@ import { createHmac } from 'crypto';
 import https from 'node:https';
 import { readFileSync } from 'node:fs';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { deploymentStatusSource } from './deploymentStatusSource.js';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -86,9 +87,9 @@ const ROLLOUT_HEALTH_PATH =
 // deployment-status endpoint was never implemented on the KoreNet API
 // (ENOTFOUND/404), so 'k8s' is the honest default source of truth — the
 // service account already holds cluster-scoped deployment read RBAC.
-const DEPLOYMENT_STATUS_SOURCE = (
-  process.env['GOLIVE_DEPLOYMENT_STATUS_SOURCE'] ?? 'auto'
-).toLowerCase();
+const DEPLOYMENT_STATUS_SOURCE = deploymentStatusSource(
+  process.env['GOLIVE_DEPLOYMENT_STATUS_SOURCE']
+);
 
 for (const [name, value] of [
   ['KORENET_API_BASE_URL', KORENET_API_BASE_URL],
