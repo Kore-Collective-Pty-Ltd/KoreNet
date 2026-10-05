@@ -195,10 +195,11 @@ dispositions:
     - src/modules/* (13 EF consumers)      -> retargeted to SqlServer substrate   # WO WS-07 — LANDED (committed); Sentinel.SA/Runbooks have no DbContext
     - services/payment-confirmation-fabric/pcf/pg_source.py -> mssql_source.py    # WO WS-09 — mssql_source.py + source_factory.py LANDED
   retireAfterParity:
-    - KoreNet.Persistence.Postgres (root duplicate)                              # WO WS-10
-    - src/KoreNet.Persistence.Postgres (after all consumers retargeted)
-    - k8s/postgresql in-cluster manifests (also violates managed-only policy)
-    - Fabric.Data Postgres EF migrations (once MSSQL lineage established)
+    - KoreNet.Persistence.Postgres (root duplicate)                              # WO WS-10 — DEPRECATED.md staged 2026-10-05
+    - src/KoreNet.Persistence.Postgres (after all consumers retargeted)          # DEPRECATED.md staged; GenesisLedgerEvidence.Tests link-includes noted inside
+    - k8s/postgresql in-cluster manifests (also violates managed-only policy)    # DEPRECATED.md staged
+    - Fabric.Data Postgres EF migrations (once MSSQL lineage established)        # DEPRECATED.md staged; ~40 seed/backfill ops preserved for carriedIntoCutover decision
+    - services/payment-confirmation-fabric/pcf/pg_source.py                      # docstring marker staged; preserved for parity review
   note: >-
     Deprecation markers are staged, never applied, until MSSQL parity is
     evidenced per WO acceptance criteria (owner condition: "only if mssql

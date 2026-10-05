@@ -1,5 +1,10 @@
 """Read-only evidence collector — every query bounded, READ ONLY transaction.
 
+DEPRECATED (WO-2026-1004, staged 2026-10-05): superseded by mssql_source.py
+under the owner-directed MSSQL-only target (PD-1). source_factory selects
+mssql by default; this module is preserved for transition parity review and
+is not removed until the owner orders PostgreSQL retirement.
+
 Sources (all deployed estate tables — see config/omegafinal/payment-confirmation-
 fabric.v1.yaml evidenceSources):
   railsync.canonical_payment          instruction record (never proof alone)
