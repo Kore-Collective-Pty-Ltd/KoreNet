@@ -1,0 +1,12 @@
+{
+  "name": "captain-benton",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/captain-benton.agent.md",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/teams-integration",
+  "hasK8s": true,
+  "manifestSha256": "0449b3f4bf3985895891515747f4679d5dd70404ffa7ebc429250ace75ef5615",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "Shared-agent-runtime: slug in botAgents (values.yaml + generated) and runtime-registry ConfigMap (production); hosted by korenet-teams-integration Deployment; per-agent Teams package at MSTeamsNotification.Module/TeamsAgentManifests/captain-benton."
+}

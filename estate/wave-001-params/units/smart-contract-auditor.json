@@ -1,0 +1,12 @@
+{
+  "name": "smart-contract-auditor",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/smart-contract-auditor.agent.md",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Candidate lifecycle agent (identityProvisioned:false in config/fleet/agent-runtime-contract.v1.yaml); only the .agent.md definition exists - no TeamsAgentManifests set, no identity bundle, no chart/deploy entry."
+}

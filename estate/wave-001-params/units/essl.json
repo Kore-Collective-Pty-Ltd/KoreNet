@@ -1,0 +1,20 @@
+{
+  "name": "ESSL",
+  "kind": "module",
+  "registerPath": "ESSL",
+  "manifestPath": "ESSL/infra/helm/essl-umbrella",
+  "hasK8s": true,
+  "manifestSha256": "3c11391490f5d287485929691bd3b54e417078f689c8224d852845d3f18dc7bc",
+  "imageRef": [
+    "korenetsacr.azurecr.io/essl/api-gateway:1.0.0",
+    "korenetsacr.azurecr.io/essl/graph-service:1.0.0",
+    "korenetsacr.azurecr.io/essl/ingestion-service:1.0.0",
+    "korenetsacr.azurecr.io/essl/simulation-service:1.0.0",
+    "korenetsacr.azurecr.io/essl/scoring-service:1.0.0",
+    "neo4j:5.20-community",
+    "korenetsacr.azurecr.io/essl/ui:1.0.0"
+  ],
+  "imageDigest": null,
+  "verdict": "WAVE-READY",
+  "notes": "Self-contained essl-umbrella Helm chart (7 subcharts + namespace/netpol/secrets-provider); release-scoped Deployment names."
+}

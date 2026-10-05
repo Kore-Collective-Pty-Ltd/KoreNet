@@ -1,6 +1,6 @@
 {
  "schema": "korenet.academy-certification-catalog/v1",
- "generated": "2026-10-04T23:22:49.057361+00:00",
+ "generated": "2026-10-05T00:04:08.845658+00:00",
  "count": 37,
  "certifications": [
   {
@@ -394,9 +394,17 @@
    "level": "master-architect",
    "levelNum": 6,
    "title": "KoreNet Master Architect",
-   "courseId": null,
-   "examId": null,
-   "state": "CAPSTONE_PATH_DEFINED_CONTENT_PENDING"
+   "courseId": "KAC-CAPSTONE-MASTER-ARCHITECT",
+   "examId": "KAC-CAPSTONE-MASTER-ARCHITECT-MOCK",
+   "capstone": true,
+   "prerequisites": [
+    "Architect credential (KN-X-*) on any Kore Academy track",
+    "48 months aggregate sovereign operating experience",
+    "Ratified sovereign design document on record",
+    "Board nomination with seconding officer"
+   ],
+   "state": "CAPSTONE_TRACK_DEFINED",
+   "credentialService": "services/korecert (implemented; issuance evidence not yet audited)"
   },
   {
    "certificationId": "KCERT-MASTER-QSG-ARCHITECT",
@@ -404,9 +412,17 @@
    "level": "quantum-sovereign-global",
    "levelNum": 7,
    "title": "KoreNet Master Quantum Sovereign Global Architect",
-   "courseId": null,
-   "examId": null,
-   "state": "CAPSTONE_PATH_DEFINED_CONTENT_PENDING"
+   "courseId": "KAC-CAPSTONE-QUANTUM-SOVEREIGN-GLOBAL",
+   "examId": "KAC-CAPSTONE-QUANTUM-SOVEREIGN-GLOBAL-MOCK",
+   "capstone": true,
+   "prerequisites": [
+    "KCERT-MASTER-ARCHITECT",
+    "60 months aggregate sovereign operating experience",
+    "Board nomination with two seconding officers",
+    "Ratified system-of-systems design on record"
+   ],
+   "state": "CAPSTONE_TRACK_DEFINED",
+   "credentialService": "services/korecert (implemented; issuance evidence not yet audited)"
   }
  ]
 }
