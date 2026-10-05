@@ -531,4 +531,10 @@ Copy-RepoPath "manifests/continental-bridge.desired-state.json"
 Copy-RepoPath "manifests/arena.desired-state.json"
 Copy-RepoPath "manifests/ledger-live-bridge.desired-state.json"
 
+# RB-ETERNAL-SEAL-001 durable seal handler + spec + its MSSQL client helper
+# (Dockerfile COPYs landed in 31864aa9ca without stager entries).
+Copy-RepoPath "Scripts/rb_eternal_seal_001.py"
+Copy-RepoPath "Scripts/korenet_mssql.py"
+Copy-RepoPath "config/runbooks/RB-ETERNAL-SEAL-001.yaml"
+
 Write-Output $StageRoot
