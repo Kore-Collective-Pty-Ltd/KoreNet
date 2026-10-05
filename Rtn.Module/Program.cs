@@ -131,6 +131,49 @@ if (args.Length >= 1 && args[0] == "--estate-selftest")
     return failures == 0 ? 0 : 1;
 }
 
+// --estate-sweep: live probe of every registered component's verified
+// service endpoint (run from inside the cluster — svc.cluster.local DNS).
+if (args.Length >= 1 && args[0] == "--estate-sweep")
+{
+    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
+    var httpsOnly = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        { "argocd-server.argocd:443" };
+    var paths = new[] { "/health", "/", "/api/health", "/status" };
+    var results = await Task.WhenAll(
+        Rtn.Module.Estate.EstateRegistry.Components
+            .Where(c => c.Evidence.StartsWith("rest:", StringComparison.Ordinal)
+                        && c.Namespace != "azure")
+            .Select(async c =>
+            {
+                var hp = Rtn.Module.Estate.EstateRegistry.ServiceFqdn(c);
+                var scheme = httpsOnly.Contains(hp) ? "https" : "http";
+                // any HTTP response (even 4xx/5xx) proves the service is up;
+                // an exception means the socket itself failed — DOWN.
+                foreach (var p in paths)
+                {
+                    try
+                    {
+                        var r = await http.GetAsync($"{scheme}://{hp}{p}");
+                        return (c.Name, hp, Up: true, Detail: $"{(int)r.StatusCode} {p}");
+                    }
+                    catch (Exception ex)
+                    {
+                        // socket-level failure — every path would fail the
+                        // same way; don't burn timeouts on dead endpoints
+                        return (c.Name, hp, Up: false,
+                                Detail: $"{ex.GetType().Name}: {ex.Message[..Math.Min(60, ex.Message.Length)]}");
+                    }
+                }
+                return (c.Name, hp, Up: false, Detail: "no answer");
+            }));
+    var down = results.Where(r => !r.Up).ToList();
+    foreach (var r in results.OrderBy(r => r.Up))
+        Console.WriteLine($"{(r.Up ? "UP  " : "DOWN")} {r.hp,-62} {r.Name} {r.Detail}");
+    Console.WriteLine(
+        $"estate-sweep up={results.Length - down.Count} down={down.Count} total={results.Length}");
+    return down.Count == 0 ? 0 : 1;
+}
+
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);

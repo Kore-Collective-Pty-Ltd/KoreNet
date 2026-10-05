@@ -65,88 +65,90 @@ spec:
             - name: Bridges__continentalbridge__BaseUrl
               value: "https://continental-hub.korenet.svc.cluster.local"
             # estate evidence surfaces (EstateEvidenceSource probes
-            # Estate:<TAG>:BaseUrl for every rest: component in the
-            # estate registry)
+            # Estate:<TAG>:BaseUrl first; unset tags fall back to each
+            # component's sweep-verified service endpoint — the values
+            # below are the verified endpoints from the 2026-10-06 live
+            # in-cluster sweep)
             - name: Estate__KORECHAIN_API__BaseUrl
-              value: "https://korechain-api.korenet.svc.cluster.local"
+              value: "http://korechain-api.korenet.svc.cluster.local:8080"
             - name: Estate__KORECHAIN_RPC__BaseUrl
-              value: "https://korechain-rpc.korenet.svc.cluster.local"
+              value: "http://korechain-rpc.default.svc.cluster.local:80"
             - name: Estate__BTC_RPC__BaseUrl
-              value: "https://btc-rpc.korenet.svc.cluster.local"
+              value: "http://btc-rpc.default.svc.cluster.local:80"
             - name: Estate__BLOCKSCOUT__BaseUrl
-              value: "https://korechain-blockscout.korenet.svc.cluster.local"
+              value: "http://korenet-akskoreneet-korechain-blockscout-backend.korenet.svc.cluster.local:4000"
             - name: Estate__KOREROUTER__BaseUrl
-              value: "https://korerouter.korenet.svc.cluster.local"
+              value: "http://korerouter.korenet.svc.cluster.local:80"
             - name: Estate__KOREORACLE__BaseUrl
-              value: "https://koreoracle.korenet.svc.cluster.local"
+              value: "http://koreoracle.korenet.svc.cluster.local:8080"
             - name: Estate__BANK_NODE__BaseUrl
-              value: "https://bank-node.korenet.svc.cluster.local"
+              value: "http://bank-node.korenet.svc.cluster.local:8080"
             - name: Estate__BANKING__BaseUrl
-              value: "https://banking-module.korenet.svc.cluster.local"
-            - name: Estate__EDGE__BaseUrl
-              value: "https://edge-mesh.korenet.svc.cluster.local"
+              value: "http://banking-module.korenet.svc.cluster.local:80"
+            # EDGE unset — 56 edge agents each probed at their own
+            # registered endpoint (edge-*-*.korenet.svc.cluster.local:80)
             - name: Estate__CARDGW__BaseUrl
-              value: "https://korecardgateway.korenet.svc.cluster.local"
+              value: "http://korecardgateway.default.svc.cluster.local:8080"
             - name: Estate__JPMGW__BaseUrl
-              value: "https://kore-jpm-gateway-v2.korenet.svc.cluster.local"
+              value: "http://kore-jpm-gateway-v2.korenet.svc.cluster.local:8080"
             - name: Estate__ETERNALGW__BaseUrl
-              value: "https://eternal-gateway.kore-gateway.svc.cluster.local"
+              value: "http://eternal-gateway.kore-gateway.svc.cluster.local:80"
             - name: Estate__SWIFTGW__BaseUrl
-              value: "https://swift-gateway.korenet.svc.cluster.local"
+              value: "http://swift-gateway.default.svc.cluster.local:8080"
             - name: Estate__REGGW__BaseUrl
-              value: "https://regulatory-gateway.korenet.svc.cluster.local"
+              value: "http://korenet-regulatory-gateway.default.svc.cluster.local:80"
             - name: Estate__KOREPIPELINE__BaseUrl
-              value: "https://korepipeline.korenet.svc.cluster.local"
+              value: "http://korepipeline.default.svc.cluster.local:80"
             - name: Estate__KOREPULSE__BaseUrl
-              value: "https://korepulse.korenet.svc.cluster.local"
+              value: "http://korepulse.korenet.svc.cluster.local:8080"
             - name: Estate__KORESETTLEMENT__BaseUrl
-              value: "https://koresettlement.korenet.svc.cluster.local"
+              value: "http://koresettlement.default.svc.cluster.local:80"
             - name: Estate__ATOMIC__BaseUrl
-              value: "https://atomic-settlement.korenet.svc.cluster.local"
+              value: "http://atomic-settlement.default.svc.cluster.local:80"
             - name: Estate__UNISETTLE__BaseUrl
-              value: "https://universal-settlement.korenet.svc.cluster.local"
+              value: "http://universal-settlement.korenet.svc.cluster.local:8080"
             - name: Estate__SETTLEAUTH__BaseUrl
-              value: "https://settlement-authority.korenet.svc.cluster.local"
+              value: "http://settlement-authority.korenet.svc.cluster.local:80"
             - name: Estate__SETTLECLEAR__BaseUrl
-              value: "https://settlement-clearing.korenet.svc.cluster.local"
+              value: "http://korenet-settlement-clearing.default.svc.cluster.local:80"
             - name: Estate__PAYRECON__BaseUrl
-              value: "https://paymentreconciliation.korenet.svc.cluster.local"
+              value: "http://paymentreconciliation.korenet.svc.cluster.local:80"
             - name: Estate__RECON__BaseUrl
-              value: "https://reconciliation.korenet.svc.cluster.local"
+              value: "http://korenet-akskoreneet-reconciliation-cron.korenet.svc.cluster.local:80"
             - name: Estate__CORRIDOR__BaseUrl
-              value: "https://korenet-corridor-management.korenet.svc.cluster.local"
+              value: "http://korenet-akskoreneet-corridor-management.korenet.svc.cluster.local:80"
             - name: Estate__TOGGLES__BaseUrl
-              value: "https://togglemanagement.korenet.svc.cluster.local"
+              value: "http://togglemanagement.default.svc.cluster.local:80"
             - name: Estate__KOREVAULT__BaseUrl
-              value: "https://korevault.korenet.svc.cluster.local"
+              value: "http://korevault.default.svc.cluster.local:8080"
             - name: Estate__CARDVAULT__BaseUrl
-              value: "https://cardtokenvault.korenet.svc.cluster.local"
+              value: "http://cardtokenvault.default.svc.cluster.local:80"
             - name: Estate__KIPVAULT__BaseUrl
-              value: "https://vault.kip-system.svc.cluster.local"
+              value: "http://vault.kip-system.svc.cluster.local:8200"
+            - name: Estate__AZVAULT__BaseUrl
+              value: "https://korenet-genesis-hsm.vault.azure.net"
             - name: Estate__CTRLPLANE__BaseUrl
-              value: "https://benjii-controlplane.korenet.svc.cluster.local"
+              value: "http://benjii-controlplane.default.svc.cluster.local:80"
             - name: Estate__ARGOCD__BaseUrl
-              value: "https://argocd-server.argocd.svc.cluster.local"
+              value: "https://argocd-server.argocd.svc.cluster.local:443"
             - name: Estate__KOREMESH__BaseUrl
-              value: "https://koremesh.korenet.svc.cluster.local"
+              value: "http://koremesh.korenet.svc.cluster.local:80"
             - name: Estate__GLOBALMESH__BaseUrl
-              value: "https://globalmesh.korenet.svc.cluster.local"
+              value: "http://globalmesh.korenet.svc.cluster.local:5023"
             - name: Estate__SATMESH__BaseUrl
-              value: "https://satellitemesh.korenet.svc.cluster.local"
+              value: "http://satellitemesh.default.svc.cluster.local:80"
             - name: Estate__COMPMESH__BaseUrl
-              value: "https://mcp-compliance-mesh.korenet.svc.cluster.local"
+              value: "http://mcp-compliance-mesh.default.svc.cluster.local:80"
             - name: Estate__KG__BaseUrl
-              value: "https://omega10-enterprise-knowledge-graph.korenet.svc.cluster.local"
-            - name: Estate__EDGEGRAPH__BaseUrl
-              value: "https://edge-graph.korenet.svc.cluster.local"
+              value: "http://omega10-enterprise-knowledge-graph.default.svc.cluster.local:80"
             - name: Estate__SENTINEL__BaseUrl
-              value: "https://sentinel.korenet.svc.cluster.local"
+              value: "http://sentinel.default.svc.cluster.local:8080"
             - name: Estate__MONITORING__BaseUrl
-              value: "https://monitoring.korenet.svc.cluster.local"
+              value: "http://korenet-akskoreneet-monitoring.korenet.svc.cluster.local:5029"
             - name: Estate__KOREID__BaseUrl
-              value: "https://koreid.korenet.svc.cluster.local"
+              value: "http://koreid.default.svc.cluster.local:80"
             - name: Estate__LICK__BaseUrl
-              value: "https://lick-controller.kip-system.svc.cluster.local"
+              value: "http://lick-controller.kip-system.svc.cluster.local:8080"
             - name: Messaging__EventGridTopic
               value: "korenet-grid.eastus-1.eventgrid.azure.net"
           resources:
