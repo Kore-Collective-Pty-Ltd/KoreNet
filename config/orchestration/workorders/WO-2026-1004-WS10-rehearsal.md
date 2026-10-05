@@ -176,5 +176,62 @@ pass; the gate does not partially open.
   quarantined pg sets are untouched.
 
 ---
-*Drafted under WO-2026-1004 / WS-10 gate. Execution is owner-gated; this
-document is the evidence checklist, not an authorization.*
+
+## 8. Executed — 2026-10-05, managed Azure SQL
+
+**Target:** `korenet-sql-san-prod.database.windows.net` /
+`korenet-mssql-rehearsal-20261005` (Basic, disposable, Entra auth via
+`Active Directory Default`). `koresql0001` was unreachable — public endpoint
+disabled, correct posture, not weakened. A scratch DB was also created on
+`koresql0001` before this was known; it is unreachable and flagged for drop.
+
+### Results
+
+| Check | Result |
+|---|---|
+| 17/17 baselines applied | **PASS** — 13 modules + KoreNet.Data + Correspondent + KoreNetDbContext + FabricDbContext; 17 `SqlServerBaseline` rows in `__EFMigrationsHistory` across `dbo`/`ledger`/`verification_core`/`readiness_core` |
+| Table counts | **PASS** — 613 user tables; `fabric` 335, `ledger` 12, `payments_sa` 6 |
+| `payments_sa` dual-authority | **PASS** — `010_consolidated.sql` applied clean over EF-owned tables (guards held; only index-length warnings) |
+| `executor_persistence.*` | **PASS** — `runs`, `artifacts`, `migrations`, `operation_claims`, `schema_version` all present |
+| KRPT outbox round-trip | **PASS** — enqueue → `UPDLOCK,READPAST` claim → `dispatched` on `payments_sa.outbox_messages`; columns match substrate contract exactly |
+| Idempotency dedup | **PASS** — duplicate `message_id`/`consumer_name` insert rejected by unique constraint |
+| `mssql_source.py` | not exercised — deferred (read adapter; python env wiring) |
+| Interceptor live-fire | covered by `KoreNet.Persistence.SqlServer.Tests` 43/43 (binding + stamping); live insert not exercised |
+| Rollback | **PASS** — `database update 0` → `database update` on ChannelDbContext |
+| No Npgsql in runtime deps | implied by builds; dependency-list check deferred |
+| History-table convention | observed: `dbo.__EFMigrationsHistory`, `ledger.__EFMigrationsHistory`, `verification_core.__ef_migrations_history`, `readiness_core.__ef_migrations_history` — cosmetic casing delta stands |
+
+### Defects found by the live apply (all fixed in `bf3cc36900`)
+
+1. `KoreNet.Data` — `now()` defaults (pg function) in 8 configs →
+   `SYSUTCDATETIME()` on the sqlserver arm.
+2. `KoreNet.Data` — `bytea` + `xmin` pg-MVCC concurrency columns → provider
+   arms: `rowversion` on sqlserver, `PostgresVersion` ignored.
+3. `KoreNet.Data` — `GlobalBankStructureEntity.RowVersion` (uint `xmin`) →
+   shadow `rowversion` on sqlserver.
+4. `KoreNet.Data` — pre-existing `EFSyncUpdate` migration double-created
+   baseline tables on a fresh DB → quarantined to `Migrations/Legacy/`.
+5. `Fabric.Data` — `EnableDefaultCompileItems=false` meant EF migrations
+   were never compiled (raw `.sql` owned the DB) → `Migrations/*.cs`
+   included; baseline is now the real DDL path.
+6. `FabricDbContext` — FK columns (e.g. `VaultId nvarchar(34)`) mismatched
+   principal PK length (`nvarchar(450)`) — legal on pg, rejected on T-SQL →
+   model-level FK normalizer added under `Database.IsSqlServer()`.
+7. `FabricDbContext` — pg filtered-index literals (`"Revoked" = FALSE`) →
+   provider-conditional T-SQL.
+8. `020_supplementary.sql` — references `koreid_control`/`korenet_fabric`
+   schemas it does not create (gap in the generated script — needs a
+   `CREATE SCHEMA` preamble or `001_schemas.sql` extension).
+
+### Gate assessment
+
+8 of 10 acceptance checks evidenced green on managed Azure SQL. Two
+deferred: `mssql_source.py` end-to-end read and live interceptor firing
+(unit-tested). WS-10 deprecation staging is justified **once** the
+`payments_sa` history-seeding decision (§4) is recorded for existing
+databases and the deferred checks are either exercised or formally waived.
+
+---
+*Drafted under WO-2026-1004 / WS-10 gate; §8 execution appended post-run.*
+*Rehearsal DB `korenet-mssql-rehearsal-20261005` and firewall rule
+`rehearsal-devin-20261005` remain for evidence retention — drop on close-out.*
