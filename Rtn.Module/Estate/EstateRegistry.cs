@@ -25,7 +25,9 @@ namespace Rtn.Module.Estate
         string Terminal,        // terminal id on rails
         string Namespace,       // observed k8s namespace (or "azure"/"core")
         IReadOnlySet<string> Carries,
-        string Evidence         // "rest:<env>" | "grpc:<svc>" | "bus:<topic>" | "chain:<id>" | "none"
+        string Evidence,        // "rest:<env>" | "grpc:<svc>" | "bus:<topic>" | "rpc:<env>" | "chain:<id>" | "none"
+        string Svc = ""         // verified k8s service "<name>.<ns>:<port>"
+                              // (2026-10 live sweep) — empty = derive
     );
 
     public static class EstateRegistry
@@ -57,8 +59,64 @@ namespace Rtn.Module.Estate
 
         private static EstateComponent C(string name, ComponentKind kind,
             string terminal, string ns, IReadOnlySet<string> carries,
-            string evidence = "none") =>
-            new(name, kind, terminal, ns, carries, evidence);
+            string evidence = "none", string svc = "") =>
+            new(name, kind, terminal, ns, carries, evidence, svc);
+
+        /// <summary>Endpoints verified by the 2026-10-06 live in-cluster
+        /// sweep where naive "name.namespace:80" derivation is wrong.</summary>
+        private static readonly IReadOnlyDictionary<string, string> VerifiedSvc =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["atomic-settlement"] = "atomic-settlement.default:80",
+                ["bank-dashboard"] = "bank-dashboard.default:80",
+                ["bank-node"] = "bank-node.korenet:8080",
+                ["bank-onboarding"] = "bank-onboarding.korenet:8080",
+                ["banking-portal"] = "banking-portal.default:8080",
+                ["emirates-islamic-bank-module"] = "emirates-islamic-bank-module.default:80",
+                ["fnb-edge"] = "fnb-edge.korenet:8080",
+                ["globalmesh"] = "globalmesh.korenet:5023",
+                ["kore-jpm-gateway-v2"] = "kore-jpm-gateway-v2.korenet:8080",
+                ["kore-jpm-ledger-oracle"] = "kore-jpm-ledger-oracle.korenet:8080",
+                ["kore-reconcile"] = "korenet-kore-reconcile.default:8080",
+                ["korecardgateway"] = "korecardgateway.default:8080",
+                ["korechain-api"] = "korechain-api.korenet:8080",
+                ["korechain-orchestration"] = "korenet-korechain-orchestration.default:80",
+                ["koreid-bank-settlement-control"] = "koreid-bank-settlement-control.default:8080",
+                ["korenet-togglemanagement"] = "korenet-togglemanagement.default:80",
+                ["koreoracle"] = "koreoracle.korenet:8080",
+                ["korepulse"] = "korepulse.korenet:8080",
+                ["koresettlement"] = "koresettlement.default:80",
+                ["korevault"] = "korevault.default:8080",
+                ["korevault-master"] = "korevault-master.default:80",
+                ["ledger-core"] = "ledger-core.default:80",
+                ["lick-controller"] = "lick-controller.kip-system:8080",
+                ["morrisonbank"] = "morrisonbank.default:8080",
+                ["regulatory-gateway"] = "korenet-regulatory-gateway.default:80",
+                ["sentinel"] = "sentinel.default:8080",
+                ["sentinel-enforce"] = "korenet-sentinel-enforce.default:80",
+                ["sentinel-ledger-finality"] = "sentinel-ledger-finality.korenet:8080",
+                ["sentinel-persona"] = "sentinel-persona.default:80",
+                ["settlement-clearing"] = "korenet-settlement-clearing.default:80",
+                ["sre-monitoring"] = "sre-monitoring.korenet:8080",
+                ["swift-gateway"] = "swift-gateway.default:8080",
+                ["universal-settlement"] = "universal-settlement.korenet:8080",
+                // explicit overrides (service name differs / broken default)
+                ["korechain-blockscout"] = "korenet-akskoreneet-korechain-blockscout-backend.korenet:4000",
+                ["standardbank-h2h"] = "standardbank-agent-node.korenet:8080",
+                ["kip-system-vault"] = "vault.kip-system:8200",
+                ["argocd"] = "argocd-server.argocd:443",
+                ["ledger-layers"] = "korenet-akskoreneet-ledger-layers.korenet:80",
+                ["korevault-ledger"] = "korenet-akskoreneet-korevault-ledger.korenet:80",
+                ["bankserv-sa"] = "korenet-akskoreneet-bankserv-sa.korenet:8080",
+                ["reconciliation-cron"] = "korenet-akskoreneet-reconciliation-cron.korenet:80",
+                ["korenet-corridor-management"] = "korenet-akskoreneet-corridor-management.korenet:80",
+                ["globalmesh-dashboard"] = "korenet-akskoreneet-globalmesh-dashboard.korenet:80",
+                ["sentinel-worker"] = "korenet-akskoreneet-sentinel-worker.korenet:8080",
+                ["paylockx-monitor"] = "korenet-akskoreneet-paylockx-monitor.korenet:80",
+                ["monitoring"] = "korenet-akskoreneet-monitoring.korenet:5029",
+                ["koreid"] = "koreid.default:80",
+                ["btc-rpc"] = "btc-rpc.default:80",
+            };
 
         /// <summary>Every edge-*-bank-* deployment in the fleet inventory.</summary>
         private static readonly string[] EdgeDeployments =
@@ -106,7 +164,7 @@ namespace Rtn.Module.Estate
                 C("ledger-core", ComponentKind.Ledger, "LEDGER-CORE", "korenet",
                   All, "rest:LEDGERBRIDGE"),
                 C("ledger-truth", ComponentKind.Ledger, "LEDGER-TRUTH", "korenet",
-                  All, "rest:LEDGERBRIDGE"),
+                  All, "none"),  // 2026-10 sweep: pod listens on no port
                 C("ledger-dashboard", ComponentKind.Ledger, "LEDGER-DASHBOARD",
                   "korenet", Nothing, "rest:LEDGERBRIDGE"),
                 C("ledger-layers", ComponentKind.Ledger, "LEDGER-LAYERS", "korenet",
@@ -151,7 +209,7 @@ namespace Rtn.Module.Estate
                 C("korechain-rpc", ComponentKind.Rpc, "KORECHAIN-RPC", "default",
                   Nothing, "rest:KORECHAIN_RPC"),
                 C("btc-rpc", ComponentKind.Rpc, "BTC-RPC", "default", Nothing,
-                  "rest:BTC_RPC"),
+                  "rpc:BTC_RPC"),
                 C("blockchain-monitor-grpc", ComponentKind.Rpc,
                   "CHAIN-MONITOR-GRPC", "default", Nothing, "grpc:chain-monitor"),
 
@@ -187,7 +245,7 @@ namespace Rtn.Module.Estate
                 C("fnb-edge", ComponentKind.BankAgent, "FNB-EDGE", "korenet",
                   Fiat, "rest:BANKING"),
                 C("kore-bank-artifacts", ComponentKind.BankAgent, "BANK-ARTIFACTS",
-                  "kore-system", Nothing, "rest:BANKING"),
+                  "kore-system", Nothing, "none"),  // batch writer, no listener
                 C("standardbank-h2h", ComponentKind.BankAgent, "STANDARDBANK-H2H",
                   "korenet", Fiat, "rest:BANKING"),
                 C("koreid-bank-settlement-control", ComponentKind.BankAgent,
@@ -271,7 +329,7 @@ namespace Rtn.Module.Estate
                 C("benjii-controlplane", ComponentKind.ControlPlane, "BENJII-CTRL",
                   "default", Nothing, "rest:CTRLPLANE"),
                 C("controlcenter", ComponentKind.ControlPlane, "CONTROL-CENTER",
-                  "default", Nothing, "rest:CTRLPLANE"),
+                  "default", Nothing, "none"),  // worker; frontend serves HTTP
                 C("controlcenter-frontend", ComponentKind.ControlPlane,
                   "CONTROL-CENTER-FE", "default", Nothing, "rest:CTRLPLANE"),
                 C("argocd", ComponentKind.ControlPlane, "ARGOCD", "argocd",
@@ -297,7 +355,7 @@ namespace Rtn.Module.Estate
                 C("omega10-enterprise-knowledge-graph", ComponentKind.Mesh,
                   "KNOWLEDGE-GRAPH", "default", Nothing, "rest:KG"),
                 C("edge-graph", ComponentKind.Mesh, "EDGE-GRAPH", "korenet",
-                  Nothing, "rest:EDGEGRAPH"),
+                  Nothing, "none"),  // no Service published
 
                 // ---- sentinel ------------------------------------------------------------------
                 C("sentinel", ComponentKind.Sentinel, "SENTINEL", "korenet",
@@ -305,9 +363,11 @@ namespace Rtn.Module.Estate
                 C("sentinel-enforce", ComponentKind.Sentinel, "SENTINEL-ENFORCE",
                   "korenet", Nothing, "rest:SENTINEL"),
                 C("sentinel-forceclear-engine", ComponentKind.Sentinel,
-                  "SENTINEL-FORCECLEAR", "sentinel", Nothing, "rest:SENTINEL"),
+                  "SENTINEL-FORCECLEAR", "sentinel", Nothing,
+                  "bus:sentinel.forceclear"),  // worker, no listener
                 C("sentinel-inbound-worker", ComponentKind.Sentinel,
-                  "SENTINEL-INBOUND", "korenet", Nothing, "rest:SENTINEL"),
+                  "SENTINEL-INBOUND", "korenet", Nothing,
+                  "bus:sentinel.inbound"),  // worker, no svc
                 C("sentinel-worker", ComponentKind.Sentinel, "SENTINEL-WORKER",
                   "korenet", Nothing, "rest:SENTINEL"),
                 C("sentinel-persona", ComponentKind.Sentinel, "SENTINEL-PERSONA",
@@ -321,7 +381,7 @@ namespace Rtn.Module.Estate
                 C("sre-monitoring", ComponentKind.Monitor, "SRE-MONITORING",
                   "korenet", Nothing, "rest:MONITORING"),
                 C("autoheal-monitoring", ComponentKind.Monitor, "AUTOHEAL",
-                  "korenet", Nothing, "rest:MONITORING"),
+                  "korenet", Nothing, "none"),  // sweep: no listener
                 C("paylockx-monitor", ComponentKind.Monitor, "PAYLOCKX-MON",
                   "korenet", Nothing, "rest:MONITORING"),
                 C("blockchainmonitor", ComponentKind.Monitor, "CHAIN-MONITOR",
@@ -336,8 +396,21 @@ namespace Rtn.Module.Estate
             foreach (var name in EdgeDeployments)
                 list.Add(C(name, ComponentKind.EdgeAgent, name.ToUpperInvariant(),
                            "korenet", Fiat, "rest:EDGE"));
+            for (var i = 0; i < list.Count; i++)
+            {
+                var c = list[i];
+                if (c.Svc.Length == 0 &&
+                    VerifiedSvc.TryGetValue(c.Name, out var v))
+                    list[i] = c with { Svc = v };
+            }
             return list;
         }
+
+        /// <summary>In-cluster endpoint "name.ns:port" — the verified
+        /// svc override, else derived from the component name+namespace.</summary>
+        public static string ServiceFqdn(EstateComponent c,
+            string defaultPort = "80") =>
+            c.Svc.Length > 0 ? c.Svc : $"{c.Name}.{c.Namespace}:{defaultPort}";
 
         /// <summary>Rail name per component class.</summary>
         public static readonly IReadOnlyDictionary<ComponentKind, string> RailNames =

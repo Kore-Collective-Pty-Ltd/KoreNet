@@ -251,46 +251,60 @@ namespace Rtn.Module.Services
             "/status/{0}",
         };
 
-        private readonly Dictionary<string, string> _bases = new();
+        private readonly Dictionary<string, List<string>> _bases = new(
+            StringComparer.OrdinalIgnoreCase);
         private readonly ILogger _logger;
 
         public EstateEvidenceSource(IConfiguration config,
             ILogger<EstateEvidenceSource> logger)
         {
             _logger = logger;
-            var tags = Estate.EstateRegistry.Components
-                .Where(c => c.Evidence.StartsWith("rest:", StringComparison.Ordinal))
-                .Select(c => c.Evidence[5..]);
-            foreach (var tag in tags.Distinct(StringComparer.OrdinalIgnoreCase))
+            // {tag: [base,...]} — Estate:<TAG>:BaseUrl config wins; else
+            // each component's verified in-cluster service endpoint.
+            // Multiple components may share a tag (56 edge agents on EDGE).
+            foreach (var c in Estate.EstateRegistry.Components
+                         .Where(c => c.Evidence.StartsWith(
+                             "rest:", StringComparison.Ordinal)))
             {
+                var tag = c.Evidence[5..];
                 var b = config[$"Estate:{tag}:BaseUrl"];
-                if (!string.IsNullOrEmpty(b))
-                    _bases[tag.ToLowerInvariant()] = b.TrimEnd('/');
+                var base_ = !string.IsNullOrEmpty(b)
+                    ? b.TrimEnd('/')
+                    : c.Namespace == "azure"
+                        ? null   // vault.azure.net — env override only
+                        : $"http://{Estate.EstateRegistry.ServiceFqdn(c)}";
+                if (base_ is null) continue;
+                if (!_bases.TryGetValue(tag, out var list))
+                    _bases[tag] = list = new();
+                if (!list.Contains(base_)) list.Add(base_);
             }
         }
 
         public async Task<List<string>> CorroborateAsync(ConfirmationClaim claim)
         {
             if (string.IsNullOrEmpty(claim.Reference)) return new();
-            foreach (var (tag, b) in _bases)
+            foreach (var (tag, bases) in _bases)
             {
-                foreach (var path in StatusPaths)
+                foreach (var b in bases)
                 {
-                    FleetBridgeEvidenceSource.Json? data;
-                    try
+                    foreach (var path in StatusPaths)
                     {
-                        data = await Http.GetFromJsonAsync<FleetBridgeEvidenceSource.Json>(
-                            b + string.Format(path, claim.Reference));
+                        FleetBridgeEvidenceSource.Json? data;
+                        try
+                        {
+                            data = await Http.GetFromJsonAsync<FleetBridgeEvidenceSource.Json>(
+                                b + string.Format(path, claim.Reference));
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogDebug(ex, "estate probe {Tag} failed", tag);
+                            break;
+                        }
+                        if (data is null) continue;
+                        var refs = FleetBridgeEvidenceSource.Interpret(tag, claim, data);
+                        if (refs.Count > 0) return refs;
+                        if (data.Status is not null) break;
                     }
-                    catch (Exception ex)
-                    {
-                        _logger.LogDebug(ex, "estate probe {Tag} failed", tag);
-                        break;
-                    }
-                    if (data is null) continue;
-                    var refs = FleetBridgeEvidenceSource.Interpret(tag, claim, data);
-                    if (refs.Count > 0) return refs;
-                    if (data.Status is not null) break;
                 }
             }
             return new();
