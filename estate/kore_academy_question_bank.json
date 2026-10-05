@@ -1,10 +1,10 @@
 {
  "schema": "korenet.academy-question-bank/v1",
- "generated": "2026-10-05T21:49:26.620226+00:00",
+ "generated": "2026-10-05T22:35:42.889542+00:00",
  "counts": {
   "total": 2775,
-  "curatedApproved": 1,
-  "staleApprovals": 1,
+  "curatedApproved": 0,
+  "staleApprovals": 0,
   "byType": {
    "case-study": 2,
    "fill-in": 185,
@@ -99,15 +99,10 @@
    ],
    "version": "v1",
    "generated": true,
-   "curationState": "CURATED_APPROVED",
-   "examEligible": true,
+   "curationState": "GENERATED_NEEDS_REVIEW",
+   "examEligible": false,
    "fingerprint": "7bdc57d649543fe6ed616b8f67bf3291a78e9218",
-   "signature": "11deacc476926a42",
-   "curation": {
-    "reviewer": "TEST",
-    "decidedAt": "2026-10-05T00:00:00Z",
-    "note": null
-   }
+   "signature": "11deacc476926a42"
   },
   {
    "questionId": "KAQ-0002-KAC-CAPSTONE-MASTER-ARCHITECT",
@@ -134,7 +129,7 @@
    ],
    "version": "v1",
    "generated": true,
-   "curationState": "CURATED_STALE_APPROVAL",
+   "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
    "fingerprint": "3300e1807c74f7ea669f67e799d1e2fe61e2b65c",
    "signature": "35831464639ca4ba"
@@ -840,9 +835,9 @@
    "stem": "Which estate category does 'WCF-Integration' (module) belong to?",
    "options": [
     "application",
+    "component",
     "evidence",
-    "capability",
-    "academy"
+    "capability"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for WCF-Integration.",
@@ -855,7 +850,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "2301b8ebf2b3da5a5054d4b4828fe35abb445b1a",
+   "fingerprint": "65e1d9f7b29b03e710bd9ba50340d1f5d1522a2b",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -1271,9 +1266,9 @@
    "stem": "Which estate category does '_fix_imagepull.py' (utility-script) belong to?",
    "options": [
     "application",
-    "component",
+    "academy",
     "platform",
-    "evidence"
+    "component"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for _fix_imagepull.py.",
@@ -1286,7 +1281,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e3a9a41533b5966f3b90cff2cc55a01b91f3fc9a",
+   "fingerprint": "7d87b7a4d55f5788dcae7dae1842bb86a5951cf1",
    "signature": "764cd69679de0905"
   },
   {
@@ -1667,9 +1662,9 @@
    ],
    "stem": "Which estate category does 'execute_5m_transfers_with_production_jwt_secret.py' (utility-script) belong to?",
    "options": [
-    "evidence",
     "component",
-    "documentation",
+    "academy",
+    "infrastructure",
     "application"
    ],
    "answer": "payment",
@@ -1683,7 +1678,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "9477027dd7909a1c0d1ede523e00830e0763eaa9",
+   "fingerprint": "1e071307491ae198869155866ddcd61ff8ee6c44",
    "signature": "764cd69679de0905"
   },
   {
@@ -2064,9 +2059,9 @@
    ],
    "stem": "Which estate category does 'system_capacity_v2_r62' (python-component) belong to?",
    "options": [
+    "academy",
+    "documentation",
     "component",
-    "infrastructure",
-    "evidence",
     "platform"
    ],
    "answer": "platform",
@@ -2080,7 +2075,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "cd0107231716d26fca38c4f6eff36c3edcbd9090",
+   "fingerprint": "610faca187f23b0051ae7664911ec23b76d21664",
    "signature": "786e4c44da861af3"
   },
   {
@@ -2462,9 +2457,9 @@
    "stem": "Which estate category does 'Rails.Module' (module) belong to?",
    "options": [
     "application",
-    "documentation",
+    "infrastructure",
     "platform",
-    "academy"
+    "capability"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for Rails.Module.",
@@ -2477,7 +2472,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "80d071ce8a39be8e3aecc5c701b393a1a4347a08",
+   "fingerprint": "23a8136b6164cb4853ce36431e755950126aa87b",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -3311,9 +3306,9 @@
    "stem": "Which estate category does 'execute_deutsche_bank_sovereign_vault_2t_eur.py' (utility-script) belong to?",
    "options": [
     "application",
-    "academy",
-    "documentation",
-    "evidence"
+    "capability",
+    "infrastructure",
+    "component"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for execute_deutsche_bank_sovereign_vault_2t_eur.py.",
@@ -3326,7 +3321,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "10790aa8124888885021c2049b627a759ca26f26",
+   "fingerprint": "297e2131189e40a3d38010c78d93eb6d39b2c191",
    "signature": "764cd69679de0905"
   },
   {
@@ -3741,10 +3736,10 @@
    ],
    "stem": "Which estate category does 'system_cluster_health_r158' (python-component) belong to?",
    "options": [
-    "infrastructure",
-    "capability",
+    "documentation",
     "evidence",
-    "component"
+    "component",
+    "academy"
    ],
    "answer": "monitoring-observability",
    "explanation": "The registry records category 'monitoring-observability' for system_cluster_health_r158.",
@@ -3757,7 +3752,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "ea57ce6d1842b5185abd3334d4da3e0399cb36f4",
+   "fingerprint": "46181c7d5c2f3bdfb73fde17c935f52915d63ce3",
    "signature": "786e4c44da861af3"
   },
   {
@@ -4138,10 +4133,10 @@
    ],
    "stem": "Which estate category does '_run_qsl.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
-    "academy",
+    "documentation",
+    "capability",
     "application",
-    "component"
+    "academy"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for _run_qsl.py.",
@@ -4154,7 +4149,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "6d270d4326f5b6f9b9aa6cf325bccb76b8f3088f",
+   "fingerprint": "5fa69881fe040aacdd78af08c5a43e6a74f66380",
    "signature": "764cd69679de0905"
   },
   {
@@ -4535,10 +4530,10 @@
    ],
    "stem": "Which estate category does 'execute_absa_ghana_10m_cyberdyn_emergency_relief.py' (utility-script) belong to?",
    "options": [
-    "evidence",
+    "component",
     "platform",
     "application",
-    "capability"
+    "evidence"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for execute_absa_ghana_10m_cyberdyn_emergency_relief.py.",
@@ -4551,7 +4546,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "f83eb660e5f62fe488fd7c20ef27a4d2cc8e52b0",
+   "fingerprint": "b05112afe741a02098acf4c7f7a2635892b94fad",
    "signature": "764cd69679de0905"
   },
   {
@@ -4932,9 +4927,9 @@
    ],
    "stem": "Which estate category does 'orchestrate_omega_ecosystem.py' (utility-script) belong to?",
    "options": [
-    "documentation",
-    "academy",
     "infrastructure",
+    "capability",
+    "documentation",
     "sovereign"
    ],
    "answer": "sovereign",
@@ -4948,7 +4943,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "8a1a7113632bd295803d42e7e14cc2e5c923c559",
+   "fingerprint": "1e95dcc09cb864f640edec27979f883d381c4863",
    "signature": "764cd69679de0905"
   },
   {
@@ -5717,10 +5712,10 @@
    ],
    "stem": "Which estate category does 'sovereign_gate' (python-component) belong to?",
    "options": [
-    "component",
     "academy",
+    "capability",
     "sovereign",
-    "documentation"
+    "infrastructure"
    ],
    "answer": "sovereign",
    "explanation": "The registry records category 'sovereign' for sovereign_gate.",
@@ -5733,7 +5728,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "66f0d1a8d0171b78ce86308a5d072b00d0c5b5db",
+   "fingerprint": "56b376778f1283ed5646f193375168eef64fee64",
    "signature": "786e4c44da861af3"
   },
   {
@@ -6148,10 +6143,10 @@
    ],
    "stem": "Which estate category does 'create_abn_amro_sovereign_perpetual_vault_kore_collective.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
+    "documentation",
     "application",
-    "capability",
-    "component"
+    "evidence",
+    "academy"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for create_abn_amro_sovereign_perpetual_vault_kore_collective.py.",
@@ -6164,7 +6159,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "6df225ee26f045e9095979fd6b8d12773b813fc6",
+   "fingerprint": "63a9e6102394a125c61d96849ec64b3f34b0dd44",
    "signature": "764cd69679de0905"
   },
   {
@@ -6254,7 +6249,7 @@
     "False"
    ],
    "answer": "False",
-   "explanation": "Registry states for compliance_dashboard: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SOURCE_VERIFIED, SYNTAX_VERIFIED.",
+   "explanation": "Registry states for compliance_dashboard: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SOURCE_VERIFIED, SYNTAX_VERIFIED.",
    "tags": [
     "architect",
     "compliance-enforcement-sovereignty",
@@ -6545,10 +6540,10 @@
    ],
    "stem": "Which estate category does 'RB-GENESIS-BURN-500T-001.py' (runbook) belong to?",
    "options": [
+    "academy",
     "component",
     "evidence",
-    "capability",
-    "academy"
+    "capability"
    ],
    "answer": "sovereign",
    "explanation": "The registry records category 'sovereign' for RB-GENESIS-BURN-500T-001.py.",
@@ -6942,10 +6937,10 @@
    ],
    "stem": "Which estate category does 'omega40' (service-app) belong to?",
    "options": [
-    "documentation",
     "infrastructure",
+    "documentation",
     "application",
-    "academy"
+    "capability"
    ],
    "answer": "sovereign",
    "explanation": "The registry records category 'sovereign' for omega40.",
@@ -6958,7 +6953,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "0ab7e862b8339ae117754c3af50f764dcf8d4d74",
+   "fingerprint": "946bc2ab439ef428a7598c302de88ed9bc7b58e5",
    "signature": "e4e9289293b05dcc"
   },
   {
@@ -7340,9 +7335,9 @@
    "stem": "Which estate category does 'payment_compliance_cert_r293' (python-component) belong to?",
    "options": [
     "application",
-    "infrastructure",
+    "documentation",
     "compliance",
-    "component"
+    "academy"
    ],
    "answer": "compliance",
    "explanation": "The registry records category 'compliance' for payment_compliance_cert_r293.",
@@ -7355,7 +7350,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "f3ba183ea1bd161aef1070e564409f7f2b7ec76f",
+   "fingerprint": "ab0564338c558fd542e99149da825552006a25aa",
    "signature": "786e4c44da861af3"
   },
   {
@@ -8190,10 +8185,10 @@
    ],
    "stem": "Which estate category does 'payment_sanctions_list_manager_r266' (python-component) belong to?",
    "options": [
-    "capability",
-    "academy",
     "evidence",
-    "documentation"
+    "capability",
+    "component",
+    "infrastructure"
    ],
    "answer": "compliance",
    "explanation": "The registry records category 'compliance' for payment_sanctions_list_manager_r266.",
@@ -8206,7 +8201,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "5f812ecd1ee8587f27d96ac1cf5ba57632bb5008",
+   "fingerprint": "b4949451273934699f6205e684113233a9db8784",
    "signature": "786e4c44da861af3"
   },
   {
@@ -8588,9 +8583,9 @@
    "stem": "Which estate category does '_sovereign_incluster.py' (utility-script) belong to?",
    "options": [
     "sovereign",
-    "component",
-    "documentation",
-    "capability"
+    "academy",
+    "infrastructure",
+    "evidence"
    ],
    "answer": "sovereign",
    "explanation": "The registry records category 'sovereign' for _sovereign_incluster.py.",
@@ -8603,7 +8598,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "16f311e45ee0e260b15508dc506a806c35c03f8e",
+   "fingerprint": "a9961e74251b4786eb954bdf3eefccc022f67b98",
    "signature": "764cd69679de0905"
   },
   {
@@ -9018,10 +9013,10 @@
    ],
    "stem": "Which estate category does 'generate_wells_fargo_kyc_pack.py' (utility-script) belong to?",
    "options": [
-    "component",
-    "capability",
+    "academy",
+    "evidence",
     "compliance",
-    "documentation"
+    "infrastructure"
    ],
    "answer": "compliance",
    "explanation": "The registry records category 'compliance' for generate_wells_fargo_kyc_pack.py.",
@@ -9034,7 +9029,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "f2eff23fac101658e05182da5335a6c45037aefa",
+   "fingerprint": "a6aedf5b472aa5e63b898fe92d2700130c8eaaf6",
    "signature": "764cd69679de0905"
   },
   {
@@ -9415,10 +9410,10 @@
    ],
    "stem": "Which estate category does 'tenant_compliance_omnibus_r201' (python-component) belong to?",
    "options": [
-    "capability",
+    "evidence",
     "compliance",
-    "documentation",
-    "academy"
+    "infrastructure",
+    "capability"
    ],
    "answer": "compliance",
    "explanation": "The registry records category 'compliance' for tenant_compliance_omnibus_r201.",
@@ -9431,7 +9426,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "0ab50a766906472c0986be58f2433874b90f519e",
+   "fingerprint": "53c355f24a85b81b7148a1140da6eb30240261e5",
    "signature": "786e4c44da861af3"
   },
   {
@@ -9846,10 +9841,10 @@
    ],
    "stem": "Which estate category does 'credit_risk_assessor_r162' (python-component) belong to?",
    "options": [
-    "capability",
-    "component",
     "evidence",
-    "academy"
+    "academy",
+    "component",
+    "capability"
    ],
    "answer": "fraud-risk",
    "explanation": "The registry records category 'fraud-risk' for credit_risk_assessor_r162.",
@@ -10664,8 +10659,8 @@
    "stem": "Which estate category does 'KoreNet.Governance' (module) belong to?",
    "options": [
     "application",
+    "evidence",
     "capability",
-    "academy",
     "platform"
    ],
    "answer": "platform",
@@ -10679,7 +10674,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "bb08543412d1fed1cc724a02186d3115531db879",
+   "fingerprint": "83880c5b335804758e86667e1a734e5cf0fc4cbb",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -11094,10 +11089,10 @@
    ],
    "stem": "Which estate category does 'tenant_security_compliance_r159' (python-component) belong to?",
    "options": [
-    "evidence",
-    "academy",
+    "component",
+    "capability",
     "security",
-    "documentation"
+    "infrastructure"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for tenant_security_compliance_r159.",
@@ -11110,7 +11105,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "ca343138ea328b4475ad6ef2ad84c5c270205dd7",
+   "fingerprint": "9b5b2106dbc767665e84d6acfe1b24c37a33a681",
    "signature": "786e4c44da861af3"
   },
   {
@@ -11491,10 +11486,10 @@
    ],
    "stem": "Which estate category does 'compliance_proof' (python-component) belong to?",
    "options": [
-    "documentation",
-    "application",
     "infrastructure",
-    "academy"
+    "application",
+    "documentation",
+    "capability"
    ],
    "answer": "compliance",
    "explanation": "The registry records category 'compliance' for compliance_proof.",
@@ -11507,7 +11502,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "8fb44b5862d26b2c4e36602d017170f4fa403dcd",
+   "fingerprint": "505aeba740ef93e4e887c8bfa12e8ed07ccd43ad",
    "signature": "786e4c44da861af3"
   },
   {
@@ -11888,10 +11883,10 @@
    ],
    "stem": "Which estate category does 'api_endpoint_governance_r160' (python-component) belong to?",
    "options": [
-    "infrastructure",
-    "api",
     "documentation",
-    "component"
+    "api",
+    "infrastructure",
+    "academy"
    ],
    "answer": "api",
    "explanation": "The registry records category 'api' for api_endpoint_governance_r160.",
@@ -11904,7 +11899,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "a33a27693a852f59f4bb95ef0bdaf773120a138d",
+   "fingerprint": "b612b6faab41151fa4f2bd6637b0651bbb7d186c",
    "signature": "786e4c44da861af3"
   },
   {
@@ -12285,10 +12280,10 @@
    ],
    "stem": "Which estate category does 'payment_cameroon_compliance_cert_r306' (python-component) belong to?",
    "options": [
-    "evidence",
-    "compliance",
     "component",
-    "infrastructure"
+    "compliance",
+    "academy",
+    "documentation"
    ],
    "answer": "compliance",
    "explanation": "The registry records category 'compliance' for payment_cameroon_compliance_cert_r306.",
@@ -12301,7 +12296,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "361c7ccb34109ee3f1acb061bb205a1814d7be7c",
+   "fingerprint": "d440d216d40a79fea8bf8a47d0a3c313868caa38",
    "signature": "786e4c44da861af3"
   },
   {
@@ -13137,9 +13132,9 @@
    "stem": "Which estate category does 'tenant_model_risk_v2_portal_r494' (python-component) belong to?",
    "options": [
     "application",
-    "academy",
     "capability",
-    "component"
+    "evidence",
+    "academy"
    ],
    "answer": "fraud-risk",
    "explanation": "The registry records category 'fraud-risk' for tenant_model_risk_v2_portal_r494.",
@@ -13152,7 +13147,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "c510f82ad3d2e5db2292a532766c693fc7ea2f0e",
+   "fingerprint": "90ae51afb7d700cc1a6b3140ef5b64ff73a1a2d6",
    "signature": "786e4c44da861af3"
   },
   {
@@ -13533,8 +13528,8 @@
    ],
    "stem": "Which estate category does 'korenation_sovereignty_orchestrator' (python-component) belong to?",
    "options": [
-    "component",
-    "capability",
+    "academy",
+    "evidence",
     "application",
     "sovereign"
    ],
@@ -13549,7 +13544,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "a2203a3952123e9dc8f776e1c8c6356ee359e593",
+   "fingerprint": "9241333a1dabf38f845ffb93f3e9b769d9268b5a",
    "signature": "786e4c44da861af3"
   },
   {
@@ -13931,9 +13926,9 @@
    "stem": "Which estate category does 'credit_risk_assessor_r162' (python-component) belong to?",
    "options": [
     "fraud-risk",
-    "component",
-    "documentation",
-    "evidence"
+    "academy",
+    "infrastructure",
+    "component"
    ],
    "answer": "fraud-risk",
    "explanation": "The registry records category 'fraud-risk' for credit_risk_assessor_r162.",
@@ -13946,7 +13941,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "0479c0ee40933e4630e00c044174b3201d8dcaf4",
+   "fingerprint": "c7fbc4fc204aa2fe1c2787dd94dfd9ad6fa4676d",
    "signature": "786e4c44da861af3"
   },
   {
@@ -14327,10 +14322,10 @@
    ],
    "stem": "Which estate category does 'governance' (module) belong to?",
    "options": [
-    "capability",
     "evidence",
-    "academy",
-    "component"
+    "component",
+    "capability",
+    "academy"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for governance.",
@@ -14724,10 +14719,10 @@
    ],
    "stem": "Which estate category does 'tenant_compliance_training_tracker_r122' (python-component) belong to?",
    "options": [
-    "academy",
+    "capability",
     "application",
     "academy-training",
-    "capability"
+    "evidence"
    ],
    "answer": "academy-training",
    "explanation": "The registry records category 'academy-training' for tenant_compliance_training_tracker_r122.",
@@ -14740,7 +14735,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "fa3368e037264a5bd852b35aa0d3c9c1d732f4c4",
+   "fingerprint": "71dd11e265cb8433618df809db62f971d3f1e2dd",
    "signature": "786e4c44da861af3"
   },
   {
@@ -15609,10 +15604,10 @@
    ],
    "stem": "Which estate category does 'compliance' (module) belong to?",
    "options": [
+    "evidence",
     "capability",
-    "academy",
     "compliance",
-    "component"
+    "academy"
    ],
    "answer": "compliance",
    "explanation": "The registry records category 'compliance' for compliance.",
@@ -15625,7 +15620,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "0603347ad6f63617ab83e927aaec084966c76920",
+   "fingerprint": "3caeeb704a9c5639f44c321a65d2184bf5d70a97",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -16007,8 +16002,8 @@
    "stem": "Which estate category does 'tenant_compliance_alerter_r106' (python-component) belong to?",
    "options": [
     "compliance",
-    "evidence",
-    "documentation",
+    "component",
+    "infrastructure",
     "application"
    ],
    "answer": "compliance",
@@ -16022,7 +16017,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "cb016ae106f7c6259858bd1c86b72e599e654e66",
+   "fingerprint": "abc0380c35c9aa2cd2b666e556fa050b3cc7b222",
    "signature": "786e4c44da861af3"
   },
   {
@@ -16404,8 +16399,8 @@
    "stem": "Which estate category does 'payment_angola_compliance_cert_r306' (python-component) belong to?",
    "options": [
     "compliance",
-    "documentation",
     "infrastructure",
+    "documentation",
     "application"
    ],
    "answer": "compliance",
@@ -16800,9 +16795,9 @@
    ],
    "stem": "Which estate category does 'generate_kore_collective_kyc_2t_jpm.py' (utility-script) belong to?",
    "options": [
-    "academy",
-    "evidence",
-    "documentation",
+    "capability",
+    "component",
+    "infrastructure",
     "application"
    ],
    "answer": "compliance",
@@ -16816,7 +16811,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "405c9848b14f446f0d822d47d941dec96e8ed998",
+   "fingerprint": "c599cd1efaba40160f97df6b4e324e58eb168c30",
    "signature": "764cd69679de0905"
   },
   {
@@ -17231,10 +17226,10 @@
    ],
    "stem": "Which estate category does 'security_compliance.py' (utility-script) belong to?",
    "options": [
-    "documentation",
+    "infrastructure",
+    "academy",
     "component",
-    "evidence",
-    "academy"
+    "capability"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for security_compliance.py.",
@@ -17247,7 +17242,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "8b163e826bfdfdc209f5b529c6661bc16e3625bf",
+   "fingerprint": "489b3cc1285ba8286f9b95d59697cd1ae1dd2e6c",
    "signature": "764cd69679de0905"
   },
   {
@@ -18082,10 +18077,10 @@
    ],
    "stem": "Which estate category does 'generate_leah_silofsky_pack.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
-    "component",
-    "capability",
-    "evidence"
+    "documentation",
+    "academy",
+    "evidence",
+    "component"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for generate_leah_silofsky_pack.py.",
@@ -18098,7 +18093,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "ce2fc73c21fca4f4b50c6fea77e18d41a24e6435",
+   "fingerprint": "917ff82b9b1f6d65ff2d4ead6b7accec21a7d9ef",
    "signature": "764cd69679de0905"
   },
   {
@@ -18513,10 +18508,10 @@
    ],
    "stem": "Which estate category does 'smart_account' (python-component) belong to?",
    "options": [
-    "capability",
-    "application",
     "evidence",
-    "academy"
+    "application",
+    "component",
+    "capability"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for smart_account.",
@@ -18529,7 +18524,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "07d4a8d03baa4cfd2e25820316afe931b9e6f4f1",
+   "fingerprint": "b899da16f2a05ef20348c547fd9440a3301fcd9f",
    "signature": "786e4c44da861af3"
   },
   {
@@ -18910,10 +18905,10 @@
    ],
    "stem": "Which estate category does 'api_response_cache_v3_r61' (python-component) belong to?",
    "options": [
-    "documentation",
+    "infrastructure",
     "application",
-    "evidence",
-    "infrastructure"
+    "component",
+    "documentation"
    ],
    "answer": "api",
    "explanation": "The registry records category 'api' for api_response_cache_v3_r61.",
@@ -18926,7 +18921,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "8a4342243d706f208f5ddf0428ab862bac6014ec",
+   "fingerprint": "b1a0fbf090e355ce9d2cf4eb574bcbadc7f08a31",
    "signature": "786e4c44da861af3"
   },
   {
@@ -19341,10 +19336,10 @@
    ],
    "stem": "Which estate category does 'bic_validator' (python-component) belong to?",
    "options": [
+    "evidence",
     "capability",
     "academy",
-    "component",
-    "infrastructure"
+    "documentation"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for bic_validator.",
@@ -19357,7 +19352,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "232b0848d21bfdd4c25f4a2351acd29fcf8b22b2",
+   "fingerprint": "8190316d457363e9c60353f741a10959a50b0f0a",
    "signature": "786e4c44da861af3"
   },
   {
@@ -19739,9 +19734,9 @@
    "stem": "Which estate category does 'KoreNet.API.Messaging.Tests' (test-project) belong to?",
    "options": [
     "application",
-    "evidence",
-    "academy",
-    "infrastructure"
+    "component",
+    "capability",
+    "documentation"
    ],
    "answer": "api",
    "explanation": "The registry records category 'api' for KoreNet.API.Messaging.Tests.",
@@ -19754,7 +19749,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "156a1e3f131d273a5f33fe1577643fd393be24c4",
+   "fingerprint": "ba3b3a452bfee6f66c6069dc2a8344b999e85ddb",
    "signature": "8c0fe04b5d016773"
   },
   {
@@ -19844,7 +19839,7 @@
     "False"
    ],
    "answer": "True",
-   "explanation": "Registry states for african-ai-engine: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT.",
+   "explanation": "Registry states for african-ai-engine: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT.",
    "tags": [
     "architect",
     "core-platform",
@@ -20556,9 +20551,9 @@
    "stem": "Which estate category does 'tenant_config_rollback_r154' (python-component) belong to?",
    "options": [
     "application",
-    "evidence",
+    "component",
     "platform",
-    "documentation"
+    "infrastructure"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for tenant_config_rollback_r154.",
@@ -20571,7 +20566,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "674c4d88a5c5e321795a57ec1aaa3fef3c018443",
+   "fingerprint": "9e137e6977cb13551f62d9118f733af17382b742",
    "signature": "786e4c44da861af3"
   },
   {
@@ -20952,10 +20947,10 @@
    ],
    "stem": "Which estate category does 'wells_fargo_connector' (python-component) belong to?",
    "options": [
-    "component",
-    "capability",
+    "academy",
+    "evidence",
     "middleware-adapter",
-    "evidence"
+    "component"
    ],
    "answer": "middleware-adapter",
    "explanation": "The registry records category 'middleware-adapter' for wells_fargo_connector.",
@@ -20968,7 +20963,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "837d4920cbac69adbbf7e53bca57466da9fa81b9",
+   "fingerprint": "9bf4ac4b7b5c303043dfb7c17748c986370b5b9d",
    "signature": "786e4c44da861af3"
   },
   {
@@ -21349,10 +21344,10 @@
    ],
    "stem": "Which estate category does 'create_email_screenshot.py' (utility-script) belong to?",
    "options": [
-    "evidence",
-    "academy",
-    "documentation",
-    "infrastructure"
+    "component",
+    "capability",
+    "infrastructure",
+    "documentation"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for create_email_screenshot.py.",
@@ -21365,7 +21360,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "fbc11093970cc49e270565136e988bff964b78fc",
+   "fingerprint": "d4df75af80b1a45118774020a2c5529a2b08831b",
    "signature": "764cd69679de0905"
   },
   {
@@ -21746,10 +21741,10 @@
    ],
    "stem": "Which estate category does 'execute_omega_dual_payments_grpc_fabric.py' (utility-script) belong to?",
    "options": [
-    "capability",
-    "component",
+    "evidence",
+    "academy",
     "application",
-    "academy"
+    "capability"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for execute_omega_dual_payments_grpc_fabric.py.",
@@ -21762,7 +21757,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "d2bf9e135ede1d4d30ba88b607252b4c8f4a1d54",
+   "fingerprint": "c2345f4f002005a29e0862ca537becb6f1ee2511",
    "signature": "764cd69679de0905"
   },
   {
@@ -22211,10 +22206,10 @@
    ],
    "stem": "Which estate category does 'fnb-edge' (service-app) belong to?",
    "options": [
-    "documentation",
+    "infrastructure",
     "edge",
-    "academy",
-    "evidence"
+    "capability",
+    "component"
    ],
    "answer": "edge",
    "explanation": "The registry records category 'edge' for fnb-edge.",
@@ -22227,7 +22222,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "0fd3ad43ad69c439e17b9cb6aa54f641a3d835d9",
+   "fingerprint": "ee5a8c9edf58d8d67488570f1ec0569fd92bd3b6",
    "signature": "e4e9289293b05dcc"
   },
   {
@@ -23028,10 +23023,10 @@
    ],
    "stem": "Which estate category does 'accounting_router' (python-component) belong to?",
    "options": [
-    "evidence",
     "component",
+    "academy",
     "application",
-    "capability"
+    "evidence"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for accounting_router.",
@@ -23044,7 +23039,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "93871f78ba0b26c438d9c2de6dd15952a7c92007",
+   "fingerprint": "857d3975e51dcb5b6caab33328393cd0221b946f",
    "signature": "786e4c44da861af3"
   },
   {
@@ -23134,7 +23129,7 @@
     "False"
    ],
    "answer": "True",
-   "explanation": "Registry states for AzureEventGrid.Integration.Module: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT.",
+   "explanation": "Registry states for AzureEventGrid.Integration.Module: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT.",
    "tags": [
     "core-platform",
     "engineer",
@@ -23425,10 +23420,10 @@
    ],
    "stem": "Which estate category does '_check_crm.py' (utility-script) belong to?",
    "options": [
-    "evidence",
+    "component",
     "platform",
-    "capability",
-    "component"
+    "evidence",
+    "academy"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for _check_crm.py.",
@@ -23441,7 +23436,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "05bc8e1be71abd143a7f4d4f04a6ab8fff674563",
+   "fingerprint": "f859799ef66ef6aee58521b721f8d420fd93ec08",
    "signature": "764cd69679de0905"
   },
   {
@@ -23856,10 +23851,10 @@
    ],
    "stem": "Which estate category does 'api_response_analyzer_r177' (python-component) belong to?",
    "options": [
-    "capability",
+    "evidence",
     "api",
-    "component",
-    "evidence"
+    "academy",
+    "component"
    ],
    "answer": "api",
    "explanation": "The registry records category 'api' for api_response_analyzer_r177.",
@@ -23872,7 +23867,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "4cf4ef72c3a8e1128e8ef24b6314cbfa39a67f26",
+   "fingerprint": "42539a44cb11a0c05c502be14accb910693d7d14",
    "signature": "786e4c44da861af3"
   },
   {
@@ -24253,9 +24248,9 @@
    ],
    "stem": "Which estate category does 'generate_watchdog_whitepaper.py' (utility-script) belong to?",
    "options": [
-    "component",
-    "evidence",
     "academy",
+    "component",
+    "capability",
     "application"
    ],
    "answer": "platform",
@@ -24269,7 +24264,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "9e939faebd80d1c6633d98792fc8ae1ecfe380ff",
+   "fingerprint": "f91315e01bcaea506d990a3f5dfa8a48c14a15d6",
    "signature": "764cd69679de0905"
   },
   {
@@ -24651,9 +24646,9 @@
    "stem": "Which estate category does 'api_endpoint_optimizer_r172' (python-component) belong to?",
    "options": [
     "api",
-    "infrastructure",
-    "component",
-    "academy"
+    "documentation",
+    "academy",
+    "capability"
    ],
    "answer": "api",
    "explanation": "The registry records category 'api' for api_endpoint_optimizer_r172.",
@@ -24666,7 +24661,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "3929be55593de6ae1d5c9adb1a8a68d0b437deb4",
+   "fingerprint": "85fae4bd55b357327d20a38b26b068d40ee73ba4",
    "signature": "786e4c44da861af3"
   },
   {
@@ -25501,10 +25496,10 @@
    ],
    "stem": "Which estate category does '_fix_dns_tls_all.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
-    "evidence",
     "documentation",
-    "capability"
+    "component",
+    "infrastructure",
+    "evidence"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for _fix_dns_tls_all.py.",
@@ -25517,7 +25512,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "ce91f341046222efa24535185aad2f3708f637a0",
+   "fingerprint": "c03242f78d2457d1102320b764bb23643488798c",
    "signature": "764cd69679de0905"
   },
   {
@@ -25899,9 +25894,9 @@
    "stem": "Which estate category does 'tenant_derivatives_v2_dashboard_r470' (python-component) belong to?",
    "options": [
     "portal-ux",
-    "infrastructure",
-    "component",
-    "evidence"
+    "documentation",
+    "academy",
+    "component"
    ],
    "answer": "portal-ux",
    "explanation": "The registry records category 'portal-ux' for tenant_derivatives_v2_dashboard_r470.",
@@ -25914,7 +25909,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "715bb3afce9c15326f80c3bd76a3a4ee91d909ea",
+   "fingerprint": "396d307865e0dd594d348e61ed49fc6a27b7d55e",
    "signature": "786e4c44da861af3"
   },
   {
@@ -26295,10 +26290,10 @@
    ],
    "stem": "Which estate category does 'tenant_quantum_finance_portal_r395' (python-component) belong to?",
    "options": [
-    "evidence",
-    "infrastructure",
+    "component",
+    "documentation",
     "quantum",
-    "academy"
+    "capability"
    ],
    "answer": "quantum",
    "explanation": "The registry records category 'quantum' for tenant_quantum_finance_portal_r395.",
@@ -26311,7 +26306,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "20646d0bcd30574d6be8b93dda3b7d3cdffbf78d",
+   "fingerprint": "0971a03ab7031f53b18c7aa816bfa3b714438aa9",
    "signature": "786e4c44da861af3"
   },
   {
@@ -26692,9 +26687,9 @@
    ],
    "stem": "Which estate category does 'system_media_finance_analytics_r382' (python-component) belong to?",
    "options": [
-    "academy",
-    "infrastructure",
+    "capability",
     "documentation",
+    "infrastructure",
     "application"
    ],
    "answer": "analytics-ai-ml",
@@ -26708,7 +26703,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "bc62ede816209b1de54684e460aecb4f4346687a",
+   "fingerprint": "a4760895320c817171433f7f89ae4245883d0a78",
    "signature": "786e4c44da861af3"
   },
   {
@@ -27089,9 +27084,9 @@
    ],
    "stem": "Which estate category does 'tenant_brain_computer_interface_dashboard_r432' (python-component) belong to?",
    "options": [
-    "academy",
-    "evidence",
+    "capability",
     "component",
+    "academy",
     "portal-ux"
    ],
    "answer": "portal-ux",
@@ -27105,7 +27100,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "0d900caa6d1f2640229757d8ec72d7b27c20ec72",
+   "fingerprint": "58c8e04bc3bb95f09f91dced933230fc67f363b4",
    "signature": "786e4c44da861af3"
   },
   {
@@ -27974,10 +27969,10 @@
    ],
    "stem": "Which estate category does 'intraday_optimizer' (python-component) belong to?",
    "options": [
+    "capability",
     "academy",
-    "component",
-    "documentation",
-    "infrastructure"
+    "infrastructure",
+    "documentation"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for intraday_optimizer.",
@@ -27990,7 +27985,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "30337fbc863ab8dee8c81dde506c5563e9e2019e",
+   "fingerprint": "74e6e8ff34ccd8fc7400c9405dcab99ddced3f4b",
    "signature": "786e4c44da861af3"
   },
   {
@@ -28371,10 +28366,10 @@
    ],
    "stem": "Which estate category does 'test_syntax.py' (utility-script) belong to?",
    "options": [
-    "component",
-    "infrastructure",
+    "academy",
     "documentation",
-    "capability"
+    "infrastructure",
+    "evidence"
    ],
    "answer": "test",
    "explanation": "The registry records category 'test' for test_syntax.py.",
@@ -28387,7 +28382,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e560872cfd77e3a5058971e08cbc3a6c79fe7ff3",
+   "fingerprint": "304f9a5d22fa6989b988a74143821c4f1d347a13",
    "signature": "764cd69679de0905"
   },
   {
@@ -28768,9 +28763,9 @@
    ],
    "stem": "Which estate category does 'generate_koremesh_whitepaper.py' (utility-script) belong to?",
    "options": [
-    "component",
-    "capability",
-    "documentation",
+    "academy",
+    "evidence",
+    "infrastructure",
     "application"
    ],
    "answer": "mesh-fabric",
@@ -28784,7 +28779,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "911d029e481f010abd1c48891c278bcbeae4e4e9",
+   "fingerprint": "eb7e36568b8bf2844f81379afbcc9c3d82a94b46",
    "signature": "764cd69679de0905"
   },
   {
@@ -28874,7 +28869,7 @@
     "False"
    ],
    "answer": "True",
-   "explanation": "Registry states for payment-confirmation-fabric: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT.",
+   "explanation": "Registry states for payment-confirmation-fabric: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT.",
    "tags": [
     "core-platform",
     "sovereign-auditor",
@@ -29199,10 +29194,10 @@
    ],
    "stem": "Which estate category does '_publish3.ps1' (utility-script) belong to?",
    "options": [
-    "component",
+    "academy",
     "application",
-    "capability",
-    "academy"
+    "evidence",
+    "capability"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for _publish3.ps1.",
@@ -29215,7 +29210,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "bec5ba96ada51dbc768fe173b5f78723ef2c9747",
+   "fingerprint": "43d90bf50b4fa661e686fab4ce5d7dd8d3240ffe",
    "signature": "764cd69679de0905"
   },
   {
@@ -29597,9 +29592,9 @@
    "stem": "Which estate category does 'MicrosoftFabric.Integration.Module' (module) belong to?",
    "options": [
     "mesh-fabric",
-    "academy",
+    "capability",
     "application",
-    "component"
+    "academy"
    ],
    "answer": "mesh-fabric",
    "explanation": "The registry records category 'mesh-fabric' for MicrosoftFabric.Integration.Module.",
@@ -29612,7 +29607,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "767fb81f128b8878013f66c10b2fbf9da1fbc266",
+   "fingerprint": "cc618cecbdf9b276c823e8c182ce77a3ef8fa071",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -30447,9 +30442,9 @@
    ],
    "stem": "Which estate category does 'generate_trade_kyc_comprehensive_all_treasury.py' (utility-script) belong to?",
    "options": [
-    "capability",
     "evidence",
-    "documentation",
+    "component",
+    "infrastructure",
     "compliance"
    ],
    "answer": "compliance",
@@ -30463,7 +30458,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "9511c06ccf408e9a7bfb5750e6be3c284ff69340",
+   "fingerprint": "ba66cc0ff2b0dc1e3ef530195a1b88002dae1bc8",
    "signature": "764cd69679de0905"
   },
   {
@@ -30844,9 +30839,9 @@
    ],
    "stem": "Which estate category does 'execute_barclays_treasury_10m_eur_intrabank_t0_transfer.py' (utility-script) belong to?",
    "options": [
+    "academy",
+    "documentation",
     "component",
-    "infrastructure",
-    "evidence",
     "application"
    ],
    "answer": "treasury",
@@ -30860,7 +30855,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "73b7172f32149336d34cd2519521ce67bcdd660c",
+   "fingerprint": "4627c68f17aa1b92877d5507cd9985b8bc243506",
    "signature": "764cd69679de0905"
   },
   {
@@ -31242,9 +31237,9 @@
    "stem": "Which estate category does 'pair_uganda_account_with_4one7_vault.py' (utility-script) belong to?",
    "options": [
     "application",
-    "infrastructure",
-    "academy",
-    "capability"
+    "documentation",
+    "capability",
+    "evidence"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for pair_uganda_account_with_4one7_vault.py.",
@@ -31257,7 +31252,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "b9089c2fd391d80d32610ac5b2b6605fba02c58a",
+   "fingerprint": "2c246148695d58e7a5c883be4dd961f6f436be7c",
    "signature": "764cd69679de0905"
   },
   {
@@ -31638,10 +31633,10 @@
    ],
    "stem": "Which estate category does 'vault_config_investec_marjorie.py' (utility-script) belong to?",
    "options": [
+    "evidence",
     "capability",
-    "academy",
     "vault-custody",
-    "component"
+    "academy"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for vault_config_investec_marjorie.py.",
@@ -31654,7 +31649,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "6ccc8149f5f1f4b297c700f880efd2d7423c0a2d",
+   "fingerprint": "bf525da2292cda6477358c5e153f7c8292369077",
    "signature": "764cd69679de0905"
   },
   {
@@ -32036,9 +32031,9 @@
    "stem": "Which estate category does 'create_capitec_commercial_treasury_account.py' (utility-script) belong to?",
    "options": [
     "treasury",
-    "component",
     "academy",
-    "documentation"
+    "capability",
+    "infrastructure"
    ],
    "answer": "treasury",
    "explanation": "The registry records category 'treasury' for create_capitec_commercial_treasury_account.py.",
@@ -32051,7 +32046,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "382ff67140f231341498b1b023264bcdae713122",
+   "fingerprint": "c0b170f8ce2684646acd5019daa41e0ab11db2be",
    "signature": "764cd69679de0905"
   },
   {
@@ -32920,9 +32915,9 @@
    ],
    "stem": "Which estate category does 'vault_global_orchestrator' (python-component) belong to?",
    "options": [
-    "infrastructure",
+    "documentation",
     "application",
-    "evidence",
+    "component",
     "vault-custody"
    ],
    "answer": "vault-custody",
@@ -32936,7 +32931,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "d457a8af21c282d8691b6b6745200e1f03f51f2c",
+   "fingerprint": "bc808b00390ec1b90dfb02aa1bd42ac36c5dc357",
    "signature": "786e4c44da861af3"
   },
   {
@@ -33317,10 +33312,10 @@
    ],
    "stem": "Which estate category does 'execute_bofa_kore_collective_card_treasury_pairing.py' (utility-script) belong to?",
    "options": [
-    "component",
+    "academy",
     "treasury",
     "application",
-    "capability"
+    "evidence"
    ],
    "answer": "treasury",
    "explanation": "The registry records category 'treasury' for execute_bofa_kore_collective_card_treasury_pairing.py.",
@@ -33333,7 +33328,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "efb81deaaddc2789506571281438e34e2b8db2f8",
+   "fingerprint": "c5f4c883ba37ef0654ae9f41edde54f7b1048cf8",
    "signature": "764cd69679de0905"
   },
   {
@@ -33715,9 +33710,9 @@
    "stem": "Which estate category does '_generate_royal_dragon_vault_attestation.py' (utility-script) belong to?",
    "options": [
     "application",
+    "evidence",
     "capability",
-    "academy",
-    "infrastructure"
+    "documentation"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for _generate_royal_dragon_vault_attestation.py.",
@@ -33730,7 +33725,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "45c6aba3d34aa58bb3cae9b4e86695b8cb8faae8",
+   "fingerprint": "0591d6d4fe2298a3fa1186bfa9d52aba6bae7d37",
    "signature": "764cd69679de0905"
   },
   {
@@ -34111,10 +34106,10 @@
    ],
    "stem": "Which estate category does 'execute_2500btc_direct_vault_production.py' (utility-script) belong to?",
    "options": [
-    "documentation",
-    "evidence",
+    "infrastructure",
     "component",
-    "capability"
+    "academy",
+    "evidence"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for execute_2500btc_direct_vault_production.py.",
@@ -34127,7 +34122,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "164043e64e8f825006496c06618a2fd1d3c2a69b",
+   "fingerprint": "08a4b3372d155ab74aab1bcc257b3af6fa443222",
    "signature": "764cd69679de0905"
   },
   {
@@ -34508,10 +34503,10 @@
    ],
    "stem": "Which estate category does 'create_hamilton_reserve_spartan_vault_comprehensive.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
-    "capability",
     "documentation",
-    "component"
+    "evidence",
+    "infrastructure",
+    "academy"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for create_hamilton_reserve_spartan_vault_comprehensive.py.",
@@ -34524,7 +34519,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "0fc87dd50a00460426d881e5000e696871bf5a53",
+   "fingerprint": "763701529cb8c10ba1010841682d7d11a529591e",
    "signature": "764cd69679de0905"
   },
   {
@@ -35393,8 +35388,8 @@
    ],
    "stem": "Which estate category does 'deploy_korevault_full_scale.sh' (utility-script) belong to?",
    "options": [
-    "academy",
-    "infrastructure",
+    "capability",
+    "documentation",
     "vault-custody",
     "application"
    ],
@@ -35409,7 +35404,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "2f35f6541320898d6bc94ac9caf8c241b0746c4d",
+   "fingerprint": "88e5cd938fe59c8b409e2fe8a9970576199b24f3",
    "signature": "764cd69679de0905"
   },
   {
@@ -35791,9 +35786,9 @@
    "stem": "Which estate category does 'create_all_global_vaults.py' (utility-script) belong to?",
    "options": [
     "application",
-    "documentation",
-    "evidence",
-    "capability"
+    "infrastructure",
+    "component",
+    "evidence"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for create_all_global_vaults.py.",
@@ -35806,7 +35801,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "a0bf2710de3cb1361b112a5c1891ca3022e4c109",
+   "fingerprint": "f8d5c32ef1d225930b26ca7965008406c4cfa321",
    "signature": "764cd69679de0905"
   },
   {
@@ -36187,9 +36182,9 @@
    ],
    "stem": "Which estate category does 'Treasury.Module' (module) belong to?",
    "options": [
-    "documentation",
     "infrastructure",
-    "academy",
+    "documentation",
+    "capability",
     "application"
    ],
    "answer": "treasury",
@@ -36203,7 +36198,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "778a9800a573e2c455ae29cc21a97a19973f9819",
+   "fingerprint": "e464f2ff50f60aa9e916f841eff2ea329a5b5e62",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -36585,9 +36580,9 @@
    "stem": "Which estate category does 'execute_barclays_treasury_498m_gbp_iom_leighton_garnet_t0_gfo_complete.py' (utility-script) belong to?",
    "options": [
     "application",
-    "academy",
-    "evidence",
-    "documentation"
+    "capability",
+    "component",
+    "infrastructure"
    ],
    "answer": "treasury",
    "explanation": "The registry records category 'treasury' for execute_barclays_treasury_498m_gbp_iom_leighton_garnet_t0_gfo_complete.py.",
@@ -36600,7 +36595,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "96af2c4b6225b39b6c7274b83d8afbecc8c49527",
+   "fingerprint": "837c3f0e2f05511398d362fa3f8e525a76b53d46",
    "signature": "764cd69679de0905"
   },
   {
@@ -36981,10 +36976,10 @@
    ],
    "stem": "Which estate category does 'payment_canada_scotiabank_vault_r306' (python-component) belong to?",
    "options": [
-    "evidence",
-    "academy",
-    "infrastructure",
-    "capability"
+    "component",
+    "capability",
+    "documentation",
+    "evidence"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for payment_canada_scotiabank_vault_r306.",
@@ -36997,7 +36992,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "4095ca1b72afaee57dd9e5dfda0f8d9a5bf76d8c",
+   "fingerprint": "5f1ff85c53ec723e40e5ce64c99b15421815313e",
    "signature": "786e4c44da861af3"
   },
   {
@@ -37866,10 +37861,10 @@
    ],
    "stem": "Which estate category does '_check_vault_reg.ps1' (utility-script) belong to?",
    "options": [
-    "component",
+    "academy",
     "vault-custody",
-    "capability",
-    "academy"
+    "evidence",
+    "capability"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for _check_vault_reg.ps1.",
@@ -37882,7 +37877,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e4c7b8f4c16a056556d824bb13faf3a990ad5c61",
+   "fingerprint": "8394512c80a59f14555c798a789e9f0a4e3d1ea6",
    "signature": "764cd69679de0905"
   },
   {
@@ -38264,9 +38259,9 @@
    "stem": "Which estate category does 'execute_kore_fnb_vault_server_side.py' (utility-script) belong to?",
    "options": [
     "application",
-    "evidence",
-    "infrastructure",
-    "capability"
+    "component",
+    "documentation",
+    "evidence"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for execute_kore_fnb_vault_server_side.py.",
@@ -38279,7 +38274,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "89a637847e61a2790ce2ba66bbff4076394bf857",
+   "fingerprint": "f1ca9f0626402b9c9a26b258b3e84261e90d9108",
    "signature": "764cd69679de0905"
   },
   {
@@ -38660,10 +38655,10 @@
    ],
    "stem": "Which estate category does 'generate_hire_one_vet_vault_documentation.py' (utility-script) belong to?",
    "options": [
-    "capability",
+    "evidence",
     "vault-custody",
     "application",
-    "component"
+    "academy"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for generate_hire_one_vet_vault_documentation.py.",
@@ -38676,7 +38671,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "cbbb0a3a27d2ea0e271b0b32bd1c94dbb7d90533",
+   "fingerprint": "0e3f27407b17b093f87f1f67499d1d4731cb7faf",
    "signature": "764cd69679de0905"
   },
   {
@@ -39058,9 +39053,9 @@
    "stem": "Which estate category does 'test_vault_endpoint.py' (utility-script) belong to?",
    "options": [
     "application",
-    "evidence",
-    "infrastructure",
-    "component"
+    "component",
+    "documentation",
+    "academy"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for test_vault_endpoint.py.",
@@ -39073,7 +39068,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "2edbaa01e485059a5c25518f70f8728b068c6c83",
+   "fingerprint": "f8bb18c41631fcbbdbd2f0d0362516de3d1e5248",
    "signature": "764cd69679de0905"
   },
   {
@@ -39454,10 +39449,10 @@
    ],
    "stem": "Which estate category does 'test_vault_to_okx_internal_transfer.py' (utility-script) belong to?",
    "options": [
-    "academy",
-    "documentation",
+    "capability",
     "infrastructure",
-    "component"
+    "documentation",
+    "academy"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for test_vault_to_okx_internal_transfer.py.",
@@ -39470,7 +39465,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "c71f109f94efbbc32cceb370a54c8b1fb5c7f152",
+   "fingerprint": "8c28807143c0f387e1b4bae231f43c09bc7ff10d",
    "signature": "764cd69679de0905"
   },
   {
@@ -40340,9 +40335,9 @@
    "stem": "Which estate category does 'execute_bny_mellon_1t_treasury_transfer_coreledger_dlt.py' (utility-script) belong to?",
    "options": [
     "edge",
-    "capability",
-    "documentation",
-    "infrastructure"
+    "evidence",
+    "infrastructure",
+    "documentation"
    ],
    "answer": "edge",
    "explanation": "The registry records category 'edge' for execute_bny_mellon_1t_treasury_transfer_coreledger_dlt.py.",
@@ -40355,7 +40350,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "451d94dce53da916f70b92e57b34ae2adc192775",
+   "fingerprint": "7ef66c591779f88c9b143c1a14f3c7ab254e0d01",
    "signature": "764cd69679de0905"
   },
   {
@@ -40737,8 +40732,8 @@
    "stem": "Which estate category does 'create_bidvest_sasfin_treasury_and_sync_all.py' (utility-script) belong to?",
    "options": [
     "application",
-    "infrastructure",
-    "evidence",
+    "documentation",
+    "component",
     "treasury"
    ],
    "answer": "treasury",
@@ -40752,7 +40747,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "83f1220fedaf4007c07f4696b7796e68f5e8c0e5",
+   "fingerprint": "cb33cf484c36515216a4ab3508c26eefe6652281",
    "signature": "764cd69679de0905"
   },
   {
@@ -41133,10 +41128,10 @@
    ],
    "stem": "Which estate category does 'execute_access_bank_treasury_10m_usd_infinite_phoenix_local_book_t0.py' (utility-script) belong to?",
    "options": [
-    "evidence",
-    "documentation",
+    "component",
+    "infrastructure",
     "application",
-    "academy"
+    "capability"
    ],
    "answer": "treasury",
    "explanation": "The registry records category 'treasury' for execute_access_bank_treasury_10m_usd_infinite_phoenix_local_book_t0.py.",
@@ -41149,7 +41144,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e66d09869096754692ed804ad4a8411c1b89760b",
+   "fingerprint": "13015e7e6b32864967c078dbc76bee664867ee1e",
    "signature": "764cd69679de0905"
   },
   {
@@ -41530,8 +41525,8 @@
    ],
    "stem": "Which estate category does 'retrieve_metrobank_manila_statements_treasury_ops_vaults.py' (utility-script) belong to?",
    "options": [
-    "component",
-    "capability",
+    "academy",
+    "evidence",
     "application",
     "vault-custody"
    ],
@@ -41546,7 +41541,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "7478d20e4c4258d4c0dbd50027c7df58d233aa43",
+   "fingerprint": "8d20134aca51f00803b664571ce526ad31c81361",
    "signature": "764cd69679de0905"
   },
   {
@@ -41928,8 +41923,8 @@
    "stem": "Which estate category does 'execute_master_transfers_2026_mx_t0_citibank_treasury.py' (utility-script) belong to?",
    "options": [
     "application",
-    "capability",
     "evidence",
+    "component",
     "iso20022"
    ],
    "answer": "iso20022",
@@ -41943,7 +41938,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "a54f2bd74f64b3ff8d003e84d66884ad0fd9d7f8",
+   "fingerprint": "9acc6661c8f1caec6b14c7e44fe66c8dbea5221c",
    "signature": "764cd69679de0905"
   },
   {
@@ -42813,9 +42808,9 @@
    "stem": "Which estate category does 'tenant_application_security_dashboard_r491' (python-component) belong to?",
    "options": [
     "security",
-    "infrastructure",
-    "capability",
-    "evidence"
+    "documentation",
+    "evidence",
+    "component"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for tenant_application_security_dashboard_r491.",
@@ -42828,7 +42823,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "95bf9a9098de6b154203ff38c9eb076f451bb503",
+   "fingerprint": "c398eb9a6ea335e30bcf9ba46a49ba957726a4c8",
    "signature": "786e4c44da861af3"
   },
   {
@@ -43210,8 +43205,8 @@
    "stem": "Which estate category does 'system_ai_ml_intelligence_security_r401' (python-component) belong to?",
    "options": [
     "security",
-    "evidence",
-    "documentation",
+    "component",
+    "infrastructure",
     "application"
    ],
    "answer": "security",
@@ -43225,7 +43220,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "57d3534d35f8bebb7a70f718dc36cbec87381778",
+   "fingerprint": "03b306bfdf715a16ef1881749584ee72027da1dd",
    "signature": "786e4c44da861af3"
   },
   {
@@ -43606,9 +43601,9 @@
    ],
    "stem": "Which estate category does 'execute_dual_payment_with_basic_auth.py' (utility-script) belong to?",
    "options": [
+    "academy",
     "component",
     "evidence",
-    "capability",
     "payment"
    ],
    "answer": "payment",
@@ -43622,7 +43617,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "15b4daa2636b208e67f1f2592a00384451162733",
+   "fingerprint": "57ac9ef21b197a23c56506fc7d763c6dc5031f20",
    "signature": "764cd69679de0905"
   },
   {
@@ -44004,9 +43999,9 @@
    "stem": "Which estate category does 'koreid_ssi' (python-component) belong to?",
    "options": [
     "identity",
-    "infrastructure",
+    "documentation",
     "application",
-    "academy"
+    "capability"
    ],
    "answer": "identity",
    "explanation": "The registry records category 'identity' for koreid_ssi.",
@@ -44019,7 +44014,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "afad09fff6087f811dbd3adf8d3a3f2b2dc47772",
+   "fingerprint": "f2c7fa092418892b935c42127448d5ea91e10274",
    "signature": "786e4c44da861af3"
   },
   {
@@ -44400,10 +44395,10 @@
    ],
    "stem": "Which estate category does 'system_privileged_access_r325' (python-component) belong to?",
    "options": [
-    "documentation",
+    "infrastructure",
     "platform",
-    "academy",
-    "evidence"
+    "capability",
+    "component"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for system_privileged_access_r325.",
@@ -44416,7 +44411,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "756f7066da5b5a2d2952f4a3340e61941d9a1330",
+   "fingerprint": "9009e57e172747e5c667662438dee81f069210cc",
    "signature": "786e4c44da861af3"
   },
   {
@@ -45285,10 +45280,10 @@
    ],
    "stem": "Which estate category does 'system_prediction_market_security_r462' (python-component) belong to?",
    "options": [
+    "component",
+    "documentation",
     "evidence",
-    "infrastructure",
-    "capability",
-    "academy"
+    "capability"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for system_prediction_market_security_r462.",
@@ -45301,7 +45296,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "33064aa9c21ace864163e1e78fde3da9f26b8962",
+   "fingerprint": "8472f304d13e7712f5f880d3b8dc08a429338d5f",
    "signature": "786e4c44da861af3"
   },
   {
@@ -45682,8 +45677,8 @@
    ],
    "stem": "Which estate category does '_test_lick_endpoints.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
-    "evidence",
+    "documentation",
+    "component",
     "security",
     "application"
    ],
@@ -45698,7 +45693,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "bc53b453fa5fce0e3836d9d8f0ebbb9fe0a597bf",
+   "fingerprint": "5c2b26bbfcac2cd2bb081815edae8ca742dae0cb",
    "signature": "764cd69679de0905"
   },
   {
@@ -46079,10 +46074,10 @@
    ],
    "stem": "Which estate category does 'fix_jwt_authentication.py' (utility-script) belong to?",
    "options": [
-    "component",
-    "infrastructure",
-    "capability",
-    "academy"
+    "academy",
+    "documentation",
+    "evidence",
+    "capability"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for fix_jwt_authentication.py.",
@@ -46095,7 +46090,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "ac7344f6f0c7186c39c49f24ae3a8708dba24721",
+   "fingerprint": "3bfb37382f200451eebddbeaac0caf332238a8df",
    "signature": "764cd69679de0905"
   },
   {
@@ -46476,9 +46471,9 @@
    ],
    "stem": "Which estate category does 'identity-signing-access/sovereign-auditor' (academy-course) belong to?",
    "options": [
-    "academy",
-    "evidence",
     "capability",
+    "component",
+    "evidence",
     "identity"
    ],
    "answer": "identity",
@@ -46492,7 +46487,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "3112e7da74c29897add9169e1ff846ee696f2021",
+   "fingerprint": "c3d3228dbc7d5586eda8453d3fd790fa5ccd9794",
    "signature": "c329d762970b13cf"
   },
   {
@@ -46873,10 +46868,10 @@
    ],
    "stem": "Which estate category does 'payment_access_management_v2_gateway_r487' (python-component) belong to?",
    "options": [
-    "capability",
-    "component",
+    "evidence",
     "academy",
-    "infrastructure"
+    "capability",
+    "documentation"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for payment_access_management_v2_gateway_r487.",
@@ -46889,7 +46884,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "8cb3d4c0a28d22f830bb8456e3842bdb6de3cc80",
+   "fingerprint": "0ed566bc646196d7b5cda66de9f815b693431a6f",
    "signature": "786e4c44da861af3"
   },
   {
@@ -47759,9 +47754,9 @@
    "stem": "Which estate category does 'tenant_cloud_security_dashboard_r489' (python-component) belong to?",
    "options": [
     "security",
-    "component",
-    "documentation",
-    "evidence"
+    "academy",
+    "infrastructure",
+    "component"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for tenant_cloud_security_dashboard_r489.",
@@ -47774,7 +47769,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "ae1a0299ced6fa3c9e044a8cd3eafb9b2befc815",
+   "fingerprint": "4e38a1f0a72fa209e5cd42b58445585db04e6590",
    "signature": "786e4c44da861af3"
   },
   {
@@ -48157,8 +48152,8 @@
    "options": [
     "security",
     "application",
-    "evidence",
-    "capability"
+    "component",
+    "evidence"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for system_securities_finance_security_r471.",
@@ -48171,7 +48166,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "6990021967a9a5783d9a8a809f39ae042102dac5",
+   "fingerprint": "5cb2556e287899cc023141bcd20515560235394b",
    "signature": "786e4c44da861af3"
   },
   {
@@ -48553,9 +48548,9 @@
    "stem": "Which estate category does 'tenant_access_review_r50' (python-component) belong to?",
    "options": [
     "platform",
-    "evidence",
     "component",
-    "documentation"
+    "academy",
+    "infrastructure"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for tenant_access_review_r50.",
@@ -48568,7 +48563,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e56e4dddfe21a47d844761fe6fc1e804345a0161",
+   "fingerprint": "ac88acdfa8cda0b10d7523519661230cc09df0ed",
    "signature": "786e4c44da861af3"
   },
   {
@@ -48951,8 +48946,8 @@
    "options": [
     "security",
     "application",
-    "component",
-    "documentation"
+    "academy",
+    "infrastructure"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for KorePraetor.Module.Tests.",
@@ -48965,7 +48960,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "f577777e28be74d021c27604f47efe01e5d6028a",
+   "fingerprint": "c7c5383088259a234f03b7b41887457c577fc186",
    "signature": "8c0fe04b5d016773"
   },
   {
@@ -49346,10 +49341,10 @@
    ],
    "stem": "Which estate category does 'execute_2.5m_zar_dr_li_strydom_universal_lick_samos.py' (utility-script) belong to?",
    "options": [
-    "documentation",
+    "infrastructure",
     "security",
-    "component",
-    "infrastructure"
+    "academy",
+    "documentation"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for execute_2.5m_zar_dr_li_strydom_universal_lick_samos.py.",
@@ -49362,7 +49357,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "9bae631bbb709ad51257559ebe691390a1bd5329",
+   "fingerprint": "3daa39679edefd27650534cf9813420385de33ac",
    "signature": "764cd69679de0905"
   },
   {
@@ -50231,10 +50226,10 @@
    ],
    "stem": "Which estate category does 'tenant_kors_identity_vault' (python-component) belong to?",
    "options": [
+    "evidence",
     "capability",
-    "academy",
-    "documentation",
-    "evidence"
+    "infrastructure",
+    "component"
    ],
    "answer": "identity",
    "explanation": "The registry records category 'identity' for tenant_kors_identity_vault.",
@@ -50247,7 +50242,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "63b0062b3f34988c4ae987b3202a561883ec37f2",
+   "fingerprint": "b073050d2e1b9c1d7f8f40be0cb1fb772f56358e",
    "signature": "786e4c44da861af3"
   },
   {
@@ -50628,9 +50623,9 @@
    ],
    "stem": "Which estate category does 'tenant_security_dashboard_r85' (python-component) belong to?",
    "options": [
-    "evidence",
+    "component",
     "application",
-    "documentation",
+    "infrastructure",
     "security"
    ],
    "answer": "security",
@@ -50644,7 +50639,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "2dd07bc0859e8b1df650fd52e69fe4beb2c36c76",
+   "fingerprint": "7249262865842769c3eb85ddb5988bcf3d50f49d",
    "signature": "786e4c44da861af3"
   },
   {
@@ -51025,10 +51020,10 @@
    ],
    "stem": "Which estate category does 'system_metaverse_finance_security_r405' (python-component) belong to?",
    "options": [
-    "academy",
-    "evidence",
-    "infrastructure",
-    "component"
+    "capability",
+    "component",
+    "documentation",
+    "academy"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for system_metaverse_finance_security_r405.",
@@ -51041,7 +51036,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "607b1dfca9365898875dd280130a398f21a976bb",
+   "fingerprint": "c932fd8926aed3070d506abcb8cb811beacc56cc",
    "signature": "786e4c44da861af3"
   },
   {
@@ -51423,9 +51418,9 @@
    "stem": "Which estate category does 'execute_real_emergency_transfers_with_azure_auth.py' (utility-script) belong to?",
    "options": [
     "application",
-    "capability",
-    "documentation",
-    "academy"
+    "evidence",
+    "infrastructure",
+    "capability"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for execute_real_emergency_transfers_with_azure_auth.py.",
@@ -51438,7 +51433,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e6ac48d3feac9dcc7db38a3856dab3e7136cdb84",
+   "fingerprint": "143f233d8b69f2271871640684d4157e56636fc0",
    "signature": "764cd69679de0905"
   },
   {
@@ -51819,10 +51814,10 @@
    ],
    "stem": "Which estate category does 'execute_5m_usdt_usd_transfers_with_azure_lick_authentication_final.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
-    "component",
+    "documentation",
     "academy",
-    "capability"
+    "capability",
+    "evidence"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for execute_5m_usdt_usd_transfers_with_azure_lick_authentication_final.py.",
@@ -51835,7 +51830,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "3fabaef90d4679951a30b73fb3489f26ece09dc9",
+   "fingerprint": "83f3a1d88b4b5deb87bc0fae2ba387a04f63cf45",
    "signature": "764cd69679de0905"
   },
   {
@@ -52704,10 +52699,10 @@
    ],
    "stem": "Which estate category does 'system_regulatory_reporting_v2_security_r351' (python-component) belong to?",
    "options": [
-    "capability",
+    "evidence",
     "security",
-    "academy",
-    "documentation"
+    "capability",
+    "infrastructure"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for system_regulatory_reporting_v2_security_r351.",
@@ -52720,7 +52715,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "739f03149e00fd08fa1a7e588a99038d6bd660cd",
+   "fingerprint": "aefcc9d8c2bf0ddfdec754fca912c500c99968e5",
    "signature": "786e4c44da861af3"
   },
   {
@@ -53102,8 +53097,8 @@
    "stem": "Which estate category does 'execute_access_bank_treasury_10m_usd_infinite_phoenix_local_book_t0.py' (utility-script) belong to?",
    "options": [
     "application",
-    "infrastructure",
     "documentation",
+    "infrastructure",
     "treasury"
    ],
    "answer": "treasury",
@@ -53498,10 +53493,10 @@
    ],
    "stem": "Which estate category does 'tenant_security_dash_v4_r100' (python-component) belong to?",
    "options": [
-    "academy",
     "capability",
-    "component",
-    "infrastructure"
+    "evidence",
+    "academy",
+    "documentation"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for tenant_security_dash_v4_r100.",
@@ -53514,7 +53509,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "3c21768b98f1b5651d446cf6b2790a3dd05a7e20",
+   "fingerprint": "3c6ca7c8fca508deaa6ef9ce8e7db883e39e2666",
    "signature": "786e4c44da861af3"
   },
   {
@@ -53895,10 +53890,10 @@
    ],
    "stem": "Which estate category does 'auth' (python-component) belong to?",
    "options": [
-    "documentation",
     "infrastructure",
-    "evidence",
-    "component"
+    "documentation",
+    "component",
+    "academy"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for auth.",
@@ -53911,7 +53906,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "76b827169ed43edab6df505ed59de9e92be130f7",
+   "fingerprint": "df97da3bd44e9f8298de55e012d6f8ff112eba78",
    "signature": "786e4c44da861af3"
   },
   {
@@ -54292,9 +54287,9 @@
    ],
    "stem": "Which estate category does 'system_tidal_energy_security_r442' (python-component) belong to?",
    "options": [
-    "academy",
-    "application",
     "capability",
+    "application",
+    "evidence",
     "security"
    ],
    "answer": "security",
@@ -54308,7 +54303,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "6a98ec57e55a462c06d54749873688bb2717d8cf",
+   "fingerprint": "f6d8f283640122f14d0808b16cf580150fdba63c",
    "signature": "786e4c44da861af3"
   },
   {
@@ -55179,8 +55174,8 @@
    "options": [
     "application",
     "smart-contract-dlt",
-    "capability",
-    "academy"
+    "evidence",
+    "capability"
    ],
    "answer": "smart-contract-dlt",
    "explanation": "The registry records category 'smart-contract-dlt' for execute-callable-bond-production.py.",
@@ -55193,7 +55188,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "9febcc984aa5e25a546486c4ee01d88f6a18947a",
+   "fingerprint": "20484cfc2746ba5d5e7f900659f908a89a68da4f",
    "signature": "764cd69679de0905"
   },
   {
@@ -55642,10 +55637,10 @@
    ],
    "stem": "Which estate category does 'generate_dixon_bond_comprehensive_pdf_pack.py' (utility-script) belong to?",
    "options": [
-    "component",
-    "capability",
+    "academy",
+    "evidence",
     "smart-contract-dlt",
-    "academy"
+    "capability"
    ],
    "answer": "smart-contract-dlt",
    "explanation": "The registry records category 'smart-contract-dlt' for generate_dixon_bond_comprehensive_pdf_pack.py.",
@@ -55658,7 +55653,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "2d29a8481c0c1c2ce55e54e954a71ef23aee4e7c",
+   "fingerprint": "5fe6bd8738248b6b54cf878c9797726bec973955",
    "signature": "764cd69679de0905"
   },
   {
@@ -55748,7 +55743,7 @@
     "False"
    ],
    "answer": "True",
-   "explanation": "Registry states for M1TokenDeployment.Module: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT.",
+   "explanation": "Registry states for M1TokenDeployment.Module: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT.",
    "tags": [
     "architect",
     "ledger-chain-bridge",
@@ -56039,9 +56034,9 @@
    ],
    "stem": "Which estate category does 'api_contract_v5_r80' (python-component) belong to?",
    "options": [
-    "capability",
-    "documentation",
     "evidence",
+    "infrastructure",
+    "component",
     "application"
    ],
    "answer": "smart-contract-dlt",
@@ -56055,7 +56050,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "116f4022dd7299de4c3f731edfecd29fff99cec8",
+   "fingerprint": "a01b6696c8a70b5e746778226b438165b20ccb41",
    "signature": "786e4c44da861af3"
   },
   {
@@ -56436,10 +56431,10 @@
    ],
    "stem": "Which estate category does 'deploy-blockchain-production.ps1' (utility-script) belong to?",
    "options": [
-    "academy",
     "capability",
-    "documentation",
-    "component"
+    "evidence",
+    "component",
+    "academy"
    ],
    "answer": "infrastructure",
    "explanation": "The registry records category 'infrastructure' for deploy-blockchain-production.ps1.",
@@ -56452,7 +56447,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "944ab66d615b2c18bc1d97f333defcb2c2d8dcf2",
+   "fingerprint": "c5b6b8ab2a240d8eb2477e4442892a538cd87bdc",
    "signature": "764cd69679de0905"
   },
   {
@@ -56833,8 +56828,8 @@
    ],
    "stem": "Which estate category does 'payment_tokenization_engine_r148' (python-component) belong to?",
    "options": [
-    "documentation",
-    "academy",
+    "infrastructure",
+    "capability",
     "application",
     "smart-contract-dlt"
    ],
@@ -56849,7 +56844,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "44b669be44113c6418e597e05878b5e1882f4df7",
+   "fingerprint": "0785528edbc0012a0584bbe4337498fc612a131a",
    "signature": "786e4c44da861af3"
   },
   {
@@ -57650,10 +57645,10 @@
    ],
    "stem": "Which estate category does 'barclays_uk_30b_verifiable_ledger_system.py' (utility-script) belong to?",
    "options": [
-    "evidence",
-    "academy",
+    "component",
+    "capability",
     "edge",
-    "component"
+    "academy"
    ],
    "answer": "edge",
    "explanation": "The registry records category 'edge' for barclays_uk_30b_verifiable_ledger_system.py.",
@@ -57666,7 +57661,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "c04d73e5aeefedc14a666c3097546e42350e6499",
+   "fingerprint": "02b02f904a9bff4754ef1bbd428b848064408943",
    "signature": "764cd69679de0905"
   },
   {
@@ -58047,9 +58042,9 @@
    ],
    "stem": "Which estate category does 'execute_chase_company_ledger_settlement.py' (utility-script) belong to?",
    "options": [
-    "documentation",
+    "infrastructure",
+    "component",
     "evidence",
-    "capability",
     "application"
    ],
    "answer": "edge",
@@ -58063,7 +58058,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e374cd3a2b4c9f1995c949a0333d9b71f4a1b29c",
+   "fingerprint": "81508240625c72ae911f8755e32d222e668040eb",
    "signature": "764cd69679de0905"
   },
   {
@@ -58479,9 +58474,9 @@
    "stem": "Which estate category does 'api_symbolic_contract_validator' (python-component) belong to?",
    "options": [
     "application",
-    "academy",
-    "evidence",
-    "capability"
+    "capability",
+    "component",
+    "evidence"
    ],
    "answer": "smart-contract-dlt",
    "explanation": "The registry records category 'smart-contract-dlt' for api_symbolic_contract_validator.",
@@ -58494,7 +58489,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e5565e12fc47b9ae9baa94782a914ed1bfee5c7a",
+   "fingerprint": "ec989bb65b576f7b087ae3f28f2241bea8d07d97",
    "signature": "786e4c44da861af3"
   },
   {
@@ -58909,9 +58904,9 @@
    ],
    "stem": "Which estate category does 'generate_korebridge_whitepaper.py' (utility-script) belong to?",
    "options": [
-    "capability",
-    "documentation",
+    "evidence",
     "infrastructure",
+    "documentation",
     "bridge"
    ],
    "answer": "bridge",
@@ -58925,7 +58920,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "1d1fc58a6dffcff8134cc617ad4d7d47c867c9b6",
+   "fingerprint": "0801ac49a5872dc9db5e08711930c87ebc06bcd2",
    "signature": "764cd69679de0905"
   },
   {
@@ -59306,10 +59301,10 @@
    ],
    "stem": "Which estate category does 'payment_multi_currency_ledger_r55' (python-component) belong to?",
    "options": [
-    "infrastructure",
-    "component",
-    "capability",
-    "evidence"
+    "documentation",
+    "academy",
+    "evidence",
+    "component"
    ],
    "answer": "edge",
    "explanation": "The registry records category 'edge' for payment_multi_currency_ledger_r55.",
@@ -59322,7 +59317,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "927ffb5be8f466777993c3f9a2c0ca36240f217e",
+   "fingerprint": "aeffa56204d8bae5bba1d1f09007043c5d9e1990",
    "signature": "786e4c44da861af3"
   },
   {
@@ -60123,10 +60118,10 @@
    ],
    "stem": "Which estate category does 'execute_fixlick_global_coreledger_sync.py' (utility-script) belong to?",
    "options": [
-    "documentation",
-    "capability",
-    "component",
-    "academy"
+    "infrastructure",
+    "evidence",
+    "academy",
+    "capability"
    ],
    "answer": "edge",
    "explanation": "The registry records category 'edge' for execute_fixlick_global_coreledger_sync.py.",
@@ -60139,7 +60134,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "d9002f4bf46c85407e2a0000f644223419c870aa",
+   "fingerprint": "54db2bf1d8f7ca6a335ebb92b5289881ab842287",
    "signature": "764cd69679de0905"
   },
   {
@@ -60520,10 +60515,10 @@
    ],
    "stem": "Which estate category does 'generate_vale_liquidity_bridge_whitepaper.py' (utility-script) belong to?",
    "options": [
+    "academy",
     "component",
     "evidence",
-    "capability",
-    "infrastructure"
+    "documentation"
    ],
    "answer": "bridge",
    "explanation": "The registry records category 'bridge' for generate_vale_liquidity_bridge_whitepaper.py.",
@@ -60536,7 +60531,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "2d42f956fba9838ad6aae5fad7230390d5a58fe3",
+   "fingerprint": "81eb692c4210877ca1b481171eb6aba6b66a64a0",
    "signature": "764cd69679de0905"
   },
   {
@@ -60918,9 +60913,9 @@
    "stem": "Which estate category does 'certificate_chain' (python-component) belong to?",
    "options": [
     "application",
-    "evidence",
-    "documentation",
-    "academy"
+    "component",
+    "infrastructure",
+    "capability"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for certificate_chain.",
@@ -60933,7 +60928,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "bc135a50f748507401e9e93823b4cc96a1752cd4",
+   "fingerprint": "13629f23f183badc6ef7895bdae7313f4ffef699",
    "signature": "786e4c44da861af3"
   },
   {
@@ -61349,9 +61344,9 @@
    "stem": "Which estate category does 'check_ledger_merge_status.py' (utility-script) belong to?",
    "options": [
     "application",
-    "component",
-    "capability",
-    "academy"
+    "academy",
+    "evidence",
+    "capability"
    ],
    "answer": "edge",
    "explanation": "The registry records category 'edge' for check_ledger_merge_status.py.",
@@ -61364,7 +61359,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "d796284fb90381143972aecc1d1b70f1dca697eb",
+   "fingerprint": "3084bc7f590ce56b699d6314f85791d761180f15",
    "signature": "764cd69679de0905"
   },
   {
@@ -61746,9 +61741,9 @@
    "stem": "Which estate category does 'retrieve_truist_account_coreledger_universal_lick_uv_omnivision.py' (utility-script) belong to?",
    "options": [
     "edge",
-    "infrastructure",
-    "component",
-    "capability"
+    "documentation",
+    "academy",
+    "evidence"
    ],
    "answer": "edge",
    "explanation": "The registry records category 'edge' for retrieve_truist_account_coreledger_universal_lick_uv_omnivision.py.",
@@ -61761,7 +61756,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "9d3813a3c5346f5ae7b597a61533d909d928a869",
+   "fingerprint": "66d3a9e21b7c5b125ad647b0a618872ab9e14d0c",
    "signature": "764cd69679de0905"
   },
   {
@@ -62596,10 +62591,10 @@
    ],
    "stem": "Which estate category does 'payment_payment_token_network_hub_r357' (python-component) belong to?",
    "options": [
-    "documentation",
-    "capability",
     "infrastructure",
-    "evidence"
+    "evidence",
+    "documentation",
+    "component"
    ],
    "answer": "smart-contract-dlt",
    "explanation": "The registry records category 'smart-contract-dlt' for payment_payment_token_network_hub_r357.",
@@ -62612,7 +62607,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "6c18d2d08d980d5a305df8d060536a64a1cde4cb",
+   "fingerprint": "1595fe2f9f11beb6552efe18294f9355c271b4a9",
    "signature": "786e4c44da861af3"
   },
   {
@@ -63028,9 +63023,9 @@
    "stem": "Which estate category does 'generate_klipbokkop_bond_pdfs.py' (utility-script) belong to?",
    "options": [
     "application",
-    "evidence",
+    "component",
     "smart-contract-dlt",
-    "infrastructure"
+    "documentation"
    ],
    "answer": "smart-contract-dlt",
    "explanation": "The registry records category 'smart-contract-dlt' for generate_klipbokkop_bond_pdfs.py.",
@@ -63043,7 +63038,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e839d6a6fe8e394b9946a6019bf9ee0a8121c613",
+   "fingerprint": "5bd8fdcca60007a00e9d4fc65081475895495aef",
    "signature": "764cd69679de0905"
   },
   {
@@ -63458,10 +63453,10 @@
    ],
    "stem": "Which estate category does 'Sentinel.LedgerFinality.Tests' (test-project) belong to?",
    "options": [
-    "evidence",
-    "academy",
     "component",
-    "infrastructure"
+    "capability",
+    "academy",
+    "documentation"
    ],
    "answer": "edge",
    "explanation": "The registry records category 'edge' for Sentinel.LedgerFinality.Tests.",
@@ -63474,7 +63469,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "5befe1c718ed5b53d0ee2527d792cc71ecc57e62",
+   "fingerprint": "ee11ad71e02ab5a254a858515b53c1b25e0be00c",
    "signature": "8c0fe04b5d016773"
   },
   {
@@ -63855,10 +63850,10 @@
    ],
    "stem": "Which estate category does 'cancel_pb_10m_bond.py' (utility-script) belong to?",
    "options": [
-    "evidence",
-    "academy",
+    "component",
+    "capability",
     "application",
-    "documentation"
+    "infrastructure"
    ],
    "answer": "smart-contract-dlt",
    "explanation": "The registry records category 'smart-contract-dlt' for cancel_pb_10m_bond.py.",
@@ -63871,7 +63866,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "41e09720a724c9ae90cb6294ed69bb4d13f2a956",
+   "fingerprint": "b35c55c9d20967a00880f389584099de79177d84",
    "signature": "764cd69679de0905"
   },
   {
@@ -64252,9 +64247,9 @@
    ],
    "stem": "Which estate category does 'ChainDeployment.Module' (module) belong to?",
    "options": [
+    "evidence",
     "capability",
     "academy",
-    "component",
     "application"
    ],
    "answer": "infrastructure",
@@ -64268,7 +64263,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "66f31bcf5b8327addad087c9a8d7371d5b643190",
+   "fingerprint": "0ebb537b778de8ce9b5e9d085e739e7259e32833",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -65069,9 +65064,9 @@
    ],
    "stem": "Which estate category does 'execute_emergency_transfers_production_token.py' (utility-script) belong to?",
    "options": [
-    "documentation",
+    "infrastructure",
+    "component",
     "evidence",
-    "capability",
     "smart-contract-dlt"
    ],
    "answer": "smart-contract-dlt",
@@ -65085,7 +65080,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "d3d6181469012608e845f60e547f5b867989e3a2",
+   "fingerprint": "ef9abc41abc0dbdefd86917ad9db700fe4e2dd4c",
    "signature": "764cd69679de0905"
   },
   {
@@ -65175,7 +65170,7 @@
     "False"
    ],
    "answer": "True",
-   "explanation": "Registry states for SmartContracts.Module: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT.",
+   "explanation": "Registry states for SmartContracts.Module: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT.",
    "tags": [
     "ledger-chain-bridge",
     "sovereign-auditor",
@@ -65466,10 +65461,10 @@
    ],
    "stem": "Which estate category does 'KoreChain.Validators' (module) belong to?",
    "options": [
-    "academy",
-    "documentation",
+    "capability",
     "infrastructure",
-    "component"
+    "documentation",
+    "academy"
    ],
    "answer": "platform",
    "explanation": "The registry records category 'platform' for KoreChain.Validators.",
@@ -65482,7 +65477,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "1c9fa9b7e6a1025b229b24b59e1e5aa9de4c4f2b",
+   "fingerprint": "bc7af7db76206caef4a5c11861c41c98ad9ec8aa",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -65865,8 +65860,8 @@
    "options": [
     "smart-contract-dlt",
     "application",
-    "academy",
-    "evidence"
+    "capability",
+    "component"
    ],
    "answer": "smart-contract-dlt",
    "explanation": "The registry records category 'smart-contract-dlt' for generate_azure_jwt_token.py.",
@@ -65879,7 +65874,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "57014d7c755eb5710f93f18b9ce3f173196402ef",
+   "fingerprint": "74cecd05eefe11602476ea386ec43655d8e91a45",
    "signature": "764cd69679de0905"
   },
   {
@@ -66260,10 +66255,10 @@
    ],
    "stem": "Which estate category does 'execute_liquidity_bridge_transfers.py' (utility-script) belong to?",
    "options": [
-    "evidence",
-    "documentation",
+    "component",
+    "infrastructure",
     "bridge",
-    "academy"
+    "capability"
    ],
    "answer": "bridge",
    "explanation": "The registry records category 'bridge' for execute_liquidity_bridge_transfers.py.",
@@ -66276,7 +66271,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e84969dca245acd3dc8202d8216d6c71c36d2e15",
+   "fingerprint": "9d13a3fcd028dfbdf9e6220abb572497e98f5378",
    "signature": "764cd69679de0905"
   },
   {
@@ -66659,8 +66654,8 @@
    "options": [
     "edge",
     "application",
-    "documentation",
-    "infrastructure"
+    "infrastructure",
+    "documentation"
    ],
    "answer": "edge",
    "explanation": "The registry records category 'edge' for system_distributed_ledger_r341.",
@@ -67542,10 +67537,10 @@
    ],
    "stem": "Which estate category does 'execute_uganda_kip_resync_gfo_t0_workflow.py' (utility-script) belong to?",
    "options": [
-    "academy",
-    "evidence",
-    "documentation",
-    "component"
+    "capability",
+    "component",
+    "infrastructure",
+    "academy"
    ],
    "answer": "workflow-automation",
    "explanation": "The registry records category 'workflow-automation' for execute_uganda_kip_resync_gfo_t0_workflow.py.",
@@ -67558,7 +67553,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "3b3e976b359d438559d0d8a0dde894be80bb40ed",
+   "fingerprint": "c1bd86c90d6a7aaaaa7b1e4746eaf2983e7d1fc3",
    "signature": "764cd69679de0905"
   },
   {
@@ -67940,8 +67935,8 @@
    "stem": "Which estate category does 'koredoctor' (infrastructure-package) belong to?",
    "options": [
     "monitoring-observability",
-    "evidence",
     "component",
+    "academy",
     "application"
    ],
    "answer": "monitoring-observability",
@@ -67955,7 +67950,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "160d5a0bbb04345ae786a15900a71a2bd07985a3",
+   "fingerprint": "e315a37392c34f2a0f7b998fa136c164433cff64",
    "signature": "c201754bf6271979"
   },
   {
@@ -68337,9 +68332,9 @@
    "stem": "Which estate category does 'generate_abn_amro_pops_with_post_settlement_monitoring.py' (utility-script) belong to?",
    "options": [
     "settlement",
-    "academy",
     "capability",
-    "infrastructure"
+    "evidence",
+    "documentation"
    ],
    "answer": "settlement",
    "explanation": "The registry records category 'settlement' for generate_abn_amro_pops_with_post_settlement_monitoring.py.",
@@ -68352,7 +68347,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "fcb0118c75403e17bdef94642242adda872356ac",
+   "fingerprint": "f351cdeba0b116e812600d586956c4e484ed151c",
    "signature": "764cd69679de0905"
   },
   {
@@ -68734,9 +68729,9 @@
    "stem": "Which estate category does 'africa_orchestrator' (python-component) belong to?",
    "options": [
     "application",
-    "capability",
-    "documentation",
-    "academy"
+    "evidence",
+    "infrastructure",
+    "capability"
    ],
    "answer": "workflow-automation",
    "explanation": "The registry records category 'workflow-automation' for africa_orchestrator.",
@@ -68749,7 +68744,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "84314f8af506a1bf927ee9afeff7101d090d13b3",
+   "fingerprint": "4b167ade5107262c9e88d44f559ec1b8d8c00b9f",
    "signature": "786e4c44da861af3"
   },
   {
@@ -69130,10 +69125,10 @@
    ],
    "stem": "Which estate category does 'execute_run_all_retro_ops_global.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
-    "operations-support",
     "documentation",
-    "component"
+    "operations-support",
+    "infrastructure",
+    "academy"
    ],
    "answer": "operations-support",
    "explanation": "The registry records category 'operations-support' for execute_run_all_retro_ops_global.py.",
@@ -69146,7 +69141,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "b97a6dd6907b4793140600cc4ff3ab4e2e472fba",
+   "fingerprint": "63304441a51b0e6c6273343c820d3cd4d8b9b948",
    "signature": "764cd69679de0905"
   },
   {
@@ -70015,10 +70010,10 @@
    ],
    "stem": "Which estate category does 'orchestration' (module) belong to?",
    "options": [
-    "academy",
+    "capability",
     "application",
-    "component",
-    "documentation"
+    "academy",
+    "infrastructure"
    ],
    "answer": "workflow-automation",
    "explanation": "The registry records category 'workflow-automation' for orchestration.",
@@ -70031,7 +70026,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "7fe574255b06a0e3f2caa6a4ff0c02ef604e77e2",
+   "fingerprint": "5be325f887b241d65ae6d8d9e0117ab1396b3510",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -70412,9 +70407,9 @@
    ],
    "stem": "Which estate category does 'global_repair_remediate_orchestrator' (python-component) belong to?",
    "options": [
-    "documentation",
     "infrastructure",
-    "component",
+    "documentation",
+    "academy",
     "application"
    ],
    "answer": "workflow-automation",
@@ -70428,7 +70423,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "6dd7d303231a77412d21c61052db4023bf779109",
+   "fingerprint": "b6168b7bcee7332f53f764939b235ed7ab0b3a0d",
    "signature": "786e4c44da861af3"
   },
   {
@@ -70843,10 +70838,10 @@
    ],
    "stem": "Which estate category does 'send_investec_ops_email_smtp.py' (utility-script) belong to?",
    "options": [
-    "evidence",
-    "academy",
-    "infrastructure",
-    "component"
+    "component",
+    "capability",
+    "documentation",
+    "academy"
    ],
    "answer": "operations-support",
    "explanation": "The registry records category 'operations-support' for send_investec_ops_email_smtp.py.",
@@ -70859,7 +70854,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "88150b93e3df971542752c5f5d0688f82cd014f6",
+   "fingerprint": "12c6da34d6d213ded98ee5b12080e4b62e1322f4",
    "signature": "764cd69679de0905"
   },
   {
@@ -71240,10 +71235,10 @@
    ],
    "stem": "Which estate category does 'SentinelDesktop' (module) belong to?",
    "options": [
-    "capability",
-    "component",
     "evidence",
-    "documentation"
+    "academy",
+    "component",
+    "infrastructure"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for SentinelDesktop.",
@@ -71256,7 +71251,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "0f1d6113bacaa351e4a15920b9c5468bcf5cc82a",
+   "fingerprint": "6b092e766a7af1d588d50ce2d648850de907aa2a",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -71637,9 +71632,9 @@
    ],
    "stem": "Which estate category does 'tenant_biometric_finance_dashboard_r408' (python-component) belong to?",
    "options": [
-    "evidence",
     "component",
-    "capability",
+    "academy",
+    "evidence",
     "monitoring-observability"
    ],
    "answer": "monitoring-observability",
@@ -71653,7 +71648,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "27bac5dbfbf0a01bd1430be834c08f62923c59fb",
+   "fingerprint": "f9dca891cfa9f2fd076083b554265f349280ad4d",
    "signature": "786e4c44da861af3"
   },
   {
@@ -71743,7 +71738,7 @@
     "False"
    ],
    "answer": "True",
-   "explanation": "Registry states for orchestrator: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED.",
+   "explanation": "Registry states for orchestrator: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED.",
    "tags": [
     "associate",
     "observability-operations",
@@ -72488,9 +72483,9 @@
    ],
    "stem": "Which estate category does 'analyze_workflow_failure.py' (utility-script) belong to?",
    "options": [
-    "component",
-    "evidence",
     "academy",
+    "component",
+    "capability",
     "workflow-automation"
    ],
    "answer": "workflow-automation",
@@ -72504,7 +72499,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "0b75000aa5ef7527520bcedccef7dac0164e80fa",
+   "fingerprint": "52d6e54dc3b0877f2fbf8b676791a8e7fe908021",
    "signature": "764cd69679de0905"
   },
   {
@@ -72919,10 +72914,10 @@
    ],
    "stem": "Which estate category does 'tenant_sla_monitor_v2' (python-component) belong to?",
    "options": [
-    "component",
-    "infrastructure",
+    "academy",
     "documentation",
-    "capability"
+    "infrastructure",
+    "evidence"
    ],
    "answer": "monitoring-observability",
    "explanation": "The registry records category 'monitoring-observability' for tenant_sla_monitor_v2.",
@@ -72935,7 +72930,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "5f110025eddb875ea305b3c638d23999f7f79f94",
+   "fingerprint": "6d5f800ba0e8d8799e89b11833d6e180691dd7d1",
    "signature": "786e4c44da861af3"
   },
   {
@@ -73350,10 +73345,10 @@
    ],
    "stem": "Which estate category does 'tenant_fintech_orchestrator_dashboard_r394' (python-component) belong to?",
    "options": [
-    "infrastructure",
+    "documentation",
     "workflow-automation",
-    "academy",
-    "evidence"
+    "capability",
+    "component"
    ],
    "answer": "workflow-automation",
    "explanation": "The registry records category 'workflow-automation' for tenant_fintech_orchestrator_dashboard_r394.",
@@ -73366,7 +73361,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "d477015cf76a62c831c5dd065dc2a22a6f22257c",
+   "fingerprint": "fcfb44a3a31535eab6a5a581aad5ab97960ddff1",
    "signature": "786e4c44da861af3"
   },
   {
@@ -73781,10 +73776,10 @@
    ],
    "stem": "Which estate category does 'tenant_healthcare_finance_portal_r365' (python-component) belong to?",
    "options": [
-    "infrastructure",
     "documentation",
-    "evidence",
-    "academy"
+    "infrastructure",
+    "component",
+    "capability"
    ],
    "answer": "monitoring-observability",
    "explanation": "The registry records category 'monitoring-observability' for tenant_healthcare_finance_portal_r365.",
@@ -73797,7 +73792,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "d62fbd3dbcf6fbe631b0b8c0af709186664c42a7",
+   "fingerprint": "8d3bf1a952973541cdd712f41f04fc18c98c99af",
    "signature": "786e4c44da861af3"
   },
   {
@@ -74178,9 +74173,9 @@
    ],
    "stem": "Which estate category does 'payment_cross_border_monitor_r171' (python-component) belong to?",
    "options": [
-    "infrastructure",
-    "capability",
-    "component",
+    "documentation",
+    "evidence",
+    "academy",
     "application"
    ],
    "answer": "payment",
@@ -74194,7 +74189,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "2d7ac99693cf58274578492a2bb536c8fe8a0937",
+   "fingerprint": "055c84e4e310b645155c0b4386c1d0e66dc1573b",
    "signature": "786e4c44da861af3"
   },
   {
@@ -74963,10 +74958,10 @@
    ],
    "stem": "Which estate category does 'mobile_orchestration_orchestrator' (python-component) belong to?",
    "options": [
-    "documentation",
+    "infrastructure",
     "workflow-automation",
     "application",
-    "academy"
+    "capability"
    ],
    "answer": "workflow-automation",
    "explanation": "The registry records category 'workflow-automation' for mobile_orchestration_orchestrator.",
@@ -74979,7 +74974,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "d3b74f4e8b26b0b756606c0602ad30f6d9ee15d9",
+   "fingerprint": "47c7f5014ccb7448a25004ebe0e2a287d91701e1",
    "signature": "786e4c44da861af3"
   },
   {
@@ -75069,7 +75064,7 @@
     "False"
    ],
    "answer": "False",
-   "explanation": "Registry states for globalpipelines_service: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SOURCE_VERIFIED, SYNTAX_VERIFIED.",
+   "explanation": "Registry states for globalpipelines_service: ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SOURCE_VERIFIED, SYNTAX_VERIFIED.",
    "tags": [
     "observability-operations",
     "practitioner",
@@ -75394,9 +75389,9 @@
    ],
    "stem": "Which estate category does 'SentinelWebApi' (module) belong to?",
    "options": [
-    "infrastructure",
+    "documentation",
+    "component",
     "evidence",
-    "capability",
     "security"
    ],
    "answer": "security",
@@ -75410,7 +75405,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "493d2e3aa81599478f9a52c7df672e40247ecd36",
+   "fingerprint": "ff5ce4d26af1dcaa2a4bc17f2bb08aa6d98b9792",
    "signature": "e6c77a9c841178c5"
   },
   {
@@ -75825,10 +75820,10 @@
    ],
    "stem": "Which estate category does 'Hummingbird.Module.Tests' (test-project) belong to?",
    "options": [
-    "evidence",
-    "academy",
+    "component",
+    "capability",
     "application",
-    "documentation"
+    "infrastructure"
    ],
    "answer": "monitoring-observability",
    "explanation": "The registry records category 'monitoring-observability' for Hummingbird.Module.Tests.",
@@ -75841,7 +75836,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "ea335ea83f9439695002d83e3e02d8da54f8cecb",
+   "fingerprint": "b0da7186268de7db4e499c98969dbbf759bd75ba",
    "signature": "8c0fe04b5d016773"
   },
   {
@@ -76223,8 +76218,8 @@
    "stem": "Which estate category does 'generate_investec_ops_eur29b_activation_welcome_mt950_cardcollection.py' (utility-script) belong to?",
    "options": [
     "payment",
-    "component",
-    "documentation",
+    "academy",
+    "infrastructure",
     "application"
    ],
    "answer": "payment",
@@ -76238,7 +76233,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "b6598ab035758ae78c53d5bd5e14dd81f7427569",
+   "fingerprint": "34f97611171b99898ce3430c797d2e808986ada6",
    "signature": "764cd69679de0905"
   },
   {
@@ -76619,8 +76614,8 @@
    ],
    "stem": "Which estate category does 'payment_clearing_house_monitor_r85' (python-component) belong to?",
    "options": [
-    "evidence",
-    "academy",
+    "component",
+    "capability",
     "settlement",
     "application"
    ],
@@ -76635,7 +76630,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "d5ee9a3ae5a18d8dae089a07ec557909b86e7204",
+   "fingerprint": "c40f53256c10d6f460c9d443a8be4dbd0e4892b3",
    "signature": "786e4c44da861af3"
   },
   {
@@ -77436,8 +77431,8 @@
    ],
    "stem": "Which estate category does 'tenant_kore_orchestrator_absa_config_r225' (python-component) belong to?",
    "options": [
-    "evidence",
-    "infrastructure",
+    "component",
+    "documentation",
     "workflow-automation",
     "application"
    ],
@@ -77452,7 +77447,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "b705060648dc41736faacfb5df948cac2659fc3f",
+   "fingerprint": "a8033b0479901c6ce2428797c48377fc138ac5df",
    "signature": "786e4c44da861af3"
   },
   {
@@ -77834,8 +77829,8 @@
    "stem": "Which estate category does 'test_complete_dao_workflow.py' (utility-script) belong to?",
    "options": [
     "workflow-automation",
-    "component",
-    "documentation",
+    "academy",
+    "infrastructure",
     "application"
    ],
    "answer": "workflow-automation",
@@ -77849,7 +77844,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "e7e7da06698cefa6fb166baa1423274ec6894164",
+   "fingerprint": "64b03b81ef340513105fee2d6aa8c9ee64b03aac",
    "signature": "764cd69679de0905"
   },
   {
@@ -78230,10 +78225,10 @@
    ],
    "stem": "Which estate category does 'tenant_kore_orchestrator_sasfin_config_r301' (python-component) belong to?",
    "options": [
+    "component",
     "evidence",
     "capability",
-    "academy",
-    "infrastructure"
+    "documentation"
    ],
    "answer": "workflow-automation",
    "explanation": "The registry records category 'workflow-automation' for tenant_kore_orchestrator_sasfin_config_r301.",
@@ -78246,7 +78241,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "1e374b73ab7655c240c0f88892dedcd35d8ac4c4",
+   "fingerprint": "2bdc09a6f02775d4065e191a5616c30d95a98f7c",
    "signature": "786e4c44da861af3"
   },
   {
@@ -78627,10 +78622,10 @@
    ],
    "stem": "Which estate category does '_run_all_orchestrators.py' (utility-script) belong to?",
    "options": [
-    "evidence",
-    "infrastructure",
+    "component",
+    "documentation",
     "application",
-    "component"
+    "academy"
    ],
    "answer": "workflow-automation",
    "explanation": "The registry records category 'workflow-automation' for _run_all_orchestrators.py.",
@@ -78643,7 +78638,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "2c083a511c332f852346d5127ae1a5ec2cc7faf0",
+   "fingerprint": "e828ce54b95b55c772bd411b62feac7e2b76a6ab",
    "signature": "764cd69679de0905"
   },
   {
@@ -79024,10 +79019,10 @@
    ],
    "stem": "Which estate category does 'payment_sentinel_aml_engine' (python-component) belong to?",
    "options": [
-    "documentation",
+    "infrastructure",
+    "capability",
     "academy",
-    "component",
-    "infrastructure"
+    "documentation"
    ],
    "answer": "security",
    "explanation": "The registry records category 'security' for payment_sentinel_aml_engine.",
@@ -79040,7 +79035,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "11fecb1adad8d60b2bb9520db7e8713a207d073c",
+   "fingerprint": "b8ea095598a2da923065484c188f4060a49f577d",
    "signature": "786e4c44da861af3"
   },
   {
@@ -79909,9 +79904,9 @@
    ],
    "stem": "Which estate category does 'execute_hamilton_30b_payment_comprehensive.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
-    "evidence",
     "documentation",
+    "component",
+    "infrastructure",
     "application"
    ],
    "answer": "payment",
@@ -79925,7 +79920,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "500b43cfbd616aa721e8d37f2f88e2f185d5faee",
+   "fingerprint": "d9cb91dbe82c82e31c547c1b9429fbb4d0825c98",
    "signature": "764cd69679de0905"
   },
   {
@@ -80306,10 +80301,10 @@
    ],
    "stem": "Which estate category does 'execute_deutsche_bank_vault_distribution_1000eth_100m_usdt.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
+    "documentation",
     "vault-custody",
-    "evidence",
-    "academy"
+    "component",
+    "capability"
    ],
    "answer": "vault-custody",
    "explanation": "The registry records category 'vault-custody' for execute_deutsche_bank_vault_distribution_1000eth_100m_usdt.py.",
@@ -80322,7 +80317,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "3df10904cf76ede8bd38ef0de7b048f7a8ad85b1",
+   "fingerprint": "9cacdf807ad00faf9f161726df5e8dce3c652ae4",
    "signature": "764cd69679de0905"
   },
   {
@@ -80703,10 +80698,10 @@
    ],
    "stem": "Which estate category does 'payment_nostro_forecast_dash_r155' (python-component) belong to?",
    "options": [
+    "evidence",
     "capability",
     "academy",
-    "component",
-    "documentation"
+    "infrastructure"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for payment_nostro_forecast_dash_r155.",
@@ -80719,7 +80714,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "7d9edd726bb4cf8b5caa866e375e6017d1e0dfd6",
+   "fingerprint": "e1fc1807d6131ecc6864ca0651e1cea6d978958a",
    "signature": "786e4c44da861af3"
   },
   {
@@ -81101,9 +81096,9 @@
    "stem": "Which estate category does 'generate_bank_confirmation_pdfs.py' (utility-script) belong to?",
    "options": [
     "application",
-    "academy",
     "capability",
-    "documentation"
+    "evidence",
+    "infrastructure"
    ],
    "answer": "banking",
    "explanation": "The registry records category 'banking' for generate_bank_confirmation_pdfs.py.",
@@ -81116,7 +81111,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "bd9aa9a83ca8b3a01ef8ac40375890136a8f39b2",
+   "fingerprint": "c8f45ae6c4fbb2f8e7c417a6e66e9a317886422a",
    "signature": "764cd69679de0905"
   },
   {
@@ -81531,10 +81526,10 @@
    ],
    "stem": "Which estate category does 'payment_network_analysis_r339' (python-component) belong to?",
    "options": [
-    "component",
+    "academy",
     "application",
-    "evidence",
-    "capability"
+    "component",
+    "evidence"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for payment_network_analysis_r339.",
@@ -81547,7 +81542,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "c9a069bd3dfd1367f6e6360c4a72def42fec30d7",
+   "fingerprint": "12ad4dacff7dce3681a034e7bc5a371e8b14c5c4",
    "signature": "786e4c44da861af3"
   },
   {
@@ -82384,8 +82379,8 @@
    "options": [
     "payment",
     "application",
-    "documentation",
-    "infrastructure"
+    "infrastructure",
+    "documentation"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for payment_nostro_balance_dash_r157.",
@@ -82779,10 +82774,10 @@
    ],
    "stem": "Which estate category does 'africa_bank_africa_bank_african_central_bank' (python-component) belong to?",
    "options": [
+    "evidence",
     "capability",
     "academy",
-    "component",
-    "infrastructure"
+    "documentation"
    ],
    "answer": "banking",
    "explanation": "The registry records category 'banking' for africa_bank_africa_bank_african_central_bank.",
@@ -82795,7 +82790,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "97e5105f1463a53e2e58090a6b9afc231be4204b",
+   "fingerprint": "6a98150e63a4423cf30caefd8a8b2e3114f35f9c",
    "signature": "786e4c44da861af3"
   },
   {
@@ -83177,9 +83172,9 @@
    "stem": "Which estate category does 'openbanking_account_sync_all_treasuries.py' (utility-script) belong to?",
    "options": [
     "banking",
-    "capability",
-    "infrastructure",
-    "documentation"
+    "evidence",
+    "documentation",
+    "infrastructure"
    ],
    "answer": "banking",
    "explanation": "The registry records category 'banking' for openbanking_account_sync_all_treasuries.py.",
@@ -83192,7 +83187,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "a31a0f62d07fbb10dd3138efbd375bf477239eef",
+   "fingerprint": "7af608932cfa876406a95ddbc7f3fa301ab50a45",
    "signature": "764cd69679de0905"
   },
   {
@@ -83574,9 +83569,9 @@
    "stem": "Which estate category does 'payment_gold_finance_v2_gateway_r451' (python-component) belong to?",
    "options": [
     "payment",
-    "documentation",
-    "component",
-    "evidence"
+    "infrastructure",
+    "academy",
+    "component"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for payment_gold_finance_v2_gateway_r451.",
@@ -83589,7 +83584,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "dc88dd65dbdd864b752819fed1f5f2ba695031ad",
+   "fingerprint": "5a383390eda81608ebec817804eb98112b087c80",
    "signature": "786e4c44da861af3"
   },
   {
@@ -83972,8 +83967,8 @@
    "options": [
     "application",
     "payment",
-    "capability",
-    "academy"
+    "evidence",
+    "capability"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for execute_real_s2siban_via_fabric_payments.py.",
@@ -83986,7 +83981,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "6faa2abbdf6e714e9cf2a6c9bf955861cedcb22c",
+   "fingerprint": "274edb6a9de13639282c70be66be2c09d44c4cbc",
    "signature": "764cd69679de0905"
   },
   {
@@ -84856,9 +84851,9 @@
    "stem": "Which estate category does 'bank_brand_profiles' (python-component) belong to?",
    "options": [
     "banking",
-    "capability",
-    "component",
-    "evidence"
+    "evidence",
+    "academy",
+    "component"
    ],
    "answer": "banking",
    "explanation": "The registry records category 'banking' for bank_brand_profiles.",
@@ -84871,7 +84866,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "0c4a14ede19bb41c5426a092b1646d37bd53d688",
+   "fingerprint": "22f5f876ac00bc854d70acd6c4ca4affa4b34bc4",
    "signature": "786e4c44da861af3"
   },
   {
@@ -85252,9 +85247,9 @@
    ],
    "stem": "Which estate category does 'payment_multi_currency_ledger_r72' (python-component) belong to?",
    "options": [
-    "academy",
-    "component",
     "capability",
+    "academy",
+    "evidence",
     "edge"
    ],
    "answer": "edge",
@@ -85268,7 +85263,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "c8f9d3a684c5392043904a8eae05c76bf4c33b60",
+   "fingerprint": "2575ddd53cefae1b0b296b6249348589ef73c075",
    "signature": "786e4c44da861af3"
   },
   {
@@ -85650,8 +85645,8 @@
    "stem": "Which estate category does 'payment_canada_bmo_onboarding_r306' (python-component) belong to?",
    "options": [
     "application",
-    "infrastructure",
-    "evidence",
+    "documentation",
+    "component",
     "payment"
    ],
    "answer": "payment",
@@ -85665,7 +85660,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "c72cc87fad18b81d949bfed295ce51b4b5c25d37",
+   "fingerprint": "bb919f09d93dd9c2f193850f4295762f1ebd3520",
    "signature": "786e4c44da861af3"
   },
   {
@@ -86046,10 +86041,10 @@
    ],
    "stem": "Which estate category does 'africa_bank_africa_bank_central_bank_of_sierra_leone' (python-component) belong to?",
    "options": [
-    "evidence",
-    "academy",
+    "component",
+    "capability",
     "application",
-    "capability"
+    "evidence"
    ],
    "answer": "banking",
    "explanation": "The registry records category 'banking' for africa_bank_africa_bank_central_bank_of_sierra_leone.",
@@ -86062,7 +86057,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "922da302036117bf0225784bf367d23dc66fba94",
+   "fingerprint": "330b32385f81b911915188ef50955af9af63abaa",
    "signature": "786e4c44da861af3"
   },
   {
@@ -86477,10 +86472,10 @@
    ],
    "stem": "Which estate category does 'fund_tyme_card_complete.py' (utility-script) belong to?",
    "options": [
+    "academy",
     "component",
-    "evidence",
     "payment",
-    "academy"
+    "capability"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for fund_tyme_card_complete.py.",
@@ -86493,7 +86488,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "9d9b4c043fc05c842de1fc371b6d8ceaed7b06d1",
+   "fingerprint": "45ec4fe59ec998dc16448d8c6a1322edfa53ca51",
    "signature": "764cd69679de0905"
   },
   {
@@ -87328,10 +87323,10 @@
    ],
    "stem": "Which estate category does 'payment_liquidity_forecast_r56' (python-component) belong to?",
    "options": [
-    "capability",
+    "evidence",
     "application",
     "liquidity",
-    "evidence"
+    "component"
    ],
    "answer": "liquidity",
    "explanation": "The registry records category 'liquidity' for payment_liquidity_forecast_r56.",
@@ -87344,7 +87339,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "f0955aa047853792c287d8d8edf53a17ef8aa85d",
+   "fingerprint": "555c63777a281313d58bf2ff894b0bcd3266c693",
    "signature": "786e4c44da861af3"
   },
   {
@@ -87760,9 +87755,9 @@
    "stem": "Which estate category does 'bank_interbank_peru_latin_america' (python-component) belong to?",
    "options": [
     "banking",
-    "documentation",
-    "evidence",
-    "infrastructure"
+    "infrastructure",
+    "component",
+    "documentation"
    ],
    "answer": "banking",
    "explanation": "The registry records category 'banking' for bank_interbank_peru_latin_america.",
@@ -87775,7 +87770,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "65f251decbb70149086a0f2508be137f05cbfb0e",
+   "fingerprint": "864e18f0e11d387b6e200ad1e5c81826203c3b3d",
    "signature": "786e4c44da861af3"
   },
   {
@@ -88156,10 +88151,10 @@
    ],
    "stem": "Which estate category does 'scotiabank_connector' (python-component) belong to?",
    "options": [
-    "evidence",
+    "component",
     "application",
-    "infrastructure",
-    "documentation"
+    "documentation",
+    "infrastructure"
    ],
    "answer": "banking",
    "explanation": "The registry records category 'banking' for scotiabank_connector.",
@@ -88172,7 +88167,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "c337517bb789a3388affd4023d7305d1f9a97572",
+   "fingerprint": "678e9a4b2eae6cea1c3e0429e2c475f1d07c9924",
    "signature": "786e4c44da861af3"
   },
   {
@@ -88553,10 +88548,10 @@
    ],
    "stem": "Which estate category does 'postpaymentreport_pb2.py' (utility-script) belong to?",
    "options": [
-    "infrastructure",
-    "payment",
     "documentation",
-    "evidence"
+    "payment",
+    "infrastructure",
+    "component"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for postpaymentreport_pb2.py.",
@@ -88569,7 +88564,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "7204f3279159031e9ebb1838b26d69fb7f985957",
+   "fingerprint": "81be42780950aed64baf73e4d761d74678ad93f3",
    "signature": "764cd69679de0905"
   },
   {
@@ -88984,10 +88979,10 @@
    ],
    "stem": "Which estate category does 'bank_td_canada' (python-component) belong to?",
    "options": [
-    "capability",
+    "evidence",
     "application",
-    "infrastructure",
-    "evidence"
+    "documentation",
+    "component"
    ],
    "answer": "banking",
    "explanation": "The registry records category 'banking' for bank_td_canada.",
@@ -89000,7 +88995,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "eda90211053a20abdb50c585419cd78bffca6119",
+   "fingerprint": "b34f5a0ace754ae53067a12eb615c8bfb4a875da",
    "signature": "786e4c44da861af3"
   },
   {
@@ -89801,9 +89796,9 @@
    ],
    "stem": "Which estate category does 'reexecute_all_sa_payments.py' (utility-script) belong to?",
    "options": [
-    "documentation",
-    "capability",
     "infrastructure",
+    "evidence",
+    "documentation",
     "payment"
    ],
    "answer": "payment",
@@ -89817,7 +89812,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "cd5827965543bdf9efe0fbe031c1e61f4b48702d",
+   "fingerprint": "1eb5a83fb64e1b7a80193d89b49d30300bb09986",
    "signature": "764cd69679de0905"
   },
   {
@@ -90199,9 +90194,9 @@
    "stem": "Which estate category does 'payment_liquidity_coverage_r321' (python-component) belong to?",
    "options": [
     "application",
+    "component",
     "evidence",
-    "capability",
-    "academy"
+    "capability"
    ],
    "answer": "liquidity",
    "explanation": "The registry records category 'liquidity' for payment_liquidity_coverage_r321.",
@@ -90214,7 +90209,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "bfcf34c0523849075aa3f5faf777b1ded1b42afd",
+   "fingerprint": "1aeacad2d71bb11cd8a0858348185e0630d7f72c",
    "signature": "786e4c44da861af3"
   },
   {
@@ -90595,10 +90590,10 @@
    ],
    "stem": "Which estate category does 'execute_certified_payments_emirates_barclays.py' (utility-script) belong to?",
    "options": [
-    "capability",
-    "academy",
     "evidence",
-    "component"
+    "capability",
+    "component",
+    "academy"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for execute_certified_payments_emirates_barclays.py.",
@@ -90992,10 +90987,10 @@
    ],
    "stem": "Which estate category does 'payment_zambia_ncd_registry_r306' (python-component) belong to?",
    "options": [
-    "component",
-    "capability",
-    "documentation",
-    "infrastructure"
+    "academy",
+    "evidence",
+    "infrastructure",
+    "documentation"
    ],
    "answer": "payment",
    "explanation": "The registry records category 'payment' for payment_zambia_ncd_registry_r306.",
@@ -91008,7 +91003,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "b59a7d580bddec526a34b46893a53d89f9e632dd",
+   "fingerprint": "990764dc00211ba3ebc866ab2c40ba2a061b6d27",
    "signature": "786e4c44da861af3"
   },
   {
@@ -91389,8 +91384,8 @@
    ],
    "stem": "Which estate category does 'africa_bank_africa_bank_central_bank_of_kenya' (python-component) belong to?",
    "options": [
-    "evidence",
-    "infrastructure",
+    "component",
+    "documentation",
     "application",
     "banking"
    ],
@@ -91405,7 +91400,7 @@
    "generated": true,
    "curationState": "GENERATED_NEEDS_REVIEW",
    "examEligible": false,
-   "fingerprint": "9f22771cb802a8f13493b51dc4d1a512f03c230a",
+   "fingerprint": "d72eaef450bc54adc93ee43c61ddd590423c082e",
    "signature": "786e4c44da861af3"
   },
   {

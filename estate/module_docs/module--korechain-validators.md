@@ -1,18 +1,18 @@
 # KoreChain.Validators
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T07:21:19.148843+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00323 |
+| Module ID | KORE-MOD-00325 |
 | Kind | module |
 | Category | platform |
 | Family | KoreChain |
 | Path | `KoreChain.Validators` |
 | Files / size | 138 / 907750 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | common.fabric |
 | Academy families | ledger-chain-bridge |
 | OmegaFinal mechanism | k8s workload (observed) |
@@ -26,5 +26,5 @@ Implementation lives at `KoreChain.Validators`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00323` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00325` for the full
 evidence map backing every truth state above.

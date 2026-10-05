@@ -53,6 +53,11 @@ def main() -> int:
         hashes[ctx] = inv.get("payloadSha256")
         for w in inv.get("workloads") or []:
             w["context"] = ctx
+            # Normalize for captures made before the desiredReplicas fix:
+            # absent spec.replicas on Deployment/StatefulSet means 1, not 0.
+            if (w.get("desiredReplicas") is None
+                    and w.get("kind") in ("Deployment", "StatefulSet")):
+                w["desiredReplicas"] = 1
             workloads.append(w)
         for i in inv.get("ingresses") or []:
             i["context"] = ctx
