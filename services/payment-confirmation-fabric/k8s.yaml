@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pcf
-          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.9
+          image: korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:20fe9979fceb7ecc2c136996522d918d82fae36aab51fa90fb67ccda4c9d222c
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
