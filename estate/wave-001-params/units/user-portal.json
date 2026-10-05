@@ -1,0 +1,15 @@
+{
+  "name": "user-portal",
+  "kind": "module",
+  "registerPath": "user-portal",
+  "manifestPath": "user-portal/aks",
+  "hasK8s": true,
+  "manifestSha256": "658ed3c82b0bfdd60073b30c41a6035baa9cec8e939c440b4c7f97532cd6c068",
+  "imageRef": [
+    "korenetsacr.azurecr.io/dragon-crown-backend:v20260603-portal-escalations-omega-ultra",
+    "korenetsacr.azurecr.io/dragon-crown-frontend:v20260603-portal-escalations-omega-ultra"
+  ],
+  "imageDigest": "sha256:76913cf54e476d53d38e46a18bc70cd8a25814325a1e681a78ca8709e528b0c9",
+  "verdict": "WAVE-READY",
+  "notes": "Kustomize set deploys dragon-crown-backend/-frontend in ns dragon-crown (dc.korenet.cloud); imageDigest is the backend tag digest, frontend tag digest sha256:f7aaede910c007439c5905212f8ec6ab713beb8b449d86f6150825f03d21bfcd; aks/secret.yaml carries inline JWT_SECRET values - flag for secret hygiene before deploy."
+}

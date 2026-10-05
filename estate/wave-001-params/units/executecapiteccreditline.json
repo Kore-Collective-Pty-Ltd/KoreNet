@@ -1,0 +1,12 @@
+{
+  "name": "ExecuteCapitecCreditLine",
+  "kind": "module",
+  "registerPath": "ExecuteCapitecCreditLine",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Console one-shot tool (direct CreditFacilityOrchestrator invocation); Dockerfile only, no k8s/helm manifest found anywhere in repo."
+}
