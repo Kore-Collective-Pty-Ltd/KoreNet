@@ -56,6 +56,11 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
+          {{- if .Values.evidence.enabled }}
+          - name: sovereign-evidence
+            mountPath: {{ .Values.evidence.auditPath }}
+            subPath: {{ .Values.evidence.subPath }}
+          {{- end }}
         env:
           {{- range $item := .Values.env }}
           {{- if not (hasKey $reservedEnv $item.name) }}
@@ -182,4 +187,9 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+        {{- if .Values.evidence.enabled }}
+        - name: sovereign-evidence
+          persistentVolumeClaim:
+            claimName: {{ .Values.evidence.pvcName }}
+        {{- end }}
 {{- end }}
