@@ -203,3 +203,95 @@ dispositions:
     Deprecation markers are staged, never applied, until MSSQL parity is
     evidenced per WO acceptance criteria (owner condition: "only if mssql
     persistance replaces it").
+
+workOrderCloseout:
+  workOrder: config/orchestration/workorders/WO-2026-1004-persistence-mssql.yaml
+  closedUtc: "2026-10-05T13:30:00Z"
+  outcome: >-
+    WO-2026-1004 parity phase complete. MSSQL replacement substrate is
+    evidenced on managed Azure SQL; the owner's condition ("only if mssql
+    persistance replaces it") is satisfied for staging purposes. PostgreSQL
+    artifacts remain in place — deprecation markers may now be staged, and
+    actual removal still requires the owner's explicit cutover order.
+  workstreams:
+    WS-02..06-substrate:
+      status: LANDED
+      evidence: >-
+        src/KoreNet.Persistence.SqlServer mirrors the Postgres substrate
+        (outbox, idempotency, tenancy, audit + domain-event interceptors,
+        KRPT stores, migrator, health check, Add* DI extension). Parity
+        reviewed; namespace-shadowing defect found and fixed
+        (AuditInterceptor bound the Interceptors-local IAuditableEntity
+        instead of the Abstractions contract — stamping silently never
+        fired; guarded by ContractBindingTests).
+      tests: "KoreNet.Persistence.SqlServer.Tests 43/43"
+    WS-07-consumerRetarget:
+      status: LANDED
+      evidence: >-
+        13 EF consumers on SqlServer substrate (Sentinel.SA and
+        Runbooks.Abstractions have no DbContext — the earlier "14
+        consumers" count was overstated). KoreNet.API KrptUetr files and
+        project refs retargeted; KoreDb.UseKoreDb dual-provider shim
+        retained for transition.
+    WS-08-migrations:
+      status: LANDED
+      evidence: >-
+        17 real dotnet-ef-generated SqlServerBaseline migrations
+        (CREATE-typed; zero AlterColumn, jsonb/uuid/gen_random_uuid/Npgsql
+        tokens). Npgsql lineage quarantined under Migrations/PostgreSql/
+        with compile exclusions; pg markers verified intact. Model-level
+        pg literals ported to provider-conditional mappings (jsonb/text
+        column types, gen_random_uuid/now() defaults, bytea/xmin MVCC,
+        filtered-index predicates, FK length normalization).
+      commits: [7132d20029, 0576c313fa, bf3cc36900]
+    WS-09-pcfAdapter:
+      status: LANDED + e2e-verified
+      evidence: >-
+        services/payment-confirmation-fabric/pcf/mssql_source.py +
+        source_factory.py. Live read against managed Azure SQL:
+        canonical_payment mapped; linked bank_ack /
+        settlement_confirmation joined; absent evidence tables degrade to
+        [] fail-closed. Param-binding parity with pg_source verified.
+        Deploy note: server is AAD-only — connstring must carry
+        Authentication=ActiveDirectory* or a token-auth conn.
+    WS-10-rehearsalGate:
+      status: SATISFIED 2026-10-05
+      evidence: >-
+        config/orchestration/workorders/WO-2026-1004-WS10-rehearsal.md §8.
+        All 10 acceptance checks green on managed Azure SQL
+        (korenet-sql-san-prod / korenet-mssql-rehearsal-20261005): 17/17
+        baselines applied, 613 tables, KRPT outbox round-trip,
+        idempotency dedup, rollback, mssql_source e2e, Npgsql-free
+        substrate deps. Check #7 (interceptor live-fire) accepted on
+        43/43 unit evidence by owner. PD-9 resolved (owner: seed) —
+        db/azure-sql/040_seed_ef_history.sql implemented and verified.
+      commits: [6529bdbeca, 7fe741aab5, bf3cc36900, 2187dae3bd, 30fb9db327, 53be8f2be9]
+  carriedIntoCutover:
+    - >-
+      ~40 Fabric.Data pg seed/backfill EF migrations (SeedVzUsdVault,
+      LinkBryanKmaUmaToBanking, ...) quarantined with pg lineage — port to
+      T-SQL, delegate to Migrations/*.sql + Migrations/SqlServer/*.sql
+      hand-SQL, or replay from source. Decision required before data
+      cutover, not before deprecation staging.
+    - >-
+      payments_sa index-name drift: ix_idempotency_keys_message_consumer
+      (EF) vs UX_idempotency_keys_message_consumer (020_supplementary.sql)
+      — cosmetic but should be reconciled in a cleanup pass.
+    - >-
+      History-table casing split (__EFMigrationsHistory vs
+      __ef_migrations_history) — functional on SQL Server's CI collation;
+      standardize in cleanup.
+    - >-
+      executor_persistence.runs has no EF entity (raw-SQL contract via
+      010_consolidated.sql) — verified present and shaped correctly in
+      rehearsal; keep it script-owned.
+    - >-
+      Production data migration / cutover is OUT OF SCOPE of this
+      register — DDL parity and applyability only. Cutover requires its
+      own owner-authorized work order (shadow reads, data reconciliation,
+      consumer traffic switch).
+  nextGate: >-
+    Deprecation-marker staging under retireAfterParity is the next
+    permitted step (markers staged in a reviewable commit; removal still
+    owner-ordered). Nothing in this closeout authorizes deleting
+    PostgreSQL code, manifests, or databases.
