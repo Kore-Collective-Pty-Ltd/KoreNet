@@ -223,6 +223,31 @@ class LedgerOutbox:
     def transport(self) -> str:
         return "SERVICE_BUS" if self._client else "DISABLED_FAIL_CLOSED"
 
+    def report_infrastructure_error(self, code: str, correlation_id: str) -> bool:
+        from datetime import datetime, timezone
+
+        event = {
+            "eventType": "pcf.infrastructure.error", "correlationId": correlation_id,
+            "causationId": correlation_id, "timestampUtc": datetime.now(timezone.utc).isoformat(),
+            "severity": "HIGH", "source": "payment-confirmation-fabric", "error": {"code": code},
+        }
+        logger.error(json.dumps(event))
+        if self._client is None:
+            logger.error(json.dumps(dict(event, eventType="pcf.error.delivery.failed", delivery="TRANSPORT_UNAVAILABLE")))
+            return False
+        try:
+            from azure.servicebus import ServiceBusMessage
+
+            with self._client.get_topic_sender("korenet-infrastructure-errors", socket_timeout=1) as sender:
+                sender.send_messages(ServiceBusMessage(
+                    json.dumps(event), message_id=ledger_message_id(code, correlation_id),
+                    correlation_id=correlation_id, subject=event["eventType"],
+                ), timeout=1)
+            return True
+        except Exception:
+            logger.error(json.dumps(dict(event, eventType="pcf.error.delivery.failed", delivery="BROKER_REJECTED")))
+            return False
+
     def enqueue(self, event_name: str, body: dict, *, idempotency_key: str, correlation_id: Optional[str]) -> Optional[str]:
         if event_name not in LEDGER_LIVE_EVENTS:
             raise ValueError(f"{event_name} is not a catalogued ledger-live event")

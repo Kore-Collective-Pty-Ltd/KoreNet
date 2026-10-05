@@ -420,6 +420,111 @@ def test_ingest_fails_closed_without_verified_principal(client):
     assert r.status_code in (401, 503)
 
 
+def test_readiness_fails_closed_without_production_dependencies(client, monkeypatch):
+    http, _, app_mod = client
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: False)
+    response = http.get("/readyz")
+    assert response.status_code == 503
+    assert not response.json()["checks"]["durableLedgerStoreConfigured"]
+    assert not response.json()["checks"]["evidenceDatabaseReachable"]
+    assert http.get("/health").status_code == 200
+
+
+@pytest.mark.parametrize("database_available", [True, False])
+def test_readiness_checks_sql_and_sanitizes_failure(client, monkeypatch, database_available):
+    http, api, app_mod = client
+    errors = []
+    monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error",
+                        lambda code, correlation_id: errors.append((code, correlation_id)))
+    monkeypatch.setattr(api, "health", lambda: {
+        "store": {"persistence": "MSSQL"}, "sources": {"registered": 1},
+        "ingestAuth": "VERIFIED_JWT_REQUIRED", "outbox": {"transport": "SERVICE_BUS"},
+    })
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+
+    class Database:
+        closed = False
+
+        def cursor(self):
+            return self
+
+        def execute(self, statement):
+            assert statement == "SELECT 1"
+            if not database_available:
+                raise RuntimeError("connection contains sensitive credentials")
+            return self
+
+        def fetchone(self):
+            return (1,)
+
+        def close(self):
+            self.closed = True
+
+    database = Database()
+
+    def connect(timeout_s):
+        assert timeout_s == 2
+        return database
+
+    monkeypatch.setattr(app_mod.source_factory, "connect", connect)
+    response = http.get("/readyz")
+    assert response.status_code == (200 if database_available else 503)
+    assert response.json()["checks"]["evidenceDatabaseReachable"] is database_available
+    assert database.closed
+    assert "sensitive credentials" not in response.text
+    assert len(errors) == (0 if database_available else 1)
+    if errors:
+        assert errors[0][0] == "PCF_SQL_READINESS_FAILED"
+        assert errors[0][1]
+
+
+def test_infrastructure_error_routing_is_explicit_without_transport(monkeypatch, caplog):
+    import json
+
+    outbox = LedgerOutbox()
+    monkeypatch.setattr(outbox, "_client", None)
+    assert not outbox.report_infrastructure_error("PCF_SQL_READINESS_FAILED", "correlation-1")
+    logged = [json.loads(record.message) for record in caplog.records]
+    assert logged[0]["correlationId"] == "correlation-1"
+    assert logged[0]["error"]["code"] == "PCF_SQL_READINESS_FAILED"
+    assert logged[1]["delivery"] == "TRANSPORT_UNAVAILABLE"
+
+
+def test_readiness_rejects_legacy_provider_configuration(client, monkeypatch):
+    http, api, _ = client
+    reported = []
+    monkeypatch.setenv("PCF_DB_PROVIDER", "postgres")
+    monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error", lambda code, correlation: reported.append(code))
+    response = http.get("/readyz")
+    assert response.status_code == 503
+    assert not response.json()["checks"]["evidenceDatabaseConfigured"]
+    assert reported == ["PCF_SQL_CONFIGURATION_INVALID"]
+
+
+@pytest.mark.parametrize("component,field,value,check", [
+    ("store", "persistence", "UNKNOWN", "durableLedgerStoreConfigured"),
+    ("sources", "registered", 0, "ledgerSourcesRegistered"),
+    ("outbox", "transport", "DISABLED_FAIL_CLOSED", "eventTransportConfigured"),
+])
+def test_readiness_rejects_each_missing_dependency(client, monkeypatch, component, field, value, check):
+    http, api, app_mod = client
+    health = {
+        "store": {"persistence": "MSSQL"}, "sources": {"registered": 1},
+        "ingestAuth": "VERIFIED_JWT_REQUIRED", "outbox": {"transport": "SERVICE_BUS"},
+    }
+    health[component][field] = value
+    monkeypatch.setattr(api, "health", lambda: health)
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+
+    def unexpected_connect(**kwargs):
+        raise AssertionError("SQL probe must not run with missing prerequisites")
+
+    monkeypatch.setattr(app_mod.source_factory, "connect", unexpected_connect)
+    response = http.get("/readyz")
+    assert response.status_code == 503
+    assert not response.json()["checks"][check]
+
+
 def test_ingest_truth_and_events_over_http(client):
     c, api, app_mod = client
     app_mod.app.dependency_overrides[api._principal_dep] = lambda: "wi-sbza"

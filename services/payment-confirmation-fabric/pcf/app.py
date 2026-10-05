@@ -16,6 +16,7 @@ locally they return honest 5xx/UNKNOWN — never a fabricated confirmation.
 from __future__ import annotations
 
 from dataclasses import asdict
+from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
@@ -56,6 +57,39 @@ def _dim(rep, *names):
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "payment-confirmation-fabric", "version": app.version, "ledgerLive": ledger_api.health()}
+
+
+@app.get("/readyz")
+def readiness():
+    ledger_health = ledger_api.health()
+    try:
+        database_configured = source_factory.has_dsn()
+    except RuntimeError:
+        database_configured = False
+        ledger_api.OUTBOX.report_infrastructure_error("PCF_SQL_CONFIGURATION_INVALID", str(uuid4()))
+    checks = {
+        "evidenceDatabaseConfigured": database_configured,
+        "durableLedgerStoreConfigured": ledger_health["store"]["persistence"] == "MSSQL",
+        "ledgerSourcesRegistered": ledger_health["sources"]["registered"] > 0,
+        "ingestAuthenticationConfigured": ledger_health["ingestAuth"] == "VERIFIED_JWT_REQUIRED",
+        "eventTransportConfigured": ledger_health["outbox"]["transport"] == "SERVICE_BUS",
+        "evidenceDatabaseReachable": False,
+    }
+    if all(value for name, value in checks.items() if name != "evidenceDatabaseReachable"):
+        try:
+            connection = source_factory.connect(timeout_s=2)
+            try:
+                checks["evidenceDatabaseReachable"] = connection.cursor().execute("SELECT 1").fetchone()[0] == 1
+            finally:
+                connection.close()
+        except Exception:
+            checks["evidenceDatabaseReachable"] = False
+            ledger_api.OUTBOX.report_infrastructure_error("PCF_SQL_READINESS_FAILED", str(uuid4()))
+    ready = all(checks.values())
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={"status": "ready" if ready else "not_ready", "service": "payment-confirmation-fabric", "checks": checks},
+    )
 
 
 def _convergence(payment_id: str):
