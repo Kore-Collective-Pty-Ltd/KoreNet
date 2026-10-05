@@ -1,7 +1,7 @@
 using KoreNet.Common.Krpt;
 using System.Collections.ObjectModel;
 using System.Security.Claims;
-using KoreNet.Persistence.Postgres.Krpt;
+using KoreNet.Persistence.SqlServer.Krpt;
 using KoreReconcile.Core.Validation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -112,8 +112,8 @@ public static class KrptUetrOutboxRegistration
         services.AddSingleton(binding!);
         services.AddSingleton(options);
         services.AddHttpContextAccessor();
-        services.AddScoped<PostgresKrptAuditOutbox>(provider => new PostgresKrptAuditOutbox(
-            binding!.DataSource, provider.GetRequiredService<ILogger<PostgresKrptAuditOutbox>>()));
+        services.AddScoped<SqlServerKrptAuditOutbox>(provider => new SqlServerKrptAuditOutbox(
+            binding!.DataSource, provider.GetRequiredService<ILogger<SqlServerKrptAuditOutbox>>()));
         services.AddScoped<KrptUetrAuditAcceptance>();
         services.AddSingleton<IHostedService>(provider => new KrptUetrOutboxReplayWorker(
             binding!, options, provider.GetRequiredService<IServiceScopeFactory>(), publisherFactory, configuration,
@@ -138,7 +138,7 @@ public sealed record KrptUetrAuditAcceptanceReceipt(Guid MessageId, Guid TenantI
 }
 
 public sealed class KrptUetrAuditAcceptance(KrptUetrOutboxHostBinding binding, IHttpContextAccessor contextAccessor,
-    PostgresKrptAuditOutbox outbox, KrptUetrAuditSink delivery)
+    SqlServerKrptAuditOutbox outbox, KrptUetrAuditSink delivery)
 {
     public async Task<KrptUetrAuditAcceptanceReceipt> EnqueueAsync(KrptUetrAudit audit, CancellationToken ct = default)
     {

@@ -22,6 +22,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel';
+import { startEvidenceSharePointSync } from './sharepointEvidence';
 import { spawn, spawnSync } from 'node:child_process';
 import { APPROVAL_GRAPH_FEDERATION_RUNBOOK_ID, dispatchApprovalGraphFederationRunbook } from './approvalGraphFederationRunbook';
 import path from 'node:path';
@@ -14459,6 +14460,13 @@ async function main(): Promise<void> {
 
   livenessSentinel = startLivenessSentinel(LIVENESS_PORT);
   log('startup', 'LOW', `Liveness sentinel listening on :${LIVENESS_PORT} (off the main event loop)`);
+
+  // Owner directive: runbook evidence is authoritative in SharePoint, not the
+  // PVC. Local dirs remain scratch for locks/logs; the sync mirrors them to the
+  // sovereign Docs drive so evidence survives pod reschedules.
+  startEvidenceSharePointSync(REPO_ROOT, (severity, message, data) =>
+    log('evidence-sync', severity, message, data)
+  );
 
   // Guard the health/HTTP listener against a fatal, un-catchable process crash.
   // `app.listen` reports bind failures (e.g. EADDRINUSE when a second instance
