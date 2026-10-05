@@ -61,6 +61,30 @@ requiredParameters:
   - executionIntentObject
   - documentEvidence
 
+optionalParameters:
+  - terminalEvidence   # Record<terminalFlag, sha256> — sealed artifact per flag
+  - phaseEvidence      # Record<phaseId, sha256> — sealed artifact per phase
+
+evidenceEvaluation:
+  store: KORENET_EVIDENCE_DIR                 # <digest>.json or <label>-<digest16>.json
+  integrity: byte-exact sha256 re-hash        # mismatch fails closed (throw)
+  terminalFlagContract:
+    requiredFields: { terminalFlag: "<flag name>", verdict: "VERIFIED" }
+    result: VERIFIED                          # else NOT_CLAIMED
+  phaseContract:
+    requiredFields: { phaseId: "<phase id>", verdict: "PASS|PASSED|COMPLETED|VERIFIED" }
+    result: EVIDENCED                         # else CONTROL_REGISTERED
+  claimRule: >-
+    OMEGAFINAL_PRODUCTION_VERIFIED is reported claimed only when all fifteen
+    terminal flags carry attesting byte-exact sealed evidence. Nothing is
+    manufactured: absent, non-attesting, or unreadable evidence leaves the
+    flag NOT_CLAIMED with its evidenceStatus recorded.
+  auditFanOut:
+    perPhase: OMEGAFINAL_PHASE_CONTROL_REGISTERED / OMEGAFINAL_PHASE_EVIDENCED
+    perFlag: OMEGAFINAL_TERMINAL_FLAG_EVALUATED
+    verdict: OMEGAFINAL_CONTROL_REGISTER_VERDICT
+    topic: korenet-infrastructure-events
+
 executionIntent:
   requestedAction: EXECUTE_OMEGAFINAL_PRODUCTION_CONTROL_REGISTER
   verificationOnly: true
