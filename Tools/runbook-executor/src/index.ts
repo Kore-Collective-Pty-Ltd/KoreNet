@@ -569,6 +569,7 @@ const ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID = 'RB-ABNAMRO-ROUTE-REPAIR-001';
 const EMIRATES_TENANT_INGRESS_ROLLOUT_RUNBOOK_ID =
   'RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001';
 const FNB_EDGE_DEPLOY_RUNBOOK_ID = 'RB-FNB-EDGE-DEPLOY-001';
+const ESTATE_DEPLOY_WAVE_RUNBOOK_ID = 'RB-ESTATE-DEPLOY-WAVE-001';
 const ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID =
   'RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001';
 const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
@@ -3996,6 +3997,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Deploys the korenet/fnb-edge workload bound to an approved manifest hash and immutable image digest. Success is the service running and correctly reporting NOT ready, which proves the fail-closed transport gate before any FNB credential exists; a READY edge fails the runbook. Refuses a mutable image tag or an Ingress in the manifest. Never publishes the edge, never enables FnbApi:UseSovereignStack, and never touches secrets, credentials, vaults, payment rails, or financial state.',
+  },
+  {
+    runbookId: ESTATE_DEPLOY_WAVE_RUNBOOK_ID,
+    title: 'Estate Dormant Deployment Wave 001',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_ESTATE_DEPLOY_WAVE',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['units', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ESTATE-DEPLOY-WAVE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Deploys estate units whose manifests are bound by sha256 and whose images are pinned to immutable ACR digests. Skips units already live, applies only Deployment/Service/ServiceAccount/ConfigMap/NetworkPolicy, waits for rollout health, and deletes newly applied resources on failure. Refuses Ingress, Secrets, Jobs/CronJobs and any mutating/financial resource. Never touches payment rails, ledgers, vault state, or credentials.',
   },
   {
     runbookId: ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID,
@@ -11019,6 +11043,32 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${FNB_EDGE_DEPLOY_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review manifest and image digest bindings, dormant /readyz verification, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === ESTATE_DEPLOY_WAVE_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_estate_deploy_wave_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(ESTATE_DEPLOY_WAVE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${ESTATE_DEPLOY_WAVE_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review unit bindings, rollout health, and rollback evidence.`
         );
       }
     } else if (runbookId === ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID) {

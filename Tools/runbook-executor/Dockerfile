@@ -94,13 +94,13 @@ COPY generate_superadmin_jwt_token.py ./generate_superadmin_jwt_token.py
 COPY Scripts/rb_control_planes_rollout_001.py ./Scripts/rb_control_planes_rollout_001.py
 COPY deploy/k8s/korenet-platform.yaml ./deploy/k8s/korenet-platform.yaml
 COPY Infrastructure/helm/releases/watchdog.yaml ./Infrastructure/helm/releases/watchdog.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/Chart.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/Chart.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/values.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/values.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/_helpers.tpl ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/_helpers.tpl
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/deployment.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/deployment.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/ingress.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/ingress.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/Chart.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/Chart.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/values.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/values.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/_helpers.tpl ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/_helpers.tpl
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/deployment.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/deployment.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/ingress.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/ingress.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/service.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/service.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/serviceaccount.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/serviceaccount.yaml
 COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml ./docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 COPY Scripts/rb_korebank_site_rollout_001.py ./Scripts/rb_korebank_site_rollout_001.py
 COPY Scripts/rb_korekyc_entra_registration_001.py ./Scripts/rb_korekyc_entra_registration_001.py
@@ -148,7 +148,7 @@ COPY config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml ./config/runbooks/RB-
 COPY deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml ./deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml
 COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml ./deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
+COPY Infrastructure/helm/KoreNet-umbrella/charts/korepulse ./Infrastructure/helm/KoreNet-umbrella/charts/korepulse
 COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
 COPY config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml ./config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml
 COPY Scripts/rb_verify_ingress_duplicate_cleanup_001.py ./Scripts/rb_verify_ingress_duplicate_cleanup_001.py
@@ -213,6 +213,21 @@ COPY config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml ./config/runboo
 COPY Scripts/rb_fnb_edge_deploy_001.py ./Scripts/rb_fnb_edge_deploy_001.py
 COPY services/fnb-edge/k8s.yaml ./services/fnb-edge/k8s.yaml
 COPY config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml ./config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml
+COPY Scripts/rb_estate_deploy_wave_001.py ./Scripts/rb_estate_deploy_wave_001.py
+COPY config/runbooks/RB-ESTATE-DEPLOY-WAVE-001.yaml ./config/runbooks/RB-ESTATE-DEPLOY-WAVE-001.yaml
+COPY services/bank-node/k8s.yaml ./services/bank-node/k8s.yaml
+COPY services/fnb-agent-node/k8s.yaml ./services/fnb-agent-node/k8s.yaml
+COPY services/fnb-qa-harness/k8s.yaml ./services/fnb-qa-harness/k8s.yaml
+COPY services/korekyc-register-sync/k8s.yaml ./services/korekyc-register-sync/k8s.yaml
+COPY services/payment-confirmation-fabric/k8s.yaml ./services/payment-confirmation-fabric/k8s.yaml
+COPY services/swift-gpi-oracle/k8s.yaml ./services/swift-gpi-oracle/k8s.yaml
+COPY CardManagementPortal.Module/k8s.yaml ./CardManagementPortal.Module/k8s.yaml
+COPY CredentialLifecycle.Host/k8s.yaml ./CredentialLifecycle.Host/k8s.yaml
+COPY FX.Module/k8s.yaml ./FX.Module/k8s.yaml
+COPY GBCC.PerBankAutomation.Module/k8s.yaml ./GBCC.PerBankAutomation.Module/k8s.yaml
+COPY KoreNet.StripeWebhook/k8s.yaml ./KoreNet.StripeWebhook/k8s.yaml
+COPY SentinelWebApi/k8s.yaml ./SentinelWebApi/k8s.yaml
+COPY SentinelWebApp/k8s.yaml ./SentinelWebApp/k8s.yaml
 
 FROM scratch AS runtime-payload-3
 COPY config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml /payload/config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml
@@ -483,7 +498,7 @@ COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute
 # KoreChain deployment manifests it wires the address registry from.
 COPY Scripts/execute_sovereign_liquidity_production_deploy_v1.py ./Scripts/execute_sovereign_liquidity_production_deploy_v1.py
 COPY docs/treasury/sovereign-liquidity/scripts/ ./docs/treasury/sovereign-liquidity/scripts/
-COPY Infrastructure/helm/korenet-umbrella/ ./Infrastructure/helm/KoreNet-umbrella/
+COPY Infrastructure/helm/KoreNet-umbrella/ ./Infrastructure/helm/KoreNet-umbrella/
 COPY KoreNet.Blockchain/deployments/korechain-production-20260611.json ./KoreNet.Blockchain/deployments/korechain-production-20260611.json
 COPY KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json ./KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json
 COPY KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json ./KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json
