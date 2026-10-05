@@ -135,6 +135,9 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
         Assert.StartsWith("korenet_bridge_test_", connection.Database);
         connection.IncludeErrorDetail = false;
         var connectionString = connection.ConnectionString;
+        // KoreDb defaults to SQL Server; this characterization targets loopback PostgreSQL only.
+        var postgresConfiguration = new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?> { ["KoreDb:Provider"] = "postgresql" }).Build();
         var recordId = $"test-{Guid.NewGuid():N}";
         var frozenAt = new DateTimeOffset(2026, 9, 14, 12, 0, 0, TimeSpan.Zero);
         var startedAt = DateTimeOffset.UtcNow.AddSeconds(-1);
@@ -142,11 +145,11 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
         DateTimeOffset createdAt;
 
         await using (var schema = new BridgePostgresSchema(
-            new DbContextOptionsBuilder<BridgePostgresSchema>().UseKoreDb(connectionString, builder.Configuration).Options))
+            new DbContextOptionsBuilder<BridgePostgresSchema>().UseKoreDb(connectionString, postgresConfiguration).Options))
         {
             await schema.Database.EnsureCreatedAsync();
         }
-        var options = new DbContextOptionsBuilder<FabricDbContext>().UseKoreDb(connectionString, builder.Configuration).Options;
+        var options = new DbContextOptionsBuilder<FabricDbContext>().UseKoreDb(connectionString, postgresConfiguration).Options;
         await using (var database = new FabricDbContext(options))
         {
             database.LedgerFrozenKoreIds.Add(new LedgerFrozenKoreIdEntity
@@ -185,7 +188,7 @@ public sealed class UniversalLedgerBridgeAuthorizationTests
             http.VerifyNoOtherCalls();
         }
 
-        await using var reader = KoreDb.CreateResolved(connectionString);
+        await using var reader = KoreDb.CreateResolved(connectionString, postgresConfiguration);
         await reader.OpenAsync();
         await using var command = reader.Command(KoreDb.Sql("""
             SELECT entry."EntryId", entry."CreatedAt", frozen."FrozenAt",

@@ -284,6 +284,7 @@ import {
 } from './genesisMcpRolloutRunbook';
 import { dispatchKorechainGenesisResetRunbook, KORECHAIN_GENESIS_RESET_RUNBOOK_ID } from './korechainGenesisResetRunbook';
 import { dispatchKorechainMonetaryRedeployRunbook, KORECHAIN_MONETARY_REDEPLOY_RUNBOOK_ID } from './korechainMonetaryRedeployRunbook';
+import { dispatchGenesisMasterSequenceRunbook, GENESIS_MASTER_SEQUENCE_RUNBOOK_ID } from './genesisMasterSequenceRunbook';
 import { dispatchGenesisGapClosureRunbook, GENESIS_GAP_CLOSURE_RUNBOOK_ID } from './genesisGapClosureRunbook';
 import {
   dispatchSentinelRecoveryRunbook,
@@ -5467,17 +5468,17 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
-    executionPath: 'registration-only',
-    requiredParams: ['executionIntentObject'],
-    optionalParams: ['dryRun'],
+    executionPath: 'in-process-genesis-master-sequence',
+    requiredParams: ['mode', 'correlationId', 'context', 'namespace', 'roleMappingSha256', 'monetaryDefinitionsSha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'evidenceConfigMapName', 'stageEvidence'],
     movesMoney: true,
     setsCustomerVisible: true,
-    directExecutionSupported: false,
+    directExecutionSupported: true,
     risk: 'CRITICAL',
     specPath: 'config/runbooks/RB-GENESIS-MASTER-SEQUENCE-001.yaml',
     registrationStatus: 'ACTIVE',
-    implementationStatus: 'PENDING',
-    note: 'Owner-directed 12-order genesis pipeline (preserve -> migrate -> ceremony -> estate -> CSRB disbursement incl. ALLOC-108 payroll priority). Meta-sequence: each stage dispatches through its own registered runbook with evidence-chain gating. Registered + production-armed per owner directive 2026-09-26.',
+    implementationStatus: 'READY',
+    note: 'Owner-directed 12-order genesis pipeline (preserve -> migrate -> ceremony -> estate -> CSRB disbursement incl. ALLOC-108 payroll priority). Evidence-gated meta-sequence: verifies hash-bound role mapping + M0-M4 monetary definitions on-chain (hasRole, code hash, supply/invariant reads), evaluates all 12 stage evidence digests in strict order, and seals a sequence verdict into the evidence store on EXECUTE. Owner-gated ceremony/disbursement stages fail closed until sealed evidence digests are supplied. Registered + production-armed per owner directive 2026-09-26.',
   },
   {
     runbookId: 'RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001',
@@ -13657,6 +13658,22 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === GENESIS_MASTER_SEQUENCE_RUNBOOK_ID) {
+      const dispatched = await dispatchGenesisMasterSequenceRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+      }
     } else if (runbookId === CARD_SYNC_EVIDENCE_RUNBOOK_ID) {
       // VERIFICATION + PROPOSE-ONLY. Creates no virtual_card_mirrors, assigns no
       // mirror_group_id, writes no evidence bundle, mints no LICK signature. The
