@@ -1,5 +1,103 @@
 # Payment Confirmation Fabric — Estate Readiness Matrix
 
+## Candidate Build Evidence - 2026-10-05
+
+Authenticated ACR candidate builds now succeed without the local Docker engine.
+This supersedes the local-builder blocker below, not the production-readiness
+verdict or the remaining database, source-provenance and execution prerequisites.
+
+| Candidate | ACR run | Immutable digest |
+| --- | --- | --- |
+| Universal onboarding SQL startup repair | `df835` | `sha256:a9334cfed1e22392b9a2e60abbea69b28d36582fd139366568514a263e77f60e` |
+| Go-live Kubernetes deployment reads | `df839` | `sha256:5b5b955352e5e62373be0c467515be6bcce31d9b06bfcb18fab8d8e785d9fe85` |
+| PCF complete MSSQL runtime and readiness | `df83c` | `sha256:20fe9979fceb7ecc2c136996522d918d82fae36aab51fa90fb67ccda4c9d222c` |
+
+ACR smoke run `df83d` passed for all three immutable images. It verified the
+onboarding runtime and assembly, go-live source selection, and complete PCF
+application imports as UID 1000 on a read-only filesystem, including ODBC Driver
+18, JWT crypto, YAML and Azure Identity. PCF correctly returned not-ready without
+production prerequisites. No production credentials or financial operations were
+used in these smoke tests.
+
+The [PCF manifest](../../services/payment-confirmation-fabric/k8s.yaml) and
+[onboarding manifest](../../deploy/k8s/universal-onboarding/deployment.yaml)
+pin the tested candidate digests. A checked-in pin is not a completed rollout.
+Production execution and verification remain pending the registered executor,
+exact operator confirmation, signed approval and passing PNR checks.
+
+## Continuation Verification - 2026-10-05
+
+**Production release verdict: NOT READY.** This section supersedes the historical
+snapshot below only for the explicitly inspected components. It is not a global
+bank-connectivity or three-product production certification.
+
+### Candidate Validation
+
+- Continental Bridge and PCF suites passed together after the final additions:
+	201 tests; only two FastAPI lifecycle deprecation warnings.
+- The latest focused readiness/error-routing run passed all eight selected tests.
+- `/health` remains liveness. `/readyz` requires configured and reachable MSSQL,
+	an MSSQL ledger writer, registered evidence sources, verified ingest JWT
+	configuration, and configured Service Bus transport. The deployment readiness
+	probe now uses `/readyz`; the liveness probe remains `/health`.
+- Missing dependencies, unknown persistence labels and a legacy PostgreSQL
+	provider fail closed. A failed SQL probe emits one sanitized, correlated
+	infrastructure error. Broker delivery failure is explicitly logged.
+- These checks establish configuration and read connectivity, not bank-channel
+	authenticity, SQL migration parity, writer permissions, durable replay, actual
+	event delivery or end-to-end finality. Those remain separate release gates.
+
+Source: [PCF API](../../services/payment-confirmation-fabric/pcf/app.py),
+[error routing](../../services/payment-confirmation-fabric/pcf/events.py),
+[tests](../../services/payment-confirmation-fabric/tests/test_ledger_live.py),
+[deployment manifest](../../services/payment-confirmation-fabric/k8s.yaml).
+
+### Measured Live Baseline
+
+- `default/payment-confirmation-fabric`: observed generation 14, two desired,
+	updated, ready and available replicas. Serving image:
+	`korenetsacr.azurecr.io/payment-confirmation-fabric:77.7.7-lick@sha256:7638a60e1b5f2334c7164f0399f24e0782ffd83f559236b44734b4fdea1936ff`.
+- The inspected live deployment still references PostgreSQL connection keys and
+	uses `/health` for readiness. It has not been shown to run the MSSQL candidate.
+- Read-only secret metadata confirms SQL and Service Bus key names exist in
+	`default/korenet-secrets`. No secret values were retrieved; database target,
+	authentication and least-privilege permissions remain unverified.
+- PNR preflight reported `READY`, armed, kill-switch clear, correlation ID
+	`953f057e-3609-42fe-99ab-698b38317bb5`. This is preflight evidence only, not
+	production approval or product readiness.
+- The checked-in source registry contains `sources: []`. No approved source was
+	added or authority widened. This does not establish whether approved channels
+	exist elsewhere or whether a runtime-specific registry is mounted.
+
+### Release Blockers
+
+1. Build and publish an immutable candidate image. The local Docker build failed
+	connecting to the Linux engine's `_ping` endpoint and ended with a
+	SIGTERM/SIGINT shutdown message. No candidate image was produced by that run;
+	a functioning local engine or approved existing CI build path is required.
+2. Prove MSSQL schema/data parity and least-privilege read/write identities;
+	 provide the dedicated evidence-writer and verified ingest-key configuration.
+3. Bind an owner-approved evidence-source registry with attested provenance.
+4. Verify durable ledger replay, broker event flow, confirmation integration and
+	 actual live reconciliation without representing test data as real settlement.
+5. Verify Arena's serving implementation and Continental Bridge live routing.
+	 The inspected local `services/arena/arena` directory contains authentication
+	 and security modules only; its tests directory is empty. Shared or external
+	 runtime ownership has not been established by this inspection.
+6. Prepare a registered, candidate-bound rollout/rollback proposal and obtain
+	 exact operator confirmation plus a fresh signed approval envelope. The local
+	 dormant deploy-wave specification binds a different immutable PCF image; it
+	 is not authorization to promote this candidate.
+
+Source: live Kubernetes deployment/secret-metadata inspection and read-only
+runbook/PNR tools; [source registry](../../config/omegafinal/ledger-live-sources.v1.yaml);
+[dormant wave specification](../../config/runbooks/RB-ESTATE-DEPLOY-WAVE-001.yaml).
+
+OMEGAFINAL: FAIL (completion gates unmet). OMEGAFULL: FAIL (coverage incomplete).
+Master Quantum Sovereign Global Audit: NOT COMPLETED. Production Ready: NO.
+
+## Historical Snapshot
+
 Date: 2026-09-30 · Spec: OMEGAFINAL Master Sovereign E2E Payment Confirmation Fabric (87 sections)
 
 Verdicts: **DEPLOYED** (running in cluster) · **EXISTS** (built, not deployed) · **PARTIAL** (subset) · **MISSING**

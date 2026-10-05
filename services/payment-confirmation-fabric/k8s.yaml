@@ -28,25 +28,20 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pcf
-          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.9
+          image: korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:20fe9979fceb7ecc2c136996522d918d82fae36aab51fa90fb67ccda4c9d222c
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
               name: http
           env:
             # Read-only access to the authoritative settlement/rail tables.
-            - name: POSTGRES_CONNECTION_STRING
+            - name: PCF_DB_PROVIDER
+              value: "mssql"
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
-                  optional: true
-            - name: KORENET_PG_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-                  optional: true
+                  key: sql-connection-string
             - name: PCF_WATCH_ENABLED
               value: "true"
             - name: PCF_WATCH_INTERVAL_S
@@ -59,10 +54,11 @@ spec:
                   optional: true
           readinessProbe:
             httpGet:
-              path: /health
+              path: /readyz
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: /health
