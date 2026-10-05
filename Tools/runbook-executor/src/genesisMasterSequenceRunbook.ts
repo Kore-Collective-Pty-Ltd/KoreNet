@@ -150,7 +150,7 @@ const monetarySchema = z.object({
     currency: z.object({ status: z.literal('OWNER_INPUT_REQUIRED').optional(), symbol: z.string().optional(), decimals: z.number().int().optional() }).passthrough(),
     carrier: z.union([z.string(), z.object({ contract: z.string(), address, runtimeCodeSha256: hash }).strict()]).optional(),
     supply: z.object({
-      status: z.enum(['VERIFIED_ON_CHAIN', 'OWNER_INPUT_REQUIRED']),
+      status: z.enum(['VERIFIED_ON_CHAIN', 'OWNER_INPUT_REQUIRED', 'SIGNAL_LAYER']),
       expectedBaseUnits: z.string().regex(/^[0-9]+$/).optional(),
     }).passthrough(),
   }).passthrough()).length(5),
@@ -219,6 +219,13 @@ async function verifyMonetaryLayers(
       if (expected !== undefined) throw new Error(`${layer.layer} declares OWNER_INPUT_REQUIRED but carries a supply figure`);
       layers.push({ layer: layer.layer, status: 'OWNER_INPUT_REQUIRED' });
       pendingOwnerInputs.push(layer.layer);
+      continue;
+    }
+    if (layer.supply.status === 'SIGNAL_LAYER') {
+      // Owner-defined signal layer (M3 institutional / M4 total liquidity):
+      // no minted supply is expected, and any asserted figure still fails closed.
+      if (expected !== undefined) throw new Error(`${layer.layer} declares SIGNAL_LAYER but carries a supply figure`);
+      layers.push({ layer: layer.layer, status: 'SIGNAL_LAYER' });
       continue;
     }
     let observed: bigint;
