@@ -10,3 +10,6 @@ cryptography>=41.0
 # CONNECTION_STRING is unset, so it is safe in dev and required only for
 # multi-replica production persistence.
 psycopg[binary]>=3.1
+# Curriculum Factory (services/koreacademy/factory) parses fleet YAML during
+# estate discovery. Build-time only; the portal reads frozen JSON at runtime.
+PyYAML>=6.0

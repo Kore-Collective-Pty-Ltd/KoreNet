@@ -13,14 +13,21 @@ from .registry import ModuleRegistry
 from .schools import CERTIFICATIONS
 
 
-def build_coverage(registry: ModuleRegistry, curriculum: Dict, question_bank: Dict) -> Dict:
+def build_coverage(
+    registry: ModuleRegistry, curriculum: Dict, question_bank: Dict
+) -> Dict:
     lessons_by_module: Dict[str, List[Dict]] = {}
     course_by_code = {c["course_code"]: c for c in curriculum["courses"]}
     for course in curriculum["courses"]:
         for lesson in course["lessons"]:
             mid = lesson.get("module_id")
             if mid:
-                lessons_by_module.setdefault(mid, []).append({"course_code": course["course_code"], "lesson_id": lesson["lesson_id"]})
+                lessons_by_module.setdefault(mid, []).append(
+                    {
+                        "course_code": course["course_code"],
+                        "lesson_id": lesson["lesson_id"],
+                    }
+                )
 
     questions_by_lesson: Dict[str, int] = {}
     questions_by_module: Dict[str, int] = {}
@@ -37,20 +44,45 @@ def build_coverage(registry: ModuleRegistry, curriculum: Dict, question_bank: Di
     for rec in registry.active():
         links = lessons_by_module.get(rec.module_id, [])
         if not links:
-            orphans.append({"module_id": rec.module_id, "canonical_name": rec.canonical_name, "category": rec.category, "school": rec.school})
+            orphans.append(
+                {
+                    "module_id": rec.module_id,
+                    "canonical_name": rec.canonical_name,
+                    "category": rec.category,
+                    "school": rec.school,
+                }
+            )
             rec.training_coverage = "none"
             rec.certification_coverage = []
             rec.examination_coverage = 0
             continue
-        certs = sorted({c for l in links for c in course_by_code[l["course_code"]]["associated_certifications"]})
+        certs = sorted(
+            {
+                c
+                for l in links
+                for c in course_by_code[l["course_code"]]["associated_certifications"]
+            }
+        )
         n_q = questions_by_module.get(rec.module_id, 0)
         rec.training_coverage = "covered"
         rec.certification_coverage = certs
         rec.examination_coverage = n_q
         if n_q == 0:
-            gaps.append({"module_id": rec.module_id, "canonical_name": rec.canonical_name, "reason": "no assessment items generated"})
+            gaps.append(
+                {
+                    "module_id": rec.module_id,
+                    "canonical_name": rec.canonical_name,
+                    "reason": "no assessment items generated",
+                }
+            )
         if not certs:
-            gaps.append({"module_id": rec.module_id, "canonical_name": rec.canonical_name, "reason": "no certification mapped"})
+            gaps.append(
+                {
+                    "module_id": rec.module_id,
+                    "canonical_name": rec.canonical_name,
+                    "reason": "no certification mapped",
+                }
+            )
         for l in links:
             course = course_by_code[l["course_code"]]
             relations.append(
@@ -61,11 +93,19 @@ def build_coverage(registry: ModuleRegistry, curriculum: Dict, question_bank: Di
                     "lesson_id": l["lesson_id"],
                     "assessment": {
                         "lesson_questions": questions_by_lesson.get(l["lesson_id"], 0),
-                        "question_pool_ref": course["assessment"].get("question_pool_ref"),
-                        "practical": bool((course["assessment"].get("practical_exam") or {}).get("required")),
+                        "question_pool_ref": course["assessment"].get(
+                            "question_pool_ref"
+                        ),
+                        "practical": bool(
+                            (course["assessment"].get("practical_exam") or {}).get(
+                                "required"
+                            )
+                        ),
                     },
                     "certifications": course["associated_certifications"],
-                    "treatments": curriculum.get("module_treatments", {}).get(rec.module_id, []),
+                    "treatments": curriculum.get("module_treatments", {}).get(
+                        rec.module_id, []
+                    ),
                 }
             )
 
@@ -73,22 +113,32 @@ def build_coverage(registry: ModuleRegistry, curriculum: Dict, question_bank: Di
     covered = sum(1 for r in active if r.training_coverage == "covered")
     by_school: Dict[str, Dict[str, int]] = {}
     for r in active:
-        s = by_school.setdefault(r.school or "unclassified", {"modules": 0, "covered": 0})
+        s = by_school.setdefault(
+            r.school or "unclassified", {"modules": 0, "covered": 0}
+        )
         s["modules"] += 1
         if r.training_coverage == "covered":
             s["covered"] += 1
     cert_cov = []
     for cert in CERTIFICATIONS:
         mods = sum(1 for r in active if cert["code"] in r.certification_coverage)
-        courses = [c["course_code"] for c in curriculum["courses"] if cert["code"] in c["associated_certifications"]]
-        cert_cov.append({"certification": cert["code"], "modules": mods, "courses": len(courses)})
+        courses = [
+            c["course_code"]
+            for c in curriculum["courses"]
+            if cert["code"] in c["associated_certifications"]
+        ]
+        cert_cov.append(
+            {"certification": cert["code"], "modules": mods, "courses": len(courses)}
+        )
 
     return {
         "meta": {
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "modules_active": len(active),
             "modules_covered": covered,
-            "coverage_percent": round(100.0 * covered / len(active), 2) if active else 0.0,
+            "coverage_percent": (
+                round(100.0 * covered / len(active), 2) if active else 0.0
+            ),
             "orphans": len(orphans),
             "gaps": len(gaps),
             "relations": len(relations),

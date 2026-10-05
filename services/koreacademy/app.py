@@ -113,10 +113,18 @@ try:
 except Exception:  # pragma: no cover
     academy_symbolic = None
 
-VERSION = "1.2.0"
+import factory_api as academy_factory_api
+
+VERSION = "1.3.0"
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+
+# Credential verification + Open Badges are public, PII-free surfaces.
+if academy_factory_api is not None:
+    _extra_public = ",".join(academy_factory_api.PUBLIC_PATHS)
+    _existing_bypass = os.environ.get("AUTH_BYPASS_PATHS", "")
+    os.environ["AUTH_BYPASS_PATHS"] = ",".join(p for p in (_existing_bypass, _extra_public) if p)
 
 # Multi-layer auth (mTLS / service-key / JWT / M365 OAuth). All M365 tenant
 # users may sign in; @korenet.cloud users get admin/superadmin/portal_admin.
@@ -330,6 +338,30 @@ def _issue_credential(email: str, course: dict, score: int) -> dict:
     if stored.get("credential_id") == credential_id:
         stored = _enrich_and_broadcast(email, course, stored)
     return stored
+
+
+def _all_credentials() -> list[dict]:
+    if _STORE is not None:
+        return _STORE.all_credentials()
+    with _LOCK:
+        return [rec for by_course in _CREDENTIALS.values() for rec in by_course.values()]
+
+
+# ─────────────── Curriculum Factory API (registry / courses / exams / verify) ──
+if academy_factory_api is not None:
+    app.register_blueprint(
+        academy_factory_api.create_blueprint(
+            current_email=_user_email,
+            current_user=_current_user,
+            is_admin=_is_admin,
+            correlation_id=_corr,
+            lick_key=_LICK_KEY,
+            credentials_for=_earned_for,
+            all_credentials=_all_credentials,
+            issue_credential=_issue_credential,
+            publish_event=(academy_eventbus.publish_event if academy_eventbus is not None else None),
+        )
+    )
 
 
 # --------------------------------------------------------------------------- #

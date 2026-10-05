@@ -40,13 +40,17 @@ def _now() -> datetime:
 
 
 def _strip_answers(q: Dict) -> Dict:
-    public = {k: v for k, v in q.items() if k not in ("answer", "explanation", "exposure")}
+    public = {
+        k: v for k, v in q.items() if k not in ("answer", "explanation", "exposure")
+    }
     return public
 
 
 class ExamEngine:
     def __init__(self, question_bank: Dict, attempt_store=None) -> None:
-        self.questions: Dict[str, Dict] = {q["question_id"]: q for q in question_bank.get("questions", [])}
+        self.questions: Dict[str, Dict] = {
+            q["question_id"]: q for q in question_bank.get("questions", [])
+        }
         self.bank_version = (question_bank.get("meta") or {}).get("version", "unknown")
         self._forms: Dict[str, Dict] = {}
         self._exposure: Dict[str, int] = {}
@@ -54,7 +58,9 @@ class ExamEngine:
         self.audit_log: List[Dict] = []
 
     # ------------------------------------------------------------------ pools
-    def pool(self, *, course_code: Optional[str] = None, certification: Optional[str] = None) -> List[Dict]:
+    def pool(
+        self, *, course_code: Optional[str] = None, certification: Optional[str] = None
+    ) -> List[Dict]:
         out = []
         for q in self.questions.values():
             tags = q["tags"]
@@ -88,24 +94,45 @@ class ExamEngine:
         1-5.  Lower-exposure questions are preferred inside each stratum.
         """
         is_cert = target in CERT_BY_CODE
-        pool = self.pool(certification=target) if is_cert else self.pool(course_code=target)
+        pool = (
+            self.pool(certification=target)
+            if is_cert
+            else self.pool(course_code=target)
+        )
         if not pool:
             raise ValueError(f"no questions available for target {target}")
         if pass_mark is None:
-            level = CERT_BY_CODE[target]["level"] if is_cert else int(pool[0]["tags"].get("level", 2))
+            level = (
+                CERT_BY_CODE[target]["level"]
+                if is_cert
+                else int(pool[0]["tags"].get("level", 2))
+            )
             pass_mark = LEVEL_BY_NUM.get(level, LEVEL_BY_NUM[2])["pass_mark"]
 
         if candidate:
             self._enforce_attempt_policy(candidate, target, kind)
 
-        seed = seed if seed is not None else random.SystemRandom().randrange(1 << 31)
+        seeded = seed is not None
+        seed = seed if seeded else random.SystemRandom().randrange(1 << 31)
         rng = random.Random(seed)
-        dweights = {int(k): float(v) for k, v in (difficulty_weights or DEFAULT_DIFFICULTY_WEIGHTS).items()}
+        # Exposure balancing only for unseeded forms; an explicit seed must
+        # reproduce the exact same form for audit / exam versioning.
+        exposure = (
+            (lambda q: self._exposure.get(q["question_id"], 0))
+            if not seeded
+            else (lambda q: 0)
+        )
+        dweights = {
+            int(k): float(v)
+            for k, v in (difficulty_weights or DEFAULT_DIFFICULTY_WEIGHTS).items()
+        }
 
         # Stratify by (domain, difficulty).
         strata: Dict[tuple, List[Dict]] = {}
         for q in pool:
-            strata.setdefault((q["tags"].get("school"), int(q["difficulty"])), []).append(q)
+            strata.setdefault(
+                (q["tags"].get("school"), int(q["difficulty"])), []
+            ).append(q)
         domains = sorted({k[0] for k in strata})
         if domain_weights:
             dom_w = {d: float(domain_weights.get(d, 0.0)) for d in domains}
@@ -118,28 +145,41 @@ class ExamEngine:
         quota: Dict[tuple, int] = {}
         for d in domains:
             for diff, w in dweights.items():
-                quota[(d, diff)] = int(round(n * (dom_w[d] / total_dw) * (w / total_diff)))
+                quota[(d, diff)] = int(
+                    round(n * (dom_w[d] / total_dw) * (w / total_diff))
+                )
 
         chosen: List[Dict] = []
         used = set()
         for key, k in quota.items():
             cands = [q for q in strata.get(key, []) if q["question_id"] not in used]
-            cands.sort(key=lambda q: (self._exposure.get(q["question_id"], 0), rng.random()))
+            cands.sort(key=lambda q: q["question_id"])
+            cands.sort(key=lambda q: (exposure(q), rng.random()))
             for q in cands[:k]:
                 chosen.append(q)
                 used.add(q["question_id"])
         # Fill any shortfall with lowest-exposure remaining questions.
         if len(chosen) < n:
             rest = [q for q in pool if q["question_id"] not in used]
-            rest.sort(key=lambda q: (self._exposure.get(q["question_id"], 0), rng.random()))
+            rest.sort(key=lambda q: q["question_id"])
+            rest.sort(key=lambda q: (exposure(q), rng.random()))
             for q in rest[: n - len(chosen)]:
                 chosen.append(q)
                 used.add(q["question_id"])
         rng.shuffle(chosen)
         for q in chosen:
-            self._exposure[q["question_id"]] = self._exposure.get(q["question_id"], 0) + 1
+            self._exposure[q["question_id"]] = (
+                self._exposure.get(q["question_id"], 0) + 1
+            )
 
-        form_id = "FORM-" + hashlib.sha256(f"{target}|{kind}|{seed}|{self.bank_version}".encode("utf-8")).hexdigest()[:16].upper()
+        form_id = (
+            "FORM-"
+            + hashlib.sha256(
+                f"{target}|{kind}|{seed}|{self.bank_version}".encode("utf-8")
+            )
+            .hexdigest()[:16]
+            .upper()
+        )
         issued = _now()
         limit = int(round(time_limit_minutes * max(1.0, accommodation_time_multiplier)))
         form = {
@@ -159,21 +199,45 @@ class ExamEngine:
             "weights": {"difficulty": dweights, "domain": dom_w},
         }
         self._forms[form_id] = form
-        self._audit("form.issued", form_id=form_id, target=target, kind=kind, candidate=candidate, questions=len(chosen), correlation_id=correlation_id)
+        self._audit(
+            "form.issued",
+            form_id=form_id,
+            target=target,
+            kind=kind,
+            candidate=candidate,
+            questions=len(chosen),
+            correlation_id=correlation_id,
+        )
         return form
 
     def mock_exam(self, target: str, form_number: int = 1, **kw) -> Dict:
         """Deterministic mock exam forms 1..N for a target (seeded by number)."""
-        seed = int(hashlib.sha256(f"mock|{target}|{form_number}".encode("utf-8")).hexdigest()[:8], 16)
+        seed = int(
+            hashlib.sha256(f"mock|{target}|{form_number}".encode("utf-8")).hexdigest()[
+                :8
+            ],
+            16,
+        )
         kw.setdefault("n_questions", 30)
         kw.setdefault("time_limit_minutes", 60)
-        return self.build_form(target=target, kind=f"mock-{form_number}", seed=seed, **kw)
+        return self.build_form(
+            target=target, kind=f"mock-{form_number}", seed=seed, **kw
+        )
 
     # ---------------------------------------------------------------- grading
-    def grade(self, form_id: str, answers: Dict[str, object], *, correlation_id: Optional[str] = None) -> Dict:
+    def grade(
+        self,
+        form_id: str,
+        answers: Dict[str, object],
+        *,
+        correlation_id: Optional[str] = None,
+        candidate: Optional[str] = None,
+    ) -> Dict:
         form = self._forms.get(form_id)
         if form is None:
             raise KeyError(f"unknown form {form_id}")
+        if candidate is not None and form.get("candidate") != candidate:
+            raise PermissionError("exam form belongs to a different candidate")
         now = _now()
         expired = now > datetime.fromisoformat(form["expires_at"])
         results = []
@@ -182,13 +246,22 @@ class ExamEngine:
             q = self.questions[qid]
             score = self._score_question(q, answers.get(qid))
             earned += score
-            results.append({"question_id": qid, "score": round(score, 3), "correct_answer": q["answer"], "explanation": q["explanation"]})
+            results.append(
+                {
+                    "question_id": qid,
+                    "score": round(score, 3),
+                    "correct_answer": q["answer"],
+                    "explanation": q["explanation"],
+                }
+            )
         total = len(form["question_ids"])
         pct = round((earned / total) * 100) if total else 0
         passed = (pct >= form["pass_mark"]) and not expired
         competencies: Dict[str, List[float]] = {}
         for r, qid in zip(results, form["question_ids"]):
-            for comp in self.questions[qid]["tags"].get("competencies", []) or ["unmapped"]:
+            for comp in self.questions[qid]["tags"].get("competencies", []) or [
+                "unmapped"
+            ]:
                 competencies.setdefault(comp, []).append(r["score"])
         comp_report = {c: round(sum(v) / len(v) * 100) for c, v in competencies.items()}
         weak = sorted([c for c, s in comp_report.items() if s < form["pass_mark"]])
@@ -204,13 +277,31 @@ class ExamEngine:
             "graded_at": now.isoformat(),
             "results": results,
             "competency_report": comp_report,
-            "remediation": [f"Review material tagged `{c}` before re-attempting." for c in weak],
+            "remediation": [
+                f"Review material tagged `{c}` before re-attempting." for c in weak
+            ],
             "engine_version": ENGINE_VERSION,
             "bank_version": form["bank_version"],
         }
         if form.get("candidate"):
-            self._attempts.append(self._attempt_key(form["candidate"], form["target"], form["kind"]), {"graded_at": record["graded_at"], "score": pct, "passed": passed, "form_id": form_id})
-        self._audit("form.graded", form_id=form_id, target=form["target"], candidate=form.get("candidate"), score=pct, passed=passed, correlation_id=correlation_id)
+            self._attempts.append(
+                self._attempt_key(form["candidate"], form["target"], form["kind"]),
+                {
+                    "graded_at": record["graded_at"],
+                    "score": pct,
+                    "passed": passed,
+                    "form_id": form_id,
+                },
+            )
+        self._audit(
+            "form.graded",
+            form_id=form_id,
+            target=form["target"],
+            candidate=form.get("candidate"),
+            score=pct,
+            passed=passed,
+            correlation_id=correlation_id,
+        )
         return record
 
     @staticmethod
@@ -244,7 +335,10 @@ class ExamEngine:
             return sum(1 for x, y in zip(g, ans) if x == y) / len(ans)
         if kind == "matching":
             try:
-                g = {str(k): str(v) for k, v in (given.items() if isinstance(given, dict) else given)}
+                g = {
+                    str(k): str(v)
+                    for k, v in (given.items() if isinstance(given, dict) else given)
+                }
             except Exception:
                 return 0.0
             a = {str(k): str(v) for k, v in ans}
@@ -256,22 +350,38 @@ class ExamEngine:
     def _attempt_key(candidate: str, target: str, kind: str) -> str:
         return f"{candidate}|{target}|{kind}"
 
-    def _enforce_attempt_policy(self, candidate: str, target: str, kind: str, *, max_attempts: int = 3, cooldown_hours: int = 24) -> None:
+    def _enforce_attempt_policy(
+        self,
+        candidate: str,
+        target: str,
+        kind: str,
+        *,
+        max_attempts: int = 3,
+        cooldown_hours: int = 24,
+    ) -> None:
         if kind.startswith("mock"):
             return
         history = self._attempts.list(self._attempt_key(candidate, target, kind))
         if any(h.get("passed") for h in history):
             return
         if len(history) >= max_attempts:
-            raise AttemptPolicyError(f"attempt limit ({max_attempts}) reached for {target}")
+            raise AttemptPolicyError(
+                f"attempt limit ({max_attempts}) reached for {target}"
+            )
         if history:
             last = datetime.fromisoformat(history[-1]["graded_at"])
             if _now() - last < timedelta(hours=cooldown_hours):
-                raise AttemptPolicyError(f"cooldown active until {(last + timedelta(hours=cooldown_hours)).isoformat()}")
+                raise AttemptPolicyError(
+                    f"cooldown active until {(last + timedelta(hours=cooldown_hours)).isoformat()}"
+                )
 
     # ------------------------------------------------------------------ audit
     def _audit(self, event: str, **fields) -> None:
-        entry = {"event": event, "at": _now().isoformat(), **{k: v for k, v in fields.items() if v is not None}}
+        entry = {
+            "event": event,
+            "at": _now().isoformat(),
+            **{k: v for k, v in fields.items() if v is not None},
+        }
         self.audit_log.append(entry)
 
     def exposure_report(self, top: int = 20) -> List[Dict]:
