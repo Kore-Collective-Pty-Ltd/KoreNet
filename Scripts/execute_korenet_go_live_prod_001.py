@@ -146,7 +146,10 @@ def check_pnr_status(pnr_base_url: str, bearer_token: Optional[str]) -> Dict[str
     if kill_switch is None:
         kill_switch = status.get("KillSwitchArmed")
 
-    allowed = state == "Armed" and kill_switch is False
+    # PNR reports Armed as enum int 1 (or string "Armed"/"1"); match the
+    # canonical encoding accepted by rb_master_sovereign_armable_001.gate_pnr.
+    armed = state == 1 or str(state).strip().lower() in ("armed", "1")
+    allowed = armed and kill_switch is False
     return {
         "reachable": True,
         "allowed": allowed,
