@@ -37,11 +37,23 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("ACTIVE");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
 
             // Use PostgreSQL xmin system column for optimistic concurrency
-            builder.Property(e => e.RowVersion)
-                .IsRowVersion();
+            if (isSqlServer)
+            {
+                // CLR uint cannot map to SQL Server rowversion; keep xmin pg-only
+                // and give the SQL Server model a native rowversion shadow column.
+                builder.Ignore(e => e.RowVersion);
+                builder.Property<byte[]>("SqlRowVersion")
+                    .HasColumnName("RowVersion")
+                    .IsRowVersion();
+            }
+            else
+            {
+                builder.Property(e => e.RowVersion)
+                    .IsRowVersion();
+            }
         }
     }
 }
