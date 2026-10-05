@@ -1,12 +1,12 @@
 # korepulse-module
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-04T23:22:49.057361+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T00:04:08.845658+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-01343 |
+| Module ID | KORE-MOD-00564 |
 | Kind | module |
 | Category | monitoring-observability |
 | Family | KoreNet |
@@ -26,5 +26,5 @@ Implementation lives at `charts/korepulse-module`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-01343` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00564` for the full
 evidence map backing every truth state above.

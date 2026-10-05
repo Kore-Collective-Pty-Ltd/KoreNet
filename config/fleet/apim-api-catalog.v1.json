@@ -560,16 +560,16 @@
       ]
     },
     {
-      "id": "service-mcp-postgres",
-      "displayName": "KoreNet mcp-postgres API",
-      "path": "ecosystem/mcp-postgres",
-      "backendUrl": "https://mcp-postgres.korenet.cloud",
+      "id": "service-mcp-sql",
+      "displayName": "KoreNet mcp-sql API",
+      "path": "ecosystem/mcp-sql",
+      "backendUrl": "https://mcp-sql.korenet.cloud",
       "contract": "wildcard",
       "openapi": null,
       "domain": "mcp-fleet",
-      "serviceKey": "mcp-postgres",
+      "serviceKey": "mcp-sql",
       "aliases": [
-        "postgres-mcp"
+        "sql-mcp"
       ]
     },
     {
@@ -1280,16 +1280,16 @@
       ]
     },
     {
-      "id": "service-mcp-postgres",
-      "displayName": "KoreNet mcp-postgres API",
-      "path": "ecosystem/mcp-postgres",
-      "backendUrl": "https://mcp-postgres.korenet.cloud",
+      "id": "service-mcp-sql",
+      "displayName": "KoreNet mcp-sql API",
+      "path": "ecosystem/mcp-sql",
+      "backendUrl": "https://mcp-sql.korenet.cloud",
       "contract": "wildcard",
       "openapi": null,
       "domain": "mcp-fleet",
-      "serviceKey": "mcp-postgres",
+      "serviceKey": "mcp-sql",
       "aliases": [
-        "postgres-mcp"
+        "sql-mcp"
       ]
     },
     {

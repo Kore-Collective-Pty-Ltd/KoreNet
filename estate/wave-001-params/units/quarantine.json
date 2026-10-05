@@ -1,0 +1,12 @@
+{
+  "name": "Quarantine",
+  "kind": "module",
+  "registerPath": "Quarantine",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Junk quarantine directory: loose contract ABI JSONs, evidence txts and misc docs plus a generated remediate_estate_gaps Dockerfile; no k8s manifests anywhere; not a deployable workload."
+}

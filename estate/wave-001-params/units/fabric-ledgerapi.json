@@ -1,0 +1,15 @@
+{
+  "name": "Fabric.LedgerApi",
+  "kind": "module",
+  "registerPath": "Fabric.LedgerApi",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/fabric-data",
+  "hasK8s": true,
+  "manifestSha256": "a5660c0034fd936c0d7986e93946cbc27c886acbe19a9afb4f5f6fbb7958a6af",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet/fabric-data:77.7.7",
+    "korenetsacr.azurecr.io/korenet/fabric-ledger-api@sha256:9c780535c0f0712e474b2485f68bf31bd09a858d7629016af93a99b7e5cae77b"
+  ],
+  "imageDigest": "sha256:9c780535c0f0712e474b2485f68bf31bd09a858d7629016af93a99b7e5cae77b",
+  "verdict": "WAVE-READY",
+  "notes": "fabric-ledger-api deployed as sidecar container in fabric-data chart (ledgerApi.enabled); digest pinned in values.yaml."
+}

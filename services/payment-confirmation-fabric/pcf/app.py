@@ -16,13 +16,18 @@ locally they return honest 5xx/UNKNOWN — never a fabricated confirmation.
 from __future__ import annotations
 
 from dataclasses import asdict
+from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
-from . import engine, nostro, source_factory, watch
+from . import engine, ledger_api, nostro, source_factory, watch
+from .convergence import evaluate_convergence
+from .profiles import profile_for_payment
+from .twin import build_twin
 
-app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.0.5")
+app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.3.0")
+app.include_router(ledger_api.router)
 
 
 @app.on_event("startup")
@@ -51,7 +56,61 @@ def _dim(rep, *names):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "payment-confirmation-fabric"}
+    return {"status": "ok", "service": "payment-confirmation-fabric", "version": app.version, "ledgerLive": ledger_api.health()}
+
+
+@app.get("/readyz")
+def readiness():
+    ledger_health = ledger_api.health()
+    try:
+        database_configured = source_factory.has_dsn()
+    except RuntimeError:
+        database_configured = False
+        ledger_api.OUTBOX.report_infrastructure_error("PCF_SQL_CONFIGURATION_INVALID", str(uuid4()))
+    checks = {
+        "evidenceDatabaseConfigured": database_configured,
+        "durableLedgerStoreConfigured": ledger_health["store"]["persistence"] == "MSSQL",
+        "ledgerSourcesRegistered": ledger_health["sources"]["registered"] > 0,
+        "ingestAuthenticationConfigured": ledger_health["ingestAuth"] == "VERIFIED_JWT_REQUIRED",
+        "eventTransportConfigured": ledger_health["outbox"]["transport"] == "SERVICE_BUS",
+        "evidenceDatabaseReachable": False,
+    }
+    if all(value for name, value in checks.items() if name != "evidenceDatabaseReachable"):
+        try:
+            connection = source_factory.connect(timeout_s=2)
+            try:
+                checks["evidenceDatabaseReachable"] = connection.cursor().execute("SELECT 1").fetchone()[0] == 1
+            finally:
+                connection.close()
+        except Exception:
+            checks["evidenceDatabaseReachable"] = False
+            ledger_api.OUTBOX.report_infrastructure_error("PCF_SQL_READINESS_FAILED", str(uuid4()))
+    ready = all(checks.values())
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={"status": "ready" if ready else "not_ready", "service": "payment-confirmation-fabric", "checks": checks},
+    )
+
+
+def _convergence(payment_id: str):
+    try:
+        payment, ev = source_factory.collect(payment_id)
+    except Exception as exc:
+        raise HTTPException(503, f"evidence source unavailable: {exc}") from exc
+    if not payment:
+        raise HTTPException(404, "payment not found")
+    return evaluate_convergence(payment, ev, profile_for_payment(payment), engine.evaluate(payment, ev))
+
+
+@app.get("/payments/{payment_id}/convergence")
+def convergence(payment_id: str):
+    return _convergence(payment_id).as_dict()
+
+
+@app.get("/payments/{payment_id}/twin")
+def twin(payment_id: str):
+    conv = _convergence(payment_id)
+    return build_twin(payment_id, conv).as_dict()
 
 
 @app.get("/watch/status")
@@ -124,29 +183,16 @@ def nostro_expectation(payment_id: str):
 @app.get("/nostro/expectations")
 def nostro_expectations(window_h: int = 72, limit: int = 500):
     """Fleet view: expected vs observed nostro movement for all open payments."""
-    import os
-
-    import psycopg2
-
-    raw = next(
-        (
-            os.environ.get(e)
-            for e in ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING")
-        ),
-        None,
-    )
-    if not raw:
-        raise HTTPException(503, "no PG connection string — fail closed")
+    if not source_factory.has_dsn():
+        raise HTTPException(503, "no evidence connection string — fail closed")
+    src = source_factory.adapter()
     try:
-        conn = psycopg2.connect(
-            pg_source._normalize_dsn(raw),
-            options="-c default_transaction_read_only=on " "-c statement_timeout=30000",
-        )
+        conn = source_factory.connect(timeout_s=30)
     except Exception as exc:
         raise HTTPException(503, f"evidence source unavailable: {exc}") from exc
     try:
-        payments = pg_source.open_payments(conn, window_h, min(limit, 1000))
-        entries = pg_source.recent_statement_entries(conn)
+        payments = src.open_payments(conn, window_h, min(limit, 1000))
+        entries = src.recent_statement_entries(conn)
     finally:
         conn.close()
     from datetime import date

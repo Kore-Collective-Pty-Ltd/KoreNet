@@ -1,0 +1,12 @@
+{
+  "name": "CelestialQuantumOrchestrator.Module",
+  "kind": "module",
+  "registerPath": "CelestialQuantumOrchestrator.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/celestial-quantum-orchestrator",
+  "hasK8s": true,
+  "manifestSha256": "4fdc1fcdb6d9feb227c7430a212f05985a2844a4d88832b9751b3eb8f8075437",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7", "curlimages/curl:8.11.0"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "Chart 'cqo' (8 files) w/ Deployment + 8 CronJobs + svc/ingress/hpa; digest is korenet-api:77.7.7 in korenetsacr; caveat: deployment command is a perl HTTP stub, not the .NET module (source Dockerfile exists at registerPath)."
+}
