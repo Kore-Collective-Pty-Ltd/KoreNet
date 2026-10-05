@@ -44,6 +44,11 @@ spec:
               value: "korenet-bus.servicebus.windows.net"
             - name: Messaging__EventHubNamespace
               value: "korenet-events.servicebus.windows.net"
+            # bridge evidence surfaces — gRPC KoreBridge + BTC bridge REST
+            - name: KoreBridge__Address
+              value: "https://korebridge.korenet.svc.cluster.local:443"
+            - name: BitcoinService__BaseUrl
+              value: "https://bitcoin-service.korenet.svc.cluster.local"
             - name: Messaging__EventGridTopic
               value: "korenet-grid.eastus-1.eventgrid.azure.net"
           resources:
