@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using Rtn.Module.Bridges;
 using Rtn.Module.Models;
 using Rtn.Module.Topology;
 using Rtn.Module.Validation;
@@ -32,6 +33,7 @@ namespace Rtn.Module.Services
         {
             "rtn.confirmation.verified",
             "rtn.envelope.sealed",
+            "rtn.bridge.verified",
             "settlement.route.decided",
         };
         private static readonly string[] ErrorTopics =
@@ -73,8 +75,17 @@ namespace Rtn.Module.Services
                 new[] { "DEUTDEFFXXX", "CHASUS33XXX", "BARCGB22XXX" });
             _topology.RegisterRail("KORENET", new[] { "ZAR", "USD", "EUR", "USDT", "BTC", "KORE" },
                 new[] { "RTN-ZA-1", "RTN-US-1", "RTN-EU-1", "RTN-APAC-1" });
+            // every bridge provider becomes a rail: chain endpoints are
+            // registered terminal nodes, assets are the carried currencies
+            BridgeRegistry.RegisterIntoTopology(_topology);
 
-            _verifier = new ConfirmationVerifier(_topology);
+            // corroboration fans out to every configured bridge status
+            // surface (KoreBridge gRPC + BitcoinService REST); unconfigured
+            // sources contribute nothing — fail closed
+            var bridgeEvidence = scope.ServiceProvider
+                .GetRequiredService<IBridgeEvidenceSource>();
+            _verifier = new ConfirmationVerifier(_topology,
+                c => bridgeEvidence.CorroborateAsync(c));
 
             // envelope signing: Key Vault RSA-HSM (RS256) + PQ layer.
             // Key id comes from config — no key material in code.
@@ -96,9 +107,73 @@ namespace Rtn.Module.Services
                 "chain.tx.indexed", OnChainTxIndexed);
             await _bus.SubscribeAsync<SwiftPayload>(
                 "rtn.swift.inbound", OnSwiftPayload);
+            await _bus.SubscribeAsync<BridgeTransferEvent>(
+                "bridge.transfer.status", OnBridgeTransfer);
+            await _bus.SubscribeAsync<BridgeTransferEvent>(
+                "bridge.swap.status", OnBridgeTransfer);
         }
 
         private sealed record SwiftPayload(string RawMessage, string ReceivedFrom);
+
+        /// <summary>Bus event from a bridge module: KoreBridge publishes
+        /// BridgeKoreId/status/targetTxHash; BitcoinService publishes
+        /// swapId/status/targetTxHash.</summary>
+        private sealed record BridgeTransferEvent(
+            string Reference, string SourceChain, string TargetChain,
+            string Asset, decimal Amount, string Status,
+            string SourceTxHash, string TargetTxHash);
+
+        private async Task OnBridgeTransfer(BridgeTransferEvent evt)
+        {
+            // 1. pair/asset/amount must exist in the bridge registry
+            try
+            {
+                foreach (var spec in BridgeRegistry.Find(
+                             evt.SourceChain, evt.TargetChain))
+                    BridgeRegistry.Validate(spec, evt.Asset, evt.Amount);
+                if (BridgeRegistry.Find(evt.SourceChain, evt.TargetChain).Count == 0)
+                    throw new RtnTopologyException(
+                        $"no registered bridge {evt.SourceChain}->{evt.TargetChain}");
+            }
+            catch (RtnTopologyException ex)
+            {
+                await PublishDecision(evt.Reference, ClaimStatus.Contradicted, ex.Message);
+                return;
+            }
+
+            // 2. topology: both chain endpoints on a bridge rail carrying the asset
+            try
+            {
+                _topology.ValidateHops(
+                    new[]
+                    {
+                        BridgeRegistry.Terminals[evt.SourceChain.ToUpperInvariant()],
+                        BridgeRegistry.Terminals[evt.TargetChain.ToUpperInvariant()],
+                    }, evt.Asset);
+            }
+            catch (RtnTopologyException ex)
+            {
+                await PublishDecision(evt.Reference, ClaimStatus.Contradicted, ex.Message);
+                return;
+            }
+
+            // 3. verify + seal — the bridge's own status surface must
+            //    corroborate the event before it attests VERIFIED
+            var claim = new ConfirmationClaim
+            {
+                DocumentHash = Hash(evt),
+                Reference = evt.Reference,
+                Amount = evt.Amount,
+                Currency = evt.Asset,
+                Chain = evt.TargetChain,
+                TxHash = evt.TargetTxHash,
+            };
+            var report = await _verifier.VerifyAsync(claim);
+            var envelope = await _signer.SealAsync(claim, report, AgentId);
+            await _bus.PublishAsync("rtn.bridge.verified", envelope);
+            await PublishDecision(evt.Reference, report.Status,
+                string.Join("; ", report.Problems), envelope.EnvelopeHash);
+        }
 
         private async Task OnBankTransactionVisible(BankTransactionVisible evt)
         {
