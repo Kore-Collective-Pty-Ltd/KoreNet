@@ -10,12 +10,9 @@ Design goals (see AGENTS.md):
 * **Zero required configuration to import.** Importing this module never reads
   required env, never connects to anything and never raises. A process can
   ``import store`` with no PostgreSQL driver installed and no env set.
-* **Fail-open / degrade.** If ``KORENET_PG_CONNECTION_STRING`` is set *and* a
-  psycopg driver (v3 ``psycopg`` or legacy ``psycopg2``) is importable, the
-  store transparently persists to a ``koreacademy`` schema in PostgreSQL. On
-  *any* connection, driver or query error it logs a structured warning and
-  silently falls back to a thread-safe in-memory implementation so the portal
-  always works.
+* **MSSQL in production.** The SQL connection selects ``MssqlLearnerStore``.
+  Production without SQL and legacy-only configuration fail closed. SQL
+  operation failures never switch to volatile state.
 * **No secrets / no extra PII.** Only the learner email already present in the
   ``app.py`` credential records is persisted; nothing else.
 
@@ -27,8 +24,7 @@ Public symbols:
 
 * ``get_store() -> LearnerStore`` -- module-level singleton selected by env.
 * ``LearnerStore`` -- the thread-safe in-memory implementation.
-* ``PostgresLearnerStore`` -- the PostgreSQL-backed variant (subclass of
-  ``LearnerStore``; degrades to its in-memory parent on any backend error).
+* ``PostgresLearnerStore`` -- historical migration code, not selected at runtime.
 """
 
 from __future__ import annotations
@@ -549,42 +545,31 @@ _STORE: Optional[LearnerStore] = None
 
 
 def _build_store() -> LearnerStore:
-    conninfo = os.environ.get("KORENET_PG_CONNECTION_STRING")
-    if conninfo:
-        driver_name, _ = _load_pg_driver()
-        if driver_name is not None:
-            try:
-                store = PostgresLearnerStore(conninfo)
-                _log_info(
-                    "KoreAcademy store initialized with PostgreSQL backend",
-                    operation="get_store",
-                    backend="postgres",
-                    driver=driver_name,
-                )
-                return store
-            except Exception as exc:
-                _log_warning(
-                    f"KoreAcademy PostgreSQL store unavailable; using in-memory fallback: {exc}",
-                    operation="get_store",
-                    backend="memory",
-                    error_type=type(exc).__name__,
-                )
-        else:
-            _log_warning(
-                "KORENET_PG_CONNECTION_STRING set but no psycopg driver installed; "
-                "using in-memory fallback",
-                operation="get_store",
-                backend="memory",
-            )
+    provider = os.environ.get("KOREACADEMY_DB_PROVIDER",
+                              os.environ.get("KORENET_DB_PROVIDER", "mssql")).strip().lower()
+    if provider not in ("mssql", "sqlserver", "azuresql"):
+        raise RuntimeError("KoreAcademy production persistence requires MSSQL")
+    connection = next((value for value in (
+        os.environ.get("KOREACADEMY_SQL_CONNECTION_STRING"),
+        os.environ.get("KORENET_SQL_CONNECTION_STRING"),
+    ) if value and value.strip()), None)
+    if connection:
+        from mssql_store import MssqlLearnerStore
+
+        return MssqlLearnerStore(connection)
+    if (os.environ.get("KUBERNETES_SERVICE_HOST")
+            or os.environ.get("KORENET_ENVIRONMENT", "").lower() == "production"
+            or os.environ.get("KORENET_PG_CONNECTION_STRING")):
+        raise RuntimeError("MSSQL connection not configured; production cannot use volatile or legacy storage")
     return LearnerStore()
 
 
 def get_store() -> LearnerStore:
     """Return the process-wide learner store singleton.
 
-    The backend is chosen once, the first time this is called: PostgreSQL if
-    ``KORENET_PG_CONNECTION_STRING`` is set and a psycopg driver is importable
-    and reachable, otherwise the thread-safe in-memory implementation.
+    MSSQL is selected when its ODBC connection is configured. Production and
+    legacy-only configurations fail closed without MSSQL. In-memory storage is
+    reserved for unconfigured local development.
     """
     global _STORE
     if _STORE is None:

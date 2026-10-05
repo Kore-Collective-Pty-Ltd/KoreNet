@@ -1,0 +1,12 @@
+{
+  "name": "SovereignDomains.Module",
+  "kind": "module",
+  "registerPath": "SovereignDomains.Module",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Module dir holds source, appsettings and generated Dockerfile only — no k8s.yaml/manifests/charts here or under umbrella charts; RB-ESTATE-DEPLOY-WAVE-001 lists manifest authoring as prerequisite; ACR repo sovereign-domains:77.7.7 exists (digest sha256:4ee8d393850c037ee7536386520d966683740f04298aa8bd6575c9e615b7cce9)."
+}

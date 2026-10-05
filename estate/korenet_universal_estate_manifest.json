@@ -1,10 +1,10 @@
 {
  "schema": "korenet.universal-estate-manifest/v1",
- "generated": "2026-10-04T23:22:49.057361+00:00",
+ "generated": "2026-10-05T00:04:08.845658+00:00",
  "estate": {
-  "filesWalked": 131707,
+  "filesWalked": 112013,
   "archiveFilesExcluded": 0,
-  "canonicalUnits": 11558,
+  "canonicalUnits": 10779,
   "topLevelLooseFileExts": {
    "": 11,
    ".2": 1,
@@ -81,7 +81,7 @@
    ".targets": 1,
    ".toml": 1,
    ".transaction-processor": 1,
-   ".txt": 541,
+   ".txt": 542,
    ".v13": 1,
    ".v7": 1,
    ".xlsx": 8,
@@ -94,8 +94,8 @@
    ".{name": 1
   },
   "utilityScriptsAtRoot": 4148,
-  "academyCoursePackages": 35,
-  "examArtifacts": 35,
+  "academyCoursePackages": 37,
+  "examArtifacts": 37,
   "certificationTracks": 37,
   "ciWorkflows": 195,
   "observedK8sWorkloads": 1741,
@@ -206,42 +206,40 @@
   "gap_register": "estate/estate_gap_register.json"
  },
  "remediationSummary": {
-  "total": 186,
+  "total": 165,
   "bySeverity": {
-   "high": 15,
-   "medium": 171
+   "high": 6,
+   "medium": 159
   },
   "byGap": {
-   "missing-audit": 1,
-   "missing-build": 1,
-   "missing-connected": 8,
-   "missing-deployed": 153,
-   "missing-observable": 9,
-   "missing-secured": 13,
+   "missing-connected": 5,
+   "missing-deployed": 148,
+   "missing-observable": 6,
+   "missing-secured": 5,
    "missing-tests": 1
   }
  },
  "stateCounts": {
-  "ACADEMY_COVERED": 11558,
-  "AUDIT_EXISTENCE_VERIFIED": 11558,
-  "AUDIT_INDEXED": 923,
-  "BUILDABLE": 506,
-  "CANONICAL_INVENTORY_REGISTERED": 34,
-  "CERTIFICATION_COVERED": 11558,
-  "CI_PIPELINE_PRESENT": 11558,
-  "CONNECTED": 1091,
-  "DEPLOYED": 433,
-  "DEPLOY_CONFIG_PRESENT": 490,
-  "DISCOVERED": 11558,
-  "DOCUMENTED": 11558,
-  "OBSERVABLE": 1300,
-  "OMEGA_FINAL": 11558,
-  "OMEGA_FULL": 11558,
-  "REGISTERED": 11558,
-  "SECURED": 1884,
-  "SOURCE_VERIFIED": 10557,
+  "ACADEMY_COVERED": 10779,
+  "AUDIT_EXISTENCE_VERIFIED": 10779,
+  "AUDIT_INDEXED": 876,
+  "BUILDABLE": 503,
+  "CANONICAL_INVENTORY_REGISTERED": 33,
+  "CERTIFICATION_COVERED": 10779,
+  "CI_PIPELINE_PRESENT": 10779,
+  "CONNECTED": 1034,
+  "DEPLOYED": 432,
+  "DEPLOY_CONFIG_PRESENT": 487,
+  "DISCOVERED": 10779,
+  "DOCUMENTED": 10779,
+  "OBSERVABLE": 1262,
+  "OMEGA_FINAL": 10779,
+  "OMEGA_FULL": 10779,
+  "REGISTERED": 10779,
+  "SECURED": 1348,
+  "SOURCE_VERIFIED": 10556,
   "SYNTAX_VERIFIED": 10539,
-  "TEST_ARTIFACTS_PRESENT": 507
+  "TEST_ARTIFACTS_PRESENT": 504
  },
  "avgCompletionPct": 99.9
 }

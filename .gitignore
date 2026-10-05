@@ -152,11 +152,16 @@ kn-purge/
 .buildctx-executor/
 run-artifacts/
 
-# Case-collision guard: lowercase scripts/ was a duplicate of Scripts/ (removed)
-/scripts/
+# Case-collision guard for lowercase scripts/ now lives in
+# tests/test_tracked_path_case_collisions.py — a gitignore pattern case-folds
+# onto Scripts/ on Windows/macOS and silently skipped every new Scripts/ file.
+
+# Live Kubernetes Secret manifests with real values; commit *.example.yaml only.
+user-portal/aks/secret.yaml
 
 # Nested scratch clone of this repo (not a real submodule) - untracked
 korenet-fresh/
 
 # Local agent rules (personal/operator overrides) - not committed
 AGENTS.local.md
+nul

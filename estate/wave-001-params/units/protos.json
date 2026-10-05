@@ -1,0 +1,12 @@
+{
+  "name": "Protos",
+  "kind": "module",
+  "registerPath": "Protos",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Shared .proto contract library (protobuf definitions) with a generated remediate_estate_gaps Dockerfile (python main.py stub); no k8s manifests, no umbrella/deploy_packages/manifests entry; not a deployable workload."
+}
