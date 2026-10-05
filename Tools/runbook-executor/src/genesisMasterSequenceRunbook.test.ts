@@ -57,8 +57,8 @@ const monetaryDoc = {
     { layer: 'M0', currency: { symbol: 'KRES-M0', decimals: 6 }, supply: { status: 'VERIFIED_ON_CHAIN', expectedBaseUnits: FIVE_Q } },
     { layer: 'M1', currency: { symbol: 'KUSDv2', decimals: 6 }, carrier: { contract: 'KoreStableV2', address: M1, runtimeCodeSha256: 'aa'.repeat(32) }, supply: { status: 'VERIFIED_ON_CHAIN', expectedBaseUnits: FIVE_Q } },
     { layer: 'M2', currency: { symbol: 'KSOVv2', decimals: 6 }, carrier: { contract: 'KoreSovereignV2', address: M2, runtimeCodeSha256: 'bb'.repeat(32) }, supply: { status: 'VERIFIED_ON_CHAIN', expectedBaseUnits: '0' } },
-    { layer: 'M3', currency: { status: 'OWNER_INPUT_REQUIRED' }, supply: { status: 'OWNER_INPUT_REQUIRED' } },
-    { layer: 'M4', currency: { status: 'OWNER_INPUT_REQUIRED' }, supply: { status: 'OWNER_INPUT_REQUIRED' } },
+    { layer: 'M3', currency: {}, supply: { status: 'SIGNAL_LAYER' } },
+    { layer: 'M4', currency: {}, supply: { status: 'SIGNAL_LAYER' } },
   ],
 };
 
@@ -220,7 +220,7 @@ describe('dispatchGenesisMasterSequenceRunbook', () => {
     expect(verdict.roleMappingsVerified).toBe(4);
     expect(verdict.blockers).toEqual([]);
     expect(verdict.sealedEvidenceDigest).toMatch(/^[a-f0-9]{64}$/);
-    expect(verdict.pendingOwnerInputs).toEqual(['M3', 'M4']);
+    expect(verdict.pendingOwnerInputs).toEqual([]);
   });
 
   test('BLOCKED when ceremony stages lack evidence', async () => {
