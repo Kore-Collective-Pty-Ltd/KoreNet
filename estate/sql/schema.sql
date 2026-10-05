@@ -78,6 +78,34 @@ CREATE TABLE IF NOT EXISTS academy_certification (
   certification_id TEXT PRIMARY KEY, family TEXT, level TEXT, level_num INTEGER,
   title TEXT, course_id TEXT, exam_id TEXT, state TEXT, credential_service TEXT
 );
+CREATE TABLE IF NOT EXISTS academy_cert_edge (
+  src TEXT NOT NULL REFERENCES academy_certification(certification_id),
+  dst TEXT NOT NULL REFERENCES academy_certification(certification_id),
+  rel TEXT NOT NULL,
+  PRIMARY KEY (src, dst, rel)
+);
+CREATE TABLE IF NOT EXISTS academy_question (
+  question_id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL REFERENCES academy_course(course_id),
+  family TEXT, level TEXT, level_num INTEGER,
+  type TEXT, difficulty INTEGER, competency TEXT, objective TEXT,
+  module_refs JSONB, stem TEXT, options JSONB, answer TEXT,
+  explanation TEXT, fingerprint TEXT, signature TEXT,
+  curation_state TEXT, version TEXT
+);
+CREATE TABLE IF NOT EXISTS academy_curation (
+  question_id TEXT NOT NULL, fingerprint TEXT, action TEXT NOT NULL,
+  reviewer TEXT, decided_at TEXT, note TEXT
+);
+CREATE TABLE IF NOT EXISTS academy_mock_form (
+  form_id TEXT PRIMARY KEY,
+  certification_id TEXT NOT NULL
+    REFERENCES academy_certification(certification_id),
+  family TEXT, type TEXT, question_count INTEGER, time_limit_min INTEGER,
+  pass_mark_pct INTEGER, max_attempts INTEGER, cooldown_hours INTEGER,
+  pool_families JSONB, pool_max_level INTEGER, pool_size INTEGER,
+  pool_utilization_pct REAL, seed BIGINT, curation_state TEXT
+);
 CREATE TABLE IF NOT EXISTS omega_full_capability (
   module_id TEXT PRIMARY KEY, name TEXT, kind TEXT, category TEXT,
   family TEXT, path TEXT

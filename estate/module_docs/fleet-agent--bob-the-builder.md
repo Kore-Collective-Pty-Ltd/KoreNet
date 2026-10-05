@@ -1,17 +1,17 @@
 # bob-the-builder
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T07:21:19.148843+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00101 |
+| Module ID | KORE-MOD-00103 |
 | Kind | fleet-agent |
 | Category | platform |
 | Family | unclassified |
 | Path | `.github/agents/bob-the-builder.agent.md` |
-| Files / size | 1 / 12158 B |
+| Files / size | 1 / 12890 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/bob-the-builder.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00101` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00103` for the full
 evidence map backing every truth state above.
