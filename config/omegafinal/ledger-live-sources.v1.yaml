@@ -1,0 +1,37 @@
+# Ledger Live Bridge — source authority registry (v1)
+#
+# Consumed by services/payment-confirmation-fabric/pcf/ledger_live.py
+# (PCF_LEDGER_SOURCES_CONFIG). Authority is PROVENANCE: an evidence source may
+# only assert authority up to the ceiling of the channel registered here.
+#
+#   effective = min(evidence-type ceiling, channel ceiling, maxAuthority)
+#
+# * sourceId must be the VERIFIED principal presented on ingest (JWT sub/azp
+#   of the workload identity) — never a caller-supplied header.
+# * An entry without approvalRef is capped at BANK_AGENT_ACK (3).
+# * An entry past attestedUntil drops to INSTRUCTION_SUBMITTED (1).
+# * Unregistered sources are capped at INSTRUCTION_SUBMITTED (1).
+#
+# Adding or widening an entry changes what KoreNet treats as bank truth.
+# It requires owner approval (approvalRef) and evidence that the channel is
+# bank-originated (credentialed API, bank file channel, SWIFT FIN from the
+# bank's BIC, or scheme confirmation).
+#
+# Current state (2026-10-05): NO bank channel is credentialed — all 46 bank
+# evidence-access profiles report AVAILABLE_CREDENTIAL_MISSING (gap register
+# G1/G2/G3). The registry is therefore intentionally empty and every ingested
+# event is classified at or below INSTRUCTION_SUBMITTED. That is the correct,
+# honest state — not a defect to be "fixed" by adding entries.
+#
+# Example (do not enable without approval):
+#   - sourceId: "wi-ledger-watcher-sbza"        # workload identity client id
+#     institutionId: "SBZAZAJJ"
+#     channel: BANK_FILE_CHANNEL                # H2H statement delivery
+#     hosting: KORENET_HOSTED                   # watcher runs in KoreNet AKS
+#     maxAuthority: DESTINATION_CREDIT_EVIDENCE
+#     ledgerTypes: [BANK_CORE, NOSTRO]
+#     attestedUntil: "2027-01-31T00:00:00+00:00"
+#     approvedBy: "<owner>"
+#     approvalRef: "<approval record id>"
+version: 1
+sources: []
