@@ -49,3 +49,20 @@ by importing the store or starting the application.
 `/health/ready` verifies the SQL schema, not just portal liveness. Professional
 authority, identity bindings, source-data migration parity and confirmed rollout
 remain separate release requirements; local checks do not certify production.
+
+## Candidate validation
+
+The complete academy regression selection passed 72 cases with zero skips when
+the disposable SQL Server LocalDB fixture was enabled. It verifies schema reruns,
+best-score credential parity, complete JSON preservation, enrollment deduplication,
+cross-instance exam retrieval, candidate isolation and immutable grading replay.
+
+ACR build `df83f` produced the manifest-pinned Linux image. ACR smoke run `df83g`
+verified its imports and ODBC Driver 18 under UID 1000 on a read-only filesystem.
+It also verified that volatile local mode returns HTTP 503 readiness and that
+production without SQL configuration is rejected. No production credentials or
+SQL mutations were used by that remote smoke run.
+
+These results do not prove migration of existing PostgreSQL learner records,
+production writer privileges or live service health. Apply and validate the
+approved data migration and execute a confirmed rollout before claiming cutover.
