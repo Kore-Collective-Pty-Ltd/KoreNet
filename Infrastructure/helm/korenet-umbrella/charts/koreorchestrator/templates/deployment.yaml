@@ -128,16 +128,20 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: jwt-secret
+        {- if not (has "DATABASE_CONNECTION_STRING" (.Values.env | default list | pluck "name")) }
         - name: DATABASE_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
               key: database-connection-string
+        {- end }
+        {- if not (has "ConnectionStrings__FabricDb" (.Values.env | default list | pluck "name")) }
         - name: ConnectionStrings__FabricDb
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
               key: database-connection-string
+        {- end }
         - name: ENCRYPTION_KEY
           valueFrom:
             secretKeyRef:
