@@ -1,18 +1,18 @@
 # orchestration
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T07:21:19.148843+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00632 |
+| Module ID | KORE-MOD-00633 |
 | Kind | module |
 | Category | workflow-automation |
 | Family | unclassified |
 | Path | `orchestration` |
 | Files / size | 9 / 38182 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | observability-operations |
 | OmegaFinal mechanism | k8s workload (observed) |
@@ -26,5 +26,5 @@ Implementation lives at `orchestration`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00632` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00633` for the full
 evidence map backing every truth state above.
