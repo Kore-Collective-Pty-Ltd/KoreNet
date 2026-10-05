@@ -102,6 +102,23 @@ enabled, repeats the seed and verifies there are no missing parents. It removes
 only its uniquely named test database. This is not a production migration or
 approval to alter production data.
 
+## PCF production readiness prerequisites
+
+PCF separates `/health` liveness from `/readyz` readiness. Readiness requires an
+MSSQL evidence connection, a separately provisioned evidence-writer connection,
+approved registered sources, verified JWT ingest authentication, Service Bus
+transport and a successful bounded SQL probe. A failed SQL probe emits a
+sanitized infrastructure error; credentials must not appear in probe responses.
+The container includes pyodbc, PyYAML, PyJWT crypto and Azure Identity for these
+runtime paths.
+
+The canonical source registry currently declares `sources: []`. Do not invent
+bank registrations or approval references to make readiness pass. Provision the
+approved source registry through `PCF_LEDGER_SOURCES_CONFIG`, the dedicated
+`PCF_LEDGER_SQL_WRITER_CONNECTION_STRING`, and the existing JWT/Service Bus
+configuration using the approved identity and secret-projection paths.
+Read-only evidence credentials must never be repurposed for writer access.
+
 ## What this implementation does
 
 - New relational persistence: **Azure SQL / SQL Server only** (`registry`,
