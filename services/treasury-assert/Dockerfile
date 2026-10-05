@@ -7,13 +7,13 @@ LABEL version="77.7.40" \
 
 WORKDIR /app
 
-RUN pip install --no-cache-dir fastapi==0.109.0 uvicorn==0.27.0 pydantic==2.5.3 \
+RUN pip install --no-cache-dir fastapi==0.109.0 uvicorn==0.27.0 pydantic==2.5.3 "PyJWT[crypto]==2.8.0" \
     && apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r korenet && useradd -r -g korenet -u 1000 appuser \
     && mkdir -p /data && chown appuser:korenet /data
 
-COPY --chown=appuser:korenet main.py .
+COPY --chown=appuser:korenet main.py security.py ./
 
 USER 1000
 EXPOSE 8080
