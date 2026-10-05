@@ -1,0 +1,12 @@
+{
+  "name": "archive",
+  "kind": "module",
+  "registerPath": "archive",
+  "manifestPath": "archive/legacy-omega-portal/helm-chart",
+  "hasK8s": true,
+  "manifestSha256": "1b9b9bd9f6175111234fa83922509832bcce9c7d79f3368bd0d36be964a9cd94",
+  "imageRef": ["korenetsacr.azurecr.io/omegaportal:7.7.7"],
+  "imageDigest": null,
+  "verdict": "AMBIGUOUS",
+  "notes": "Junk archive tree; only evidence is archived legacy-omega-portal helm chart (omegaportal); ACR repo 'omegaportal' not found."
+}
