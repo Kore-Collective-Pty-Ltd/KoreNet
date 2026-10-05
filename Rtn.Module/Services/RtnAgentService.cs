@@ -78,6 +78,13 @@ namespace Rtn.Module.Services
             // every bridge provider becomes a rail: chain endpoints are
             // registered terminal nodes, assets are the carried currencies
             BridgeRegistry.RegisterIntoTopology(_topology);
+            // the whole estate: ledgers, korechain, rpc, routers, oracles,
+            // bank + edge agents, gateways, pipelines, corridors, toggles,
+            // vaults, control plane, mesh, sentinel, monitoring, identity.
+            // Carrying components join live rails; control/observe
+            // components join rails carrying nothing — registered but can
+            // never appear on a valid settlement path.
+            Rtn.Module.Estate.EstateRegistry.RegisterIntoTopology(_topology);
 
             // corroboration fans out to every configured bridge status
             // surface (KoreBridge gRPC + BitcoinService REST); unconfigured

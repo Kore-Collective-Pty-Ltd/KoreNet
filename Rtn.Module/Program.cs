@@ -88,6 +88,49 @@ if (args.Length >= 1 && args[0] == "--bridge-selftest")
     return failures == 0 ? 0 : 1;
 }
 
+// --estate-selftest: every estate component sits on its class rail, and
+// every carrying terminal can carry while no control terminal can.
+if (args.Length >= 1 && args[0] == "--estate-selftest")
+{
+    var topo = new Rtn.Module.Topology.RailTopology();
+    Rtn.Module.Estate.EstateRegistry.RegisterIntoTopology(topo);
+    var failures = 0;
+    var fiat = "USD";
+    foreach (var c in Rtn.Module.Estate.EstateRegistry.Components)
+    {
+        var rail = Rtn.Module.Estate.EstateRegistry.RailOf(c);
+        var onRail = topo.RailsOf(c.Terminal).Contains(rail);
+        if (!onRail)
+        {
+            Console.WriteLine($"FAIL {c.Name}: {c.Terminal} not on {rail}");
+            failures++;
+            continue;
+        }
+        // carrying components must carry; control components must not
+        var asset = c.Carries.FirstOrDefault() ?? fiat;
+        try
+        {
+            topo.ValidateHops(new[] { c.Terminal, c.Terminal }, asset);
+            if (c.Carries.Count == 0)
+            {
+                Console.WriteLine($"FAIL {c.Name}: control terminal carried {asset}");
+                failures++;
+            }
+        }
+        catch (Rtn.Module.Topology.RtnTopologyException)
+        {
+            if (c.Carries.Count > 0)
+            {
+                Console.WriteLine($"FAIL {c.Name}: carrying terminal rejected {asset}");
+                failures++;
+            }
+        }
+    }
+    Console.WriteLine(
+        $"estate={Rtn.Module.Estate.EstateRegistry.Components.Count} failures={failures}");
+    return failures == 0 ? 0 : 1;
+}
+
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
