@@ -1,12 +1,12 @@
 # treasury-assert
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T00:04:08.845658+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T07:21:19.148843+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06569 |
+| Module ID | KORE-MOD-06575 |
 | Kind | service-app |
 | Category | treasury |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `services/treasury-assert`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06569` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06575` for the full
 evidence map backing every truth state above.

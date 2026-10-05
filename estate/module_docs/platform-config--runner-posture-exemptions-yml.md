@@ -1,6 +1,6 @@
 # runner-posture-exemptions.yml
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T00:04:08.845658+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T07:21:19.148843+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | platform |
 | Family | unclassified |
 | Path | `.github/runner-posture-exemptions.yml` |
-| Files / size | 1 / 24095 B |
+| Files / size | 1 / 29747 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
