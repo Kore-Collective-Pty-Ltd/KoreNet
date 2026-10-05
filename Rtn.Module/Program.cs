@@ -57,10 +57,42 @@ if (args.Length == 2 && args[0] == "--pqc-selftest")
     return mldsaOk && lamportOk ? 0 : 1;
 }
 
+// --bridge-selftest: exercise the bridge registry + topology offline.
+// Validates every registered pair round-trips through Route() inside its
+// own limits, and that registry endpoints all sit on provider rails.
+if (args.Length >= 1 && args[0] == "--bridge-selftest")
+{
+    var topo = new Rtn.Module.Topology.RailTopology();
+    Rtn.Module.Bridges.BridgeRegistry.RegisterIntoTopology(topo);
+    var failures = 0;
+    foreach (var spec in Rtn.Module.Bridges.BridgeRegistry.All.Values)
+    {
+        try
+        {
+            var (picked, fee) = Rtn.Module.Bridges.BridgeRegistry.Route(
+                spec.SourceChain, spec.TargetChain,
+                spec.Assets.First(), spec.MinAmount);
+            topo.ValidateHops(
+                new[] { spec.SourceTerminal, spec.TargetTerminal },
+                spec.Assets.First());
+            if (fee < 0) failures++;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"FAIL {spec.Name}: {ex.Message}");
+            failures++;
+        }
+    }
+    Console.WriteLine(
+        $"bridges={Rtn.Module.Bridges.BridgeRegistry.All.Count} failures={failures}");
+    return failures == 0 ? 0 : 1;
+}
+
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddSingleton<IPQKeyProvider, MlDsaProvider>();
+builder.Services.AddSingleton<IBridgeEvidenceSource, CompositeBridgeEvidenceSource>();
 builder.Services.AddHostedService<RtnAgentService>();
 builder.Logging.AddConsole();
 

@@ -64,11 +64,24 @@ namespace Rtn.Module.Validation
                 return new VerificationReport { Status = ClaimStatus.Contradicted, Problems = problems };
 
             var evidence = _evidenceFn is null ? new List<string>() : await _evidenceFn(claim);
+            // refs tagged *_mismatch are negative evidence: the source knows
+            // this reference and it does NOT match the claim -> CONTRADICTED
+            var mismatch = evidence
+                .Where(e => e.Split(':').Last().EndsWith("_mismatch")).ToList();
+            var good = evidence.Where(e => !mismatch.Contains(e)).ToList();
+            if (mismatch.Count > 0)
+                return new VerificationReport
+                {
+                    Status = ClaimStatus.Contradicted,
+                    Problems = mismatch
+                        .Select(e => $"independent evidence contradicts: {e}").ToList(),
+                    EvidenceRefs = good,
+                };
             return new VerificationReport
             {
-                Status = evidence.Count > 0 ? ClaimStatus.Verified : ClaimStatus.Uncorroborated,
+                Status = good.Count > 0 ? ClaimStatus.Verified : ClaimStatus.Uncorroborated,
                 Problems = problems,
-                EvidenceRefs = evidence,
+                EvidenceRefs = good,
             };
         }
     }
