@@ -9,7 +9,7 @@ namespace KoreNet.Common.Persistence;
 
 /// <summary>
 /// Provider-neutral database entry point for the KoreNet consolidation.
-/// Resolves the configured provider ("postgres" default, "sqlserver"/"mssql"/"azuresql")
+/// Resolves the configured provider ("sqlserver" default, "mssql"/"azuresql" aliases)
 /// and produces the matching <see cref="DbConnection"/>, DbCommand and EF provider
 /// binding. Per-owner directive, Azure SQL is the authoritative end-state; PostgreSQL
 /// is retained read-only/quarantine. Callers that embed provider-specific SQL must
@@ -23,13 +23,21 @@ public static partial class KoreDb
 
     /// <summary>True when the provider name selects Microsoft SQL Server / Azure SQL.</summary>
     public static bool IsSqlServer(string? provider) =>
-        string.Equals(provider, SqlServer, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(provider, "mssql", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(provider, "azuresql", StringComparison.OrdinalIgnoreCase);
+        NormalizeProvider(provider ?? Provider()) == SqlServer;
+
+    private static string NormalizeProvider(string provider) => provider.Trim().ToLowerInvariant() switch
+    {
+        "sqlserver" or "mssql" or "azuresql" => SqlServer,
+        "postgres" or "postgresql" or "npgsql" => Postgres,
+        _ => throw new InvalidOperationException(
+            "[KoreDb] Unsupported database provider. Configure sqlserver, mssql or azuresql; " +
+            "PostgreSQL requires an explicit legacy/rollback selection.")
+    };
 
     /// <summary>
     /// Reads the active provider from configuration: KoreDb:Provider, FabricDb:Provider,
-    /// then KORE_DB_PROVIDER / FABRIC_DB_PROVIDER env. Defaults to postgres.
+    /// then provider environment variables. Defaults to SQL Server; legacy
+    /// PostgreSQL requires explicit selection. Invalid configuration fails closed.
     /// </summary>
     public static string Provider(IConfiguration? cfg = null)
     {
@@ -40,7 +48,7 @@ public static partial class KoreDb
                 ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
                 ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
                 ?? Environment.GetEnvironmentVariable("DB_PROVIDER");
-        return string.IsNullOrWhiteSpace(v) ? Postgres : v.Trim();
+        return NormalizeProvider(v ?? SqlServer);
     }
 
     /// <summary>

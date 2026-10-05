@@ -53,6 +53,34 @@ def ev(evidence, etype, source=None, inst=None, reg=REG, **kw):
 E, T = ll.EvidenceType, ll.LedgerEventType
 
 
+def test_evidence_source_defaults_to_mssql(monkeypatch):
+    from pcf import mssql_source, source_factory
+
+    monkeypatch.delenv("PCF_DB_PROVIDER", raising=False)
+    assert source_factory.provider() == "mssql"
+    assert source_factory.adapter() is mssql_source
+
+
+@pytest.mark.parametrize("provider", ["postgres", "", "unknown"])
+def test_evidence_source_rejects_unapproved_provider(monkeypatch, provider):
+    from pcf import source_factory
+
+    monkeypatch.setenv("PCF_DB_PROVIDER", provider)
+    with pytest.raises(RuntimeError, match="fail closed"):
+        source_factory.adapter()
+
+
+def test_evidence_source_never_falls_back_to_postgres(monkeypatch):
+    from pcf import mssql_source, source_factory
+
+    monkeypatch.delenv("PCF_DB_PROVIDER", raising=False)
+    monkeypatch.setenv("POSTGRES_CONNECTION_STRING", "legacy-source")
+    monkeypatch.setattr(mssql_source, "resolve_dsn", lambda: None)
+    assert not source_factory.has_dsn()
+    with pytest.raises(RuntimeError, match="no MSSQL connection string"):
+        source_factory.connect()
+
+
 # --------------------------------------------------------------- schema/authority
 
 
@@ -149,6 +177,22 @@ def test_reconciliation_against_korenet_evidence_never_mints_final():
     run = lr.ReconciliationEngine().run([exp], [act])
     assert run.matched  # amounts and keys agree...
     assert lr.reconciled_events(run, {"exp-1": exp}, {act.item_id: act}, REG) == []  # ...but no level-9 truth
+
+
+@pytest.mark.parametrize("include_posting", [False, True])
+def test_reconciliation_without_destination_credit_is_not_final(include_posting):
+    chain = _successful_chain()
+    expected = lr.ReconItem("exp-1", lr.ItemType.PAYMENT, Decimal("1000"), "USD", direction="D", keys={"uetr": UETR})
+    actual = lr.ReconItem.from_ledger_event(chain[2])
+    run = lr.ReconciliationEngine().run([expected], [actual])
+    reconciled = lr.reconciled_events(run, {"exp-1": expected}, {actual.item_id: actual}, REG)
+    decision = lt.decide((chain[:4] if include_posting else []) + reconciled)
+    assert decision.current_state != "FINAL"
+    assert decision.finality_state is not lt.FinalityState.FINAL
+    assert not lt.finality_permitted(decision)
+    assert not lt.may_display("CREDITED", decision)
+    assert not lt.may_display("AVAILABLE", decision)
+    assert not lt.may_display("FINAL", decision)
 
 
 def test_rejected_payment():

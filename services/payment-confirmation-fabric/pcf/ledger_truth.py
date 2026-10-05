@@ -236,7 +236,7 @@ def decide(events: Iterable[LedgerEvent], subject: Optional[Dict[str, str]] = No
         if s in POSITIVE_ORDER:
             if observed is None or _rank(s) > _rank(observed):
                 observed = s
-            if is_authoritative_for(e, s) and (authoritative is None or _rank(s) > _rank(authoritative)):
+            if s is not Lifecycle.RECONCILED and is_authoritative_for(e, s) and (authoritative is None or _rank(s) > _rank(authoritative)):
                 authoritative, auth_event = s, e
         else:
             negatives.append((s, e))
@@ -245,7 +245,8 @@ def decide(events: Iterable[LedgerEvent], subject: Optional[Dict[str, str]] = No
 
     # FINAL is derived — never claimed: CREDITED proven + internal reconciliation at level 9
     recon = [e for e in evs if e.evidence_type == EvidenceType.RECONCILIATION_RESULT.value and e.source_authority_level >= L.RECONCILED_FINAL]
-    if authoritative is not None and _rank(authoritative) >= _rank(Lifecycle.CREDITED) and recon:
+    credited = [e for e in evs if state_of(e) is Lifecycle.CREDITED and is_authoritative_for(e, Lifecycle.CREDITED)]
+    if credited and recon:
         authoritative, auth_event = Lifecycle.FINAL, recon[-1]
 
     conflicts = _detect_conflicts(evs)
