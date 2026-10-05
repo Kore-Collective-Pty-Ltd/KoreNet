@@ -1,0 +1,2 @@
+WARNING: This command has been deprecated and will be removed in a future release. Use 'acr manifest list-metadata' instead.
+ERROR: 2026-10-04 23:40:20.512412 Error: repository "korenet/payment-processor" is not found. Correlation ID: 631a44bb-20cf-4cca-94c7-c1752e23a6c5.
