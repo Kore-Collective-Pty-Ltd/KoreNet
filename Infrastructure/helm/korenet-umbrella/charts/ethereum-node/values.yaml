@@ -4,7 +4,8 @@ image:
   # Real Geth execution client — imported into ACR as korenet/ethereum-geth.
   # The previous chart ran the korenet-api facade stub; that is removed.
   repository: korenetsacr.azurecr.io/korenet/ethereum-geth
-  tag: "v1.16.5"
+  tag: "1.17.7"
+  digest: sha256:ab1df117d5f3ca7256f5bede7d82b70feb39df04d05d65354801d780d8bb8e4e
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -40,8 +41,8 @@ ingress:
 resources:
   requests:
     cpu: "1"
-    memory: 4Gi
+    memory: 6Gi
   limits:
     cpu: "2"
-    memory: 6Gi
+    memory: 12Gi
 env: []
