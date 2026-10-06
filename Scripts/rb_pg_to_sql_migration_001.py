@@ -186,6 +186,42 @@ DOMAIN_MIGRATIONS = {
             },
             "computed": {"correlation_id": "correlation_fallback"},
         },
+        # Escrow-dispatched instructions are the real parents of the
+        # settlement.payment rows whose instruction_id/uetr never reached
+        # railsync.canonical_payment (BANK-LEG-*, DDMM-pattern internal and
+        # INTERNAL-JOINT-ESCROW refs). Migrating them as payment_instructions
+        # keeps the settlements' instruction_pk resolvable via the uetr keymap.
+        {
+            "source": "public.EscrowSettlements",
+            "target": "payments.payment_instructions",
+            "naturalKey": ["idempotency_key"],
+            "candidates": {
+                "idempotency_key": ["EscrowId"],
+                "uetr": ["Uetr"],
+                "end_to_end_id": ["Uetr"],
+                "instruction_id": ["BankInstructionReference"],
+                "external_reference": ["ClientPortalRef"],
+                "provider_reference": ["TreasuryHoldId"],
+                "status": ["FinalStatus"],
+                "amount": ["Amount"],
+                "currency": ["Currency"],
+                "creditor_name": ["BeneficiaryAccountName"],
+                "creditor_account": ["BeneficiaryAccountNumber"],
+                "creditor_bic": ["BeneficiaryRoutingNumber"],
+                "remittance_information": ["Purpose"],
+                "value_date": ["CompletedAt"],
+                "created_at": ["CreatedAt"],
+                "created_by": ["TreasurySignerName"],
+            },
+            "literals": {
+                "instruction_type": "ESCROW",
+                "tier": "UNCLASSIFIED",
+                "charge_bearer": "SHA",
+                "debtor_name": "KoreNet Treasury Escrow",
+                "source_system": "public.EscrowSettlements",
+            },
+            "computed": {"correlation_id": "correlation_fallback"},
+        },
     ],
     "SETTLEMENT_STATE": [
         {
@@ -597,6 +633,11 @@ def to_param(value, tgt_meta, col, exceptions, row_id):
     preserved via exact repr and reported — A42: never silently re-round."""
     if value is None:
         return None
+    if value == "" and tgt_meta.get("nullable"):
+        # Source "" means "absent"; writing it into a nullable column both
+        # stores a phantom value and trips same-value CHECK guards like
+        # provider_ref/external_ref_not_internal.
+        return None
     if isinstance(value, float):
         if tgt_meta.get("type") in MONEY_TYPES:
             exceptions.append({
@@ -713,7 +754,13 @@ def _flush(sql_conn, tgt_schema, tgt_table, tcols_order, insert_rows, result):
         ins_cur.fast_executemany = True
     except Exception:
         pass
-    ins_cur.executemany(sql, insert_rows)
+    try:
+        ins_cur.executemany(sql, insert_rows)
+    except Exception as e:
+        ins_cur.close()
+        raise RuntimeError(
+            f"insert into {tgt_schema}.{tgt_table} failed on batch of "
+            f"{len(insert_rows)} rows: {e}") from e
     ins_cur.close()
     result["inserted"] += len(insert_rows)
     insert_rows.clear()
@@ -887,8 +934,10 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
                 out[pk["column"]] = new_pk
 
             if is_settlement:
-                # instruction_pk via canonical_payment uetr -> payment_instructions
-                uetr = str(row.get("uetr") or "")
+                # instruction_pk via canonical_payment uetr -> payment_instructions;
+                # internal escrow-dispatched settlements carry the instruction's
+                # UETR in end_to_end_id instead (uetr is NULL there)
+                uetr = str(row.get("uetr") or row.get("end_to_end_id") or "")
                 ins_pk = ctx["keymaps"].get("payments.payment_instructions", {}).get((uetr,))
                 out["instruction_pk"] = ins_pk
                 if ins_pk is None:

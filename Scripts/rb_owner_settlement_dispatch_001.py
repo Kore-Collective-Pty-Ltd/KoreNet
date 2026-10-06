@@ -42,6 +42,9 @@ from datetime import datetime, timezone
 import psycopg2
 import psycopg2.extras
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+
 RUNBOOK_ID = "RB-OWNER-SETTLEMENT-DISPATCH-001"
 SETTLE_API = ("http://universal-settlement.korenet.svc.cluster.local:8080"
               "/api/universal/settlement")
@@ -184,6 +187,7 @@ def sign_legal(escrow_id: str, token: str) -> dict:
 
 
 def apply_treasury_owner_override(cur, escrow_id: str) -> None:
+    require_autonomy(cur, "treasury_owner_override", dialect="postgres")
     ts = datetime.now(timezone.utc)
     marker = f"OWNER-OVERRIDE|{ts.isoformat()}|{escrow_id}|{OWNER_EMAIL}|{RUNBOOK_ID}"
     cur.execute(
