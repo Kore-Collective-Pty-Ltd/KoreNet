@@ -37,7 +37,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: arena
-          image: korenetsacr.azurecr.io/arena:latest
+          image: korenetsacr.azurecr.io/arena:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -45,7 +45,7 @@ spec:
           env:
             # Read-only upstream surfaces Arena aggregates.
             - name: ARENA_PCF_BASE_URL
-              value: "http://payment-confirmation-fabric.default.svc.cluster.local:8080"
+              value: "http://payment-confirmation-fabric.default.svc.cluster.local"
             - name: ARENA_BRIDGE_BASE_URL
               value: "http://continental-bridge.default.svc.cluster.local:8080"
             # Fleet identity — auth enforced; verification key from Key Vault CSI.
@@ -70,7 +70,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: arena-sql-dsn
+                  key: ARENA_SQL_DSN
                   optional: true
             - name: SERVICE_BUS_FQDN
               valueFrom:
@@ -84,10 +84,12 @@ spec:
                   name: korenet-secrets
                   key: SERVICE_BUS_CONNECTION_STRING
                   optional: true
-          envFrom:
-            - secretRef:
-                name: korenet-secrets
-                optional: true
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+                  optional: true
           readinessProbe:
             httpGet:
               path: /readyz
