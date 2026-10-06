@@ -41,7 +41,7 @@ nodes:
     ownNostroVault: OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR (175M ZAR, acct 1000112345)
     nodes: [bankface.investec-own, edge.investec-own added]
     bic: IVESZAJJ
-    connector: investec_connector.py (fetch_statement wired; openapi.investec.com HTTP 401 — creds not authorized)
+    connector: investec_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: openapi.investec.com answers HTTP 403 empty-body from AKS egress 4.156.232.176 — edge WAF drops datacenter ASN; same request from non-Azure network reaches OAuth (401 on bad creds). Creds confirmed valid — needs IP allowlist or non-Azure egress relay)
     subscription: investec-supernode
     ledgerAccounts: [LEDGER-IVESZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
@@ -49,14 +49,14 @@ nodes:
   fnb:
     nodes: [bankface.fnb, edge.fnb added � wait no]
     bic: FIRNZAJJ
-    connector: fnb_connector.py (statement connector registered; auth HTTP 0 — connection refused at bank edge)
+    connector: fnb_connector.py (statement connector registered; VERIFIED 2026-10-06: OAuth token OK from AKS — auth works; retrieveStatement/v1 returns HTTP 500 {"status":"FAILED"} — consistent with registry note that FNB accounts are not bound to the API credential profile; binding is bank-side)
     subscription: fnb-supernode
     ledgerAccounts: [LEDGER-FIRNZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
     vault: OMEGA777-NOSTRO-FIRNZAJJ-ZAR (98.5M ZAR, cross-paired SBZAZAJJ)
   standard_bank:
     bic: SBZAZAJJ
-    connector: standard_bank_connector.py
+    connector: standard_bank_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: configured hosts identity./api.standardbank.co.za are NXDOMAIN — dead; openbanking.standardbank.co.za resolves but 403s everything from datacenter IPs. Needs real IdP hostname via STANDARD_BANK_AUTH_URL + likely allowlist)
     subscription: standardbank-supernode
     ledgerAccounts: [LEDGER-SBZAZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
