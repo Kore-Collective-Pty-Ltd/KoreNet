@@ -21,6 +21,7 @@ Doctrine enforced here:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -335,7 +336,30 @@ def statement_from_api(
     return BankStatement(
         statement_id=statement_id
         or str(
-            _pick(body, "statementId", "id") or f"STMT-{account}-{uuid.uuid4().hex[:8]}"
+            _pick(body, "statementId", "id")
+            # Deterministic fallback: the same statement content must produce
+            # the same id on every pull — downstream agent intakes hash it into
+            # the canonical identity, so a random uuid4 here fabricates a
+            # REFERENCE_MISMATCH conflict on every redelivery.
+            or "STMT-%s-%s"
+            % (
+                account,
+                hashlib.sha256(
+                    json.dumps(
+                        {
+                            "account": account,
+                            "opening": opening,
+                            "closing": closing,
+                            "entries": [
+                                (e.entry_ref, e.side, e.amount, e.value_date)
+                                for e in entries
+                            ],
+                        },
+                        sort_keys=True,
+                        default=str,
+                    ).encode("utf-8")
+                ).hexdigest()[:8],
+            )
         ),
         account=account,
         currency=currency,
@@ -482,9 +506,11 @@ class BankLedgerIngestor:
         credits = debits = forwarded = 0
         agent_url = BANK_AGENT_INTAKE_URLS.get(bic)
         # correlation_id carries a ":BIC" tag for per-bank log tracing; agent
-        # intakes persist it in uuid-typed columns (header AND body), so derive
-        # a deterministic uuid5 for the forward path and keep the tagged id in
-        # sourceCorrelationId.
+        # intakes persist it in a uuid-typed column, so the forward header
+        # carries a uuid5. The canonical hash covers the body's correlationId
+        # and eventTimestamp, so both must be deterministic per entry — the
+        # same bank event must produce the same canonical on every pull or the
+        # intake reports a false IDENTITY_CONFLICT.
         agent_correlation_id = str(uuid.uuid5(uuid.NAMESPACE_URL, correlation_id))
         for entry in statement.entries:
             event_type = (
@@ -528,9 +554,22 @@ class BankLedgerIngestor:
                     "externalReference": statement.statement_id,
                     "bankState": "BOOK",
                     "bankBic": bic,
-                    "eventTimestamp": _utcnow_iso(),
-                    "correlationId": agent_correlation_id,
-                    "sourceCorrelationId": correlation_id,
+                    # Deterministic per-entry values — the intake hashes these
+                    # into the canonical identity. A fresh uuid/timestamp each
+                    # pull turns a benign redelivery into an identity conflict.
+                    "eventTimestamp": (
+                        f"{entry.value_date}T00:00:00Z"
+                        if entry.value_date
+                        else _utcnow_iso()
+                    ),
+                    "correlationId": str(
+                        uuid.uuid5(
+                            uuid.NAMESPACE_URL,
+                            f"{bic}|{statement.account}|{entry.entry_ref}"
+                            f"|{entry.side}|{entry.amount}|{entry.value_date}",
+                        )
+                    ),
+                    "runCorrelationId": agent_correlation_id,
                 },
                 agent_correlation_id,
             ):
