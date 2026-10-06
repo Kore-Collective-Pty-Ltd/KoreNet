@@ -41,8 +41,7 @@ builder.Services.AddSignalR()
 // contexts without a captive-dependency lifetime mismatch.
 var alieConnectionString = builder.Configuration.GetConnectionString("ALIEDb")
     ?? Environment.GetEnvironmentVariable("ALIE_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_alie;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+    ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb");
 builder.Services.AddDbContextFactory<AlieDbContext>(options =>
     options.UseKoreDb(alieConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie"), sqlserver: npgsqlOptions =>

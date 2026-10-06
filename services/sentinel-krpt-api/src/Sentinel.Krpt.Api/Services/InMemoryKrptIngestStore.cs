@@ -1,6 +1,5 @@
 using System;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using Sentinel.Krpt.Api.Models;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
@@ -17,10 +16,6 @@ public sealed class PostgresKrptIngestStore : IKrptIngestStore
     private readonly string _connectionString;
     private readonly bool _isConfigured;
 
-    // Azure PostgreSQL configuration
-    private const string DefaultHost = "korenetprog.postgres.database.azure.com";
-    private const string DefaultDatabase = "korenet_fabric";
-    private const string DefaultUser = "bryanadmin";
 
     public PostgresKrptIngestStore(ILogger<PostgresKrptIngestStore>? logger = null)
     {
@@ -28,20 +23,10 @@ public sealed class PostgresKrptIngestStore : IKrptIngestStore
 
         try
         {
-            _connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "";
-
-            if (string.IsNullOrEmpty(_connectionString))
-            {
-                var host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? DefaultHost;
-                var database = Environment.GetEnvironmentVariable("POSTGRES_DATABASE") ?? DefaultDatabase;
-                var user = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? DefaultUser;
-                var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "";
-
-                _connectionString = $"Host={host};Database={database};Username={user};Password={password};SSL Mode=Require;Trust Server Certificate=true";
-            }
+            _connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb") ?? "";
 
             _isConfigured = true;
-            _logger?.LogInformation("PostgresKrptIngestStore initialized with host {Host}", DefaultHost);
+            _logger?.LogInformation("PostgresKrptIngestStore initialized");
         }
         catch (Exception ex)
         {

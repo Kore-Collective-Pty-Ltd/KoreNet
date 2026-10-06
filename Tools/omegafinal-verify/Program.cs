@@ -52,8 +52,9 @@ var result = new Dictionary<string, object?>
     ["db_principals"] = await Q("SELECT p.name, p.type_desc, ISNULL(r.name,'') AS role FROM sys.database_principals p LEFT JOIN sys.database_role_members m ON p.principal_id=m.member_principal_id LEFT JOIN sys.database_principals r ON m.role_principal_id=r.principal_id WHERE p.type IN ('E','X') ORDER BY p.name"),
 };
 
-// OMEGAFINAL_SHADOW_BATCH=1: full vault_pair shadow reconciliation against PG sources.
-// Env: KORENET_PG_CONNECTION_STRING, KORENET_CRM_PG_CONNECTION_STRING (URI or kv form).
+// OMEGAFINAL_SHADOW_BATCH=1: full vault_pair shadow reconciliation against source DBs.
+// Env: KORENET_SQL_CONNECTION_STRING / KORENET_PG_CONNECTION_STRING (fabric source),
+//      KORENET_CRM_SQL_CONNECTION_STRING / KORENET_CRM_PG_CONNECTION_STRING (crm source).
 if (Environment.GetEnvironmentVariable("OMEGAFINAL_SHADOW_BATCH") == "1")
 {
     result["vault_shadow_batch"] = await ShadowBatch();
@@ -101,20 +102,31 @@ async Task<object> ShadowBatch()
         ["korenet_crm.public.\"crm_vaults\""] = ("crm", "public", "crm_vaults", new[] { "id", "vault_id" }),
     };
 
-    // load full source tables once each
-    var fabricCs = NormPg(Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING"));
-    var crmCs = NormPg(Environment.GetEnvironmentVariable("KORENET_CRM_PG_CONNECTION_STRING"));
+    // load full source tables once each — sql or pg by connstring shape
+    var fabricCs = NormPg(Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING"));
+    var crmCs = NormPg(Environment.GetEnvironmentVariable("KORENET_CRM_SQL_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("KORENET_CRM_PG_CONNECTION_STRING"));
     var tables = new Dictionary<string, List<Dictionary<string, object?>>>();
     var tableErr = new Dictionary<string, string>();
     foreach (var (srcRef, m) in srcMap)
     {
         var connStr = m.db == "crm" ? crmCs : fabricCs;
+        var isPgSource = !string.IsNullOrWhiteSpace(connStr)
+            && (connStr.StartsWith("postgres", StringComparison.OrdinalIgnoreCase)
+                || connStr.Contains("Host=", StringComparison.OrdinalIgnoreCase));
         var list = new List<Dictionary<string, object?>>();
         try
         {
-            await using var pc = new Npgsql.NpgsqlConnection(connStr);
+            var fqn = isPgSource ? $"\"{m.schema}\".\"{m.table}\"" : $"[{m.schema}].[{m.table}]";
+            await using var pc = isPgSource
+                ? (System.Data.Common.DbConnection)new Npgsql.NpgsqlConnection(connStr)
+                : new SqlConnection(connStr);
             await pc.OpenAsync();
-            await using var cmd = new Npgsql.NpgsqlCommand($"SELECT * FROM \"{m.schema}\".\"{m.table}\"", pc) { CommandTimeout = 120 };
+            await using var cmd = pc.CreateCommand();
+            cmd.CommandText = $"SELECT * FROM {fqn}";
+            cmd.CommandTimeout = 120;
             await using var r = await cmd.ExecuteReaderAsync();
             while (await r.ReadAsync())
             {

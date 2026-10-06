@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Npgsql;
 
 namespace KoreNet.API.Services
 {
@@ -65,7 +64,7 @@ namespace KoreNet.API.Services
             if (string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{"))
             {
                 cs = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
             }
             _connectionString = cs;

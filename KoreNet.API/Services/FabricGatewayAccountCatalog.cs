@@ -40,9 +40,9 @@ public sealed class FabricGatewayAccountCatalog
     }
 
     private string? LinkedAccountsConnectionString()
-        => Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+        => KoreDb.ResolveConnectionString(null, "FabricSqlDb")
            ?? _configuration["ConnectionStrings:PostgresConnection"]
-           ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+           ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
            ?? _configuration.GetConnectionString("DefaultConnection");
 
     /// <summary>

@@ -1,5 +1,6 @@
 using KoreISO20022.Module.Services;
 using Common.Fabric;
+using Common.Fabric.Messaging;
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;

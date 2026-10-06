@@ -52,7 +52,7 @@ public sealed class SovereignDb
     public async Task<List<Dictionary<string, object?>>> QueryAsync(
         string sql, CancellationToken ct, params (string Name, object? Value)[] ps)
     {
-        var ds = _ds.Value ?? throw new InvalidOperationException("postgres-not-configured");
+        var ds = _ds.Value ?? throw new InvalidOperationException("SQL Server connection string (KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb) is required but not set.");
         await using var conn = await ds.OpenConnectionAsync(ct);
         await using var cmd = conn.Command(KoreDb.Sql(sql));
         foreach (var (n, v) in ps) cmd.AddParam(n, v);
@@ -72,7 +72,7 @@ public sealed class SovereignDb
     public async Task<int> ExecuteAsync(
         string sql, CancellationToken ct, params (string Name, object? Value)[] ps)
     {
-        var ds = _ds.Value ?? throw new InvalidOperationException("postgres-not-configured");
+        var ds = _ds.Value ?? throw new InvalidOperationException("SQL Server connection string (KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb) is required but not set.");
         await using var conn = await ds.OpenConnectionAsync(ct);
         await using var cmd = conn.Command(KoreDb.Sql(sql));
         foreach (var (n, v) in ps) cmd.AddParam(n, v);

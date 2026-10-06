@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using KoreNet.API.Models;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 
@@ -66,7 +65,7 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
         if (string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{"))
         {
             cs = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                 ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
         }
 
