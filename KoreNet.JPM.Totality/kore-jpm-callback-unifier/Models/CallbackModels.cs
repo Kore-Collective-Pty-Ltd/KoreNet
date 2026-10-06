@@ -5,6 +5,7 @@ namespace KoreNet.JPM.CallbackUnifier.Models
 {
     public enum CallbackType
     {
+        Unknown = -1,
         PaymentStatus,
         SettlementConfirmation,
         ComplianceAlert,

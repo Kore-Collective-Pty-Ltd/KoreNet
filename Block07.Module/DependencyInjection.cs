@@ -15,8 +15,7 @@ public static class DependencyInjection
         // A context factory is used because the ledger service is a singleton.
         var connectionString = configuration.GetConnectionString("Block07Db")
             ?? Environment.GetEnvironmentVariable("BLOCK07_DB_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_block07;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
         services.AddDbContextFactory<Block07DbContext>(options =>
             options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
                 npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07"), sqlserver: npgsqlOptions =>

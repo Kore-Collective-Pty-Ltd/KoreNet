@@ -295,16 +295,33 @@ workOrderCloseout:
       register — DDL parity and applyability only. Cutover requires its
       own owner-authorized work order (shadow reads, data reconciliation,
       consumer traffic switch).
+    - >-
+      WO-2026-1005 PROGRESS 2026-10-06 — source-level cutover executed:
+      KoreNet.API dual-armed (sqlserver default, postgres.execute kept as
+      external contract name only), ~122 UetrSearchService/module files
+      retargeted to KoreDb, Common.Fabric stores dual-armed, KoreEcoSystem
+      repos (KoreAudit/KoreToggles/KoreLedger) ported with standalone
+      EcoDb/LedgerDb provider helpers, EdgeNode Entra factory dual-armed
+      (Azure SQL scope + .database.windows.net validation), migration
+      tooling (Data.Migrator/Data.Reconciler) provider-neutral,
+      Sentinel/PreGenesis/PostGenesis probes dual-armed, inverted
+      enforcement sites fixed (jpm-ledger-oracle, MLG.AnomalyHunt,
+      Sentinel/API, Sentinel.Inbound.Worker). PgLegacyTypeMapModelCustomizer
+      added to KoreDb — translates jsonb/uuid/text/timestamptz store types
+      to SQL Server equivalents at model build. 21 module migration dirs
+      quarantined to PostgreSql/ + 19 new SqlServerBaseline migrations
+      generated via dotnet ef (dialect-verified: zero pg type names).
+      Residual pg-only file census: 0. Remaining Npgsql references exist
+      only in dual-armed compatibility shims. Build sweep: all touched
+      projects compile; 13 pre-existing/skeleton failures repaired
+      (real csprojs written for 8 zero-ref modules, AddKoreIdEnforcement
+      imports, OpenApi namespace, Npgsql pin alignment to 10.0.0).
+
   nextGate: >-
-    Removal executed on owner order (substrate/projects/k8s manifests/
-    pcf pg_source deleted; KRPT suite retargeted to SqlServer substrate —
-    committed under b3fd53b725 + a68bf74384 on feat/koreops-autorem-wiring).
-    Remaining live Npgsql surface (~270 files incl. the *.Module tier,
-    Common.Fabric stores, KoreNet.API raw-Npgsql consumers, KoreEcoSystem
-    repos, OmniView adapters) is tracked by the new cutover work order
-    WO-2026-1005-MSSQL-CUTOVER
-    (config/orchestration/workorders/WO-2026-1005-mssql-cutover.yaml):
-    tiering (WS-01), policy/shim owner decisions (WS-02), Module-tier
-    baselines (WS-03), consumer retarget (WS-04), owner-gated production
-    data migration (WS-05), shadow verification (WS-06), decommission +
-    package removal (WS-07). PD-1 decommission closes at WS-07, not before.
+    Source cutover executed under WO-2026-1005 (WS-01..WS-04 done at
+    source level: pg-only census 0, 19 SqlServerBaselines generated,
+    Npgsql remains only inside explicit dual-armed compat paths).
+    Remaining gates: WS-05 owner-gated production DATA migration, WS-06
+    shadow verification against live estate, WS-07 Npgsql package removal
+    + PD-1 decommission close. Runtime/deployment evidence still required
+    before any claim that PostgreSQL is out of production.

@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 var connectionString =
     builder.Configuration.GetConnectionString("FabricDb")
-    ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
     ?? throw new InvalidOperationException(
         "ConnectionStrings:FabricDb or KORENET_PG_CONNECTION_STRING is required.");
 

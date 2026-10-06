@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using Npgsql;
 using System.Text.Json;
 using Sentinel.Krpt.Api.Models;
 using System.Data.Common;
@@ -24,34 +23,20 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
     private readonly bool _isConfigured;
     private readonly ConcurrentDictionary<string, EscalationCase> _fallbackStore = new();
 
-    private const string DefaultHost = "korenetprog.postgres.database.azure.com";
-    private const string DefaultDatabase = "korenet_fabric";
-    private const string DefaultUser = "bryanadmin";
-
     public PostgresEscalationCaseStore(ILogger<PostgresEscalationCaseStore>? logger = null)
     {
         _logger = logger;
 
-        // PRODUCTION ENFORCEMENT: PostgreSQL connection is required
-        _connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "";
+        // PRODUCTION ENFORCEMENT: database connection is required (provider via
+        // KoreDb — KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb
+        // under sqlserver; pg envs under the legacy pg arm)
+        _connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb") ?? "";
 
         if (string.IsNullOrEmpty(_connectionString))
         {
-            var host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? DefaultHost;
-            var database = Environment.GetEnvironmentVariable("POSTGRES_DATABASE") ?? DefaultDatabase;
-            var user = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? DefaultUser;
-            var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
-            
-            // PRODUCTION ENFORCEMENT: Password is required - no in-memory fallback allowed
-            if (string.IsNullOrEmpty(password))
-            {
-                _logger?.LogError("PRODUCTION ENFORCEMENT: POSTGRES_PASSWORD must be configured. In-memory fallback is not allowed in production.");
-                throw new InvalidOperationException("POSTGRES_PASSWORD environment variable must be configured. In-memory fallback storage is not allowed in production systems."); // Production: operation guard
-            }
-
-            _connectionString = $"Host={host};Database={database};Username={user};Password={password};SSL Mode=Require;Trust Server Certificate=true";
+            _logger?.LogError("PRODUCTION ENFORCEMENT: database connection string must be configured. In-memory fallback is not allowed in production.");
+            throw new InvalidOperationException("Database connection string must be configured (KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb). In-memory fallback storage is not allowed in production systems."); // Production: operation guard
         }
-
         _isConfigured = true;
         _logger?.LogInformation("PostgresEscalationCaseStore initialized with PostgreSQL connection. In-memory fallback disabled.");
     }

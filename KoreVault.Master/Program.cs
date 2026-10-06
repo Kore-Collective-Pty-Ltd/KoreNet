@@ -14,8 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Always use Azure PostgreSQL
 var connectionString = Environment.GetEnvironmentVariable("KV_DB_DSN") ??
     builder.Configuration.GetConnectionString("KoreVaultDb") ??
+    KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb") ??
     Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ??
-    throw new InvalidOperationException("KoreVaultDb connection string is not configured. Set KV_DB_DSN, ConnectionStrings__KoreVaultDb, or POSTGRES_CONNECTION_STRING.");
+    throw new InvalidOperationException("KoreVaultDb connection string is not configured. Set KV_DB_DSN, ConnectionStrings__KoreVaultDb, KORENET_SQL_CONNECTION_STRING, or POSTGRES_CONNECTION_STRING (legacy pg arm).");
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseKoreDb(connectionString, builder.Configuration));

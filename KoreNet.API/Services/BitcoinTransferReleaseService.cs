@@ -11,7 +11,6 @@ using KoreNet.API.Services;
 using Newtonsoft.Json;
 using System.Text;
 using System.Net.Http;
-using Npgsql;
 
 namespace KoreNet.API.Services
 {
@@ -680,7 +679,7 @@ namespace KoreNet.API.Services
             var connectionString = _configuration.GetConnectionString("FabricDb") 
                 ?? _configuration["ConnectionStrings:FabricDb"]
                 ?? _configuration["POSTGRES_CONNECTION_STRING"]
-                ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
+                ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
             if (string.IsNullOrEmpty(connectionString))
             {
