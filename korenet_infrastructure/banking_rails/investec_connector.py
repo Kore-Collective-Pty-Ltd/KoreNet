@@ -145,13 +145,25 @@ class InvestecConnector(BankingRailConnector):
         msg = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return hmac.new(key.encode(), msg.encode(), "sha256").hexdigest()
 
-    def _http_post_form(self, url: str, form_data: dict, timeout: int = 10) -> dict:
+    def _http_post_form(
+        self,
+        url: str,
+        form_data: dict,
+        timeout: int = 10,
+        basic_auth: Optional[tuple] = None,
+    ) -> dict:
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": VERSION,
         }
         if self._api_key:
             headers["x-api-key"] = self._api_key
+        if basic_auth:
+            import base64
+
+            headers["Authorization"] = "Basic " + base64.b64encode(
+                f"{basic_auth[0]}:{basic_auth[1]}".encode()
+            ).decode()
         try:
             from urllib.parse import urlencode
 
@@ -268,15 +280,16 @@ class InvestecConnector(BankingRailConnector):
         ):
             return
 
+        # Investec requires HTTP Basic auth (base64 client_id:client_secret)
+        # plus x-api-key — credentials in the form body are rejected.
         result = self._http_post_form(
             INVESTEC_AUTH_URL,
             {
                 "grant_type": "client_credentials",
-                "client_id": self._client_id,
-                "client_secret": self._client_secret,
                 "scope": "accounts transactions payments",
             },
             timeout=10,
+            basic_auth=(self._client_id, self._client_secret),
         )
         if not result["ok"]:
             raise ConnectionError(
