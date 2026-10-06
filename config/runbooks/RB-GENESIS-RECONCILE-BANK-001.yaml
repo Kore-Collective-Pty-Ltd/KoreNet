@@ -68,14 +68,15 @@ authorityBoundary: >-
   customer-visible state.
 knownLimitations:
   ackGateFailOpen: >-
-    EXECUTE mode is deliberately unreachable from this runbook. SentinelGenesisReconcileTrigger
-    gates the human ACK on "trigger.Request.RequireHumanAck && _config.HumanAckRequired", and
-    Genesis.Reconcile.Service/Program.cs defaults HUMAN_ACK_REQUIRED to "false". Neither the
-    default nor korenet deployment sets HUMAN_ACK_REQUIRED, so an EXECUTE-mode reconcile would
-    bypass the human ACK gate entirely. An execute-capable companion runbook must not be
-    registered until that gate is fixed to fail closed.
+    REMEDIATED IN SOURCE (2026-10-06): HUMAN_ACK_REQUIRED now defaults to "true" in
+    Genesis.Reconcile.Service/Program.cs and the trigger gate is
+    "RequireHumanAck || HumanAckRequired" — EXECUTE is gated unless BOTH are
+    explicitly disabled. The gate only fails closed once the rebuilt
+    genesis-reconcile image is deployed; until then EXECUTE remains deliberately
+    unreachable from this runbook, and no execute-capable companion runbook may
+    be registered.
   webhookSignatureOptional: >-
-    LogicAppWebhookBridgeController only validates X-Webhook-Signature when
-    GENESIS_WEBHOOK_SECRET is set AND a signature header is present; neither deployment sets
-    the secret, so in-cluster calls are unauthenticated. The ClusterIP service and the
-    401-protected ingress are currently the only controls.
+    REMEDIATED IN SOURCE (2026-10-06): LogicAppWebhookBridgeController now rejects
+    unsigned non-DRY_RUN webhooks when GENESIS_WEBHOOK_SECRET is unset, and requires
+    a valid X-Webhook-Signature whenever the secret is configured. Effective only
+    after the genesis-reconcile image is rebuilt and deployed.
