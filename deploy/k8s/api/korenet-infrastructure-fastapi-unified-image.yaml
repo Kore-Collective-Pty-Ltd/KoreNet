@@ -96,3 +96,64 @@ spec:
                   name: korenet-secrets
                   key: VALE-API-SECRET
                   optional: true
+            # SA bank-rail connector credentials (per-BIC, resolved ahead of
+            # the generic KORENET_CLIENT_* pair by RailDispatcher
+            # SA_BANK_ENV_PREFIX). Sourced from koreconfigsa Key Vault into
+            # korenet-secrets by Scripts/sync_korenet_managed_service_secrets.sh.
+            # optional: true keeps the pod schedulable if a bank's creds are
+            # absent — the connector for that BIC then fails closed instead of
+            # crashing the whole API surface.
+            - name: KORENET_CLIENT_ID
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: KORENET_CLIENT_ID, optional: true }
+            - name: KORENET_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: KORENET_CLIENT_SECRET, optional: true }
+            - name: ABSA_CLIENT_ID
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: ABSA_CLIENT_ID, optional: true }
+            - name: ABSA_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: ABSA_CLIENT_SECRET, optional: true }
+            - name: FNB_CLIENT_ID
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: FNB_CLIENT_ID, optional: true }
+            - name: FNB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: FNB_CLIENT_SECRET, optional: true }
+            - name: CAPITEC_CLIENT_ID
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: CAPITEC_CLIENT_ID, optional: true }
+            - name: CAPITEC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: CAPITEC_CLIENT_SECRET, optional: true }
+            - name: STANDARD_BANK_CLIENT_ID
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: STANDARD_BANK_CLIENT_ID, optional: true }
+            - name: STANDARD_BANK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: STANDARD_BANK_CLIENT_SECRET, optional: true }
+            - name: NEDBANK_CLIENT_ID
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: NEDBANK_CLIENT_ID, optional: true }
+            - name: NEDBANK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: NEDBANK_CLIENT_SECRET, optional: true }
+            - name: INVESTEC_CLIENT_ID
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: INVESTEC_CLIENT_ID, optional: true }
+            - name: INVESTEC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: INVESTEC_CLIENT_SECRET, optional: true }
+            - name: TYME_BANK_CLIENT_ID
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: TYME_BANK_CLIENT_ID, optional: true }
+            - name: TYME_BANK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: TYME_BANK_CLIENT_SECRET, optional: true }
+            - name: BANK_ZERO_CLIENT_ID
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: BANK_ZERO_CLIENT_ID, optional: true }
+            - name: BANK_ZERO_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: korenet-secrets, key: BANK_ZERO_CLIENT_SECRET, optional: true }

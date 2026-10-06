@@ -92351,7 +92351,14 @@ class TestPASARailsCrossing:
             PASARailsCrossing,
         )
 
-        pasa = PASARailsCrossing()
+        # Bound-rail path — unbound engines fail closed (crossing not submitted).
+        pasa = PASARailsCrossing(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-pasa",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         pasa.initialize()
         result = pasa.execute_crossing(
             rail="EFT_CREDIT",
@@ -174589,7 +174596,14 @@ class TestPASARailsCrossing:
             PASARailsCrossing,
         )
 
-        pasa = PASARailsCrossing()
+        # Bound-rail path — unbound engines fail closed (crossing not submitted).
+        pasa = PASARailsCrossing(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-pasa",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         pasa.initialize()
         result = pasa.execute_crossing(
             rail="EFT_CREDIT",
