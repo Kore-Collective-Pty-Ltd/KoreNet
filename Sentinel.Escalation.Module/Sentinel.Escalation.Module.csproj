@@ -13,6 +13,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Migrations\PostgreSql\**\*.cs" />
+
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 

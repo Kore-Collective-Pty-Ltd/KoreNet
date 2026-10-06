@@ -190,11 +190,16 @@ else
 }
 
 if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required.");
-if (connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ||
+    throw new InvalidOperationException("[DB-CONNECTION] A database connection string is required.");
+var sentinelIsSql = KoreNet.Common.Persistence.KoreDb.IsSqlServer(KoreNet.Common.Persistence.KoreDb.Provider(builder.Configuration));
+var looksSqlServer = connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ||
     connectionString.Contains("Initial Catalog=", StringComparison.OrdinalIgnoreCase) ||
-    connectionString.Contains("Integrated Security=", StringComparison.OrdinalIgnoreCase))
-    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string appears to be SQL Server format. PostgreSQL is expected - Npgsql may fail at runtime.");
+    connectionString.Contains("Integrated Security=", StringComparison.OrdinalIgnoreCase) ||
+    connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase);
+if (sentinelIsSql && !looksSqlServer)
+    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string does not appear to be SQL Server format - SqlClient may fail at runtime.");
+else if (!sentinelIsSql && looksSqlServer)
+    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string appears to be SQL Server format. PostgreSQL is configured - Npgsql may fail at runtime.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
     options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>

@@ -29,7 +29,7 @@ namespace KoreNet.Data
             var connectionString = Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
                 ?? configuration.GetConnectionString("KoreNetLedger")
                 ?? configuration["KoreNetLedger:ConnectionString"]
-                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_ledger;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")};SSL Mode=Require;Trust Server Certificate=true";
+                ?? KoreDb.ResolveConnectionString(configuration, "KoreNetDbSqlServer");
 
             services.AddDbContext<KoreNetLedgerDbContext>(options =>
             {

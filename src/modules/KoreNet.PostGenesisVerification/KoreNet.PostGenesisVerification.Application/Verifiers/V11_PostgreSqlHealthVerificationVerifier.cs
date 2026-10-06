@@ -37,7 +37,10 @@ public sealed class V11_PostgreSqlHealthVerificationVerifier : ISectionVerifier
         int passed = 0, failed = 0, warnings = 0;
 
         var connectionString = _configuration.GetConnectionString("GenesisDb")
+            ?? _configuration.GetConnectionString("FabricSqlDb")
             ?? _configuration.GetConnectionString("DefaultConnection")
+            ?? _configuration["KORENET_SQL_CONNECTION_STRING"]
+            ?? _configuration["AZURE_SQL_CONNECTION_STRING"]
             ?? _configuration.GetValue<string>("Data:PostgresConnectionString");
 
         // Check 1: Connection string resolved
@@ -54,7 +57,7 @@ public sealed class V11_PostgreSqlHealthVerificationVerifier : ISectionVerifier
         {
             try
             {
-                using var conn = new Npgsql.NpgsqlConnection(connectionString);
+                using var conn = KoreNet.Common.Persistence.KoreDb.CreateResolved(connectionString);
                 await conn.OpenAsync(ct);
                 dbReachable = true;
                 await conn.CloseAsync();
@@ -75,7 +78,7 @@ public sealed class V11_PostgreSqlHealthVerificationVerifier : ISectionVerifier
         {
             try
             {
-                using var conn = new Npgsql.NpgsqlConnection(connectionString);
+                using var conn = KoreNet.Common.Persistence.KoreDb.CreateResolved(connectionString);
                 await conn.OpenAsync(ct);
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name LIKE 'genesis_%'";
@@ -95,10 +98,12 @@ public sealed class V11_PostgreSqlHealthVerificationVerifier : ISectionVerifier
         {
             try
             {
-                using var conn = new Npgsql.NpgsqlConnection(connectionString);
+                using var conn = KoreNet.Common.Persistence.KoreDb.CreateResolved(connectionString);
                 await conn.OpenAsync(ct);
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT COUNT(*) FROM genesis_core.\"__ef_migrations_history\"";
+                cmd.CommandText = KoreNet.Common.Persistence.KoreDb.IsSqlServer(KoreNet.Common.Persistence.KoreDb.Provider(_configuration))
+                    ? "SELECT COUNT(*) FROM genesis_core.[__EFMigrationsHistory]"
+                    : "SELECT COUNT(*) FROM genesis_core.\"__ef_migrations_history\"";
                 var migCount = (long)(await cmd.ExecuteScalarAsync(ct) ?? 0);
                 migrationsPresent = migCount > 0;
                 await conn.CloseAsync();
@@ -120,10 +125,12 @@ public sealed class V11_PostgreSqlHealthVerificationVerifier : ISectionVerifier
         {
             try
             {
-                using var conn = new Npgsql.NpgsqlConnection(connectionString);
+                using var conn = KoreNet.Common.Persistence.KoreDb.CreateResolved(connectionString);
                 await conn.OpenAsync(ct);
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT COUNT(*) FROM pg_locks WHERE NOT granted";
+                cmd.CommandText = KoreNet.Common.Persistence.KoreDb.IsSqlServer(KoreNet.Common.Persistence.KoreDb.Provider(_configuration))
+                    ? "SELECT COUNT(*) FROM sys.dm_tran_locks WHERE request_status <> 'GRANT'"
+                    : "SELECT COUNT(*) FROM pg_locks WHERE NOT granted";
                 var lockCount = (long)(await cmd.ExecuteScalarAsync(ct) ?? 0);
                 noBlockingLocks = lockCount == 0;
                 await conn.CloseAsync();

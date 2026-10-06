@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+
 using Dapper;
 using System;
 using System.Collections.Generic;
@@ -332,8 +332,8 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Coerce a parameter value to the appropriate CLR type so Npgsql maps it
-        /// to the correct PostgreSQL type (e.g. Guid for uuid columns, decimal for
+        /// Coerce a parameter value to the appropriate CLR type so the ADO.NET
+        /// provider maps it to the correct column type (e.g. Guid for uuid/uniqueidentifier columns, decimal for
         /// numeric columns, DateTime for timestamp columns).  Falls back to the
         /// string representation for anything unrecognised.
         /// </summary>
@@ -345,7 +345,7 @@ namespace KoreNet.API.Controllers
 
             // UUID columns — only the primary key "id" column is uuid type.
             // Other *_id columns (payment_id, customer_id, vault_id, etc.) are varchar
-            // and must NOT be coerced to Guid, or Npgsql will send uuid to a varchar column.
+            // and must NOT be coerced to Guid, or the provider will send a uuid to a varchar column.
             if (columnName.Equals("id", StringComparison.OrdinalIgnoreCase))
             {
                 if (Guid.TryParse(str, out var guid))

@@ -60,9 +60,9 @@ public class RailsyncCanonicalPaymentController : ControllerBase
     }
 
     private string? PaymentConnectionString()
-        => Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+        => KoreDb.ResolveConnectionString(null, "FabricSqlDb")
            ?? _configuration["ConnectionStrings:PostgresConnection"]
-           ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+           ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
            ?? _configuration.GetConnectionString("DefaultConnection");
 
     public sealed class EvidenceRequest

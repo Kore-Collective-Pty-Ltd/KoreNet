@@ -179,17 +179,17 @@ namespace KoreNet.API.Controllers
                 }
                 Response.Headers["X-Data-Source"] = servedFromOmega
                     ? (vaultAuthoritative ? "omegafinal-authoritative" : "omegafinal")
-                    : "postgres";
+                    : KoreNet.Common.Persistence.KoreDb.Provider();
 
                 _logger.LogInformation(
                     "[VaultList] omegafinal shadow: page={Count} missing={Missing} ccyDrift={CcyDrift} balDrift={BalDrift} verdict={Verdict} dualServe={DualServe} authoritative={Auth} servedFrom={ServedFrom}",
-                    vaults.Count, missing.Count, currencyDrift.Count, balanceDrift.Count, verdict, dualServe, vaultAuthoritative, servedFromOmega ? "omegafinal" : "postgres");
+                    vaults.Count, missing.Count, currencyDrift.Count, balanceDrift.Count, verdict, dualServe, vaultAuthoritative, servedFromOmega ? "omegafinal" : KoreNet.Common.Persistence.KoreDb.Provider());
                 return new
                 {
                     enabled = true,
                     dualServe,
                     vaultAuthoritative,
-                    servedFrom = servedFromOmega ? (vaultAuthoritative ? "omegafinal-authoritative" : "omegafinal") : "postgres",
+                    servedFrom = servedFromOmega ? (vaultAuthoritative ? "omegafinal-authoritative" : "omegafinal") : KoreNet.Common.Persistence.KoreDb.Provider(),
                     servedFields = servedFromOmega ? (vaultAuthoritative ? new[] { "currency", "balance" } : new[] { "currency" }) : Array.Empty<string>(),
                     scope = unmappableFilters ? "page_rows_unmappable_filters" : "page_rows",
                     migratedVaultsSourceRows = migrated.Count,
@@ -204,7 +204,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                Response.Headers["X-Data-Source"] = "postgres";
+                Response.Headers["X-Data-Source"] = KoreNet.Common.Persistence.KoreDb.Provider();
                 _logger.LogWarning(ex, "[VaultList] omegafinal shadow read failed (non-fatal)");
                 return new { enabled = false, dualServe = false, reason = "shadow_error", detail = ex.Message };
             }

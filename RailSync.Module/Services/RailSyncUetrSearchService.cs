@@ -1,7 +1,6 @@
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using System.Net.Http.Json;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
@@ -68,8 +67,7 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
         // Query transaction store via Fabric (Azure PostgreSQL)
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -282,8 +280,7 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
     {
         _logger.LogInformation("RailSync SearchByKoreId: searching for KoreId {KoreId}", koreId);
 
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
@@ -375,8 +372,7 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
 
     private async Task<UetrSyncStatus> QuerySyncStatusAsync<T>(string tableName, string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
@@ -410,8 +406,7 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
 
     private async Task<UvSyncStatus> QueryUvSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
@@ -439,8 +434,7 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
 
     private async Task<RailSyncStatus> QueryRailSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         var railStatuses = new Dictionary<string, bool>();
         try
@@ -469,8 +463,7 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
 
     private async Task<LedgerSyncStatus> QueryLedgerSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {

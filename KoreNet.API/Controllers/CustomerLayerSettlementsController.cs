@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 
@@ -54,7 +53,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    source = "postgres-live",
+                    source = "db-live",
                     live = true,
                     count = liveSettlements!.Count,
                     settlements = liveSettlements,
@@ -128,7 +127,7 @@ namespace KoreNet.API.Controllers
         {
             var cs = _config.GetConnectionString("Default")
                 ?? _config["ConnectionStrings:Default"]
-                ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+                ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                 ?? Environment.GetEnvironmentVariable("DATABASE_URL");
 
             if (string.IsNullOrWhiteSpace(cs))

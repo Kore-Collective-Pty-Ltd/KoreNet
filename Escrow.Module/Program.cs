@@ -68,8 +68,7 @@ builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.Structure
 // Escrow persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
 var escrowConnectionString = builder.Configuration.GetConnectionString("EscrowDb")
     ?? Environment.GetEnvironmentVariable("ESCROW_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_escrow;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 builder.Services.AddDbContext<EscrowDbContext>(options =>
     options.UseKoreDb(escrowConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow"), sqlserver: npgsqlOptions =>

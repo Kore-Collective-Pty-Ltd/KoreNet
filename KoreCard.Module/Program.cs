@@ -48,12 +48,13 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-var connectionString = builder.Configuration.GetConnectionString("FabricDb")
+var connectionString = KoreDb.ResolveConnectionString(builder.Configuration, "FabricDb")
     ?? throw new InvalidOperationException(
-        "ConnectionStrings:FabricDb must be set to Azure Database for PostgreSQL (managed: *.postgres.database.azure.com).");
-if (!connectionString.Contains(".postgres.database.azure.com", StringComparison.OrdinalIgnoreCase))
+        "ConnectionStrings:FabricSqlDb / KORENET_SQL_CONNECTION_STRING must be set to Azure SQL Database (managed: *.database.windows.net).");
+if (KoreDb.IsSqlServer(KoreDb.Provider(builder.Configuration))
+    && Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(connectionString) is null)
     throw new InvalidOperationException(
-        "In-cluster/local Postgres is forbidden; use Azure Database for PostgreSQL (managed).");
+        "In-cluster/local database endpoints are forbidden; use Azure SQL Database (managed).");
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseKoreDb(connectionString, builder.Configuration));

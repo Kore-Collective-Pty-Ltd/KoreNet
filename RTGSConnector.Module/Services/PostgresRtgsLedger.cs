@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Npgsql;
 using RTGSConnector.Module.Models;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
@@ -34,7 +33,7 @@ public sealed class PostgresRtgsLedger : IRtgsLedger
         _connectionString =
                cfg["POSTGRES_CONNECTION_STRING"]
             ?? cfg["Postgres:ConnectionString"]
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
             ?? throw new InvalidOperationException(
                 "POSTGRES_CONNECTION_STRING is not configured; RTGSConnector refuses to start (fail-closed).");
     }

@@ -14,6 +14,8 @@
 
   <!-- Prevent appsettings.json from conflicting when referenced by other projects (NETSDK1152 fix) -->
   <ItemGroup>
+    <Compile Remove="Data\Migrations\PostgreSql\**\*.cs" />
+
     <Content Update="appsettings.json">
       <CopyToPublishDirectory>Never</CopyToPublishDirectory>
     </Content>

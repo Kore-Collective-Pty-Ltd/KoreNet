@@ -8,6 +8,7 @@ using global::Common.Fabric.Audit;
 using KoreNet.API.Hubs;
 using KoreNet.API.Services;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
 
@@ -251,7 +252,109 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "SettlementCallbacks", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
-}
+        /// <summary>
+        /// Rail Termination Node evidence callback — the destination bank agent
+        /// posts classified beneficiary-bank evidence here so the settlement leg
+        /// can finalise on real bank evidence (finalityOn: credit_evidence).
+        /// Terminal classes mutate transfer status only when the transfer is
+        /// found; every call is audited; nothing is fabricated for unknown
+        /// transfers — they are rejected, not recorded as delivered.
+        /// </summary>
+        [HttpPost("rtn")]
+        public async Task<IActionResult> RtnEvidence([FromBody] RtnEvidenceCallbackRequest request)
+        {
+            var correlationId = request?.CorrelationId ?? Guid.NewGuid().ToString("D");
+            HttpContext?.Response?.Headers["X-Correlation-ID"] = correlationId;
+            if (request is null || string.IsNullOrWhiteSpace(request.RtnClass))
+                return BadRequest(new { error = "rtnClass is required", correlationId });
+
+            var rtnClass = request.RtnClass.Trim().ToUpperInvariant();
+            if (rtnClass.StartsWith("RTN_", StringComparison.Ordinal))
+                rtnClass = rtnClass.Substring(4);
+            if (!AcceptedRtnClasses.Contains(rtnClass))
+                return BadRequest(new { error = "unsupported RTN class", correlationId });
+
+            // Resolve the transfer by the strongest identifier the node sent.
+            global::Fabric.Data.Data.Models.TreasuryTransfer? transfer = null;
+            foreach (var id in new[] { request.InstructionId, request.KoreId, request.EndToEndId, request.Uetr })
+            {
+                if (string.IsNullOrWhiteSpace(id)) continue;
+                transfer = await _treasuryTransferService.GetTransferAsync(id.Trim());
+                if (transfer is not null) break;
+            }
+
+            var isTerminal = TerminalRtnClasses.Contains(rtnClass);
+            if (transfer is null)
+            {
+                await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_Unmatched", new
+                {
+                    request.BankCode, request.NodeId, rtnClass,
+                    request.InstructionId, request.EndToEndId, request.Uetr,
+                    request.UpstreamDigest, correlationId, timestamp = DateTime.UtcNow
+                });
+                // Evidence is bank truth even when we cannot correlate it — record
+                // it as unmatched rather than silently dropping; a terminal class
+                // on an unknown transfer is reported NOT_FOUND, never completed.
+                return isTerminal
+                    ? NotFound(new { error = "Transfer not found", correlationId })
+                    : Accepted(new { recorded = true, transferMatched = false, correlationId });
+            }
+
+            if (isTerminal)
+            {
+                var target = rtnClass == "CREDIT_EVIDENCE"
+                    ? Fabric.Data.Data.Models.TransferStatus.Completed
+                    : Fabric.Data.Data.Models.TransferStatus.Failed;
+                transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
+                    transfer.TransferId, target,
+                    request.ProviderReference ?? request.UpstreamDigest,
+                    rtnClass == "REJECTION" ? (request.ErrorMessage ?? "bank rejection observed at RTN") : null);
+            }
+
+            await _auditTrail.LogAsync("SettlementCallback_RtnEvidence", new
+            {
+                transferId = transfer.TransferId,
+                request.BankCode, request.NodeId, rtnClass,
+                request.ClassificationBasis,
+                request.InstructionId, request.EndToEndId, request.Uetr,
+                request.Amount, request.Currency,
+                request.ProviderReference, request.UpstreamDigest,
+                correlationId, timestamp = DateTime.UtcNow
+            });
+
+            await _hubContext.Clients.Group($"vault:{transfer.FromVaultId}").SendAsync("SettlementStatusUpdate", new
+            {
+                transferId = transfer.TransferId,
+                vaultId = transfer.FromVaultId,
+                status = transfer.Status,
+                rtnClass,
+                uetr = request.Uetr,
+                bank = request.BankCode,
+                timestamp = DateTime.UtcNow
+            });
+
+            return Ok(new
+            {
+                success = true,
+                transferId = transfer.TransferId,
+                rtnClass,
+                status = transfer.Status,
+                correlationId
+            });
+        }
+
+        /// <summary>RTN classes the bank-agent may report; anything else is rejected rather than persisted.</summary>
+        private static readonly HashSet<string> AcceptedRtnClasses = new(StringComparer.Ordinal)
+        {
+            "CREDIT_EVIDENCE", "DEBIT_ADVICE", "REJECTION", "STATUS_UPDATE"
+        };
+
+        /// <summary>Classes permitted to move a transfer's terminal status.</summary>
+        private static readonly HashSet<string> TerminalRtnClasses = new(StringComparer.Ordinal)
+        {
+            "CREDIT_EVIDENCE", "REJECTION"
+        };
+    }
 
     public class LogicAppsCallbackRequest
     {
@@ -264,5 +367,26 @@ namespace KoreNet.API.Controllers
         public string ErrorMessage { get; set; }
         public object SwiftResponse { get; set; }
         public string Timestamp { get; set; }
+    }
+
+    /// <summary>Typed evidence envelope posted by a Rail Termination Node (bank-agent).</summary>
+    public sealed class RtnEvidenceCallbackRequest
+    {
+        public string RtnClass { get; set; } = string.Empty;
+        public string? ClassificationBasis { get; set; }
+        public string? BankCode { get; set; }
+        public string? BankSlug { get; set; }
+        public string? NodeId { get; set; }
+        public string? InstructionId { get; set; }
+        public string? EndToEndId { get; set; }
+        public string? Uetr { get; set; }
+        public string? KoreId { get; set; }
+        public string? ProviderReference { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? ObservedAt { get; set; }
+        public string? UpstreamDigest { get; set; }
+        public string? CorrelationId { get; set; }
+        public string? ErrorMessage { get; set; }
     }
 }
