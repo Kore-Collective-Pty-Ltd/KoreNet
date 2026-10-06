@@ -116,6 +116,11 @@ namespace Rtn.Module.Estate
                 ["monitoring"] = "korenet-akskoreneet-monitoring.korenet:5029",
                 ["koreid"] = "koreid.default:80",
                 ["btc-rpc"] = "btc-rpc.default:80",
+                // 2026-10 repairs: stub deployments replaced with real images /
+                // broken Service port mappings fixed / phantom mapped to real svc
+                ["ledger-truth"] = "korenet-akskoreneet-ledger-truth.korenet:80",
+                ["edge-graph"] = "mcp-knowledge-graph.korenet-copilot:8080",
+                ["autoheal-monitoring"] = "korenet-akskoreneet-autoheal-monitoring.korenet:80",
             };
 
         /// <summary>Every edge-*-bank-* deployment in the fleet inventory.</summary>
@@ -164,7 +169,7 @@ namespace Rtn.Module.Estate
                 C("ledger-core", ComponentKind.Ledger, "LEDGER-CORE", "korenet",
                   All, "rest:LEDGERBRIDGE"),
                 C("ledger-truth", ComponentKind.Ledger, "LEDGER-TRUTH", "korenet",
-                  All, "none"),  // 2026-10 sweep: pod listens on no port
+                  All, "rest:LEDGERTRUTH"),  // repaired: real korenet-ledgertruth image
                 C("ledger-dashboard", ComponentKind.Ledger, "LEDGER-DASHBOARD",
                   "korenet", Nothing, "rest:LEDGERBRIDGE"),
                 C("ledger-layers", ComponentKind.Ledger, "LEDGER-LAYERS", "korenet",
@@ -355,7 +360,7 @@ namespace Rtn.Module.Estate
                 C("omega10-enterprise-knowledge-graph", ComponentKind.Mesh,
                   "KNOWLEDGE-GRAPH", "default", Nothing, "rest:KG"),
                 C("edge-graph", ComponentKind.Mesh, "EDGE-GRAPH", "korenet",
-                  Nothing, "none"),  // no Service published
+                  Nothing, "rest:EDGEGRAPH"),  // backed by mcp-knowledge-graph
 
                 // ---- sentinel ------------------------------------------------------------------
                 C("sentinel", ComponentKind.Sentinel, "SENTINEL", "korenet",
@@ -381,7 +386,7 @@ namespace Rtn.Module.Estate
                 C("sre-monitoring", ComponentKind.Monitor, "SRE-MONITORING",
                   "korenet", Nothing, "rest:MONITORING"),
                 C("autoheal-monitoring", ComponentKind.Monitor, "AUTOHEAL",
-                  "korenet", Nothing, "none"),  // sweep: no listener
+                  "korenet", Nothing, "rest:AUTOHEAL"),  // svc targetPort→8088
                 C("paylockx-monitor", ComponentKind.Monitor, "PAYLOCKX-MON",
                   "korenet", Nothing, "rest:MONITORING"),
                 C("blockchainmonitor", ComponentKind.Monitor, "CHAIN-MONITOR",
