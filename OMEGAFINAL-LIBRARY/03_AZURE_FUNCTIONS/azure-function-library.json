@@ -1,5 +1,5 @@
 {
- "generated": "2026-10-06T08:58:46.341216+00:00",
+ "generated": "2026-10-06T20:45:33.230425+00:00",
  "itemCount": 11,
  "note": "Most 'functions' in repo are .NET modules/functions-as-code, not deployed Function Apps.",
  "items": [
@@ -12,7 +12,7 @@
    "Version": "0.0.0",
    "Status": "DEPLOYED",
    "CertificationStatus": "DEPLOYED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "Runtime": "functionapp,linux"
   },
@@ -25,7 +25,7 @@
    "Version": "0.0.0",
    "Status": "DEPLOYED",
    "CertificationStatus": "DEPLOYED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "Runtime": "functionapp,dotnet-isolated,net10,consumption eastus2",
    "FunctionCount": 63,
@@ -40,7 +40,7 @@
    "Version": "0.0.0",
    "Status": "DEPLOYED",
    "CertificationStatus": "DEPLOYED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "Runtime": "functionapp,dotnet-isolated,net10,consumption eastus2",
    "FunctionCount": 13,
@@ -55,7 +55,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
@@ -69,7 +69,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
@@ -83,7 +83,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
@@ -97,7 +97,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
@@ -111,7 +111,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
@@ -125,7 +125,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
@@ -139,7 +139,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
@@ -153,7 +153,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
