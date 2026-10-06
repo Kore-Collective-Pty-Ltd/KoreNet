@@ -10,6 +10,8 @@ Fail-closed rules:
     verify against the canonical payload — a tampered register halts the run
   - every disbursement requires a receiving vault identifier + paired wallet
     address on record; missing entries are skipped and reported, never guessed
+  - bank legs require a resolved RTN (regional transit node) from the
+    regional-edge-routes mesh via the pairing manifest; UNROUTED legs skip
   - 'execute' writes instructions; dry-run emits the full disbursement plan
 
 The register covers: KoreSociety/Africa 500T, country KoreGrants, kingdom
@@ -21,6 +23,7 @@ import json
 import os
 import re
 import sys
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -53,6 +56,25 @@ EVIDENCE_DIR = Path(os.environ.get("KORENET_EVIDENCE_DIR", ".tmp/evidence"))
 PAYROLL_EXTRACT = os.environ.get("PAYROLL_ROSTER_EXTRACT")  # path to CRM roster JSON
 
 _SKIP_MARKERS = ("MERGED-INTO-", "COMPUTED:", "BENJII-DETERMINED", "%")
+
+# RTN (Rail Termination Node) correlation — deterministic identifiers so the
+# destination bank agent's evidence callback (/api/settlement/callback/rtn)
+# resolves each leg back to its instruction. uuid5 is stable across replays:
+# same allocation + correlation -> same UETR.
+RTN_UETR_NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://korenet.cloud/rtn/csrv")
+
+# Recognised settlement-currency codes. Compound register strings like
+# "USD declared, paid MVR as koregrants" settle on the LEADING code; a leading
+# token outside this set (e.g. "SPLIT", "PENDING") fails closed.
+KNOWN_CCY = {
+    "USD", "EUR", "ZAR", "GBP", "CAD", "CHF", "UGX", "SAR", "JPY", "CNY",
+    "HKD", "AED", "SGD", "AUD", "NZD", "KES", "NGN", "MUR", "BWP", "NAD",
+    "ZMW", "ZWG", "GHS", "CDF", "AOA", "MZN", "MVR", "PHP", "LKR", "SSP",
+    "EGP", "KWD", "QAR", "BHD", "OMR", "JOD", "ILS", "TRY", "INR", "BRL",
+    "MXN", "NOK", "SEK", "DKK", "PLN", "CZK", "HUF", "RON", "THB", "MYR",
+    "IDR", "VND", "PKR", "BDT", "USDT", "USDC", "KUSDv2",
+    "BTC", "ETH", "BNB", "SOL", "XRP", "ADA", "DOT", "AVAX",
+}
 
 
 def _verify_seal(doc: dict, label: str) -> None:
@@ -150,6 +172,9 @@ def _is_executable(entry: dict) -> tuple[bool, str]:
         return False, "amount not a plain integer"
     if str(entry.get("currency", "")).startswith("PENDING"):
         return False, "currency unresolved"
+    ccy_tok = re.match(r"[A-Za-z0-9]{3,6}", str(entry.get("currency", "")))
+    if not ccy_tok or ccy_tok.group(0) not in KNOWN_CCY:
+        return False, "currency token not a recognised code"
     return True, ""
 
 
@@ -180,6 +205,15 @@ def main() -> int:
             )
             continue
         pairing = pairings.get(entry.get("id"))
+        if pairing is not None and "REVOKED" in str(pairing.get("state", "")):
+            skipped.append(
+                {
+                    "id": entry.get("id"),
+                    "beneficiary": entry.get("beneficiary"),
+                    "reason": f"pairing revoked ({pairing['state']})",
+                }
+            )
+            continue
         if (
             pairing is None
             or not pairing.get("vaultId")
@@ -190,6 +224,17 @@ def main() -> int:
                     "id": entry.get("id"),
                     "beneficiary": entry.get("beneficiary"),
                     "reason": "no vault pairing on record",
+                }
+            )
+            continue
+        rtn = pairing.get("rtn") or {}
+        rtn_state = rtn.get("rtnState", "UNROUTED")
+        if rtn_state == "UNROUTED":
+            skipped.append(
+                {
+                    "id": entry.get("id"),
+                    "beneficiary": entry.get("beneficiary"),
+                    "reason": "no RTN route on record for paired bank",
                 }
             )
             continue
@@ -209,6 +254,12 @@ def main() -> int:
                 or f"{pairing.get('bic', 'UNROUTED')}-PAIRED-{entry.get('id')}",
                 "vaultBank": pairing.get("bank"),
                 "vaultPairingRef": pairing.get("pairingRef"),
+                "rtn": rtn,
+                "instructionId": entry.get("id"),
+                "endToEndId": f"{correlation_id}:{entry.get('id')}",
+                "uetr": str(
+                    uuid.uuid5(RTN_UETR_NS, f"{correlation_id}:{entry.get('id')}")
+                ),
                 "instruction": "vault-credit + paired-wallet-funding",
                 "priority": (
                     "URGENT"
