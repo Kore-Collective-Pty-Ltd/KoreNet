@@ -24,7 +24,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 ARG CACHEBUST=0
 COPY config.py states.py probe.py schemas.py eventbus.py shadow_ledger.py \
-     handshake.py readiness.py sync_worker.py app.py /app/
+     handshake.py readiness.py rtn.py sync_worker.py app.py /app/
 
 RUN useradd -m -u 1000 appuser
 USER appuser
