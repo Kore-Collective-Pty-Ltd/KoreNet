@@ -117,3 +117,4 @@ status:
   replicas: 1
   updateRevision: bitcoin-cli-765dcfbbb9
   updatedReplicas: 1
+
