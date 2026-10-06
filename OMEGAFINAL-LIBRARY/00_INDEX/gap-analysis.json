@@ -1,20 +1,20 @@
 {
- "generated": "2026-10-05T21:13:55.954056+00:00",
+ "generated": "2026-10-06T08:58:47.008552+00:00",
  "runbookClassCoverage": {
-  "Platform": 62,
+  "Platform": 52,
   "Messaging": 4,
-  "BankConnectivity": 20,
-  "Payments": 49,
-  "Settlement": 16,
-  "Treasury": 29,
-  "Reconciliation": 14,
-  "Security": 16,
-  "Agents": 52,
+  "BankConnectivity": 18,
+  "Payments": 40,
+  "Settlement": 12,
+  "Treasury": 24,
+  "Reconciliation": 12,
+  "Security": 15,
+  "Agents": 44,
   "Incident": 8,
-  "Deployment": 197,
-  "BusinessOps": 24
+  "Deployment": 147,
+  "BusinessOps": 18
  },
- "runbooksUnclassified": 179,
+ "runbooksUnclassified": 130,
  "requiredFunctionFamilies": {
   "agent-command-router": "EXISTS",
   "agent-context-builder": "EXISTS",

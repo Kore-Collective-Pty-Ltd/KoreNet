@@ -92249,7 +92249,15 @@ class TestPayShapEngine:
     def test_payshap_send(self):
         from korenet_infrastructure.sovereign.payshap_endpoints import PayShapEngine
 
-        ps = PayShapEngine()
+        # Bound-rail path: the engine fails closed (NO_RAIL_BOUND) without a
+        # real submitter, so a stub stands in for the rail pipeline.
+        ps = PayShapEngine(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-payshap",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         ps.initialize()
         result = ps.send_instant_payment(
             sender_bank="SBZA",
@@ -174479,7 +174487,15 @@ class TestPayShapEngine:
     def test_payshap_send(self):
         from korenet_infrastructure.sovereign.payshap_endpoints import PayShapEngine
 
-        ps = PayShapEngine()
+        # Bound-rail path: the engine fails closed (NO_RAIL_BOUND) without a
+        # real submitter, so a stub stands in for the rail pipeline.
+        ps = PayShapEngine(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-payshap",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         ps.initialize()
         result = ps.send_instant_payment(
             sender_bank="SBZA",
