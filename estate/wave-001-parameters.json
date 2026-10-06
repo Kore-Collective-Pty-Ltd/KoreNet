@@ -1,4 +1,14 @@
 {
+ "execute": false,
+ "executionIntentObject": {
+  "runbookId": "RB-ESTATE-DEPLOY-WAVE-001",
+  "requestedAction": "DEPLOY_ESTATE_WAVE_DORMANT",
+  "movesMoney": false,
+  "financialExecution": false,
+  "enablesPaymentRails": false,
+  "linksVaults": false,
+  "publishesEndpoints": false
+ },
  "units": [
   {
    "name": "bank-node",
@@ -22,7 +32,7 @@
   },
   {
    "name": "payment-confirmation-fabric",
-   "manifestSha256": "ee1f32dee137ace3bd181a81d290dc3ec4284d5bc101d5e5a35b3cd678f03e9b",
+   "manifestSha256": "0c597a8328177a97d6525d25edecde9da993320eac93bd54544a0f390d98dc26",
    "imageDigest": "sha256:98dd054b94a62c2ff5b266932ee012a6dd3c8c2c74b1bda2a0dd897b7bb50e88"
   },
   {
@@ -65,15 +75,5 @@
    "manifestSha256": "323fc729ec2688edb9684ece9c39563fc399efb9ef78d1b87d6737ecbb22a795",
    "imageDigest": "sha256:04f76532e616ce1d0e51d33afe2a713369c8235b1010ae16222d1763ee991835"
   }
- ],
- "executionIntentObject": {
-  "runbookId": "RB-ESTATE-DEPLOY-WAVE-001",
-  "requestedAction": "DEPLOY_ESTATE_WAVE_DORMANT",
-  "movesMoney": false,
-  "financialExecution": false,
-  "enablesPaymentRails": false,
-  "linksVaults": false,
-  "publishesEndpoints": false
- },
- "execute": true
+ ]
 }
