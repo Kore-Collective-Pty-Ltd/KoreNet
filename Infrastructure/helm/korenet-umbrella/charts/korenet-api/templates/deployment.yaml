@@ -134,15 +134,18 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORE_LICK_HMAC_KEY
+            # FabricDb carries an MSSQL DSN: FABRIC_DB_PROVIDER=sqlserver routes
+            # it into SqlClient, which crashes on the Npgsql "Host=" format
+            # (Keyword not supported: 'host') in VaultTransactionsController,
+            # TreasuryTransferService and the Movement* workers. PG paths use
+            # ConnectionStrings__PostgresConnection / *_PG_CONNECTION_STRING.
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricSqlDb
+                  optional: true
             # MSSQL flip — provider flag + Azure SQL system-of-record binding.
-            # Additive: the Postgres binding above is retained for PG mode and
-            # older images; the provider-flagged image resolves
-            # KORENET_SQL_CONNECTION_STRING first and ignores the PG string.
             - name: KORENET_DB_PROVIDER
               value: "sqlserver"
             - name: KORE_DB_PROVIDER
