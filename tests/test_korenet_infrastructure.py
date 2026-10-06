@@ -2281,7 +2281,10 @@ class TestRailDispatcher:
         )
         euroclear = health["connectors"]["MGTCBEBEECL"]
         assert euroclear["connected"] is False
-        assert euroclear["connectivity_status"] == "BLOCKED_AUTH_OR_TRANSPORT"
+        # No euroclear_* config exists in this harness — the connector
+        # intentionally reports UNPROVISIONED (never-onboarded), which is
+        # distinct from BLOCKED_AUTH_OR_TRANSPORT (provisioned but refused).
+        assert euroclear["connectivity_status"] == "UNPROVISIONED"
         assert health["connected_connectors"] < health["total_connectors"]
 
     def test_sa_bank_registry(self):
