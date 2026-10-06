@@ -1,9 +1,8 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.RetroOps.Models;
-using Npgsql;
 using Microsoft.Extensions.Logging;
 using System.Data.Common;
 using KoreNet.Common.Persistence;

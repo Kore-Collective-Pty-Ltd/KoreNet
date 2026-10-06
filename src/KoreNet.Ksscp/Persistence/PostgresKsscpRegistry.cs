@@ -1,7 +1,6 @@
 using System.Text.Json;
 using KoreNet.Ksscp.Events;
 using KoreNet.Ksscp.Registry;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 

@@ -34,6 +34,7 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("LedgerFinalityDb")
             ?? configuration.GetConnectionString("DefaultConnection")
             ?? Environment.GetEnvironmentVariable("LEDGER_FINALITY_CONNECTION_STRING")
+            ?? KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(configuration, "FabricSqlDb")
             ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? throw new InvalidOperationException("LedgerFinalityDb connection string is not configured.");
 

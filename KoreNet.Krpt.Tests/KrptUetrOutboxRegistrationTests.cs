@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using MSTeamsNotification.Module.Services;
-using Npgsql;
+using KoreNet.Common.Persistence;
 using Xunit;
 
 namespace KoreNet.Krpt.Tests;
@@ -62,8 +62,8 @@ public sealed class KrptUetrOutboxRegistrationTests
     [Fact]
     public void BindingRejectsAbsentDatabaseOwnershipAndAmbiguousMappings()
     {
-        using var noDatabase = NpgsqlDataSource.Create("Host=localhost");
-        using var source = NpgsqlDataSource.Create("Host=localhost;Database=isolated_contract_test");
+        using var noDatabase = KoreDb.CreateDataSource("Server=localhost", "sqlserver");
+        using var source = KoreDb.CreateDataSource("Server=localhost;Database=isolated_contract_test", "sqlserver");
         var tenantId = Guid.NewGuid();
         var tenants = new Dictionary<string, Guid> { ["tenant-a"] = tenantId };
         Assert.Throws<ArgumentException>(() => new KrptUetrOutboxHostBinding(noDatabase, tenants, "test-contract"));
@@ -76,7 +76,7 @@ public sealed class KrptUetrOutboxRegistrationTests
     [Fact]
     public void TenantBindingUsesExactlyOneAuthenticatedClaimAndSnapshotsMapping()
     {
-        using var source = NpgsqlDataSource.Create("Host=localhost;Database=isolated_contract_test");
+        using var source = KoreDb.CreateDataSource("Server=localhost;Database=isolated_contract_test", "sqlserver");
         var tenantId = Guid.NewGuid();
         var mapping = new Dictionary<string, Guid> { ["tenant-a"] = tenantId };
         var binding = new KrptUetrOutboxHostBinding(source, mapping, "test-contract");

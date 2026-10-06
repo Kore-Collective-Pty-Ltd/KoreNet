@@ -1,6 +1,5 @@
 using KoreNet.Topology.Models;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 

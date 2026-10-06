@@ -3,7 +3,6 @@ using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using System.Net.Http.Json;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
@@ -54,8 +53,7 @@ public class GPITrackerUetrSearchService : IGPITrackerUetrSearchService
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
         // Query transaction store via Fabric (Azure PostgreSQL)
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -178,8 +176,7 @@ public class GPITrackerUetrSearchService : IGPITrackerUetrSearchService
 
     public async Task<GPITrackerUetrSearchResult> SearchByKoreIdAsync(string koreId, CancellationToken cancellationToken = default)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {

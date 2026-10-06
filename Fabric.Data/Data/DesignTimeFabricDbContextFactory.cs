@@ -23,8 +23,10 @@ namespace Fabric.Data.Data
             else
             {
                 var cs = Environment.GetEnvironmentVariable("KORENET_POSTGRESQL_CONNECTION")
-                         ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                         ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_POSTGRESQL_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
+                         ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_POSTGRESQL_CONNECTION or KORENET_SQL_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING for the legacy pg arm) for EF migrations.");
                 opts.UseKoreDb(cs);
                 opts.ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory, FabricModelCacheKeyFactory>();
             }

@@ -9,8 +9,7 @@ public class DesignTimeSentinelInboundDbContextFactory : IDesignTimeDbContextFac
     public SentinelInboundDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<SentinelInboundDbContext>();
-        var connectionString = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_sentinel;Username=bryanadmin;Password=REPLACE_ME;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION");
         optionsBuilder.UseKoreDb(connectionString);
         return new SentinelInboundDbContext(optionsBuilder.Options);
     }
