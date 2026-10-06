@@ -400,7 +400,11 @@ def _forward_to_bank_agent(
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=10) as resp:
+        # 60s, not the usual 10: the agent node persists + publishes, then
+        # synchronously awaits its inward-confirmation and RTN callbacks before
+        # returning 202. A short timeout makes the puller misreport stored
+        # events as failed (idempotency_key dedup makes the retry safe anyway).
+        with urllib.request.urlopen(request, timeout=60) as resp:
             if not 200 <= resp.status < 300:
                 logger.warning(
                     "bank-agent forward refused | url=%s status=%s corr=%s",
