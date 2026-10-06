@@ -1,5 +1,5 @@
 {
- "generated": "2026-10-06T08:58:46.341216+00:00",
+ "generated": "2026-10-06T20:45:33.230425+00:00",
  "itemCount": 174,
  "note": "Definitions + Teams/Copilot packages. Catalog publish verified 2026-09-29: 53/53 @ 77777.7.8.",
  "items": [
@@ -12,7 +12,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -26,7 +26,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -40,7 +40,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -54,7 +54,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -68,7 +68,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -82,7 +82,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -96,7 +96,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -110,7 +110,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -124,7 +124,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -138,7 +138,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -152,7 +152,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -166,7 +166,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -180,7 +180,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -194,7 +194,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -208,7 +208,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -222,7 +222,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -236,7 +236,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -250,7 +250,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -264,7 +264,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -278,7 +278,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -292,7 +292,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -306,7 +306,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -320,7 +320,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -334,7 +334,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -348,7 +348,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -362,7 +362,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -376,7 +376,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -390,7 +390,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -404,7 +404,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -418,7 +418,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -432,7 +432,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -446,7 +446,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -460,7 +460,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -474,7 +474,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -488,7 +488,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -502,7 +502,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -516,7 +516,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -530,7 +530,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -544,7 +544,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -558,7 +558,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -572,7 +572,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -586,7 +586,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -600,7 +600,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -614,7 +614,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -628,7 +628,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -642,7 +642,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -656,7 +656,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -670,7 +670,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -684,7 +684,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -698,7 +698,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -712,7 +712,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -726,7 +726,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -740,7 +740,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -754,7 +754,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -768,7 +768,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -782,7 +782,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -796,7 +796,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -810,7 +810,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -824,7 +824,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -838,7 +838,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -852,7 +852,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -866,7 +866,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -880,7 +880,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
@@ -894,7 +894,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "vscode-agent"
    ]
