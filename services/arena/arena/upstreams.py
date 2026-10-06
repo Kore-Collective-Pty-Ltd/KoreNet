@@ -81,7 +81,11 @@ class Upstreams:
         url = f"{base}{path}"
         headers = {"Accept": "application/json"}
         try:
-            headers.update(self._security.lick.sign({"method": "GET", "path": path}).as_headers())
+            # The inbound convention binds METHOD + path only (no query) —
+            # strip any query string before signing.
+            headers.update(
+                self._security.lick.sign_request("GET", path.split("?", 1)[0]).as_headers()
+            )
         except Exception:
             pass  # report-only signing — never blocks a read
         req = urllib.request.Request(url, headers=headers, method="GET")
