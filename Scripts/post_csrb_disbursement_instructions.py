@@ -35,12 +35,12 @@ IF NOT EXISTS (
 BEGIN
     SET @new_id = NEWID();
     INSERT INTO fabric.vault_forced_credits
-        (id, vault_id, correlation_id, amount, currency, beneficiary_name,
+        (id, vault_id, correlation_id, uetr, amount, currency, beneficiary_name,
          target_bank_name, target_bank_swift, settlement_reference,
          status, classification, initiator_kore_id, priority, metadata,
-         created_at, updated_at)
-    VALUES (@new_id, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 'CSRB_DISBURSEMENT',
-            ?, ?, ?, SYSUTCDATETIME(), SYSUTCDATETIME());
+         is_spendable, created_at, updated_at)
+    VALUES (@new_id, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 'CSRB_DISBURSEMENT',
+            ?, ?, ?, 0, SYSUTCDATETIME(), SYSUTCDATETIME());
 END
 SELECT @new_id WHERE @new_id IS NOT NULL;
 """
@@ -72,6 +72,7 @@ def to_row(run_corr: str, instr: dict) -> tuple | None:
     return (
         instr.get("receivingVault"),
         f"{run_corr}:{alloc_id}",
+        instr.get("uetr"),
         amount.replace(",", ""),
         str(instr.get("currency", ""))[:3],
         instr.get("beneficiary"),
@@ -135,7 +136,7 @@ def main() -> int:
 
     if not args.commit:
         for r in rows[:5]:
-            print(f"  would post: {r[1]}  {r[3]} {r[2]}  -> {r[0]} ({r[5]})")
+            print(f"  would post: {r[1]}  {r[3]} {r[4]}  -> {r[0]} ({r[5]})")
         if len(rows) > 5:
             print(f"  … and {len(rows) - 5} more")
         return 0
