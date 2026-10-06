@@ -160,6 +160,69 @@ def test_fetch_statement_returns_normalized_statement(
     assert "toDate=2026-02-07" in tx_url
 
 
+def test_fetch_statement_tolerates_obie_envelope(
+    connector: ABSAConnector, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Absa Access returns OBIE-style Data.Transaction/Data.Balance bodies."""
+    _arm_credentials(connector, monkeypatch)
+
+    def fake_get(url, token="", timeout=15):
+        if url.endswith("/balance"):
+            return {
+                "ok": True,
+                "status_code": 200,
+                "body": {
+                    "Data": {
+                        "Balance": [
+                            {
+                                "AccountId": "4121771463",
+                                "Type": "InterimAvailable",
+                                "Amount": {"Amount": "250.00", "Currency": "ZAR"},
+                            }
+                        ]
+                    }
+                },
+            }
+        return {
+            "ok": True,
+            "status_code": 200,
+            "body": {
+                "Data": {
+                    "Transaction": [
+                        {
+                            "TransactionReference": "SARB-20260205-78F6384A",
+                            "TransactionAmount": {"Amount": "200.00", "Currency": "ZAR"},
+                            "CreditDebitIndicator": "Credit",
+                            "BookingDateTime": "2026-02-06T10:39:00Z",
+                            "TransactionInformation": "SAMOS-RTGS settlement",
+                        },
+                        {
+                            "TransactionReference": "FEE-1",
+                            "TransactionAmount": {"Amount": "50.00", "Currency": "ZAR"},
+                            "CreditDebitIndicator": "Debit",
+                            "BookingDateTime": "2026-02-06T11:00:00Z",
+                        },
+                    ]
+                }
+            },
+        }
+
+    monkeypatch.setattr(connector, "_http_get", fake_get)
+
+    statement = connector.fetch_statement(
+        "4121771463", since="2026-02-05", until="2026-02-07"
+    )
+
+    assert statement.account == "4121771463"
+    assert statement.currency == "ZAR"
+    assert str(statement.opening_balance) == "100.00"
+    assert str(statement.closing_balance) == "250.00"
+    assert len(statement.entries) == 2
+    assert statement.entries[0].side == "CREDIT"
+    assert statement.entries[0].entry_ref == "SARB-20260205-78F6384A"
+    assert statement.entries[1].side == "DEBIT"
+
+
 def test_absa_registered_as_statement_connector() -> None:
     """The dispatcher must resolve ABSAZAJJ to a connector with a real reader."""
     from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
