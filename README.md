@@ -181,9 +181,8 @@ Each escrow contract implements standard functions:
 
 ### Prerequisites
 - .NET 9.0 SDK
-- SQL Server 2022
-- RabbitMQ
-- Redis
+- Azure SQL Database (managed)
+- Azure Cache for Redis (managed)
 - Docker (optional)
 
 ### Building the Solution
