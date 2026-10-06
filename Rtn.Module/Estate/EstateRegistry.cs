@@ -6,7 +6,7 @@ namespace Rtn.Module.Estate
     public enum ComponentKind
     {
         Bridge, Ledger, Chain, Rpc, Router, Oracle, BankAgent, EdgeAgent,
-        Gateway, Pipeline, Corridor, Toggle, Vault, ControlPlane, Mesh,
+        Gateway, Card, Pipeline, Corridor, Toggle, Vault, ControlPlane, Mesh,
         Sentinel, Monitor, Identity,
     }
 
@@ -121,6 +121,22 @@ namespace Rtn.Module.Estate
                 ["ledger-truth"] = "korenet-akskoreneet-ledger-truth.korenet:80",
                 ["edge-graph"] = "mcp-knowledge-graph.korenet-copilot:8080",
                 ["autoheal-monitoring"] = "korenet-akskoreneet-autoheal-monitoring.korenet:80",
+                // korecard fleet — live-verified 2026-10 card sweep
+                ["korecard"] = "korecard.korenet:80",
+                ["cardprocessor"] = "cardprocessor.default:80",
+                ["card-processor"] = "card-processor.default:8080",
+                ["korecard-issuing"] = "korecard-issuing.default:80",
+                ["korecardorchestrator"] = "korecardorchestrator.korenet:80",
+                ["cardorchestrator"] = "cardorchestrator.default:80",
+                ["korevirtualcardmanager"] = "korevirtualcardmanager.default:8080",
+                ["liquiditycard"] = "liquiditycard.korenet:80",
+                ["koreone-card-issuance"] = "korenet-akskoreneet-koreone-card-issuance.korenet:80",
+                ["cardportal"] = "cardportal.korenet:80",
+                ["cards-portal"] = "cards-portal.korenet:80",
+                ["card-pairing-portal"] = "card-pairing-portal.korenet:80",
+                ["cardcorrespondence"] = "korenet-akskoreneet-cardcorrespondence.korenet:80",
+                ["korecard-grpc"] = "korecard-grpc.korenet:50051",
+                ["card-token-vault"] = "card-token-vault.default:8080",
             };
 
         /// <summary>Every edge-*-bank-* deployment in the fleet inventory.</summary>
@@ -268,6 +284,36 @@ namespace Rtn.Module.Estate
                 C("regulatory-gateway", ComponentKind.Gateway, "REG-GATEWAY",
                   "korenet", Nothing, "rest:REGGW"),
 
+                // ---- cards (korecard fleet — endpoints live-verified 2026-10) ---
+                C("korecard", ComponentKind.Card, "KORECARD", "korenet",
+                  Fiat, "rest:CARDS"),
+                C("cardprocessor", ComponentKind.Card, "CARD-PROCESSOR",
+                  "default", Fiat, "rest:CARDS"),
+                C("card-processor", ComponentKind.Card, "CARD-PROCESSOR-2",
+                  "default", Fiat, "rest:CARDS"),
+                C("korecard-issuing", ComponentKind.Card, "KORECARD-ISSUING",
+                  "default", Fiat, "rest:CARDS"),
+                C("korecardorchestrator", ComponentKind.Card, "KORECARD-ORCH",
+                  "korenet", Fiat, "rest:CARDS"),
+                C("cardorchestrator", ComponentKind.Card, "CARD-ORCH",
+                  "default", Fiat, "rest:CARDS"),
+                C("korevirtualcardmanager", ComponentKind.Card,
+                  "VIRTUAL-CARD-MGR", "default", Fiat, "rest:CARDS"),
+                C("liquiditycard", ComponentKind.Card, "LIQUIDITY-CARD",
+                  "korenet", Fiat, "rest:CARDS"),
+                C("koreone-card-issuance", ComponentKind.Card,
+                  "KOREONE-ISSUANCE", "korenet", Fiat, "rest:CARDS"),
+                C("cardportal", ComponentKind.Card, "CARD-PORTAL", "korenet",
+                  Nothing, "rest:CARDS"),
+                C("cards-portal", ComponentKind.Card, "CARDS-PORTAL",
+                  "korenet", Nothing, "rest:CARDS"),
+                C("card-pairing-portal", ComponentKind.Card, "CARD-PAIRING",
+                  "korenet", Nothing, "rest:CARDS"),
+                C("cardcorrespondence", ComponentKind.Card,
+                  "CARD-CORRESPONDENCE", "korenet", Nothing, "rest:CARDS"),
+                C("korecard-grpc", ComponentKind.Card, "KORECARD-GRPC",
+                  "korenet", Nothing, "grpc:KORECARDGRPC"),
+
                 // ---- pipelines --------------------------------------------------------
                 C("korepipeline", ComponentKind.Pipeline, "KOREPIPELINE",
                   "default", All, "rest:KOREPIPELINE"),
@@ -318,6 +364,8 @@ namespace Rtn.Module.Estate
                 C("vault-dashboard", ComponentKind.Vault, "VAULT-DASHBOARD",
                   "default", Nothing, "rest:KOREVAULT"),
                 C("cardtokenvault", ComponentKind.Vault, "CARDTOKEN-VAULT",
+                  "default", Fiat, "rest:CARDVAULT"),
+                C("card-token-vault", ComponentKind.Vault, "CARD-TOKEN-VAULT",
                   "default", Fiat, "rest:CARDVAULT"),
                 C("kip-system-vault", ComponentKind.Vault, "KIP-VAULT",
                   "kip-system", All, "rest:KIPVAULT"),
@@ -429,6 +477,7 @@ namespace Rtn.Module.Estate
                 [ComponentKind.BankAgent] = "BANK-AGENTS",
                 [ComponentKind.EdgeAgent] = "EDGE-AGENTS",
                 [ComponentKind.Gateway] = "GATEWAYS",
+                [ComponentKind.Card] = "CARDS",
                 [ComponentKind.Pipeline] = "PIPELINES",
                 [ComponentKind.Corridor] = "CORRIDORS",
                 [ComponentKind.Toggle] = "TOGGLES",
