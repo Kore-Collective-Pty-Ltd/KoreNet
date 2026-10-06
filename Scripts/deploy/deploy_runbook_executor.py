@@ -19,6 +19,7 @@ Guards applied, in order:
 Stdlib + kubectl/az only. Emits JSONL events to stdout for the durable chain.
 """
 import argparse
+import getpass
 import json
 import os
 import re
@@ -26,12 +27,14 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 from datetime import datetime, timezone
 
 LEASE_NAME = "runbook-executor-deploy-lock"
 LEASE_SECONDS = 600
 ACQUIRE_BUDGET_S = 900
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+LOCK_ANNOTATION = "deploy.korenet/lock-holder"
 
 
 def emit(event: str, **fields) -> None:
@@ -157,6 +160,26 @@ def release_lease(ns: str, holder: str) -> None:
     emit("lease.released", holder=holder, ok=res.returncode == 0)
 
 
+def current_username() -> str:
+    """The caller's authenticated Kubernetes username — what the admission
+    webhook sees as userInfo.username. Falls back to the OS identity."""
+    res = run(["kubectl", "auth", "whoami", "-o", "json"], check=False)
+    if res.returncode == 0:
+        try:
+            user = json.loads(res.stdout)["status"]["userInfo"]["username"]
+            if user:
+                return user
+        except (KeyError, json.JSONDecodeError):
+            pass
+    return getpass.getuser() or "unknown"
+
+
+def default_holder() -> str:
+    # username:session — two writers sharing one kube identity still get
+    # distinct holder identities, so the lease arbitrates between them.
+    return f"{current_username()}:{uuid.uuid4().hex[:8]}"
+
+
 def _parse_ts(value: str | None):
     if not value:
         return None
@@ -171,7 +194,7 @@ def _parse_ts(value: str | None):
 
 
 def apply_image_and_env(ns: str, deployment: str, image: str, env: dict[str, str],
-                        container: str) -> None:
+                        container: str, holder: str) -> None:
     deploy = kubectl_json("-n", ns, "get", "deployment", deployment)
     containers = deploy["spec"]["template"]["spec"]["containers"]
     target = next((c for c in containers if c["name"] == container), None)
@@ -184,13 +207,19 @@ def apply_image_and_env(ns: str, deployment: str, image: str, env: dict[str, str
         existing[k] = {"name": k, "value": v}
     if env:
         target["env"] = list(existing.values())
-    patch = {"spec": {"template": {"spec": {"containers": [target]}}}}
+    # The lock-holder annotation rides the same atomic patch — the
+    # executor-deploy-guard webhook admits the write only when it equals the
+    # live Lease holderIdentity.
+    patch = {
+        "metadata": {"annotations": {LOCK_ANNOTATION: holder}},
+        "spec": {"template": {"spec": {"containers": [target]}}},
+    }
     res = run(["kubectl", "-n", ns, "patch", "deployment", deployment,
                "--type", "strategic", "-p", json.dumps(patch)], check=False)
     if res.returncode != 0:
         raise SystemExit(f"REFUSE: patch failed: {res.stderr.strip()}")
     emit("deployment.patched", fromImage=old_image, toImage=image,
-         envKeys=sorted(env))
+         envKeys=sorted(env), lockHolder=holder)
 
 
 def main() -> int:
@@ -203,9 +232,9 @@ def main() -> int:
     ap.add_argument("--registry", default="korenetsacr")
     ap.add_argument("--env", action="append", default=[],
                     help="KEY=VALUE applied with the image in one patch")
-    ap.add_argument("--holder", default=os.environ.get("DEPLOY_HOLDER")
-                    or os.environ.get("BUILD_BUILDID")
-                    or f"cli-{os.getpid()}")
+    ap.add_argument("--holder", default=None,
+                    help="lease holderIdentity — defaults to "
+                         "<k8s username>:<session> for the admission webhook")
     ap.add_argument("--rollout-timeout", type=int, default=600)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -217,10 +246,12 @@ def main() -> int:
         emit("dry-run.complete", pinned=pinned, env=env)
         return 0
 
-    acquire_lease(args.namespace, args.holder)
+    holder = (args.holder or os.environ.get("DEPLOY_HOLDER")
+              or os.environ.get("BUILD_BUILDID") or default_holder())
+    acquire_lease(args.namespace, holder)
     try:
         apply_image_and_env(args.namespace, args.deployment, pinned, env,
-                            args.container)
+                            args.container, holder)
         res = run(["kubectl", "-n", args.namespace, "rollout", "status",
                    f"deployment/{args.deployment}",
                    f"--timeout={args.rollout_timeout}s"], check=False)
@@ -229,7 +260,7 @@ def main() -> int:
              detail=(res.stdout or res.stderr).strip().splitlines()[-1:])
         return 0 if ok else 2
     finally:
-        release_lease(args.namespace, args.holder)
+        release_lease(args.namespace, holder)
 
 
 if __name__ == "__main__":
