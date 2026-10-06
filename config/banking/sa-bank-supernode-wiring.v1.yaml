@@ -47,7 +47,7 @@ nodes:
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
     vault: OMEGA777-NOSTRO-IVESZAJJ-ZAR (10B ZAR registry-hydrated, UNVERIFIED_AT_BANK)
   fnb:
-    nodes: [bankface.fnb, edge.fnb added — wait no]
+    nodes: [bankface.fnb, edge.fnb added ï¿½ wait no]
     bic: FIRNZAJJ
     connector: fnb_connector.py (statement connector registered; auth HTTP 0 â€” connection refused at bank edge)
     subscription: fnb-supernode
@@ -66,9 +66,9 @@ nodes:
     nodes: [korenet.bank-rail.absa, bankface.absa, edge.absa]
     ledgerAccount: LEDGER-ABSAZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: ABSAZAJJ
-    connector: MISSING â€” pending integration (KV placeholders ABSA-* created, PENDING)
+    connector: absa_connector.py (registered ABSAZAJJXXX; fetch_statement implemented â€” fails closed on PENDING KV placeholders)
     subscription: absa-supernode
-    status: PENDING_INTEGRATION
+    status: CONNECTOR_PARTIAL
   nedbank:
     vault: OMEGA777-NOSTRO-NEDSZAJJ-ZAR (87.25M ZAR registry-hydrated)
     nodes: [korenet.bank-rail.nedbank, bankface.nedbank, edge.nedbank]
@@ -118,7 +118,7 @@ nodes:
     subscription: ithala-supernode
     status: PENDING_INTEGRATION
   tyme_bank:
-    vault: OMEGA777-NOSTRO-TYMEZAJJ-ZAR (no account on file — PENDING)
+    vault: OMEGA777-NOSTRO-TYMEZAJJ-ZAR (no account on file ï¿½ PENDING)
     nodes: [korenet.bank-rail.tymebank, bankface.tymebank, edge.tymebank]
     ledgerAccount: LEDGER-TYMEZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: TYMEZAJJ
@@ -126,7 +126,7 @@ nodes:
     subscription: tymebank-supernode
     status: PENDING_INTEGRATION
   bank_zero:
-    vault: OMEGA777-NOSTRO-ZERBZAJJ-ZAR (no account on file — PENDING)
+    vault: OMEGA777-NOSTRO-ZERBZAJJ-ZAR (no account on file ï¿½ PENDING)
     nodes: [korenet.bank-rail.bankzero, bankface.bankzero, edge.bankzero]
     ledgerAccount: LEDGER-ZERBZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: ZERBZAJJ
