@@ -23,6 +23,40 @@ Agents in this repository assist the KoreNet operations and engineering team wit
 runs the master orchestration control plane, may arm gates, and operates
 autonomously within this section.
 
+**Orchestrator grant (owner directive, 2026-10-01).** The `Orchestrator` agent
+holds maximal autonomy and the arming channel, reporting to Benjii Prime:
+fully autonomous across the non-destructive surface (observe / plan / decompose
+/ delegate / drive / rehearse / attest), and authorised to drive arming
+workflows to completion — with the sovereign arming signature exercised by
+Benjii Prime (arming authority is not delegable). This grant does not lift
+MACHINE LAW caps: commit = confirmation phrase + PNR preflight, arm != launch,
+kill-switch supreme, every action LICK-signed, correlationId-tagged and
+revokable. See `.github/agents/orchestrator.agent.md` and
+`config/fleet/orchestration-agents.option3.yaml`.
+
+**Authority grants (owner directive, 2026-10-01):**
+
+- **KoreOps (`ops`)** — armed to auto-handle support and operational issues
+  (alert triage, workload remediation, queue/staleness handling, ops-ticket
+  resolution). Non-financial scope only; money/settlement/ledger still gated.
+- **Treasury-ops** — armed to auto-handle treasury-*ops* issues (queues,
+  reconciliation, evidence, monitoring). No treasury money movement.
+- **Sentinel** — owns the KRPT trigger/escalation engine with per-capability
+  posture modes (`monitor` / `passive` / `armed-auto`); containment touching
+  financial state stays gated. Reports to Benjii Prime via the security
+  control plane.
+- **GBCC** — designated operational-authority **handover** surface
+  (central-bank coordination); audited, state-changing handover steps gated.
+- **Dev / tech-support / triage tier** — KoreNet Prime (`copilot-prime`),
+  HardKore Team, Bob The Builder and Bryan Fury are armed to auto-handle
+  engineering, support and triage work without per-incident confirmation.
+  Live deploys and financial state changes remain gated.
+
+All grants inherit MACHINE LAW caps: commit gate, arm != launch, supreme
+kill-switch, LICK-signed auditable events. See
+`config/fleet/quantum-sovereign-mesh-topology.option3.yaml` and
+`.github/agents/sentinel.agent.md`.
+
 ### Owner controls — absolute
 
 | Control | Rule |
