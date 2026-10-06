@@ -1,6 +1,6 @@
-# OMEGA777 nostro vault paired to the Citi-owned nostro at Investec
-# Owner instruction 2026-09-27: create OMEGA777 vault, pair + sync to
-# CITIUS33 nostro 50023258486 held at IVESZAJJ, initialise 10B ZAR.
+# OMEGA777 nostro vault paired to the FNB-owned nostro at Investec
+# Owner instruction 2026-10-06 (supersedes 2026-09-27): create OMEGA777 vault,
+# pair + sync to FIRNZAJJ nostro 50023258486 held at IVESZAJJ, initialise 10B ZAR.
 version: "1.0.0"
 pairingId: OMEGA777-INVESTEC-NOSTRO-PAIRING-001
 parentPairingId: INVESTEC-VAULT-PAIRING-001
@@ -11,7 +11,7 @@ swiftBic: IVESZAJJ
 
 vaults:
   - vault_id: OMEGA777-NOSTRO-IVESZAJJ-ZAR
-    vault_name: Omega777 Nostro Vault — Citi at Investec ZAR
+    vault_name: Omega777 Nostro Vault — FNB at Investec ZAR
     currency: ZAR
     role: nostro_vault
     vault_class: OMEGA777
@@ -20,28 +20,27 @@ vaults:
     ssi_ref: KORE-INV-SETTLEMENT-ZAR-001
     swift_bic: IVESZAJJ
     bank_name: Investec Bank Limited
-    account_owner_bic: CITIUS33
-    account_owner_name: Citibank N.A.
+    account_owner_bic: FIRNZAJJ
+    account_owner_name: First National Bank Limited
     account_held_at_bic: IVESZAJJ
     account_ref: "50023258486"
     treasury_account_id: SOV-IVESZAJJ-50023258486
-    nostro_ref: CITI-NOSTRO-AT-INVESTEC-50023258486
+    nostro_ref: FNB-NOSTRO-AT-INVESTEC-50023258486
     pairing_row_id: PAIR-OMEGA777-INVESTEC-NOSTRO-58486
     railsync_node: korenet.bank-rail.investec.production.southafricanorth
     liquidity_pool_id: POOL-IVESZAJJ
-    # Instruction rails are via Citi (CITIUS33): Fedwire, ACH, Citi book
-    # transfers. ZAR domestic clearing executes downstream as
-    # Citi -> Investec nostro -> SAMOS on Citi's instruction.
+    # Instruction rails are via FNB (FIRNZAJJ): FNB book transfers, SAMOS.
+    # ZAR domestic clearing executes downstream as
+    # FNB -> Investec nostro -> SAMOS on FNB's instruction.
     instruction_rails:
-      - FEDWIRE
-      - ACH
-      - CITI_BOOK_TRANSFER
+      - FNB_BOOK_TRANSFER
+      - SAMOS_RTGS
       - SWIFT
     venue_rails:
       - RTGS
       - EFT
     # Internal vault record only — bank-side balance unverified until
-    # first statement/callback evidence arrives via the Citi channel.
+    # first statement/callback evidence arrives via the FNB channel.
     evidence_state: UNVERIFIED_AT_BANK
 
 authorisers:
