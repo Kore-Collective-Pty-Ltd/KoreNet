@@ -829,8 +829,10 @@ class StandardBankConnector(SARailConnector):
         API credentials (Key Vault-sourced); without them the account is skipped
         explicitly, and a non-OK HTTP response raises so the puller records it.
         """
-        if not getattr(self, "_client_id", "") or not getattr(
-            self, "_client_secret", ""
+        sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
+        if (
+            getattr(self, "_client_id", "") in sentinels
+            or getattr(self, "_client_secret", "") in sentinels
         ):
             raise NotImplementedError(
                 "Standard Bank statement retrieval requires "
