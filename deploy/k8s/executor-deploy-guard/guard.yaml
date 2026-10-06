@@ -1,0 +1,147 @@
+# executor-deploy-guard — validating admission webhook enforcing single-writer
+# on deployment/mcp-runbook-executor.
+#
+# Order matters: SA/RBAC -> Certificate (wait Ready) -> Deployment+Service ->
+# ValidatingWebhookConfiguration LAST (failurePolicy: Fail — writes to the
+# target deployment are denied until the webhook serves).
+#
+#   kubectl apply -f deploy/k8s/executor-deploy-guard/guard.yaml
+#   kubectl -n korenet-copilot wait --for=condition=Ready \
+#     certificate/executor-deploy-guard-tls --timeout=120s
+#
+# The webhook admits only writes whose annotation
+# `deploy.korenet/lock-holder` equals the live Lease
+# (runbook-executor-deploy-lock) holderIdentity — i.e. writes that came
+# through Scripts/deploy/deploy_runbook_executor.py.
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: executor-deploy-guard
+  namespace: korenet-copilot
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: executor-deploy-guard
+  namespace: korenet-copilot
+rules:
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: executor-deploy-guard
+  namespace: korenet-copilot
+subjects:
+  - kind: ServiceAccount
+    name: executor-deploy-guard
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: executor-deploy-guard
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: executor-deploy-guard-tls
+  namespace: korenet-copilot
+spec:
+  secretName: executor-deploy-guard-tls
+  dnsNames:
+    - executor-deploy-guard.korenet-copilot.svc
+  issuerRef:
+    name: korenet-mtls-ca-g3
+    kind: ClusterIssuer
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: executor-deploy-guard
+  namespace: korenet-copilot
+  labels:
+    app: executor-deploy-guard
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: executor-deploy-guard
+  template:
+    metadata:
+      labels:
+        app: executor-deploy-guard
+    spec:
+      serviceAccountName: executor-deploy-guard
+      containers:
+        - name: guard
+          image: korenetsacr.azurecr.io/mcp/executor-deploy-guard@sha256:d008cd55bfa503eb6cb80407ebab2916bbe784e3ae92e9f65223d7bb3bef53c7
+          ports:
+            - containerPort: 8443
+          resources:
+            requests: { cpu: 20m, memory: 48Mi }
+            limits: { cpu: 100m, memory: 128Mi }
+          volumeMounts:
+            - name: tls
+              mountPath: /tls
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8443
+              scheme: HTTPS
+            periodSeconds: 10
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+      volumes:
+        - name: tls
+          secret:
+            secretName: executor-deploy-guard-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: executor-deploy-guard
+  namespace: korenet-copilot
+spec:
+  selector:
+    app: executor-deploy-guard
+  ports:
+    - port: 443
+      targetPort: 8443
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: runbook-executor-deploy-guard
+  annotations:
+    cert-manager.io/inject-ca-from: korenet-copilot/executor-deploy-guard-tls
+webhooks:
+  - name: deployguard.korenet.io
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Fail
+    timeoutSeconds: 5
+    matchPolicy: Equivalent
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: korenet-copilot
+    matchConditions:
+      - name: is-guarded-deployment
+        expression: "object.metadata.name == 'mcp-runbook-executor'"
+    rules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        resources: ["deployments"]
+        operations: ["CREATE", "UPDATE"]
+    clientConfig:
+      service:
+        name: executor-deploy-guard
+        namespace: korenet-copilot
+        path: /validate
+        port: 443
