@@ -266,6 +266,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: ConnectionStrings__GenesisDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__GenesisDb
 forensicPackSections:
   executiveSummary:
     enabled: true

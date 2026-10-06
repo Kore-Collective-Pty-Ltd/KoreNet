@@ -537,4 +537,8 @@ Copy-RepoPath "Scripts/rb_eternal_seal_001.py"
 Copy-RepoPath "Scripts/korenet_mssql.py"
 Copy-RepoPath "config/runbooks/RB-ETERNAL-SEAL-001.yaml"
 
+# RB-ETHEREUM-STACK-VERIFY-001 ethereum stack verification handler + spec
+Copy-RepoPath "Scripts/rb_ethereum_stack_verify_001.py"
+Copy-RepoPath "config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml"
+
 Write-Output $StageRoot

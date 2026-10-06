@@ -50,9 +50,11 @@ class MssqlLedgerWriter:
 
     def _connection(self):
         if self._conn is None:
-            import pyodbc
+            from .mssql_source import pyodbc_connect
 
-            self._conn = pyodbc.connect(self._dsn, timeout=15, autocommit=True)
+            self._conn = pyodbc_connect(
+                self._dsn, timeout_s=15, normalize=False, autocommit=True
+            )
             self._conn.timeout = 15
         return self._conn
 

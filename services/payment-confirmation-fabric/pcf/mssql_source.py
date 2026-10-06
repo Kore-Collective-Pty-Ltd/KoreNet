@@ -179,6 +179,47 @@ def _normalize_dsn(raw: str) -> str:
     return dsn
 
 
+_TOKEN_SCOPE = "https://database.windows.net/.default"
+_ACCESS_TOKEN_ATTR = 1256  # SQL_COPT_SS_ACCESS_TOKEN
+
+
+def _needs_token(raw: str) -> bool:
+    """A bare DSN (no Authentication=, no UID/User Id, no PWD/Password) is
+    authenticated with a Workload-Identity token via attrs_before — the same
+    mechanism db/azure-sql/apply_sql.py uses with an az-cli token."""
+    low = raw.lower()
+    return not any(
+        k in low for k in ("authentication=", "uid=", "user id=", "pwd=", "password=")
+    )
+
+
+def _token_attrs() -> dict:
+    """Fetch a database token from the ambient credential (Workload Identity
+    in-cluster, az login locally) and pack it for the ODBC access-token attr."""
+    from azure.identity import DefaultAzureCredential
+    import struct
+
+    token = DefaultAzureCredential().get_token(_TOKEN_SCOPE).token
+    raw = token.encode("utf-16-le")
+    return {_ACCESS_TOKEN_ATTR: struct.pack(f"<I{len(raw)}s", len(raw), raw)}
+
+
+def pyodbc_connect(raw: str, timeout_s: int = 15, normalize: bool = True, **extra):
+    """pyodbc connect with WI token injection for bare DSNs. Fail closed."""
+    import pyodbc
+
+    kwargs = {"timeout": int(timeout_s), **extra}
+    if _needs_token(raw):
+        try:
+            kwargs["attrs_before"] = _token_attrs()
+        except Exception as exc:
+            raise RuntimeError(
+                "bare DSN requires a Workload Identity / ambient token for "
+                "database.windows.net and none was available (fail closed)"
+            ) from exc
+    return pyodbc.connect(_normalize_dsn(raw) if normalize else raw, **kwargs)
+
+
 def connect(dsn: Optional[str] = None, timeout_s: int = 15):
     """Open a pyodbc connection. Fail closed: no DSN or no driver -> RuntimeError.
 
@@ -192,13 +233,13 @@ def connect(dsn: Optional[str] = None, timeout_s: int = 15):
             f"({', '.join(_CONN_ENV)}) or resolver hook — fail closed"
         )
     try:
-        import pyodbc
+        import pyodbc  # noqa: F401
     except ImportError as exc:
         raise RuntimeError(
             "pyodbc driver not installed — MSSQL provider requires pyodbc "
             "plus the OS-level msodbcsql18/unixodbc packages (fail closed)"
         ) from exc
-    conn = pyodbc.connect(_normalize_dsn(raw), timeout=int(timeout_s))
+    conn = pyodbc_connect(raw, timeout_s=timeout_s)
     conn.timeout = int(timeout_s)  # per-query timeout (statement_timeout parity)
     return conn
 
