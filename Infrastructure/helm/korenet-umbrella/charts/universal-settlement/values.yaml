@@ -53,6 +53,17 @@ env:
       secretKeyRef:
         name: korenet-sql-connection
         key: KORENET_SQL_CONNECTION_STRING
+  # AgentApiKey auth (RTN callback + agent hub endpoints): the vault path
+  # cannot work here — AZURE_CLIENT_ID is the Graph app, not the workload
+  # identity that the federated token exchanges as. The inline key is the
+  # same AGENT_AUTH_KEY the vector-zulu agents present; secret exists on
+  # both clusters (akskoreneet-named secret is hydrated everywhere).
+  - name: KORENET_AGENT_AUTH_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-akskoreneet-korenet-api-vector-zulu-credentials
+        key: AGENT_AUTH_KEY
+        optional: true
   # Escrow lock/anchor wiring — /api/universal/settlement fails closed without these.
   # Anchor endpoint is served by KoreNet.API itself (api/korechain/v1/anchor).
   - name: KoreChain__Endpoint

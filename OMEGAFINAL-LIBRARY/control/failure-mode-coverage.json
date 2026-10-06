@@ -1,6 +1,6 @@
 {
- "generated": "2026-09-29T19:36:37.506317+00:00",
- "servicesWithoutObviousRunbook": 447,
+ "generated": "2026-10-06T15:52:07.360549+00:00",
+ "servicesWithoutObviousRunbook": 433,
  "items": [
   "app-routing-system/nginx",
   "argocd/argocd-applicationset-controller",
@@ -66,10 +66,6 @@
   "default/emperor-satoshi",
   "default/energy-credits",
   "default/enterprise-orchestration",
-  "default/escrow",
-  "default/escrow-webhook",
-  "default/eternal-dragon",
-  "default/ethereum-node",
   "default/exchange-dashboard",
   "default/exchangeliquidity",
   "default/explorer",
@@ -201,6 +197,10 @@
   "default/omega10-collective-intelligence",
   "default/omega10-compliance-mesh",
   "default/omega10-enterprise-knowledge-graph",
-  "default/omega10-self-healing"
+  "default/omega10-self-healing",
+  "default/omega10-settlement-intelligence",
+  "default/omega10-treasury-os",
+  "default/omega20-access-intelligence",
+  "default/omega20-api-contract-intelligence"
  ]
 }
