@@ -338,3 +338,19 @@ artifacts/virtual_card_readiness/2026-05/*
 ABN_AMRO_KORENET_BRANDED
 ABN_AMRO_KORENET_BRANDED/**
 !Infrastructure/helm/KoreNet-umbrella/**
+
+# --- DC17 SQL-cutover rebuilds: module build sources ---
+!GSSC.Module/
+!GSSC.Module/**
+!Common.Fabric/
+!Common.Fabric/**
+!Fabric.Data/
+!Fabric.Data/**
+!KoreNet.Common/
+!KoreNet.Common/**
+!src/KoreNet.Messaging/
+!src/KoreNet.Messaging/**
+!RailSync.Contracts/
+!RailSync.Contracts/**
+!Directory.Build.props
+!Directory.Build.targets
