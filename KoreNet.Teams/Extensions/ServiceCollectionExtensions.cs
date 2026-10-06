@@ -92,6 +92,9 @@ public static class ServiceCollectionExtensions
 
     private static string? ApprovalConnectionString(IConfiguration configuration)
         => configuration.GetConnectionString("FabricDb")
+            ?? configuration.GetConnectionString("FabricSqlDb")
+            ?? configuration["KORENET_SQL_CONNECTION_STRING"]
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"]
             ?? configuration["FABRIC_DB_CONNECTION_STRING"]
             ?? configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
 

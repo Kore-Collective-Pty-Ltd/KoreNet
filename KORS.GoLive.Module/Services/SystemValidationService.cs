@@ -3,6 +3,7 @@ using Common.Fabric.Security;
 using CoreBanking.Connectors.Module.Services;
 using KORS.GoLive.Module.Models;
 using Microsoft.Extensions.Logging;
+using KoreNet.Common.Persistence;
 
 namespace KORS.GoLive.Module.Services;
 
@@ -145,7 +146,7 @@ public class SystemValidationService : ISystemValidationService
         }
 
         var postgres = await PostgreSqlHealthProbe.CheckAsync(
-            _config["KORENET_PG_CONNECTION_STRING"] ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING"),
+            _config["KORENET_PG_CONNECTION_STRING"] ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb"),
             _logger, ct);
         infrastructure["PostgreSQL"] = new InfrastructureHealth("PostgreSQL", "PostgreSQL",
             postgres.IsHealthy, postgres.Status, DateTime.UtcNow, postgres.ErrorMessage);

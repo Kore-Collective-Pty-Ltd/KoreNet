@@ -60,6 +60,11 @@
     <!-- korefabric.proto types come from the Fabric.Data project reference (GrpcServices=Both);
          duplicating generation here produced CS0436 conflicts on every Fabric.Data.Protos type. -->
     <Protobuf Include="ALIE/alie-spec/proto/alie.v1.proto" GrpcServices="Both" />
+    <!-- KoreNetDataService client stubs for the azure-sql data boundary
+         (korenet-azuresql-host). Client-only: UniversalSettlementService calls the
+         gRPC contract first with REST fallback; server implementation stays in
+         src/KoreNet.AzureSql. No assembly reference => no EF/SqlClient drag-in. -->
+    <Protobuf Include="../src/KoreNet.AzureSql/Protos/korenet_data.proto" GrpcServices="Client" />
     <!-- The PEP reads this at runtime; without it in the output the policy denies everything. -->
     <Content Include="ALIE/alie-spec/pep/opa/data.static.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

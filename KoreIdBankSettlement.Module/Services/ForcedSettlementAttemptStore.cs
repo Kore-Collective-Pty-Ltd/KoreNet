@@ -1,7 +1,6 @@
 using System.Text.Json;
 using KoreIdBankSettlement.Module.Config;
 using KoreIdBankSettlement.Module.Models;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 
