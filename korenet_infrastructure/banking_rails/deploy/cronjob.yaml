@@ -385,7 +385,7 @@ spec:
               type: RuntimeDefault
           containers:
           - name: bank-ledger-puller
-            image: korenetsacr.azurecr.io/bank-ledger-puller:7.9.3
+            image: korenetsacr.azurecr.io/bank-ledger-puller@sha256:6eafb17394dd1b526326fe6b69945067889215b3885096366fb64da04c94e5be
             imagePullPolicy: Always
             envFrom:
             - configMapRef:
