@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -42,7 +43,7 @@ GETH_ENGINE_PORT_URL = os.environ.get(
     "ETHEREUM_NODE_ENGINE", "http://ethereum-node.default.svc.cluster.local:8551"
 )
 BEACON_HTTP = os.environ.get(
-    "ETHEREUM_BEACON_HTTP", "http://ethereum-beacon.default.svc.cluster.local:80"
+    "ETHEREUM_BEACON_HTTP", "http://ethereum-beacon.default.svc.cluster.local:5052"
 )
 ALCHEMY_GW = os.environ.get(
     "ALCHEMY_NODE_URL", "http://alchemy-node.default.svc.cluster.local"
@@ -55,27 +56,45 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
+RETRIES = int(os.environ.get("ETHEREUM_VERIFY_RETRIES", "3"))
+
+
+def _with_retry(fn, attempts: int = RETRIES):
+    last = None
+    for i in range(attempts):
+        try:
+            return fn()
+        except Exception as exc:
+            last = exc
+            time.sleep(1.5 * (i + 1))
+    raise last
+
+
 def _post_json(url: str, payload: dict, timeout: float = TIMEOUT):
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode(),
-        headers={"content-type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as res:
-        return res.status, json.loads(res.read().decode())
+    def _go():
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode(),
+            headers={"content-type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            return res.status, json.loads(res.read().decode())
+    return _with_retry(_go)
 
 
 def _get_json(url: str, timeout: float = TIMEOUT):
-    req = urllib.request.Request(url, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as res:
-            return res.status, json.loads(res.read().decode())
-    except urllib.error.HTTPError as exc:
+    def _go():
+        req = urllib.request.Request(url, method="GET")
         try:
-            return exc.code, json.loads(exc.read().decode())
-        except Exception:
-            return exc.code, None
+            with urllib.request.urlopen(req, timeout=timeout) as res:
+                return res.status, json.loads(res.read().decode())
+        except urllib.error.HTTPError as exc:
+            try:
+                return exc.code, json.loads(exc.read().decode())
+            except Exception:
+                return exc.code, None
+    return _with_retry(_go)
 
 
 def _get_status(url: str, timeout: float = TIMEOUT):
