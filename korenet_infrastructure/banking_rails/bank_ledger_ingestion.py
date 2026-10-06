@@ -477,6 +477,11 @@ class BankLedgerIngestor:
 
         credits = debits = forwarded = 0
         agent_url = BANK_AGENT_INTAKE_URLS.get(bic)
+        # correlation_id carries a ":BIC" tag for per-bank log tracing; agent
+        # intakes persist it in uuid-typed columns (header AND body), so derive
+        # a deterministic uuid5 for the forward path and keep the tagged id in
+        # sourceCorrelationId.
+        agent_correlation_id = str(uuid.uuid5(uuid.NAMESPACE_URL, correlation_id))
         for entry in statement.entries:
             event_type = (
                 "BankCreditObserved" if entry.is_credit else "BankDebitObserved"
@@ -520,16 +525,10 @@ class BankLedgerIngestor:
                     "bankState": "BOOK",
                     "bankBic": bic,
                     "eventTimestamp": _utcnow_iso(),
-                    # correlation_id carries a ":BIC" tag for per-bank log
-                    # tracing; agent intakes store correlationId in uuid-typed
-                    # columns, so forward a deterministic UUID (uuid5) and keep
-                    # the original tagged id in sourceCorrelationId.
-                    "correlationId": str(
-                        uuid.uuid5(uuid.NAMESPACE_URL, correlation_id)
-                    ),
+                    "correlationId": agent_correlation_id,
                     "sourceCorrelationId": correlation_id,
                 },
-                correlation_id,
+                agent_correlation_id,
             ):
                 self._safe_publish(
                     BANKING_RAIL_EVENTS_TOPIC,
