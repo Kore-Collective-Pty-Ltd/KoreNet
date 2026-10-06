@@ -41,6 +41,57 @@ REGISTRATIONS_DIR = os.getenv(
     "VAULT_SEED_REGISTRATIONS_DIR", "/app/global_vault_registrations"
 )
 PAIRING_SPECS_DIR = os.getenv("VAULT_SEED_PAIRING_SPECS_DIR", "/app/config/vaults")
+REGIONAL_EDGE_ROUTES = os.getenv(
+    "REGIONAL_EDGE_ROUTES_PATH",
+    os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "config",
+        "edge-routing",
+        "regional-edge-routes.json",
+    ),
+)
+
+
+def _load_rtn_corridor_vault_defs(seen_ids):
+    """Seed each RTN (regional transit/edge node) corridor vault declared in
+    the regional-edge-routes mesh — {bic}_*_CORRIDOR vaultIds. Fail-closed on
+    an unreadable routes file; per-node vaultIds are optional."""
+    extra = []
+    if not os.path.isfile(REGIONAL_EDGE_ROUTES):
+        logger.warning(
+            "Regional edge routes file missing — RTN corridor vaults skipped: %s",
+            REGIONAL_EDGE_ROUTES,
+        )
+        return extra
+    try:
+        with open(REGIONAL_EDGE_ROUTES, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except Exception as e:
+        logger.warning("Regional edge routes unreadable: %s", e)
+        return extra
+    for node in doc.get("nodes", []):
+        bank = node.get("corridorBank") or node.get("edgeId", "rtn")
+        owner = node.get("koreNetBankSlug") or "korenet-rtn"
+        for vid in node.get("vaultIds") or []:
+            if not vid or vid in seen_ids:
+                continue
+            seen_ids.add(vid)
+            ccy_match = re.search(r"_([A-Za-z]{3})_CORRIDOR$", vid)
+            extra.append(
+                {
+                    "id": vid,
+                    "name": f"{vid} — {bank} RTN corridor ({node['edgeId']})",
+                    "currency": (
+                        ccy_match.group(1).upper()
+                        if ccy_match
+                        else node.get("currency", "USD")
+                    ),
+                    "balance": 0,
+                    "type": 1,
+                    "owner": owner,
+                }
+            )
+    return extra
 
 
 def _num(value):
@@ -1304,11 +1355,14 @@ def seed_vaults():
     """Seed all vaults into both Vaults and vaults tables."""
     seen_ids = {v["id"] for v in VAULTS}
     external = _load_external_vault_defs(seen_ids)
-    all_vaults = VAULTS + external
+    rtn_corridors = _load_rtn_corridor_vault_defs(seen_ids)
+    all_vaults = VAULTS + external + rtn_corridors
     logger.info(
-        "Vault definitions: %d hardcoded + %d from registrations/pairing specs",
+        "Vault definitions: %d hardcoded + %d from registrations/pairing specs "
+        "+ %d RTN corridor vaults",
         len(VAULTS),
         len(external),
+        len(rtn_corridors),
     )
 
     conn = korenet_mssql.connect(autocommit=True)
