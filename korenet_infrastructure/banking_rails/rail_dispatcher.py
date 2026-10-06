@@ -743,6 +743,7 @@ class RailDispatcher:
             (CsobSkConnector, "CEKOSKBX"),
             (StandardBankConnector, "SBZAZAJJ"),
             (InvestecConnector, "IVESZAJJXXX"),
+            (ABSAConnector, "ABSAZAJJXXX"),
         ):
             if self.get_connector(bic) is None:
                 try:
