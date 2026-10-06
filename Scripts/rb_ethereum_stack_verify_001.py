@@ -42,7 +42,7 @@ GETH_ENGINE_PORT_URL = os.environ.get(
     "ETHEREUM_NODE_ENGINE", "http://ethereum-node.default.svc.cluster.local:8551"
 )
 BEACON_HTTP = os.environ.get(
-    "ETHEREUM_BEACON_HTTP", "http://ethereum-beacon.default.svc.cluster.local:5052"
+    "ETHEREUM_BEACON_HTTP", "http://ethereum-beacon.default.svc.cluster.local:80"
 )
 ALCHEMY_GW = os.environ.get(
     "ALCHEMY_NODE_URL", "http://alchemy-node.default.svc.cluster.local"
@@ -78,6 +78,16 @@ def _get_json(url: str, timeout: float = TIMEOUT):
             return exc.code, None
 
 
+def _get_status(url: str, timeout: float = TIMEOUT):
+    req = urllib.request.Request(url, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            res.read()
+            return res.status
+    except urllib.error.HTTPError as exc:
+        return exc.code
+
+
 def _rpc(url: str, method: str, params=None):
     status, body = _post_json(
         url, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params or []}
@@ -108,7 +118,7 @@ def _check_beacon(url: str):
     if status != 200 or not isinstance(syncing, dict):
         raise RuntimeError(f"beacon syncing endpoint http {status}")
     data = syncing.get("data") or {}
-    health_status, _ = _get_json(f"{url}/eth/v1/node/health")
+    health_status = _get_status(f"{url}/eth/v1/node/health")
     return {
         "endpoint": url,
         "healthHttp": health_status,  # 200 synced, 206 syncing, 503 down
