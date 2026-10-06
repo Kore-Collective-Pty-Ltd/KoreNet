@@ -24,8 +24,10 @@ import sys
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import korenet_mssql  # noqa: E402
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 try:
     import yaml
@@ -1367,6 +1369,7 @@ def seed_vaults():
 
     conn = korenet_mssql.connect(autocommit=True)
     cur = conn.cursor()
+    require_autonomy(cur, "bank_vault_seeding", dialect="mssql")
 
     now = datetime.now(timezone.utc)
     inserted_ef = 0

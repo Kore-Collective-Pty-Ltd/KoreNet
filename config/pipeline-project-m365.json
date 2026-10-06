@@ -77,13 +77,16 @@
     "status": "SOFTWARE_INVENTORY_OBSERVED_PHYSICAL_EQUIPMENT_PENDING",
     "contractRef": "services/shared/omegafinal_product_fabric.v1.json",
     "observedSoftwareInventoryRef": "config/fleet/omegafinal-observed-software-inventory.v1.json",
-    "observedSoftwarePayloadSha256": "a8be71570c3e44c1114e69f01ecff4f1ae67b24fad2fa491287c55ad0bc38758",
+    "observedSoftwarePayloadSha256": "6f2dd021edfd7f091ec43accbbe6e657b48b0c5639199b741b0ae857f83325c2",
     "observedSoftwareCounts": {
-      "workloads": 1573,
-      "images": 1073,
-      "ingresses": 1030,
-      "cloudNodes": 308,
-      "namespaces": 33
+      "workloads": 11419,
+      "images": 1976,
+      "ingresses": 3692,
+      "cloudNodes": 769,
+      "nodes": 769,
+      "namespaces": 93,
+      "contextsObserved": 58,
+      "contextsUnreachable": 2
     },
     "physicalEquipmentStatus": "MISSING_AUTHORITATIVE_SOURCE",
     "missingSourceRequestCount": 12,
