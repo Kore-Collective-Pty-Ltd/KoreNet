@@ -36,7 +36,7 @@ metadata:
     app.kubernetes.io/name: bank-ledger-puller
     app.kubernetes.io/component: settlement-ingestion
 data:
-  BANK_LEDGER_WINDOW_HOURS: "24"
+  BANK_LEDGER_WINDOW_HOURS: "720"
   # Legacy flat map of connector BIC -> account (still honoured).
   BANK_LEDGER_ACCOUNTS: "{}"
   # Account registry overrides: JSON {label: {account, bic?, credential_secret?, ...}}.
