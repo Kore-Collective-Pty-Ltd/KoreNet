@@ -75,7 +75,7 @@ def resolve_image(image: str, registry: str) -> str:
         raise SystemExit("REFUSE: 'latest' is not deployable — pass an immutable tag")
     repo = ref.split(".azurecr.io/")[-1]
     digest = _acr_digest_for_tag(repo, tag, registry)
-    return f"{repo}@{digest}"
+    return f"{ref}@{digest}"
 
 
 def _acr_digest_for_tag(repo: str, tag: str, registry: str) -> str:
