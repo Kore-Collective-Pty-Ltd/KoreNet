@@ -518,8 +518,16 @@ class BankLedgerIngestor:
                     "uetr": entry.uetr,
                     "externalReference": statement.statement_id,
                     "bankState": "BOOK",
+                    "bankBic": bic,
                     "eventTimestamp": _utcnow_iso(),
-                    "correlationId": correlation_id,
+                    # correlation_id carries a ":BIC" tag for per-bank log
+                    # tracing; agent intakes store correlationId in uuid-typed
+                    # columns, so forward a deterministic UUID (uuid5) and keep
+                    # the original tagged id in sourceCorrelationId.
+                    "correlationId": str(
+                        uuid.uuid5(uuid.NAMESPACE_URL, correlation_id)
+                    ),
+                    "sourceCorrelationId": correlation_id,
                 },
                 correlation_id,
             ):
