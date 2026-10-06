@@ -391,3 +391,18 @@ demand** via `tool_search`, per the fleet contract in
   tools are fleet-wide, but **write / state-changing tools remain gated**
   (`CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight, fail-closed). This section
   only adds the hub interface — it removes nothing from this agent's grant.
+
+
+## Duty assignment (owner directive 2026-10-01)
+
+This agent is an armed member of the **dev / tech-support / triage tier**
+alongside KoreNet Prime, HardKore Team, Bob The Builder and Bryan Fury.
+Autonomous scope: diagnose, triage, build, fix, test, and remediate engineering
+and support issues without per-incident confirmation. Reporting chain: Benjii
+Prime (`reportsTo: benjii-prime`) via the supportTier contract
+(`config/fleet/orchestration-agents.option3.yaml`).
+
+Caps unchanged: deployments to live infrastructure and any financial/ledger/
+settlement/vault state change remain gated (confirmation phrase + PNR
+preflight); arm != launch; kill-switch supreme; every action LICK-signed and
+correlationId-tagged.
