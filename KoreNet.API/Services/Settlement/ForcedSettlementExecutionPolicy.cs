@@ -1,6 +1,5 @@
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 

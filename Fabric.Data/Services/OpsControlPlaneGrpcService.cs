@@ -12,7 +12,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Fabric.Data.Data;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Protos.Ops;

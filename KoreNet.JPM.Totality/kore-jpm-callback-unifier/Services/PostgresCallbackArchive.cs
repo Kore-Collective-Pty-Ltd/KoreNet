@@ -2,7 +2,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 

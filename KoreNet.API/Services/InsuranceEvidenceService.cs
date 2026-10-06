@@ -2,7 +2,6 @@ using System.Data;
 using System.Globalization;
 using Dapper;
 using Microsoft.Extensions.Configuration;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 

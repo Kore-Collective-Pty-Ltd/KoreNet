@@ -19,10 +19,6 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
     private readonly bool _isConfigured;
 
     // Azure PostgreSQL configuration
-    private const string DefaultHost = "korenetprog.postgres.database.azure.com";
-    private const string DefaultDatabase = "korenet_fabric";
-    private const string DefaultUser = "bryanadmin";
-
     // The original query shape targeted a dormant settlement_transactions table
     // that exists in no database. On SqlServer the consolidated Kore transaction
     // twin persistence.transactions is authoritative instead. It has no GUID
@@ -57,22 +53,13 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
 
         try
         {
-            // Try connection string from environment first
-            _connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "";
-
-            if (string.IsNullOrEmpty(_connectionString))
-            {
-                // Build connection string from individual components
-                var host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? DefaultHost;
-                var database = Environment.GetEnvironmentVariable("POSTGRES_DATABASE") ?? DefaultDatabase;
-                var user = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? DefaultUser;
-                var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "";
-
-                _connectionString = $"Host={host};Database={database};Username={user};Password={password};SSL Mode=Require;Trust Server Certificate=true";
-            }
+            // Provider-aware resolution (KORENET_SQL_CONNECTION_STRING /
+            // ConnectionStrings:FabricSqlDb under sqlserver; pg envs under the
+            // legacy pg arm).
+            _connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb") ?? "";
 
             _isConfigured = true;
-            _logger?.LogInformation("PostgresKoreTransactionDataSource initialized with host {Host}", DefaultHost);
+            _logger?.LogInformation("PostgresKoreTransactionDataSource initialized");
         }
         catch (Exception ex)
         {

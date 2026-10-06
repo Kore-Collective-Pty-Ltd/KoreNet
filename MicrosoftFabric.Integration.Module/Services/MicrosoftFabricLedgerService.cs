@@ -1,7 +1,6 @@
 using System.Data.Common;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Options;
-using Npgsql;
 using KoreNet.Common.Persistence;
 
 namespace MicrosoftFabric.Integration.Module.Services;
