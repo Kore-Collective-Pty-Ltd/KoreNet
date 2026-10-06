@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pcf
-          image: korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:20fe9979fceb7ecc2c136996522d918d82fae36aab51fa90fb67ccda4c9d222c
+          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.3.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -51,6 +51,40 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: SERVICE_BUS_CONNECTION_STRING
+                  optional: true
+            - name: SERVICE_BUS_FQDN
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICE_BUS_FQDN
+                  optional: true
+            # Ledger Live Bridge — durable evidence writer (least-privilege login)
+            - name: PCF_LEDGER_SQL_WRITER_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PCF_LEDGER_SQL_WRITER_CONNECTION_STRING
+                  optional: true
+            - name: PCF_LEDGER_SOURCES_CONFIG
+              value: /etc/pcf/ledger-live-sources.yaml
+            # Fleet identity — verify inbound JWT + LICK, sign outbound
+            - name: KORENET_JWT_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_JWT_PUBLIC_KEY
+                  optional: true
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+                  optional: true
+            - name: PCF_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PCF_LICK_KEY
                   optional: true
           readinessProbe:
             httpGet:
@@ -81,9 +115,15 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: sources
+              mountPath: /etc/pcf
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: sources
+          configMap:
+            name: pcf-ledger-sources
 ---
 apiVersion: v1
 kind: Service
