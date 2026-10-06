@@ -24,7 +24,7 @@ spec:
           restartPolicy: OnFailure
           containers:
           - name: autofix
-            image: {{ .Values.autoRecovery.image.repository }}:{{ .Values.autoRecovery.image.tag }}
+            image: "{{ .Values.autoRecovery.image.repository }}{{- if .Values.autoRecovery.image.digest }}@{{ .Values.autoRecovery.image.digest }}{{- else }}:{{ .Values.autoRecovery.image.tag }}{{- end }}"
             imagePullPolicy: {{ .Values.autoRecovery.image.pullPolicy }}
             command:
             - /bin/bash
