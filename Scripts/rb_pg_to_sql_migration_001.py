@@ -558,7 +558,14 @@ def resolve_map(spec: dict, src_cols: dict, tgt_cols: dict):
     mapping, literals, computed, gaps = {}, {}, {}, []
     renames = spec.get("candidates", {})
     for tcol, meta in tgt_cols.items():
-        if meta["identity"] or tcol.endswith(IDENTITY_SUFFIX):
+        if meta["identity"]:
+            continue
+        # _pk heuristic marks surrogate identity cols; a spec that explicitly
+        # declares a computed/literal remap for the column means to WRITE it
+        # (e.g. instruction_pk FK on settlement.settlements) — never skip those.
+        if (tcol.endswith(IDENTITY_SUFFIX)
+                and tcol not in spec.get("computed", {})
+                and tcol not in spec.get("literals", {})):
             continue
         src = None
         for cand in renames.get(tcol, []):
