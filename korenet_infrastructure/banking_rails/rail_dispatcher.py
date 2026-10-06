@@ -114,56 +114,129 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "051001",
         "connector": "StandardBankConnector",
         "status": "SOVEREIGN_CONNECTED",
+        "api_base_url": "https://api.standardbank.co.za/open-banking/v3.1",
+        "auth_url": "https://identity.standardbank.co.za/oauth2/token",
     },
     "CABLZAJJ": {
         "name": "Capitec Bank",
         "branch": "470010",
         "connector": "CapitecConnector",
         "status": "INTEGRATION_READY",
+        "api_base_url": "https://api.capitecbank.co.za/open-banking/v1",
+        "auth_url": "https://api.capitecbank.co.za/oauth2/token",
     },
     "FIRNZAJJ": {
         "name": "FirstRand Bank / FNB",
         "branch": "250655",
         "connector": "SARailConnector",
         "status": "INTEGRATION_READY",
+        "api_base_url": "https://api.p.fnb.co.za/apigateway",
+        "auth_url": "https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
     },
     "ABSAZAJJ": {
         "name": "Absa Bank",
         "branch": "632005",
         "connector": "SARailConnector",
         "status": "INTEGRATION_READY",
+        "api_base_url": "https://api.absa.africa/payments/v1",
+        "auth_url": "https://api.absa.africa/oauth2/token",
     },
     "NEDSZAJJ": {
         "name": "Nedbank",
         "branch": "198765",
         "connector": "NedbankConnector",
         "status": "INTEGRATION_READY",
+        "api_base_url": "https://api.nedbank.co.za/apimarket/v3",
+        "auth_url": "https://api.nedbank.co.za/oauth2/token",
     },
     "IVESZAJJ": {
         "name": "Investec Bank",
         "branch": "580105",
         "connector": "SARailConnector",
         "status": "INTEGRATION_READY",
+        "api_base_url": "https://openapi.investec.com/za/pb/v1",
+        "auth_url": "https://openapi.investec.com/identity/v2/oauth2/token",
     },
     "CBZAZAJJ": {
         "name": "TymeBank",
         "branch": "678910",
         "connector": "TymeBankConnector",
         "status": "INTEGRATION_READY",
+        "api_base_url": "https://api.tymebank.co.za/v1",
+        "auth_url": "https://api.tymebank.co.za/oauth2/token",
     },
     "ZERMZAJJ": {
         "name": "Bank Zero",
         "branch": "888000",
         "connector": "BankZeroConnector",
         "status": "INTEGRATION_READY",
+        "api_base_url": "https://api.bankzero.co.za/v1",
+        "auth_url": "https://api.bankzero.co.za/oauth2/token",
     },
     "SANLZAJJ": {
         "name": "Stanlib Asset Management",
         "branch": "051001",
         "connector": "StanlibConnector",
         "status": "INTEGRATION_READY",
+        "api_base_url": "https://api.stanlib.com/open-banking/v1",
     },
 }
+
+# Per-bank environment-variable prefix for connector credentials. Dedicated
+# connector classes already read these envs directly; this map lets the
+# dispatcher inject the same per-bank credentials into the generic
+# SARailConnector (and any connector that takes creds via connect()) instead
+# of forcing every bank onto a single shared KORENET_CLIENT_* pair.
+SA_BANK_ENV_PREFIX: Dict[str, str] = {
+    "SBZAZAJJ": "STANDARD_BANK",
+    "CABLZAJJ": "CAPITEC",
+    "FIRNZAJJ": "FNB",
+    "ABSAZAJJ": "ABSA",
+    "NEDSZAJJ": "NEDBANK",
+    "IVESZAJJ": "INVESTEC",
+    "CBZAZAJJ": "TYME_BANK",
+    "ZERMZAJJ": "BANK_ZERO",
+    "SANLZAJJ": "STANLIB",
+}
+
+
+def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Merge generic dispatcher credentials with per-bank env credentials.
+
+    Per-bank env vars ({PREFIX}_CLIENT_ID / _CLIENT_SECRET / _AUTH_URL /
+    _TOKEN_URL / _API_BASE / _API_BASE_URL / _CERT_PATH) override the generic
+    KORENET_CLIENT_* pair for that BIC only. Where env is absent, per-bank
+    endpoint defaults from SA_BANK_REGISTRY apply so connectors never fall
+    back to the shared (dead) KoreNet auth host. Credentials still fall back
+    to the generic pair when no per-bank secret is present — fail-closed
+    behaviour is unchanged.
+    """
+    env = os.environ
+    creds = dict(base)
+    prefix = SA_BANK_ENV_PREFIX.get(bic)
+    registry = SA_BANK_REGISTRY.get(bic, {})
+    overrides = {
+        "client_id": env.get(f"{prefix}_CLIENT_ID") if prefix else None,
+        "client_secret": env.get(f"{prefix}_CLIENT_SECRET") if prefix else None,
+        "api_base_url": (
+            (env.get(f"{prefix}_API_BASE") or env.get(f"{prefix}_API_BASE_URL"))
+            if prefix
+            else None
+        )
+        or registry.get("api_base_url"),
+        "token_url": (
+            (env.get(f"{prefix}_AUTH_URL") or env.get(f"{prefix}_TOKEN_URL"))
+            if prefix
+            else None
+        )
+        or registry.get("auth_url"),
+        "cert_path": env.get(f"{prefix}_CERT_PATH") if prefix else None,
+    }
+    for key, value in overrides.items():
+        if value:
+            creds[key] = value
+    return creds
 
 
 class RailDispatcher:
@@ -288,7 +361,7 @@ class RailDispatcher:
             lambda: StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS),
             "Standard Bank of South Africa",
         )
-        sb_creds = {**credentials}
+        sb_creds = _resolve_bank_credentials("SBZAZAJJ", credentials)
         sb_creds["lick_variants"] = lick_variants
         sb_creds["uv_variants"] = uv_variants
         sb_creds["channel"] = credentials.get("channel", "API_GATEWAY")
@@ -311,7 +384,11 @@ class RailDispatcher:
             "Capitec Bank",
         )
         capitec_connected = (
-            _safe_connect(capitec_connector, credentials, "Capitec Bank")
+            _safe_connect(
+                capitec_connector,
+                _resolve_bank_credentials("CABLZAJJ", credentials),
+                "Capitec Bank",
+            )
             if capitec_connector is not None
             else False
         )
@@ -341,7 +418,9 @@ class RailDispatcher:
                 )
             connector = _safe_construct(factory, info["name"])
             connected = (
-                _safe_connect(connector, credentials, info["name"])
+                _safe_connect(
+                    connector, _resolve_bank_credentials(bic, credentials), info["name"]
+                )
                 if connector is not None
                 else False
             )
@@ -353,7 +432,11 @@ class RailDispatcher:
             "Stanlib Asset Management",
         )
         stanlib_connected = (
-            _safe_connect(stanlib_connector, credentials, "Stanlib Asset Management")
+            _safe_connect(
+                stanlib_connector,
+                _resolve_bank_credentials("SANLZAJJ", credentials),
+                "Stanlib Asset Management",
+            )
             if stanlib_connector is not None
             else False
         )
