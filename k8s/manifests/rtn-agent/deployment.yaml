@@ -89,6 +89,8 @@ spec:
             # registered endpoint (edge-*-*.korenet.svc.cluster.local:80)
             - name: Estate__CARDGW__BaseUrl
               value: "http://korecardgateway.default.svc.cluster.local:8080"
+            # CARDS unset — 14 card components each probed at their own
+            # live-verified endpoint (estate VerifiedSvc map)
             - name: Estate__JPMGW__BaseUrl
               value: "http://kore-jpm-gateway-v2.korenet.svc.cluster.local:8080"
             - name: Estate__ETERNALGW__BaseUrl
