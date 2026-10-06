@@ -5622,6 +5622,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Durable Eternal Seal (OmegaFinal phase 27 / Tier 20) against the SQL-authoritative deployment per amendment A35 — never reuses a PostgreSQL-era seal. Binds the Block 07 genesis anchor, MSSQL schema fingerprint, monetary-layers digest, approver-declared finalArchitectureDigest and stage-9 sovereignAttestationDigest into the seal material; persists append-only as an eternal-seal row in ledger.genesis_anchors chained via previous_anchor_hash; an independent VERIFY leg re-reads and recomputes before emitting ETERNAL_SEAL_VERIFIED. Append-only: a pre-existing seal is re-verified read-only, never overwritten.',
   },
   {
+    runbookId: 'RB-ETHEREUM-STACK-VERIFY-001',
+    title: 'Ethereum Stack Verify — KoreChain EVM core, Geth, Lighthouse, Alchemy gateway',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ETHEREUM_STACK_VERIFY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-ethereum-stack-verify',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['requireAlchemyConfigured', 'minKorechainBlock', 'evidenceDir'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'LOW',
+    specPath: 'config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Verification-only. Probes korechain-besu EVM core (chain 7777), the real Geth execution client (ethereum-node:8545), the Lighthouse beacon REST surface (ethereum-beacon:5052) and the alchemy-node gateway /status. The gateway is fail-closed: an unconfigured key is an expected honest state unless requireAlchemyConfigured=true, and a leaked upstream result without a key is a hard failure. Writes an evidence pack to KORENET_EVIDENCE_DIR. Registered per owner directive 2026-10-06.',
+  },
+  {
     runbookId: UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID,
     title: 'Universal Node Mesh OmegaFinal Rollout',
     registered: true,
@@ -12464,11 +12484,13 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
       || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
       || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001'
-      || runbookId === 'RB-ETERNAL-SEAL-001') {
+      || runbookId === 'RB-ETERNAL-SEAL-001'
+      || runbookId === 'RB-ETHEREUM-STACK-VERIFY-001') {
       const scriptByRunbook: Record<string, string> = {
         'RB-KORENET-DATA-PRESERVE-001': 'Scripts/rb_korenet_data_preserve_001.py',
         'RB-KORENET-OMEGAFINAL-MIGRATION-001': 'Scripts/rb_korenet_omegafinal_migration_001.py',
         'RB-ETERNAL-SEAL-001': 'Scripts/rb_eternal_seal_001.py',
+        'RB-ETHEREUM-STACK-VERIFY-001': 'Scripts/rb_ethereum_stack_verify_001.py',
         'RB-KORECHAIN-EVIDENCE-ARCHIVE-001': 'Scripts/rb_korechain_evidence_archive_001.py',
         'RB-BLOCK07-CANONICAL-VERIFY-001': 'Scripts/rb_block07_canonical_verify_001.py',
         'RB-KORECHAIN-CONTRACT-REGISTRY-001': 'Scripts/rb_korechain_contract_registry_001.py',

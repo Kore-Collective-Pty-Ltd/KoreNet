@@ -140,6 +140,30 @@ class LickVerifier:
             key_id=self._key_id,
         )
 
+    def sign_request(self, method: str, path: str) -> LickSignature:
+        """Sign an outbound REQUEST using the inbound convention
+        ``{timestamp}.{nonce}.{METHOD}.{path}`` — the form a receiving
+        fleet service verifies via ``verify_inbound``. Distinct from
+        ``sign()`` which signs authoritative response payloads. Fails
+        closed with no key."""
+        if self._key is None:
+            raise FleetAuthError(
+                "LICK_KEY_NOT_PROVISIONED",
+                f"{self._service_name} LICK signing key is not provisioned; "
+                "refusing to emit unsigned outbound request.",
+                http_status=503,
+            )
+        timestamp = str(int(time.time()))
+        nonce = uuid.uuid4().hex
+        return LickSignature(
+            signature=_b64url(
+                self._digest(f"{timestamp}.{nonce}.{method.upper()}.{path}")
+            ),
+            timestamp=timestamp,
+            nonce=nonce,
+            key_id=self._key_id,
+        )
+
     def verify_inbound(
         self, method: str, path: str, signature: str, timestamp: str, nonce: str
     ) -> bool:
@@ -287,8 +311,12 @@ class FleetSecurity:
             return claims
 
         if lick_ok:
-            return {"sub": "lick-caller", "verified": True, "auth_method": "lick",
-                    "lick_verified": True}
+            # The verified signature proves fleet-key possession; the declared
+            # KeyId is provenance, not a cryptographic identity binding (that
+            # requires per-agent keys). Used as the ingest source principal.
+            key_id = headers.get("x-kore-lick-keyid", "").strip() or "lick-caller"
+            return {"sub": key_id, "verified": True, "auth_method": "lick",
+                    "lick_verified": True, "lick_key_id": key_id}
         if bearer:
             claims = self.jwt.unverified_claims(bearer)
             claims.setdefault("sub", "unverified-bearer")

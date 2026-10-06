@@ -5,6 +5,9 @@ metadata:
   namespace: default
   labels:
     app: arena
+    azure.workload.identity/use: "true"
+  annotations:
+    azure.workload.identity/client-id: e824a6cc-047e-4c01-93ca-43c75759a40a
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -26,6 +29,7 @@ spec:
         app: arena
         app.kubernetes.io/name: arena
         app.kubernetes.io/part-of: korenet-operations
+        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: arena-sa
       securityContext:
@@ -37,7 +41,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: arena
-          image: korenetsacr.azurecr.io/arena:1.0.0
+          image: korenetsacr.azurecr.io/arena:1.0.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -72,6 +76,8 @@ spec:
                   name: korenet-secrets
                   key: ARENA_SQL_DSN
                   optional: true
+            - name: ARENA_EVENT_TOPIC
+              value: korenet-audit-events
             - name: SERVICE_BUS_FQDN
               valueFrom:
                 secretKeyRef:

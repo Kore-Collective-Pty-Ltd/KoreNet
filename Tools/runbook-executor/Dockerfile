@@ -323,6 +323,8 @@ COPY config/vaults/koresafe-kore-collective-usdt-vault.yaml ./config/vaults/kore
 COPY Scripts/rb_korenet_omegafinal_migration_001.py ./Scripts/rb_korenet_omegafinal_migration_001.py
 COPY Scripts/rb_eternal_seal_001.py ./Scripts/rb_eternal_seal_001.py
 COPY config/runbooks/RB-ETERNAL-SEAL-001.yaml ./config/runbooks/RB-ETERNAL-SEAL-001.yaml
+COPY Scripts/rb_ethereum_stack_verify_001.py ./Scripts/rb_ethereum_stack_verify_001.py
+COPY config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml ./config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml
 COPY config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml ./config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml
 COPY config/runbooks/RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001.yaml ./config/runbooks/RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001.yaml
 COPY config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml ./config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml

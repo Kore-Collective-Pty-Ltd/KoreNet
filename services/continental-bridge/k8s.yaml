@@ -5,6 +5,9 @@ metadata:
   namespace: default
   labels:
     app: continental-bridge
+    azure.workload.identity/use: "true"
+  annotations:
+    azure.workload.identity/client-id: e824a6cc-047e-4c01-93ca-43c75759a40a
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -26,6 +29,7 @@ spec:
         app: continental-bridge
         app.kubernetes.io/name: continental-bridge
         app.kubernetes.io/part-of: korenet-connectivity
+        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: continental-bridge-sa
       securityContext:
@@ -37,7 +41,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: continental-bridge
-          image: korenetsacr.azurecr.io/continental-bridge:latest
+          image: korenetsacr.azurecr.io/continental-bridge:1.0.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -59,6 +63,8 @@ spec:
                   name: korenet-secrets
                   key: CB_LICK_KEY
                   optional: true
+            - name: CONTINENTAL_BRIDGE_TOPIC
+              value: korenet-bridge-events
             - name: SERVICE_BUS_FQDN
               valueFrom:
                 secretKeyRef:
