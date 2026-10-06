@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import handshake  # noqa: E402
 import readiness as readiness_module  # noqa: E402
+import rtn  # noqa: E402
 import shadow_ledger  # noqa: E402
 import states  # noqa: E402
 from eventbus import EventPublisher, PublishError  # noqa: E402
@@ -54,6 +55,16 @@ _store = shadow_ledger.LedgerStore()
 _started_at = datetime.now(timezone.utc)
 _last_heartbeat: Optional[str] = None
 _last_readiness: Optional[Dict[str, Any]] = None
+
+# RTN emission posture — counters surface in the node descriptor. A failed
+# callback is counted and logged, never retold as delivered.
+_rtn_state: Dict[str, Any] = {
+    "byClass": {},
+    "callbacksOk": 0,
+    "callbacksFailed": 0,
+    "lastCallbackAt": None,
+    "lastCallbackError": None,
+}
 
 
 def _log(correlation_id: str, severity: str, message: str, **data: Any) -> None:
@@ -286,6 +297,7 @@ def descriptor() -> Dict[str, Any]:
         "protocol": handshake.local_identity(_config),
         "lastHeartbeatAt": _last_heartbeat,
         "lastReadinessState": (_last_readiness or {}).get("state"),
+        "rtn": dict(_rtn_state),
     }
 
 
@@ -590,6 +602,19 @@ async def ingest_ledger_event(
     confirmation_forwarded = _forward_to_inward_confirmation(
         canonical, raw, correlation_id=correlation_id
     )
+    rtn_outcome = _emit_rtn_evidence(canonical, raw, correlation_id)
+    if rtn_outcome.get("callback") == "FAILED":
+        # The observation is durably held; a refused/unreachable callback is
+        # reported — the settlement leg must not mistake silence for evidence.
+        _publisher.publish_error(
+            correlation_id=correlation_id,
+            error_code="FNB_RTN_CALLBACK_FAILED",
+            message="ledger event stored but RTN evidence callback to "
+            "universal-settlement failed",
+            category="settlement",
+            severity="HIGH",
+            context={"shadowId": stored["shadowId"]},
+        )
     if confirmation_forwarded is False:
         # The observation is durably held in the shadow ledger; a refused or
         # unreachable confirmation endpoint does not un-store it. Reported so
@@ -610,6 +635,7 @@ async def ingest_ledger_event(
             "duplicate": False,
             "published": published,
             "confirmationForwarded": confirmation_forwarded,
+            "rtn": rtn_outcome,
             "correlationId": correlation_id,
             "shadowId": stored["shadowId"],
             "idempotencyKey": idempotency_key,
@@ -618,6 +644,91 @@ async def ingest_ledger_event(
             "posting has occurred and no funds have moved",
         },
     )
+
+
+def _emit_rtn_evidence(
+    canonical: Dict[str, Any],
+    raw: Any,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Classify an accepted FNB observation and, when it is evidence, emit the
+    typed RTN envelope to universal-settlement.
+
+    The canonical observation carries ``direction`` (CREDIT = beneficiary-side
+    credit = terminal credit evidence; DEBIT = debit advice) and ``bankState``
+    (intermediate tokens like PDNG/ACCP). Classification is observational: an
+    UNCLASSIFIABLE event produces no callback; a failed callback is counted and
+    returned as FAILED — never reported as delivered.
+    """
+    observed = {
+        "canonical": canonical,
+        "raw": raw,
+        "status": canonical.get("bankState"),
+        "entry": {"direction": canonical.get("direction")},
+    }
+    rtn_class, basis = rtn.classify_event(observed)
+    by_class = _rtn_state["byClass"]
+    by_class[rtn_class] = by_class.get(rtn_class, 0) + 1
+    envelope = rtn.build_evidence_envelope(
+        observed,
+        rtn_class,
+        basis,
+        _config.bank_id,
+        _config.bank_id.lower(),
+        _config.bank_swift,
+        _config.bank_agent_node_id,
+        correlation_id,
+    )
+    outcome: Dict[str, Any] = {
+        "rtnClass": rtn_class,
+        "classificationBasis": basis,
+        "instructionId": (
+            envelope["instructionId"] or envelope["endToEndId"]
+            or envelope["uetr"] or None
+        ),
+        "callback": "SKIPPED_NOT_EVIDENCE",
+    }
+    if rtn_class not in rtn.EVIDENCE_CLASSES:
+        return outcome
+    if not _config.rtn_callback_enabled or not _config.universal_settlement_url:
+        outcome["callback"] = "DISABLED"
+        return outcome
+    try:
+        result = rtn.post_rtn_evidence(
+            _config.universal_settlement_url,
+            _config.rtn_evidence_path,
+            envelope,
+            secret=_config.ici_webhook_secret,
+            token=_config.rtn_callback_token,
+        )
+    except Exception as exc:  # noqa: BLE001
+        _rtn_state["callbacksFailed"] += 1
+        _rtn_state["lastCallbackError"] = f"{type(exc).__name__}: {exc}"
+        _log(correlation_id, "HIGH", "rtn callback failed", error=str(exc))
+        outcome["callback"] = "FAILED"
+        outcome["callbackError"] = str(exc)
+        return outcome
+    _rtn_state["lastCallbackAt"] = datetime.now(timezone.utc).isoformat()
+    if result["httpStatus"] in (200, 201, 202):
+        _rtn_state["callbacksOk"] += 1
+        outcome["callback"] = "DELIVERED"
+        outcome["callbackStatus"] = result["httpStatus"]
+    else:
+        _rtn_state["callbacksFailed"] += 1
+        _rtn_state["lastCallbackError"] = (
+            f"http {result['httpStatus']}: {result['callbackResponse'][:200]}"
+        )
+        _log(
+            correlation_id,
+            "HIGH",
+            "rtn callback refused",
+            status=result["httpStatus"],
+            response=result["callbackResponse"][:200],
+        )
+        outcome["callback"] = "FAILED"
+        outcome["callbackStatus"] = result["httpStatus"]
+        outcome["callbackResponse"] = result["callbackResponse"][:300]
+    return outcome
 
 
 def _forward_to_inward_confirmation(
