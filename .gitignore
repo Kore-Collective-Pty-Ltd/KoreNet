@@ -167,3 +167,6 @@ AGENTS.local.md
 nul
 .devin-tmp/
 .runbook-params/
+
+# Cutover scratch workspace (build logs, env dumps) - never commit
+.cutover-tmp/
