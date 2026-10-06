@@ -141,6 +141,12 @@ spec:
               value: "http://mcp-compliance-mesh.default.svc.cluster.local:80"
             - name: Estate__KG__BaseUrl
               value: "http://omega10-enterprise-knowledge-graph.default.svc.cluster.local:80"
+            - name: Estate__EDGEGRAPH__BaseUrl
+              value: "http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080"
+            - name: Estate__LEDGERTRUTH__BaseUrl
+              value: "http://korenet-akskoreneet-ledger-truth.korenet.svc.cluster.local:80"
+            - name: Estate__AUTOHEAL__BaseUrl
+              value: "http://korenet-akskoreneet-autoheal-monitoring.korenet.svc.cluster.local:80"
             - name: Estate__SENTINEL__BaseUrl
               value: "http://sentinel.default.svc.cluster.local:8080"
             - name: Estate__MONITORING__BaseUrl
