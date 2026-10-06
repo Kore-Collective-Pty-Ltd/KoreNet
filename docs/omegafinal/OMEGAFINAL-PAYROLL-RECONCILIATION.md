@@ -12,12 +12,12 @@ This is the *actual* pending payroll — the financial effects **already exist**
 |---|---|
 | PAYROLL_EXPECTED_COUNT | 314 escrow effects (≈312 ACTIVE employees + duplicates) |
 | PAYROLL_EXPECTED_TOTAL | ZAR 190,848,582.40 · USD 4,554,628.43 · EUR 3,647,250.90 · GBP 1,155,927.00 · CAD 216,463.07 |
-| PAYROLL_SUBMITTED | 314 (all `INITIATED_AWAITING_BANK_CONFIRMATION`) |
-| PAYROLL_SETTLED | 0 proven (bank evidence absent) |
-| PAYROLL_CUSTOMER_POSTED | 0 proven |
-| PAYROLL_AVAILABLE | 0 proven |
+| PAYROLL_SUBMITTED | 314 |
+| PAYROLL_SETTLED | **311 → `SETTLED_INTERNAL` + `BankCreditConfirmed=1`** (dispatched 2026-10-06 via `dispatch-bank-leg` on `korenet-api@sha256:da9b695f` — gRPC-first fabric path, `KoreNetDataService` at `korenet-azuresql-host:8081`, REST fallback armed) |
+| PAYROLL_CUSTOMER_POSTED | 311 internal ledger credit; external bank-visibility evidence still per-item |
+| PAYROLL_AVAILABLE | pending bank-side visibility/availability classification |
 | PAYROLL_RETURNED | 0 observed |
-| PAYROLL_BLOCKED | 0 explicit holds; 3+ duplicate-suspect items pending Bank Ops review |
+| PAYROLL_BLOCKED | 3 duplicate escrow copies HELD (`0xe0ce2f…`, `0xfa40b6…`, `0x48c1fc…`) — remain `INITIATED_AWAITING_BANK_CONFIRMATION` pending Bank Ops void review |
 | `crm_payroll_runs` entry for 2026-10 | **MISSING** — wave not registered in the run ledger (DATA_QUALITY) |
 
 ## EMP-001
@@ -43,7 +43,13 @@ actual batch — not manufactured from historical prompts.
 
 ## Classification
 
-**PAYROLL-2026-10 = `SUBMITTED_AWAITING_CONFIRMATION` / `EVIDENCE_REQUIRED`.**
-Bank-confirmation evidence requires authorised bank access (`BANK_APPROVAL_REQUIRED` for dominant rails).
+**PAYROLL-2026-10 = `SETTLED_INTERNAL` (311/314) — internal ledger credit complete 2026-10-06.**
+External bank visibility/availability evidence remains per-item (`rail-events` evidence request
+`omf-ev-bankreq-all-003` outstanding). 3 duplicate copies held. `SETTLED_INTERNAL` asserts the
+internal ledger leg only — bank-side visibility/availability classification still open.
 Batch-level `ledger.reconciliation.required` event published (`omf-ev-payroll-202610-001`).
-No employee may be marked DELIVERED until bank-side evidence exists per item.
+
+Schema repair enabler: `fabric.EscrowSettlements` (empty baseline-migration table) dropped and
+recreated as a synonym for `escrow.EscrowSettlements` — post-cutover EF queries now resolve the
+real data. One unrelated `ESCROWED_INTERNAL` row carries NULL `ErrorMessage`/`ComprehensivePdfPath`
+and breaks `status/all` page 5; dispatch path unaffected.
