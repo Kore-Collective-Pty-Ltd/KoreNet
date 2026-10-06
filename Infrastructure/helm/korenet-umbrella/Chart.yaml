@@ -1500,3 +1500,11 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/ksscp-sidecar
   condition: ksscp-sidecar.enabled
+- name: alchemy-node
+  version: 7.7.7
+  repository: file://./charts/alchemy-node
+  condition: alchemy-node.enabled
+- name: ethereum-beacon
+  version: 7.7.7
+  repository: file://./charts/ethereum-beacon
+  condition: ethereum-beacon.enabled

@@ -18,7 +18,9 @@ spec:
         app: payment-confirmation-fabric
         app.kubernetes.io/name: payment-confirmation-fabric
         app.kubernetes.io/part-of: korenet-settlement
+        azure.workload.identity/use: "true"
     spec:
+      serviceAccountName: pcf-sa
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -28,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pcf
-          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.3.0
+          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.3.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -41,7 +43,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: KORENET_MSSQL_SP_CONNECTION_STRING
             - name: PCF_WATCH_ENABLED
               value: "true"
             - name: PCF_WATCH_INTERVAL_S
@@ -67,6 +69,11 @@ spec:
                   optional: true
             - name: PCF_LEDGER_SOURCES_CONFIG
               value: /etc/pcf/ledger-live-sources.yaml
+            # Fan-out onto estate-canonical topics (bank ledger-sync + ops subscribers)
+            - name: PCF_LEDGER_TOPIC
+              value: ledger-events
+            - name: PCF_PAYMENT_LIFECYCLE_TOPIC
+              value: korenet-payment-events
             # Fleet identity — verify inbound JWT + LICK, sign outbound
             - name: KORENET_JWT_PUBLIC_KEY
               valueFrom:
