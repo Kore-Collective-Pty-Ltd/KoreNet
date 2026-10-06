@@ -666,3 +666,7 @@ vale:
   enabled: false
 wise:
   enabled: false
+alchemy-node:
+  enabled: false
+ethereum-beacon:
+  enabled: false
