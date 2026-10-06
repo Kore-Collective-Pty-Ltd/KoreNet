@@ -20,7 +20,7 @@ implementation:
   runtimePrerequisites:
     - korechain-besu.korenet.svc.cluster.local:8545 JSON-RPC reachable from executor pod
     - ethereum-node.default.svc.cluster.local:8545 (Geth) reachable
-    - ethereum-beacon.default.svc.cluster.local:80 (Lighthouse REST via service port 80 -> 5052) reachable
+    - ethereum-beacon.default.svc.cluster.local:5052 (Lighthouse REST) reachable
     - alchemy-node.default.svc.cluster.local /status reachable (fail-closed without key is an expected state)
     - KORENET_EVIDENCE_DIR writable for the evidence pack
 effects:
