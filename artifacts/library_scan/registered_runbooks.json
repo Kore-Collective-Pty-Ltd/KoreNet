@@ -10047,7 +10047,91 @@
    "registrationStatus": "REGISTERED",
    "implementationStatus": "SPEC_ONLY",
    "note": "Auto-registered premium-dir script; financial execution surface. disabledForExecution; inert until individually armed by owner."
+  },
+  {
+   "runbookId": "RB-INVESTEC-BCEY-DELTA-RESORTS-SWIFT-001",
+   "title": "rb_investec_bcey_delta_resorts_swift_001",
+   "registered": true,
+   "disabledForExecution": true,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": false,
+   "verificationOnly": false,
+   "executionPath": "Scripts/rb_investec_bcey_delta_resorts_swift_001.py",
+   "requiredParams": [
+    "correlationId",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "movesMoney": true,
+   "setsCustomerVisible": false,
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "directExecutionSupported": false,
+   "risk": "CRITICAL",
+   "specPath": null,
+   "registrationStatus": "REGISTERED",
+   "implementationStatus": "SPEC_ONLY",
+   "note": "Auto-registered; inert until individually armed by owner."
+  },
+  {
+   "runbookId": "RB-INVESTEC-FNB-BHAVIR-RANA-SAMOS-001",
+   "title": "rb_investec_fnb_bhavir_rana_samos_001",
+   "registered": true,
+   "disabledForExecution": true,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": false,
+   "verificationOnly": false,
+   "executionPath": "Scripts/rb_investec_fnb_bhavir_rana_samos_001.py",
+   "requiredParams": [
+    "correlationId",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "movesMoney": true,
+   "setsCustomerVisible": false,
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "directExecutionSupported": false,
+   "risk": "CRITICAL",
+   "specPath": null,
+   "registrationStatus": "REGISTERED",
+   "implementationStatus": "SPEC_ONLY",
+   "note": "Auto-registered; inert until individually armed by owner."
+  },
+  {
+   "runbookId": "RB-INVESTEC-FNB-KORE-CHAIN-SAMOS-001",
+   "title": "rb_investec_fnb_kore_chain_samos_001",
+   "registered": true,
+   "disabledForExecution": true,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": false,
+   "verificationOnly": false,
+   "executionPath": "Scripts/rb_investec_fnb_kore_chain_samos_001.py",
+   "requiredParams": [
+    "correlationId",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "movesMoney": true,
+   "setsCustomerVisible": false,
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "directExecutionSupported": false,
+   "risk": "CRITICAL",
+   "specPath": null,
+   "registrationStatus": "REGISTERED",
+   "implementationStatus": "SPEC_ONLY",
+   "note": "Auto-registered; inert until individually armed by owner."
   }
  ],
- "count": 411
+ "count": 414
 }

@@ -1,5 +1,5 @@
 {
- "generated": "2026-10-06T08:58:46.341216+00:00",
+ "generated": "2026-10-06T20:45:33.230425+00:00",
  "itemCount": 2,
  "note": null,
  "items": [
@@ -53,7 +53,7 @@
    "Version": "0.0.0",
    "Status": "DEPLOYED",
    "CertificationStatus": "INTERNALLY_VERIFIED",
-   "LastValidated": "2026-10-06T08:58:46.341216+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "Evidence": "deployments/sovereign_evidence/stage10/korebond-series-issuance-2d89f63c44a0a445.json"
   }
