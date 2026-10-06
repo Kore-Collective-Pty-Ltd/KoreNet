@@ -1,20 +1,30 @@
 #!/usr/bin/env python3
 """RB-JOURNAL-REPAIR-MASTER-VAULT-001 — repair unpaired journal entries from
-the master vault, plus the schema fix that unblocks the 20 length-excluded
-vaults.
+the master vault, plus the schema check that unblocks length-excluded vaults.
 
-Three phases in one governed transaction:
+Post-cutover port (2026-10-06): ledger writes go to the MSSQL authority via
+Scripts/korenet_mssql.py. The canonical post-cutover model is used:
+  - entries       -> [ledger].[ledger_entries]  (vault_id already nvarchar(64))
+  - accounts      -> [ledger].[accounts]        (account_code / purpose<=16)
+  - balances      -> [ledger].[account_balances] daily snapshot
+  - vault source  -> [fabric].[VaultBalances]
+  - shadow source -> [fabric].[ShadowLedgerEntries]
 
-  Phase 1 — SCHEMA WIDEN (idempotent): ledger.ledger_accounts.vault_id and
-            ledger.ledger_entries.vault_id varchar(34) -> varchar(64). The
-            34-char cap is why 20 vaults were excluded from the journal
-            backfill; widening the column is the fix the owner asked for
-            ("get the schemas correct, not change after the fact").
+ledger.ledger_accounts was deliberately NOT carried into the consolidated
+Azure SQL schema — account rows map onto ledger.accounts instead. psycopg2 is
+retained ONLY for the legitimate Postgres sources: the CRM database
+(korenet_crm) and, when configured, the legacy PG fabric store used solely for
+byte-identical row_to_json source-hash lookups (read-only).
+
+Three phases in one governed transaction (MSSQL side):
+
+  Phase 1 — SCHEMA CHECK/WIDEN (idempotent): ledger.ledger_entries.vault_id
+            must be >= nvarchar(64). In the MSSQL schema it already is; the
+            legacy ledger_accounts widen is skipped — the table does not
+            exist post-cutover.
 
   Phase 2 — VAULT GAP FILL: post the missing balanced CREDIT/DEBIT pairs for
-            every VaultBalances row that still lacks a CREDIT entry — same
-            provenance pattern as RB-VAULT-SEED-JOURNAL-BACKFILL-001 but with
-            no length cap (schema is wide enough now).
+            every fabric.VaultBalances row that still lacks a CREDIT entry.
 
   Phase 3 — UNPAIRED JOURNAL REPAIR: for every MIGRATED_UNPAIRED entry in the
             sealed OMEGAFINAL migration pack, post a balancing leg sourced
@@ -39,7 +49,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import psycopg2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s  %(levelname)-8s  %(message)s"
@@ -58,46 +68,70 @@ MIGRATION_PACK_GLOB = os.environ.get(
 )
 VAULT_ID_TARGET_WIDTH = 64
 
-WIDEN_SQL = [
-    ("ledger", "ledger_accounts", "vault_id"),
-    ("ledger", "ledger_entries", "vault_id"),
-]
-
 GAP_SQL = r"""
-SELECT b."VaultId", b."Currency", b."AvailableBalance"
-  FROM public."VaultBalances" b
- WHERE b."AvailableBalance" <> 0
-   AND NOT EXISTS (SELECT 1 FROM ledger.ledger_entries le
-                    WHERE le.vault_id = b."VaultId" AND le.entry_type = 'CREDIT')
- ORDER BY b."VaultId"
+SELECT b.[VaultId], b.[Currency], b.[AvailableBalance]
+  FROM [fabric].[VaultBalances] b
+ WHERE b.[AvailableBalance] <> 0
+   AND NOT EXISTS (SELECT 1 FROM [ledger].[ledger_entries] le
+                    WHERE le.[vault_id] = b.[VaultId] AND le.[entry_type] = 'CREDIT')
+ ORDER BY b.[VaultId]
 """
 
 INSERT_ACCOUNT_SQL = r"""
-INSERT INTO ledger.ledger_accounts (
-    id, account_id, account_type, account_name, currency,
-    balance_cents, available_balance_cents, pending_balance_cents,
-    status, owner_id, vault_id, kore_id, metadata, created_at, updated_at
-) SELECT gen_random_uuid(), %s, %s, %s, %s, %s, %s, 0,
-         'ACTIVE', NULL, %s, NULL, %s::jsonb, NOW(), NOW()
- WHERE NOT EXISTS (SELECT 1 FROM ledger.ledger_accounts a
-                    WHERE a.account_id = %s)
+INSERT INTO [ledger].[accounts] (
+    [account_code], [account_name], [purpose], [currency],
+    [kore_id], [beneficial_owner], [is_active], [opened_at]
+) SELECT ?, ?, ?, ?, NULL, ?, 1, SYSUTCDATETIME()
+ WHERE NOT EXISTS (SELECT 1 FROM [ledger].[accounts] a
+                    WHERE a.[account_code] = ?)
+"""
+
+INSERT_BALANCE_SQL = r"""
+INSERT INTO [ledger].[account_balances] (
+    [id], [account_id], [balance_date], [opening_balance_cents],
+    [closing_balance_cents], [total_credits_cents], [total_debits_cents],
+    [transaction_count], [created_at]
+) SELECT NEWID(), ?, CAST(SYSUTCDATETIME() AS date), 0, ?, ?, 0, 1, SYSUTCDATETIME()
+ WHERE NOT EXISTS (SELECT 1 FROM [ledger].[account_balances] ab
+                    WHERE ab.[account_id] = ?
+                      AND ab.[balance_date] = CAST(SYSUTCDATETIME() AS date))
 """
 
 INSERT_ENTRY_SQL = r"""
-INSERT INTO ledger.ledger_entries (
-    id, entry_id, account_id, entry_type, amount_cents, currency,
-    balance_after_cents, description, reference_id, transaction_id,
-    vault_id, kore_id, metadata, created_at
-) SELECT gen_random_uuid(), %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NULL, %s::jsonb, NOW()
- WHERE NOT EXISTS (SELECT 1 FROM ledger.ledger_entries le
-                    WHERE le.entry_id = %s)
+INSERT INTO [ledger].[ledger_entries] (
+    [id], [entry_id], [account_id], [entry_type], [amount_cents], [currency],
+    [balance_after_cents], [description], [reference_id], [transaction_id],
+    [vault_id], [kore_id], [metadata], [created_at]
+) SELECT NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, SYSUTCDATETIME()
+ WHERE NOT EXISTS (SELECT 1 FROM [ledger].[ledger_entries] le
+                    WHERE le.[entry_id] = ?)
 """
 
 WIDTH_SQL = r"""
 SELECT character_maximum_length
   FROM information_schema.columns
- WHERE table_schema=%s AND table_name=%s AND column_name=%s
+ WHERE table_schema=? AND table_name=? AND column_name=?
 """
+
+TABLE_EXISTS_SQL = r"""
+SELECT COUNT(*) FROM information_schema.tables
+ WHERE table_schema=? AND table_name=? AND table_type='BASE TABLE'
+"""
+
+# purpose labels <= 16 chars (ledger.accounts.purpose is nvarchar(16)).
+PURPOSE_MAP = {
+    "VAULT": "VAULT",
+    "SEED_PROVENANCE": "SEED_PROVENANCE",
+    "MIGRATED_SOURCE": "MIGRATED_SRC",
+    "MASTER_VAULT_REPAIR": "MASTER_REPAIR",
+}
+
+
+def purpose(account_type: str) -> str:
+    mapped = PURPOSE_MAP.get(account_type, account_type)
+    if len(mapped) > 16:
+        raise ValueError(f"purpose '{mapped}' exceeds ledger.accounts.purpose nvarchar(16)")
+    return mapped
 
 
 def canonical(obj) -> bytes:
@@ -107,11 +141,14 @@ def canonical(obj) -> bytes:
 
 
 # sourceTable (as written into the migration pack) -> how to re-read the row.
-# amount_expr is a column list tried in order; cents columns are /100.
+# dialect 'mssql' reads the Azure SQL authority; 'pg' reads a legitimate
+# Postgres source (CRM, or the legacy fabric store for hash-exact lookups).
+# sha_index requires row_to_json, which only exists on PG dialects.
 SOURCE_TABLES = {
     '"public"."ShadowLedgerEntries"': {
         "conn": "fabric",
-        "table": 'public."ShadowLedgerEntries"',
+        "dialect": "mssql",
+        "table": "[fabric].[ShadowLedgerEntries]",
         "id_cols": ["EntryId"],
         "amount_cols": ["Amount"],
         "ccy_col": "Currency",
@@ -119,14 +156,19 @@ SOURCE_TABLES = {
     },
     '"ledger"."ledger_accounts"': {
         "conn": "fabric",
-        "table": "ledger.ledger_accounts",
-        "id_cols": ["id", "account_id"],
-        "amount_cols": ["available_balance_cents", "balance_cents"],
+        "dialect": "mssql",
+        "table": "[ledger].[accounts]",
+        "id_cols": ["account_code"],
+        "amount_cols": [],  # balance lives in account_balances — resolved separately
+        "balance_table": "[ledger].[account_balances]",
+        "balance_fk": "account_id",
+        "balance_cols": ["closing_balance_cents", "total_credits_cents"],
         "ccy_col": "currency",
         "amount_is_cents": True,
     },
     'korenet_crm.public."crm_payments"': {
         "conn": "crm",
+        "dialect": "pg",
         "table": 'public."crm_payments"',
         "id_cols": ["id"],
         "amount_cols": ["amount"],
@@ -135,6 +177,7 @@ SOURCE_TABLES = {
     },
     'korenet_crm.public."crm_revenue_records"': {
         "conn": "crm",
+        "dialect": "pg",
         "table": 'public."crm_revenue_records"',
         "id_cols": ["id"],
         "amount_cols": ["amount"],
@@ -143,6 +186,7 @@ SOURCE_TABLES = {
     },
     'korenet_crm.public."crm_overdrafts"': {
         "conn": "crm",
+        "dialect": "pg",
         "table": 'public."crm_overdrafts"',
         "id_cols": ["id"],
         "amount_cols": ["utilized_amount"],
@@ -151,6 +195,7 @@ SOURCE_TABLES = {
     },
     'korenet_crm.public."crm_card_fund_settlements"': {
         "conn": "crm",
+        "dialect": "pg",
         "table": 'public."crm_card_fund_settlements"',
         "id_cols": ["id"],
         "amount_cols": ["amount"],
@@ -159,6 +204,7 @@ SOURCE_TABLES = {
     },
     'korenet_crm.public."crm_card_loads"': {
         "conn": "crm",
+        "dialect": "pg",
         "table": 'public."crm_card_loads"',
         "id_cols": ["id"],
         "amount_cols": ["amount_usd"],
@@ -167,6 +213,7 @@ SOURCE_TABLES = {
     },
     'korenet_crm.public."crm_card_loads_archive_20260919"': {
         "conn": "crm",
+        "dialect": "pg",
         "table": 'public."crm_card_loads_archive_20260919"',
         "id_cols": ["id"],
         "amount_cols": ["amount_usd"],
@@ -176,16 +223,95 @@ SOURCE_TABLES = {
 }
 
 
+def _fetch_row_dict(cur, spec, jid):
+    """Id-column lookup; returns a plain dict of the row or None."""
+    dialect = spec["dialect"]
+    ph = "?" if dialect == "mssql" else "%s"
+    for idc in spec["id_cols"]:
+        savepoint(cur, dialect, "rb_repair_lookup")
+        try:
+            if dialect == "mssql":
+                cur.execute(
+                    f"SELECT * FROM {spec['table']} t "
+                    f"WHERE CAST(t.[{idc}] AS nvarchar(64)) = {ph}",
+                    (str(jid),),
+                )
+                row = cur.fetchone()
+                release_savepoint(cur, dialect, "rb_repair_lookup")
+                if row:
+                    cols = [c[0] for c in cur.description]
+                    return dict(zip(cols, row))
+            else:
+                cur.execute(
+                    f'SELECT row_to_json(t) FROM {spec["table"]} t '
+                    f'WHERE CAST(t."{idc}" AS text)={ph}',
+                    (str(jid),),
+                )
+                row = cur.fetchone()
+                release_savepoint(cur, dialect, "rb_repair_lookup")
+                if row:
+                    found = row[0]
+                    if isinstance(found, str):
+                        found = json.loads(found)
+                    return found
+        except Exception:
+            rollback_savepoint(cur, dialect, "rb_repair_lookup")
+    return None
+
+
+def savepoint(cur, dialect, name):
+    cur.execute(f"SAVE TRANSACTION {name}" if dialect == "mssql" else f"SAVEPOINT {name}")
+
+
+def release_savepoint(cur, dialect, name):
+    if dialect != "mssql":
+        cur.execute(f"RELEASE SAVEPOINT {name}")
+
+
+def rollback_savepoint(cur, dialect, name):
+    cur.execute(
+        f"ROLLBACK TRANSACTION {name}" if dialect == "mssql" else f"ROLLBACK TO SAVEPOINT {name}"
+    )
+
+
+def _row_amount(found, spec):
+    """Extract (amount, currency) from a source row dict."""
+    amount = None
+    for ac in spec["amount_cols"]:
+        if found.get(ac) is not None:
+            amount = float(found[ac])
+            if spec["amount_is_cents"]:
+                amount = amount / 100.0
+            break
+    return amount, found.get(spec["ccy_col"])
+
+
+def _resolve_from_balances(cur, spec, found):
+    """ledger.accounts rows carry no balance — use the latest
+    account_balances snapshot for the account_code."""
+    acct = found.get("account_code")
+    if acct is None:
+        return None
+    cur.execute(
+        f"SELECT TOP 1 [{spec['balance_cols'][0]}] FROM {spec['balance_table']} "
+        f"WHERE [{spec['balance_fk']}] = ? ORDER BY [balance_date] DESC, [created_at] DESC",
+        (str(acct),),
+    )
+    row = cur.fetchone()
+    if not row or row[0] is None:
+        return None
+    return float(row[0]) / 100.0
+
+
 def resolve_unrepairable(entries, conns):
     """Re-read live source rows for entries missing amount/currency.
     Returns (resolved_map: sha -> (amount, ccy, resolved_id), still_missing).
 
-    Rows are fetched via SELECT row_to_json(t) so the hashed dict is
-    byte-identical to what the migration transform hashed — psycopg2
-    decodes it to a dict with the same keys/value rendering."""
+    sha-index scanning needs byte-identical row_to_json hashing and only runs
+    on PG dialects — for MSSQL sources it runs against the optional legacy PG
+    fabric connection (the actual migration source) when configured."""
     resolved = {}
     still_missing = []
-    # group by source table
     by_table = {}
     for e in entries:
         by_table.setdefault(e.get("sourceTable"), []).append(e)
@@ -200,60 +326,67 @@ def resolve_unrepairable(entries, conns):
             continue
         cur = conn.cursor()
         sha_index = None  # built lazily, once per table
+        sha_conn = conn
+        sha_dialect = spec["dialect"]
         for e in rows:
             jid = e.get("journalId")
             sha = e.get("sourceRowSha256")
-            found = None
-            if jid:
-                for idc in spec["id_cols"]:
-                    try:
-                        cur.execute("SAVEPOINT rb_repair_lookup")
-                        cur.execute(
-                            f'SELECT row_to_json(t) FROM {spec["table"]} t '
-                            f'WHERE CAST(t."{idc}" AS text)=%s',
-                            (str(jid),),
-                        )
-                        row = cur.fetchone()
-                        cur.execute("RELEASE SAVEPOINT rb_repair_lookup")
-                        if row:
-                            found = row[0]
-                            if isinstance(found, str):
-                                found = json.loads(found)
-                            break
-                    except Exception:
-                        cur.execute("ROLLBACK TO SAVEPOINT rb_repair_lookup")
-                        cur.execute("RELEASE SAVEPOINT rb_repair_lookup")
+            found = _fetch_row_dict(cur, spec, jid) if jid else None
+            if spec.get("balance_table") and found is not None:
+                amount = _resolve_from_balances(cur, spec, found)
+                ccy = found.get(spec["ccy_col"])
+                rid = jid or str(found.get("account_code") or "")
+                if amount is None or ccy in (None, ""):
+                    e["reason"] = "live source row carries no amount/currency"
+                    still_missing.append(e)
+                    continue
+                resolved[sha] = (amount, str(ccy), rid)
+                continue
             # journalId null → match by the migration's own row hash
             if found is None and not jid:
-                if sha_index is None:
-                    sha_index = {}
-                    try:
-                        cur.execute("SAVEPOINT rb_repair_scan")
-                        cur.execute(f'SELECT row_to_json(t) FROM {spec["table"]} t')
-                        for (d,) in cur.fetchall():
-                            if isinstance(d, str):
-                                d = json.loads(d)
-                            sha_index[hashlib.sha256(canonical(d)).hexdigest()] = d
-                        cur.execute("RELEASE SAVEPOINT rb_repair_scan")
-                    except Exception:
-                        cur.execute("ROLLBACK TO SAVEPOINT rb_repair_scan")
-                        cur.execute("RELEASE SAVEPOINT rb_repair_scan")
+                if sha_dialect == "pg":
+                    if sha_index is None:
                         sha_index = {}
-                found = sha_index.get(sha)
+                        try:
+                            savepoint(sha_conn.cursor(), "pg", "rb_repair_scan")
+                            scur = sha_conn.cursor()
+                            scur.execute(f'SELECT row_to_json(t) FROM {spec["table"]} t')
+                            for (d,) in scur.fetchall():
+                                if isinstance(d, str):
+                                    d = json.loads(d)
+                                sha_index[hashlib.sha256(canonical(d)).hexdigest()] = d
+                            release_savepoint(scur, "pg", "rb_repair_scan")
+                        except Exception:
+                            rollback_savepoint(scur, "pg", "rb_repair_scan")
+                            sha_index = {}
+                    found = sha_index.get(sha)
+                else:
+                    legacy = conns.get("pg_fabric")
+                    if legacy is not None:
+                        # Legacy store is the actual migration source —
+                        # row_to_json hashing is byte-identical there.
+                        try:
+                            lcur = legacy.cursor()
+                            legacy_table = spec["table"].replace(
+                                "[fabric].", 'public.'
+                            ).replace("[", '"').replace("]", '"')
+                            lcur.execute(f"SELECT row_to_json(t) FROM {legacy_table} t")
+                            for (d,) in lcur.fetchall():
+                                if isinstance(d, str):
+                                    d = json.loads(d)
+                                if hashlib.sha256(canonical(d)).hexdigest() == sha:
+                                    found = d
+                                    break
+                        except Exception as exc:
+                            logger.warning("legacy sha lookup failed: %s", exc)
             if found is None:
                 e["reason"] = (
-                    "source row not found (changed or deleted since migration)"
+                    "source row not found (changed or deleted since migration, "
+                    "or sha-match needs the PG legacy source)"
                 )
                 still_missing.append(e)
                 continue
-            amount = None
-            for ac in spec["amount_cols"]:
-                if found.get(ac) is not None:
-                    amount = float(found[ac])
-                    if spec["amount_is_cents"]:
-                        amount = amount / 100.0
-                    break
-            ccy = found.get(spec["ccy_col"])
+            amount, ccy = _row_amount(found, spec)
             rid = jid or next(
                 (str(found[c]) for c in spec["id_cols"] if found.get(c) is not None),
                 None,
@@ -275,6 +408,20 @@ def repair_account(ccy: str) -> str:
     return f"MASTER-VAULT-REPAIR-{ccy}"
 
 
+def insert_account(cur, acct: str, account_type: str, name: str,
+                   ccy: str, balance_cents: int, vault_id, meta: str) -> None:
+    cur.execute(
+        INSERT_ACCOUNT_SQL,
+        (acct, name, purpose(account_type), ccy,
+         f"vault:{vault_id}" if vault_id else None, acct),
+    )
+    if balance_cents and (cur.rowcount or 0) > 0:
+        credits = balance_cents if balance_cents > 0 else 0
+        cur.execute(
+            INSERT_BALANCE_SQL, (acct, balance_cents, credits, acct)
+        )
+
+
 def main() -> int:
     if os.environ.get("RUNBOOK_DISABLE_JOURNAL_REPAIR_MASTER_VAULT") == "true":
         fail("runbook disabled by RUNBOOK_DISABLE_JOURNAL_REPAIR_MASTER_VAULT")
@@ -291,9 +438,8 @@ def main() -> int:
 
     execute = parameters.get("execute") is True
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
-    dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    if not dsn:
-        fail("KORENET_PG_CONNECTION_STRING is not configured")
+
+    import korenet_mssql
 
     packs = sorted(glob.glob(MIGRATION_PACK_GLOB), key=os.path.getmtime)
     if not packs:
@@ -309,19 +455,40 @@ def main() -> int:
         "migration pack %s — %d unpaired journal entries", pack_path, len(journal)
     )
 
-    conn = psycopg2.connect(dsn)
+    conn = korenet_mssql.connect()
     conn.autocommit = False
     crm_conn = None
+    pg_fabric = None
     crm_dsn = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
-    if crm_dsn:
-        crm_conn = psycopg2.connect(crm_dsn)
-        crm_conn.autocommit = False
-    conns = {"fabric": conn, "crm": crm_conn}
+    pg_dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if crm_dsn or pg_dsn:
+        import psycopg2
+
+        if crm_dsn:
+            crm_conn = psycopg2.connect(crm_dsn)
+            crm_conn.autocommit = False
+        if pg_dsn:
+            # Legacy fabric PG — read-only, only for byte-identical
+            # row_to_json sha lookups against the actual migration source.
+            pg_fabric = psycopg2.connect(pg_dsn)
+            pg_fabric.autocommit = True
+    conns = {"fabric": conn, "crm": crm_conn, "pg_fabric": pg_fabric}
     cur = conn.cursor()
     try:
-        # ── Phase 1: schema widen ─────────────────────────────────────────
+        # ── Phase 1: schema check/widen ───────────────────────────────────
         widened = []
-        for schema, table, col in WIDEN_SQL:
+        schema_notes = []
+        cur.execute(TABLE_EXISTS_SQL, ("ledger", "ledger_accounts"))
+        if cur.fetchone()[0]:
+            targets = [("ledger", "ledger_accounts", "vault_id"),
+                       ("ledger", "ledger_entries", "vault_id")]
+        else:
+            schema_notes.append(
+                "ledger.ledger_accounts absent post-cutover — accounts map to "
+                "ledger.accounts; widen check applies to ledger_entries only"
+            )
+            targets = [("ledger", "ledger_entries", "vault_id")]
+        for schema, table, col in targets:
             cur.execute(WIDTH_SQL, (schema, table, col))
             row = cur.fetchone()
             current = row[0] if row else None
@@ -330,8 +497,8 @@ def main() -> int:
             if current < VAULT_ID_TARGET_WIDTH:
                 if execute:
                     cur.execute(
-                        f"ALTER TABLE {schema}.{table} ALTER COLUMN {col} "
-                        f"TYPE varchar({VAULT_ID_TARGET_WIDTH})"
+                        f"ALTER TABLE [{schema}].[{table}] ALTER COLUMN "
+                        f"[{col}] nvarchar({VAULT_ID_TARGET_WIDTH}) NULL"
                     )
                 widened.append(
                     {
@@ -360,66 +527,24 @@ def main() -> int:
                         "correlationId": correlation_id,
                     }
                 )
-                cur.execute(
-                    INSERT_ACCOUNT_SQL,
-                    (
-                        acct,
-                        "VAULT",
-                        f"Vault {vault_id}",
-                        ccy,
-                        cents,
-                        cents,
-                        vault_id,
-                        meta,
-                        acct,
-                    ),
-                )
-                cur.execute(
-                    INSERT_ACCOUNT_SQL,
-                    (
-                        src,
-                        "SEED_PROVENANCE",
-                        f"Seed provenance {ccy}",
-                        ccy,
-                        -cents,
-                        -cents,
-                        None,
-                        meta,
-                        src,
-                    ),
-                )
+                insert_account(cur, acct, "VAULT", f"Vault {vault_id}",
+                               ccy, cents, vault_id, meta)
+                insert_account(cur, src, "SEED_PROVENANCE",
+                               f"Seed provenance {ccy}", ccy, -cents, None, meta)
                 ref = f"SEED-{vault_id}-{ccy}"
                 cur.execute(
                     INSERT_ENTRY_SQL,
                     (
-                        f"{ref}-CR",
-                        acct,
-                        "CREDIT",
-                        cents,
-                        ccy,
-                        cents,
-                        f"Seed credit {vault_id}",
-                        ref,
-                        ref,
-                        vault_id,
-                        meta,
+                        f"{ref}-CR", acct, "CREDIT", cents, ccy, cents,
+                        f"Seed credit {vault_id}", ref, ref, vault_id, meta,
                         f"{ref}-CR",
                     ),
                 )
                 cur.execute(
                     INSERT_ENTRY_SQL,
                     (
-                        f"{ref}-DR",
-                        src,
-                        "DEBIT",
-                        cents,
-                        ccy,
-                        -cents,
-                        f"Seed debit provenance {ccy}",
-                        ref,
-                        ref,
-                        None,
-                        meta,
+                        f"{ref}-DR", src, "DEBIT", cents, ccy, -cents,
+                        f"Seed debit provenance {ccy}", ref, ref, None, meta,
                         f"{ref}-DR",
                     ),
                 )
@@ -444,20 +569,9 @@ def main() -> int:
                         "correlationId": correlation_id,
                     }
                 )
-                cur.execute(
-                    INSERT_ACCOUNT_SQL,
-                    (
-                        acct,
-                        "MASTER_VAULT_REPAIR",
-                        f"Master vault repair contra {ccy}",
-                        ccy,
-                        0,
-                        0,
-                        None,
-                        meta,
-                        acct,
-                    ),
-                )
+                insert_account(cur, acct, "MASTER_VAULT_REPAIR",
+                               f"Master vault repair contra {ccy}",
+                               ccy, 0, None, meta)
 
         for e in journal:
             amount = e.get("amount")
@@ -501,52 +615,22 @@ def main() -> int:
                 }
             )
             # migrated source account + master-vault repair leg, balanced pair
+            insert_account(cur, src_acct, "MIGRATED_SOURCE",
+                           f"Migrated source {jid}", ccy, 0, None, meta)
             cur.execute(
-                INSERT_ACCOUNT_SQL,
+                INSERT_ENTRY_SQL,
                 (
-                    src_acct,
-                    "MIGRATED_SOURCE",
-                    f"Migrated source {jid}",
-                    ccy,
-                    0,
-                    0,
-                    None,
-                    meta,
-                    src_acct,
+                    f"{ref}-CR", src_acct, "CREDIT", cents, ccy, cents,
+                    f"Repair credit for unpaired journal {jid}", ref, ref,
+                    None, meta, f"{ref}-CR",
                 ),
             )
             cur.execute(
                 INSERT_ENTRY_SQL,
                 (
-                    f"{ref}-CR",
-                    src_acct,
-                    "CREDIT",
-                    cents,
-                    ccy,
-                    cents,
-                    f"Repair credit for unpaired journal {jid}",
-                    ref,
-                    ref,
-                    None,
-                    meta,
-                    f"{ref}-CR",
-                ),
-            )
-            cur.execute(
-                INSERT_ENTRY_SQL,
-                (
-                    f"{ref}-DR",
-                    repair_account(ccy),
-                    "DEBIT",
-                    cents,
-                    ccy,
-                    -cents,
-                    f"Master-vault repair debit for journal {jid}",
-                    ref,
-                    ref,
-                    None,
-                    meta,
-                    f"{ref}-DR",
+                    f"{ref}-DR", repair_account(ccy), "DEBIT", cents, ccy,
+                    -cents, f"Master-vault repair debit for journal {jid}",
+                    ref, ref, None, meta, f"{ref}-DR",
                 ),
             )
             repaired += 1
@@ -554,10 +638,10 @@ def main() -> int:
         # ── Phase 3b: resolve "unrepairable" rows from live source rows ───
         # The migration transform only read `amount`/`debit`/`credit` field
         # names — the source rows carry the value under their own columns
-        # (balance_cents, Amount, utilized_amount, amount_usd, ...). Re-read
-        # the row and take the real amount; master vault still posts the
-        # offsetting leg. Nothing is fabricated: no source amount → stays
-        # unrepairable.
+        # (balance snapshots, Amount, utilized_amount, amount_usd, ...).
+        # Re-read the row and take the real amount; master vault still posts
+        # the offsetting leg. Nothing is fabricated: no source amount →
+        # stays unrepairable.
         resolved_via_source = 0
         resolved_zero = []
         if unrepairable:
@@ -602,66 +686,25 @@ def main() -> int:
                             "resolvedCurrency": ccy,
                         }
                     )
-                    cur.execute(
-                        INSERT_ACCOUNT_SQL,
-                        (
-                            repair_account(ccy),
-                            "MASTER_VAULT_REPAIR",
-                            f"Master vault repair contra {ccy}",
-                            ccy,
-                            0,
-                            0,
-                            None,
-                            meta,
-                            repair_account(ccy),
-                        ),
-                    )
-                    cur.execute(
-                        INSERT_ACCOUNT_SQL,
-                        (
-                            src_acct,
-                            "MIGRATED_SOURCE",
-                            f"Migrated source {jid}",
-                            ccy,
-                            0,
-                            0,
-                            None,
-                            meta,
-                            src_acct,
-                        ),
-                    )
+                    insert_account(cur, repair_account(ccy), "MASTER_VAULT_REPAIR",
+                                   f"Master vault repair contra {ccy}",
+                                   ccy, 0, None, meta)
+                    insert_account(cur, src_acct, "MIGRATED_SOURCE",
+                                   f"Migrated source {jid}", ccy, 0, None, meta)
                     cur.execute(
                         INSERT_ENTRY_SQL,
                         (
-                            f"{ref}-CR",
-                            src_acct,
-                            "CREDIT",
-                            cents,
-                            ccy,
-                            cents,
+                            f"{ref}-CR", src_acct, "CREDIT", cents, ccy, cents,
                             f"Repair credit for unpaired journal {jid} (source-resolved)",
-                            ref,
-                            ref,
-                            None,
-                            meta,
-                            f"{ref}-CR",
+                            ref, ref, None, meta, f"{ref}-CR",
                         ),
                     )
                     cur.execute(
                         INSERT_ENTRY_SQL,
                         (
-                            f"{ref}-DR",
-                            repair_account(ccy),
-                            "DEBIT",
-                            cents,
-                            ccy,
-                            -cents,
-                            f"Master-vault repair debit for journal {jid}",
-                            ref,
-                            ref,
-                            None,
-                            meta,
-                            f"{ref}-DR",
+                            f"{ref}-DR", repair_account(ccy), "DEBIT", cents, ccy,
+                            -cents, f"Master-vault repair debit for journal {jid}",
+                            ref, ref, None, meta, f"{ref}-DR",
                         ),
                     )
                 resolved_via_source += 1
@@ -686,13 +729,17 @@ def main() -> int:
     conn.close()
     if crm_conn:
         crm_conn.close()
+    if pg_fabric:
+        pg_fabric.close()
 
     result = {
         "status": "COMPLETED" if execute else "DRY_RUN",
         "runbookId": RUNBOOK_ID,
         "correlationId": correlation_id,
+        "dataAuthority": "mssql-azure-sql",
         "migrationPack": os.path.basename(pack_path),
         "schemaWidened": widened,
+        "schemaNotes": schema_notes,
         "vaultGapPairsPosted": vault_pairs_posted if execute else 0,
         "vaultGapsDetected": len(gaps),
         "unpairedEntries": len(journal),
