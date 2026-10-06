@@ -750,10 +750,10 @@ def _flush(sql_conn, tgt_schema, tgt_table, tcols_order, insert_rows, result):
     marks = ", ".join("?" for _ in tcols_order)
     sql = f"INSERT INTO [{tgt_schema}].[{tgt_table}] ({col_list}) VALUES ({marks})"
     ins_cur = sql_conn.cursor()
-    try:
-        ins_cur.fast_executemany = True
-    except Exception:
-        pass
+    # fast_executemany stays OFF: its bulk path infers parameter types from the
+    # first row and mis-binds datetimeoffset/date mixes (observed as a phantom
+    # 22008 Datetime field overflow on rows that insert cleanly one-by-one).
+    # Plain executemany is slower but binds correctly.
     try:
         ins_cur.executemany(sql, insert_rows)
     except Exception as e:
@@ -936,9 +936,23 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
             if is_settlement:
                 # instruction_pk via canonical_payment uetr -> payment_instructions;
                 # internal escrow-dispatched settlements carry the instruction's
-                # UETR in end_to_end_id instead (uetr is NULL there)
-                uetr = str(row.get("uetr") or row.get("end_to_end_id") or "")
-                ins_pk = ctx["keymaps"].get("payments.payment_instructions", {}).get((uetr,))
+                # UETR in end_to_end_id instead (uetr is NULL there). The target
+                # uetr column is nvarchar(36) (ISO width), so over-length
+                # internal UETRs are stored truncated there but intact in
+                # end_to_end_id — try both maps against both source values.
+                pi_uetr = ctx["keymaps"].get("payments.payment_instructions", {})
+                pi_e2e = ctx["keymaps"].get(
+                    "payments.payment_instructions_by_e2e", {})
+                uetr = str(row.get("uetr") or "")
+                e2e = str(row.get("end_to_end_id") or "")
+                ins_pk = None
+                for k in (uetr, e2e):
+                    if not k:
+                        continue
+                    ins_pk = pi_uetr.get((k,)) or pi_e2e.get((k,))
+                    if ins_pk is not None:
+                        break
+                uetr = uetr or e2e
                 out["instruction_pk"] = ins_pk
                 if ins_pk is None:
                     exceptions.append({
@@ -1178,8 +1192,15 @@ def main() -> None:
             try:
                 ctx["keymaps"]["payments.payment_instructions"] = build_keymap(
                     sql_conn, "payments.payment_instructions", ["uetr"])
+                # uetr is nvarchar(36) (ISO width): over-length internal UETRs
+                # store truncated there but intact in end_to_end_id, so the
+                # settlement join needs both maps.
+                ctx["keymaps"]["payments.payment_instructions_by_e2e"] = (
+                    build_keymap(sql_conn, "payments.payment_instructions",
+                                 ["end_to_end_id"]))
             except Exception:
                 ctx["keymaps"]["payments.payment_instructions"] = {}
+                ctx["keymaps"]["payments.payment_instructions_by_e2e"] = {}
         if "SETTLEMENT_STATE" in domains:
             try:
                 cur = sql_conn.cursor()
@@ -1237,9 +1258,13 @@ def main() -> None:
                         ctx["keymaps"][spec["target"]] = build_keymap(
                             sql_conn, spec["target"], spec["naturalKey"])
                     if spec["target"] == "payments.payment_instructions":
-                        # settlements join on uetr — keep the map uetr-keyed
+                        # settlements join on uetr — keep the map uetr-keyed,
+                        # plus end_to_end_id for over-length internal UETRs
                         ctx["keymaps"][spec["target"]] = build_keymap(
                             sql_conn, spec["target"], ["uetr"])
+                        ctx["keymaps"][spec["target"] + "_by_e2e"] = (
+                            build_keymap(sql_conn, spec["target"],
+                                         ["end_to_end_id"]))
                     if spec["target"] == "settlement.bank_acknowledgements":
                         cur5 = sql_conn.cursor()
                         cur5.execute(
