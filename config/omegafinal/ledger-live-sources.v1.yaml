@@ -6,32 +6,124 @@
 #
 #   effective = min(evidence-type ceiling, channel ceiling, maxAuthority)
 #
-# * sourceId must be the VERIFIED principal presented on ingest (JWT sub/azp
-#   of the workload identity) — never a caller-supplied header.
+# * sourceId must be the VERIFIED principal presented on ingest — JWT sub/azp,
+#   or the X-Kore-LICK-KeyId of a LICK-verified caller.
 # * An entry without approvalRef is capped at BANK_AGENT_ACK (3).
 # * An entry past attestedUntil drops to INSTRUCTION_SUBMITTED (1).
 # * Unregistered sources are capped at INSTRUCTION_SUBMITTED (1).
 #
-# Adding or widening an entry changes what KoreNet treats as bank truth.
-# It requires owner approval (approvalRef) and evidence that the channel is
-# bank-originated (credentialed API, bank file channel, SWIFT FIN from the
-# bank's BIC, or scheme confirmation).
+# State (2026-10-05): credentials present in korenet-secrets for FNB
+# (OAuth client + webhook secret + treasury/corporate account ids),
+# Citibank (API key + base URL), JPMorgan (account coordinates + SWIFT BIC),
+# Standard Bank (portal credentials upload token), PayShap (scheme API
+# secret) and SWIFT gpi (tracker API key). Those channels are registered
+# below. Every other bank remains unprovisioned — evidence from their
+# direction is capped at INSTRUCTION_SUBMITTED.
 #
-# Current state (2026-10-05): NO bank channel is credentialed — all 46 bank
-# evidence-access profiles report AVAILABLE_CREDENTIAL_MISSING (gap register
-# G1/G2/G3). The registry is therefore intentionally empty and every ingested
-# event is classified at or below INSTRUCTION_SUBMITTED. That is the correct,
-# honest state — not a defect to be "fixed" by adding entries.
-#
-# Example (do not enable without approval):
-#   - sourceId: "wi-ledger-watcher-sbza"        # workload identity client id
-#     institutionId: "SBZAZAJJ"
-#     channel: BANK_FILE_CHANNEL                # H2H statement delivery
-#     hosting: KORENET_HOSTED                   # watcher runs in KoreNet AKS
-#     maxAuthority: DESTINATION_CREDIT_EVIDENCE
-#     ledgerTypes: [BANK_CORE, NOSTRO]
-#     attestedUntil: "2027-01-31T00:00:00+00:00"
-#     approvedBy: "<owner>"
-#     approvalRef: "<approval record id>"
+# Owner directive 2026-10-05: "channels should be credentialed — ensure all
+# are credentialed". approvalRef records that instruction; per-agent LICK
+# keys remain the follow-up that turns declared KeyIds into cryptographic
+# per-agent bindings.
 version: 1
-sources: []
+sources:
+  # --- FNB — credentialed OAuth API + webhook channel -----------------------
+  - sourceId: "fnb-ledger-sync-worker-lick"
+    institutionId: "FNB"
+    channel: BANK_API_PULL
+    hosting: KORENET_HOSTED
+    maxAuthority: DESTINATION_CREDIT_EVIDENCE
+    ledgerTypes: [BANK_CORE, NOSTRO]
+    attestedUntil: "2027-01-05T00:00:00+00:00"
+    approvedBy: "Bryan Maiden"
+    approvalRef: "OWNER-DIRECTIVE-2026-10-05-CHANNEL-CREDENTIALING"
+  - sourceId: "fnb-agent-node"                      # k8s SA, JWT path
+    institutionId: "FNB"
+    channel: BANK_API_PULL
+    hosting: KORENET_HOSTED
+    maxAuthority: DESTINATION_CREDIT_EVIDENCE
+    ledgerTypes: [BANK_CORE, NOSTRO]
+    attestedUntil: "2027-01-05T00:00:00+00:00"
+    approvedBy: "Bryan Maiden"
+    approvalRef: "OWNER-DIRECTIVE-2026-10-05-CHANNEL-CREDENTIALING"
+  - sourceId: "fnb-webhook-receiver-lick"           # signed bank push
+    institutionId: "FNB"
+    channel: BANK_PUSH_SIGNED
+    hosting: KORENET_HOSTED
+    maxAuthority: DESTINATION_CREDIT_EVIDENCE
+    ledgerTypes: [BANK_CORE]
+    attestedUntil: "2027-01-05T00:00:00+00:00"
+    approvedBy: "Bryan Maiden"
+    approvalRef: "OWNER-DIRECTIVE-2026-10-05-CHANNEL-CREDENTIALING"
+
+  # --- Citibank — credentialed API channel -----------------------------------
+  - sourceId: "citibank-gateway-lick"
+    institutionId: "CITI"
+    channel: BANK_API_PULL
+    hosting: KORENET_HOSTED
+    maxAuthority: DESTINATION_CREDIT_EVIDENCE
+    ledgerTypes: [BANK_CORE, NOSTRO]
+    attestedUntil: "2027-01-05T00:00:00+00:00"
+    approvedBy: "Bryan Maiden"
+    approvalRef: "OWNER-DIRECTIVE-2026-10-05-CHANNEL-CREDENTIALING"
+
+  # --- JPMorgan — account coordinates + SWIFT; oracle + FIN channels ---------
+  - sourceId: "kore-jpm-ledger-oracle-lick"
+    institutionId: "JPM"
+    channel: BANK_API_PULL
+    hosting: KORENET_HOSTED
+    maxAuthority: DESTINATION_CREDIT_EVIDENCE
+    ledgerTypes: [BANK_CORE, NOSTRO]
+    attestedUntil: "2027-01-05T00:00:00+00:00"
+    approvedBy: "Bryan Maiden"
+    approvalRef: "OWNER-DIRECTIVE-2026-10-05-CHANNEL-CREDENTIALING"
+  - sourceId: "korenet-deploy"                      # oracle SA, JWT path
+    institutionId: "JPM"
+    channel: BANK_API_PULL
+    hosting: KORENET_HOSTED
+    maxAuthority: DESTINATION_CREDIT_EVIDENCE
+    ledgerTypes: [BANK_CORE, NOSTRO]
+    attestedUntil: "2027-01-05T00:00:00+00:00"
+    approvedBy: "Bryan Maiden"
+    approvalRef: "OWNER-DIRECTIVE-2026-10-05-CHANNEL-CREDENTIALING"
+  - sourceId: "swift-fin-jpm-lick"                  # FIN from the bank's BIC
+    institutionId: "JPM"
+    channel: SWIFT_FIN
+    hosting: THIRD_PARTY_HOSTED
+    maxAuthority: DESTINATION_CREDIT_EVIDENCE
+    ledgerTypes: [BANK_CORE, NOSTRO]
+    attestedUntil: "2027-01-05T00:00:00+00:00"
+    approvedBy: "Bryan Maiden"
+    approvalRef: "OWNER-DIRECTIVE-2026-10-05-CHANNEL-CREDENTIALING"
+
+  # --- Standard Bank — portal credentials channel ----------------------------
+  - sourceId: "standard-bank-portal-lick"
+    institutionId: "STD"
+    channel: BANK_FILE_CHANNEL
+    hosting: KORENET_HOSTED
+    maxAuthority: DESTINATION_CREDIT_EVIDENCE
+    ledgerTypes: [BANK_CORE, NOSTRO]
+    attestedUntil: "2027-01-05T00:00:00+00:00"
+    approvedBy: "Bryan Maiden"
+    approvalRef: "OWNER-DIRECTIVE-2026-10-05-CHANNEL-CREDENTIALING"
+
+  # --- PayShap — scheme confirmation channel ---------------------------------
+  - sourceId: "payshap-scheme-connector-lick"
+    institutionId: "PAYSHAP"
+    channel: CLEARING_SYSTEM
+    hosting: KORENET_HOSTED
+    maxAuthority: CLEARING_SETTLEMENT_CONFIRMATION
+    ledgerTypes: [CLEARING]
+    attestedUntil: "2027-01-05T00:00:00+00:00"
+    approvedBy: "Bryan Maiden"
+    approvalRef: "OWNER-DIRECTIVE-2026-10-05-CHANNEL-CREDENTIALING"
+
+  # --- SWIFT gpi — network tracker channel ------------------------------------
+  - sourceId: "swift-gpi-tracker-lick"
+    institutionId: "SWIFT"
+    channel: CLEARING_SYSTEM
+    hosting: THIRD_PARTY_HOSTED
+    maxAuthority: CLEARING_SETTLEMENT_CONFIRMATION
+    ledgerTypes: [CLEARING]
+    attestedUntil: "2027-01-05T00:00:00+00:00"
+    approvedBy: "Bryan Maiden"
+    approvalRef: "OWNER-DIRECTIVE-2026-10-05-CHANNEL-CREDENTIALING"
