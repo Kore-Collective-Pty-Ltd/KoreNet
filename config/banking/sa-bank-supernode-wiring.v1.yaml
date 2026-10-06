@@ -49,7 +49,7 @@ nodes:
   fnb:
     nodes: [bankface.fnb, edge.fnb added � wait no]
     bic: FIRNZAJJ
-    connector: fnb_connector.py (statement connector registered; VERIFIED 2026-10-06: OAuth token OK from AKS — auth works; retrieveStatement/v1 returns HTTP 500 {"status":"FAILED"} — consistent with registry note that FNB accounts are not bound to the API credential profile; binding is bank-side)
+    connector: fnb_connector.py (statement connector registered; VERIFIED 2026-10-06T15:53Z: OAuth token OK + FIRST BANK-ORIGINATED STATEMENT PULLED — retrieveStatement/v1 returned valid statement STMT-63002389385-dad45713 (entries=0, C0/D0, 24h window) ingested to railsync; account binding resolved bank-side since earlier HTTP 500 diagnosis)
     subscription: fnb-supernode
     ledgerAccounts: [LEDGER-FIRNZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
