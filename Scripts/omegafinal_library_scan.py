@@ -36,6 +36,8 @@ PRUNE = {
 # Staging/mirror trees — copies of the repo, not canonical items. Scanned as
 # ARCHIVE (counted, not catalogued) so deduplication is explicit, not silent.
 EXCLUDED_TREES = {".acr", ".tmp-buildctx", "korenet-fresh", ".buildctx-executor"}
+# Build output anywhere in the tree is not catalog content.
+EXCLUDED_SEGMENTS = {"bin", "obj", "publish"}
 
 PATTERNS = [
     ("RUNBOOK", [r"(^|[\\/])rb_[^\\/]+\.py$", r"runbook", r"Runbook"]),
@@ -116,6 +118,8 @@ def main():
                 continue
             if rel.split("/", 1)[0] in EXCLUDED_TREES:
                 stats["archive_files"] += 1
+                continue
+            if EXCLUDED_SEGMENTS & set(rel.split("/")):
                 continue
             try:
                 st = os.stat(full)
