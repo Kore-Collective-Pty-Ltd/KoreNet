@@ -46,19 +46,39 @@ ONCHAIN_RTN = {
 
 
 def load_rtn_index() -> dict:
-    """Authoritative RTN mesh -> {bic: node} for per-leg route resolution."""
+    """Authoritative RTN mesh -> {bic: [nodes]} for per-leg route resolution.
+    A BIC can be shared by group entities (e.g. FNB and RMB both carry
+    FIRNZAJJ) so the index keeps every candidate node."""
     if not RTN_ROUTES_PATH.is_file():
         return {}
     doc = json.loads(RTN_ROUTES_PATH.read_text(encoding="utf-8"))
-    return {n["bic"]: n for n in doc.get("nodes", []) if n.get("bic")}
+    index: dict[str, list] = {}
+    for n in doc.get("nodes", []):
+        if n.get("bic"):
+            index.setdefault(n["bic"], []).append(n)
+    return index
 
 
 def rtn_for(leg: dict, rtn_index: dict) -> dict:
     """Resolve a leg's destination RTN (regional transit node) by BIC.
+    Shared-BIC groups are disambiguated on the leg's declared bank name.
     Bank legs with no resolvable node are marked UNROUTED — the disbursement
     runbook fails closed on that state rather than guessing a route."""
     bic = leg.get("bic")
-    node = rtn_index.get(bic) if bic else None
+    candidates = rtn_index.get(bic, []) if bic else []
+    node = None
+    if candidates:
+        bank = str(leg.get("bank", "")).lower()
+        node = next(
+            (
+                n
+                for n in candidates
+                if str(n.get("corridorBank", "")).lower() in bank
+                or str(n.get("koreNetBankSlug", "")).lower() in bank
+                or str(n.get("bankKey", "")).lower().replace("_", " ") in bank
+            ),
+            candidates[0],
+        )
     if node:
         return {
             "rtnState": "ROUTED",
