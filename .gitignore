@@ -150,6 +150,7 @@ kn-purge/
 # Local environment and operational state; never commit.
 .env
 .buildctx-executor/
+.build-*/
 run-artifacts/
 
 # Case-collision guard for lowercase scripts/ now lives in

@@ -37,13 +37,30 @@ def _hash(record: Dict[str, Any]) -> str:
 class _MssqlSink:
     """Optional durable sink into arena.AuditEvents (created by migration)."""
 
+    _TOKEN_SCOPE = "https://database.windows.net/.default"
+    _ACCESS_TOKEN_ATTR = 1256  # SQL_COPT_SS_ACCESS_TOKEN
+
     def __init__(self, dsn: str) -> None:
         self._dsn = dsn
 
-    def write(self, record: Dict[str, Any]) -> None:
+    def _connect(self):
         import pyodbc  # noqa: WPS433 — optional runtime dep
 
-        with pyodbc.connect(self._dsn, timeout=5) as conn:
+        low = self._dsn.lower()
+        if any(k in low for k in ("authentication=", "uid=", "user id=", "pwd=", "password=")):
+            return pyodbc.connect(self._dsn, timeout=5)
+        # Bare DSN: authenticate with a Workload Identity token (access-token attr).
+        import struct
+
+        from azure.identity import DefaultAzureCredential  # noqa: WPS433
+
+        token = DefaultAzureCredential().get_token(self._TOKEN_SCOPE).token
+        raw = token.encode("utf-16-le")
+        attrs = {self._ACCESS_TOKEN_ATTR: struct.pack(f"<I{len(raw)}s", len(raw), raw)}
+        return pyodbc.connect(self._dsn, timeout=5, attrs_before=attrs)
+
+    def write(self, record: Dict[str, Any]) -> None:
+        with self._connect() as conn:
             conn.execute(
                 "INSERT INTO arena.AuditEvents "
                 "(AuditId, Seq, TimestampUtc, Actor, Action, Target, Reason, "
