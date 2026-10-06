@@ -295,6 +295,8 @@ COPY RTGSConnector.Module/k8s.yaml ./RTGSConnector.Module/k8s.yaml
 COPY Scripts/rb_bofa_prologis_edge_converge_001.py ./Scripts/rb_bofa_prologis_edge_converge_001.py
 COPY Scripts/rb_standardbank_edge_letsencrypt_001.py ./Scripts/rb_standardbank_edge_letsencrypt_001.py
 COPY Scripts/execute_pnr_golive_route_repair_20260612.py Scripts/rb_fnb_kore_collective_account_pair_sync_001.py Scripts/rb_all_account_unification_orchestrator_001.py ./Scripts/
+FROM scratch AS runtime-payload-4
+WORKDIR /payload
 COPY Scripts/rb_prologis_tenant_provision_001.py ./Scripts/rb_prologis_tenant_provision_001.py
 COPY Scripts/rb_standardbank_credential_identity_provision_001.py ./Scripts/rb_standardbank_credential_identity_provision_001.py
 COPY Scripts/rb_investec_pb_secret_provision_001.py ./Scripts/rb_investec_pb_secret_provision_001.py
@@ -553,6 +555,7 @@ COPY manifests/ledger-live-bridge.desired-state.json ./manifests/ledger-live-bri
 COPY --from=runtime-payload /payload/ ./
 COPY --from=runtime-payload-2 /payload/ ./
 COPY --from=runtime-payload-3 /payload/ ./
+COPY --from=runtime-payload-4 /payload/ ./
 
 RUN test -s dist/index.js \
   && test -s dist/ncdSidecarRepairRunbook.js \
