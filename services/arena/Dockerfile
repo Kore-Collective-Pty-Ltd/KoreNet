@@ -4,9 +4,10 @@ RUN dpkg -i /tmp/packages-microsoft-prod.deb \
 	&& apt-get update \
 	&& ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 unixodbc \
 	&& rm -rf /var/lib/apt/lists/* /tmp/packages-microsoft-prod.deb
+# Build context is the repository root (estate CI: docker build -f <Dockerfile> .).
 WORKDIR /app
-COPY requirements.txt .
+COPY services/arena/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY arena ./arena
+COPY services/arena/arena ./arena
 EXPOSE 8080
 CMD ["uvicorn", "arena.app:app", "--host", "0.0.0.0", "--port", "8080"]
