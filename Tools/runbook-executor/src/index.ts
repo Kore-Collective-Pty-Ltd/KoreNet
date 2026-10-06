@@ -5322,6 +5322,66 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the nostro pairing and beneficiary onboarding. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
   },
   {
+    runbookId: 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001',
+    title: 'Investec Nostro 50023258486 to Standard Bank BW Maiden ZAR 7,777,777.77 via SAMOS',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_ZAR7777777', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['sourceVaultId', 'sourceNostroAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the nostro pairing and BEN-SBZA-10277185279 onboarding. Repeat of the 2026-10-02 instruction (prior UETR 1819cd40-a549-476f-80c3-d62dbfe42683). Settlement stack: ledger sync -> USETTLE -> RTN (bank-standard-bank-southafricanorth) -> QGM anchor. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
+    runbookId: 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001',
+    title: 'Investec Nostro 50023258486 to Capitec Kore Collective ZAR 7,777,777.77 via SAMOS',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_CAPITEC_KORE_COLLECTIVE_ZAR7777777', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['sourceVaultId', 'sourceNostroAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the nostro pairing and beneficiary onboarding. Destination is the Kore Collective Capitec sovereign treasury account SOV-CABLZAJJ-1560706447 — distinct from RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001 (FNB 63193789155). Settlement stack: ledger sync -> USETTLE -> RTN (bank-capitec-southafricanorth) -> QGM anchor. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
+    runbookId: 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001',
+    title: 'Investec Nostro 50023258486 to FNB BW Maiden ZAR 7,777,777.77 via SAMOS',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_FNB_BW_MAIDEN_ZAR7777777', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['sourceVaultId', 'sourceNostroAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the nostro pairing and BEN-FNB-63143136273 onboarding. Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth) -> QGM anchor. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
     runbookId: 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001',
     title: 'Citibank USD Treasury to Media Law Group IOLTA at Bank of America USD 7,777,777.77 via Fedwire',
     registered: true,
@@ -12481,6 +12541,9 @@ function createMcpServer(): McpServer {
       || runbookId === 'sovereign-liquidity-production-deploy-v1'
       || runbookId === 'RB-MTLS-ROTATE-001'
       || runbookId === 'RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001'
+      || runbookId === 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001'
+      || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
+      || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
       || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
       || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
       || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001'
@@ -12502,6 +12565,9 @@ function createMcpServer(): McpServer {
         'RB-MASTER-VAULT-SYNC-001': 'Scripts/master_vault_hydrate_topology.py',
         'RB-PAYROLL-VAULT-PREFUND-MULTI-001': 'Scripts/execute_payroll_vault_prefund_multi_001_runbook.py',
         'RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001': 'Scripts/rb_investec_kore_collective_samos_001.py',
+        'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_investec_sbsa_bw_maiden_samos_001.py',
+        'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001': 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
+        'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
         'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001': 'Scripts/rb_citi_bofa_mlg_iolta_001.py',
         'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001': 'Scripts/rb_kcsa_usdt_erc20_withdraw_001.py',
         'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
@@ -12521,7 +12587,10 @@ function createMcpServer(): McpServer {
         const moving = runbookId === 'RB-BLOCK07-SOVEREIGN-CEREMONY-001'
           || runbookId === 'RB-CSRB-DISBURSEMENT-001'
           || runbookId === 'RB-CSRB-INSTRUCTION-POSTING-001'
-          || runbookId === 'RB-CSRB-PAIRED-WALLET-FUNDING-001';
+          || runbookId === 'RB-CSRB-PAIRED-WALLET-FUNDING-001'
+          || runbookId === 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001'
+          || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
+          || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001';
         await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
         });

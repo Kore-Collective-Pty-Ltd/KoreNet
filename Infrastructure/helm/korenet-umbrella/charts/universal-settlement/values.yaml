@@ -2,7 +2,7 @@ replicaCount: 3
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   tag: "77.7.7"
-  digest: "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f"
+  digest: "sha256:da9b695f11a266fbc1ff91e0682b79079fa154ed2f970d020c060a8df5da6f6a"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -41,6 +41,18 @@ env:
         key: KORE_LICK_HMAC_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
+  # Post WO-2026-1005 cutover: AddTreasurySaInfrastructure fails closed without
+  # a SqlServerConnection. Present in korenet-sql-connection on both clusters.
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-sql-connection
+        key: KORENET_SQL_CONNECTION_STRING
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-sql-connection
+        key: KORENET_SQL_CONNECTION_STRING
   # Escrow lock/anchor wiring — /api/universal/settlement fails closed without these.
   # Anchor endpoint is served by KoreNet.API itself (api/korechain/v1/anchor).
   - name: KoreChain__Endpoint

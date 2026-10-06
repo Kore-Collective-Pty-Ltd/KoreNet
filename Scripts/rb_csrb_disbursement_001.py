@@ -61,7 +61,7 @@ _SKIP_MARKERS = ("MERGED-INTO-", "COMPUTED:", "BENJII-DETERMINED", "%")
 # destination bank agent's evidence callback (/api/settlement/callback/rtn)
 # resolves each leg back to its instruction. uuid5 is stable across replays:
 # same allocation + correlation -> same UETR.
-RTN_UETR_NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://korenet.cloud/rtn/csrv")
+RTN_UETR_NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://korenet.cloud/rtn/csrb")
 
 # Recognised settlement-currency codes. Compound register strings like
 # "USD declared, paid MVR as koregrants" settle on the LEADING code; a leading
