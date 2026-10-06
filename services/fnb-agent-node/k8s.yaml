@@ -230,6 +230,14 @@ spec:
                   name: fnb-agent-node-secrets
                   key: iciWebhookSecret
                   optional: true
+            - name: UNIVERSAL_SETTLEMENT_URL
+              value: "http://universal-settlement.korenet.svc.cluster.local"
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: rtnCallbackToken
+                  optional: true
           volumeMounts:
             - name: tmp
               mountPath: /tmp
@@ -241,15 +249,18 @@ spec:
           resources:
             requests:
               cpu: "50m"
-              memory: "160Mi"
+              memory: "256Mi"
             limits:
               cpu: "500m"
-              memory: "512Mi"
+              memory: "1Gi"
           startupProbe:
+            # Two uvicorn workers re-import the full azure.* surface; on
+            # CPU-throttled nodes the import burst exceeds 60s, so the startup
+            # budget is generous. Liveness/readiness stay tight after boot.
             httpGet:
               path: /health/live
               port: http
-            failureThreshold: 12
+            failureThreshold: 36
             periodSeconds: 5
           livenessProbe:
             httpGet:
