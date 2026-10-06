@@ -21,6 +21,7 @@ quarantined, not assigned a random id that would let the same payment post twice
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import uuid
@@ -235,6 +236,30 @@ def raw_payload_hash(raw: Mapping[str, Any]) -> str:
 
 def canonical_hash(canonical: Mapping[str, Any]) -> str:
     return schemas.payload_hash(canonical)
+
+
+_ENVELOPE_FIELDS = ("correlationId", "externalReference", "eventTimestamp")
+
+
+def _same_bank_observation(
+    stored: Mapping[str, Any], presented: Mapping[str, Any]
+) -> bool:
+    """True when two canonicals agree on every bank-truth field.
+
+    The transport envelope (correlationId, externalReference, eventTimestamp)
+    is excluded: it annotates delivery, it is not bank-stated economic content.
+    A redelivery differing only in the envelope is the same observation —
+    a duplicate, not an integrity conflict.
+    """
+    stored_projection = {k: v for k, v in stored.items() if k not in _ENVELOPE_FIELDS}
+    presented_projection = {
+        k: v for k, v in presented.items() if k not in _ENVELOPE_FIELDS
+    }
+    # Serialise both sides so a jsonb-decoded stored row (all strings) compares
+    # equal to a native canonical (Decimal / date / datetime values).
+    return schemas.canonical_json(stored_projection) == schemas.canonical_json(
+        presented_projection
+    )
 
 
 def reconcile(
@@ -564,7 +589,8 @@ class LedgerStore:
                 return {"shadowId": row[0], "duplicate": False, "conflict": False}
 
             cur.execute(
-                "SELECT shadow_id, ledger_state, reconciliation_state, canonical_sha256 "
+                "SELECT shadow_id, ledger_state, reconciliation_state, canonical_sha256, "
+                "canonical_payload "
                 "FROM railsync.bank_shadow_ledger WHERE idempotency_key = %s",
                 (idempotency_key,),
             )
@@ -575,15 +601,31 @@ class LedgerStore:
         # DIFFERENT amount, currency or direction, that is a bank-side data
         # integrity break — not a benign redelivery — and suppressing it silently
         # would hide the very discrepancy reconciliation exists to find.
-        conflict = existing[3] != canonical_hash(canonical)
+        presented_hash = canonical_hash(canonical)
+        conflict = existing[3] != presented_hash
+        envelope_drift = False
+        if conflict:
+            # Transport envelope (correlationId, externalReference,
+            # eventTimestamp) is not bank truth. A redelivery that differs only
+            # in the envelope is the same bank observation re-annotated — a
+            # duplicate, not an integrity conflict. Rows stored before the
+            # envelope became deterministic (pre-7.9.14) hit exactly this path;
+            # the ledger is append-only so they cannot be rewritten.
+            stored_canonical = existing[4]
+            if isinstance(stored_canonical, str):
+                stored_canonical = json.loads(stored_canonical)
+            if _same_bank_observation(stored_canonical, canonical):
+                conflict = False
+                envelope_drift = True
         return {
             "shadowId": existing[0],
             "duplicate": True,
             "ledgerState": existing[1],
             "reconciliationState": existing[2],
             "conflict": conflict,
+            "envelopeDrift": envelope_drift,
             "storedCanonicalSha256": existing[3],
-            "presentedCanonicalSha256": canonical_hash(canonical),
+            "presentedCanonicalSha256": presented_hash,
         }
 
     def record_sync_attempt(

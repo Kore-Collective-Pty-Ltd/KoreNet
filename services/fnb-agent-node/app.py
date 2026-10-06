@@ -535,10 +535,14 @@ async def ingest_ledger_event(
 
         # Already observed, identical content. Acknowledge without re-publishing
         # so no second downstream posting can be scheduled for the same event.
+        # envelopeDrift means the bank observation is identical but transport
+        # annotations differ — recorded at MEDIUM, not suppressed silently and
+        # not a CRITICAL integrity conflict.
         _log(
             correlation_id,
-            "INFO",
-            "duplicate bank event suppressed",
+            "MEDIUM" if stored.get("envelopeDrift") else "INFO",
+            "duplicate bank event suppressed"
+            + (" (envelope drift only)" if stored.get("envelopeDrift") else ""),
             shadowId=stored["shadowId"],
             idempotencyKey=idempotency_key[:16],
         )
