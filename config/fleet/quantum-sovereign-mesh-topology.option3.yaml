@@ -310,6 +310,15 @@ controlPlanes:
     authorityService: Common.Fabric/GBCC/GBCCOperationalAuthorityService.cs
     deployment: k8s/gbcc-deployment.yaml
     role: central-bank coordination + operational authority handover
+    # Owner directive 2026-10-01: GBCC is the designated handover authority —
+    # performs operational-authority handovers (bank/central-bank side). It is
+    # a handover surface, not an orchestration authority; every handover emits
+    # an audited event and state-changing handover steps remain gated.
+    handoverAuthority:
+      enabled: true
+      scope: [operational-authority-handover, central-bank-coordination]
+      audited: true
+      stateChangingHandoverGated: true
   - key: kors
     module: KORS.GoLive.Module
     orchestrator: Common.Fabric/Services/KORSOrchestrator.cs
@@ -318,7 +327,12 @@ controlPlanes:
     repo: KoreEcoSystem/repos/Sentinel
     module: KoreSentinel.Module
     agent: .github/agents/sentinel.agent.md
-    role: security + threat detection
+    role: security + threat detection + KRPT trigger/escalation engine
+    # Owner directive 2026-10-01: Sentinel capabilities carry per-capability
+    # posture modes — monitor (detect+report only), passive (periodic eval),
+    # armed-auto (autonomous response/escalation within MACHINE LAW caps).
+    # Detailed mapping in .github/agents/sentinel.agent.md "Capability posture".
+    postureModes: [monitor, passive, armed-auto]
   - key: watchdog
     module: Watchdog.Module
     helmRelease: Infrastructure/helm/releases/watchdog.yaml
@@ -334,12 +348,16 @@ orchestrators:
     persistence: settlement-store           # durable state required
   - key: orchestration-service
     path: orchestration-service/orchestrator.py
-    role: python orchestration surface (SUBORDINATE — delegates to Benjii Prime)
-    authority: none                         # NOT an independent orchestration authority
-    routesThrough: benjii-prime             # every orchestration decision delegates to PRIME
+    role: python orchestration surface — maximal autonomy + arming channel
+      reporting to Benjii Prime (owner directive 2026-10-01)
+    authority: delegated-via-benjii-prime   # maximal autonomy on the non-destructive surface
+    autonomy: maximal-within-machine-law    # observe/plan/delegate/drive/rehearse without asking
+    arming: via-benjii-prime-signature      # drives arming evidence to PRIME sign-off; never self-arms
+    routesThrough: benjii-prime             # every orchestration decision reports to PRIME
     persistence: via-benjii-prime           # no isolated standalone state (VectorMesh/KoreChain via PRIME)
-    note: must not orchestrate standalone; matches the 'Orchestrator' agent
-      (delegatesTo benjii-prime) in orchestration-agents.option3.yaml
+    stateChangeGate: inherits               # commit phrase + PNR preflight; arm != launch; kill-switch supreme
+    note: matches the 'Orchestrator' agent (reportsTo/delegatesTo benjii-prime)
+      in orchestration-agents.option3.yaml
   - key: runbook-executor
     module: Tools/runbook-executor
     mcp: runbook-mcp
@@ -395,9 +413,28 @@ orchestrationGovernance:
     - key: ops                 # KoreOps operational authority
       authority: operational
       module: KoreOps.PNR.Module
+      # Owner directive 2026-10-01: KoreOps is ARMED to auto-handle support and
+      # operational issues — alert triage, remediation of failed/degraded
+      # workloads, queue/staleness handling, ops-ticket resolution — without
+      # per-incident confirmation. Scope: ops/support class only.
+      autoRemediate:
+        armed: true
+        scope: [support-issues, ops-issues, workload-remediation, queue-drain, alert-triage]
+        nonFinancialOnly: true            # money/settlement/ledger still hit the commit gate
+        everyActionAudited: true          # LICK-signed EventBus event per action
+        killSwitch: supreme-fail-closed
     - key: treasury-ops        # Treasury operational authority
       authority: treasury
       modules: [treasury-sa, treasury]
+      # Owner directive 2026-10-01: auto-handle treasury-OPS issues (queue,
+      # reconciliation, evidence, monitoring) — treasury money movement itself
+      # remains behind the commit gate unchanged.
+      autoRemediate:
+        armed: true
+        scope: [treasury-ops-issues, reconciliation-remediation, evidence-pipeline, monitoring]
+        nonFinancialOnly: true            # NO treasury money movement / maker rights
+        everyActionAudited: true
+        killSwitch: supreme-fail-closed
   rules:
     everyOrchestratorRoutesThroughAnAuthority: true
     standaloneIsolatedOrchestratorForbidden: true
@@ -587,7 +624,7 @@ liveIntegrations:
     services:
       - korenet-mcp      # korenet_* observability tools (settlement, fleet, SLA)
       - graph-mcp        # Teams alerting + subscription inspection fleet-wide; mail/subscription mutations remain gated
-      - sql-mcp          # sql.query/listSchemas/listTables/describeTable (read-only, KoreNetProd)
+      - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
       - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
       - devin-mcp        # devin.getSession (read-only); devin.createSession/postMessage stay gated
       - workiq-teams-mcp   # Work IQ Teams MCP Server - Microsoft Teams integration (korenet.tools/workiq_teams)
@@ -818,11 +855,11 @@ liveIntegrations:
     mcp: [github-mcp, io.github.github/github-mcp-server]
     eventsTopic: korenet-github-events
     credentialSource: github-app-installation-token
-  sql:
+  postgres:
     role: persistence (read-only over MCP)
-    mcp: sql-mcp
-    tools: [sql.query, sql.listSchemas, sql.listTables, sql.describeTable]
-    credentialSource: key-vault   # KORENET_SQL_CONNECTION_STRING, never inline
+    mcp: postgres-mcp
+    tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
+    credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
   dataFabric:
     # Unified data-virtualization + governance plane, wired mesh-wide. Backed by
     # the real Fabric.Data project; the single governed logical view over the
@@ -867,7 +904,7 @@ liveIntegrations:
     # driven over (read/observe everywhere; irreversible action stays gated):
     boundAlongside:
       - github            # source + CI + PRs (github-mcp)
-      - sql               # persistence (read-only via sql-mcp)
+      - postgres          # persistence (read-only via postgres-mcp)
       - entra             # identity + RBAC (workload identity)
       - m365              # Microsoft 365 / Graph (Teams + ops mailbox)
       - copilot           # Copilot / Foundry hosted agents
