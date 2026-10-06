@@ -175,19 +175,22 @@ async function main() {
 
   // Liquidity provision surface: KUSDv2/KSOVv2 pair on the private factory.
   const factoryAbi = [
-    "function createPair(address tokenA, address tokenB) returns (address)",
-    "function getPair(address,address) view returns (address)",
+    "function createPair(string pairKey, string pairSymbol, address pairAdmin, address tokenA, address tokenB, uint16 feeBps) returns (address)",
+    "function pairByKeyHash(bytes32) view returns (address)",
   ];
   const factory = new ethers.Contract(ctx.deployed.PrivateKoreLiquidityFactory.address, factoryAbi, ctx.signer);
+  const pairKey = "KUSDv2/KSOVv2";
+  const keyHash = ethers.keccak256(ethers.toUtf8Bytes(pairKey));
   let pairAddress = null;
   if (!DRY_RUN) {
-    pairAddress = await factory.getPair(ctx.deployed.KoreStableV2.address, ctx.deployed.KoreSovereignV2.address);
+    pairAddress = await factory.pairByKeyHash(keyHash);
   }
   if (!pairAddress || pairAddress === ethers.ZeroAddress) {
-    calls.push(await sendTx(ctx, "createPair(KUSDv2,KSOVv2)",
-      factory.createPair(ctx.deployed.KoreStableV2.address, ctx.deployed.KoreSovereignV2.address)));
+    calls.push(await sendTx(ctx, "createPair(KUSDv2/KSOVv2)",
+      factory.createPair(pairKey, "KUSDv2-KSOVv2", ctx.admin,
+        ctx.deployed.KoreStableV2.address, ctx.deployed.KoreSovereignV2.address, 30)));
     if (!DRY_RUN) {
-      pairAddress = await factory.getPair(ctx.deployed.KoreStableV2.address, ctx.deployed.KoreSovereignV2.address);
+      pairAddress = await factory.pairByKeyHash(keyHash);
     }
   }
   console.log(`  pair KUSDv2/KSOVv2 @ ${pairAddress}`);

@@ -61,6 +61,22 @@ structlog.configure(
 logger = structlog.get_logger()
 
 
+async def assert_may_act(conn, action: str) -> None:
+    """Autonomy latch — FOR SHARE read on the caller's connection (asyncpg).
+
+    Standalone service: cannot import korenet_infrastructure at runtime, so the
+    check is implemented inline against the same kore_control.autonomy_latch
+    row. Fail-closed: no row or a non-ARMED state refuses the write. Call
+    inside conn.transaction() so the row lock holds for the write."""
+    row = await conn.fetchrow(
+        "SELECT state FROM kore_control.autonomy_latch WHERE id = 1 FOR SHARE"
+    )
+    if not row or str(row["state"]).upper() != "ARMED":
+        raise RuntimeError(
+            f"Refused '{action}': autonomy latch not ARMED"
+        )
+
+
 class FabricChannelManager:
     """Manages Hyperledger Fabric channels for microservice communication"""
 
@@ -595,9 +611,11 @@ class KoreNetFabricDatabaseService(database_service_pb2_grpc.DatabaseServiceServ
 
             # Then persist to traditional database
             async with self.pg_pool.acquire() as conn:
-                await conn.execute(
-                    """
-                    INSERT INTO korenet.transactions 
+                async with conn.transaction():
+                    await assert_may_act(conn, "fabric_create_transaction")
+                    await conn.execute(
+                        """
+                    INSERT INTO korenet.transactions
                     (id, amount, currency, sender_id, receiver_id, status, transaction_type, reference, description, metadata)
                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                     """,
@@ -687,8 +705,10 @@ class KoreNetFabricDatabaseService(database_service_pb2_grpc.DatabaseServiceServ
 
             # Store in PostgreSQL
             async with self.pg_pool.acquire() as conn:
-                await conn.execute(
-                    """
+                async with conn.transaction():
+                    await assert_may_act(conn, "fallback_create_transaction")
+                    await conn.execute(
+                        """
                     INSERT INTO korenet.transactions 
                     (id, amount, currency, sender_id, receiver_id, status, transaction_type, reference, description)
                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
