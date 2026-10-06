@@ -114,6 +114,27 @@ namespace KoreNet.API.Controllers
             return (object)new { total = byStatus.Sum(x => x.count), last24h, byStatus };
         }, "fabric_ledger");
 
+        // ======================== SWIFT ========================
+
+        /// <summary>GET /api/v1/swift/status</summary>
+        [HttpGet("/api/v1/swift/status")]
+        public Task<IActionResult> SwiftStatus(CancellationToken ct) => GuardedAsync(async () =>
+        {
+            var totalBics = await _db.SwiftBicConfigurations.CountAsync(ct);
+            var activeBics = await _db.SwiftBicConfigurations.CountAsync(b => b.IsActive, ct);
+            var gpiTracked = await _db.SettlementTransactions.CountAsync(t => t.Uetr != null && t.Uetr != string.Empty, ct);
+            var inFlight = await _db.SettlementTransactions.CountAsync(t =>
+                t.Status != "Settled" && t.Status != "SETTLED" && t.Status != "Completed"
+                && t.Status != "Failed" && t.Status != "FAILED", ct);
+            return (object)new
+            {
+                configuredBics = totalBics,
+                activeBics,
+                gpiTrackedPayments = gpiTracked,
+                inFlightSettlements = inFlight
+            };
+        }, "swift_registry");
+
         // ======================== Crypto ========================
 
         /// <summary>GET /api/v1/crypto/treasury</summary>
