@@ -65,3 +65,5 @@ notes: >-
   is a no-op. Rows are ledger records of emitted instructions: no bank
   transmission, no spendable balance, settlement remains a downstream stage.
   Amounts exceeding DECIMAL(18,2) are skipped and reported, never truncated.
+  Posted metadata embeds the full instruction including destination RTN
+  (regional transit node / ONCHAIN rail) resolved at emission.
