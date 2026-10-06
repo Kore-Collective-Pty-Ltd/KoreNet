@@ -1,3 +1,9 @@
+// SUPERSEDED POST-CUTOVER (2026-10-06): this was a one-off PG-era
+// remediation job that ran inside the mcp-postgres pod against the
+// legacy fabric Postgres store. Its work is complete and migrated;
+// the MSSQL authority does not carry ledger.ledger_accounts.
+// Retained for audit history — do NOT re-run against the
+// post-cutover authority without a schema remap.
 // Repair: post REAL internal ledger movement for the two 7.777M owner-settle
 // escrows (and the R50 PayShap leg) whose VaultDebitSucceeded=true was a flag
 // with no ledger posting behind it.
