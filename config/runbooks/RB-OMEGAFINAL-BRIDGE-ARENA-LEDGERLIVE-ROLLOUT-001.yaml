@@ -1,7 +1,20 @@
 runbookId: RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001
 title: OMEGAFINAL Continental Bridge + Arena + Ledger Live Bridge Rollout
 version: "1.0.0"
-status: PROPOSED
+status: EXECUTED
+executedAt: "2026-10-06T00:55:00Z"
+executionEvidence: >-
+  Owner-confirmed via CONFIRM RUNBOOK EXECUTION phrase; PNR preflight READY
+  (armed, kill-switch clear). S01: 33/33 batches applied to KoreNetProd via
+  apply_sql.py (PARSEONLY then EXECUTE). S02: continental-bridge df84t and
+  arena df84u built+pushed to korenetsacr; PCF digest sha256:20fe9979 already
+  present. S03: continental-bridge 2/2 ready (KORENET_JWT_PUBLIC_KEY hydrated
+  from koreconfigsa/korenet-jwt-public-key into korenet-secrets). S04: PCF
+  rolled to 1.3.0, /readyz all checks true (MSSQL ledger store, 10 sources).
+  S05: arena rolled, /readyz all checks true. S06 smoke: bridge status 200
+  (37 connectors configured, 0 credentialed per G1-G3), arena status 401
+  fail-closed JWT_MISSING as designed, /ledger/health returns via /health
+  ledgerLive block.
 risk: CRITICAL
 registration:
   registered: true
