@@ -2431,7 +2431,11 @@ class TestInterceptorWithBankingRail:
         """Full pipeline with real banking rail dispatch."""
         dispatcher = RailDispatcher()
         dispatcher.initialize(
-            credentials={"client_id": "test", "client_secret": "test"},
+            credentials={
+                "client_id": "test",
+                "client_secret": "test",
+                "fail_gated_no_fallback": False,
+            },
             lick_variants=["LICK-OMNIVISION"],
             uv_variants=["UV-CORE"],
         )

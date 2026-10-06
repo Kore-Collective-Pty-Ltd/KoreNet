@@ -30,6 +30,22 @@ from .provenance import require_genuine_statement_source
 logger = logging.getLogger("ici.store")
 
 
+def assert_may_act(cur, action: str) -> None:
+    """Autonomy latch — FOR SHARE read on the caller's transaction.
+
+    Standalone service: cannot import korenet_infrastructure at runtime, so the
+    check is implemented inline against the same kore_control.autonomy_latch
+    row. Fail-closed: no row or a non-ARMED state refuses the write."""
+    cur.execute(
+        "SELECT state FROM kore_control.autonomy_latch WHERE id = 1 FOR SHARE"
+    )
+    row = cur.fetchone()
+    if not row or str(row[0]).upper() != "ARMED":
+        raise RuntimeError(
+            f"Refused '{action}': autonomy latch not ARMED"
+        )
+
+
 class InMemoryStore:
     """Process-local store (dev/test). Keyed on UETR (latest capture wins)."""
 
@@ -130,6 +146,7 @@ class PostgresStore:
         )
         with self._connect() as conn:
             with conn.cursor() as cur:
+                assert_may_act(cur, "inward_confirmation_upsert")
                 cur.execute(sql, params)
                 inserted = cur.rowcount == 1
             conn.commit()
