@@ -4,7 +4,6 @@ echo "Starting combined app settings & connection strings update via Azure CLI"
 
 RESOURCE_GROUP="korenet-prod"
 WEBAPP_NAME="korenetapi-prod"
-RABBITMQ_SECRET_URI="https://koreconfigsa.vault.azure.net/secrets/RabbitMQ-ConnectionString"
 
 echo "Fetching existing app settings & connection strings"
 EXISTING_APP_SETTINGS=$(az webapp config appsettings list --resource-group $RESOURCE_GROUP --name $WEBAPP_NAME --output json)
@@ -29,11 +28,4 @@ az webapp config appsettings set \
   --name $WEBAPP_NAME \
   --settings "${SETTINGS_ARRAY[@]}"
 
-echo "Updating RabbitMQ connection string"
-az webapp config connection-string set \
-  --resource-group $RESOURCE_GROUP \
-  --name $WEBAPP_NAME \
-  --connection-string-type Custom \
-  --settings RabbitMQ="@Microsoft.KeyVault(SecretUri=$RABBITMQ_SECRET_URI)"
-
-echo "Completed safely updating both App Settings and RabbitMQ Connection String"
+echo "Completed safely updating App Settings"
