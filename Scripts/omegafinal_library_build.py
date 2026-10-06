@@ -96,20 +96,28 @@ for r in registered:
             Tags=["registered", "runbook-executor"],
         )
     )
+def _norm_id(s):
+    return (s or "").lower().replace("_", "-")
+
+
 spec_ids = {
-    (r.get("runbookId") or r.get("runbookIdPattern", "")).lower() for r in registered
+    _norm_id(r.get("runbookId") or r.get("runbookIdPattern", ""))
+    for r in registered
 }
 for p in rb_scripts:
     nm = os.path.basename(p)[:-3]
-    if nm.lower() not in spec_ids:
+    if _norm_id(nm) not in spec_ids:
         rb_items.append(
             item("RUNBOOK", nm, p, Status="DISCOVERED_UNREGISTERED", Tags=["script"])
         )
 for p in rb_premium:
+    nm = os.path.basename(p)
+    if _norm_id(nm[:-3]) in spec_ids:
+        continue
     rb_items.append(
         item(
             "RUNBOOK",
-            os.path.basename(p),
+            nm,
             p,
             Status="DISCOVERED_UNREGISTERED",
             Tags=["premium-dir"],
@@ -315,6 +323,48 @@ la_items.append(
         CertificationStatus="DEPLOYED",
     )
 )
+for nm, loc in [
+    ("gapa-release-workflow", "australiaeast"),
+    ("la-drift-breach", "eastus"),
+    ("la-envelope-fail", "eastus"),
+    ("la-sentinel-halt", "eastus"),
+    ("la-settlement-stall", "eastus"),
+]:
+    la_items.append(
+        item(
+            "LOGIC_APP",
+            nm,
+            f"Azure:korenetprod/Microsoft.Logic/workflows/{nm}",
+            Status="DEPLOYED",
+            Runtime=f"Logic App Consumption ({loc})",
+            CertificationStatus="DEPLOYED",
+            Evidence=f"az resource list korenetprod 2026-10-06; connections pending ops auth (fail-closed)",
+        )
+    )
+la_items.append(
+    item(
+        "LOGIC_APP",
+        "korenet-orchestrations",
+        "Azure:korenetprod/Microsoft.Web/sites/korenet-orchestrations",
+        Status="DEPLOYED",
+        Runtime="Logic App Standard (workflowapp, eastus2)",
+        CertificationStatus="DEPLOYED",
+        Workflows=[
+            "ledger-event-trigger",
+            "regulator-pack-trigger",
+            "sentinel-escalation-trigger",
+            "cov29b-swift-workflow",
+            "sentinel-inbound-workflow",
+            "korenet-executor",
+            "korenet-containment",
+            "korenet-sentinel-playbook",
+            "korenet-compensation",
+            "korenet-compliance-approval",
+            "korenet-vault-security",
+        ],
+        Evidence="az rest sites/korenet-orchestrations/workflows 2026-10-06; 11 Enabled; connections fail-closed pending ops auth",
+    )
+)
 write_catalog("02_LOGIC_APPS", "logic-app-library.json", la_items)
 
 fn_items = [
@@ -325,7 +375,27 @@ fn_items = [
         Status="DEPLOYED",
         Runtime="functionapp,linux",
         CertificationStatus="DEPLOYED",
-    )
+    ),
+    item(
+        "AZURE_FUNCTION",
+        "korenet-canonical-func",
+        "Azure:korenetprod/Microsoft.Web/sites/korenet-canonical-func",
+        Status="DEPLOYED",
+        Runtime="functionapp,dotnet-isolated,net10,consumption eastus2",
+        CertificationStatus="DEPLOYED",
+        FunctionCount=63,
+        Evidence="az functionapp function list 2026-10-06; api-health POST verified live",
+    ),
+    item(
+        "AZURE_FUNCTION",
+        "korenet-ksscp-func",
+        "Azure:korenetprod/Microsoft.Web/sites/korenet-ksscp-func",
+        Status="DEPLOYED",
+        Runtime="functionapp,dotnet-isolated,net10,consumption eastus2",
+        CertificationStatus="DEPLOYED",
+        FunctionCount=13,
+        Evidence="az functionapp function list 2026-10-06; 13 Ksscp* functions registered",
+    ),
 ]
 fn_items += [
     item(

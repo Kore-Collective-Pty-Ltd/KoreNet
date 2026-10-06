@@ -1,18 +1,18 @@
 {
- "generated": "2026-10-05T21:13:55.954056+00:00",
+ "generated": "2026-10-06T08:58:47.008552+00:00",
  "schema": "omegafinal.library-index/v1",
  "root": "OMEGAFINAL-LIBRARY/",
  "catalogs": {
   "01_RUNBOOKS/runbook-library.json": {
-   "items": 537,
+   "items": 411,
    "note": "Executor registry is authoritative; repo scripts without registry entry are UNREGISTERED."
   },
   "02_LOGIC_APPS/logic-app-library.json": {
-   "items": 32,
+   "items": 42,
    "note": null
   },
   "03_AZURE_FUNCTIONS/azure-function-library.json": {
-   "items": 9,
+   "items": 11,
    "note": "Most 'functions' in repo are .NET modules/functions-as-code, not deployed Function Apps."
   },
   "04_KRPT_TRIGGERS/trigger-library.json": {
@@ -64,7 +64,7 @@
    "note": null
   },
   "20_TEST_PACKS/test-library.json": {
-   "items": 2669,
+   "items": 2675,
    "note": null
   },
   "21_EVALUATIONS/evaluation-library.json": {
@@ -76,7 +76,7 @@
    "note": null
   },
   "24_ARCHITECTURE/iac-library.json": {
-   "items": 7175,
+   "items": 7186,
    "note": null
   },
   "24_ARCHITECTURE/pipeline-library.json": {
@@ -88,7 +88,7 @@
    "note": "Snapshot 2026-09-29; 1553 deployments across namespaces."
   },
   "26_EVIDENCE/evidence-pack-index.json": {
-   "items": 84,
+   "items": 85,
    "note": "Evidence packs grouped by top directory; sovereign_evidence carries sealed attestations."
   },
   "27_BRIDGES/BRIDGE_GAP_ANALYSIS.json": {
@@ -112,5 +112,5 @@
    "note": null
   }
  },
- "totalItems": 13432
+ "totalItems": 13336
 }
