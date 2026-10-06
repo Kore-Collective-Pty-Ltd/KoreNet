@@ -433,6 +433,12 @@ class ABSAConnector(BankingRailConnector):
         ABSA joins the per-bank ledger pull. ABSA returns no opening balance,
         so it is derived exactly as ``closing - net(entries)``.
 
+        NOTE (Absa Access / OBIE): account-information reads on ABSA's real
+        channel are consent-gated — a PSU authorises an
+        ``account-access-consent`` once via SSO, after which the stored grant
+        authorises reads. ``client_credentials`` alone is not sufficient; the
+        consent grant must be established during bank onboarding.
+
         FAIL CLOSED: requires ``ABSA_CLIENT_ID`` / ``ABSA_CLIENT_SECRET``
         (sourced from Key Vault). Without them the account is skipped
         explicitly rather than producing empty events. A non-OK or malformed
@@ -469,8 +475,15 @@ class ABSAConnector(BankingRailConnector):
                 f"ABSA statement fetch failed for {account}: "
                 f"HTTP {tx.get('status_code')} — {tx.get('body')}"
             )
-        tx_data = (tx.get("body") or {}).get("data") or {}
-        entries = tx_data.get("transactions") if isinstance(tx_data, dict) else None
+        # Tolerate both a flat ``data`` envelope and the OBIE ``Data``
+        # envelope (``Data.Transaction`` / ``Data.Balance``).
+        tx_body = tx.get("body") or {}
+        tx_data = tx_body.get("data") or tx_body.get("Data") or {}
+        entries = (
+            (tx_data.get("transactions") or tx_data.get("Transaction"))
+            if isinstance(tx_data, dict)
+            else None
+        )
         if not isinstance(entries, list):
             raise ConnectionError(
                 f"ABSA transactions payload malformed for {account}"
@@ -483,9 +496,30 @@ class ABSAConnector(BankingRailConnector):
             raise ConnectionError(
                 f"ABSA balance fetch failed for {account}: HTTP {bal.get('status_code')}"
             )
-        bal_data = (bal.get("body") or {}).get("data") or {}
+        bal_body = bal.get("body") or {}
+        bal_data = bal_body.get("data") or bal_body.get("Data") or {}
         closing = bal_data.get("currentBalance")
         currency = str(bal_data.get("currency") or "ZAR").upper()
+        if closing is None:
+            # OBIE shape: {"Balance": [{"Type": "...", "Amount": {"Amount": "x", "Currency": "ZAR"}}]}
+            balances = bal_data.get("Balance")
+            if isinstance(balances, list):
+                for b in balances:
+                    if not isinstance(b, dict):
+                        continue
+                    b_type = str(b.get("Type") or "").upper()
+                    amt = b.get("Amount") or {}
+                    if b_type in (
+                        "CLOSINGAVAILABLE",
+                        "CLOSINGBOOKED",
+                        "INTERIMAVAILABLE",
+                        "INTERIMBOOKED",
+                        "EXPECTED",
+                        "FORWARDAVAILABLE",
+                    ) and isinstance(amt, dict):
+                        closing = amt.get("Amount")
+                        currency = str(amt.get("Currency") or currency).upper()
+                        break
         if closing is None:
             raise ConnectionError(
                 f"ABSA balance missing currentBalance for {account}"
@@ -494,10 +528,16 @@ class ABSAConnector(BankingRailConnector):
         # ABSA exposes no opening balance; derive it exactly as closing - net(entries).
         net = Decimal("0")
         for t in entries:
-            if not isinstance(t, dict) or t.get("amount") is None:
+            if not isinstance(t, dict):
+                continue
+            amt = t.get("amount") or t.get("TransactionAmount")
+            if isinstance(amt, dict):
+                amt = amt.get("Amount") or amt.get("amount")
+            if amt is None:
                 continue
             indicator = str(
                 t.get("creditDebitIndicator")
+                or t.get("CreditDebitIndicator")
                 or t.get("CdtDbtInd")
                 or t.get("side")
                 or t.get("type")
@@ -505,7 +545,7 @@ class ABSAConnector(BankingRailConnector):
                 or t.get("transactionType")
                 or ""
             ).upper()
-            signed = Decimal(str(t["amount"]))
+            signed = Decimal(str(amt))
             net += signed if indicator in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else -signed
         opening = Decimal(str(closing)) - net
 

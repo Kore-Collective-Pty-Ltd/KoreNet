@@ -249,21 +249,42 @@ def statement_from_api(
     for i, t in enumerate(raw_entries):
         if not isinstance(t, Mapping):
             continue
-        amount = _pick(t, "amount", "amountValue", "value", "Amt", "amt")
+        amount = _pick(
+            t, "amount", "amountValue", "value", "Amt", "amt", "TransactionAmount"
+        )
         if isinstance(amount, Mapping):
-            ccy = _pick(amount, "currency", "ccy")
-            amount = _pick(amount, "amount", "amountValue", "value")
+            ccy = _pick(amount, "currency", "ccy", "Currency")
+            amount = _pick(amount, "amount", "amountValue", "value", "Amount")
         else:
-            ccy = _pick(t, "currency", "amountCurrency", "ccy")
+            ccy = _pick(t, "currency", "amountCurrency", "ccy", "Currency")
         if amount is None:
             continue
         ind = str(
-            _pick(t, "creditDebitIndicator", "CdtDbtInd", "side", "type", "direction")
+            _pick(
+                t,
+                "creditDebitIndicator",
+                "CreditDebitIndicator",
+                "CdtDbtInd",
+                "side",
+                "type",
+                "direction",
+                "transactionType",
+            )
             or ""
         ).upper()
         side = "CREDIT" if ind in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else "DEBIT"
         value_date = str(
-            _pick(t, "valueDate", "value_date", "bookingDate", "ValDt", "date") or ""
+            _pick(
+                t,
+                "valueDate",
+                "value_date",
+                "bookingDate",
+                "BookingDateTime",
+                "ValueDateTime",
+                "ValDt",
+                "date",
+            )
+            or ""
         )
         entries.append(
             LedgerEntry(
@@ -276,6 +297,8 @@ def statement_from_api(
                         "id",
                         "AcctSvcrRef",
                         "ref",
+                        "TransactionReference",
+                        "TransactionId",
                     )
                     or f"ENTRY-{i}"
                 ),
@@ -284,11 +307,26 @@ def statement_from_api(
                 currency=str(ccy or currency).upper(),
                 value_date=value_date,
                 counterparty=str(
-                    _pick(t, "counterparty", "creditorName", "debtorName", "payee")
+                    _pick(
+                        t,
+                        "counterparty",
+                        "creditorName",
+                        "debtorName",
+                        "payee",
+                        "MerchantName",
+                    )
                     or ""
                 ),
                 remittance=str(
-                    _pick(t, "remittance", "description", "narrative", "RmtInf") or ""
+                    _pick(
+                        t,
+                        "remittance",
+                        "description",
+                        "narrative",
+                        "RmtInf",
+                        "TransactionInformation",
+                    )
+                    or ""
                 ),
                 uetr=_pick(t, "uetr", "UETR", "endToEndId"),
             )

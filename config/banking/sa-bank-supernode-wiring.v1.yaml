@@ -66,7 +66,7 @@ nodes:
     nodes: [korenet.bank-rail.absa, bankface.absa, edge.absa]
     ledgerAccount: LEDGER-ABSAZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: ABSAZAJJ
-    connector: absa_connector.py (registered ABSAZAJJXXX; fetch_statement implemented — fails closed on PENDING KV placeholders)
+    connector: absa_connector.py (registered ABSAZAJJXXX; fetch_statement implemented — fails closed on PENDING KV placeholders; live pull additionally needs Absa Access PSU consent grant via SSO, not client_credentials alone)
     subscription: absa-supernode
     status: CONNECTOR_PARTIAL
   nedbank:
