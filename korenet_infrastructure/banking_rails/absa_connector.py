@@ -424,3 +424,95 @@ class ABSAConnector(BankingRailConnector):
             "account_type": account_type,
             "message": body.get("message", "ABSA beneficiary validation"),
         }
+
+    def fetch_statement(self, account, *, since=None, until=None):
+        """Retrieve a normalised statement from the ABSA API Marketplace.
+
+        Composes ``GET {base}/accounts/{account}/transactions`` with
+        ``GET {base}/accounts/{account}/balance`` into a ``BankStatement`` so
+        ABSA joins the per-bank ledger pull. ABSA returns no opening balance,
+        so it is derived exactly as ``closing - net(entries)``.
+
+        FAIL CLOSED: requires ``ABSA_CLIENT_ID`` / ``ABSA_CLIENT_SECRET``
+        (sourced from Key Vault). Without them the account is skipped
+        explicitly rather than producing empty events. A non-OK or malformed
+        response raises so the puller records a pull error.
+        """
+        # Placeholder values pre-created in Key Vault so the CSI mount exists
+        # before real credentials arrive. Treated as unset — never attempt
+        # OAuth with placeholder material.
+        sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
+        if self._client_id in sentinels or self._client_secret in sentinels:
+            raise NotImplementedError(
+                "ABSA statement retrieval requires "
+                "ABSA_CLIENT_ID/ABSA_CLIENT_SECRET"
+            )
+        from decimal import Decimal
+        from urllib.parse import urlencode
+
+        from .bank_ledger_ingestion import statement_from_api
+
+        self._authenticate()
+        token = self._oauth_token or ""
+
+        params = {}
+        if since:
+            params["fromDate"] = str(since)[:10]
+        if until:
+            params["toDate"] = str(until)[:10]
+        query = f"?{urlencode(params)}" if params else ""
+        tx = self._http_get(
+            f"{ABSA_API_BASE}/accounts/{account}/transactions{query}", token=token
+        )
+        if not tx.get("ok"):
+            raise ConnectionError(
+                f"ABSA statement fetch failed for {account}: "
+                f"HTTP {tx.get('status_code')} — {tx.get('body')}"
+            )
+        tx_data = (tx.get("body") or {}).get("data") or {}
+        entries = tx_data.get("transactions") if isinstance(tx_data, dict) else None
+        if not isinstance(entries, list):
+            raise ConnectionError(
+                f"ABSA transactions payload malformed for {account}"
+            )
+
+        bal = self._http_get(
+            f"{ABSA_API_BASE}/accounts/{account}/balance", token=token
+        )
+        if not bal.get("ok"):
+            raise ConnectionError(
+                f"ABSA balance fetch failed for {account}: HTTP {bal.get('status_code')}"
+            )
+        bal_data = (bal.get("body") or {}).get("data") or {}
+        closing = bal_data.get("currentBalance")
+        currency = str(bal_data.get("currency") or "ZAR").upper()
+        if closing is None:
+            raise ConnectionError(
+                f"ABSA balance missing currentBalance for {account}"
+            )
+
+        # ABSA exposes no opening balance; derive it exactly as closing - net(entries).
+        net = Decimal("0")
+        for t in entries:
+            if not isinstance(t, dict) or t.get("amount") is None:
+                continue
+            indicator = str(
+                t.get("creditDebitIndicator")
+                or t.get("CdtDbtInd")
+                or t.get("side")
+                or t.get("type")
+                or t.get("direction")
+                or t.get("transactionType")
+                or ""
+            ).upper()
+            signed = Decimal(str(t["amount"]))
+            net += signed if indicator in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else -signed
+        opening = Decimal(str(closing)) - net
+
+        composed = {
+            "currency": currency,
+            "openingBalance": str(opening),
+            "closingBalance": str(closing),
+            "transactions": entries,
+        }
+        return statement_from_api(account, composed, default_currency="ZAR")
