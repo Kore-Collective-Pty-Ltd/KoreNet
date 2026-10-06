@@ -11,6 +11,11 @@ import pytest
 from korenet_infrastructure.banking_rails.absa_connector import ABSAConnector
 
 
+@pytest.fixture(autouse=True)
+def _clear_consent_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ABSA_ACCESS_TOKEN", raising=False)
+
+
 @pytest.fixture()
 def connector() -> ABSAConnector:
     return ABSAConnector()
@@ -233,3 +238,48 @@ def test_absa_registered_as_statement_connector() -> None:
     connector = dispatcher.get_connector("ABSAZAJJ")
     assert connector is not None
     assert dispatcher._has_statement_reader(connector)
+
+
+def test_fetch_statement_uses_consent_token_when_present(
+    connector: ABSAConnector, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A consent-issued ABSA_ACCESS_TOKEN authorises reads without
+    client_credentials — the Absa Access PSU grant is exercised through a
+    stored token, not through _authenticate()."""
+    monkeypatch.setenv("ABSA_ACCESS_TOKEN", "consent-issued-token")
+    connector._client_id = "PENDING"
+    connector._client_secret = "PENDING"
+
+    def fail_auth():  # must never be called — consent token bypasses OAuth
+        raise AssertionError("_authenticate called despite ABSA_ACCESS_TOKEN")
+
+    monkeypatch.setattr(connector, "_authenticate", fail_auth)
+    seen_tokens = []
+
+    def fake_get(url, token="", timeout=15):
+        seen_tokens.append(token)
+        if url.endswith("/balance"):
+            return {
+                "ok": True,
+                "status_code": 200,
+                "body": {"data": {"currentBalance": "250.00", "currency": "ZAR"}},
+            }
+        return {"ok": True, "status_code": 200, "body": {"data": {"transactions": []}}}
+
+    monkeypatch.setattr(connector, "_http_get", fake_get)
+
+    statement = connector.fetch_statement("4121771463")
+    assert statement.closing_balance is not None
+    assert seen_tokens and all(t == "consent-issued-token" for t in seen_tokens)
+
+
+def test_fetch_statement_rejects_placeholder_consent_token(
+    connector: ABSAConnector, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A placeholder ABSA_ACCESS_TOKEN must not be sent to the bank."""
+    monkeypatch.setenv("ABSA_ACCESS_TOKEN", "PENDING")
+    connector._client_id = "PENDING"
+    connector._client_secret = "PENDING"
+
+    with pytest.raises(NotImplementedError):
+        connector.fetch_statement("4121771463")

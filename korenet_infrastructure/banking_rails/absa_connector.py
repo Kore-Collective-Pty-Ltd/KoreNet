@@ -461,18 +461,26 @@ class ABSAConnector(BankingRailConnector):
         # before real credentials arrive. Treated as unset — never attempt
         # OAuth with placeholder material.
         sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
-        if self._client_id in sentinels or self._client_secret in sentinels:
-            raise NotImplementedError(
-                "ABSA statement retrieval requires "
-                "ABSA_CLIENT_ID/ABSA_CLIENT_SECRET"
-            )
+        # ABSA_ACCESS_TOKEN: a consent-issued bearer token stored in KV after
+        # the one-time PSU SSO consent grant. When present it authorises
+        # account reads directly and client_credentials is not needed.
+        consent_token = os.environ.get("ABSA_ACCESS_TOKEN", "").strip()
+        if consent_token and consent_token not in sentinels:
+            token = consent_token
+        else:
+            if self._client_id in sentinels or self._client_secret in sentinels:
+                raise NotImplementedError(
+                    "ABSA statement retrieval requires "
+                    "ABSA_CLIENT_ID/ABSA_CLIENT_SECRET or a consent-issued "
+                    "ABSA_ACCESS_TOKEN"
+                )
+            self._authenticate()
+            token = self._oauth_token or ""
+
         from decimal import Decimal
         from urllib.parse import urlencode
 
         from .bank_ledger_ingestion import statement_from_api
-
-        self._authenticate()
-        token = self._oauth_token or ""
 
         params = {}
         if since:
@@ -493,10 +501,10 @@ class ABSAConnector(BankingRailConnector):
         tx_body = tx.get("body") or {}
         tx_data = tx_body.get("data") or tx_body.get("Data") or {}
         entries = (
-            (tx_data.get("transactions") or tx_data.get("Transaction"))
-            if isinstance(tx_data, dict)
-            else None
-        )
+            tx_data.get("transactions")
+            if "transactions" in tx_data
+            else tx_data.get("Transaction")
+        ) if isinstance(tx_data, dict) else None
         if not isinstance(entries, list):
             raise ConnectionError(
                 f"ABSA transactions payload malformed for {account}"
