@@ -68,15 +68,21 @@ authorityBoundary: >-
   customer-visible state.
 knownLimitations:
   ackGateFailOpen: >-
-    REMEDIATED IN SOURCE (2026-10-06): HUMAN_ACK_REQUIRED now defaults to "true" in
-    Genesis.Reconcile.Service/Program.cs and the trigger gate is
+    REMEDIATED AND DEPLOYED (2026-10-06): HUMAN_ACK_REQUIRED defaults to "true" in
+    Genesis.Reconcile.Service/Program.cs, the trigger gate is
     "RequireHumanAck || HumanAckRequired" — EXECUTE is gated unless BOTH are
-    explicitly disabled. The gate only fails closed once the rebuilt
-    genesis-reconcile image is deployed; until then EXECUTE remains deliberately
-    unreachable from this runbook, and no execute-capable companion runbook may
-    be registered.
+    explicitly disabled — and the live ConfigMap now sets
+    HUMAN_ACK_REQUIRED=true (pinned in the helm chart values). Live in
+    genesis-reconcile:77.7.58-failclosed@sha256:f59a5688 (default + korenet ns).
+    EXECUTE remains deliberately unreachable from this runbook (mode pinned to
+    DRY_RUN); an execute-capable companion runbook must not be registered
+    until the ack + signature paths are exercised under a governed test.
   webhookSignatureOptional: >-
-    REMEDIATED IN SOURCE (2026-10-06): LogicAppWebhookBridgeController now rejects
-    unsigned non-DRY_RUN webhooks when GENESIS_WEBHOOK_SECRET is unset, and requires
-    a valid X-Webhook-Signature whenever the secret is configured. Effective only
-    after the genesis-reconcile image is rebuilt and deployed.
+    REMEDIATED AND DEPLOYED (2026-10-06): LogicAppWebhookBridgeController rejects
+    unsigned non-DRY_RUN webhooks when GENESIS_WEBHOOK_SECRET is unset (verified
+    live: unsigned EXECUTE -> 401 SIGNATURE_NOT_CONFIGURED), and requires a valid
+    X-Webhook-Signature whenever the secret is configured. GENESIS_WEBHOOK_SECRET
+    is intentionally left unset: the governed executor calls this webhook
+    unsigned in DRY_RUN mode, and enabling the secret without a caller-side
+    signer would break this runbook. Secret injection is a coordinated change
+    with webhook callers, not a unilateral one.
