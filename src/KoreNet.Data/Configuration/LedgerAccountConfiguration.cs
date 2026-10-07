@@ -41,7 +41,7 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("PENDING");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
 
             builder.Property(e => e.CreditLimit)
                 .HasPrecision(38, 8);

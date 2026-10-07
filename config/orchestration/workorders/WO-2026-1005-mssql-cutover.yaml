@@ -1,0 +1,192 @@
+apiVersion: korenet.fleet/option3
+kind: OrchestrationWorkOrder
+metadata:
+  id: WO-2026-1005-MSSQL-CUTOVER
+  name: mssql-production-cutover
+  issuedUtc: "2026-10-05T00:00:00Z"
+  issuedBy: devin-cli (on owner instruction — Bryan Maiden)
+  guidedBy: benjii-prime            # master orchestrator per AGENTS.md
+  authority: >-
+    PD-1 owner decision (MSSQL-only sanctioned persistence target) +
+    WO-2026-1004 close-out (parity phase complete; this WO carries the
+    carriedIntoCutover items). Owner instruction: "remove and cutover work
+    order".
+  correlationId: WO-MSSQL-CUTOVER-20261005
+  precedes: PD-1 decommission evidence — this WO is the remaining gate
+    between "repo clean of the duplicated substrate" and "no live runtime
+    pg traffic".
+
+objective: >-
+  Complete the PostgreSQL -> MSSQL transition WO-2026-1004 deliberately
+  deferred: retarget every remaining live Npgsql consumer, decide the
+  remaining policy/provider seams, migrate production data, shadow-verify,
+  then decommission the pg runtime surface. Nothing in this work order
+  authorizes money movement or live settlement-state change; consumer
+  retargets are code work behind the normal state-change gate.
+
+scopeHonesty: >-
+  WO-2026-1004 landed the substrate, 17 EF baselines, live rehearsal,
+  adapter e2e, and removal of the duplicated persistence projects. What it
+  did NOT cover (and this WO must): ~270 live files still touching
+  Npgsql/PostgresKrpt across a second persistence tier (*.Module projects —
+  ALIE, Block07, BlockchainMonitor, Escrow, FX, GSSC, KoreCardOrchestrator,
+  KoreNet.Ledger.Core, KoreNet.Sovereign.Core, KoreVault.CreditReconciliation,
+  KoreReconcile, MLG.AnomalyHunt, PaymentFinality, Sentinel.*, Watchdog, and
+  ~40 UetrSearchService modules), Common.Fabric pg stores, KoreNet.API
+  controllers/services with raw Npgsql, KoreEcoSystem/repos stores,
+  OmniView ingestion adapters, and standalone services. These were never
+  baseline'd or retargeted. Historical migration Designer/Snapshot files
+  are out of scope for rewriting — they are records of past DDL; their
+  disposition is handled per WS-02.
+
+gating:
+  stateChangeGate: unchanged — all retargets land behind review; nothing
+    bypasses the state-change gate.
+  dataMigrationGate: production data migration (WS-05) is owner-gated and
+    requires its own explicit go/no-go even inside this WO.
+  decommissionGate: final package/policy/cluster removal requires owner
+    order after WS-06 shadow evidence.
+  preservesFrom1004:
+    - Azure SQL stays AAD-only; do not weaken.
+    - "payments_sa stays EF-authoritative; 040_seed_ef_history.sql seeds
+      history on script-created DBs (PD-9 resolved)."
+    - 041_fabricdata_dataops_port.sql covers the Fabric.Data pg data ops.
+    - KoreDb npgsql arm + PostgresManagedServicePolicy remain until WS-02
+      owner decision retires them.
+
+fanout:
+  orchestrator: benjii-prime
+  maxParallelSubagents: 50
+  coordinationModel: hybrid shared core + service adapters
+    (config/fleet/hybrid-shared-contract.option3.yaml)
+
+workstreams:
+  - id: WS-01
+    title: Estate tiering + consumer inventory
+    scope: >
+      Partition the ~270 Npgsql-touching files into:
+      (a) live runtime code needing retarget (services/controllers/adapters/
+      stores/repositories/probes),
+      (b) historical migration artifacts (Designer/Snapshot — record only,
+      disposition per WS-02),
+      (c) already-retired quarantine/docs (no action).
+      Emit a machine-readable inventory (path, tier, class, suggested
+      SqlServer counterpart) under config/registry/.
+    evidence: inventory YAML + file count per tier.
+
+  - id: WS-02
+    title: Policy/shim seam decisions (owner-level)
+    scope: >
+      Resolve: PostgresManagedServicePolicy retire vs repurpose;
+      KoreDb.UseKoreDb npgsql arm removal timing; design-time factory
+      POSTGRES_CONNECTION_STRING enforcement -> provider-aware
+      (KORENET_SQL_CONNECTION_STRING primary, per ConnectionStringProvider
+      chain); disposition of pg historical migration lineage inside
+      *.Module projects (delete vs archive vs keep until package removal).
+      Each is a one-line owner decision; WO pauses on them.
+    evidence: decisions appended to persistence-divergence register.
+
+  - id: WS-03
+    title: "Module-tier (*.Module) SqlServer baselines"
+    scope: >
+      For each *.Module DbContext with only pg lineage (ALIE, Block07,
+      BlockchainMonitor, CardManagementPortal, Escrow, EternalGateway, FX,
+      GSSC, KoreCardOrchestrator, KoreNet.AccountsOrchestrator,
+      KoreNet.Ledger.Core, KoreNet.Sovereign.Core, KoreVault.CreditReconciliation,
+      KoreReconcile, MLG.AnomalyHunt, PaymentFinality, Sentinel.Escalation,
+      Sentinel.Inbound, Sentinel.LedgerFinality, Sentinel.Module,
+      Sentinel/KoreNet.Sentinel.Worker, Watchdog, KoreNet.SAPaymentVisibility):
+      provider-arm the entity configs (now()->SYSUTCDATETIME(), bytea/xmin->
+      rowversion, filtered-index literals, FK-length normalizer — the six
+      defect classes WO-2026-1004 already solved), generate real
+      `dotnet ef` SqlServerBaseline migrations, quarantine pg lineage per
+      the same pattern, build + apply to rehearsal DB.
+    evidence: dotnet build + dotnet ef database update output per context.
+
+  - id: WS-04
+    title: Live-code Npgsql -> Microsoft.Data.SqlClient retarget
+    scope: >
+      Port every live runtime consumer identified in WS-01(a):
+      KoreNet.API (Program.cs, IDbConnectionSource, SqlServerAuditPersistence
+      (ironic name — Npgsql), controllers: InternalFabric/Entities/
+      CustomerLayerSettlements/CoreLedgerAccounts/KoreNetTools; services:
+      BitcoinTransferRelease, EventSourcing, InsuranceEvidence, KipPayment,
+      ForcedSettlementExecutionPolicy, StandardBankBankAckPersister,
+      TreasuryReservation/Transfer, VaultEntitlementStore);
+      Common.Fabric (NpgsqlAuditPersistence, PostgresJsonStateStore,
+      SqlIdempotencyStore[actually pg], DependencyInjection);
+      src/KoreNet.Sentinel (PostgresAnomalyRepository, Program.cs);
+      src/KoreNet.Ksscp (PostgresKsscpRegistry + factory arm);
+      Fabric.Data (OpsControlPlaneGrpcService, DependencyInjection,
+      FabricDbContext residual);
+      KoreID.Module (PostgresKoreIdEntanglementStore*), RTGSConnector
+      (PostgresRtgsLedger), EdgeNode (PostgresObservationStore),
+      KoreEcoSystem/repos (KoreAudit/KoreLedger/KoreToggles stores),
+      KoreNet.Governance, GovernanceDashboard, Data.Migrator/Reconciler,
+      Teams, Topology, JPM.Totality, omegafinal-verify,
+      services/sentinel-krpt-api + sentinel-omniview stores;
+      ~40 *UetrSearchService modules + UniversalOnboarding OnboardingDbContext.
+      Dialect translation rules from WO-2026-1004 experience:
+      $n->named params, || -> +, ::cast -> CONVERT, 'infinity'->'9999-12-31',
+      ON CONFLICT -> MERGE/IF NOT EXISTS guard, FOR UPDATE SKIP LOCKED ->
+      UPDLOCK,READPAST, RETURNING -> OUTPUT, jsonb -> nvarchar(max)+
+      OPENJSON/ISJSON, gen_random_uuid()/now() -> NEWID()/SYSUTCDATETIME().
+      In-memory-named stores verified to actually be in-memory get renamed
+      or noted, not ported.
+    evidence: per-file retarget list + builds green; zero live Npgsql
+      references outside retained seams.
+
+  - id: WS-05
+    title: Production data migration (owner-gated go/no-go)
+    scope: >
+      Azure Database Migration Service (or bacpac/custom ETL) pg->Azure SQL:
+      pre-migration validation (KoreNet.Data.Migrator PreFlightValidator
+      retargeted in WS-04 first), schema apply via EF baselines +
+      001/010/020/030/040/041 script order, data copy, reconciliation
+      (row counts + column checksums per table; LedgerHashValidator /
+      PostMigrationVerifier / ReconciliationService retargeted in WS-04),
+      cutover runbook with rollback (pg kept read-only until evidence).
+      NOT started without explicit owner go — needs its own rehearsal.
+    evidence: migration report + reconciliation deltas + owner sign-off.
+
+  - id: WS-06
+    title: Shadow/parallel-run verification
+    scope: >
+      Consumers flipped to MSSQL run in shadow/dual-read against retained
+      pg where feasible; compare outputs (UetrSearchService result parity,
+      audit/outbox/noopath row parity, event-routing parity). Duration and
+      acceptance thresholds set by owner.
+    evidence: parity report per service; discrepancy register.
+
+  - id: WS-07
+    title: Decommission + package removal
+    scope: >
+      After WS-06 acceptance and owner order: remove Npgsql package refs
+      (KoreDb npgsql arm, EF Npgsql packages, NpgsqlHealthCheck etc.),
+      retire PostgresManagedServicePolicy or repurpose it, verify no live
+      in-cluster pg workloads remain (k8s/postgresql manifests already
+      removed in repo — verify deployed state), delete quarantined pg
+      migration lineage if owner elects, close PD-1 decommission evidence
+      in the register.
+    evidence: zero Npgsql in dotnet list package across estate; register
+      closed; final decommission report.
+
+acceptance:
+  - zero live Npgsql/PostgresKrpt references outside historical
+    migration artifacts and owner-retained seams
+  - all *.Module DbContexts have applied SqlServer baselines on managed
+    Azure SQL (rehearsal at minimum)
+  - production data migrated with reconciliation evidence, or owner
+    explicitly defers WS-05
+  - Npgsql absent from dependency manifests post-WS-07
+  - register updated; WO closeout written like WO-2026-1004's
+
+risks:
+  - "Module-tier (*.Module) is ~20 contexts with no existing sqlserver model arms — the FK-length/rowversion/filtered-index defect classes will recur; apply the known fixes by inspection before generating baselines."
+  - ON CONFLICT / RETURNING / SKIP LOCKED / jsonb are mechanical but
+    error-prone per file; per-file review, not bulk regex.
+  - RTGSConnector PostgresRtgsLedger and KoreID entanglement stores touch
+    settlement-adjacent state — retargets reviewed with extra care even
+    though execution stays owner-gated.
+  - In-cluster pg may still be deployed (repo manifests removed != cluster
+    drained) — WS-07 includes a live-state check.

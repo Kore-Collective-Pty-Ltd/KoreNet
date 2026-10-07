@@ -1289,6 +1289,52 @@ for rel in sorted(root_scripts):
               "pyFiles": [rel] if rel.endswith(".py") else []}
     emit("script/" + rel, os.path.basename(rel), "utility-script", rel, pseudo)
 
+# The estate tooling dir stays out of the unit scan (ARCHIVE_TREES — its
+# generated docs would dwarf every real unit) but it is still a registered
+# module: it carries executable sources, a test suite (estate/tests), docs,
+# and is deep-indexed in generated_unit_audit_index.json. Emit a curated
+# module entry so the registry records the tooling itself, not just its
+# outputs. Python files are compile()ed here for real before SYNTAX_VERIFIED
+# is asserted.
+estate_files = []
+for dp, dn, fns in os.walk(os.path.join(ROOT, "estate")):
+    dn[:] = [d for d in dn if d not in PRUNE_ANYWHERE]
+    for fn in fns:
+        estate_files.append(os.path.relpath(
+            os.path.join(dp, fn), ROOT).replace("\\", "/"))
+estate_exts = defaultdict(int)
+estate_py = []
+estate_size = 0
+for rel in estate_files:
+    estate_exts[os.path.splitext(rel)[1].lower()] += 1
+    if rel.endswith(".py"):
+        estate_py.append(rel)
+    try:
+        estate_size += os.path.getsize(os.path.join(ROOT, rel))
+    except OSError:
+        pass
+for rel in estate_py:
+    if rel not in syntax_results:
+        try:
+            with open(os.path.join(ROOT, rel), encoding="utf-8-sig",
+                      errors="replace") as fh:
+                compile(fh.read(), rel, "exec")
+            syntax_results[rel] = True
+        except SyntaxError as exc:
+            syntax_results[rel] = f"{exc.msg} (line {exc.lineno})"
+estate_src = sum(v for k, v in estate_exts.items() if k in SOURCE_EXT)
+emit("dir/estate", "estate", "module", "estate", {
+    "files": len(estate_files), "size": estate_size, "exts": estate_exts,
+    "realSrc": estate_src,
+    "csproj": [], "csprojRefs": [], "pkgSignals": set(),
+    "hasDockerfile": False, "hasK8s": False, "hasChart": False,
+    "hasReadme": os.path.isfile(os.path.join(ROOT, "estate/README.md")),
+    "mdCount": estate_exts.get(".md", 0),
+    "hasTestsDir": os.path.isdir(os.path.join(ROOT, "estate/tests")),
+    "solFiles": [], "sample": sorted(estate_files)[:40],
+    "pyFiles": estate_py,
+})
+
 # Assign deterministic KORE-MODULE-IDs (stable: sort by kind,path).
 entries.sort(key=lambda e: (e["kind"], e["path"]))
 for i, e in enumerate(entries, 1):
@@ -1477,6 +1523,12 @@ def matrix_row(e):
         # emit telemetry or enforce auth; all signal obligations N/A.
         applicable = [c for c in applicable
                       if c not in ("observable", "secured")]
+    if e["path"] == "estate":
+        # Build-time generator/audit tooling, not a deployed runtime —
+        # telemetry and request-auth obligations attach to the services the
+        # estate describes, not to the generator itself.
+        applicable = [c for c in applicable
+                      if c not in ("observable", "secured")]
     if e["kind"] in ("module", "service-app") and not e.get("realSrc"):
         # Deploy-config wrapper / contract-only dir with no instrumentable
         # source — signal obligations attach to the app unit that builds
@@ -1649,6 +1701,55 @@ certifications += [
          "Board nomination with two seconding officers",
          "Ratified system-of-systems design on record"]),
 ]
+
+# ---------------------------------------------------------------------------
+# Certification pathway graph — dependencies as data, not UI logic
+# (directive §10). "requires" edges chain each family ladder by levelNum;
+# "requires_any" edges encode capstone admission satisfied by ANY listed
+# credential (e.g. any family Architect credential admits to the Master
+# Architect capstone). Capstones sit in family "korenet", so the ladder zip
+# already links MASTER-ARCHITECT -> QSG-ARCHITECT.
+# ---------------------------------------------------------------------------
+
+cert_edges = []
+by_fam = defaultdict(list)
+for c in certifications:
+    by_fam[c["family"]].append(c)
+for fam, cs in by_fam.items():
+    rungs = sorted(cs, key=lambda c: c["levelNum"])
+    for lower, higher in zip(rungs, rungs[1:]):
+        cert_edges.append({
+            "from": lower["certificationId"],
+            "to": higher["certificationId"],
+            "rel": "requires",
+        })
+for c in certifications:
+    if c["certificationId"] == "KCERT-MASTER-ARCHITECT":
+        for a in certifications:
+            if a["level"] == "architect" and not a.get("capstone"):
+                cert_edges.append({"from": a["certificationId"],
+                                   "to": c["certificationId"],
+                                   "rel": "requires_any"})
+
+rel_counts = defaultdict(int)
+for e in cert_edges:
+    rel_counts[e["rel"]] += 1
+
+cert_graph = {
+    "schema": "korenet.academy-certification-graph/v1",
+    "generated": NOW,
+    "counts": {
+        "nodes": len(certifications),
+        "edges": len(cert_edges),
+        "relTypes": dict(sorted(rel_counts.items())),
+    },
+    "nodes": [{
+        "certificationId": c["certificationId"], "family": c["family"],
+        "level": c["level"], "levelNum": c["levelNum"],
+        "capstone": bool(c.get("capstone")),
+    } for c in certifications],
+    "edges": cert_edges,
+}
 
 # ---------------------------------------------------------------------------
 # OmegaFull / OmegaFinal manifests
@@ -2019,6 +2120,7 @@ outputs = {
     "kore_academy_certification_catalog.json": {
         "schema": "korenet.academy-certification-catalog/v1", "generated": NOW,
         "count": len(certifications), "certifications": certifications},
+    "kore_academy_certification_graph.json": cert_graph,
     "omega_full_capability_manifest.json": omega_full,
     "omega_final_convergence_manifest.json": omega_final,
     "master_quantum_sovereign_global_audit.json": audit,

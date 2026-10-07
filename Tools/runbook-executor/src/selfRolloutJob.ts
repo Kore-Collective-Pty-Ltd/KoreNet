@@ -24,7 +24,7 @@ restore_restart_marker() {
 rollback() {
   kubectl -n "$TARGET_NAMESPACE" set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$PREVIOUS_IMAGE"
   restore_restart_marker
-  kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s
+  kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=900s
 }
 rollout_failed() {
   rollback
@@ -32,7 +32,7 @@ rollout_failed() {
 }
 kubectl -n "$TARGET_NAMESPACE" set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$TARGET_IMAGE" || rollout_failed
 kubectl -n "$TARGET_NAMESPACE" patch "deployment/$TARGET_DEPLOYMENT" --type=merge -p "$(printf '{"spec":{"template":{"metadata":{"annotations":{"korenet.cloud/self-rollout-id":"%s"}}}}}' "$CORRELATION_ID")" || rollout_failed
-kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s || rollout_failed
+kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=900s || rollout_failed
 ACTUAL_IMAGE="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.spec.containers[?(@.name=='$TARGET_CONTAINER')].image}")"
 test "$ACTUAL_IMAGE" = "$TARGET_IMAGE" || rollout_failed
 ACTUAL_RESTART_MARKER="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.metadata.annotations.korenet\\.cloud/self-rollout-id}")"
@@ -78,7 +78,7 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
     },
     spec: {
       backoffLimit: 0,
-      activeDeadlineSeconds: 600,
+      activeDeadlineSeconds: 2000,
       ttlSecondsAfterFinished: 600,
       template: {
         metadata: {

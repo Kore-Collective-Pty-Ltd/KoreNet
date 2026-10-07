@@ -382,8 +382,8 @@ namespace KoreNet.API.Controllers
             return (object)new { databaseConnected = canConnect, pendingQueue, glUnposted = unposted, checksPassed = canConnect };
         }, "live_probe");
 
-        /// <summary>GET /api/v1/pnr/go-live/status</summary>
-        [HttpGet("/api/v1/pnr/go-live/status")]
+        /// <summary>GET /api/v1/ops/pnr/status — DB/KRPT probe; canonical PNR gate status is served by KoreOps.PNR.Module PnrGoLiveController at /api/v1/pnr/go-live/status</summary>
+        [HttpGet("/api/v1/ops/pnr/status")]
         public Task<IActionResult> PnrGoLiveStatus(CancellationToken ct) => GuardedAsync(async () =>
         {
             var canConnect = await _db.Database.CanConnectAsync(ct);

@@ -1,3 +1,10 @@
+import {
+  artifactAttests,
+  EvidenceNotFoundError,
+  normalizeEvidenceDigest,
+  verifyEvidenceArtifact,
+} from './evidenceArtifact';
+
 export const OMEGAFINAL_FULL_PRODUCTION_LIVE_RUNBOOK_ID = 'RB-OMEGAFINAL-FULL-PRODUCTION-LIVE-001';
 
 export const OMEGAFINAL_SOURCE_DOCUMENT = {
@@ -218,9 +225,25 @@ export type OmegaFinalPhaseResult = {
   phaseId: string;
   title: string;
   phaseClass: OmegaFinalPhaseClass;
-  status: 'CONTROL_REGISTERED';
+  status: 'CONTROL_REGISTERED' | 'EVIDENCED';
   classification: 'SOURCE_DOCUMENT_CONTROL';
-  independentlyVerified: false;
+  independentlyVerified: boolean;
+  evidenceDigest?: string;
+  evidenceDetail?: string;
+};
+
+export type OmegaFinalTerminalFlagStatus = 'NOT_CLAIMED' | 'VERIFIED';
+
+export type OmegaFinalTerminalFlagEvidence = {
+  flag: (typeof OMEGAFINAL_TERMINAL_FLAGS)[number];
+  status: OmegaFinalTerminalFlagStatus;
+  evidenceStatus:
+    | 'VERIFIED'
+    | 'NO_EVIDENCE_SUPPLIED'
+    | 'EVIDENCE_NOT_FOUND'
+    | 'ATTESTATION_MISMATCH';
+  evidenceDigest?: string;
+  detail: string;
 };
 
 export type OmegaFinalProductionLiveRunbookResult = {
@@ -236,11 +259,14 @@ export type OmegaFinalProductionLiveRunbookResult = {
   sourceDocument: typeof OMEGAFINAL_SOURCE_DOCUMENT;
   phaseCount: 142;
   phases: OmegaFinalPhaseResult[];
+  evidencedPhaseCount: number;
   stateVocabulary: typeof OMEGAFINAL_STATE_VOCABULARY;
   terminalState: {
     target: 'OMEGAFINAL_PRODUCTION_VERIFIED';
-    claimed: false;
-    flags: Record<(typeof OMEGAFINAL_TERMINAL_FLAGS)[number], 'NOT_CLAIMED'>;
+    claimed: boolean;
+    flags: Record<(typeof OMEGAFINAL_TERMINAL_FLAGS)[number], OmegaFinalTerminalFlagStatus>;
+    flagEvidence: OmegaFinalTerminalFlagEvidence[];
+    verifiedFlagCount: number;
     note: string;
   };
   delegatedExecution: {
@@ -258,6 +284,8 @@ export type OmegaFinalProductionLiveRunbookResult = {
 type VerifyOptions = {
   documentEvidence: OmegaFinalDocumentEvidence;
   correlationId: string;
+  terminalEvidence?: Record<string, string>;
+  phaseEvidence?: Record<string, string>;
 };
 
 function normalizeSha256(value: unknown): string {
@@ -267,10 +295,88 @@ function normalizeSha256(value: unknown): string {
   return value.trim().toLowerCase();
 }
 
+const PHASE_VERDICT_VALUES = ['PASS', 'PASSED', 'COMPLETED', 'VERIFIED'] as const;
+const TERMINAL_VERDICT_VALUES = ['VERIFIED'] as const;
+
+function evaluatePhaseEvidence(
+  phaseId: string,
+  digestHex: string
+): { evidenced: boolean; independentlyVerified: boolean; detail: string } {
+  const verified = verifyEvidenceArtifact(digestHex);
+  if (
+    artifactAttests(
+      verified.artifact,
+      'phaseId',
+      phaseId,
+      PHASE_VERDICT_VALUES
+    )
+  ) {
+    return {
+      evidenced: true,
+      independentlyVerified: verified.artifact['independentlyVerified'] === true,
+      detail: `sealed evidence ${digestHex.slice(0, 16)}… verified byte-exact and attests phase ${phaseId}`,
+    };
+  }
+  return {
+    evidenced: false,
+    independentlyVerified: false,
+    detail: `sealed evidence ${digestHex.slice(0, 16)}… verified byte-exact but does not attest phase ${phaseId} — control remains CONTROL_REGISTERED`,
+  };
+}
+
+function evaluateTerminalFlag(
+  flag: (typeof OMEGAFINAL_TERMINAL_FLAGS)[number],
+  terminalEvidence: Record<string, string>
+): OmegaFinalTerminalFlagEvidence {
+  const digestHex = terminalEvidence[flag];
+  if (!digestHex) {
+    return {
+      flag,
+      status: 'NOT_CLAIMED',
+      evidenceStatus: 'NO_EVIDENCE_SUPPLIED',
+      detail: 'no sealed evidence digest supplied for this flag',
+    };
+  }
+  try {
+    const verified = verifyEvidenceArtifact(digestHex);
+    if (
+      artifactAttests(verified.artifact, 'terminalFlag', flag, TERMINAL_VERDICT_VALUES)
+    ) {
+      return {
+        flag,
+        status: 'VERIFIED',
+        evidenceStatus: 'VERIFIED',
+        evidenceDigest: digestHex,
+        detail: `sealed evidence ${digestHex.slice(0, 16)}… verified byte-exact and attests ${flag}=VERIFIED`,
+      };
+    }
+    return {
+      flag,
+      status: 'NOT_CLAIMED',
+      evidenceStatus: 'ATTESTATION_MISMATCH',
+      evidenceDigest: digestHex,
+      detail: `evidence ${digestHex.slice(0, 16)}… verified byte-exact but does not attest ${flag}=VERIFIED — flag remains NOT_CLAIMED`,
+    };
+  } catch (error) {
+    if (error instanceof EvidenceNotFoundError) {
+      return {
+        flag,
+        status: 'NOT_CLAIMED',
+        evidenceStatus: 'EVIDENCE_NOT_FOUND',
+        evidenceDigest: digestHex,
+        detail: `declared evidence digest ${digestHex.slice(0, 16)}… is absent from the evidence store — flag remains NOT_CLAIMED`,
+      };
+    }
+    throw error;
+  }
+}
+
 export function verifyOmegaFinalProductionLiveDocument(
   options: VerifyOptions
 ): OmegaFinalProductionLiveRunbookResult {
   const { documentEvidence, correlationId } = options;
+  const terminalEvidence = options.terminalEvidence ?? {};
+  const phaseEvidence = options.phaseEvidence ?? {};
   const observedSha256 = normalizeSha256(documentEvidence.sha256);
 
   if (documentEvidence.fileName !== OMEGAFINAL_SOURCE_DOCUMENT.fileName) {
@@ -286,9 +392,62 @@ export function verifyOmegaFinalProductionLiveDocument(
     throw new Error('documentEvidence.lastModifiedUtc does not match the registered source document');
   }
 
+  const unknownFlags = Object.keys(terminalEvidence).filter(
+    (flag) => !(OMEGAFINAL_TERMINAL_FLAGS as readonly string[]).includes(flag)
+  );
+  if (unknownFlags.length > 0) {
+    throw new Error(`terminalEvidence contains unknown flags: ${unknownFlags.join(', ')}`);
+  }
+  const knownPhaseIds = new Set<string>(OMEGAFINAL_PHASES.map(([phaseId]) => phaseId));
+  const unknownPhases = Object.keys(phaseEvidence).filter((id) => !knownPhaseIds.has(id));
+  if (unknownPhases.length > 0) {
+    throw new Error(`phaseEvidence contains unknown phaseIds: ${unknownPhases.join(', ')}`);
+  }
+  for (const [key, digest] of Object.entries(terminalEvidence)) {
+    normalizeEvidenceDigest(digest, `terminalEvidence.${key}`);
+  }
+  for (const [key, digest] of Object.entries(phaseEvidence)) {
+    normalizeEvidenceDigest(digest, `phaseEvidence.${key}`);
+  }
+
+  const flagEvidence = OMEGAFINAL_TERMINAL_FLAGS.map((flag) =>
+    evaluateTerminalFlag(flag, terminalEvidence)
+  );
   const flags = Object.fromEntries(
-    OMEGAFINAL_TERMINAL_FLAGS.map((flag) => [flag, 'NOT_CLAIMED'])
-  ) as Record<(typeof OMEGAFINAL_TERMINAL_FLAGS)[number], 'NOT_CLAIMED'>;
+    flagEvidence.map((outcome) => [outcome.flag, outcome.status])
+  ) as Record<(typeof OMEGAFINAL_TERMINAL_FLAGS)[number], OmegaFinalTerminalFlagStatus>;
+  const verifiedFlagCount = flagEvidence.filter(
+    (outcome) => outcome.status === 'VERIFIED'
+  ).length;
+  // The target is claimed only when every terminal flag carries its own
+  // byte-exact sealed VERIFIED attestation — anything less is NOT_CLAIMED.
+  const claimed = verifiedFlagCount === OMEGAFINAL_TERMINAL_FLAGS.length;
+
+  const phases = OMEGAFINAL_PHASES.map(([phaseId, title, phaseClass]) => {
+    const digest = phaseEvidence[phaseId];
+    if (!digest) {
+      return {
+        phaseId,
+        title,
+        phaseClass,
+        status: 'CONTROL_REGISTERED' as const,
+        classification: 'SOURCE_DOCUMENT_CONTROL' as const,
+        independentlyVerified: false,
+      };
+    }
+    const evaluation = evaluatePhaseEvidence(phaseId, normalizeEvidenceDigest(digest, `phaseEvidence.${phaseId}`));
+    return {
+      phaseId,
+      title,
+      phaseClass,
+      status: evaluation.evidenced ? ('EVIDENCED' as const) : ('CONTROL_REGISTERED' as const),
+      classification: 'SOURCE_DOCUMENT_CONTROL' as const,
+      independentlyVerified: evaluation.independentlyVerified,
+      evidenceDigest: digest,
+      evidenceDetail: evaluation.detail,
+    };
+  });
+  const evidencedPhaseCount = phases.filter((phase) => phase.status === 'EVIDENCED').length;
 
   return {
     status: 'COMPLETED',
@@ -296,12 +455,15 @@ export function verifyOmegaFinalProductionLiveDocument(
       'The complete OmegaFinal full production live control register executed across all 142 ' +
       'phases — including the mandatory production data convergence amendment (PostgreSQL → SQL ' +
       'authority cutover, reconciliation and Genesis rebase) — and is bound to the registered ' +
-      'source document. This run registers the control surface only: no Azure discovery, ' +
-      'deployment, data migration, authority cutover, Genesis finalisation or seal, Eternal ' +
-      'Seal execution, or bank/regional activation was performed, and no terminal state is ' +
-      'claimed. Genesis may never be finalised or sealed against a datastore scheduled for ' +
-      'replacement. Each state-changing phase remains delegated to its own gated runbook ' +
-      'under confirmation phrase, RS256 approval envelope, PNR preflight and the kill-switch.',
+      'source document. This run registers the control surface and evaluates supplied sealed ' +
+      `evidence: ${evidencedPhaseCount}/142 phases evidenced, ${verifiedFlagCount}/` +
+      `${OMEGAFINAL_TERMINAL_FLAGS.length} terminal flags verified, ` +
+      `OMEGAFINAL_PRODUCTION_VERIFIED ${claimed ? 'CLAIMED' : 'NOT claimed'}. No Azure ` +
+      'discovery, deployment, data migration, authority cutover, Genesis finalisation or seal, ' +
+      'Eternal Seal execution, or bank/regional activation was performed. Genesis may never be ' +
+      'finalised or sealed against a datastore scheduled for replacement. Each state-changing ' +
+      'phase remains delegated to its own gated runbook under confirmation phrase, RS256 ' +
+      'approval envelope, PNR preflight and the kill-switch.',
     runbookId: OMEGAFINAL_FULL_PRODUCTION_LIVE_RUNBOOK_ID,
     correlationId,
     executedAt: new Date().toISOString(),
@@ -311,23 +473,20 @@ export function verifyOmegaFinalProductionLiveDocument(
     verificationScope: 'COMPLETE_142_PHASE_PRODUCTION_LIVE_CONTROL_REGISTER',
     sourceDocument: OMEGAFINAL_SOURCE_DOCUMENT,
     phaseCount: 142,
-    phases: OMEGAFINAL_PHASES.map(([phaseId, title, phaseClass]) => ({
-      phaseId,
-      title,
-      phaseClass,
-      status: 'CONTROL_REGISTERED' as const,
-      classification: 'SOURCE_DOCUMENT_CONTROL' as const,
-      independentlyVerified: false as const,
-    })),
+    phases,
+    evidencedPhaseCount,
     stateVocabulary: OMEGAFINAL_STATE_VOCABULARY,
     terminalState: {
       target: 'OMEGAFINAL_PRODUCTION_VERIFIED',
-      claimed: false,
+      claimed,
       flags,
-      note:
-        'Terminal state is never manufactured. OMEGAFINAL_PRODUCTION_VERIFIED and every ' +
-        'evidenced flag require the actual discovered implementations, external bank evidence ' +
-        'and independently verified gates; none are asserted by this registration run.',
+      flagEvidence,
+      verifiedFlagCount,
+      note: claimed
+        ? 'All fifteen terminal flags carry byte-exact sealed VERIFIED attestations; the register reports the evidenced state without manufacturing it.'
+        : 'Terminal state is never manufactured. OMEGAFINAL_PRODUCTION_VERIFIED and every ' +
+          'evidenced flag require byte-exact sealed artifacts that attest the flag as VERIFIED; ' +
+          'flags without attesting evidence remain NOT_CLAIMED.',
     },
     delegatedExecution: {
       performsDiscovery: false,
@@ -346,6 +505,7 @@ export function verifyOmegaFinalProductionLiveDocument(
       'No terminal state (OMEGAFINAL_PRODUCTION_VERIFIED, GENESIS_FINALISED, GENESIS_SEALED, ETERNAL_SEAL_VERIFIED, PRODUCTION_DATA_AUTHORITY_VERIFIED or any companion flag) is claimed by this execution.',
       'Amendment A1-A42: GENESIS_FINALISED / GENESIS_SEALED additionally require PRODUCTION_DATA_AUTHORITY_VERIFIED — a completed PostgreSQL→SQL migration, source/target + financial reconciliation PASS, application cutover, SQL-only validation, zero unexpected Postgres dependencies and Postgres quarantine — all evidenced by delegated gated runbooks, not asserted here.',
       'Bank capability, evidence and operations-messaging states remain UNKNOWN until independently proven per bank.',
+      'Terminal flags upgrade to VERIFIED only from sealed evidence artifacts that hash byte-exact against the supplied digest and explicitly attest the flag; declared digests that do not match fail closed.',
       'Live executor deployment of this registration remains unverified until a governed image rollout and registry query provide receipts.',
     ],
   };

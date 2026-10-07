@@ -1,6 +1,0 @@
-# DO NOT APPLY — PostgreSQL runs only on Azure Database for PostgreSQL Flexible Server (managed).
-# Host: korenetprog.postgres.database.azure.com:5432 (SSL). Secret: koreconfigsa / KORENET-POSTGRES-URL or FabricDb-ConnectionString
-#
-# Remove any in-cluster postgres workloads:
-#   kubectl delete deployment,statefulset,svc,pvc -n korenet -l app=postgresql --ignore-not-found
-#   kubectl delete deployment,statefulset,svc,pvc -n korenet-database -l app=postgresql --ignore-not-found

@@ -29,7 +29,8 @@ def _kubectl(context: str, *args: str) -> dict[str, Any]:
     result = subprocess.run(
         ["kubectl", "--context", context, *args, "-o", "json", "--request-timeout=30s"],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=180,
         check=False,
     )
@@ -95,8 +96,14 @@ def build_inventory(
                     )
                     for container in template.get(field) or []
                 ],
+                # Kubernetes semantics: absent spec.replicas defaults to 1
+                # for Deployment/StatefulSet, not 0 — null would wrongly
+                # exclude healthy 1/1 workloads from readiness checks.
                 "desiredReplicas": spec.get(
-                    "replicas", status.get("desiredNumberScheduled")
+                    "replicas",
+                    status.get("desiredNumberScheduled",
+                               1 if kind in ("Deployment", "StatefulSet")
+                               else None),
                 ),
                 "suspended": spec.get("suspend"),
                 "schedule": spec.get("schedule"),

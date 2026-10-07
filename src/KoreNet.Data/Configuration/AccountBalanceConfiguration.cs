@@ -52,10 +52,10 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("REALTIME");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
 
             builder.Property(e => e.BalanceTimestamp)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
         }
     }
 }

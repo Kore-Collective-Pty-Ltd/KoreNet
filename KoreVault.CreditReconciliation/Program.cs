@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using KoreVault.CreditReconciliation.Infrastructure;
 using KoreVault.CreditReconciliation.Services;
-using Npgsql;
 using Serilog;
 using KoreNet.Common.Persistence;
 
@@ -32,7 +31,7 @@ builder.Services.AddSwaggerGen(c =>
 
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
     ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
 
@@ -44,9 +43,12 @@ if (string.IsNullOrWhiteSpace(connectionString))
 }
 
 if (builder.Environment.IsProduction() &&
-    connectionString.Contains("Host=postgres", StringComparison.OrdinalIgnoreCase))
+    (connectionString.Contains("Host=postgres", StringComparison.OrdinalIgnoreCase)
+     || connectionString.Contains("Host=localhost", StringComparison.OrdinalIgnoreCase)
+     || connectionString.Contains("Server=localhost", StringComparison.OrdinalIgnoreCase)
+     || connectionString.Contains("Server=.", StringComparison.OrdinalIgnoreCase)))
 {
-    throw new InvalidOperationException("Production credit reconciliation must not use the local postgres fallback connection string.");
+    throw new InvalidOperationException("Production credit reconciliation must not use a local database fallback connection string.");
 }
 
 // Force the resolved runtime database target back into configuration so every

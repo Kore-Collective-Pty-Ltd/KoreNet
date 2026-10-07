@@ -19,9 +19,10 @@ public sealed class SqlServerAuditPersistence : global::Common.Fabric.Audit.IAud
     public SqlServerAuditPersistence(IConfiguration configuration,
                                      ILogger<SqlServerAuditPersistence> logger)
     {
-        _connectionString = configuration.GetConnectionString("FabricDb")
+        _connectionString = global::Fabric.Data.DependencyInjection
+                .ResolveFabricDbConnectionString(configuration, "sqlserver")
             ?? throw new InvalidOperationException(
-                "ConnectionStrings:FabricDb is required for audit persistence.");
+                "A SQL Server FabricDb connection string is required for audit persistence.");
         _logger = logger;
     }
 

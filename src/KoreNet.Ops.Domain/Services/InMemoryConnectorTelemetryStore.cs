@@ -6,7 +6,8 @@ using System.Text.Json;
 using KoreNet.Ops.Domain.Interfaces;
 
 /// <summary>
-/// PRODUCTION: PostgreSQL-backed connector telemetry store.
+/// PRODUCTION: managed-store connector telemetry store (provider via KoreDb —
+/// SQL Server under the MSSQL-only estate; legacy pg arm retained until WO-2026-1005 WS-07).
 /// Version 7.7.7 — No InMemory fallback.
 /// </summary>
 public sealed class PostgresConnectorTelemetryStore : IConnectorTelemetryStore
@@ -16,12 +17,12 @@ public sealed class PostgresConnectorTelemetryStore : IConnectorTelemetryStore
     public PostgresConnectorTelemetryStore(string connectionString)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString),
-            "[PRODUCTION ENFORCEMENT] Connector Telemetry Store requires a PostgreSQL connection string.");
+            "[PRODUCTION ENFORCEMENT] Connector Telemetry Store requires a database connection string.");
     }
 
     public async Task RecordExecutionAsync(ConnectorExecutionRecord record, CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.DbConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = KoreDb.Sql(@"INSERT INTO connector_telemetry (connector_id, timestamp, record_json)
@@ -38,10 +39,10 @@ public sealed class PostgresConnectorTelemetryStore : IConnectorTelemetryStore
         DateTimeOffset windowEnd,
         CancellationToken ct = default)
     {
-        await using var conn = new Npgsql.DbConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = KoreDb.Sql(@"SELECT record_json FROM connector_telemetry 
+        cmd.CommandText = KoreDb.Sql(@"SELECT record_json FROM connector_telemetry
             WHERE connector_id = @connectorId AND timestamp >= @windowStart AND timestamp <= @windowEnd
             ORDER BY timestamp", null, null);
         cmd.AddParam("connectorId", connectorId);

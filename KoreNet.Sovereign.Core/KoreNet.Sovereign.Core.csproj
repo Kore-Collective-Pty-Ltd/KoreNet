@@ -28,6 +28,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- WO-2026-1005 WS-03: PostgreSQL migration lineage quarantined under Migrations/PostgreSql/ -->
+    <Compile Remove="Migrations\PostgreSql\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
     <ProjectReference Include="..\KoreNet.Ledger.Core\KoreNet.Ledger.Core.csproj" />
     <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />

@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """
-Seed All KoreNet Vaults into PostgreSQL
-========================================
-Inserts all known vault definitions into both the "Vaults" (EF Core/.NET)
-and "vaults" (Python/FastAPI) tables in the korenet_fabric database.
+Seed All KoreNet Vaults into Azure SQL (MSSQL)
+==============================================
+Inserts all known vault definitions into the fabric.Vaults (EF Core/.NET),
+korenet.vaults (Python/FastAPI) and fabric.VaultBalances tables in the
+KoreNetProd database on korenet-sql-san-prod.
 
-Uses ON CONFLICT to upsert — safe to re-run.
+Uses UPDATE-then-INSERT upserts — safe to re-run.
+
+Persistence is MSSQL-only: korenet_mssql resolves
+KORENET_SQL_CONNECTION_STRING (or an Azure-SQL KORENET_VAULT_DB_DSN) with
+AAD token auth. PostgreSQL DSNs are not honoured.
 
 Kore Collective (Pty) Ltd · 2020/118214/07
 """
@@ -18,7 +23,11 @@ import re
 import sys
 from datetime import datetime, timezone
 
-import psycopg2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import korenet_mssql  # noqa: E402
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 try:
     import yaml
@@ -34,6 +43,57 @@ REGISTRATIONS_DIR = os.getenv(
     "VAULT_SEED_REGISTRATIONS_DIR", "/app/global_vault_registrations"
 )
 PAIRING_SPECS_DIR = os.getenv("VAULT_SEED_PAIRING_SPECS_DIR", "/app/config/vaults")
+REGIONAL_EDGE_ROUTES = os.getenv(
+    "REGIONAL_EDGE_ROUTES_PATH",
+    os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "config",
+        "edge-routing",
+        "regional-edge-routes.json",
+    ),
+)
+
+
+def _load_rtn_corridor_vault_defs(seen_ids):
+    """Seed each RTN (regional transit/edge node) corridor vault declared in
+    the regional-edge-routes mesh — {bic}_*_CORRIDOR vaultIds. Fail-closed on
+    an unreadable routes file; per-node vaultIds are optional."""
+    extra = []
+    if not os.path.isfile(REGIONAL_EDGE_ROUTES):
+        logger.warning(
+            "Regional edge routes file missing — RTN corridor vaults skipped: %s",
+            REGIONAL_EDGE_ROUTES,
+        )
+        return extra
+    try:
+        with open(REGIONAL_EDGE_ROUTES, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except Exception as e:
+        logger.warning("Regional edge routes unreadable: %s", e)
+        return extra
+    for node in doc.get("nodes", []):
+        bank = node.get("corridorBank") or node.get("edgeId", "rtn")
+        owner = node.get("koreNetBankSlug") or "korenet-rtn"
+        for vid in node.get("vaultIds") or []:
+            if not vid or vid in seen_ids:
+                continue
+            seen_ids.add(vid)
+            ccy_match = re.search(r"_([A-Za-z]{3})_CORRIDOR$", vid)
+            extra.append(
+                {
+                    "id": vid,
+                    "name": f"{vid} — {bank} RTN corridor ({node['edgeId']})",
+                    "currency": (
+                        ccy_match.group(1).upper()
+                        if ccy_match
+                        else node.get("currency", "USD")
+                    ),
+                    "balance": 0,
+                    "type": 1,
+                    "owner": owner,
+                }
+            )
+    return extra
 
 
 def _num(value):
@@ -166,11 +226,9 @@ def _load_external_vault_defs(seen_ids):
     return extra
 
 
-DB_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
-DB_NAME = os.getenv("KORENET_PG_DB", "korenet_fabric")
-DB_USER = os.getenv("KORENET_PG_USER", "bryanadmin")
-DB_PASS = os.getenv("KORENET_PG_PASS", "")
-DB_PORT = int(os.getenv("KORENET_PG_PORT", "5432"))
+DB_VAULTS_TABLE = "fabric.Vaults"
+DB_PY_VAULTS_TABLE = "korenet.vaults"
+DB_BALANCES_TABLE = "fabric.VaultBalances"
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Master / Core Vaults
@@ -1299,56 +1357,54 @@ def seed_vaults():
     """Seed all vaults into both Vaults and vaults tables."""
     seen_ids = {v["id"] for v in VAULTS}
     external = _load_external_vault_defs(seen_ids)
-    all_vaults = VAULTS + external
+    rtn_corridors = _load_rtn_corridor_vault_defs(seen_ids)
+    all_vaults = VAULTS + external + rtn_corridors
     logger.info(
-        "Vault definitions: %d hardcoded + %d from registrations/pairing specs",
+        "Vault definitions: %d hardcoded + %d from registrations/pairing specs "
+        "+ %d RTN corridor vaults",
         len(VAULTS),
         len(external),
+        len(rtn_corridors),
     )
 
-    dsn = os.getenv("KORENET_PG_CONNECTION_STRING", "")
-    conn = (
-        psycopg2.connect(dsn)
-        if dsn
-        else psycopg2.connect(
-            host=DB_HOST,
-            dbname=DB_NAME,
-            user=DB_USER,
-            password=DB_PASS,
-            port=DB_PORT,
-            sslmode="require",
-        )
-    )
-    conn.autocommit = True
+    conn = korenet_mssql.connect(autocommit=True)
     cur = conn.cursor()
+    require_autonomy(cur, "bank_vault_seeding", dialect="mssql")
 
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(timezone.utc)
     inserted_ef = 0
     inserted_py = 0
     inserted_bal = 0
 
     for v in all_vaults:
-        # ── EF Core table ("Vaults") ─────────────────────────────────────
+        # ── EF Core table (EF Core table) ───────────────────
         try:
             cur.execute(
                 """
-                INSERT INTO "Vaults" ("Id", "VaultName", "Currency", "Balance",
-                    "VaultType", "IsLocked", "OwnerId", "OrganizationType",
-                    "Jurisdiction", "RegulatoryComplianceLevel", "MultiSigThreshold",
-                    "DailyLimit", "WeeklyLimit", "PerTxLimit",
-                    "EnableInfinityFeatures", "EnableDrawdownManagement",
-                    "EnableImmediateSettlement", "IsPayLockXVault",
-                    "Custodian", "CreatedAt", "LastModified")
-                VALUES (%s, %s, %s, %s, %s, false, %s, 0, 0, 'TIER_A', 3,
-                    %s, %s, %s, true, true, true, false,
-                    'KoreNet Custody', %s, %s)
-                ON CONFLICT ("Id") DO UPDATE SET
-                    "VaultName" = EXCLUDED."VaultName",
-                    "Balance"   = EXCLUDED."Balance",
-                    "Currency"  = EXCLUDED."Currency",
-                    "LastModified" = EXCLUDED."LastModified"
+                UPDATE fabric.Vaults SET
+                    VaultName = ?, Balance = ?, Currency = ?, LastModified = ?
+                WHERE Id = ?;
+                IF @@ROWCOUNT = 0
+                INSERT INTO fabric.Vaults (Id, VaultName, Currency, Balance,
+                    VaultType, IsLocked, OwnerId, OrganizationType,
+                    Jurisdiction, RegulatoryComplianceLevel, MultiSigThreshold,
+                    DailyLimit, WeeklyLimit, PerTxLimit,
+                    EnableInfinityFeatures, EnableDrawdownManagement,
+                    EnableImmediateSettlement, IsPayLockXVault,
+                    Custodian, CreatedAt, LastModified,
+                    OwnershipTier, OwnershipEvidenceRef,
+                    SecondaryCustodians, JointOwners)
+                VALUES (?, ?, ?, ?, ?, 0, ?, 0, 0, 'TIER_A', 3,
+                    ?, ?, ?, 1, 1, 1, 0,
+                    'KoreNet Custody', ?, ?,
+                    0, '', '[]', '[]')
             """,
                 (
+                    v["name"],
+                    v["balance"],
+                    v["currency"],
+                    now,
+                    v["id"],
                     v["id"],
                     v["name"],
                     v["currency"],
@@ -1366,27 +1422,31 @@ def seed_vaults():
         except Exception as e:
             logger.warning("EF table skip %s: %s", v["id"], e)
 
-        # ── Python table ("vaults") ───────────────────────────────────────
+        # ── Python table (korenet.vaults) ─────────────────────────────────
         try:
             cur.execute(
                 """
-                INSERT INTO vaults (id, vault_name, currency, balance,
+                UPDATE korenet.vaults SET
+                    vault_name = ?, balance = ?, currency = ?, last_modified = ?
+                WHERE id = ?;
+                IF @@ROWCOUNT = 0
+                INSERT INTO korenet.vaults (id, vault_name, currency, balance,
                     vault_type, is_locked, owner_id, organization_type,
                     jurisdiction, regulatory_compliance_level, multi_sig_threshold,
                     daily_limit, weekly_limit, per_tx_limit,
                     enable_infinity_features, enable_drawdown_management,
                     enable_immediate_settlement, is_pay_lockx_vault,
                     custodian, created_at, last_modified)
-                VALUES (%s, %s, %s, %s, %s, false, %s, 0, 0, 'TIER_A', 3,
-                    %s, %s, %s, true, true, true, false,
-                    'KoreNet Custody', %s, %s)
-                ON CONFLICT (id) DO UPDATE SET
-                    vault_name   = EXCLUDED.vault_name,
-                    balance      = EXCLUDED.balance,
-                    currency     = EXCLUDED.currency,
-                    last_modified = EXCLUDED.last_modified
+                VALUES (?, ?, ?, ?, ?, 0, ?, 0, 0, 'TIER_A', 3,
+                    ?, ?, ?, 1, 1, 1, 0,
+                    'KoreNet Custody', ?, ?)
             """,
                 (
+                    v["name"],
+                    v["balance"],
+                    v["currency"],
+                    now,
+                    v["id"],
                     v["id"],
                     v["name"],
                     v["currency"],
@@ -1404,21 +1464,30 @@ def seed_vaults():
         except Exception as e:
             logger.warning("PY table skip %s: %s", v["id"], e)
 
-        # ── Declared-balance row ("VaultBalances") — opt-in per vault ─────
+        # ── Declared-balance row (fabric.VaultBalances) — opt-in per vault ───
         # Only vaults flagged seedVaultBalanceRow get a declared-balance row;
         # the seed journal backfill runbook sources pairs from this table.
         if v.get("seed_balance_row"):
             try:
                 cur.execute(
                     """
-                    INSERT INTO "VaultBalances" ("VaultId", "Currency",
-                        "AvailableBalance", "ReservedBalance", "UpdatedAt")
-                    VALUES (%s, %s, %s, 0, %s)
-                    ON CONFLICT ("VaultId") DO UPDATE SET
-                        "AvailableBalance" = EXCLUDED."AvailableBalance",
-                        "UpdatedAt" = EXCLUDED."UpdatedAt"
+                    UPDATE fabric.VaultBalances SET
+                        AvailableBalance = ?, UpdatedAt = ?
+                    WHERE VaultId = ?;
+                    IF @@ROWCOUNT = 0
+                    INSERT INTO fabric.VaultBalances (VaultId, Currency,
+                        AvailableBalance, ReservedBalance, UpdatedAt)
+                    VALUES (?, ?, ?, 0, ?)
                 """,
-                    (v["id"], v["currency"], v["balance"], now),
+                    (
+                        v["balance"],
+                        now,
+                        v["id"],
+                        v["id"],
+                        v["currency"],
+                        v["balance"],
+                        now,
+                    ),
                 )
                 inserted_bal += 1
             except Exception as e:
@@ -1438,9 +1507,8 @@ def seed_vaults():
 
 
 if __name__ == "__main__":
-    if not (DB_PASS or os.getenv("KORENET_PG_CONNECTION_STRING")):
-        logger.error("KORENET_PG_PASS not set. Use: export KORENET_PG_PASS='...'")
-        sys.exit(1)
+    # fail-closed: exits unless an Azure SQL connection string is resolvable
+    korenet_mssql.connection_string()
     ef, py, total = seed_vaults()
     print(
         json.dumps(

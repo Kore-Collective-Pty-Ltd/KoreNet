@@ -16,6 +16,7 @@ builder.Services.AddCommonFabric(builder.Configuration);
 
 // Add FabricDbContext for database persistence - Always use Azure PostgreSQL
 var connectionString = builder.Configuration.GetConnectionString("FabricDb")
+    ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb")
     ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
     ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb or POSTGRES_CONNECTION_STRING.");

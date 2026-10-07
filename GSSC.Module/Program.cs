@@ -36,7 +36,7 @@ builder.Services.AddSignalR()
 
 var connectionString = builder.Configuration.GetConnectionString("GSSCDb")
     ?? Environment.GetEnvironmentVariable("GSSC_DB_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_gssc;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
 builder.Services.AddDbContext<GSSCDbContext>(options =>
     options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>

@@ -2,6 +2,8 @@ using System.Data.Common;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 
@@ -150,6 +152,7 @@ public static partial class KoreDb
                      ?? throw new InvalidOperationException(
                          "[KoreDb] SQL Server provider selected but no connection string found. " +
                          "Set KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb.");
+            builder.ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCustomizer, PgLegacyTypeMapModelCustomizer>();
             return sqlserver is null
                 ? builder.UseSqlServer(cs)
                 : builder.UseSqlServer(cs, sqlserver);
@@ -316,6 +319,25 @@ public static partial class KoreDb
             return pub;
         return "dbo";
     }
+
+    /// <summary>
+    /// Quotes a single SQL identifier for the active provider — [name] on
+    /// SqlServer, "name" on PostgreSQL. Fails closed on null/empty input.
+    /// </summary>
+    public static string QuoteIdent(string ident, string? provider = null)
+    {
+        if (string.IsNullOrWhiteSpace(ident))
+            throw new ArgumentException("identifier must be non-empty", nameof(ident));
+        if (ident.IndexOf('\0') >= 0)
+            throw new ArgumentException("identifier contains NUL", nameof(ident));
+        return IsSqlServer(provider ?? Provider())
+            ? $"[{ident.Replace("]", "]]}")}]"
+            : $"\"{ident.Replace("\"", "\"\"")}\"";
+    }
+
+    /// <summary>Quotes a schema-qualified name (a.b.c) part-by-part.</summary>
+    public static string QuoteFqn(string qualified, string? provider = null)
+        => string.Join(".", qualified.Split('.').Select(p => QuoteIdent(p, provider)));
 
     /// <summary>
     /// Translates the PostgreSQL idioms used across the KoreNet services into a
@@ -706,5 +728,63 @@ public static partial class KoreDb
             idx = s.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
         }
         return s;
+    }
+
+    /// <summary>
+    /// Rewrites legacy PostgreSQL store-type annotations on entity properties to
+    /// their SQL Server equivalents after model build. Only registered on the
+    /// SqlServer arm of <see cref="UseKoreDb"/> — PostgreSQL models keep their
+    /// original types unchanged.
+    /// </summary>
+    public sealed class PgLegacyTypeMapModelCustomizer
+        : Microsoft.EntityFrameworkCore.Infrastructure.ModelCustomizer
+    {
+        private static readonly IReadOnlyDictionary<string, string> Map =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["jsonb"] = "nvarchar(max)",
+                ["json"] = "nvarchar(max)",
+                ["uuid"] = "uniqueidentifier",
+                ["text"] = "nvarchar(max)",
+                ["citext"] = "nvarchar(450)",
+                ["timestamptz"] = "datetimeoffset",
+                ["timestamp with time zone"] = "datetimeoffset",
+                ["timestamp"] = "datetime2",
+                ["timestamp without time zone"] = "datetime2",
+                ["bytea"] = "varbinary(max)",
+                ["inet"] = "nvarchar(45)",
+                ["cidr"] = "nvarchar(45)",
+                ["macaddr"] = "nvarchar(17)",
+                ["serial"] = "int",
+                ["bigserial"] = "bigint",
+            };
+
+        public PgLegacyTypeMapModelCustomizer(
+            Microsoft.EntityFrameworkCore.Infrastructure.ModelCustomizerDependencies dependencies)
+            : base(dependencies)
+        {
+        }
+
+        public override void Customize(ModelBuilder modelBuilder, DbContext context)
+        {
+            base.Customize(modelBuilder, context);
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                foreach (var property in entityType.GetDeclaredProperties())
+                {
+                    var columnType = property.GetColumnType();
+                    if (string.IsNullOrWhiteSpace(columnType))
+                    {
+                        continue;
+                    }
+                    var paren = columnType.IndexOf('(');
+                    var baseName = (paren < 0 ? columnType : columnType[..paren]).Trim();
+                    if (Map.TryGetValue(baseName, out var sqlType))
+                    {
+                        property.SetColumnType(sqlType);
+                    }
+                }
+            }
+        }
     }
 }

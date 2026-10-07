@@ -2,16 +2,17 @@
 
 Consumes the plan emitted by rb_csrb_disbursement_001.py (EXECUTE-mode
 evidence JSON or DRY_RUN plan JSON) and inserts one row per executable
-allocation into public.vault_forced_credits.
+allocation into fabric.vault_forced_credits (Azure SQL / MSSQL).
 
 Idempotent: correlation_id is '<runCorrelationId>:<allocationId>' and the
 table enforces uniqueness; replays skip already-posted rows.
 
 Default mode is a dry run. Posting requires BOTH:
-  --commit                      explicit flag
-  KORENET_VAULT_DB_DSN          write-capable Postgres DSN (env only)
+  --commit                        explicit flag
+  KORENET_SQL_CONNECTION_STRING   Azure SQL connection string (env only,
+                                  AAD token auth via korenet_mssql)
 
-Posted rows land as status='PENDING', is_spendable=false — they are ledger
+Posted rows land as status='PENDING', is_spendable=0 — they are ledger
 records of an emitted instruction, not settled funds. Bank-side acceptance
 remains a separate downstream stage.
 """
@@ -21,20 +22,37 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import sys
 from pathlib import Path
 
 INSERT_SQL = """
-INSERT INTO public.vault_forced_credits
-    (vault_id, correlation_id, amount, currency, beneficiary_name,
-     target_bank_name, target_bank_swift, settlement_reference,
-     status, classification, initiator_kore_id, priority, metadata)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'PENDING', 'CSRB_DISBURSEMENT',
-        %s, %s, %s)
-ON CONFLICT (correlation_id) DO NOTHING
-RETURNING id
+SET NOCOUNT ON;
+DECLARE @new_id uniqueidentifier;
+IF NOT EXISTS (
+    SELECT 1 FROM fabric.vault_forced_credits WITH (UPDLOCK, HOLDLOCK)
+    WHERE correlation_id = ?
+)
+BEGIN
+    SET @new_id = NEWID();
+    INSERT INTO fabric.vault_forced_credits
+        (id, vault_id, correlation_id, uetr, amount, currency, beneficiary_name,
+         target_bank_name, target_bank_swift, settlement_reference,
+         status, classification, initiator_kore_id, priority, metadata,
+         is_spendable, created_at, updated_at)
+    VALUES (@new_id, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 'CSRB_DISBURSEMENT',
+            ?, ?, ?, 0, SYSUTCDATETIME(), SYSUTCDATETIME());
+END
+SELECT @new_id WHERE @new_id IS NOT NULL;
 """
+
+
+def insert_params(row: tuple) -> tuple:
+    """(vault_id, correlation_id, amount, ...) -> params for INSERT_SQL.
+
+    The correlation_id is bound first for the idempotency probe, then the
+    full row tuple feeds the INSERT VALUES clause.
+    """
+    return (row[1],) + tuple(row)
 
 RUNBOOK_ID = "RB-CSRB-DISBURSEMENT-001"
 
@@ -54,6 +72,7 @@ def to_row(run_corr: str, instr: dict) -> tuple | None:
     return (
         instr.get("receivingVault"),
         f"{run_corr}:{alloc_id}",
+        instr.get("uetr"),
         amount.replace(",", ""),
         str(instr.get("currency", ""))[:3],
         instr.get("beneficiary"),
@@ -117,26 +136,26 @@ def main() -> int:
 
     if not args.commit:
         for r in rows[:5]:
-            print(f"  would post: {r[1]}  {r[3]} {r[2]}  -> {r[0]} ({r[5]})")
+            print(f"  would post: {r[1]}  {r[3]} {r[4]}  -> {r[0]} ({r[5]})")
         if len(rows) > 5:
             print(f"  … and {len(rows) - 5} more")
         return 0
 
-    dsn = os.environ.get("KORENET_VAULT_DB_DSN")
-    if not dsn:
-        print("FAIL-CLOSED: --commit requires KORENET_VAULT_DB_DSN")
-        return 2
-
-    import psycopg2
+    import korenet_mssql
 
     posted, replayed = 0, 0
-    with psycopg2.connect(dsn) as conn, conn.cursor() as cur:
+    conn = korenet_mssql.connect()
+    try:
+        cur = conn.cursor()
         for row in rows:
-            cur.execute(INSERT_SQL, row)
+            cur.execute(INSERT_SQL, insert_params(row))
             if cur.fetchone():
                 posted += 1
             else:
                 replayed += 1
+        conn.commit()
+    finally:
+        conn.close()
     print(f"posted={posted} already-present={replayed}")
     return 0
 

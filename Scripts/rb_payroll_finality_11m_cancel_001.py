@@ -59,6 +59,9 @@ from pathlib import Path
 import psycopg2
 import psycopg2.extras
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+
 RUNBOOK_ID = "RB-PAYROLL-FINALITY-11M-CANCEL-001"
 US_API = "http://universal-settlement.korenet.svc.cluster.local:8080"
 API_CANDIDATES = [
@@ -390,6 +393,8 @@ def main() -> int:
                   r["FinalStatus"], flush=True)
         conn.close()
         return 0
+
+    require_autonomy(cur, "payroll_finality_11m_cancel", dialect="postgres")
 
     results = {"cancel": {"ok": 0, "fail": 0, "items": []},
                "gl_escrow": {"ok": 0, "fail": 0, "items": []},

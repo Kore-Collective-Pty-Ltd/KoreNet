@@ -2259,6 +2259,10 @@ class TestRailDispatcher:
                 "client_id": "test-client",
                 "client_secret": "test-secret",
                 "api_key": "test-api-key",
+                # Exercise dispatch mechanics in the permissive pre-gate mode;
+                # the fail-gated default has its own dedicated coverage
+                # (test_connect_missing_credentials_fail_gated).
+                "fail_gated_no_fallback": False,
             },
             lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
             uv_variants=["UV-CORE"],
@@ -2277,7 +2281,10 @@ class TestRailDispatcher:
         )
         euroclear = health["connectors"]["MGTCBEBEECL"]
         assert euroclear["connected"] is False
-        assert euroclear["connectivity_status"] == "BLOCKED_AUTH_OR_TRANSPORT"
+        # No euroclear_* config exists in this harness — the connector
+        # intentionally reports UNPROVISIONED (never-onboarded), which is
+        # distinct from BLOCKED_AUTH_OR_TRANSPORT (provisioned but refused).
+        assert euroclear["connectivity_status"] == "UNPROVISIONED"
         assert health["connected_connectors"] < health["total_connectors"]
 
     def test_sa_bank_registry(self):
@@ -2424,7 +2431,11 @@ class TestInterceptorWithBankingRail:
         """Full pipeline with real banking rail dispatch."""
         dispatcher = RailDispatcher()
         dispatcher.initialize(
-            credentials={"client_id": "test", "client_secret": "test"},
+            credentials={
+                "client_id": "test",
+                "client_secret": "test",
+                "fail_gated_no_fallback": False,
+            },
             lick_variants=["LICK-OMNIVISION"],
             uv_variants=["UV-CORE"],
         )
@@ -92238,7 +92249,15 @@ class TestPayShapEngine:
     def test_payshap_send(self):
         from korenet_infrastructure.sovereign.payshap_endpoints import PayShapEngine
 
-        ps = PayShapEngine()
+        # Bound-rail path: the engine fails closed (NO_RAIL_BOUND) without a
+        # real submitter, so a stub stands in for the rail pipeline.
+        ps = PayShapEngine(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-payshap",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         ps.initialize()
         result = ps.send_instant_payment(
             sender_bank="SBZA",
@@ -92332,7 +92351,14 @@ class TestPASARailsCrossing:
             PASARailsCrossing,
         )
 
-        pasa = PASARailsCrossing()
+        # Bound-rail path — unbound engines fail closed (crossing not submitted).
+        pasa = PASARailsCrossing(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-pasa",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         pasa.initialize()
         result = pasa.execute_crossing(
             rail="EFT_CREDIT",
@@ -174468,7 +174494,15 @@ class TestPayShapEngine:
     def test_payshap_send(self):
         from korenet_infrastructure.sovereign.payshap_endpoints import PayShapEngine
 
-        ps = PayShapEngine()
+        # Bound-rail path: the engine fails closed (NO_RAIL_BOUND) without a
+        # real submitter, so a stub stands in for the rail pipeline.
+        ps = PayShapEngine(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-payshap",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         ps.initialize()
         result = ps.send_instant_payment(
             sender_bank="SBZA",
@@ -174562,7 +174596,14 @@ class TestPASARailsCrossing:
             PASARailsCrossing,
         )
 
-        pasa = PASARailsCrossing()
+        # Bound-rail path — unbound engines fail closed (crossing not submitted).
+        pasa = PASARailsCrossing(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-pasa",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         pasa.initialize()
         result = pasa.execute_crossing(
             rail="EFT_CREDIT",

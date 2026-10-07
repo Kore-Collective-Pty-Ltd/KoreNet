@@ -58,8 +58,7 @@ builder.Services.AddCommonFabric(builder.Configuration);
 // FX persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
 var fxConnectionString = builder.Configuration.GetConnectionString("FXDb")
     ?? Environment.GetEnvironmentVariable("FX_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_fx;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 builder.Services.AddDbContext<FXDbContext>(options =>
     options.UseKoreDb(fxConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx"), sqlserver: npgsqlOptions =>
