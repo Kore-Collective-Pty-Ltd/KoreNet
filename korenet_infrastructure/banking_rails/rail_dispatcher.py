@@ -132,6 +132,9 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "status": "INTEGRATION_READY",
         "api_base_url": "https://api.p.fnb.co.za/apigateway",
         "auth_url": "https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
+        # FNB's token endpoint rejects unknown scope claims (invalid_scope) —
+        # omit the scope field for this bank.
+        "oauth_scope": "",
     },
     "ABSAZAJJ": {
         "name": "Absa Bank",
@@ -236,6 +239,17 @@ def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
     for key, value in overrides.items():
         if value:
             creds[key] = value
+    # OAuth scope: {PREFIX}_OAUTH_SCOPE env wins; otherwise the registry
+    # default applies. An explicit empty string means "omit scope" (banks
+    # like FNB return invalid_scope for unknown scope claims); omitted from
+    # creds entirely means "keep the connector default".
+    scope = (
+        env[f"{prefix}_OAUTH_SCOPE"]
+        if prefix and f"{prefix}_OAUTH_SCOPE" in env
+        else registry.get("oauth_scope")
+    )
+    if scope is not None:
+        creds["oauth_scope"] = scope
     return creds
 
 

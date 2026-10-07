@@ -206,6 +206,7 @@ import {
   dispatchPayLockXSiteDeployRunbook,
   PAYLOCKX_SITE_DEPLOY_RUNBOOK_ID,
 } from './paylockxSiteDeployRunbook';
+import { SCRIPT_RUNBOOK_SCRIPTS } from './scriptRunbookRegistry';
 import { dispatchApiDeploymentRolloutRunbook } from './apiDeploymentRolloutRunbook';
 import {
   DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
@@ -8054,6 +8055,26 @@ function registeredRunbook(runbookId: string): RunbookRegistration | undefined {
     };
   }
 
+  // Generic registered-script runbooks: every registry entry whose handler
+  // script exists in the repo (and therefore the image) resolves here. Gates
+  // upstream of dispatch — confirmation phrase, execution intent, PNR
+  // preflight, approval envelope — still apply.
+  const scriptPath = SCRIPT_RUNBOOK_SCRIPTS[runbookId];
+  if (scriptPath) {
+    return {
+      runbookId,
+      title: runbookId,
+      registered: true,
+      disabledForExecution: false,
+      eligibleOnlyAfterArming: true,
+      executionIntentRequired: true,
+      executable: true,
+      scriptPath,
+      registrationStatus: 'ACTIVE',
+      implementationStatus: 'READY',
+    };
+  }
+
   return undefined;
 }
 
@@ -14801,6 +14822,31 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${runbookId} live enablement refused (exit ${dispatched.exitCode}): ${diagnostic}`
         );
+      }
+    } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
+      const dispatched = dispatchSimplePythonRunbook(
+        SCRIPT_RUNBOOK_SCRIPTS[runbookId]!,
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
       }
     } else {
       throw new Error(

@@ -34,12 +34,24 @@
           "schema": {
             "type": "object",
             "properties": {
-              "eventType": { "type": "string" },
-              "correlationId": { "type": "string" },
-              "source": { "type": "string" },
-              "severity": { "type": "string" },
-              "timestamp": { "type": "string" },
-              "payload": { "type": "object" }
+              "eventType": {
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "string"
+              },
+              "payload": {
+                "type": "object"
+              }
             }
           }
         },
@@ -63,16 +75,16 @@
             "inputs": {
               "method": "POST",
               "uri": "@{parameters('aegisBaseUrl')}/aegis/stress/event",
-              "headers": { "Content-Type": "application/json" },
-              "body": {
-                "eventId": "@{guid()}",
-                "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
-                "stressType": "DriftBreach",
-                "severity": "@{body('Parse_Control_Plane_Event')?['severity']}",
-                "source": "@{body('Parse_Control_Plane_Event')?['source']}",
-                "evidenceRefs": ["@{triggerBody()?['SystemProperties']?['SequenceNumber']}"],
-                "receivedAt": "@{utcNow()}"
-              }
+              "headers": {
+                "Content-Type": "application/json",
+                "X-Webhook-Signature": "@{body('Sign_Request_Pause_Settlement_Via_Aegis')?['detail']?['signature']}"
+              },
+              "body": "@{string(outputs('Compose_Body_Pause_Settlement_Via_Aegis'))}"
+            },
+            "runAfter": {
+              "Sign_Request_Pause_Settlement_Via_Aegis": [
+                "Succeeded"
+              ]
             }
           },
           "Request_Reconciliation": {
@@ -80,15 +92,16 @@
             "inputs": {
               "method": "POST",
               "uri": "@{parameters('orchestratorBaseUrl')}/orchestrator/reconcile",
-              "headers": { "Content-Type": "application/json" },
-              "body": {
-                "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
-                "reason": "DRIFT_BREACH_AUTO",
-                "source": "la-drift-breach"
-              }
+              "headers": {
+                "Content-Type": "application/json",
+                "X-Webhook-Signature": "@{body('Sign_Request_Request_Reconciliation')?['detail']?['signature']}"
+              },
+              "body": "@{string(outputs('Compose_Body_Request_Reconciliation'))}"
             },
             "runAfter": {
-              "Pause_Settlement_Via_Aegis": ["Succeeded", "Failed"]
+              "Sign_Request_Request_Reconciliation": [
+                "Succeeded"
+              ]
             }
           },
           "Request_Divergence_Proof": {
@@ -96,17 +109,16 @@
             "inputs": {
               "method": "POST",
               "uri": "@{parameters('veritasBaseUrl')}/veritas/proof/emit",
-              "headers": { "Content-Type": "application/json" },
-              "body": {
-                "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
-                "proofType": "DivergenceProof",
-                "subjectHash": "@{base64(string(body('Parse_Control_Plane_Event')))}",
-                "source": "la-drift-breach",
-                "evidenceRefs": ["@{triggerBody()?['SystemProperties']?['SequenceNumber']}"]
-              }
+              "headers": {
+                "Content-Type": "application/json",
+                "X-Webhook-Signature": "@{body('Sign_Request_Request_Divergence_Proof')?['detail']?['signature']}"
+              },
+              "body": "@{string(outputs('Compose_Body_Request_Divergence_Proof'))}"
             },
             "runAfter": {
-              "Request_Reconciliation": ["Succeeded"]
+              "Sign_Request_Request_Divergence_Proof": [
+                "Succeeded"
+              ]
             }
           },
           "Publish_Drift_To_Service_Bus": {
@@ -126,13 +138,126 @@
               }
             },
             "runAfter": {
-              "Request_Divergence_Proof": ["Succeeded", "Failed"]
+              "Request_Divergence_Proof": [
+                "Succeeded",
+                "Failed"
+              ]
+            }
+          },
+          "Compose_Body_Pause_Settlement_Via_Aegis": {
+            "type": "Compose",
+            "inputs": {
+              "eventId": "@{guid()}",
+              "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
+              "stressType": "DriftBreach",
+              "severity": "@{body('Parse_Control_Plane_Event')?['severity']}",
+              "source": "@{body('Parse_Control_Plane_Event')?['source']}",
+              "evidenceRefs": [
+                "@{triggerBody()?['SystemProperties']?['SequenceNumber']}"
+              ],
+              "receivedAt": "@{utcNow()}"
+            },
+            "runAfter": {}
+          },
+          "Sign_Request_Pause_Settlement_Via_Aegis": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              },
+              "body": {
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Pause_Settlement_Via_Aegis'))}"
+              }
+            },
+            "runAfter": {
+              "Compose_Body_Pause_Settlement_Via_Aegis": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Compose_Body_Request_Reconciliation": {
+            "type": "Compose",
+            "inputs": {
+              "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
+              "reason": "DRIFT_BREACH_AUTO",
+              "source": "la-drift-breach"
+            },
+            "runAfter": {
+              "Pause_Settlement_Via_Aegis": [
+                "Succeeded",
+                "Failed"
+              ]
+            }
+          },
+          "Sign_Request_Request_Reconciliation": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              },
+              "body": {
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Request_Reconciliation'))}"
+              }
+            },
+            "runAfter": {
+              "Compose_Body_Request_Reconciliation": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Compose_Body_Request_Divergence_Proof": {
+            "type": "Compose",
+            "inputs": {
+              "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
+              "proofType": "DivergenceProof",
+              "subjectHash": "@{base64(string(body('Parse_Control_Plane_Event')))}",
+              "source": "la-drift-breach",
+              "evidenceRefs": [
+                "@{triggerBody()?['SystemProperties']?['SequenceNumber']}"
+              ]
+            },
+            "runAfter": {
+              "Request_Reconciliation": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Sign_Request_Request_Divergence_Proof": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              },
+              "body": {
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Request_Divergence_Proof'))}"
+              }
+            },
+            "runAfter": {
+              "Compose_Body_Request_Divergence_Proof": [
+                "Succeeded"
+              ]
             }
           }
         },
-        "else": { "actions": {} },
+        "else": {
+          "actions": {}
+        },
         "runAfter": {
-          "Parse_Control_Plane_Event": ["Succeeded"]
+          "Parse_Control_Plane_Event": [
+            "Succeeded"
+          ]
         }
       }
     }
@@ -149,6 +274,27 @@
     "veritasBaseUrl": {
       "type": "String",
       "defaultValue": "http://kore-veritas"
+    },
+    "webhookSignEndpoint": {
+      "type": "String",
+      "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
+      "metadata": {
+        "description": "Shared webhook signing oracle endpoint"
+      }
+    },
+    "webhookSignFunctionKey": {
+      "type": "String",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Function key for the signing oracle (wired via app setting)"
+      }
+    },
+    "webhookSignSecretName": {
+      "type": "String",
+      "defaultValue": "GENESIS_WEBHOOK_SECRET",
+      "metadata": {
+        "description": "Environment variable name on the signing function holding the HMAC secret"
+      }
     }
   },
   "kind": "Stateful"

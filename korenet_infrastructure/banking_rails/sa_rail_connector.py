@@ -172,6 +172,9 @@ class SARailConnector(BankingRailConnector):
         self._client_id: str = ""
         self._client_secret: str = ""
         self._cert_path: str = ""
+        self._oauth_scope: Optional[str] = (
+            "korenet.write payments.initiate payments.status"
+        )
         self._payment_history: Dict[str, PaymentResponse] = {}
         self._slip_archive: Dict[str, SlipCapture] = {}
 
@@ -195,6 +198,14 @@ class SARailConnector(BankingRailConnector):
             "api_base_url", "https://api.korenet.cloud/api/v1"
         )
         self._cert_path = credentials.get("cert_path", "")
+        # OAuth scope: "oauth_scope" in credentials overrides the KoreNet
+        # default; an explicit empty string means the bank's token endpoint
+        # rejects a scope claim entirely (e.g. FNB returns invalid_scope) so
+        # the field is omitted from the grant.
+        if "oauth_scope" in credentials:
+            self._oauth_scope = credentials["oauth_scope"] or None
+        else:
+            self._oauth_scope = "korenet.write payments.initiate payments.status"
 
         token_url = credentials.get(
             "token_url", "https://auth.korenet.cloud/oauth/token"
@@ -246,8 +257,9 @@ class SARailConnector(BankingRailConnector):
             "grant_type": "client_credentials",
             "client_id": self._client_id,
             "client_secret": self._client_secret,
-            "scope": "korenet.write payments.initiate payments.status",
         }
+        if self._oauth_scope:
+            form_data["scope"] = self._oauth_scope
 
         result = self._http_post_form(token_url, form_data, timeout=10)
 
