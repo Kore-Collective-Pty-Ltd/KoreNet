@@ -78,11 +78,11 @@ knownLimitations:
     DRY_RUN); an execute-capable companion runbook must not be registered
     until the ack + signature paths are exercised under a governed test.
   webhookSignatureOptional: >-
-    REMEDIATED AND DEPLOYED (2026-10-06): LogicAppWebhookBridgeController rejects
-    unsigned non-DRY_RUN webhooks when GENESIS_WEBHOOK_SECRET is unset (verified
-    live: unsigned EXECUTE -> 401 SIGNATURE_NOT_CONFIGURED), and requires a valid
-    X-Webhook-Signature whenever the secret is configured. GENESIS_WEBHOOK_SECRET
-    is intentionally left unset: the governed executor calls this webhook
-    unsigned in DRY_RUN mode, and enabling the secret without a caller-side
-    signer would break this runbook. Secret injection is a coordinated change
-    with webhook callers, not a unilateral one.
+    REMEDIATED AND DEPLOYED (2026-10-07): GENESIS_WEBHOOK_SECRET is now live on
+    the genesis-reconcile deployments (secretKeyRef korenet-secrets) and the
+    executor dispatcher signs every webhook call with
+    X-Webhook-Signature: sha256=<hmac-sha256 of raw body>. Verified live:
+    unsigned request -> 401 INVALID_SIGNATURE; signed DRY_RUN -> 200
+    (RUN-202610070813334978, RUN-202610070814111943 via the deployed executor).
+    Any new caller MUST implement the same signing — there is no unsigned
+    path for any mode.
