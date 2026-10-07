@@ -210,6 +210,19 @@ def test_planner_max_actions_per_cycle():
     assert len([s for s in skipped if s["reason"] == "MAX_ACTIONS_PER_CYCLE"]) == 3
 
 
+def test_convergence_mode_aliases():
+    import os
+    import config as cfg
+    for raw, expected in [("on", "auto"), ("auto", "auto"), ("verify", "verify"),
+                          ("off", "off"), ("armed", "auto"), ("disabled", "off")]:
+        os.environ["FIN_CONVERGENCE_MODE"] = raw
+        import importlib
+        importlib.reload(cfg)
+        assert cfg.Config().convergence_mode == expected, raw
+    os.environ.pop("FIN_CONVERGENCE_MODE")
+    importlib.reload(cfg)
+
+
 def test_convergence_map_yaml_loads(tmp_path):
     import pathlib
     m = load_convergence_map(
