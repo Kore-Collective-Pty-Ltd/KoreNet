@@ -62,6 +62,7 @@ evidence:
   auditPath: /data/audit
   subPath: genesis-reconcile/audit
   pvName: genesis-reconcile-evidence-pv
+  volumeHandle: genesis-reconcile-evidence-static
   pvcName: genesis-reconcile-evidence
   storageClassName: runbook-evidence-retain
   shareName: pvc-c81888c1-8396-4f36-a84d-9a4d992cefb9
