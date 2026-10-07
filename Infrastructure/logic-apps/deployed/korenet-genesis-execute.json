@@ -1,0 +1,460 @@
+{
+  "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/korenet-genesis-execute",
+  "identity": {
+    "type": "UserAssigned",
+    "userAssignedIdentities": {
+      "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.ManagedIdentity/userAssignedIdentities/korenet-genesis-execute-identity": {
+        "clientId": "b63cbbe2-79a4-4203-9de4-3e84a275c74b",
+        "principalId": "ad7af0f9-eeb6-41e1-a450-5a02882c3501"
+      }
+    }
+  },
+  "location": "eastus",
+  "name": "korenet-genesis-execute",
+  "properties": {
+    "accessEndpoint": "https://prod-58.eastus.logic.azure.com:443/workflows/5abbded9202a4217902aaeb2a57b845d",
+    "changedTime": "2025-12-29T16:42:30.1100943Z",
+    "createdTime": "2025-12-29T16:39:51.0354951Z",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "actions": {
+        "Initialize_Status": {
+          "inputs": {
+            "variables": [
+              {
+                "name": "executionStatus",
+                "type": "string",
+                "value": "PENDING"
+              }
+            ]
+          },
+          "runAfter": {},
+          "type": "InitializeVariable"
+        },
+        "Validate_Actor": {
+          "actions": {
+            "Validate_ACK_Phrase": {
+              "actions": {
+                "Execute_Genesis": {
+                  "inputs": {
+                    "body": "@{string(outputs('Compose_Body_Execute_Genesis'))}",
+                    "headers": {
+                      "Content-Type": "application/json",
+                      "x-genesis-actor": "@{triggerBody()?['actor']}",
+                      "x-genesis-run-id": "@{parameters('runId')}",
+                      "X-Webhook-Signature": "@{body('Sign_Request_Execute_Genesis')?['detail']?['signature']}"
+                    },
+                    "method": "POST",
+                    "retryPolicy": {
+                      "count": 5,
+                      "interval": "PT5S",
+                      "maximumInterval": "PT1M",
+                      "type": "exponential"
+                    },
+                    "uri": "https://sentinel-krpt.korenet.cloud/api/genesis/trigger"
+                  },
+                  "type": "Http",
+                  "runAfter": {
+                    "Sign_Request_Execute_Genesis": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Respond_Success": {
+                  "inputs": {
+                    "body": {
+                      "actor": "@{triggerBody()?['actor']}",
+                      "message": "Genesis execution triggered successfully",
+                      "phase": "@{triggerBody()?['phase']}",
+                      "runId": "@{parameters('runId')}",
+                      "status": "EXECUTION_STARTED",
+                      "timestamp": "@{utcNow()}"
+                    },
+                    "statusCode": 202
+                  },
+                  "runAfter": {
+                    "Execute_Genesis": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Response"
+                },
+                "Compose_Body_Execute_Genesis": {
+                  "type": "Compose",
+                  "inputs": {
+                    "actor": "@{triggerBody()?['actor']}",
+                    "dryRun": "@{parameters('dryRun')}",
+                    "execute": "@{parameters('execute')}",
+                    "phase": "@{triggerBody()?['phase']}",
+                    "runId": "@{parameters('runId')}",
+                    "timestamp": "@{utcNow()}",
+                    "triggerId": "@{triggerBody()?['triggerId']}"
+                  },
+                  "runAfter": {}
+                },
+                "Sign_Request_Execute_Genesis": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "POST",
+                    "uri": "@parameters('webhookSignEndpoint')",
+                    "headers": {
+                      "Content-Type": "application/json",
+                      "x-functions-key": "@parameters('webhookSignFunctionKey')"
+                    },
+                    "body": {
+                      "secretKey": "@parameters('webhookSignSecretName')",
+                      "payload": "@{string(outputs('Compose_Body_Execute_Genesis'))}"
+                    }
+                  },
+                  "runAfter": {
+                    "Compose_Body_Execute_Genesis": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Respond_Invalid_Phrase": {
+                    "inputs": {
+                      "body": {
+                        "error": "Invalid ACK phrase",
+                        "expected": "GENESIS_EXECUTE_CONFIRMED_BRYAN",
+                        "runId": "@{parameters('runId')}",
+                        "status": "FAILED"
+                      },
+                      "statusCode": 400
+                    },
+                    "type": "Response"
+                  }
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@triggerBody()?['ackPhrase']",
+                      "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+                    ]
+                  }
+                ]
+              },
+              "type": "If"
+            }
+          },
+          "else": {
+            "actions": {
+              "Respond_Actor_Not_Allowed": {
+                "inputs": {
+                  "body": {
+                    "actor": "@{triggerBody()?['actor']}",
+                    "allowedActors": "@{parameters('allowedActors')}",
+                    "error": "Actor not allowed",
+                    "runId": "@{parameters('runId')}",
+                    "status": "FAILED"
+                  },
+                  "statusCode": 403
+                },
+                "type": "Response"
+              }
+            }
+          },
+          "expression": {
+            "and": [
+              {
+                "contains": [
+                  "@parameters('allowedActors')",
+                  "@triggerBody()?['actor']"
+                ]
+              }
+            ]
+          },
+          "runAfter": {
+            "Initialize_Status": [
+              "Succeeded"
+            ]
+          },
+          "type": "If"
+        }
+      },
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "allowedActors": {
+          "defaultValue": [
+            "bryan@korenet.cloud"
+          ],
+          "type": "Array"
+        },
+        "dryRun": {
+          "defaultValue": false,
+          "type": "Bool"
+        },
+        "execute": {
+          "defaultValue": true,
+          "type": "Bool"
+        },
+        "humanAckMode": {
+          "defaultValue": "SINGLE_STEP",
+          "type": "String"
+        },
+        "humanAckRequired": {
+          "defaultValue": true,
+          "type": "Bool"
+        },
+        "keyVaultName": {
+          "defaultValue": "koreconfigsa",
+          "type": "String"
+        },
+        "lickValidationEndpoint": {
+          "defaultValue": "https://lick.korenet.cloud",
+          "type": "String"
+        },
+        "runId": {
+          "defaultValue": "GENESIS-EXECUTE-20251229-001",
+          "type": "String"
+        },
+        "serviceBusNamespace": {
+          "defaultValue": "korenet-servicebus",
+          "type": "String"
+        },
+        "webhookSignEndpoint": {
+          "type": "String",
+          "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign"
+        },
+        "webhookSignFunctionKey": {
+          "type": "String",
+          "defaultValue": ""
+        },
+        "webhookSignSecretName": {
+          "type": "String",
+          "defaultValue": "GENESIS_WEBHOOK_SECRET"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "inputs": {
+            "method": "POST",
+            "schema": {
+              "properties": {
+                "ackPhrase": {
+                  "type": "string"
+                },
+                "actor": {
+                  "type": "string"
+                },
+                "phase": {
+                  "type": "string"
+                },
+                "runId": {
+                  "type": "string"
+                },
+                "signature": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                },
+                "triggerId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "runId",
+                "phase",
+                "triggerId",
+                "actor"
+              ],
+              "type": "object"
+            }
+          },
+          "kind": "Http",
+          "type": "Request"
+        }
+      }
+    },
+    "endpointsConfiguration": {
+      "connector": {
+        "outgoingIpAddresses": [
+          {
+            "address": "40.71.249.139"
+          },
+          {
+            "address": "40.71.249.205"
+          },
+          {
+            "address": "40.114.40.132"
+          },
+          {
+            "address": "40.71.11.80/28"
+          },
+          {
+            "address": "40.71.15.160/27"
+          },
+          {
+            "address": "52.188.157.160"
+          },
+          {
+            "address": "20.88.153.176/28"
+          },
+          {
+            "address": "20.88.153.192/27"
+          },
+          {
+            "address": "52.151.221.184"
+          },
+          {
+            "address": "52.151.221.119"
+          }
+        ]
+      },
+      "workflow": {
+        "accessEndpointIpAddresses": [
+          {
+            "address": "4.156.26.80"
+          },
+          {
+            "address": "4.156.25.14"
+          },
+          {
+            "address": "4.156.25.189"
+          },
+          {
+            "address": "20.242.168.44"
+          },
+          {
+            "address": "4.156.241.183"
+          },
+          {
+            "address": "4.156.243.174"
+          },
+          {
+            "address": "4.156.242.86"
+          },
+          {
+            "address": "4.156.243.165"
+          },
+          {
+            "address": "52.224.145.162"
+          },
+          {
+            "address": "4.156.242.96"
+          },
+          {
+            "address": "4.156.243.173"
+          },
+          {
+            "address": "4.156.241.195"
+          },
+          {
+            "address": "4.156.242.97"
+          },
+          {
+            "address": "4.156.242.26"
+          },
+          {
+            "address": "4.156.242.13"
+          },
+          {
+            "address": "172.212.37.35"
+          }
+        ],
+        "outgoingIpAddresses": [
+          {
+            "address": "52.226.216.187"
+          },
+          {
+            "address": "40.76.148.50"
+          },
+          {
+            "address": "20.84.29.18"
+          },
+          {
+            "address": "40.76.174.39"
+          },
+          {
+            "address": "4.156.27.7"
+          },
+          {
+            "address": "4.156.28.117"
+          },
+          {
+            "address": "4.156.25.188"
+          },
+          {
+            "address": "20.242.168.24"
+          },
+          {
+            "address": "4.156.241.165"
+          },
+          {
+            "address": "4.156.243.170"
+          },
+          {
+            "address": "4.156.242.49"
+          },
+          {
+            "address": "4.156.243.164"
+          },
+          {
+            "address": "52.224.145.30"
+          },
+          {
+            "address": "4.156.242.92"
+          },
+          {
+            "address": "4.156.243.172"
+          },
+          {
+            "address": "4.156.241.191"
+          },
+          {
+            "address": "4.156.241.47"
+          },
+          {
+            "address": "4.156.241.229"
+          },
+          {
+            "address": "4.156.242.12"
+          },
+          {
+            "address": "172.212.32.196"
+          }
+        ]
+      }
+    },
+    "parameters": {
+      "webhookSignEndpoint": {
+        "type": "String",
+        "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
+        "metadata": {
+          "description": "Shared webhook signing oracle endpoint"
+        }
+      },
+      "webhookSignFunctionKey": {
+        "type": "String",
+        "defaultValue": "",
+        "metadata": {
+          "description": "Function key for the signing oracle (wired via app setting)"
+        }
+      },
+      "webhookSignSecretName": {
+        "type": "String",
+        "defaultValue": "GENESIS_WEBHOOK_SECRET",
+        "metadata": {
+          "description": "Environment variable name on the signing function holding the HMAC secret"
+        }
+      }
+    },
+    "provisioningState": "Succeeded",
+    "state": "Enabled",
+    "version": "08584345803355717601"
+  },
+  "tags": {
+    "app": "genesis-execute",
+    "approvedBy": "bryan@korenet.cloud",
+    "createdBy": "Benjii Ops Engineer",
+    "mode": "execute",
+    "runId": "GENESIS-EXECUTE-20251229-001"
+  },
+  "type": "Microsoft.Logic/workflows"
+}

@@ -214,6 +214,24 @@
           ]
         }
       }
+    },
+    "parameters": {
+      "webhookSignEndpoint": {
+        "type": "String",
+        "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign"
+      },
+      "webhookSignFunctionKey": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "webhookSignSecretName": {
+        "type": "String",
+        "defaultValue": "GENESIS_WEBHOOK_SECRET"
+      },
+      "praetorBaseUrl": {
+        "type": "String",
+        "defaultValue": "http://kore-praetor"
+      }
     }
   },
   "parameters": {
