@@ -23,17 +23,21 @@ namespace Common.Fabric.Security
     ///   signature invalid -> 401 INVALID_SIGNATURE
     ///   signature valid   -> action executes
     ///
+    /// Implemented as a resource filter so the signature check runs BEFORE
+    /// model binding — action filters execute after binding has consumed the
+    /// request body, which would leave the HMAC computed over an empty stream.
+    ///
     /// GET endpoints share the contract by signing the empty body; callers can
     /// also leave the header off and the request will still be rejected, so only
     /// apply this to machine-facing endpoints that are actually signed.
     /// </summary>
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class)]
-    public sealed class RequireWebhookSignatureAttribute : ActionFilterAttribute
+    public sealed class RequireWebhookSignatureAttribute : Attribute, IAsyncResourceFilter
     {
         private const string SecretKey = "GENESIS_WEBHOOK_SECRET";
 
-        public override async Task OnActionExecutionAsync(
-            ActionExecutingContext context, ActionExecutionDelegate next)
+        public async Task OnResourceExecutionAsync(
+            ResourceExecutingContext context, ResourceExecutionDelegate next)
         {
             var request = context.HttpContext.Request;
             var logger = context.HttpContext.RequestServices
