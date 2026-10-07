@@ -36,7 +36,7 @@ def rec(m, action):
         "deliveryCount": m.delivery_count,
         "contentType": m.content_type,
         "appProps": {
-            k: str(v) for k, v in (m.application_properties or {}).items()
+            str(k): str(v) for k, v in (m.application_properties or {}).items()
         },
         "bodySha256": hashlib.sha256(body).hexdigest(),
         "body": body.decode("utf-8", "replace"),
