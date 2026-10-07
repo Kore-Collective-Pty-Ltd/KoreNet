@@ -1,6 +1,7 @@
 """Wire KoreChain deployment addresses into sovereign liquidity evidence registry."""
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import sys
@@ -9,7 +10,10 @@ from pathlib import Path
 from typing import Any
 
 REPO = Path(__file__).resolve().parents[4]
-EVIDENCE = REPO / "evidence" / "sovereign-liquidity"
+EVIDENCE = (
+    Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "") or (REPO / "evidence"))
+    / "sovereign-liquidity"
+)
 REGISTRY_PATH = EVIDENCE / "contracts" / "address-registry-v1.json"
 
 DEFAULT_KORECHAIN = REPO / "KoreNet.Blockchain/deployments/korechain-production-20260611.json"
