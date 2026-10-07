@@ -17,6 +17,27 @@
     "gapaApiBaseUrl": {
       "defaultValue": "https://api.korenet.cloud",
       "type": "String"
+    },
+    "webhookSignEndpoint": {
+      "type": "String",
+      "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
+      "metadata": {
+        "description": "Shared webhook signing oracle endpoint"
+      }
+    },
+    "webhookSignFunctionKey": {
+      "type": "String",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Function key for the signing oracle (wired via app setting)"
+      }
+    },
+    "webhookSignSecretName": {
+      "type": "String",
+      "defaultValue": "GENESIS_WEBHOOK_SECRET",
+      "metadata": {
+        "description": "Environment variable name on the signing function holding the HMAC secret"
+      }
     }
   },
   "triggers": {
@@ -120,14 +141,15 @@
         "uri": "@{parameters('gapaApiBaseUrl')}/api/ops/gapa/@{triggerBody()?['globalOperationId']}/status",
         "headers": {
           "x-trace-id": "@variables('traceId')",
-          "x-idempotency-key": "@variables('idempotencyKey')"
+          "x-idempotency-key": "@variables('idempotencyKey')",
+          "X-Webhook-Signature": "@{body('Sign_Request_Check_Idempotency')?['detail']?['signature']}"
         },
         "authentication": {
           "type": "ManagedServiceIdentity"
         }
       },
       "runAfter": {
-        "Validate_Inputs": [
+        "Sign_Request_Check_Idempotency": [
           "Succeeded"
         ]
       }
@@ -176,14 +198,19 @@
               "headers": {
                 "Content-Type": "application/json",
                 "x-trace-id": "@variables('traceId')",
-                "x-idempotency-key": "@variables('idempotencyKey')"
+                "x-idempotency-key": "@variables('idempotencyKey')",
+                "X-Webhook-Signature": "@{body('Sign_Request_Execute_GAPA_Patch_Governance')?['detail']?['signature']}"
               },
-              "body": "@outputs('Validate_Inputs')",
+              "body": "@{string(outputs('Compose_Body_Execute_GAPA_Patch_Governance'))}",
               "authentication": {
                 "type": "ManagedServiceIdentity"
               }
             },
-            "runAfter": {}
+            "runAfter": {
+              "Sign_Request_Execute_GAPA_Patch_Governance": [
+                "Succeeded"
+              ]
+            }
           },
           "Execute_GAPA_Patch_Attribution": {
             "type": "Http",
@@ -193,15 +220,16 @@
               "headers": {
                 "Content-Type": "application/json",
                 "x-trace-id": "@variables('traceId')",
-                "x-idempotency-key": "@variables('idempotencyKey')"
+                "x-idempotency-key": "@variables('idempotencyKey')",
+                "X-Webhook-Signature": "@{body('Sign_Request_Execute_GAPA_Patch_Attribution')?['detail']?['signature']}"
               },
-              "body": "@outputs('Validate_Inputs')",
+              "body": "@{string(outputs('Compose_Body_Execute_GAPA_Patch_Attribution'))}",
               "authentication": {
                 "type": "ManagedServiceIdentity"
               }
             },
             "runAfter": {
-              "Execute_GAPA_Patch_Governance": [
+              "Sign_Request_Execute_GAPA_Patch_Attribution": [
                 "Succeeded"
               ]
             }
@@ -214,15 +242,16 @@
               "headers": {
                 "Content-Type": "application/json",
                 "x-trace-id": "@variables('traceId')",
-                "x-idempotency-key": "@variables('idempotencyKey')"
+                "x-idempotency-key": "@variables('idempotencyKey')",
+                "X-Webhook-Signature": "@{body('Sign_Request_Execute_GAPA_Patch_Posting')?['detail']?['signature']}"
               },
-              "body": "@outputs('Validate_Inputs')",
+              "body": "@{string(outputs('Compose_Body_Execute_GAPA_Patch_Posting'))}",
               "authentication": {
                 "type": "ManagedServiceIdentity"
               }
             },
             "runAfter": {
-              "Execute_GAPA_Patch_Attribution": [
+              "Sign_Request_Execute_GAPA_Patch_Posting": [
                 "Succeeded"
               ]
             }
@@ -235,15 +264,16 @@
               "headers": {
                 "Content-Type": "application/json",
                 "x-trace-id": "@variables('traceId')",
-                "x-idempotency-key": "@variables('idempotencyKey')"
+                "x-idempotency-key": "@variables('idempotencyKey')",
+                "X-Webhook-Signature": "@{body('Sign_Request_Execute_GAPA_Patch_CorrespondentAck')?['detail']?['signature']}"
               },
-              "body": "@outputs('Validate_Inputs')",
+              "body": "@{string(outputs('Compose_Body_Execute_GAPA_Patch_CorrespondentAck'))}",
               "authentication": {
                 "type": "ManagedServiceIdentity"
               }
             },
             "runAfter": {
-              "Execute_GAPA_Patch_Posting": [
+              "Sign_Request_Execute_GAPA_Patch_CorrespondentAck": [
                 "Succeeded"
               ]
             }
@@ -256,15 +286,16 @@
               "headers": {
                 "Content-Type": "application/json",
                 "x-trace-id": "@variables('traceId')",
-                "x-idempotency-key": "@variables('idempotencyKey')"
+                "x-idempotency-key": "@variables('idempotencyKey')",
+                "X-Webhook-Signature": "@{body('Sign_Request_Execute_GAPA_Patch_Utilisation')?['detail']?['signature']}"
               },
-              "body": "@outputs('Validate_Inputs')",
+              "body": "@{string(outputs('Compose_Body_Execute_GAPA_Patch_Utilisation'))}",
               "authentication": {
                 "type": "ManagedServiceIdentity"
               }
             },
             "runAfter": {
-              "Execute_GAPA_Patch_CorrespondentAck": [
+              "Sign_Request_Execute_GAPA_Patch_Utilisation": [
                 "Succeeded"
               ]
             }
@@ -277,15 +308,16 @@
               "headers": {
                 "Content-Type": "application/json",
                 "x-trace-id": "@variables('traceId')",
-                "x-idempotency-key": "@variables('idempotencyKey')"
+                "x-idempotency-key": "@variables('idempotencyKey')",
+                "X-Webhook-Signature": "@{body('Sign_Request_Execute_GAPA_Enforce_FinalState')?['detail']?['signature']}"
               },
-              "body": "@outputs('Validate_Inputs')",
+              "body": "@{string(outputs('Compose_Body_Execute_GAPA_Enforce_FinalState'))}",
               "authentication": {
                 "type": "ManagedServiceIdentity"
               }
             },
             "runAfter": {
-              "Execute_GAPA_Patch_Utilisation": [
+              "Sign_Request_Execute_GAPA_Enforce_FinalState": [
                 "Succeeded"
               ]
             }
@@ -298,24 +330,16 @@
               "headers": {
                 "Content-Type": "application/json",
                 "x-trace-id": "@variables('traceId')",
-                "x-idempotency-key": "@variables('idempotencyKey')"
+                "x-idempotency-key": "@variables('idempotencyKey')",
+                "X-Webhook-Signature": "@{body('Sign_Request_Lock_Trigger_And_Confirm')?['detail']?['signature']}"
               },
-              "body": {
-                "globalOperationId": "@triggerBody()?['globalOperationId']",
-                "idempotencyKey": "@variables('idempotencyKey')",
-                "governanceResult": "@body('Execute_GAPA_Patch_Governance')",
-                "attributionResult": "@body('Execute_GAPA_Patch_Attribution')",
-                "postingResult": "@body('Execute_GAPA_Patch_Posting')",
-                "correspondentAckResult": "@body('Execute_GAPA_Patch_CorrespondentAck')",
-                "utilisationResult": "@body('Execute_GAPA_Patch_Utilisation')",
-                "finalStateResult": "@body('Execute_GAPA_Enforce_FinalState')"
-              },
+              "body": "@{string(outputs('Compose_Body_Lock_Trigger_And_Confirm'))}",
               "authentication": {
                 "type": "ManagedServiceIdentity"
               }
             },
             "runAfter": {
-              "Execute_GAPA_Enforce_FinalState": [
+              "Sign_Request_Lock_Trigger_And_Confirm": [
                 "Succeeded"
               ]
             }
@@ -342,6 +366,214 @@
             },
             "runAfter": {
               "Lock_Trigger_And_Confirm": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Compose_Body_Execute_GAPA_Patch_Governance": {
+            "type": "Compose",
+            "inputs": "@outputs('Validate_Inputs')",
+            "runAfter": {}
+          },
+          "Sign_Request_Execute_GAPA_Patch_Governance": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              },
+              "body": {
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Execute_GAPA_Patch_Governance'))}"
+              }
+            },
+            "runAfter": {
+              "Compose_Body_Execute_GAPA_Patch_Governance": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Compose_Body_Execute_GAPA_Patch_Attribution": {
+            "type": "Compose",
+            "inputs": "@outputs('Validate_Inputs')",
+            "runAfter": {
+              "Execute_GAPA_Patch_Governance": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Sign_Request_Execute_GAPA_Patch_Attribution": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              },
+              "body": {
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Execute_GAPA_Patch_Attribution'))}"
+              }
+            },
+            "runAfter": {
+              "Compose_Body_Execute_GAPA_Patch_Attribution": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Compose_Body_Execute_GAPA_Patch_Posting": {
+            "type": "Compose",
+            "inputs": "@outputs('Validate_Inputs')",
+            "runAfter": {
+              "Execute_GAPA_Patch_Attribution": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Sign_Request_Execute_GAPA_Patch_Posting": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              },
+              "body": {
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Execute_GAPA_Patch_Posting'))}"
+              }
+            },
+            "runAfter": {
+              "Compose_Body_Execute_GAPA_Patch_Posting": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Compose_Body_Execute_GAPA_Patch_CorrespondentAck": {
+            "type": "Compose",
+            "inputs": "@outputs('Validate_Inputs')",
+            "runAfter": {
+              "Execute_GAPA_Patch_Posting": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Sign_Request_Execute_GAPA_Patch_CorrespondentAck": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              },
+              "body": {
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Execute_GAPA_Patch_CorrespondentAck'))}"
+              }
+            },
+            "runAfter": {
+              "Compose_Body_Execute_GAPA_Patch_CorrespondentAck": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Compose_Body_Execute_GAPA_Patch_Utilisation": {
+            "type": "Compose",
+            "inputs": "@outputs('Validate_Inputs')",
+            "runAfter": {
+              "Execute_GAPA_Patch_CorrespondentAck": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Sign_Request_Execute_GAPA_Patch_Utilisation": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              },
+              "body": {
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Execute_GAPA_Patch_Utilisation'))}"
+              }
+            },
+            "runAfter": {
+              "Compose_Body_Execute_GAPA_Patch_Utilisation": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Compose_Body_Execute_GAPA_Enforce_FinalState": {
+            "type": "Compose",
+            "inputs": "@outputs('Validate_Inputs')",
+            "runAfter": {
+              "Execute_GAPA_Patch_Utilisation": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Sign_Request_Execute_GAPA_Enforce_FinalState": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              },
+              "body": {
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Execute_GAPA_Enforce_FinalState'))}"
+              }
+            },
+            "runAfter": {
+              "Compose_Body_Execute_GAPA_Enforce_FinalState": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Compose_Body_Lock_Trigger_And_Confirm": {
+            "type": "Compose",
+            "inputs": {
+              "globalOperationId": "@triggerBody()?['globalOperationId']",
+              "idempotencyKey": "@variables('idempotencyKey')",
+              "governanceResult": "@body('Execute_GAPA_Patch_Governance')",
+              "attributionResult": "@body('Execute_GAPA_Patch_Attribution')",
+              "postingResult": "@body('Execute_GAPA_Patch_Posting')",
+              "correspondentAckResult": "@body('Execute_GAPA_Patch_CorrespondentAck')",
+              "utilisationResult": "@body('Execute_GAPA_Patch_Utilisation')",
+              "finalStateResult": "@body('Execute_GAPA_Enforce_FinalState')"
+            },
+            "runAfter": {
+              "Execute_GAPA_Enforce_FinalState": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Sign_Request_Lock_Trigger_And_Confirm": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
+              },
+              "body": {
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Lock_Trigger_And_Confirm'))}"
+              }
+            },
+            "runAfter": {
+              "Compose_Body_Lock_Trigger_And_Confirm": [
                 "Succeeded"
               ]
             }
@@ -385,6 +617,26 @@
         "Condition_Already_Processed": [
           "Succeeded",
           "Failed"
+        ]
+      }
+    },
+    "Sign_Request_Check_Idempotency": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@parameters('webhookSignEndpoint')",
+        "headers": {
+          "Content-Type": "application/json",
+          "x-functions-key": "@parameters('webhookSignFunctionKey')"
+        },
+        "body": {
+          "secretKey": "@parameters('webhookSignSecretName')",
+          "payload": ""
+        }
+      },
+      "runAfter": {
+        "Validate_Inputs": [
+          "Succeeded"
         ]
       }
     }
