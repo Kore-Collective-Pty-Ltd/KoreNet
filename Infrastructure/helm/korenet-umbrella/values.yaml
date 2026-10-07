@@ -704,7 +704,7 @@ sentinel-krpt-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-krpt-api
-    tag: "77.7.62-genesistrigger"
+    tag: "77.7.63-krptevents"
   service:
     type: ClusterIP
     port: 80
