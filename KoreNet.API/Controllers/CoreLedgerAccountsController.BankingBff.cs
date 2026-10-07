@@ -10,7 +10,6 @@ using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 using Sentinel.LedgerFinality.Enums;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
@@ -36,11 +35,11 @@ namespace KoreNet.API.Controllers
                      ?? _configuration.GetConnectionString("PostgresConnection")
                      ?? _configuration["ConnectionStrings:PostgresConnection"]
                      ?? Environment.GetEnvironmentVariable("DATABASE_URL")
-                     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                     ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                      ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
 
             if (string.IsNullOrWhiteSpace(cs))
-                throw new InvalidOperationException("PostgreSQL connection string not configured");
+                throw new InvalidOperationException("Database connection string not configured (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb)");
 
             return KoreDb.CreateResolved(cs);
         }
@@ -583,7 +582,8 @@ namespace KoreNet.API.Controllers
                     source = rows.Count > 0 ? "FabricDb" : "empty"
                 });
             }
-            catch (PostgresException ex) when (ex.SqlState is "42P01")
+            catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException { Number: 208 }
+                                       || ex is Npgsql.PostgresException { SqlState: "42P01" })
             {
                 _logger.LogWarning(ex, "{CorrelationId} fx_rates table missing — returning empty snapshot", correlationId);
                 return Ok(new
@@ -691,7 +691,7 @@ namespace KoreNet.API.Controllers
             var correlationId = BankingCorrelationId;
             try
             {
-                var result = await new InsuranceEvidenceService(_configuration).AssessAsync(request, ct);
+                var result = await new InsuranceEvidenceService(_configuration, _dbConnections).AssessAsync(request, ct);
                 if (result is null)
                     return NotFound(new { error = "claim_coverage_not_found_in_tenant_fund", correlationId });
                 await HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Audit.IAuditTrail>()

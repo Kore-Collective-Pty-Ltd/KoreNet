@@ -449,7 +449,8 @@ class FNBConnector(BankingRailConnector):
         ``NotImplementedError``) rather than producing empty events. A non-OK
         HTTP response raises so the puller records it as a pull error.
         """
-        if not self._client_id or not self._client_secret:
+        sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
+        if self._client_id in sentinels or self._client_secret in sentinels:
             raise NotImplementedError(
                 "FNB statement retrieval requires FNB_CLIENT_ID/FNB_CLIENT_SECRET"
             )

@@ -35,6 +35,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONM
 var fabricDbConnectionString = GetFirstReal(
     builder.Configuration.GetConnectionString("FabricDb"),
     builder.Configuration.GetConnectionString("KoreNetDb"),
+    KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb"),
     builder.Configuration["PostgreSQL:ConnectionString"],
     Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),

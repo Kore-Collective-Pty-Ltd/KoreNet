@@ -41,8 +41,7 @@ builder.Services.AddHttpClient("blockchain-monitor");
 // BlockchainMonitor persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
 var bcmConnectionString = builder.Configuration.GetConnectionString("BlockchainMonitorDb")
     ?? Environment.GetEnvironmentVariable("BLOCKCHAINMONITOR_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_blockchainmonitor;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 builder.Services.AddDbContext<BlockchainMonitorDbContext>(options =>
     options.UseKoreDb(bcmConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor"), sqlserver: npgsqlOptions =>

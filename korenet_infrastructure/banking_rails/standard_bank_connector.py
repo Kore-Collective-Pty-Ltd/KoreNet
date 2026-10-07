@@ -183,13 +183,18 @@ class StandardBankConnector(SARailConnector):
         Uses sovereign LICK/UV authentication when available.
         Falls back to standard OAuth2 client credentials.
         """
+        # RFC 6749 default: client_secret_basic — credentials as the Basic
+        # auth header, not in the form body.
         form_data = {
             "grant_type": "client_credentials",
-            "client_id": self._client_id,
-            "client_secret": self._client_secret,
             "scope": "payments accounts balances",
         }
-        result = self._http_post_form(token_url or SB_AUTH_URL, form_data, timeout=10)
+        result = self._http_post_form(
+            token_url or SB_AUTH_URL,
+            form_data,
+            timeout=10,
+            basic_auth=(self._client_id, self._client_secret),
+        )
         if result["ok"]:
             body = result["body"]
             if isinstance(body, str):
@@ -252,15 +257,29 @@ class StandardBankConnector(SARailConnector):
             errors.append("Missing Standard Bank API key")
         return errors
 
-    def _http_post_form(self, url: str, form_data: dict, timeout: int = 10) -> dict:
+    def _http_post_form(
+        self,
+        url: str,
+        form_data: dict,
+        timeout: int = 10,
+        basic_auth: Optional[tuple] = None,
+    ) -> dict:
         if not self._fail_gated_no_fallback:
-            return super()._http_post_form(url, form_data, timeout)
+            return super()._http_post_form(
+                url, form_data, timeout, basic_auth=basic_auth
+            )
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": "7.7.7",
         }
         if self._api_key:
             headers["x-api-key"] = self._api_key
+        if basic_auth:
+            import base64
+
+            headers["Authorization"] = "Basic " + base64.b64encode(
+                f"{basic_auth[0]}:{basic_auth[1]}".encode()
+            ).decode()
         try:
             import requests as _requests
 
@@ -810,8 +829,10 @@ class StandardBankConnector(SARailConnector):
         API credentials (Key Vault-sourced); without them the account is skipped
         explicitly, and a non-OK HTTP response raises so the puller records it.
         """
-        if not getattr(self, "_client_id", "") or not getattr(
-            self, "_client_secret", ""
+        sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
+        if (
+            getattr(self, "_client_id", "") in sentinels
+            or getattr(self, "_client_secret", "") in sentinels
         ):
             raise NotImplementedError(
                 "Standard Bank statement retrieval requires "
@@ -831,9 +852,53 @@ class StandardBankConnector(SARailConnector):
                 f"Standard Bank statement fetch failed for {account}: "
                 f"HTTP {sb.get('http_status')}"
             )
+        bal = self.get_account_balance(account)
+        if not bal.get("ok"):
+            raise ConnectionError(
+                f"Standard Bank balance fetch failed for {account}: "
+                f"HTTP {bal.get('http_status')}"
+            )
+        closing = bal.get("available_balance") or bal.get("booked_balance")
+        if closing is None:
+            raise ConnectionError(
+                f"Standard Bank balance missing for {account}"
+            )
+
+        # Standard Bank exposes no opening balance; derive it exactly as
+        # closing - net(entries).
+        from decimal import Decimal
+
+        net = Decimal("0")
+        for t in sb.get("transactions", []):
+            if not isinstance(t, dict):
+                continue
+            amt = t.get("amount") or t.get("TransactionAmount")
+            if isinstance(amt, dict):
+                amt = amt.get("Amount") or amt.get("amount")
+            if amt is None:
+                continue
+            indicator = str(
+                t.get("creditDebitIndicator")
+                or t.get("CreditDebitIndicator")
+                or t.get("CdtDbtInd")
+                or t.get("side")
+                or t.get("type")
+                or t.get("direction")
+                or t.get("transactionType")
+                or ""
+            ).upper()
+            signed = Decimal(str(amt))
+            net += signed if indicator in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else -signed
+        opening = Decimal(str(closing)) - net
+
         return statement_from_api(
             account,
-            {"transactions": sb.get("transactions", [])},
+            {
+                "currency": bal.get("currency") or "ZAR",
+                "openingBalance": str(opening),
+                "closingBalance": str(closing),
+                "transactions": sb.get("transactions", []),
+            },
             default_currency="ZAR",
         )
 

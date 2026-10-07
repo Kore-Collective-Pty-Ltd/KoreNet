@@ -118,6 +118,13 @@ def validate_parameters(
 def _connect(host: str, database: str, username: str, token: str):
     import psycopg2
 
+    try:
+        import certifi
+
+        sslrootcert = certifi.where()
+    except ImportError:
+        sslrootcert = "system"
+
     return psycopg2.connect(
         host=host,
         port=5432,
@@ -125,7 +132,7 @@ def _connect(host: str, database: str, username: str, token: str):
         user=username,
         password=token,
         sslmode="verify-full",
-        sslrootcert="system",
+        sslrootcert=sslrootcert,
         connect_timeout=10,
         application_name="korenet-sa-bank-edge-postgres-bootstrap",
     )

@@ -766,6 +766,7 @@ class BankingRailConnector(ABC):
         url: str,
         form_data: Dict[str, str],
         timeout: int = 10,
+        basic_auth: Optional[tuple] = None,
     ) -> Dict[str, Any]:
         """
         POST application/x-www-form-urlencoded (for OAuth2 token endpoints).
@@ -780,6 +781,12 @@ class BankingRailConnector(ABC):
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": "7.7.7",
         }
+        if basic_auth:
+            import base64 as _b64
+
+            headers["Authorization"] = "Basic " + _b64.b64encode(
+                f"{basic_auth[0]}:{basic_auth[1]}".encode()
+            ).decode()
         mtls_cert = self._resolve_mtls_cert()
         try:
             import requests as _req

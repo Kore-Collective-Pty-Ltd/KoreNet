@@ -1,9 +1,12 @@
+using System.Data.Common;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Azure.Core;
+using KoreNet.Common.Persistence;
 using KoreNet.EdgeNode.Configuration;
 using KoreNet.EdgeNode.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using NpgsqlTypes;
@@ -12,7 +15,7 @@ namespace KoreNet.EdgeNode.Services;
 
 public interface IPostgresConnectionFactory
 {
-    Task<NpgsqlConnection> OpenAsync(CancellationToken cancellationToken = default);
+    Task<DbConnection> OpenAsync(CancellationToken cancellationToken = default);
 }
 
 public sealed class PostgresConfigurationException : InvalidOperationException
@@ -24,9 +27,12 @@ public sealed class EntraPostgresConnectionFactory : IPostgresConnectionFactory
 {
     private static readonly string[] AzurePostgresScopes =
         ["https://ossrdbms-aad.database.windows.net/.default"];
+    private static readonly string[] AzureSqlScopes =
+        ["https://database.windows.net/.default"];
 
     private readonly IConfiguration _configuration;
     private readonly TokenCredential _credential;
+    private readonly bool _isSql;
 
     public EntraPostgresConnectionFactory(
         IConfiguration configuration,
@@ -34,9 +40,10 @@ public sealed class EntraPostgresConnectionFactory : IPostgresConnectionFactory
     {
         _configuration = configuration;
         _credential = credential;
+        _isSql = KoreDb.IsSqlServer(KoreDb.Provider());
     }
 
-    public async Task<NpgsqlConnection> OpenAsync(
+    public async Task<DbConnection> OpenAsync(
         CancellationToken cancellationToken = default)
     {
         var host = _configuration["DB_HOST"];
@@ -47,8 +54,54 @@ public sealed class EntraPostgresConnectionFactory : IPostgresConnectionFactory
             || string.IsNullOrWhiteSpace(username))
         {
             throw new PostgresConfigurationException(
-                "PostgreSQL host/database/username are not configured");
+                "Database host/database/username are not configured");
         }
+
+        if (_isSql)
+        {
+            if (!host.EndsWith(".database.windows.net", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new PostgresConfigurationException(
+                    "Database host must be an Azure SQL managed endpoint (.database.windows.net)");
+            }
+
+            var sqlPort = int.TryParse(_configuration["DB_PORT"], out var configuredSqlPort)
+                ? configuredSqlPort
+                : 1433;
+            if (sqlPort != 1433)
+            {
+                throw new PostgresConfigurationException(
+                    "Azure SQL port must be 1433");
+            }
+
+            var sqlToken = await _credential.GetTokenAsync(
+                new TokenRequestContext(AzureSqlScopes),
+                cancellationToken);
+            var sqlConnection = new SqlConnection(new SqlConnectionStringBuilder
+            {
+                DataSource = $"tcp:{host},1433",
+                InitialCatalog = database,
+                Encrypt = true,
+                TrustServerCertificate = false,
+                ConnectTimeout = 5,
+                CommandTimeout = 5,
+                ApplicationName = "korenet-edge-observer"
+            }.ConnectionString)
+            {
+                AccessToken = sqlToken.Token
+            };
+            try
+            {
+                await sqlConnection.OpenAsync(cancellationToken);
+                return sqlConnection;
+            }
+            catch
+            {
+                await sqlConnection.DisposeAsync();
+                throw;
+            }
+        }
+
         if (!host.EndsWith(".postgres.database.azure.com", StringComparison.OrdinalIgnoreCase))
         {
             throw new PostgresConfigurationException(
@@ -108,6 +161,7 @@ public sealed class PostgresObservationAuditStore : IObservationAuditStore
     private const string EventType = "bank.edge.transaction.observed";
     private readonly IPostgresConnectionFactory _connectionFactory;
     private readonly BankConfiguration _bank;
+    private readonly bool _isSql;
 
     public PostgresObservationAuditStore(
         IPostgresConnectionFactory connectionFactory,
@@ -115,6 +169,7 @@ public sealed class PostgresObservationAuditStore : IObservationAuditStore
     {
         _connectionFactory = connectionFactory;
         _bank = bank.Value;
+        _isSql = KoreDb.IsSqlServer(KoreDb.Provider());
     }
 
     public async Task AppendTransactionObservationAsync(
@@ -146,8 +201,31 @@ public sealed class PostgresObservationAuditStore : IObservationAuditStore
         var payloadHash = Sha256(payload);
 
         await using var connection = await _connectionFactory.OpenAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(
+        await using var command = connection.CreateCommand();
+        command.CommandText = _isSql
+            ? """
+            IF NOT EXISTS (SELECT 1 FROM observer.observation_events WHERE event_id = @event_id)
+            INSERT INTO observer.observation_events (
+                event_id,
+                correlation_id,
+                causation_id,
+                event_type,
+                bank_code,
+                observed_at,
+                payload,
+                payload_sha256
+            ) VALUES (
+                @event_id,
+                @correlation_id,
+                @causation_id,
+                @event_type,
+                @bank_code,
+                @observed_at,
+                @payload,
+                @payload_sha256
+            )
             """
+            : """
             INSERT INTO observer.observation_events (
                 event_id,
                 correlation_id,
@@ -168,16 +246,19 @@ public sealed class PostgresObservationAuditStore : IObservationAuditStore
                 @payload_sha256
             )
             ON CONFLICT (event_id) DO NOTHING
-            """,
-            connection);
-        command.Parameters.AddWithValue("event_id", eventId);
-        command.Parameters.AddWithValue("correlation_id", request.TransactionId);
-        command.Parameters.AddWithValue("causation_id", request.TransactionId);
-        command.Parameters.AddWithValue("event_type", EventType);
-        command.Parameters.AddWithValue("bank_code", _bank.Code);
-        command.Parameters.AddWithValue("observed_at", response.ProcessedAt);
-        command.Parameters.AddWithValue("payload", NpgsqlDbType.Jsonb, payload);
-        command.Parameters.AddWithValue("payload_sha256", payloadHash);
+            """;
+        command.AddParam("event_id", eventId);
+        command.AddParam("correlation_id", request.TransactionId);
+        command.AddParam("causation_id", request.TransactionId);
+        command.AddParam("event_type", EventType);
+        command.AddParam("bank_code", _bank.Code);
+        command.AddParam("observed_at", response.ProcessedAt);
+        var payloadParam = command.AddParam("payload", payload);
+        if (!_isSql && payloadParam is NpgsqlParameter np)
+        {
+            np.NpgsqlDbType = NpgsqlDbType.Jsonb;
+        }
+        command.AddParam("payload_sha256", payloadHash);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 

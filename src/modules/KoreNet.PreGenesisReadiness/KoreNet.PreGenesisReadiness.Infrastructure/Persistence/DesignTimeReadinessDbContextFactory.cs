@@ -15,7 +15,8 @@ public sealed class DesignTimeReadinessDbContextFactory : IDesignTimeDbContextFa
         var optionsBuilder = new DbContextOptionsBuilder<ReadinessDbContext>();
 
         var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? "Host=localhost;Database=korenet_readiness;Username=postgres;SSL Mode=Prefer";
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING");
 
         optionsBuilder.UseKoreDb(connectionString, npgsql: o =>
         {

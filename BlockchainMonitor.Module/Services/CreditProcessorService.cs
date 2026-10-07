@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
-using Npgsql;
 using Grpc.Net.Client;
 using Grpc.Core;
 

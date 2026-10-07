@@ -8,6 +8,16 @@ global:
 
   imageTag: "7.7.7"
 
+  # Key Vault CSI binding uses the node-attached UAMI for THIS cluster:
+  # `azurekeyvaultsecretsprovider` on aks-korenet-banks-southafricanorth
+  # (clientId b52dffa6-...). values-prod.yaml's 71ab2b92-... is the
+  # akskoreneet (eastus) identity — it is not assigned to this nodepool.
+  workloadIdentity:
+
+    clientId: "b52dffa6-8f7a-42aa-b98f-7d1d682e38b1"
+
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+
 
 
 ingress:
@@ -276,3 +286,10 @@ replication:
     - "westeurope"
 
     - "westus"
+
+
+# addpool2 does not exist on aks-korenet-banks-southafricanorth;
+# the subchart default (agentpool: addpool2) leaves besu unschedulable here.
+korechain-besu:
+
+  nodeSelector: {}

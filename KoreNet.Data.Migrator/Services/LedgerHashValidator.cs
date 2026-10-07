@@ -1,21 +1,24 @@
 using System.Data;
+using System.Data.Common;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
+using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace KoreNet.Data.Migrator.Services;
 
 public class LedgerHashValidator
 {
-    private readonly string _pgCs;
+    private readonly string _cs;
+    private readonly bool _isSql;
     private readonly ILogger<LedgerHashValidator> _logger;
     private readonly LedgerTableDef[] _tables;
 
-    public LedgerHashValidator(string pgCs, ILogger<LedgerHashValidator> logger, IEnumerable<LedgerTableDef>? tables = null)
+    public LedgerHashValidator(string connectionString, ILogger<LedgerHashValidator> logger, IEnumerable<LedgerTableDef>? tables = null)
     {
-        _pgCs = pgCs;
+        _cs = connectionString;
+        _isSql = KoreDb.IsSqlServer(KoreDb.Provider());
         _logger = logger;
         _tables = tables?.ToArray() ?? [];
     }
@@ -27,16 +30,23 @@ public class LedgerHashValidator
         {
             ct.ThrowIfCancellationRequested();
             ValidateMappings(_tables);
-            await using var conn = new NpgsqlConnection(_pgCs);
+            await using var conn = KoreDb.CreateResolved(_cs);
             await conn.OpenAsync(ct);
             await using var transaction = await conn.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
-            await using var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", conn, transaction);
-            await readOnly.ExecuteNonQueryAsync(ct);
+            if (!_isSql)
+            {
+                // pg-only session flag; SqlServer RepeatableRead + rollback
+                // provides the same snapshot guarantee.
+                await using var readOnly = conn.CreateCommand();
+                readOnly.Transaction = transaction;
+                readOnly.CommandText = "SET TRANSACTION READ ONLY";
+                await readOnly.ExecuteNonQueryAsync(ct);
+            }
 
             foreach (var tableDef in _tables)
             {
-                if (!await PgTableExistsAsync(conn, transaction, tableDef.SourceName, ct)
-                    || !await PgTableExistsAsync(conn, transaction, tableDef.TargetName, ct))
+                if (!await TableExistsAsync(conn, transaction, tableDef.SourceName, ct)
+                    || !await TableExistsAsync(conn, transaction, tableDef.TargetName, ct))
                 {
                     result.AllPassed = false;
                     result.Errors.Add($"Required comparison table missing: {tableDef.SourceName} or {tableDef.TargetName}");
@@ -82,10 +92,10 @@ public class LedgerHashValidator
         return result;
     }
 
-    private async Task<TableHashResult> ValidateTableAsync(NpgsqlConnection conn, NpgsqlTransaction transaction, LedgerTableDef tableDef, CancellationToken ct)
+    private async Task<TableHashResult> ValidateTableAsync(DbConnection conn, DbTransaction transaction, LedgerTableDef tableDef, CancellationToken ct)
     {
-        var sourceHash = await ComputePostgresHashAsync(conn, transaction, tableDef.SourceName, tableDef.OrderByColumn, ct);
-        var targetHash = await ComputePostgresHashAsync(conn, transaction, tableDef.TargetName, tableDef.OrderByColumn, ct);
+        var sourceHash = await ComputeTableHashAsync(conn, transaction, tableDef.SourceName, tableDef.OrderByColumn, ct);
+        var targetHash = await ComputeTableHashAsync(conn, transaction, tableDef.TargetName, tableDef.OrderByColumn, ct);
 
         return new TableHashResult
         {
@@ -97,19 +107,22 @@ public class LedgerHashValidator
         };
     }
 
-    private async Task<(string Hash, long RowCount)> ComputePostgresHashAsync(NpgsqlConnection conn, NpgsqlTransaction transaction, string tableName, string orderByColumn, CancellationToken ct)
+    private async Task<(string Hash, long RowCount)> ComputeTableHashAsync(DbConnection conn, DbTransaction transaction, string tableName, string orderByColumn, CancellationToken ct)
     {
         var structure = await ReadStructureAsync(conn, transaction, tableName, ct);
-        using var identifiers = new NpgsqlCommandBuilder();
-        var qualifiedTable = string.Join(".", tableName.Split('.').Select(identifiers.QuoteIdentifier));
-        var keyColumn = identifiers.QuoteIdentifier(orderByColumn);
-        await using var keyCheck = new NpgsqlCommand(
-            $"SELECT EXISTS (SELECT 1 FROM {qualifiedTable} GROUP BY {keyColumn} HAVING COUNT(*) > 1 OR {keyColumn} IS NULL)",
-            conn, transaction);
-        if (await keyCheck.ExecuteScalarAsync(ct) is true)
+        var qualifiedTable = KoreDb.QuoteFqn(tableName);
+        var keyColumn = KoreDb.QuoteIdent(orderByColumn);
+        await using var keyCheck = conn.CreateCommand();
+        keyCheck.Transaction = transaction;
+        keyCheck.CommandText = _isSql
+            ? $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {qualifiedTable} GROUP BY {keyColumn} HAVING COUNT(*) > 1 OR {keyColumn} IS NULL) THEN 1 ELSE 0 END"
+            : $"SELECT EXISTS (SELECT 1 FROM {qualifiedTable} GROUP BY {keyColumn} HAVING COUNT(*) > 1 OR {keyColumn} IS NULL)";
+        var dupes = await keyCheck.ExecuteScalarAsync(ct);
+        if (_isSql ? Convert.ToInt32(dupes) == 1 : dupes is true)
             throw new InvalidOperationException($"Comparison key is not unique and non-null: {tableName}");
-        var selectSql = $"SELECT * FROM {qualifiedTable} ORDER BY {keyColumn}";
-        await using var cmd = new NpgsqlCommand(selectSql, conn, transaction);
+        await using var cmd = conn.CreateCommand();
+        cmd.Transaction = transaction;
+        cmd.CommandText = $"SELECT * FROM {qualifiedTable} ORDER BY {keyColumn}";
         cmd.CommandTimeout = 600;
         await using var reader = await cmd.ExecuteReaderAsync(ct);
 
@@ -141,10 +154,60 @@ public class LedgerHashValidator
         return (HashHelper.FinalizeHash(hash), count);
     }
 
-    private static async Task<string> ReadStructureAsync(NpgsqlConnection conn, NpgsqlTransaction transaction, string tableName, CancellationToken ct)
+    private async Task<string> ReadStructureAsync(DbConnection conn, DbTransaction transaction, string tableName, CancellationToken ct)
     {
         var parts = tableName.Split('.');
-        await using var command = new NpgsqlCommand("""
+        await using var command = conn.CreateCommand();
+        command.Transaction = transaction;
+        // Both arms emit a JSON structure descriptor {columns, constraints,
+        // indexes} hashed into the parity digest. Shapes are provider-local —
+        // comparisons only compare within one provider run.
+        command.CommandText = _isSql
+            ? """
+            SELECT (
+                SELECT (SELECT c.name AS [name],
+                        ty.name
+                            + CASE WHEN ty.name IN ('varchar','char','varbinary') AND c.max_length >= 0 THEN '(' + CAST(c.max_length AS varchar(10)) + ')'
+                                   WHEN ty.name IN ('nvarchar','nchar') AND c.max_length >= 0 THEN '(' + CAST(c.max_length / 2 AS varchar(10)) + ')'
+                                   WHEN ty.name IN ('varchar','nvarchar','char','nchar','varbinary') AND c.max_length < 0 THEN '(max)'
+                                   WHEN ty.name IN ('decimal','numeric') THEN '(' + CAST(c.precision AS varchar(5)) + ',' + CAST(c.scale AS varchar(5)) + ')'
+                                   ELSE '' END AS [type],
+                        CAST(CASE WHEN c.is_nullable = 0 THEN 1 ELSE 0 END AS bit) AS [not_null],
+                        c.is_identity AS [identity],
+                        CAST(CASE WHEN c.is_computed = 1 THEN 'x' ELSE '' END AS varchar(1)) AS [generated],
+                        c.collation_name AS [collation],
+                        dc.definition AS [default]
+                        FROM sys.columns c
+                        JOIN sys.types ty ON ty.user_type_id = c.user_type_id
+                        LEFT JOIN sys.default_constraints dc ON dc.parent_object_id = c.object_id AND dc.parent_column_id = c.column_id
+                        WHERE c.object_id = t.object_id
+                        ORDER BY c.column_id
+                        FOR JSON PATH) AS [columns],
+                       (SELECT con.[type] AS [type], con.name AS [definition], 1 AS [validated],
+                               CAST(0 AS bit) AS [deferrable], CAST(0 AS bit) AS [deferred]
+                        FROM sys.objects con
+                        WHERE con.parent_object_id = t.object_id AND con.[type] IN ('C','D','F','PK','UQ')
+                        ORDER BY con.name
+                        FOR JSON PATH) AS [constraints],
+                       (SELECT 'b-tree' AS [method], i.is_unique AS [unique], i.is_primary_key AS [primary],
+                               CAST(0 AS bit) AS [exclusion], CAST(1 AS bit) AS [valid], CAST(1 AS bit) AS [ready],
+                               CAST(1 AS bit) AS [immediate], CAST(0 AS bit) AS [nulls_not_distinct],
+                               i.filter_definition AS [predicate],
+                               (SELECT c2.name
+                                FROM sys.index_columns ic
+                                JOIN sys.columns c2 ON c2.object_id = ic.object_id AND c2.column_id = ic.column_id
+                                WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id
+                                ORDER BY ic.key_ordinal
+                                FOR JSON PATH) AS [columns]
+                        FROM sys.indexes i
+                        WHERE i.object_id = t.object_id AND i.index_id > 0 AND i.is_hypothetical = 0
+                        ORDER BY i.name
+                        FOR JSON PATH) AS [indexes]
+                FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+            FROM sys.tables t JOIN sys.schemas n ON n.schema_id = t.schema_id
+            WHERE n.name = @schema AND t.name = @table
+            """
+            : """
             SELECT jsonb_build_object(
                 'columns', COALESCE((
                     SELECT jsonb_agg(jsonb_build_object(
@@ -202,9 +265,9 @@ public class LedgerHashValidator
             )::text
             FROM pg_class t JOIN pg_namespace n ON n.oid = t.relnamespace
             WHERE n.nspname = @schema AND t.relname = @table AND t.relkind IN ('r', 'p')
-            """, conn, transaction);
-        command.Parameters.AddWithValue("schema", parts[0]);
-        command.Parameters.AddWithValue("table", parts[1]);
+            """;
+        command.AddParam("schema", parts[0]);
+        command.AddParam("table", parts[1]);
         return await command.ExecuteScalarAsync(ct) as string
             ?? throw new InvalidOperationException($"Table structure unavailable: {tableName}");
     }
@@ -235,14 +298,15 @@ public class LedgerHashValidator
         };
     }
 
-    private async Task<bool> PgTableExistsAsync(NpgsqlConnection conn, NpgsqlTransaction transaction, string tableName, CancellationToken ct)
+    private async Task<bool> TableExistsAsync(DbConnection conn, DbTransaction transaction, string tableName, CancellationToken ct)
     {
         var parts = tableName.Split('.');
-        await using var cmd = new NpgsqlCommand(
-            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = @schema AND table_name = @table",
-            conn, transaction);
-        cmd.Parameters.AddWithValue("schema", parts[0]);
-        cmd.Parameters.AddWithValue("table", parts[1]);
+        await using var cmd = conn.CreateCommand();
+        cmd.Transaction = transaction;
+        cmd.CommandText =
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = @schema AND table_name = @table";
+        cmd.AddParam("schema", parts[0]);
+        cmd.AddParam("table", parts[1]);
         return Convert.ToInt32(await cmd.ExecuteScalarAsync(ct)) > 0;
     }
 

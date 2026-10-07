@@ -67,10 +67,10 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("NORMAL");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
 
             builder.Property(e => e.StateTimestamp)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
         }
     }
 }

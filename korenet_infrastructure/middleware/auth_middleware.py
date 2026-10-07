@@ -75,6 +75,10 @@ PUBLIC_PREFIXES = (
     "/api/v1/treasury",
     "/api/v1/bofa",
     "/api/BankRegistration",
+    # L.I.F.E. Bridge liveness — parity with the .NET LifeBridgeController's
+    # [AllowAnonymous] health shim it replaces on this ingress path. Only the
+    # /health suffix is public; quote/transfer/sovereign routes stay authed.
+    "/api/v1/LifeBridge/health",
 )
 
 

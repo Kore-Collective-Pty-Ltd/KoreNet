@@ -26,7 +26,7 @@ builder.Services.AddHealthChecks();
 // Register SentinelEnforcementService
 builder.Services.AddScoped<SentinelEnforcementService>();
 
-if (HasPostgresForGenesis(builder.Configuration))
+if (HasDatabaseForGenesis(builder.Configuration))
 {
     // Pre-Genesis Readiness Assessment
     builder.Services.AddPreGenesisReadiness(builder.Configuration);
@@ -47,13 +47,16 @@ app.MapHealthChecks("/health/ready");
 
 app.Run();
 
-static bool HasPostgresForGenesis(IConfiguration configuration) =>
+static bool HasDatabaseForGenesis(IConfiguration configuration) =>
     HasConnection(configuration, "ReadinessDb")
     || HasConnection(configuration, "DefaultConnection")
     || HasConnection(configuration, "FabricDb")
     || HasConnection(configuration, "KoreNetDb")
+    || HasConnection(configuration, "FabricSqlDb")
     || HasConnection(configuration, "Postgres")
     || !string.IsNullOrWhiteSpace(configuration.GetValue<string>("Data:PostgresConnectionString"))
+    || !string.IsNullOrWhiteSpace(configuration["KORENET_SQL_CONNECTION_STRING"])
+    || !string.IsNullOrWhiteSpace(configuration["AZURE_SQL_CONNECTION_STRING"])
     || !string.IsNullOrWhiteSpace(configuration["POSTGRES_CONNECTION_STRING"]);
 
 static bool HasConnection(IConfiguration configuration, string name) =>

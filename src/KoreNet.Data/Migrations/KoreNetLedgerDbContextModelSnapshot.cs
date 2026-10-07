@@ -57,13 +57,13 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("BalanceTimestamp")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("CreatedAt")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -107,19 +107,15 @@ namespace KoreNet.Data.Migrations
                         .HasDefaultValue(0m)
                         .HasColumnName("PendingBalance");
 
-                    b.Property<long>("PostgresVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("bigint")
-                        .HasColumnName("xmin");
-
                     b.Property<string>("PreviousBalanceHash")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)")
                         .HasColumnName("PreviousBalanceHash");
 
                     b.Property<byte[]>("RowVersion")
-                        .HasColumnType("bytea")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
                         .HasColumnName("RowVersion");
 
                     b.Property<string>("SnapshotType")
@@ -231,7 +227,7 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("CreatedAt")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -270,12 +266,6 @@ namespace KoreNet.Data.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("KoreId");
 
-                    b.Property<long>("PostgresVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("bigint")
-                        .HasColumnName("xmin");
-
                     b.Property<DateOnly?>("RetentionExpiryDate")
                         .HasColumnType("date")
                         .HasColumnName("RetentionExpiryDate");
@@ -287,7 +277,9 @@ namespace KoreNet.Data.Migrations
                         .HasColumnName("RetentionPeriodDays");
 
                     b.Property<byte[]>("RowVersion")
-                        .HasColumnType("bytea")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
                         .HasColumnName("RowVersion");
 
                     b.Property<string>("StorageContainer")
@@ -421,7 +413,7 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("CreatedAt")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -469,7 +461,7 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("EventTimestamp")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("EventType")
                         .IsRequired()
@@ -649,7 +641,7 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("CreatedAt")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -671,7 +663,7 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("GenesisTimestamp")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("KoreId")
                         .HasMaxLength(100)
@@ -782,7 +774,7 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("CreatedAt")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -864,11 +856,11 @@ namespace KoreNet.Data.Migrations
                         .HasColumnType("nvarchar(10)")
                         .HasColumnName("Region");
 
-                    b.Property<long>("RowVersion")
+                    b.Property<byte[]>("SqlRowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("bigint")
-                        .HasColumnName("xmin");
+                        .HasColumnType("rowversion")
+                        .HasColumnName("RowVersion");
 
                     b.Property<string>("SwiftBic")
                         .IsRequired()
@@ -972,7 +964,7 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("CreatedAt")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -1035,19 +1027,15 @@ namespace KoreNet.Data.Migrations
                         .HasColumnType("nvarchar(50)")
                         .HasColumnName("OwnerType");
 
-                    b.Property<long>("PostgresVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("bigint")
-                        .HasColumnName("xmin");
-
                     b.Property<string>("RiskRating")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)")
                         .HasColumnName("RiskRating");
 
                     b.Property<byte[]>("RowVersion")
-                        .HasColumnType("bytea")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
                         .HasColumnName("RowVersion");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -1138,7 +1126,7 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("CreatedAt")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -1227,12 +1215,6 @@ namespace KoreNet.Data.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("PostedBy");
 
-                    b.Property<long>("PostgresVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("bigint")
-                        .HasColumnName("xmin");
-
                     b.Property<string>("PreviousEntryHash")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)")
@@ -1244,7 +1226,9 @@ namespace KoreNet.Data.Migrations
                         .HasColumnName("Reference");
 
                     b.Property<byte[]>("RowVersion")
-                        .HasColumnType("bytea")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
                         .HasColumnName("RowVersion");
 
                     b.Property<DateOnly?>("SettlementDate")
@@ -1347,7 +1331,7 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("CreatedAt")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -1415,12 +1399,6 @@ namespace KoreNet.Data.Migrations
                         .HasColumnType("nvarchar(50)")
                         .HasColumnName("PoolType");
 
-                    b.Property<long>("PostgresVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("bigint")
-                        .HasColumnName("xmin");
-
                     b.Property<string>("PreviousStateHash")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)")
@@ -1434,7 +1412,9 @@ namespace KoreNet.Data.Migrations
                         .HasColumnName("ReservedLiquidity");
 
                     b.Property<byte[]>("RowVersion")
-                        .HasColumnType("bytea")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
                         .HasColumnName("RowVersion");
 
                     b.Property<string>("SourceAccountId")
@@ -1467,7 +1447,7 @@ namespace KoreNet.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasColumnName("StateTimestamp")
-                        .HasDefaultValueSql("now()");
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<decimal>("TotalLiquidity")
                         .ValueGeneratedOnAdd()

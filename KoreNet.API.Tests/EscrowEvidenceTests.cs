@@ -19,8 +19,9 @@ public sealed class EscrowEvidenceTests
         var gateway = new Mock<IProductionBlockchainGateway>(MockBehavior.Strict);
         var blockchain = new Mock<IProductionBlockchainService>(MockBehavior.Strict);
         var anchor = new Mock<IKoreChainClient>(MockBehavior.Strict);
+        var escrowContract = new Mock<IKoreChainEscrowContractClient>(MockBehavior.Strict);
         var service = new EscrowSmartContractService(NullLogger<EscrowSmartContractService>.Instance,
-            gateway.Object, blockchain.Object, anchor.Object, new ConfigurationBuilder().Build());
+            gateway.Object, blockchain.Object, anchor.Object, escrowContract.Object, new ConfigurationBuilder().Build());
 
         var result = await service.LockFundsAsync(new EscrowLockRequest {
             Blockchain = chain, Amount = 10m, Currency = "ZAR", KoreId = "test-reference",
@@ -34,6 +35,7 @@ public sealed class EscrowEvidenceTests
         gateway.VerifyNoOtherCalls();
         blockchain.VerifyNoOtherCalls();
         anchor.VerifyNoOtherCalls();
+        escrowContract.VerifyNoOtherCalls();
     }
 
     [Fact]
@@ -48,7 +50,7 @@ public sealed class EscrowEvidenceTests
     {
         var service = new EscrowSmartContractService(NullLogger<EscrowSmartContractService>.Instance,
             Mock.Of<IProductionBlockchainGateway>(), Mock.Of<IProductionBlockchainService>(),
-            Mock.Of<IKoreChainClient>(), new ConfigurationBuilder().Build());
+            Mock.Of<IKoreChainClient>(), Mock.Of<IKoreChainEscrowContractClient>(), new ConfigurationBuilder().Build());
         var response = await service.CreateEscrowAsync(new global::Common.Fabric.Services.CreateEscrowRequest {
             EscrowId = "test-escrow", Amount = 10m
         });
@@ -57,13 +59,10 @@ public sealed class EscrowEvidenceTests
     }
 
     [Fact]
-    public async Task SuccessfulAnchorPreservesCurrencyButNeverReportsLockedFunds()
+    public async Task PerChainAddressWithoutKoreChainContractFailsClosedBeforeAnyChainCall()
     {
-        var anchor = new Mock<IKoreChainClient>();
-        AnchorRequest? recorded = null;
-        anchor.Setup(client => client.AnchorTamperLockAsync(It.IsAny<AnchorRequest>(), It.IsAny<CancellationToken>()))
-            .Callback<AnchorRequest, CancellationToken>((request, token) => recorded = request)
-            .ReturnsAsync(new AnchorResult("test-anchor", "test-transaction", DateTimeOffset.UtcNow, "test-network", null));
+        var anchor = new Mock<IKoreChainClient>(MockBehavior.Strict);
+        var escrowContract = new Mock<IKoreChainEscrowContractClient>(MockBehavior.Strict);
         var gateway = new Mock<IProductionBlockchainGateway>(MockBehavior.Strict);
         var address = "0x" + new string('1', 40);
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> {
@@ -71,19 +70,58 @@ public sealed class EscrowEvidenceTests
             ["Escrow:UseKoreChainAnchoring"] = "true"
         }).Build();
         var service = new EscrowSmartContractService(NullLogger<EscrowSmartContractService>.Instance,
-            gateway.Object, Mock.Of<IProductionBlockchainService>(), anchor.Object, configuration);
+            gateway.Object, Mock.Of<IProductionBlockchainService>(), anchor.Object, escrowContract.Object, configuration);
 
         var result = await service.CreateEscrowAsync(new global::Common.Fabric.Services.CreateEscrowRequest {
             EscrowId = "test-request", Chain = "ethereum", Currency = "ZAR", Amount = 10m, Beneficiary = "test-beneficiary"
         });
 
         Assert.False(result.Success);
-        Assert.Equal("ANCHORED_ONLY", result.Status);
-        Assert.Equal(address, result.ContractAddress);
-        Assert.Equal("test-transaction", result.TransactionHash);
+        Assert.Equal("CONTRACT_NOT_CONFIGURED", result.Status);
+        Assert.True(string.IsNullOrEmpty(result.TransactionHash));
+        gateway.VerifyNoOtherCalls();
+        anchor.VerifyNoOtherCalls();
+        escrowContract.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task VerifiedContractLockPreservesCurrencyAndAnchorsEvidence()
+    {
+        var anchor = new Mock<IKoreChainClient>();
+        AnchorRequest? recorded = null;
+        anchor.Setup(client => client.AnchorTamperLockAsync(It.IsAny<AnchorRequest>(), It.IsAny<CancellationToken>()))
+            .Callback<AnchorRequest, CancellationToken>((request, token) => recorded = request)
+            .ReturnsAsync(new AnchorResult("test-anchor", "test-anchor-transaction", DateTimeOffset.UtcNow, "test-network", null));
+        var gateway = new Mock<IProductionBlockchainGateway>(MockBehavior.Strict);
+        var koreChainAddress = "0x" + new string('2', 40);
+        var escrowContract = new Mock<IKoreChainEscrowContractClient>(MockBehavior.Strict);
+        escrowContract.Setup(client => client.CreateFiatEscrowLockAsync(
+                "test-request", "test-beneficiary", 10m, "ZAR", koreChainAddress, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new KoreChainEscrowLockResult {
+                Success = true, EscrowId = "escrow-1", ContractAddress = koreChainAddress, TransactionHash = "test-lock-transaction"
+            });
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> {
+            ["Blockchain:ethereum:EscrowContractAddress"] = "0x" + new string('1', 40),
+            ["Blockchain:korechain:EscrowContractAddress"] = koreChainAddress,
+            ["Escrow:UseKoreChainAnchoring"] = "true"
+        }).Build();
+        var service = new EscrowSmartContractService(NullLogger<EscrowSmartContractService>.Instance,
+            gateway.Object, Mock.Of<IProductionBlockchainService>(), anchor.Object, escrowContract.Object, configuration);
+
+        var result = await service.CreateEscrowAsync(new global::Common.Fabric.Services.CreateEscrowRequest {
+            EscrowId = "test-request", Chain = "ethereum", Currency = "ZAR", Amount = 10m, Beneficiary = "test-beneficiary"
+        });
+
+        Assert.True(result.Success);
+        Assert.Equal("LOCKED", result.Status);
+        Assert.Equal("KORECHAIN", result.Blockchain);
+        Assert.Equal(koreChainAddress, result.ContractAddress);
+        Assert.Equal("test-lock-transaction", result.TransactionHash);
+        Assert.Equal("escrow-1", result.EscrowId);
         Assert.NotNull(recorded);
         Assert.Equal("test-request", recorded.KoreId);
         Assert.Contains(recorded.Artifacts, artifact => artifact.Type == "amount" && artifact.Uri.EndsWith("/ZAR"));
         gateway.VerifyNoOtherCalls();
+        escrowContract.VerifyAll();
     }
 }

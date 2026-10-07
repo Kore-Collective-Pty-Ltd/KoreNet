@@ -14,7 +14,8 @@
  * Fail-soft by design: a sync failure logs MEDIUM and retries next cycle —
  * evidence shipping must never break a runbook execution path.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readdir, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { DefaultAzureCredential } from '@azure/identity';
 
@@ -158,16 +159,25 @@ export class SharePointEvidenceSync {
     let errors = 0;
     for (const root of roots) {
       const pending: Array<{ local: string; remote: string; signature: string }> = [];
-      const walk = (dir: string): void => {
-        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const walk = async (dir: string): Promise<void> => {
+        // Async fs calls keep the event loop responsive even when the backing
+        // mount (CIFS/Azure Files) stalls — readdirSync here froze the whole
+        // process including the readiness probe.
+        let entries;
+        try {
+          entries = await readdir(dir, { withFileTypes: true });
+        } catch {
+          return;
+        }
+        for (const entry of entries) {
           const full = join(dir, entry.name);
           try {
             if (entry.isDirectory()) {
-              walk(full);
+              await walk(full);
             } else if (entry.isFile() && !SKIP_SUFFIXES.has(entry.name.slice(entry.name.lastIndexOf('.')))) {
-              const stat = statSync(full);
+              const fileStat = await stat(full);
               const rel = `${root.remotePrefix}/${relative(root.local, full).split(sep).join('/')}`;
-              pending.push({ local: full, remote: rel, signature: `${stat.size}:${stat.mtimeMs}` });
+              pending.push({ local: full, remote: rel, signature: `${fileStat.size}:${fileStat.mtimeMs}` });
             }
           } catch {
             // File vanished or became unreadable mid-walk — next cycle retries.
@@ -175,7 +185,7 @@ export class SharePointEvidenceSync {
         }
       };
       try {
-        walk(root.local);
+        await walk(root.local);
       } catch {
         continue;
       }

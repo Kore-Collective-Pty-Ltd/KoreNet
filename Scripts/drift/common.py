@@ -82,6 +82,7 @@ PRUNE_DIR_PATTERNS = [
     re.compile(r"^\.az"),
     re.compile(r"^\.buildctx"),
     re.compile(r"^\.acr$"),
+    re.compile(r"^\.wt-"),
 ]
 
 # The detectors' own pattern vocabulary is not repository drift. Excluded by

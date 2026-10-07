@@ -34,6 +34,9 @@
     <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Remove="Data\Migrations\PostgreSql\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Protobuf Include="Protos/*.proto" GrpcServices="Server" />
   </ItemGroup>
 </Project>

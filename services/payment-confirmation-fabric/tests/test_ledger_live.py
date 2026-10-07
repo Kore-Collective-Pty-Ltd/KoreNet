@@ -132,10 +132,14 @@ def test_reconciliation_result_cannot_be_ingested():
         ev(E.RECONCILIATION_RESULT, T.RECONCILED)
 
 
-def test_empty_shipped_registry_caps_everything():
+def test_shipped_registry_caps_unregistered_sources():
+    # The shipped registry registers credentialed channels only; anything
+    # else is still capped at INSTRUCTION_SUBMITTED.
     reg = ll.SourceRegistry.load(os.path.join(os.path.dirname(__file__), "..", "..", "..", "config", "omegafinal", "ledger-live-sources.v1.yaml"))
-    assert reg.summary()["registeredSources"] == 0
+    assert reg.summary()["registeredSources"] > 0
     assert ev(E.CAMT054_NOTIFICATION, T.CREDITED, source="anyone", reg=reg).authority is A.INSTRUCTION_SUBMITTED
+    # A registered source may not assert authority for another institution.
+    assert ev(E.CAMT054_NOTIFICATION, T.CREDITED, source="fnb-ledger-sync-worker-lick", inst="ABSA", reg=reg).authority is A.INSTRUCTION_SUBMITTED
 
 
 # --------------------------------------------------------------- truth

@@ -21,6 +21,7 @@ Doctrine enforced here:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -249,21 +250,42 @@ def statement_from_api(
     for i, t in enumerate(raw_entries):
         if not isinstance(t, Mapping):
             continue
-        amount = _pick(t, "amount", "amountValue", "value", "Amt", "amt")
+        amount = _pick(
+            t, "amount", "amountValue", "value", "Amt", "amt", "TransactionAmount"
+        )
         if isinstance(amount, Mapping):
-            ccy = _pick(amount, "currency", "ccy")
-            amount = _pick(amount, "amount", "amountValue", "value")
+            ccy = _pick(amount, "currency", "ccy", "Currency")
+            amount = _pick(amount, "amount", "amountValue", "value", "Amount")
         else:
-            ccy = _pick(t, "currency", "amountCurrency", "ccy")
+            ccy = _pick(t, "currency", "amountCurrency", "ccy", "Currency")
         if amount is None:
             continue
         ind = str(
-            _pick(t, "creditDebitIndicator", "CdtDbtInd", "side", "type", "direction")
+            _pick(
+                t,
+                "creditDebitIndicator",
+                "CreditDebitIndicator",
+                "CdtDbtInd",
+                "side",
+                "type",
+                "direction",
+                "transactionType",
+            )
             or ""
         ).upper()
         side = "CREDIT" if ind in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else "DEBIT"
         value_date = str(
-            _pick(t, "valueDate", "value_date", "bookingDate", "ValDt", "date") or ""
+            _pick(
+                t,
+                "valueDate",
+                "value_date",
+                "bookingDate",
+                "BookingDateTime",
+                "ValueDateTime",
+                "ValDt",
+                "date",
+            )
+            or ""
         )
         entries.append(
             LedgerEntry(
@@ -276,6 +298,8 @@ def statement_from_api(
                         "id",
                         "AcctSvcrRef",
                         "ref",
+                        "TransactionReference",
+                        "TransactionId",
                     )
                     or f"ENTRY-{i}"
                 ),
@@ -284,11 +308,26 @@ def statement_from_api(
                 currency=str(ccy or currency).upper(),
                 value_date=value_date,
                 counterparty=str(
-                    _pick(t, "counterparty", "creditorName", "debtorName", "payee")
+                    _pick(
+                        t,
+                        "counterparty",
+                        "creditorName",
+                        "debtorName",
+                        "payee",
+                        "MerchantName",
+                    )
                     or ""
                 ),
                 remittance=str(
-                    _pick(t, "remittance", "description", "narrative", "RmtInf") or ""
+                    _pick(
+                        t,
+                        "remittance",
+                        "description",
+                        "narrative",
+                        "RmtInf",
+                        "TransactionInformation",
+                    )
+                    or ""
                 ),
                 uetr=_pick(t, "uetr", "UETR", "endToEndId"),
             )
@@ -297,7 +336,30 @@ def statement_from_api(
     return BankStatement(
         statement_id=statement_id
         or str(
-            _pick(body, "statementId", "id") or f"STMT-{account}-{uuid.uuid4().hex[:8]}"
+            _pick(body, "statementId", "id")
+            # Deterministic fallback: the same statement content must produce
+            # the same id on every pull — downstream agent intakes hash it into
+            # the canonical identity, so a random uuid4 here fabricates a
+            # REFERENCE_MISMATCH conflict on every redelivery.
+            or "STMT-%s-%s"
+            % (
+                account,
+                hashlib.sha256(
+                    json.dumps(
+                        {
+                            "account": account,
+                            "opening": opening,
+                            "closing": closing,
+                            "entries": [
+                                (e.entry_ref, e.side, e.amount, e.value_date)
+                                for e in entries
+                            ],
+                        },
+                        sort_keys=True,
+                        default=str,
+                    ).encode("utf-8")
+                ).hexdigest()[:8],
+            )
         ),
         account=account,
         currency=currency,
@@ -362,7 +424,11 @@ def _forward_to_bank_agent(
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=10) as resp:
+        # 60s, not the usual 10: the agent node persists + publishes, then
+        # synchronously awaits its inward-confirmation and RTN callbacks before
+        # returning 202. A short timeout makes the puller misreport stored
+        # events as failed (idempotency_key dedup makes the retry safe anyway).
+        with urllib.request.urlopen(request, timeout=60) as resp:
             if not 200 <= resp.status < 300:
                 logger.warning(
                     "bank-agent forward refused | url=%s status=%s corr=%s",
@@ -439,6 +505,13 @@ class BankLedgerIngestor:
 
         credits = debits = forwarded = 0
         agent_url = BANK_AGENT_INTAKE_URLS.get(bic)
+        # correlation_id carries a ":BIC" tag for per-bank log tracing; agent
+        # intakes persist it in a uuid-typed column, so the forward header
+        # carries a uuid5. The canonical hash covers the body's correlationId
+        # and eventTimestamp, so both must be deterministic per entry — the
+        # same bank event must produce the same canonical on every pull or the
+        # intake reports a false IDENTITY_CONFLICT.
+        agent_correlation_id = str(uuid.uuid5(uuid.NAMESPACE_URL, correlation_id))
         for entry in statement.entries:
             event_type = (
                 "BankCreditObserved" if entry.is_credit else "BankDebitObserved"
@@ -480,10 +553,25 @@ class BankLedgerIngestor:
                     "uetr": entry.uetr,
                     "externalReference": statement.statement_id,
                     "bankState": "BOOK",
-                    "eventTimestamp": _utcnow_iso(),
-                    "correlationId": correlation_id,
+                    "bankBic": bic,
+                    # Deterministic per-entry values — the intake hashes these
+                    # into the canonical identity. A fresh uuid/timestamp each
+                    # pull turns a benign redelivery into an identity conflict.
+                    "eventTimestamp": (
+                        f"{entry.value_date}T00:00:00Z"
+                        if entry.value_date
+                        else _utcnow_iso()
+                    ),
+                    "correlationId": str(
+                        uuid.uuid5(
+                            uuid.NAMESPACE_URL,
+                            f"{bic}|{statement.account}|{entry.entry_ref}"
+                            f"|{entry.side}|{entry.amount}|{entry.value_date}",
+                        )
+                    ),
+                    "runCorrelationId": agent_correlation_id,
                 },
-                correlation_id,
+                agent_correlation_id,
             ):
                 self._safe_publish(
                     BANKING_RAIL_EVENTS_TOPIC,

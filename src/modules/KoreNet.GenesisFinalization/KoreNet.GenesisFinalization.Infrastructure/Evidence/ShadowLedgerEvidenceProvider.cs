@@ -19,7 +19,8 @@ namespace KoreNet.GenesisFinalization.Infrastructure.Evidence;
 /// </remarks>
 public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
 {
-    private const string TableName = "public.\"ShadowLedgerEntries\"";
+    private const string PostgresTableName = "public.\"ShadowLedgerEntries\"";
+    private const string SqlServerTableName = "[fabric].[ShadowLedgerEntries]";
 
     private readonly GenesisDbContext _db;
     private readonly ILogger<ShadowLedgerEvidenceProvider> _logger;
@@ -43,25 +44,33 @@ public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
                 opened = true;
             }
 
+            var sqlServer = IsSqlServer(connection);
+            var tableName = sqlServer ? SqlServerTableName : PostgresTableName;
+            var entryHashCol = sqlServer ? "[EntryHash]" : "\"EntryHash\"";
+            var previousEntryHashCol = sqlServer ? "[PreviousEntryHash]" : "\"PreviousEntryHash\"";
+
             await using var snapshot = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
-            await using (var readOnly = connection.CreateCommand())
+            if (!sqlServer)
             {
+                // PostgreSQL-only read-only guard; SQL Server has no per-transaction
+                // READ ONLY mode, and every statement below is a SELECT anyway.
+                await using var readOnly = connection.CreateCommand();
                 readOnly.Transaction = snapshot;
                 readOnly.CommandText = "SET TRANSACTION READ ONLY";
                 await readOnly.ExecuteNonQueryAsync(ct);
             }
 
-            var entryCount = await ScalarIntAsync(connection, snapshot, $"SELECT COUNT(*) FROM {TableName};", ct);
+            var entryCount = await ScalarIntAsync(connection, snapshot, $"SELECT COUNT(*) FROM {tableName};", ct);
 
             var orphans = await ScalarIntAsync(connection, snapshot,
-                $"SELECT COUNT(*) FROM {TableName} a WHERE a.\"PreviousEntryHash\" IS NOT NULL " +
-                $"AND NOT EXISTS (SELECT 1 FROM {TableName} b WHERE b.\"EntryHash\" = a.\"PreviousEntryHash\");", ct);
+                $"SELECT COUNT(*) FROM {tableName} a WHERE a.{previousEntryHashCol} IS NOT NULL " +
+                $"AND NOT EXISTS (SELECT 1 FROM {tableName} b WHERE b.{entryHashCol} = a.{previousEntryHashCol});", ct);
 
             var duplicates = await ScalarIntAsync(connection, snapshot,
-                $"SELECT COALESCE(SUM(c - 1), 0) FROM (SELECT COUNT(*) AS c FROM {TableName} " +
-                "GROUP BY \"EntryHash\" HAVING COUNT(*) > 1) d;", ct);
+                $"SELECT COALESCE(SUM(c - 1), 0) FROM (SELECT COUNT(*) AS c FROM {tableName} " +
+                $"GROUP BY {entryHashCol} HAVING COUNT(*) > 1) d;", ct);
 
-            var checksum = await ComputeChecksumAsync(connection, snapshot, ct);
+            var checksum = await ComputeChecksumAsync(connection, snapshot, tableName, entryHashCol, ct);
             await snapshot.CommitAsync(ct);
 
             return new LedgerEvidence
@@ -70,7 +79,7 @@ public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
                 OrphanChainLinks = orphans,
                 DuplicateEntryHashes = duplicates,
                 Checksum = checksum,
-                Source = TableName,
+                Source = tableName,
                 ObservedAtUtc = DateTime.UtcNow
             };
         }
@@ -92,6 +101,13 @@ public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
         }
     }
 
+    private static bool IsSqlServer(DbConnection connection)
+    {
+        var ns = connection.GetType().FullName ?? string.Empty;
+        return ns.StartsWith("Microsoft.Data.SqlClient", StringComparison.Ordinal)
+            || ns.StartsWith("System.Data.SqlClient", StringComparison.Ordinal);
+    }
+
     private static async Task<int> ScalarIntAsync(DbConnection connection, DbTransaction snapshot, string sql, CancellationToken ct)
     {
         using var command = connection.CreateCommand();
@@ -102,12 +118,12 @@ public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
         return Convert.ToInt32(result);
     }
 
-    private static async Task<string> ComputeChecksumAsync(DbConnection connection, DbTransaction snapshot, CancellationToken ct)
+    private static async Task<string> ComputeChecksumAsync(DbConnection connection, DbTransaction snapshot, string tableName, string entryHashCol, CancellationToken ct)
     {
         using var command = connection.CreateCommand();
         command.Transaction = snapshot;
         command.CommandText =
-            $"SELECT \"EntryHash\" FROM {TableName} ORDER BY \"EntryHash\";";
+            $"SELECT {entryHashCol} FROM {tableName} ORDER BY {entryHashCol};";
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var reader = await command.ExecuteReaderAsync(ct);
