@@ -40,9 +40,11 @@ import shadow_ledger
 from eventbus import EventPublisher, PublishError
 
 import schemas
-from config import FnbNodeConfig, load_config
+from config import BANK_ID, FnbNodeConfig, load_config
 
-SERVICE = "fnb-ledger-sync-worker"
+SERVICE = os.environ.get("KORENET_SERVICE_NAME", "").strip() or (
+    f"{BANK_ID.lower().replace('_', '-')}-ledger-sync-worker"
+)
 VERSION = "1.0.0"
 
 # Poison-message threshold. After this many delivery attempts the message is
@@ -56,7 +58,8 @@ READINESS_MAX_AGE_S = 90
 
 
 def _readiness_path() -> Path:
-    return Path(tempfile.gettempdir()) / "fnb-ledger-sync-ready.json"
+    slug = BANK_ID.lower().replace("_", "-")
+    return Path(tempfile.gettempdir()) / f"{slug}-ledger-sync-ready.json"
 
 
 def _set_ready(ready: bool) -> None:
@@ -82,6 +85,11 @@ def is_ready() -> bool:
         )
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return False
+
+
+def _ec(config: FnbNodeConfig, code: str) -> str:
+    """Bank-scoped error code — an event must name the bank that raised it."""
+    return f"{getattr(config, 'bank_id', None) or BANK_ID}_{code}"
 
 
 def _log(correlation_id: str, severity: str, message: str, **data: Any) -> None:
@@ -127,9 +135,10 @@ class PrimaryLedgerReader:
         )
         self._reference = (
             reference
-            or os.environ.get(
-                "FNB_LEDGER_REFERENCE", 'korenet_fabric:public."LedgerEntries"'
-            ).strip()
+            or os.environ.get(f"{BANK_ID}_LEDGER_REFERENCE", "").strip()
+            or os.environ.get("BANK_LEDGER_REFERENCE", "").strip()
+            or os.environ.get("FNB_LEDGER_REFERENCE", "").strip()
+            or 'korenet_fabric:public."LedgerEntries"'
         )
 
     def configured(self) -> bool:
@@ -449,7 +458,7 @@ class LedgerSyncWorker:
             # Malformed or tampered. Redelivery cannot fix it.
             self._publisher.publish_error(
                 correlation_id=correlation_id,
-                error_code="FNB_SYNC_SCHEMA_VIOLATION",
+                error_code=_ec(self._config, "SYNC_SCHEMA_VIOLATION"),
                 message=str(exc),
                 category="settlement",
                 severity="HIGH",
@@ -498,7 +507,7 @@ class LedgerSyncWorker:
         if sequence["verdict"] == "gap":
             self._publisher.publish_error(
                 correlation_id=correlation_id,
-                error_code="FNB_SYNC_SEQUENCE_GAP",
+                error_code=_ec(self._config, "SYNC_SEQUENCE_GAP"),
                 message=(
                     f"stream {event['streamId']} expected sequence "
                     f"{sequence['expected']}, received {sequence['received']}"
@@ -524,7 +533,7 @@ class LedgerSyncWorker:
         if delivery_count > MAX_DELIVERY_ATTEMPTS:
             self._publisher.publish_error(
                 correlation_id=correlation_id,
-                error_code="FNB_SYNC_POISON_MESSAGE",
+                error_code=_ec(self._config, "SYNC_POISON_MESSAGE"),
                 message=f"message exceeded {MAX_DELIVERY_ATTEMPTS} delivery attempts",
                 category="settlement",
                 severity="HIGH",
@@ -562,7 +571,7 @@ class LedgerSyncWorker:
             )
             self._publisher.publish_error(
                 correlation_id=correlation_id,
-                error_code="FNB_SYNC_LEDGER_REFERENCE_INVALID",
+                error_code=_ec(self._config, "SYNC_LEDGER_REFERENCE_INVALID"),
                 message=f"{type(exc).__name__}: {exc}",
                 category="settlement",
                 severity="HIGH",
@@ -586,7 +595,7 @@ class LedgerSyncWorker:
             _log(correlation_id, "HIGH", "primary ledger lookup failed", error=str(exc))
             self._publisher.publish_error(
                 correlation_id=correlation_id,
-                error_code="FNB_SYNC_LEDGER_UNAVAILABLE",
+                error_code=_ec(self._config, "SYNC_LEDGER_UNAVAILABLE"),
                 message=f"{type(exc).__name__}: {exc}",
                 category="settlement",
                 severity="HIGH",
@@ -797,7 +806,7 @@ def run(config: Optional[FnbNodeConfig] = None) -> int:  # pragma: no cover - li
             )
             publisher.publish_error(
                 correlation_id=startup,
-                error_code="FNB_SYNC_WORKER_IDLE",
+                error_code=_ec(config, "SYNC_WORKER_IDLE"),
                 message="ledger-sync worker cannot consume; dependencies unprovisioned",
                 category="settlement",
                 severity="HIGH",
@@ -826,7 +835,7 @@ def run(config: Optional[FnbNodeConfig] = None) -> int:  # pragma: no cover - li
             )
             publisher.publish_error(
                 correlation_id=startup,
-                error_code="FNB_SYNC_RECEIVE_LOOP_FAILED",
+                error_code=_ec(config, "SYNC_RECEIVE_LOOP_FAILED"),
                 message=f"{type(exc).__name__}: {exc}",
                 category="settlement",
                 severity="HIGH",
