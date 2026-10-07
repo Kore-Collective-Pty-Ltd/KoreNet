@@ -3,7 +3,7 @@
 RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001 — instruction record handler.
 
 Records the authorised ZAR 7,777,777.77 disbursement instruction:
-  Investec nostro 50023258486 (kcsa_vault / PAIR-KCSA-INVESTEC-NOSTRO-58486)
+  Standard Bank treasury 421058796 (STANDBANK_ZAR_CORRIDOR / PAIR-OMG777-SB-NOSTRO-001)
   -> Bryan Wayne Maiden, FNB 63143136273 (FIRNZAJJ), via SAMOS RTGS.
 
 Settlement stack: ledger sync (railsync.canonical_payment) -> Universal
@@ -17,7 +17,7 @@ KoreNet transmits NO bank instruction. This handler:
      finality_state=INSTRUCTION_RECORDED and nostro_posted/gl_posted=false,
   4. seals an evidence JSON under deployments/sovereign_evidence/,
   5. reports bankInstructionSent=false — placement is an authorised human
-     action at Investec; credit is only recognised on pacs.002 evidence.
+     action at Standard Bank; credit is only recognised on pacs.002 evidence.
 """
 from __future__ import annotations
 
@@ -32,8 +32,8 @@ RUNBOOK = "RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 
 BOUND = {
-    "sourceVaultId": "kcsa_vault",
-    "sourceNostroAccount": "50023258486",
+    "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
+    "sourceNostroAccount": "421058796",
     "amount": "7777777.77",
     "currency": "ZAR",
     "beneficiaryAccount": "63143136273",
@@ -91,10 +91,10 @@ def main() -> int:
 
             cur.execute(
                 'SELECT "Id","IsActive","IsNostroAccount" FROM public."BankAccountPairings"'
-                " WHERE \"Id\"='PAIR-KCSA-INVESTEC-NOSTRO-58486'")
+                " WHERE \"Id\"='PAIR-OMG777-SB-NOSTRO-001'")
             pairing = cur.fetchone()
             if not pairing or not pairing["IsActive"] or not pairing["IsNostroAccount"]:
-                fail("nostro pairing PAIR-KCSA-INVESTEC-NOSTRO-58486 missing/inactive")
+                fail("nostro pairing PAIR-OMG777-SB-NOSTRO-001 missing/inactive")
 
             cur.execute(
                 "SELECT id FROM public.linked_bank_accounts"
@@ -127,17 +127,17 @@ def main() -> int:
                    reconciliation_status, updated_at, metadata_json)
                 VALUES
                   (gen_random_uuid(), 'MAIDEN-BRYAN', %(uetr)s,
-                   'outbound', 'IVESZAJJ-FIRNZAJJ-ZA',
+                   'outbound', 'SBZAZAJJ-FIRNZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
-                   'SOV-IVESZAJJ-50023258486', 'KCSA Institutional Vault',
-                   '50023258486', 'IVESZAJJ',
+                   'SOV-SBZAZAJJ-421058796', 'Standard Bank Sovereign Treasury',
+                   '421058796', 'SBZAZAJJ',
                    'BEN-FNB-63143136273', 'Bryan Wayne Maiden',
                    '63143136273', 'FIRNZAJJ',
-                   '50023258486', '63143136273',
+                   '421058796', '63143136273',
                    NOW(), CURRENT_DATE,
                    'MANUAL_PLACEMENT_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
                    'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
-                   'SAMOS_RTGS', 'INVESTEC-NOSTRO-50023258486',
+                   'SAMOS_RTGS', 'SBSA-NOSTRO-421058796',
                    false, false, false,
                    'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
                 RETURNING id
@@ -145,10 +145,10 @@ def main() -> int:
                 {"uetr": uetr, "meta": json.dumps({
                     "runbookId": RUNBOOK,
                     "correlationId": corr,
-                    "pairingId": "PAIR-KCSA-INVESTEC-NOSTRO-58486",
-                    "sourceVaultId": "kcsa_vault",
+                    "pairingId": "PAIR-OMG777-SB-NOSTRO-001",
+                    "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
                     "bankInstructionSent": False,
-                    "placementMode": "manual-operator-at-investec",
+                    "placementMode": "manual-operator-at-standardbank",
                     "evidenceContract": "pacs002-required-before-credit",
                     "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
                     "rtnNode": "bank-fnb-southafricanorth",
