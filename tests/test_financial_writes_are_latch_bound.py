@@ -56,7 +56,7 @@ FINANCIAL_TABLES = {
 
 _WRITE_RE = re.compile(
     r"\b(INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+"
-    r'["\']?(?:public\.)?["\']?([A-Za-z_][A-Za-z0-9_]*)',
+    r'["\']?(?:[A-Za-z_][A-Za-z0-9_]*\.)?["\']?([A-Za-z_][A-Za-z0-9_]*)',
     re.IGNORECASE,
 )
 
@@ -69,6 +69,7 @@ EXCLUDED_PARTS = {
     ".tmp",
     ".acr",
     "korenet-fresh",
+    "build-stage-edge",
     "node_modules",
     "migrations",
     "migrations-sql",
@@ -86,6 +87,7 @@ def _is_excluded_dir(name: str) -> bool:
     return (
         name in EXCLUDED_PARTS
         or name.startswith(".tmp-")
+        or name.startswith(".wt-")
         or name.startswith(".buildctx")
         or name.startswith("_")
     )

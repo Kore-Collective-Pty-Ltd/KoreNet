@@ -174,7 +174,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-workiq-sharepoint
-          image: "korenetsacr.azurecr.io/mcp/workiq-sharepoint:77.7.7@sha256:86d293ebdff2bcfb7631fc9db9eb74ab068749a1b85fbb28c0f105606e72de1b"
+          image: "korenetsacr.azurecr.io/mcp/workiq-sharepoint:77.7.8@sha256:15e9110a7826d14fa178405c9d233a10717cbd9d6d45bd130809eef3bb6643a8"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-common-config } }]

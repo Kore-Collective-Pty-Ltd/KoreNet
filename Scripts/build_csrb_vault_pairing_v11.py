@@ -29,6 +29,71 @@ import build_csrb_disbursement_letters as letters  # noqa: E402
 
 REG_V1 = REPO / "config/blockchain/csrb-allocation-register.v1.json"
 OUT = REPO / "config/vaults/csrb-currency-vault-pairing.v1.yaml"
+RTN_ROUTES_PATH = REPO / "config/edge-routing/regional-edge-routes.json"
+
+# Owner-directed revocations — survive manifest regeneration.
+REVOKED_STATES = {
+    "ALLOC-148": "REVOKED-OWNER-DIRECTIVE-20260929",
+    "ALLOC-149": "REVOKED-OWNER-DIRECTIVE-20260929",
+}
+
+# On-chain legs have no bank RTN — settled on crypto rails, declared here
+# so disbursement can distinguish ONCHAIN from a missing bank node.
+ONCHAIN_RTN = {
+    "USDT": {"rail": "ONCHAIN", "railRef": "KoreSafe KC USDT Vault (multi-chain)"},
+    "KUSDv2": {"rail": "ONCHAIN", "railRef": "KoreChain escrowVault (chain 7777)"},
+}
+
+
+def load_rtn_index() -> dict:
+    """Authoritative RTN mesh -> {bic: [nodes]} for per-leg route resolution.
+    A BIC can be shared by group entities (e.g. FNB and RMB both carry
+    FIRNZAJJ) so the index keeps every candidate node."""
+    if not RTN_ROUTES_PATH.is_file():
+        return {}
+    doc = json.loads(RTN_ROUTES_PATH.read_text(encoding="utf-8"))
+    index: dict[str, list] = {}
+    for n in doc.get("nodes", []):
+        if n.get("bic"):
+            index.setdefault(n["bic"], []).append(n)
+    return index
+
+
+def rtn_for(leg: dict, rtn_index: dict) -> dict:
+    """Resolve a leg's destination RTN (regional transit node) by BIC.
+    Shared-BIC groups are disambiguated on the leg's declared bank name.
+    Bank legs with no resolvable node are marked UNROUTED — the disbursement
+    runbook fails closed on that state rather than guessing a route."""
+    bic = leg.get("bic")
+    candidates = rtn_index.get(bic, []) if bic else []
+    node = None
+    if candidates:
+        bank = str(leg.get("bank", "")).lower()
+        node = next(
+            (
+                n
+                for n in candidates
+                if str(n.get("corridorBank", "")).lower() in bank
+                or str(n.get("koreNetBankSlug", "")).lower() in bank
+                or str(n.get("bankKey", "")).lower().replace("_", " ") in bank
+            ),
+            candidates[0],
+        )
+    if node:
+        return {
+            "rtnState": "ROUTED",
+            "nodeId": node["edgeId"],
+            "edgeId": node["edgeId"],
+            "bankSlug": node.get("koreNetBankSlug"),
+            "bankBic": bic,
+            "region": node.get("region"),
+            "rail": node.get("rtgs"),
+            "endpoint": node.get("productionEndpoint"),
+        }
+    onchain = ONCHAIN_RTN.get(str(leg.get("currency", "")))
+    if onchain and not bic:
+        return {"rtnState": "ON-CHAIN", **onchain}
+    return {"rtnState": "UNROUTED"}
 
 BANK_ROUTES = {
     "ZAR": {
@@ -51,6 +116,26 @@ BANK_ROUTES = {
         "pairingRef": "config/vaults/abn-amro-treasury-vault-pairing.yaml",
         "vaultPrefix": "ABN-EUR",
     },
+    "CAD": {
+        "bank": "Royal Bank of Canada", "bic": "ROYCCAT2",
+        "pairingRef": "config/vaults/rbc-multi-currency-corridors.yaml",
+        "vaultPrefix": "RBC-CAD",
+    },
+    "CHF": {
+        "bank": "UBS Switzerland AG", "bic": "UBSWCHZH",
+        "pairingRef": "config/vaults/ubs-treasury-vault-pairing.yaml",
+        "vaultPrefix": "UBS-CHF",
+    },
+    "UGX": {
+        "bank": "Bank of Uganda", "bic": "UGBAUGKA",
+        "pairingRef": "config/vaults/bank-of-uganda-corridor-vault-pairing.yaml",
+        "vaultPrefix": "BOU-UGX",
+    },
+    "SAR": {
+        "bank": "The Saudi National Bank", "bic": "NCBKSAJE",
+        "pairingRef": "config/vaults/saudi-national-bank-corridor-vault-pairing.yaml",
+        "vaultPrefix": "SNB-SAR",
+    },
 }
 
 
@@ -62,8 +147,8 @@ def bucket(a: dict) -> str:
         return "USD"
     if c.startswith("EUR"):
         return "EUR"
-    if c in ("ZAR", "GBP", "CAD"):
-        return c
+    if c.split() and c.split()[0] in ("ZAR", "GBP", "CAD", "CHF", "UGX", "SAR"):
+        return c.split()[0]
     if c.startswith("SPLIT"):
         return "SPLIT"
     if c == "KUSDv2":
@@ -91,6 +176,7 @@ def main() -> None:
     reg_v11 = letters.load_register_v11()
     amend_layers = letters.load_amendment_layers(loaded["register"]["seal"]["sha256"])
     allocs = letters.effective_allocations(loaded["register"], reg_v11, amend_layers)
+    rtn_index = load_rtn_index()
 
     counts: dict[str, int] = {}
     lines = []
@@ -118,7 +204,7 @@ def main() -> None:
             lines.append(leg)
         elif b == "SPLIT":
             for i, (ccy, bank) in enumerate((("USD", "USD"), ("USDT", "USDT")), 1):
-                lines.append({
+                leg = {
                     "allocationId": f"{a['id']}-LEG{i}", "beneficiary": str(a["beneficiary"]),
                     "amount": "250000000", "currency": ccy,
                     "vaultId": f"CSRB-{ccy}-{a['id']}",
@@ -126,7 +212,10 @@ def main() -> None:
                     "pairingRef": BANK_ROUTES["USD"]["pairingRef"] if bank == "USD"
                         else "config/vaults/koresafe-kore-collective-usdt-vault.yaml",
                     "state": "PAIRED-PENDING-CEREMONY",
-                })
+                }
+                if bank == "USD":
+                    leg["bic"] = BANK_ROUTES["USD"]["bic"]
+                lines.append(leg)
         elif b == "USDT":
             lines.append({
                 "allocationId": a["id"], "beneficiary": str(a["beneficiary"]),
@@ -151,6 +240,18 @@ def main() -> None:
                 "amount": amt, "currency": str(a.get("currency", "")),
                 "vaultId": "UNPAIRED", "state": "PENDING-CURRENCY-OR-AMOUNT",
             })
+
+    # RTN resolution + owner-directed revocation overrides — applied to every
+    # leg so the manifest carries a complete, regenerable routing surface.
+    for leg in lines:
+        leg["rtn"] = rtn_for(leg, rtn_index)
+        if leg["allocationId"] in REVOKED_STATES:
+            leg["state"] = REVOKED_STATES[leg["allocationId"]]
+
+    rtn_counts: dict[str, int] = {}
+    for leg in lines:
+        s = leg["rtn"]["rtnState"]
+        rtn_counts[s] = rtn_counts.get(s, 0) + 1
 
     seal_note = (f"v1.0 {loaded['register']['seal']['sha256'][:16]}… / "
                  f"v1.1 {reg_v11['seal']['sha256'][:16]}… / " +
@@ -180,6 +281,12 @@ def main() -> None:
                   "pairingRef": r["pairingRef"], "vaultPrefix": r["vaultPrefix"],
                   "allocationCount": counts.get(ccy, 0)}
             for ccy, r in BANK_ROUTES.items()
+        },
+        "rtnRouting": {
+            "source": "config/edge-routing/regional-edge-routes.json",
+            "resolution": "bic -> RTN edge node; ONCHAIN legs carry rail=ONCHAIN; "
+                          "UNROUTED legs fail closed in RB-CSRB-DISBURSEMENT-001",
+            "legStates": rtn_counts,
         },
         "cryptoRouting": {
             "USDT": {"wallet": "KORESAFE-KC-USDT-VAULT-001",

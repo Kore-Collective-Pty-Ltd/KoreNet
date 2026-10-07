@@ -101,6 +101,13 @@ locals {
       bank_server_identity_name = "id-bank-bidvest-server"
       role_name                 = "edge-bidvest-observer"
     }
+    sbs_eswatini = {
+      namespace                 = "bank-sbswszmb"
+      database_name             = "edge_ledger_sbs_eswatini"
+      identity_name             = "id-edge-sbs-eswatini-observer"
+      bank_server_identity_name = "id-bank-sbs-eswatini-server"
+      role_name                 = "edge-sbs-eswatini-observer"
+    }
   }
 
   aks_vnet_id                  = var.aks_vnet_id

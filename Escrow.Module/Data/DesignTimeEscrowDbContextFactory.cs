@@ -11,6 +11,8 @@ public class DesignTimeEscrowDbContextFactory : IDesignTimeDbContextFactory<Escr
     {
         var optionsBuilder = new DbContextOptionsBuilder<EscrowDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("ESCROW_DB_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
                 "Set ESCROW_DB_CONNECTION_STRING or POSTGRES_CONNECTION_STRING for EF migrations.");

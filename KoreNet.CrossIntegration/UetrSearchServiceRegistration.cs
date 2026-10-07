@@ -20,7 +20,7 @@ public static class UetrSearchServiceRegistration
         services.AddScoped<KoreID.Module.Services.IKoreIDUetrSearchService, KoreID.Module.Services.KoreIDUetrSearchService>();
 
         // KoreRouter UETR Search
-        services.AddScoped<KoreRouter.Module.Services.IKoreRouterUetrSearchService, KoreRouter.Module.Services.KoreRouterUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IKoreRouterUetrSearchService, KoreRouter.Module.Services.KoreRouterUetrSearchService>();
 
         // KoreNow UETR Search
         services.AddScoped<KoreNow.Module.Services.IKoreNowUetrSearchService, KoreNow.Module.Services.KoreNowUetrSearchService>();
@@ -48,10 +48,10 @@ public static class UetrSearchServiceRegistration
         services.AddScoped<KoreExchange.Module.Services.IKoreExchangeUetrSearchService, KoreExchange.Module.Services.KoreExchangeUetrSearchService>();
 
         // KoreSettlement UETR Search
-        services.AddScoped<KoreSettlement.Module.Services.IKoreSettlementUetrSearchService, KoreSettlement.Module.Services.KoreSettlementUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IKoreSettlementUetrSearchService, KoreSettlement.Module.Services.KoreSettlementUetrSearchService>();
 
         // KoreLedger UETR Search
-        services.AddScoped<KoreLedger.Module.Services.IKoreLedgerUetrSearchService, KoreLedger.Module.Services.KoreLedgerUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IKoreLedgerUetrSearchService, KoreLedger.Module.Services.KoreLedgerUetrSearchService>();
 
         // KoreMesh UETR Search
         services.AddScoped<KoreMesh.Module.Services.IKoreMeshUetrSearchService, KoreMesh.Module.Services.KoreMeshUetrSearchService>();
@@ -66,16 +66,16 @@ public static class UetrSearchServiceRegistration
         services.AddScoped<KoreISO20022.Module.Services.IKoreISOUetrSearchService, KoreISO20022.Module.Services.KoreISOUetrSearchService>();
 
         // Treasury UETR Search
-        services.AddScoped<Treasury.Module.Services.ITreasuryUetrSearchService, Treasury.Module.Services.TreasuryUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.ITreasuryUetrSearchService, Treasury.Module.Services.TreasuryUetrSearchService>();
 
         // KORS UETR Search
-        services.AddScoped<KORS.GoLive.Module.Services.IKORSUetrSearchService, KORS.GoLive.Module.Services.KORSUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IKORSUetrSearchService, KORS.GoLive.Module.Services.KORSUetrSearchService>();
 
         // KoreNation UETR Search
         services.AddScoped<KoreNation.Module.Services.IKoreNationUetrSearchService, KoreNation.Module.Services.KoreNationUetrSearchService>();
 
         // KoreTunnel UETR Search
-        services.AddScoped<KoreTunnel.Module.Services.IKoreTunnelUetrSearchService, KoreTunnel.Module.Services.KoreTunnelUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IKoreTunnelUetrSearchService, KoreTunnel.Module.Services.KoreTunnelUetrSearchService>();
 
         // KoreGlobal UETR Search
         services.AddScoped<KoreGlobal.Module.Services.IKoreGlobalUetrSearchService, KoreGlobal.Module.Services.KoreGlobalUetrSearchService>();
@@ -99,10 +99,10 @@ public static class UetrSearchServiceRegistration
         services.AddScoped<PaymentReconciliation.Module.Services.IPaymentReconciliationUetrSearchService, PaymentReconciliation.Module.Services.PaymentReconciliationUetrSearchService>();
 
         // PaymentFinality UETR Search
-        services.AddScoped<PaymentFinality.Module.Services.IPaymentFinalityUetrSearchService, PaymentFinality.Module.Services.PaymentFinalityUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IPaymentFinalityUetrSearchService, PaymentFinality.Module.Services.PaymentFinalityUetrSearchService>();
 
         // RailSync UETR Search
-        services.AddScoped<RailSync.Module.Services.IRailSyncUetrSearchService, RailSync.Module.Services.RailSyncUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IRailSyncUetrSearchService, RailSync.Module.Services.RailSyncUetrSearchService>();
 
         // KorePassport UETR Search
         services.AddScoped<KorePassport.Module.Services.IKorePassportUetrSearchService, KorePassport.Module.Services.KorePassportUetrSearchService>();
@@ -111,10 +111,10 @@ public static class UetrSearchServiceRegistration
         services.AddScoped<KoreGuard.Module.Services.IKoreGuardUetrSearchService, KoreGuard.Module.Services.KoreGuardUetrSearchService>();
 
         // Escrow UETR Search
-        services.AddScoped<Escrow.Module.Services.IEscrowUetrSearchService, Escrow.Module.Services.EscrowUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IEscrowUetrSearchService, Escrow.Module.Services.EscrowUetrSearchService>();
 
         // ULL UETR Search
-        services.AddScoped<ULL.Module.Services.IULLUetrSearchService, ULL.Module.Services.ULLUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IULLUetrSearchService, ULL.Module.Services.ULLUetrSearchService>();
 
         // KoreSwiftNet UETR Search
         services.AddScoped<KoreSwiftNet.Module.Services.IKoreSwiftNetUetrSearchService, KoreSwiftNet.Module.Services.KoreSwiftNetUetrSearchService>();
@@ -123,7 +123,7 @@ public static class UetrSearchServiceRegistration
         services.AddScoped<SmartContracts.Module.Services.ISmartContractsUetrSearchService, SmartContracts.Module.Services.SmartContractsUetrSearchService>();
 
         // Stablecoin UETR Search
-        services.AddScoped<Stablecoin.Module.Services.IStablecoinUetrSearchService, Stablecoin.Module.Services.StablecoinUetrSearchService>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IStablecoinUetrSearchService, Stablecoin.Module.Services.StablecoinUetrSearchService>();
 
         // OmniView UETR Search
         services.AddScoped<OmniView.Module.Services.IOmniViewUetrSearchService, OmniView.Module.Services.OmniViewUetrSearchService>();

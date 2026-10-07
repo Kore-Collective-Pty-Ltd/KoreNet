@@ -34,12 +34,24 @@
           "schema": {
             "type": "object",
             "properties": {
-              "eventType": { "type": "string" },
-              "correlationId": { "type": "string" },
-              "source": { "type": "string" },
-              "severity": { "type": "string" },
-              "timestamp": { "type": "string" },
-              "payload": { "type": "object" }
+              "eventType": {
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "string"
+              },
+              "payload": {
+                "type": "object"
+              }
             }
           }
         },
@@ -63,7 +75,9 @@
             "inputs": {
               "method": "POST",
               "uri": "@parameters('teamsWebhookUrl')",
-              "headers": { "Content-Type": "application/json" },
+              "headers": {
+                "Content-Type": "application/json"
+              },
               "body": {
                 "type": "message",
                 "attachments": [
@@ -84,10 +98,22 @@
                         {
                           "type": "FactSet",
                           "facts": [
-                            { "title": "CorrelationId", "value": "@{body('Parse_Control_Plane_Event')?['correlationId']}" },
-                            { "title": "Source", "value": "@{body('Parse_Control_Plane_Event')?['source']}" },
-                            { "title": "Severity", "value": "@{body('Parse_Control_Plane_Event')?['severity']}" },
-                            { "title": "Timestamp", "value": "@{body('Parse_Control_Plane_Event')?['timestamp']}" }
+                            {
+                              "title": "CorrelationId",
+                              "value": "@{body('Parse_Control_Plane_Event')?['correlationId']}"
+                            },
+                            {
+                              "title": "Source",
+                              "value": "@{body('Parse_Control_Plane_Event')?['source']}"
+                            },
+                            {
+                              "title": "Severity",
+                              "value": "@{body('Parse_Control_Plane_Event')?['severity']}"
+                            },
+                            {
+                              "title": "Timestamp",
+                              "value": "@{body('Parse_Control_Plane_Event')?['timestamp']}"
+                            }
                           ]
                         }
                       ]
@@ -114,7 +140,10 @@
               }
             },
             "runAfter": {
-              "Post_Teams_Alert": ["Succeeded", "Failed"]
+              "Post_Teams_Alert": [
+                "Succeeded",
+                "Failed"
+              ]
             }
           },
           "Request_Veritas_Halt_Proof": {
@@ -124,18 +153,52 @@
               "uri": "@{parameters('veritasBaseUrl')}/veritas/proof/emit",
               "headers": {
                 "Content-Type": "application/json",
-                "Authorization": "Bearer @{parameters('internalApiToken')}"
+                "Authorization": "Bearer @{parameters('internalApiToken')}",
+                "X-Webhook-Signature": "@{body('Sign_Request_Request_Veritas_Halt_Proof')?['detail']?['signature']}"
+              },
+              "body": "@{string(outputs('Compose_Body_Request_Veritas_Halt_Proof'))}"
+            },
+            "runAfter": {
+              "Sign_Request_Request_Veritas_Halt_Proof": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Compose_Body_Request_Veritas_Halt_Proof": {
+            "type": "Compose",
+            "inputs": {
+              "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
+              "proofType": "HaltProof",
+              "subjectHash": "@{base64(string(body('Parse_Control_Plane_Event')))}",
+              "source": "la-sentinel-halt",
+              "evidenceRefs": [
+                "@{triggerBody()?['SystemProperties']?['SequenceNumber']}"
+              ]
+            },
+            "runAfter": {
+              "Publish_Halt_To_Service_Bus": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Sign_Request_Request_Veritas_Halt_Proof": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('webhookSignEndpoint')",
+              "headers": {
+                "Content-Type": "application/json",
+                "x-functions-key": "@parameters('webhookSignFunctionKey')"
               },
               "body": {
-                "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
-                "proofType": "HaltProof",
-                "subjectHash": "@{base64(string(body('Parse_Control_Plane_Event')))}",
-                "source": "la-sentinel-halt",
-                "evidenceRefs": ["@{triggerBody()?['SystemProperties']?['SequenceNumber']}"]
+                "secretKey": "@parameters('webhookSignSecretName')",
+                "payload": "@{string(outputs('Compose_Body_Request_Veritas_Halt_Proof'))}"
               }
             },
             "runAfter": {
-              "Publish_Halt_To_Service_Bus": ["Succeeded"]
+              "Compose_Body_Request_Veritas_Halt_Proof": [
+                "Succeeded"
+              ]
             }
           }
         },
@@ -143,8 +206,36 @@
           "actions": {}
         },
         "runAfter": {
-          "Parse_Control_Plane_Event": ["Succeeded"]
+          "Parse_Control_Plane_Event": [
+            "Succeeded"
+          ]
         }
+      }
+    },
+    "parameters": {
+      "webhookSignEndpoint": {
+        "type": "String",
+        "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign"
+      },
+      "webhookSignFunctionKey": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "webhookSignSecretName": {
+        "type": "String",
+        "defaultValue": "GENESIS_WEBHOOK_SECRET"
+      },
+      "teamsWebhookUrl": {
+        "type": "SecureString",
+        "defaultValue": ""
+      },
+      "veritasBaseUrl": {
+        "type": "String",
+        "defaultValue": "http://kore-veritas"
+      },
+      "internalApiToken": {
+        "type": "SecureString",
+        "defaultValue": ""
       }
     }
   },
@@ -160,6 +251,27 @@
     "internalApiToken": {
       "type": "SecureString",
       "defaultValue": ""
+    },
+    "webhookSignEndpoint": {
+      "type": "String",
+      "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
+      "metadata": {
+        "description": "Shared webhook signing oracle endpoint"
+      }
+    },
+    "webhookSignFunctionKey": {
+      "type": "String",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Function key for the signing oracle (wired via app setting)"
+      }
+    },
+    "webhookSignSecretName": {
+      "type": "String",
+      "defaultValue": "GENESIS_WEBHOOK_SECRET",
+      "metadata": {
+        "description": "Environment variable name on the signing function holding the HMAC secret"
+      }
     }
   },
   "kind": "Stateful"

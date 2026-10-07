@@ -41,6 +41,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="Data\Migrations\PostgreSql\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Protobuf Include="Protos/alie.proto" GrpcServices="Server" />
   </ItemGroup>
 </Project>

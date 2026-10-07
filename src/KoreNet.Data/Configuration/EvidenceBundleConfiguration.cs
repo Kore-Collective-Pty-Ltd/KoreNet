@@ -53,7 +53,7 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("ACTIVE");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
 
             builder.HasOne(e => e.GenesisAnchor)
                 .WithMany()

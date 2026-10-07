@@ -84,6 +84,14 @@ Copy-RepoPath "Scripts/rb_vault_attribute_confirmed_credit_001.py"
 Copy-RepoPath "config/treasury/treasury-accounts-global.yaml"
 Copy-RepoPath "config/treasury/pipeline-project-treasury.proposal.yaml"
 
+Copy-RepoPath "Scripts/master_vault_hydrate_topology.py"
+Copy-RepoPath "Scripts/korenet_lick_client.py"
+Copy-RepoPath "Scripts/execute_sovereign_liquidity_production_deploy_v1.py"
+Copy-RepoPath "docs/treasury/sovereign-liquidity/scripts" -Recurse
+Copy-RepoPath "KoreNet.Blockchain/deployments/korechain-production-20260611.json"
+Copy-RepoPath "KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json"
+Copy-RepoPath "KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json"
+
 Copy-RepoPath "MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py"
 Copy-RepoPath "RTGSConnector.Module/k8s.yaml"
 Copy-RepoPath "Scripts/rb_all_account_unification_orchestrator_001.py"
@@ -140,6 +148,12 @@ $scriptFiles = @(
     "Scripts/pnr_preflight_check.py",
     "Scripts/execute_korenet_go_live_prod_001.py",
     "Scripts/execute_customer_visible_full_stack_go_live_v1.py",
+    "Scripts/execute_godmode_autonomous_orchestrator.py",
+    "Scripts/execute_pnr_golive_arm_20260612.py",
+    "Scripts/force_lift_liquidity_blanket_quantum_sovereign.py",
+    "Scripts/verify_emp001_january_payroll_runbook.py",
+    "runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py",
+    "runbooks/RB-STRIPE-CARD-ISSUING-001.py",
     "Scripts/probe_life_ladder_phase0.py",
     "Scripts/execute_ingress_wave_runbook.py",
     "Scripts/rb_corridor_rescore_001.py",
@@ -300,6 +314,9 @@ Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.7-amendments.json"
 Copy-RepoPath "config/vaults/csrb-currency-vault-pairing.v1.yaml"
 Copy-RepoPath "Scripts/rb_fleet_image_convergence_777_001.py"
 Copy-RepoPath "Scripts/rb_investec_kore_collective_samos_001.py"
+Copy-RepoPath "Scripts/rb_investec_sbsa_bw_maiden_samos_001.py"
+Copy-RepoPath "Scripts/rb_investec_capitec_kore_collective_samos_001.py"
+Copy-RepoPath "Scripts/rb_investec_fnb_bw_maiden_samos_001.py"
 Copy-RepoPath "Scripts/rb_kcsa_usdt_erc20_withdraw_001.py"
 Copy-RepoPath "Scripts/rb_korechain_contract_registry_001.py"
 Copy-RepoPath "Scripts/rb_korechain_evidence_archive_001.py"
@@ -319,6 +336,9 @@ Copy-RepoPath "config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/rb-citi-bofa-mlg-iolta-fedwire-usd7777777-001.yaml"
 Copy-RepoPath "config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml"
+Copy-RepoPath "config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml"
+Copy-RepoPath "config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml"
+Copy-RepoPath "config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml"
 Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
 Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
@@ -439,7 +459,7 @@ Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml"
-Copy-RepoPath "Infrastructure/helm/korenet-umbrella/charts/korepulse" -Recurse
+Copy-RepoPath "Infrastructure/helm/KoreNet-umbrella/charts/korepulse" -Recurse
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-mtls-trust-bundle-rotate.yaml"
 Copy-RepoPath "config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml"
@@ -455,7 +475,7 @@ Copy-RepoPath "korenet_portal/visibility_settlements.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
 
-Copy-RepoPath "Infrastructure/helm/korenet-umbrella/charts/watchdog" -Recurse
+Copy-RepoPath "Infrastructure/helm/KoreNet-umbrella/charts/watchdog" -Recurse
 Copy-RepoPath "Infrastructure/helm/releases/watchdog.yaml"
 Copy-RepoPath "Infrastructure/k8s/abnamro-credentials-page.yaml"
 Copy-RepoPath "Infrastructure/k8s/abnamro-ingress.yaml"
@@ -483,5 +503,48 @@ Copy-RepoPath "docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml"
 Copy-RepoPath "docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json"
 Copy-RepoPath "services/benjii-prime/ingress.yaml"
 Copy-RepoPath "services/search-events/searchevents/pipeline-project-discovery-catalog.json"
+
+# Dockerfile COPY sources added by the estate-deploy wave and fleet k8s wave;
+# parity-guarded by tests/test_stage_runbook_executor_ps1_parity.py.
+Copy-RepoPath "Scripts/rb_estate_deploy_wave_001.py"
+Copy-RepoPath "config/runbooks/RB-ESTATE-DEPLOY-WAVE-001.yaml"
+Copy-RepoPath "services/bank-node/k8s.yaml"
+Copy-RepoPath "services/fnb-agent-node/k8s.yaml"
+Copy-RepoPath "services/fnb-qa-harness/k8s.yaml"
+Copy-RepoPath "services/korekyc-register-sync/k8s.yaml"
+Copy-RepoPath "services/payment-confirmation-fabric/k8s.yaml"
+Copy-RepoPath "services/swift-gpi-oracle/k8s.yaml"
+Copy-RepoPath "CardManagementPortal.Module/k8s.yaml"
+Copy-RepoPath "CredentialLifecycle.Host/k8s.yaml"
+Copy-RepoPath "FX.Module/k8s.yaml"
+Copy-RepoPath "GBCC.PerBankAutomation.Module/k8s.yaml"
+Copy-RepoPath "KoreNet.StripeWebhook/k8s.yaml"
+Copy-RepoPath "SentinelWebApi/k8s.yaml"
+Copy-RepoPath "SentinelWebApp/k8s.yaml"
+Copy-RepoPath "Infrastructure/helm/KoreNet-umbrella" -Recurse
+
+# The five previously known-not-in-image script handlers are staged via
+# $scriptFiles above. Universal Node Mesh allocation manifests and
+# Bridge/Arena/Ledger-Live deploy artifacts verified in-process by the
+# evidence-verifier dispatchers:
+Copy-RepoPath "config/fleet/universal-validator-regional-allocation.omegafinal.json"
+Copy-RepoPath "config/fleet/universal-core-regional-allocation.omegafinal.json"
+Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml"
+Copy-RepoPath "db/azure-sql/030_bridge_arena_ledgerlive.sql"
+Copy-RepoPath "services/continental-bridge/k8s.yaml"
+Copy-RepoPath "services/arena/k8s.yaml"
+Copy-RepoPath "manifests/continental-bridge.desired-state.json"
+Copy-RepoPath "manifests/arena.desired-state.json"
+Copy-RepoPath "manifests/ledger-live-bridge.desired-state.json"
+
+# RB-ETERNAL-SEAL-001 durable seal handler + spec + its MSSQL client helper
+# (Dockerfile COPYs landed in 31864aa9ca without stager entries).
+Copy-RepoPath "Scripts/rb_eternal_seal_001.py"
+Copy-RepoPath "Scripts/korenet_mssql.py"
+Copy-RepoPath "config/runbooks/RB-ETERNAL-SEAL-001.yaml"
+
+# RB-ETHEREUM-STACK-VERIFY-001 ethereum stack verification handler + spec
+Copy-RepoPath "Scripts/rb_ethereum_stack_verify_001.py"
+Copy-RepoPath "config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml"
 
 Write-Output $StageRoot

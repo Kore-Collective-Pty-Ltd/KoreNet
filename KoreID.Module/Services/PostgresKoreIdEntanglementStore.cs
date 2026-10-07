@@ -17,6 +17,9 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
     public PostgresKoreIdEntanglementStore(IConfiguration configuration)
     {
         _connectionString = configuration.GetConnectionString("KoreId")
+            ?? configuration.GetConnectionString("FabricSqlDb")
+            ?? configuration["KORENET_SQL_CONNECTION_STRING"]
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"]
             ?? configuration["KORENET_PG_CONNECTION_STRING"]
             ?? throw new InvalidOperationException("KoreID durable storage requires a configured database.");
         if (string.IsNullOrWhiteSpace(_connectionString))
@@ -51,24 +54,48 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
         await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(ct);
         await using var command = connection.CreateCommand();
-        command.CommandText = KoreDb.Sql("""
-            SELECT EXISTS (
-                SELECT 1 FROM pg_trigger WHERE tgrelid = 'koreid.entanglements'::regclass
-                AND tgname = 'koreid_entanglement_mutation_guard' AND tgenabled = 'O'
-            ) AND EXISTS (
-                SELECT 1 FROM pg_trigger WHERE tgrelid = 'koreid.entanglement_audit'::regclass
-                AND tgname = 'koreid_entanglement_audit_guard' AND tgenabled = 'O'
-            ) AND has_table_privilege(current_user, 'koreid.entanglements', 'SELECT')
-              AND has_table_privilege(current_user, 'koreid.entanglements', 'INSERT')
-              AND has_table_privilege(current_user, 'koreid.entanglements', 'UPDATE')
-              AND has_table_privilege(current_user, 'koreid.entanglement_audit', 'INSERT')
-              AND has_table_privilege(current_user, 'koreid.entanglement_audit', 'SELECT')
-              AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'SELECT')
-              AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'INSERT')
-              AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'UPDATE')
-            """, null, null);
-        if (await command.ExecuteScalarAsync(ct) is not true)
-            throw new InvalidOperationException("KoreID durable relationship storage is not ready.");
+        if (KoreDb.IsSqlServer(KoreDb.Provider()))
+        {
+            command.CommandText = """
+                SELECT CASE WHEN
+                    EXISTS (SELECT 1 FROM sys.triggers WHERE parent_id = OBJECT_ID('koreid.entanglements')
+                        AND name = 'koreid_entanglement_mutation_guard' AND is_disabled = 0)
+                    AND EXISTS (SELECT 1 FROM sys.triggers WHERE parent_id = OBJECT_ID('koreid.entanglement_audit')
+                        AND name = 'koreid_entanglement_audit_guard' AND is_disabled = 0)
+                    AND HAS_PERMS_BY_NAME('koreid.entanglements', 'OBJECT', 'SELECT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglements', 'OBJECT', 'INSERT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglements', 'OBJECT', 'UPDATE') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglement_audit', 'OBJECT', 'INSERT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglement_audit', 'OBJECT', 'SELECT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglement_outbox', 'OBJECT', 'SELECT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglement_outbox', 'OBJECT', 'INSERT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglement_outbox', 'OBJECT', 'UPDATE') = 1
+                THEN 1 ELSE 0 END
+                """;
+            if (Convert.ToInt32(await command.ExecuteScalarAsync(ct)) != 1)
+                throw new InvalidOperationException("KoreID durable relationship storage is not ready.");
+        }
+        else
+        {
+            command.CommandText = KoreDb.Sql("""
+                SELECT EXISTS (
+                    SELECT 1 FROM pg_trigger WHERE tgrelid = 'koreid.entanglements'::regclass
+                    AND tgname = 'koreid_entanglement_mutation_guard' AND tgenabled = 'O'
+                ) AND EXISTS (
+                    SELECT 1 FROM pg_trigger WHERE tgrelid = 'koreid.entanglement_audit'::regclass
+                    AND tgname = 'koreid_entanglement_audit_guard' AND tgenabled = 'O'
+                ) AND has_table_privilege(current_user, 'koreid.entanglements', 'SELECT')
+                  AND has_table_privilege(current_user, 'koreid.entanglements', 'INSERT')
+                  AND has_table_privilege(current_user, 'koreid.entanglements', 'UPDATE')
+                  AND has_table_privilege(current_user, 'koreid.entanglement_audit', 'INSERT')
+                  AND has_table_privilege(current_user, 'koreid.entanglement_audit', 'SELECT')
+                  AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'SELECT')
+                  AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'INSERT')
+                  AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'UPDATE')
+                """, null, null);
+            if (await command.ExecuteScalarAsync(ct) is not true)
+                throw new InvalidOperationException("KoreID durable relationship storage is not ready.");
+        }
     }
 
     public async Task<KoreIdEntanglementRecord?> GetAsync(string pairingId, CancellationToken ct = default)
@@ -94,7 +121,12 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
         await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = KoreDb.Sql("""
+        command.CommandText = KoreDb.IsSqlServer(KoreDb.Provider())
+            ? """
+            SELECT CAST(record AS nvarchar(max)) FROM koreid.entanglements WITH (UPDLOCK)
+            WHERE tenant_id = @tenant AND pairing_id = @pairing
+            """
+            : KoreDb.Sql("""
             SELECT record::text FROM koreid.entanglements
             WHERE tenant_id = @tenant AND pairing_id = @pairing FOR UPDATE
             """, null, null);

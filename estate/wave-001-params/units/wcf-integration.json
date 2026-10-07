@@ -9,6 +9,6 @@
     "korenetsacr.azurecr.io/korenet/wcf-services:7.7.7"
   ],
   "imageDigest": null,
-  "verdict": "WAVE-READY",
-  "notes": "Authored Deployment+Service+Ingress 'wcf-services' (ns korenet-prod, host wcf.korenet.cloud) in Modern-WCF/deploy; sha256 over both files in dir (Dockerfile + kubernetes-deployment.yaml) sorted by relative path; Legacy-IIS/deploy is a PowerShell script, not k8s; ACR digest lookup timed out."
+  "verdict": "NO-IMAGE",
+  "notes": "Authored Deployment+Service+Ingress 'wcf-services' (ns korenet-prod, host wcf.korenet.cloud) in Modern-WCF/deploy; sha256 over both files in dir (Dockerfile + kubernetes-deployment.yaml) sorted by relative path; Legacy-IIS/deploy is a PowerShell script, not k8s; ACR digest lookup timed out. | korenet/wcf-services:7.7.7 absent from korenetsacr (2026-10-05). Manifest evidence retained; image must be built+pushed before wave."
 }

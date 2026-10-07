@@ -1,22 +1,24 @@
-using Npgsql;
 using KoreLedger.Core;
 using KoreLedger.Core.Services;
 
-// ── Fail-gate: require DB connection string ──────────────────────────────────
-var connectionString = Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
+// ── Fail-gate: require DB connection string (SqlServer-first; PostgreSQL arm
+//    retained until WO-2026-1005 WS-07) ───────────────────────────────────────
+var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
     ?? throw new InvalidOperationException(
-        "[LEDGER-FATAL] DATABASE_CONNECTION_STRING is required. No in-memory fallback.");
+        "[LEDGER-FATAL] A database connection string is required (KORENET_SQL_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING / DATABASE_CONNECTION_STRING). No in-memory fallback.");
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
-// ── Npgsql data source ───────────────────────────────────────────────────────
-var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
-var dataSource = dataSourceBuilder.Build();
+// ── Provider-neutral data source ──────────────────────────────────────────────
+var dataSource = new LedgerDb(connectionString);
 builder.Services.AddSingleton(dataSource);
 builder.Services.AddSingleton<LedgerService>(sp =>
-    new LedgerService(sp.GetRequiredService<NpgsqlDataSource>(),
+    new LedgerService(sp.GetRequiredService<LedgerDb>(),
                       sp.GetRequiredService<ILogger<LedgerService>>()));
 builder.Services.AddSingleton<ParityEngine>();
 
@@ -36,7 +38,7 @@ catch (Exception ex)
 }
 
 // ── Health endpoint ───────────────────────────────────────────────────────────
-app.MapGet("/health", async (NpgsqlDataSource ds) =>
+app.MapGet("/health", async (LedgerDb ds) =>
 {
     try
     {

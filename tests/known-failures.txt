@@ -12,15 +12,5 @@
 # Windows disagrees with the Linux runners about which tests fail, which is why
 # this had to come from CI rather than a developer machine.
 #
-# 15 entries.
-tests/test_genuine_sovereign_endpoints.py::test_atomic_reads_canonical_korenet_api_path
-tests/test_genuine_sovereign_endpoints.py::test_blockchain_reads_koreoracle_network_path
-tests/test_genuine_sovereign_endpoints.py::test_control_plane_command_starts_bpm_without_runbook_fields
-tests/test_genuine_sovereign_endpoints.py::test_genuine_routers_mount_before_sovereign_catch_all
-tests/test_genuine_sovereign_endpoints.py::test_route_inventory_is_preserved_without_hardcoded_ok_handlers
-tests/test_koreid_no_new_offspec.py::test_baseline_has_no_stale_entries
-tests/test_koreid_no_new_offspec.py::test_no_new_offspec_koreid_minters
-tests/test_koreoracle_mcp_entra_contract.py::test_backend_requires_entra_read_role_and_has_no_inline_jwt_secret
-tests/test_koreoracle_mcp_entra_contract.py::test_mcp_config_uses_explicit_entra_scope_and_fail_closed_pnr
-tests/test_koreoracle_mcp_entra_contract.py::test_mcp_readiness_exercises_the_authenticated_backend_chain
-tests/test_koreoracle_mcp_entra_contract.py::test_mcp_source_has_no_host_derived_scope_fallback
+# 0 entries — all 11 prior baseline entries were verified fixed in run
+# 37243908855 and pruned so the ratchet keeps tightening.

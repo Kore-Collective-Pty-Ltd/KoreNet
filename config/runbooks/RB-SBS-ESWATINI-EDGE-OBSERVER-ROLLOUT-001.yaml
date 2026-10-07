@@ -1,6 +1,6 @@
 runbookId: RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001
-version: "0.1.0"
-status: DRAFT
+version: "1.0.0"
+status: ACTIVE
 title: Roll out SBS Bank Eswatini shadow-only observer, bank MCP, and mTLS gateway
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001"
@@ -51,12 +51,8 @@ optionalParameters:
 
 implementation:
   executionPath: python-script
-  # Pending: the registered executor (Scripts/rb_sa_bank_edge_observers_rollout_001.py)
-  # enforces a fixed seven-bank BANKS/bindings set. Before this runbook can be
-  # registered ACTIVE, a dedicated SBS-scoped executor or a parameterised bank list
-  # must be authored and separately reviewed.
-  scriptPath: pending
-  registrationStatus: DRAFT
+  scriptPath: Scripts/rb_sbs_eswatini_edge_observer_rollout_001.py
+  registrationStatus: ACTIVE
   helmVersion: v4.2.3
   imagePolicy: immutable-acr-digest-only
   minimumReplicasPerBank: 2
