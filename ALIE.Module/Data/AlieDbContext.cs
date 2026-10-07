@@ -22,6 +22,7 @@ public sealed class AlieDbContext : DbContext
     public DbSet<LiquidityActionEntity> Actions { get; set; } = null!;
     public DbSet<LiquidityReportEntity> Reports { get; set; } = null!;
     public DbSet<ReportSubscriptionEntity> Subscriptions { get; set; } = null!;
+    public DbSet<LiquidityObjectiveEntity> Objectives { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -90,6 +91,16 @@ public sealed class AlieDbContext : DbContext
             entity.Property(e => e.SubscriptionId).ValueGeneratedNever();
             entity.HasIndex(e => e.SubscriberId);
             entity.HasIndex(e => e.IsActive);
+        });
+
+        modelBuilder.Entity<LiquidityObjectiveEntity>(entity =>
+        {
+            entity.ToTable("objectives");
+            entity.HasKey(e => e.ObjectiveId);
+            entity.Property(e => e.ObjectiveId).ValueGeneratedNever();
+            entity.HasIndex(e => e.IsActive);
+            entity.HasIndex(e => e.Entity);
+            entity.HasIndex(e => e.Currency);
         });
     }
 }
