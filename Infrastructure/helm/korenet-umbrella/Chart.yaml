@@ -233,6 +233,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/ledger-monitor
   condition: ledger-monitor.enabled
+- name: escrow-mirror-sync
+  version: 1.0.0
+  repository: file://./charts/escrow-mirror-sync
+  condition: escrow-mirror-sync.enabled
 - name: credit-reconciler
   version: 7.7.7
   repository: file://./charts/credit-reconciler
