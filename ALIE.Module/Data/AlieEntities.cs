@@ -57,6 +57,18 @@ public sealed class LiquidityReportEntity
     public string Document { get; set; } = string.Empty;
 }
 
+public sealed class LiquidityObjectiveEntity
+{
+    public string ObjectiveId { get; set; } = string.Empty;
+    public string Entity { get; set; } = string.Empty;
+    public string Currency { get; set; } = string.Empty;
+    public bool IsActive { get; set; }
+    public DateTime RegisteredAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+    public string IdempotencyKey { get; set; } = string.Empty;
+    public string Document { get; set; } = string.Empty;
+}
+
 public sealed class ReportSubscriptionEntity
 {
     public string SubscriptionId { get; set; } = string.Empty;

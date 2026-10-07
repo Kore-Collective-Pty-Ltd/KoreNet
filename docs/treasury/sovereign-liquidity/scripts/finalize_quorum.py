@@ -9,7 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-EVIDENCE = ROOT / "evidence/sovereign-liquidity"
+_EVIDENCE_BASE = Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "")) if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / "evidence")
+EVIDENCE = _EVIDENCE_BASE / "sovereign-liquidity"
 SIGNATURES = EVIDENCE / "signatures"
 RUNBOOK_ID = "sovereign-liquidity-quorum-finalize-v1"
 REQUIRED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"

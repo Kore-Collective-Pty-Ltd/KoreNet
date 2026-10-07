@@ -1,6 +1,7 @@
 """Implement sovereign liquidity evidence pack (full stack, LICK-sealed, no TEMPLATE stubs)."""
 from __future__ import annotations
 
+import os
 import argparse
 import hashlib
 import json
@@ -9,7 +10,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-EVIDENCE = REPO / "evidence" / "sovereign-liquidity"
+EVIDENCE = (
+    Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "") or (REPO / "evidence"))
+    / "sovereign-liquidity"
+)
 SIGNATURES = EVIDENCE / "signatures"
 POLICY = "1.0.0"
 PREFLIGHT_CORR = "sl-preflight-20260613-482917"
