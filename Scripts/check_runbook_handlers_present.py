@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
+REGISTRY = ROOT / "Tools" / "runbook-executor" / "src" / "scriptRunbookRegistry.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
 
 # Known handlers that resolve in the repo but are not copied into the image, so the
@@ -78,6 +79,10 @@ def main() -> int:
         return 1
 
     handlers = sorted(referenced_handlers(INDEX.read_text(encoding="utf-8", errors="replace")))
+    if REGISTRY.exists():
+        # Generated runbookId -> script table used by the generic dispatcher.
+        reg_text = REGISTRY.read_text(encoding="utf-8", errors="replace")
+        handlers = sorted(set(handlers) | set(re.findall(r"'((?:Scripts|runbooks)/[^']+\.py)'", reg_text)))
     sources = copied_sources(DOCKERFILE.read_text(encoding="utf-8", errors="replace"))
 
     missing_repo = [h for h in handlers if not (ROOT / h).exists()]

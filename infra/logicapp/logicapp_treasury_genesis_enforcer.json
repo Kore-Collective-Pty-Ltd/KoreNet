@@ -17,6 +17,27 @@
     "keyVaultName": {
       "defaultValue": "koreconfigsa",
       "type": "String"
+    },
+    "webhookSignEndpoint": {
+      "type": "String",
+      "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
+      "metadata": {
+        "description": "Shared webhook signing oracle endpoint"
+      }
+    },
+    "webhookSignFunctionKey": {
+      "type": "String",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Function key for the signing oracle (wired via app setting)"
+      }
+    },
+    "webhookSignSecretName": {
+      "type": "String",
+      "defaultValue": "GENESIS_WEBHOOK_SECRET",
+      "metadata": {
+        "description": "Environment variable name on the signing function holding the HMAC secret"
+      }
     }
   },
   "triggers": {
@@ -59,7 +80,10 @@
             },
             "mode": {
               "type": "string",
-              "enum": ["pre-genesis", "genesis"],
+              "enum": [
+                "pre-genesis",
+                "genesis"
+              ],
               "description": "Operation mode"
             },
             "ledger_classification_confirmed": {
@@ -95,7 +119,15 @@
               "description": "Request timestamp"
             }
           },
-          "required": ["bank", "treasuryRef", "operatingRef", "settlementRef", "currency", "jurisdiction", "mode"]
+          "required": [
+            "bank",
+            "treasuryRef",
+            "operatingRef",
+            "settlementRef",
+            "currency",
+            "jurisdiction",
+            "mode"
+          ]
         }
       }
     }
@@ -126,7 +158,9 @@
         ]
       },
       "runAfter": {
-        "Initialize_Response": ["Succeeded"]
+        "Initialize_Response": [
+          "Succeeded"
+        ]
       }
     },
     "Initialize_RequiredBankActions": {
@@ -141,7 +175,9 @@
         ]
       },
       "runAfter": {
-        "Initialize_ReasonCodes": ["Succeeded"]
+        "Initialize_ReasonCodes": [
+          "Succeeded"
+        ]
       }
     },
     "Step1_Validate_LICK_Signature": {
@@ -152,17 +188,10 @@
         "headers": {
           "Content-Type": "application/json",
           "x-lick-ts": "@{triggerBody()?['timestamp']}",
-          "x-lick-sig": "@{triggerBody()?['signature']}"
+          "x-lick-sig": "@{triggerBody()?['signature']}",
+          "X-Webhook-Signature": "@{body('Sign_Request_Step1_Validate_LICK_Signature')?['detail']?['signature']}"
         },
-        "body": {
-          "bank": "@{triggerBody()?['bank']}",
-          "treasuryRef": "@{triggerBody()?['treasuryRef']}",
-          "operatingRef": "@{triggerBody()?['operatingRef']}",
-          "settlementRef": "@{triggerBody()?['settlementRef']}",
-          "currency": "@{triggerBody()?['currency']}",
-          "jurisdiction": "@{triggerBody()?['jurisdiction']}",
-          "mode": "@{triggerBody()?['mode']}"
-        },
+        "body": "@{string(outputs('Compose_Body_Step1_Validate_LICK_Signature'))}",
         "retryPolicy": {
           "type": "exponential",
           "count": 3,
@@ -172,7 +201,9 @@
         }
       },
       "runAfter": {
-        "Initialize_RequiredBankActions": ["Succeeded"]
+        "Sign_Request_Step1_Validate_LICK_Signature": [
+          "Succeeded"
+        ]
       }
     },
     "Check_LICK_Validation": {
@@ -180,7 +211,10 @@
       "expression": {
         "and": [
           {
-            "equals": ["@outputs('Step1_Validate_LICK_Signature')['statusCode']", 200]
+            "equals": [
+              "@outputs('Step1_Validate_LICK_Signature')['statusCode']",
+              200
+            ]
           }
         ]
       },
@@ -193,13 +227,22 @@
               "expression": {
                 "and": [
                   {
-                    "equals": ["@triggerBody()?['ledger_classification_confirmed']", true]
+                    "equals": [
+                      "@triggerBody()?['ledger_classification_confirmed']",
+                      true
+                    ]
                   },
                   {
-                    "equals": ["@triggerBody()?['callable']", true]
+                    "equals": [
+                      "@triggerBody()?['callable']",
+                      true
+                    ]
                   },
                   {
-                    "equals": ["@triggerBody()?['internal_journal_enabled']", true]
+                    "equals": [
+                      "@triggerBody()?['internal_journal_enabled']",
+                      true
+                    ]
                   }
                 ]
               },
@@ -228,7 +271,9 @@
                       "value": "CLASSIFICATION_FLAGS_MISSING"
                     },
                     "runAfter": {
-                      "Classification_Failed": ["Succeeded"]
+                      "Classification_Failed": [
+                        "Succeeded"
+                      ]
                     }
                   },
                   "Add_Classification_Action": {
@@ -238,7 +283,9 @@
                       "value": "Confirm ledger classification, callable status, and internal journal enablement"
                     },
                     "runAfter": {
-                      "Add_Classification_Reason": ["Succeeded"]
+                      "Add_Classification_Reason": [
+                        "Succeeded"
+                      ]
                     }
                   }
                 }
@@ -251,17 +298,26 @@
                 "and": [
                   {
                     "not": {
-                      "equals": ["@triggerBody()?['ops_contact']", "TBD"]
+                      "equals": [
+                        "@triggerBody()?['ops_contact']",
+                        "TBD"
+                      ]
                     }
                   },
                   {
                     "not": {
-                      "equals": ["@triggerBody()?['ops_contact']", ""]
+                      "equals": [
+                        "@triggerBody()?['ops_contact']",
+                        ""
+                      ]
                     }
                   },
                   {
                     "not": {
-                      "equals": ["@triggerBody()?['ops_contact']", null]
+                      "equals": [
+                        "@triggerBody()?['ops_contact']",
+                        null
+                      ]
                     }
                   }
                 ]
@@ -291,7 +347,9 @@
                       "value": "OPS_CONTACT_MISSING"
                     },
                     "runAfter": {
-                      "Ops_Contact_Failed": ["Succeeded"]
+                      "Ops_Contact_Failed": [
+                        "Succeeded"
+                      ]
                     }
                   },
                   "Add_Ops_Contact_Action": {
@@ -301,13 +359,18 @@
                       "value": "Provide named Treasury Operations contact (not TBD)"
                     },
                     "runAfter": {
-                      "Add_Ops_Contact_Reason": ["Succeeded"]
+                      "Add_Ops_Contact_Reason": [
+                        "Succeeded"
+                      ]
                     }
                   }
                 }
               },
               "runAfter": {
-                "Check_Classification_Flags": ["Succeeded", "Failed"]
+                "Check_Classification_Flags": [
+                  "Succeeded",
+                  "Failed"
+                ]
               }
             },
             "Check_Escalation_Contact": {
@@ -316,17 +379,26 @@
                 "and": [
                   {
                     "not": {
-                      "equals": ["@triggerBody()?['escalation_contact']", "TBD"]
+                      "equals": [
+                        "@triggerBody()?['escalation_contact']",
+                        "TBD"
+                      ]
                     }
                   },
                   {
                     "not": {
-                      "equals": ["@triggerBody()?['escalation_contact']", ""]
+                      "equals": [
+                        "@triggerBody()?['escalation_contact']",
+                        ""
+                      ]
                     }
                   },
                   {
                     "not": {
-                      "equals": ["@triggerBody()?['escalation_contact']", null]
+                      "equals": [
+                        "@triggerBody()?['escalation_contact']",
+                        null
+                      ]
                     }
                   }
                 ]
@@ -356,7 +428,9 @@
                       "value": "ESCALATION_CONTACT_MISSING"
                     },
                     "runAfter": {
-                      "Escalation_Contact_Failed": ["Succeeded"]
+                      "Escalation_Contact_Failed": [
+                        "Succeeded"
+                      ]
                     }
                   },
                   "Add_Escalation_Action": {
@@ -366,13 +440,18 @@
                       "value": "Provide named escalation officer contact (not TBD)"
                     },
                     "runAfter": {
-                      "Add_Escalation_Reason": ["Succeeded"]
+                      "Add_Escalation_Reason": [
+                        "Succeeded"
+                      ]
                     }
                   }
                 }
               },
               "runAfter": {
-                "Check_Ops_Contact": ["Succeeded", "Failed"]
+                "Check_Ops_Contact": [
+                  "Succeeded",
+                  "Failed"
+                ]
               }
             }
           },
@@ -384,7 +463,10 @@
             "and": [
               {
                 "not": {
-                  "equals": ["@variables('responseStatus')", "BLOCKED"]
+                  "equals": [
+                    "@variables('responseStatus')",
+                    "BLOCKED"
+                  ]
                 }
               }
             ]
@@ -402,7 +484,10 @@
               "expression": {
                 "and": [
                   {
-                    "equals": ["@triggerBody()?['mode']", "genesis"]
+                    "equals": [
+                      "@triggerBody()?['mode']",
+                      "genesis"
+                    ]
                   }
                 ]
               },
@@ -452,7 +537,9 @@
                         }
                       },
                       "runAfter": {
-                        "Send_Treasury_Journal_Request": ["Succeeded"]
+                        "Send_Treasury_Journal_Request": [
+                          "Succeeded"
+                        ]
                       }
                     },
                     "Wait_For_Confirmations": {
@@ -464,7 +551,9 @@
                         }
                       },
                       "runAfter": {
-                        "Send_Settlement_Test_Request": ["Succeeded"]
+                        "Send_Settlement_Test_Request": [
+                          "Succeeded"
+                        ]
                       }
                     },
                     "Set_Genesis_Complete": {
@@ -474,7 +563,9 @@
                         "value": "GENESIS_COMPLETE"
                       },
                       "runAfter": {
-                        "Wait_For_Confirmations": ["Succeeded"]
+                        "Wait_For_Confirmations": [
+                          "Succeeded"
+                        ]
                       }
                     },
                     "Add_Genesis_Complete_Reason": {
@@ -484,7 +575,9 @@
                         "value": "GENESIS_TESTS_PASSED"
                       },
                       "runAfter": {
-                        "Set_Genesis_Complete": ["Succeeded"]
+                        "Set_Genesis_Complete": [
+                          "Succeeded"
+                        ]
                       }
                     }
                   }
@@ -502,7 +595,9 @@
                 }
               },
               "runAfter": {
-                "Set_PreGenesis_Success": ["Succeeded"]
+                "Set_PreGenesis_Success": [
+                  "Succeeded"
+                ]
               }
             }
           },
@@ -510,7 +605,10 @@
             "actions": {}
           },
           "runAfter": {
-            "Step2_PreGenesis_Checks": ["Succeeded", "Failed"]
+            "Step2_PreGenesis_Checks": [
+              "Succeeded",
+              "Failed"
+            ]
           }
         }
       },
@@ -530,7 +628,9 @@
               "value": "LICK_VALIDATION_FAILED"
             },
             "runAfter": {
-              "LICK_Validation_Failed": ["Succeeded"]
+              "LICK_Validation_Failed": [
+                "Succeeded"
+              ]
             }
           },
           "Add_LICK_Failure_Action": {
@@ -540,13 +640,18 @@
               "value": "Verify LICK signature and retry with valid authentication"
             },
             "runAfter": {
-              "Add_LICK_Failure_Reason": ["Succeeded"]
+              "Add_LICK_Failure_Reason": [
+                "Succeeded"
+              ]
             }
           }
         }
       },
       "runAfter": {
-        "Step1_Validate_LICK_Signature": ["Succeeded", "Failed"]
+        "Step1_Validate_LICK_Signature": [
+          "Succeeded",
+          "Failed"
+        ]
       }
     },
     "Step4_Emit_KRPT_Event": {
@@ -555,20 +660,15 @@
         "method": "POST",
         "uri": "https://api.korenet.cloud/api/v1/krpt/events",
         "headers": {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "X-Webhook-Signature": "@{body('Sign_Request_Step4_Emit_KRPT_Event')?['detail']?['signature']}"
         },
-        "body": {
-          "eventType": "TREASURY_GENESIS_ENFORCEMENT",
-          "bank": "@{triggerBody()?['bank']}",
-          "status": "@{variables('responseStatus')}",
-          "reasonCodes": "@{variables('reasonCodes')}",
-          "requiredBankActions": "@{variables('requiredBankActions')}",
-          "timestamp": "@{utcNow()}",
-          "correlationId": "@{guid()}"
-        }
+        "body": "@{string(outputs('Compose_Body_Step4_Emit_KRPT_Event'))}"
       },
       "runAfter": {
-        "Check_LICK_Validation": ["Succeeded", "Failed"]
+        "Sign_Request_Step4_Emit_KRPT_Event": [
+          "Succeeded"
+        ]
       }
     },
     "Response": {
@@ -590,7 +690,85 @@
         }
       },
       "runAfter": {
-        "Step4_Emit_KRPT_Event": ["Succeeded", "Failed"]
+        "Step4_Emit_KRPT_Event": [
+          "Succeeded",
+          "Failed"
+        ]
+      }
+    },
+    "Compose_Body_Step1_Validate_LICK_Signature": {
+      "type": "Compose",
+      "inputs": {
+        "bank": "@{triggerBody()?['bank']}",
+        "treasuryRef": "@{triggerBody()?['treasuryRef']}",
+        "operatingRef": "@{triggerBody()?['operatingRef']}",
+        "settlementRef": "@{triggerBody()?['settlementRef']}",
+        "currency": "@{triggerBody()?['currency']}",
+        "jurisdiction": "@{triggerBody()?['jurisdiction']}",
+        "mode": "@{triggerBody()?['mode']}"
+      },
+      "runAfter": {
+        "Initialize_RequiredBankActions": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Sign_Request_Step1_Validate_LICK_Signature": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@parameters('webhookSignEndpoint')",
+        "headers": {
+          "Content-Type": "application/json",
+          "x-functions-key": "@parameters('webhookSignFunctionKey')"
+        },
+        "body": {
+          "secretKey": "@parameters('webhookSignSecretName')",
+          "payload": "@{string(outputs('Compose_Body_Step1_Validate_LICK_Signature'))}"
+        }
+      },
+      "runAfter": {
+        "Compose_Body_Step1_Validate_LICK_Signature": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_Body_Step4_Emit_KRPT_Event": {
+      "type": "Compose",
+      "inputs": {
+        "eventType": "TREASURY_GENESIS_ENFORCEMENT",
+        "bank": "@{triggerBody()?['bank']}",
+        "status": "@{variables('responseStatus')}",
+        "reasonCodes": "@{variables('reasonCodes')}",
+        "requiredBankActions": "@{variables('requiredBankActions')}",
+        "timestamp": "@{utcNow()}",
+        "correlationId": "@{guid()}"
+      },
+      "runAfter": {
+        "Check_LICK_Validation": [
+          "Succeeded",
+          "Failed"
+        ]
+      }
+    },
+    "Sign_Request_Step4_Emit_KRPT_Event": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@parameters('webhookSignEndpoint')",
+        "headers": {
+          "Content-Type": "application/json",
+          "x-functions-key": "@parameters('webhookSignFunctionKey')"
+        },
+        "body": {
+          "secretKey": "@parameters('webhookSignSecretName')",
+          "payload": "@{string(outputs('Compose_Body_Step4_Emit_KRPT_Event'))}"
+        }
+      },
+      "runAfter": {
+        "Compose_Body_Step4_Emit_KRPT_Event": [
+          "Succeeded"
+        ]
       }
     }
   },

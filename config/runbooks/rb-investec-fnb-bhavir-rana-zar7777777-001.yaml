@@ -80,7 +80,19 @@ settlementStack:
     gateway: fnb.edge.korenet.cloud
     emits: pacs002_mt910_credit_evidence
     healthRequiredBeforeDispatch: true
-    currentState: ENDPOINT_PENDING
+    # 2026-10-07: endpoint + OAuth credentials provisioned; CREDENTIAL_PENDING —
+    # transport auth outstanding (FNB PKCS#12 client cert, or bank allowlist of
+    # egress 102.133.202.254 + AP/ASN number).
+    currentState: CREDENTIAL_PENDING
+  sarbSettlement:
+    # Owner contingency 2026-10-07: FNB RTN endpoint retry failed; settle the
+    # SAMOS leg into the FNB settlement (nostro) account at SARB for further
+    # credit to the beneficiary account.
+    active: true
+    viaSettlementAccount: OMEGA777-NOSTRO-SARBZAJP-ZAR
+    settlementBic: SARBZAJP
+    forFurtherCreditTo: "62517810546"
+    externalStatus: SARB_SAMOS_PARTICIPATION_NOT_GRANTED
   qgmAnchor:
     chain: KoreChain
     sealOn: INSTRUCTION_RECORDED
