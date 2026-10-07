@@ -67,6 +67,8 @@ def resolve_image(image: str, registry: str) -> str:
                 f"(truncated digests produce InvalidImageName rollouts)"
             )
         _assert_acr_digest(ref, digest, registry)
+        if ".azurecr.io/" not in ref:
+            ref = f"{registry}.azurecr.io/{ref}"
         return f"{ref}@{digest}"
     if ":" not in image:
         raise SystemExit("REFUSE: pass name:tag or name@sha256:<64-hex>")
@@ -194,7 +196,8 @@ def _parse_ts(value: str | None):
 
 
 def apply_image_and_env(ns: str, deployment: str, image: str, env: dict[str, str],
-                        container: str, holder: str) -> None:
+                        container: str, holder: str,
+                        env_secret: dict[str, tuple[str, str]] | None = None) -> None:
     deploy = kubectl_json("-n", ns, "get", "deployment", deployment)
     containers = deploy["spec"]["template"]["spec"]["containers"]
     target = next((c for c in containers if c["name"] == container), None)
@@ -205,7 +208,14 @@ def apply_image_and_env(ns: str, deployment: str, image: str, env: dict[str, str
     existing = {e["name"]: e for e in target.get("env", [])}
     for k, v in env.items():
         existing[k] = {"name": k, "value": v}
-    if env:
+    for k, (secret_name, secret_key) in (env_secret or {}).items():
+        existing[k] = {
+            "name": k,
+            "valueFrom": {
+                "secretKeyRef": {"name": secret_name, "key": secret_key}
+            },
+        }
+    if env or env_secret:
         target["env"] = list(existing.values())
     # The lock-holder annotation rides the same atomic patch — the
     # executor-deploy-guard webhook admits the write only when it equals the
@@ -232,6 +242,10 @@ def main() -> int:
     ap.add_argument("--registry", default="korenetsacr")
     ap.add_argument("--env", action="append", default=[],
                     help="KEY=VALUE applied with the image in one patch")
+    ap.add_argument("--env-secret", action="append", default=[],
+                    metavar="KEY=SECRET:SECRETKEY",
+                    help="env var sourced from a secretKeyRef (value never "
+                         "touches the command line)")
     ap.add_argument("--holder", default=None,
                     help="lease holderIdentity — defaults to "
                          "<k8s username>:<session> for the admission webhook")
@@ -240,10 +254,20 @@ def main() -> int:
     args = ap.parse_args()
 
     env = dict(e.split("=", 1) for e in args.env)
+    env_secret: dict[str, tuple[str, str]] = {}
+    for spec in args.env_secret:
+        key, _, ref = spec.partition("=")
+        secret_name, sep, secret_key = ref.partition(":")
+        if not key or not sep or not secret_name or not secret_key:
+            raise SystemExit(
+                f"REFUSE: --env-secret must be KEY=SECRET:SECRETKEY, got {spec!r}"
+            )
+        env_secret[key] = (secret_name, secret_key)
     pinned = resolve_image(args.image, args.registry)
     emit("image.resolved", requested=args.image, pinned=pinned)
     if args.dry_run:
-        emit("dry-run.complete", pinned=pinned, env=env)
+        emit("dry-run.complete", pinned=pinned, env=env,
+             envSecretKeys=sorted(env_secret))
         return 0
 
     holder = (args.holder or os.environ.get("DEPLOY_HOLDER")
@@ -251,7 +275,7 @@ def main() -> int:
     acquire_lease(args.namespace, holder)
     try:
         apply_image_and_env(args.namespace, args.deployment, pinned, env,
-                            args.container, holder)
+                            args.container, holder, env_secret)
         res = run(["kubectl", "-n", args.namespace, "rollout", "status",
                    f"deployment/{args.deployment}",
                    f"--timeout={args.rollout_timeout}s"], check=False)
