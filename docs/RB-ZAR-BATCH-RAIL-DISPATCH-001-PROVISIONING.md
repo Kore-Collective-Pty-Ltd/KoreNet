@@ -46,6 +46,35 @@ The dispatch machinery, gating, idempotency, and evidence chain all work. The ga
 **Request to bank/treasury:**
 - Complete **CitiConnect developer enrollment** for the KoreNet client: a Citi-issued/enrolled mTLS client certificate, the production OAuth path, and the client_id/secret pair bound to the enrolled cert.
 
+## 4. KoreSwiftNet outbound (platform gap — applies to all SWIFT legs)
+
+Investigated as the "international bank connector" alternative. Findings:
+
+- `POST /api/v1/swift/live-dispatch` on korenet-api chains pain.001 ->
+  `KoreSwiftNet api/SwiftNet/pain001` -> transform -> `api/SwiftNet/pacs008`
+  -> `TransmitOutboundIso20022Async` — real outbound machinery, fail-closed
+  on endpoint failure.
+- **Disarmed by design:** `SWIFT_LIVE_OUTBOUND` is not set on the deployed
+  `koreswiftnet` — value-bearing outbound transmit is skipped (message
+  receipt returns success; nothing goes to the network).
+- **Endpoint unreachable:** `SwiftNet__Endpoint` =
+  `https://dserver.internal/api/payments/inbound/iso20022` —
+  `dserver.internal` does **not resolve** from the `koreswiftnet` pod itself
+  (curl 000). Even armed, transmit would fail-closed at connect.
+- **MT199 != transmit:** `POST /api/v1/swift/mt199` persists a
+  `StagedTransactionEntity` + audit entry only
+  (`SwiftMessageService.ProcessMT199Async`). Earlier evidence claiming an
+  MT199 was "handed to IVESZAJJXXX on the SWIFT network" is overstated —
+  it was internal storage.
+- **Alliance Lite2 service** is FIN<->JSON format conversion only; no
+  AMH/FIN socket layer exists.
+
+**Request to platform/bank:** a real SWIFT network attachment (Alliance
+Access/SAG endpoint or payment-hub adapter) reachable as `SwiftNet:Endpoint`,
+DNS-resolvable in-cluster, then deliberate `SWIFT_LIVE_OUTBOUND` arming under
+runbook governance. Until then KoreNet has **no live outbound rail to any
+bank network** — every corridor terminates at a bank REST API.
+
 ## Re-verification
 
 Once each bank confirms provisioning, re-run the readiness gate (no money moves):
