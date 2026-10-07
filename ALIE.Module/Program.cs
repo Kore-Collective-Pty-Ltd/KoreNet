@@ -99,6 +99,25 @@ using (var scope = app.Services.CreateScope())
     var dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AlieDbContext>>();
     await using var db = await dbFactory.CreateDbContextAsync();
     await db.Database.EnsureCreatedAsync();
+    // EnsureCreated is a no-op once the database exists, so the objectives table
+    // added after the initial schema is created here idempotently.
+    await db.Database.ExecuteSqlRawAsync(
+        """
+        CREATE SCHEMA IF NOT EXISTS alie;
+        CREATE TABLE IF NOT EXISTS alie.objectives (
+            "ObjectiveId" text PRIMARY KEY,
+            "Entity" text NOT NULL DEFAULT '',
+            "Currency" text NOT NULL DEFAULT '',
+            "IsActive" boolean NOT NULL DEFAULT FALSE,
+            "RegisteredAt" timestamp with time zone NOT NULL,
+            "UpdatedAt" timestamp with time zone NOT NULL,
+            "IdempotencyKey" text NOT NULL DEFAULT '',
+            "Document" text NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS "IX_objectives_IsActive" ON alie.objectives ("IsActive");
+        CREATE INDEX IF NOT EXISTS "IX_objectives_Entity" ON alie.objectives ("Entity");
+        CREATE INDEX IF NOT EXISTS "IX_objectives_Currency" ON alie.objectives ("Currency");
+        """);
 }
 
 app.UseSwagger();
