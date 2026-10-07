@@ -42,6 +42,7 @@ import hashlib
 import itertools
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -96,6 +97,10 @@ SETTLEMENT_STATE_WITH_ACK = {
     "SETTLED_INTERNAL": "FINAL",
     "ACKNOWLEDGED": "ACKNOWLEDGED",
 }
+
+_UUID_RE = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 
 def fail(message: str) -> None:
@@ -1078,7 +1083,9 @@ def _canon_val(v):
     datetimes, bit->bool, numeric scale, uuid casing); compare the stored
     value, not the driver's repr of it."""
     if v is None:
-        return None
+        # sentinel keeps row tuples sortable alongside strings without
+        # colliding with real values
+        return "\x00"
     if isinstance(v, bool):
         return "1" if v else "0"
     if isinstance(v, datetime):
@@ -1093,7 +1100,11 @@ def _canon_val(v):
         return format(Decimal(str(v)).normalize(), "f")
     if isinstance(v, (bytes, bytearray, memoryview)):
         return bytes(v).hex()
-    return str(v)
+    s = str(v)
+    # uuid representation is case-insensitive across drivers
+    if _UUID_RE.match(s):
+        return s.lower()
+    return s
 
 
 def canonical_digest(pg_conn, sql_conn, spec, resolved):
@@ -1112,22 +1123,65 @@ def canonical_digest(pg_conn, sql_conn, spec, resolved):
                     f'FROM "{src_schema}"."{src_table}" ORDER BY 1')
         src_rows = [tuple(r) for r in cur.fetchall()]
     cur = sql_conn.cursor()
-    cur.execute(f"SELECT {', '.join('[' + c + ']' for c in tcols)} "
+    # datetimeoffset comes back as undecodable -155 bytes in this driver
+    # build; read it as datetime2 server-side instead (instant preserved)
+    sel_t = [f"CONVERT(datetime2(6), [{c}])" if tgt_meta.get(c, {}).get("type")
+             == "datetimeoffset" else f"[{c}]" for c in tcols]
+    # extra columns needed for subset filtering but not part of the compared
+    # mapping (computed NKs, provenance hash) — appended, then stripped
+    nks = spec.get("naturalKey") or []
+    extra = [nk for nk in nks if nk not in mapping and nk in tgt_meta]
+    have_prov = "source_sha256" in tgt_meta
+    if have_prov:
+        extra.append("source_sha256")
+    sel_t = sel_t + [f"[{c}]" for c in extra]
+    cur.execute(f"SELECT {', '.join(sel_t)} "
                 f"FROM [{tgt_schema}].[{tgt_table}] ORDER BY 1")
     tgt_rows = [tuple(r) for r in cur.fetchall()]
+    nk_pos = {nk: (tcols.index(nk) if nk in mapping
+                   else len(tcols) + extra.index(nk)) for nk in nks}
 
-    nks = spec.get("naturalKey") or []
-    if len(nks) == 1 and nks[0] in mapping:
-        nk_pos = tcols.index(nks[0])
-        nk_src = mapping[nks[0]]
-        ml = tgt_meta.get(nks[0], {}).get("max_length") or 0
+    if nks and all(nk in nk_pos for nk in nks) \
+            and all(nk in mapping for nk in nks):
+        nk_src_cols = [mapping[nk] for nk in nks]
+        nk_ml = [tgt_meta.get(nk, {}).get("max_length") or 0 for nk in nks]
         with pg_conn.cursor() as cur:
-            cur.execute(f'SELECT "{nk_src}" FROM "{src_schema}"."{src_table}"')
-            src_nk = {(str(r[0])[:ml] if ml > 0 and isinstance(r[0], str)
-                       else str(r[0])) for r in cur.fetchall()}
+            cur.execute("SELECT " + ", ".join(f'"{c}"' for c in nk_src_cols)
+                        + f' FROM "{src_schema}"."{src_table}"')
+            src_nk = {
+                tuple(str(v)[:ml] if ml > 0 and isinstance(v, str)
+                      else str(v) for v, ml in zip(r, nk_ml))
+                for r in cur.fetchall()}
         tgt_rows = [r for r in tgt_rows
-                    if (str(r[nk_pos]) if r[nk_pos] is not None else "None")
-                    in src_nk]
+                    if tuple(str(r[nk_pos[nk]]) if r[nk_pos[nk]] is not None
+                             else "None" for nk in nks) in src_nk]
+    elif nks and all(nk in nk_pos for nk in nks):
+        # NK columns are computed — materialise each source row through the
+        # same code path the insert used and extract the NK values
+        nk_ml = {nk: tgt_meta.get(nk, {}).get("max_length") or 0
+                 for nk in nks}
+        cur = pg_conn.cursor()
+        cur.execute(f'SELECT * FROM "{src_schema}"."{src_table}"')
+        cn = [d[0] for d in cur.description]
+        ctx_stub = {"keymaps": {}, "target_meta": {}}
+        src_nk = set()
+        for r in cur.fetchall():
+            out = materialise(spec, dict(zip(cn, r)), resolved,
+                              tgt_meta, ctx_stub, [])
+            nk = []
+            for c in nks:
+                v = out.get(c)
+                ml = nk_ml[c]
+                if isinstance(v, str) and ml > 0:
+                    v = v[:ml]
+                nk.append(str(v) if v is not None else "None")
+            src_nk.add(tuple(nk))
+        cur.close()
+        tgt_rows = [r for r in tgt_rows
+                    if tuple(str(r[nk_pos[nk]]) if r[nk_pos[nk]] is not None
+                             else "None" for nk in nks) in src_nk]
+    if extra:
+        tgt_rows = [r[:len(tcols)] for r in tgt_rows]
 
     # source side: apply the same stored-form transforms the insert applied
     # (nullable "" -> NULL, max-length truncation), then normalise both sides
@@ -1142,6 +1196,9 @@ def canonical_digest(pg_conn, sql_conn, spec, resolved):
                 ml = meta.get("max_length")
                 if ml and ml > 0 and len(v) > ml:
                     v = v[:ml]
+            if meta.get("type") == "date" and isinstance(v, datetime):
+                # a timestamp landing in a date column stores its date part
+                v = v.astimezone(timezone.utc).date() if v.tzinfo else v.date()
             vals.append(_canon_val(v))
         src_norm.append(tuple(vals))
     tgt_norm = [tuple(_canon_val(v) for v in r) for r in tgt_rows]
@@ -1395,19 +1452,39 @@ def main() -> None:
                     for k in list(ctx["keymaps"]):
                         if k.startswith(spec["target"] + "|"):
                             ctx["keymaps"].pop(k)
-                    report["reconciliation"][spec["target"]] = canonical_digest(
-                        pconn, sql_conn, spec, resolved)
+                    report["reconciliation"][
+                        f'{spec["source"]}->{spec["target"]}'
+                    ] = canonical_digest(pconn, sql_conn, spec, resolved)
 
         blocked = [t for t in report["tables"] if t["status"].startswith("BLOCKED")]
         exc = [e for t in report["tables"] for e in t["exceptions"]]
         report["exceptions"] = exc
         report["blockedTables"] = [f"{t['source']}->{t['target']}: {t['status']}"
                                    for t in blocked]
-        recon_fail = [k for k, v in report["reconciliation"].items() if not v["match"]]
+        tbl_by_spec = {f'{t["source"]}->{t["target"]}': t
+                       for t in report["tables"]}
+        expected_excl = set()
+        recon_fail = []
+        for k, v in report["reconciliation"].items():
+            if v["match"]:
+                continue
+            # a spec where every source row was fail-closed by exception and
+            # nothing was written is a documented exclusion, not divergence
+            t = tbl_by_spec.get(k, {})
+            n_ex = len(t.get("exceptions") or [])
+            if (v["targetRows"] == 0 and t.get("inserted", 0) == 0
+                    and t.get("alreadyPresent", 0) == 0
+                    and n_ex >= v["sourceRows"] and n_ex > 0):
+                v["expectedExclusion"] = True
+                expected_excl.add(k)
+            else:
+                recon_fail.append(k)
         report["reconciliationSummary"] = {
             "tablesChecked": len(report["reconciliation"]),
-            "matched": len(report["reconciliation"]) - len(recon_fail),
+            "matched": len(report["reconciliation"]) - len(recon_fail)
+            - len(expected_excl),
             "mismatched": recon_fail,
+            "expectedExclusions": sorted(expected_excl),
             "result": "PASS" if not recon_fail else "FAIL",
         }
         report["status"] = "APPLIED" if execute else "PLAN"
