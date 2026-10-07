@@ -1,0 +1,26 @@
+# Guy R Vandal — Wise USD receiving details at Community Federal Savings Bank
+#
+# Operator-supplied Wise account details received in chat 2026-10-07. These are
+# Wise-issued USD receive details held at Community Federal Savings Bank
+# (Woodhaven, NY) — usable for US domestic wire/ACH and international SWIFT
+# receipt. AS-STATED — not independently verified.
+beneficiaryId: VANDAL-WISE-001
+legalName: Guy R Vandal
+accountTitle: Guy R Vandal — Wise USD (checking)
+
+provenance:
+  source: operator-supplied (chat)
+  receivedUtc: "2026-10-07"
+  verificationStatus: AS-STATED-BY-OPERATOR
+  independentlyVerified: false
+
+accounts:
+  - key: wise-cfsb-usd
+    bank: Community Federal Savings Bank
+    address: 89-16 Jamaica Ave, Woodhaven, NY 11421, United States
+    accountType: Checking
+    accountNumber: "8312441214"
+    wireRouting: "026073150"
+    achRouting: "026073150"
+    swift: CMFGUS33
+    currency: USD
