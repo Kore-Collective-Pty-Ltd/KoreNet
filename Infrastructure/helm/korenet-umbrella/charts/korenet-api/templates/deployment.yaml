@@ -145,6 +145,17 @@ spec:
                   name: korenet-sql-connection
                   key: ConnectionStrings__FabricSqlDb
                   optional: true
+            # SentinelEscalationModule resolves SentinelDb -> FabricDb ->
+            # FabricSqlDb and refuses "Server=" DSNs. With FabricDb now MSSQL,
+            # SentinelDb must carry the Postgres DSN explicitly or startup
+            # throws "[DB-CONNECTION] PostgreSQL connection string is required
+            # for Sentinel escalation."
+            - name: ConnectionStrings__SentinelDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+                  optional: true
             # MSSQL flip — provider flag + Azure SQL system-of-record binding.
             - name: KORENET_DB_PROVIDER
               value: "sqlserver"
