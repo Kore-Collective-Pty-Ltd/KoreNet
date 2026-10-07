@@ -1,7 +1,7 @@
 """Finalisation orchestrator configuration — all posture is env-driven and
 fail-closed. No secrets are read here beyond reference names."""
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 def _env(name: str, default: str | None = None) -> str | None:
@@ -46,10 +46,17 @@ class Config:
 
     # cycle posture
     cycle_interval_s: int = _env_int("FIN_CYCLE_INTERVAL_S", 900)
-    # auto = verify + execute allowlisted convergence actions
+    # auto/on = verify + execute allowlisted convergence actions
     # verify = evidence evaluation and events only, nothing submitted
     # off = sleep loop, emits nothing but heartbeats
-    convergence_mode: str = (_env("FIN_CONVERGENCE_MODE", "verify") or "verify").lower()
+    convergence_mode: str = field(
+        default_factory=lambda: (
+            {"on": "auto", "armed": "auto", "disabled": "off"}.get(
+                (_env("FIN_CONVERGENCE_MODE", "verify") or "verify").lower(),
+                (_env("FIN_CONVERGENCE_MODE", "verify") or "verify").lower(),
+            )
+        )
+    )
     kill_switch: bool = _env_bool("FIN_KILL_SWITCH", False)
     max_actions_per_cycle: int = _env_int("FIN_MAX_ACTIONS_PER_CYCLE", 3)
     action_cooldown_s: int = _env_int("FIN_ACTION_COOLDOWN_S", 3600)
