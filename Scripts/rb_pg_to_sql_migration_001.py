@@ -960,14 +960,18 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
                         "type": "PARENT_UNRESOLVED",
                         "detail": f"no migrated payment_instructions row for uetr {uetr}"})
                     continue
-                # acknowledgement via bank_ack payment_id/uetr ->
-                # bank_acknowledgements (uetr-keyed map built in main)
+                # acknowledgement via bank_ack -> bank_acknowledgements.
+                # bank_ack carries no uetr column; the spec resolves uetr to
+                # payment_id, so the map is keyed on the child's own id —
+                # uetr/end_to_end_id remain fallbacks for rail-keyed acks.
                 ack_by_uetr = ctx["keymaps"].get(
                     "settlement.bank_acknowledgements_by_uetr", {})
-                ack_pk = ack_by_uetr.get(uetr) if uetr else None
+                ack_rec = (ack_by_uetr.get(str(row.get("id")))
+                           or (ack_by_uetr.get(uetr) if uetr else None))
+                ack_pk = ack_rec[0] if ack_rec else None
                 out["acknowledgement_pk"] = ack_pk
                 src_state = str(row.get("current_state") or row.get("status") or "").upper()
-                if ack_pk is not None:
+                if ack_rec is not None and not ack_rec[1]:
                     out["state"] = SETTLEMENT_STATE_WITH_ACK.get(src_state, "ACKNOWLEDGED")
                     if out["state"] == "FINAL" and out.get("became_final_at") is None:
                         out["became_final_at"] = row.get("created_at") or datetime.now(timezone.utc)
@@ -975,12 +979,15 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
                     mapped = SETTLEMENT_STATE_FALLBACK.get(src_state, "PENDING")
                     out["state"] = mapped
                     if src_state in ("SETTLED", "SETTLED_INTERNAL"):
+                        kind = ("with only an internally generated "
+                                "acknowledgement" if ack_rec is not None
+                                else "without linked bank acknowledgement")
                         exceptions.append({
                             "row": str(row.get("id")), "column": "state",
                             "type": "DATA_QUALITY",
-                            "detail": f"source claimed {src_state} without linked "
-                                      "bank acknowledgement; migrated as SUBMITTED "
-                                      "(target forbids FINAL without evidence)"})
+                            "detail": f"source claimed {src_state} {kind}; "
+                                      "migrated as SUBMITTED (target requires "
+                                      "external bank evidence for FINAL)"})
 
             # required-field guard — a NULL in a NOT NULL no-default target
             # column must fail closed per row (auditable), never abort the
@@ -1088,6 +1095,51 @@ def canonical_digest(pg_conn, sql_conn, spec, resolved):
                  and hashlib.sha256(canonical(src_rows)).hexdigest()
                  == hashlib.sha256(canonical(tgt_rows)).hexdigest(),
     }
+
+
+def backfill_settlement_links(pg_conn, sql_conn, ctx):
+    """Re-resolve acknowledgement links on already-migrated settlement rows.
+
+    Settlements copied before their bank_ack rows were resolvable keep
+    acknowledgement_pk NULL and stay state-downgraded; natural-key dedup then
+    skips them forever. This pass fills the NULL FK and applies the governed
+    state map. Idempotent: already-linked rows are untouched, and the UPDATE
+    only writes values the normal insert path would have written.
+    """
+    ack_by_uetr = ctx["keymaps"].get(
+        "settlement.bank_acknowledgements_by_uetr", {})
+    if not ack_by_uetr:
+        return 0
+    cur = pg_conn.cursor()
+    cur.execute("SELECT id, uetr, end_to_end_id, current_state, created_at "
+                "FROM settlement.payment")
+    updated = 0
+    ucur = sql_conn.cursor()
+    for pid, uetr, e2e, src_state, created_at in cur.fetchall():
+        ack_rec = (ack_by_uetr.get(str(pid))
+                   or ack_by_uetr.get(str(uetr or e2e or "")))
+        if ack_rec is None:
+            continue
+        ack_pk, ack_internal = ack_rec
+        # internal acks are real links but not external evidence — the target
+        # trigger forbids ACKNOWLEDGED/FINAL on them, so state stays at the
+        # governed fallback already stored.
+        state = (SETTLEMENT_STATE_FALLBACK.get(
+                     str(src_state or "").upper(), "PENDING")
+                 if ack_internal else
+                 SETTLEMENT_STATE_WITH_ACK.get(
+                     str(src_state or "").upper(), "ACKNOWLEDGED"))
+        ucur.execute(
+            "UPDATE [settlement].[settlements] "
+            "SET acknowledgement_pk = ?, "
+            "    state = ?, "
+            "    became_final_at = CASE WHEN ? = 'FINAL' "
+            "        THEN COALESCE(became_final_at, ?) "
+            "        ELSE became_final_at END "
+            "WHERE settlement_reference = ? AND acknowledgement_pk IS NULL",
+            ack_pk, state, state, created_at, str(pid))
+        updated += ucur.rowcount
+    return updated
 
 
 def build_keymap(sql_conn, target, key_cols, pk_col=None):
@@ -1204,11 +1256,12 @@ def main() -> None:
         if "SETTLEMENT_STATE" in domains:
             try:
                 cur = sql_conn.cursor()
-                cur.execute("SELECT acknowledgement_pk, uetr "
+                cur.execute("SELECT acknowledgement_pk, uetr, "
+                            "is_internally_generated "
                             "FROM [settlement].[bank_acknowledgements] "
                             "WHERE uetr IS NOT NULL")
                 ctx["keymaps"]["settlement.bank_acknowledgements_by_uetr"] = {
-                    str(u): p for p, u in cur.fetchall()}
+                    str(u): (p, bool(i)) for p, u, i in cur.fetchall()}
             except Exception:
                 ctx["keymaps"]["settlement.bank_acknowledgements_by_uetr"] = {}
 
@@ -1268,11 +1321,16 @@ def main() -> None:
                     if spec["target"] == "settlement.bank_acknowledgements":
                         cur5 = sql_conn.cursor()
                         cur5.execute(
-                            "SELECT acknowledgement_pk, uetr "
+                            "SELECT acknowledgement_pk, uetr, "
+                            "is_internally_generated "
                             "FROM [settlement].[bank_acknowledgements] "
                             "WHERE uetr IS NOT NULL")
                         ctx["keymaps"]["settlement.bank_acknowledgements_by_uetr"] = {
-                            str(u): p for p, u in cur5.fetchall()}
+                            str(u): (p, bool(i)) for p, u, i in cur5.fetchall()}
+                    if spec["target"] == "settlement.settlements":
+                        res["ackLinkBackfill"] = backfill_settlement_links(
+                            pconn, sql_conn, ctx)
+                        sql_conn.commit()
                     # stale child-join maps for this parent must be rebuilt
                     for k in list(ctx["keymaps"]):
                         if k.startswith(spec["target"] + "|"):
