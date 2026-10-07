@@ -49,6 +49,11 @@ SERVICE = "fnb-agent-node"
 app = FastAPI(title="KoreNet FNB Agent.Node", version=VERSION)
 
 _config = load_config()
+
+
+def _ec(code: str) -> str:
+    """Bank-scoped error code — an event must name the bank that raised it."""
+    return f"{_config.bank_id}_{code}"
 _publisher = EventPublisher(_config.service_bus_namespace, source=SERVICE)
 _store = shadow_ledger.LedgerStore()
 
@@ -353,7 +358,7 @@ def peer_handshake(
         _log(correlation_id, "MEDIUM", "handshake rejected", reason=str(exc))
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_HANDSHAKE_REJECTED",
+            error_code=_ec("HANDSHAKE_REJECTED"),
             message=str(exc),
             severity="MEDIUM",
             context={"peerNodeId": offer.get("nodeId")},
@@ -387,6 +392,32 @@ async def ingest_ledger_event(
     correlation_id = _corr(x_correlation_id)
     raw = await request.json()
 
+    # A payload claiming another bank's identity must never post against this
+    # node's shadow ledger. Absent bankId stays governed by the node's own
+    # configured identity; a mismatched one is a misroute — fail closed.
+    claimed_bank = str(raw.get("bankId") or "").strip().upper()
+    if claimed_bank and claimed_bank != _config.bank_id.upper():
+        _publisher.publish_error(
+            correlation_id=correlation_id,
+            error_code=_ec("EVENT_BANK_MISMATCH"),
+            message=(
+                f"payload bankId={claimed_bank} does not match this node's "
+                f"bank {_config.bank_id}; refusing to record"
+            ),
+            category="settlement",
+            severity="HIGH",
+            context={"rawPayloadSha256": shadow_ledger.raw_payload_hash(raw)},
+        )
+        return JSONResponse(
+            status_code=422,
+            content={
+                "accepted": False,
+                "correlationId": correlation_id,
+                "reason": f"bankId mismatch: payload claims {claimed_bank}, "
+                f"this node serves {_config.bank_id}",
+            },
+        )
+
     if not _config.enabled:
         return JSONResponse(
             status_code=503,
@@ -402,7 +433,7 @@ async def ingest_ledger_event(
         # storage would tell FNB we hold an event we have actually dropped.
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_SHADOW_LEDGER_UNAVAILABLE",
+            error_code=_ec("SHADOW_LEDGER_UNAVAILABLE"),
             message="shadow ledger datastore not configured; ingestion refused",
             category="settlement",
             severity="HIGH",
@@ -432,7 +463,7 @@ async def ingest_ledger_event(
     ) as exc:
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_EVENT_UNPROCESSABLE",
+            error_code=_ec("EVENT_UNPROCESSABLE"),
             message=str(exc),
             category="settlement",
             severity="HIGH",
@@ -459,7 +490,7 @@ async def ingest_ledger_event(
     except Exception as exc:  # noqa: BLE001
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_SHADOW_LEDGER_WRITE_FAILED",
+            error_code=_ec("SHADOW_LEDGER_WRITE_FAILED"),
             message=f"{type(exc).__name__}: {exc}",
             category="settlement",
             severity="CRITICAL",
@@ -487,7 +518,7 @@ async def ingest_ledger_event(
             )
             _publisher.publish_error(
                 correlation_id=correlation_id,
-                error_code="FNB_EVENT_IDENTITY_CONFLICT",
+                error_code=_ec("EVENT_IDENTITY_CONFLICT"),
                 message=(
                     "the bank re-sent an event under an identifier we already hold, with "
                     "different amount, currency, direction or reference"
@@ -596,7 +627,7 @@ async def ingest_ledger_event(
         )
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_EVENT_PUBLISH_FAILED",
+            error_code=_ec("EVENT_PUBLISH_FAILED"),
             message=str(exc),
             category="settlement",
             severity="HIGH",
@@ -612,7 +643,7 @@ async def ingest_ledger_event(
         # reported — the settlement leg must not mistake silence for evidence.
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_RTN_CALLBACK_FAILED",
+            error_code=_ec("RTN_CALLBACK_FAILED"),
             message="ledger event stored but RTN evidence callback to "
             "universal-settlement failed",
             category="settlement",
@@ -625,7 +656,7 @@ async def ingest_ledger_event(
         # the payment-confirmation sweep knows the evidence is still pending.
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_CONFIRMATION_FORWARD_FAILED",
+            error_code=_ec("CONFIRMATION_FORWARD_FAILED"),
             message="ledger event stored but forward to inward-confirmation-ingestor failed",
             category="settlement",
             severity="HIGH",
@@ -840,7 +871,7 @@ def _configuration_error(request: Request, exc: ConfigurationError) -> JSONRespo
     correlation_id = str(uuid.uuid4())
     _publisher.publish_error(
         correlation_id=correlation_id,
-        error_code="FNB_NODE_MISCONFIGURED",
+        error_code=_ec("NODE_MISCONFIGURED"),
         message=str(exc),
         severity="CRITICAL",
     )
