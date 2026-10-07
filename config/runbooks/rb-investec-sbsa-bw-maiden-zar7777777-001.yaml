@@ -1,12 +1,14 @@
-# Runbook — Investec nostro 50023258486 -> Standard Bank BW Maiden 10277185279
+# Runbook — Standard Bank treasury 421058796 -> Standard Bank BW Maiden 10277185279
 # Owner instruction 2026-10-05: repeat of the 2026-10-02 payment (UETR
 # 1819cd40-a549-476f-80c3-d62dbfe42683, internal UETR-202610020924160518,
-# escrow ESC-202610020924160517), sourced from the Investec nostro.
+# escrow ESC-202610020924160517).
+# 2026-10-07 owner directive: source switched from the Investec nostro to the
+# Standard Bank sovereign treasury account.
 
 runbookId: RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001
 version: "1.0.0"
 status: ACTIVE
-title: Investec Nostro 50023258486 to Standard Bank BW Maiden ZAR 7,777,777.77 via SAMOS
+title: Standard Bank Treasury 421058796 to Standard Bank BW Maiden ZAR 7,777,777.77 via SAMOS
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001"
 
@@ -22,11 +24,11 @@ contract:
   failClosed: true
 
 scope:
-  sourceVaultId: kcsa_vault
-  sourcePairingId: PAIR-KCSA-INVESTEC-NOSTRO-58486
-  sourceTreasuryAccountId: SOV-IVESZAJJ-50023258486
-  sourceNostroAccount: "50023258486"
-  sourceBankBic: IVESZAJJ
+  sourceVaultId: STANDBANK_ZAR_CORRIDOR
+  sourcePairingId: PAIR-OMG777-SB-NOSTRO-001
+  sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796
+  sourceNostroAccount: "421058796"
+  sourceBankBic: SBZAZAJJ
   beneficiaryId: BEN-SBZA-10277185279
   beneficiaryName: Bryan Wayne Maiden
   beneficiaryKoreId: MAIDEN-BRYAN
@@ -92,24 +94,24 @@ settlementStack:
     finaliseOn: CONFIRMED_BANK_CREDIT
 
 implementation:
-  # No live Investec beneficiary-payment endpoint exists (production OAuth 401,
-  # see RB-INVESTEC-ZA-PAYMENT-TEST-001). KoreNet transmits nothing; an
-  # authorised human places the SAMOS instruction at Investec and evidence is
-  # recorded back through the pacs.002 surface.
-  executionPath: manual-bank-placement-record-evidence
-  registrationStatus: PENDING_IMPLEMENTATION
-  implementationStatus: PENDING
+  # KoreNet transmits nothing; the sealed-register handler records the
+  # instruction and an authorised human places the SAMOS payment at
+  # Standard Bank. Evidence is recorded back through the pacs.002 surface.
+  executionPath: python-script-sealed-register-disbursement
+  operatorPlacementEndpoint: http://korenet-api.default.svc.cluster.local:8080/api/v1/standardbank/iso20022/initiate
+  registrationStatus: ACTIVE
+  implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_ZAR7777777
 
 manualSettlement:
   permitted: true
   transmitsBankInstruction: false
   requiresDualApproval: true
-  recordEndpoint: /api/v1/investec/iso20022/inbound/pacs002
+  recordEndpoint: /api/v1/standardbank/iso20022/inbound/pacs002
   requiredEvidence:
-    - Investec debit advice or statement line on nostro 50023258486
+    - Standard Bank debit advice or statement line on treasury account 421058796
     - Standard Bank credit advice or statement line on account 10277185279
-    - Bank reference or UETR issued by Investec for the SAMOS instruction
+    - Bank reference or UETR issued by Standard Bank for the SAMOS instruction
   ledgerEffect:
     reserveBeforeInstruction: true
     commitOnCreditEvidence: true
@@ -123,8 +125,8 @@ acceptance:
   - credit is confirmed by beneficiary-bank evidence before any settlement document
 
 evidenceContract:
-  submittedStatusRequires: Investec receipt with stable reference
-  debitStatusRequires: Investec nostro statement line or debit advice
+  submittedStatusRequires: Standard Bank receipt with stable reference
+  debitStatusRequires: Standard Bank treasury statement line or debit advice
   creditStatusRequires: Standard Bank credit advice or statement line
   ambiguousStatus: UNKNOWN
   accountMasking: LAST_FOUR_ONLY
