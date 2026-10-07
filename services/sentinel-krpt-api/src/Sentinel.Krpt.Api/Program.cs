@@ -146,6 +146,7 @@ app.MapPost("/sentinel/escalation/v1/case/human-ack", async (
 
 // Genesis trigger ingress (korenet-genesis-execute Logic App)
 GenesisTriggerEndpoint.Map(app);
+KrptEventsEndpoint.Map(app);
 
 // Dashboard endpoints
 app.MapGet("/sentinel/dashboard/v1/board-view", async (IDashboardService dashboard, CancellationToken ct) =>
