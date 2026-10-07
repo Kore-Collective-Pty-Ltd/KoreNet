@@ -1054,6 +1054,8 @@ kores2siban:
       value: "1500"
 ledger-monitor:
   enabled: true
+escrow-mirror-sync:
+  enabled: true
 credit-reconciler:
   enabled: true
 credit-settlement:
