@@ -752,7 +752,7 @@ namespace KoreNet.API.Services
                 }
                 if (stripeEvent.Data?.Object is Stripe.Invoice invoice)
                 {
-                    return invoice.Payments?.Data?.FirstOrDefault()?.Payment?.PaymentIntentId ?? invoice.Id;
+                    return invoice.PaymentIntentId ?? invoice.Id;
                 }
                 return stripeEvent.Id;
             }

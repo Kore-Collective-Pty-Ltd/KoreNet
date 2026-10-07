@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,6 +59,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        [RequireWebhookSignature]
         [HttpPost("logicapps")]
         [Authorize(AuthenticationSchemes = "Bearer")]
         public async Task<IActionResult> LogicAppsCallback([FromBody] LogicAppsCallbackRequest request)
