@@ -260,6 +260,32 @@
           ]
         }
       }
+    },
+    "parameters": {
+      "webhookSignEndpoint": {
+        "type": "String",
+        "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign"
+      },
+      "webhookSignFunctionKey": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "webhookSignSecretName": {
+        "type": "String",
+        "defaultValue": "GENESIS_WEBHOOK_SECRET"
+      },
+      "aegisBaseUrl": {
+        "type": "String",
+        "defaultValue": "http://kore-aegis"
+      },
+      "orchestratorBaseUrl": {
+        "type": "String",
+        "defaultValue": "http://kore-orchestrator"
+      },
+      "veritasBaseUrl": {
+        "type": "String",
+        "defaultValue": "http://kore-veritas"
+      }
     }
   },
   "parameters": {
