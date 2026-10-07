@@ -139,6 +139,8 @@ spec:
             - name: STANDARD_BANK_API_BASE_URL
               valueFrom:
                 secretKeyRef: { name: korenet-secrets, key: STANDARD_BANK_API_BASE_URL, optional: true }
+            - name: STANDARD_BANK_AUTH_URL
+              value: https://api.standardbank.co.za/oauth2/token
             - name: NEDBANK_CLIENT_ID
               valueFrom:
                 secretKeyRef: { name: korenet-secrets, key: NEDBANK_CLIENT_ID, optional: true }

@@ -115,7 +115,8 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "connector": "StandardBankConnector",
         "status": "SOVEREIGN_CONNECTED",
         "api_base_url": "https://api.standardbank.co.za/open-banking/v3.1",
-        "auth_url": "https://identity.standardbank.co.za/oauth2/token",
+        # Matches StandardBankApi__H2H__AuthUrl on korenet-korenet-api.
+        "auth_url": "https://api.standardbank.co.za/oauth2/token",
     },
     "CABLZAJJ": {
         "name": "Capitec Bank",
@@ -229,6 +230,14 @@ def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
         )
         or registry.get("api_base_url"),
         "token_url": (
+            (env.get(f"{prefix}_AUTH_URL") or env.get(f"{prefix}_TOKEN_URL"))
+            if prefix
+            else None
+        )
+        or registry.get("auth_url"),
+        # Dedicated connectors (e.g. StandardBankConnector) read "auth_url"
+        # while the generic SARailConnector reads "token_url" — emit both.
+        "auth_url": (
             (env.get(f"{prefix}_AUTH_URL") or env.get(f"{prefix}_TOKEN_URL"))
             if prefix
             else None
