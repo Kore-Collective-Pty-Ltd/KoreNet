@@ -1,12 +1,12 @@
 # omega20
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T00:04:08.845658+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06545 |
+| Module ID | KORE-MOD-06554 |
 | Kind | service-app |
 | Category | sovereign |
 | Family | Omega |
@@ -26,5 +26,5 @@ Implementation lives at `services/omega20`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06545` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06554` for the full
 evidence map backing every truth state above.

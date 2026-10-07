@@ -2,7 +2,6 @@ using System.Text.Json;
 using KoreNet.Governance.Contracts;
 using KoreNet.Governance.Models;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 

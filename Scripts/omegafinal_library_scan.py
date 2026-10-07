@@ -35,7 +35,9 @@ PRUNE = {
 
 # Staging/mirror trees — copies of the repo, not canonical items. Scanned as
 # ARCHIVE (counted, not catalogued) so deduplication is explicit, not silent.
-EXCLUDED_TREES = {".acr", ".tmp-buildctx", "korenet-fresh"}
+EXCLUDED_TREES = {".acr", ".tmp-buildctx", "korenet-fresh", ".buildctx-executor"}
+# Build output anywhere in the tree is not catalog content.
+EXCLUDED_SEGMENTS = {"bin", "obj", "publish"}
 
 PATTERNS = [
     ("RUNBOOK", [r"(^|[\\/])rb_[^\\/]+\.py$", r"runbook", r"Runbook"]),
@@ -103,13 +105,21 @@ def main():
         dirnames[:] = [d for d in dirnames if d not in PRUNE]
         for fn in filenames:
             full = os.path.join(dirpath, fn)
-            rel = os.path.relpath(full, ROOT).replace("\\", "/")
+            try:
+                rel = os.path.relpath(full, ROOT).replace("\\", "/")
+            except ValueError:
+                # Reserved device names (e.g. a stray `nul` file) resolve off the
+                # C: mount — they are not scannable artifacts.
+                stats["dirs_pruned"] += 1
+                continue
             stats["files_scanned"] += 1
             doms = classify(rel)
             if not doms:
                 continue
             if rel.split("/", 1)[0] in EXCLUDED_TREES:
                 stats["archive_files"] += 1
+                continue
+            if EXCLUDED_SEGMENTS & set(rel.split("/")):
                 continue
             try:
                 st = os.stat(full)

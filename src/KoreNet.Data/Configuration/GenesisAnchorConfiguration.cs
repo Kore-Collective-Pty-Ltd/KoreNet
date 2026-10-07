@@ -35,10 +35,10 @@ namespace KoreNet.Data.Configuration
             builder.HasIndex(e => e.PreviousAnchorHash);
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
 
             builder.Property(e => e.GenesisTimestamp)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
 
             builder.Property(e => e.GenesisBlock)
                 .HasDefaultValue(0);

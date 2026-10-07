@@ -1,0 +1,458 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "apiVersion": "v1",
+   "data": {
+    "SERVICE_BUS_NAMESPACE_FQDN": "korenet-servicebus.servicebus.windows.net"
+   },
+   "kind": "ConfigMap",
+   "metadata": {
+    "annotations": {},
+    "labels": {
+     "app": "inward-confirmation-ingestor"
+    },
+    "name": "inward-confirmation-ingestor-config"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "data": {
+    "GPI_TRACKER_API_KEY": "M2QxOTg3N2M3NWU3ZjBmYmViNDE1NDIzNmRkZWFhMWE5NWViNzBkZjNjZDIxMjc0MjgzOGQ3NTVlZTJkYzY5NA==",
+    "ICI_LICK_KEY": "WFdmbzNFeEptSk1iblk0T0VPRWdyZk5yZUZmR2p0bUZma1Z2ejJJWGJZTkZOSXFXbVkyaExQRktHS0ppR3FSYQ==",
+    "ICI_PG_CONNECTION_STRING": "cG9zdGdyZXNxbDovL2JyeWFuYWRtaW46UyUyMWV4eSUyMSU0MCUyMzEyMzQ1QGtvcmVuZXRwcm9nLnBvc3RncmVzLmRhdGFiYXNlLmF6dXJlLmNvbTo1NDMyL2tvcmVuZXRfZmFicmljP3NzbG1vZGU9cmVxdWlyZQ==",
+    "ICI_WEBHOOK_SECRET": "NkxPeEdDNEZpbGVjYkhLTGFsUGRFNXJLVWx3TGRHYlFMdndKdjg2U21obGwyNGtK"
+   },
+   "kind": "Secret",
+   "metadata": {
+    "annotations": {},
+    "labels": {
+     "secrets-store.csi.k8s.io/managed": "true"
+    },
+    "name": "inward-confirmation-ingestor-secrets"
+   },
+   "type": "Opaque"
+  },
+  {
+   "apiVersion": "v1",
+   "data": {
+    "triggers.yaml": "# KRPT (KoreNet Risk and Policy Triggering) Configuration\n# Event-driven triggers for Sentinel escalation workflow\n# Version: 1.0\n\nversion: \"1.0\"\n\ntriggers:\n  - event: \"LEDGER.POSTED\"\n    action: \"ENTER_TIER\"\n    target_tier: 0\n    description: \"Transaction posted internally starts observation\"\n    constraints:\n      - \"amount > 0\"\n      - \"ack_status == ACK_MISSING\"\n\n  - event: \"ACK.RECEIVED\"\n    action: \"CLOSE_CASE\"\n    description: \"ACK received closes the case\"\n    constraints:\n      - \"kore_id exists\"\n\n  - event: \"TIMER.SLA_BREACH\"\n    action: \"ENTER_TIER\"\n    target_tier: 1\n    description: \"Tier 0 SLA breach escalates to Tier 1\"\n    constraints:\n      - \"current_tier == 0\"\n\n  - event: \"TIMER.NO_RESPONSE\"\n    action: \"ENTER_TIER\"\n    target_tier: 2\n    description: \"Tier 1 no response escalates to Tier 2\"\n    constraints:\n      - \"current_tier == 1\"\n\n  - event: \"TIMER.NO_RESPONSE\"\n    action: \"ENTER_TIER\"\n    target_tier: 3\n    description: \"Tier 2 silence escalates to Tier 3\"\n    constraints:\n      - \"current_tier == 2\"\n\n  - event: \"TIMER.NO_RESPONSE\"\n    action: \"ENTER_TIER\"\n    target_tier: 4\n    description: \"Tier 3 silence escalates to Tier 4\"\n    constraints:\n      - \"current_tier == 3\"\n\n  - event: \"CASE.STATE\"\n    action: \"PREP_TIER5_REGULATORY_PACK\"\n    target_tier: 5\n    description: \"Tier 4 denial or silence prepares for Tier 5\"\n    constraints:\n      - \"current_tier == 4\"\n      - \"last_response_classification == WRITTEN_REFUSAL || timer_event == NO_RESPONSE\"\n\n  - event: \"HUMAN_ACK\"\n    action: \"MARK_READY_FOR_SUBMISSION\"\n    target_tier: 5\n    description: \"Human ACK at Tier 5 marks ready for submission\"\n    constraints:\n      - \"requested_action == AUTHORIZE_REGULATORY_SUBMISSION\"\n      - \"actor == bryan@korenet.cloud\"\n"
+   },
+   "kind": "ConfigMap",
+   "metadata": {
+    "annotations": {
+     "argocd.argoproj.io/tracking-id": "korenet-akskoreneet:/ConfigMap:korenet/korenet-krpt-yaml",
+     "meta.helm.sh/release-name": "korenet",
+     "meta.helm.sh/release-namespace": "default"
+    },
+    "labels": {
+     "app": "krpt",
+     "app.kubernetes.io/managed-by": "Helm",
+     "component": "ops-control-plane"
+    },
+    "name": "korenet-krpt-yaml"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "data": {
+    "dashboard.schema.json": "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"version\": \"1.0\",\n  \"views\": {\n    \"OpsCockpit\": {\n      \"name\": \"OpsCockpit\",\n      \"description\": \"Operations team daily monitoring view\",\n      \"columns\": [\"kore_id\", \"bank\", \"channel\", \"ack_types_seen\", \"tier\", \"sla_deadline_at\", \"last_response_classification\", \"next_action\"],\n      \"allowedRoles\": [\"ops\", \"admin\"],\n      \"exportOnly\": false,\n      \"allowedExportFormats\": [\"csv\", \"json\"]\n    },\n    \"BoardView\": {\n      \"name\": \"BoardView\",\n      \"description\": \"High-value cases for board-level visibility\",\n      \"columns\": [\"kore_id\", \"bank\", \"amount\", \"currency\", \"tier\", \"ack_status\", \"sla_deadline_at\", \"risk_flags\", \"next_action\"],\n      \"allowedRoles\": [\"board\", \"exec\", \"admin\"],\n      \"exportOnly\": false,\n      \"allowedExportFormats\": [\"csv\", \"json\", \"pdf\"]\n    },\n    \"RegulatorView\": {\n      \"name\": \"RegulatorView\",\n      \"description\": \"Compliance view for regulatory reporting\",\n      \"columns\": [\"kore_id\", \"bank\", \"channel\", \"amount\", \"currency\", \"value_date\", \"posted_at\", \"tier\", \"ack_status\", \"evidence_pack_uris\", \"audit_hash_manifest_uri\"],\n      \"allowedRoles\": [\"compliance\", \"admin\"],\n      \"exportOnly\": true,\n      \"allowedExportFormats\": [\"pdf\"]\n    }\n  }\n}\n",
+    "documents.yaml": "# Sentinel Documents Configuration\n# PDF generation, letterhead, signature, and output settings\n# Version: 1.0\n\nversion: \"1.0\"\n\npdf_generation:\n  letterhead_path: \"blob://korenetsastorage/sentinel/letterheads/kore-collective.pdf\"\n  signature:\n    enabled: true\n    signatory_name: \"Bryan Maiden\"\n    signatory_title: \"CEO\"\n    signature_image_path: \"blob://korenetsastorage/sentinel/signatures/bryan.png\"\n  rendering:\n    deterministic: true\n    font_family: \"Arial\"\n    font_size: 11\n\nhash_manifest:\n  algorithm: \"SHA256\"\n  include_input_payload_hash: true\n  include_template_id: true\n  include_timestamp: true\n",
+    "escalation_policy.yaml": "# Sentinel Escalation Policy Configuration\n# 6-Tier Escalation Workflow Definition\n# Version: 1.0\n\nversion: \"1.0\"\n\ntiers:\n  - tier: 0\n    name: \"Observation\"\n    state: TIER_0_OBSERVATION\n    description: \"Initial observation of missing ACK\"\n    auto_escalation:\n      enabled: true\n      trigger: \"SLA_BREACH\"\n    required_evidence: []\n    document_type: \"\"\n    document_mandatory: false\n    human_gate_required: false\n\n  - tier: 1\n    name: \"Technical Nudge\"\n    state: TIER_1_TECH_NUDGE\n    description: \"Technical inquiry to counterparty\"\n    auto_escalation:\n      enabled: true\n      trigger: \"NO_RESPONSE\"\n    required_evidence:\n      - \"TECHNICAL_INQUIRY_PACK\"\n    document_type: \"TECHNICAL_INQUIRY_PACK\"\n    document_mandatory: true\n    human_gate_required: false\n\n  - tier: 2\n    name: \"Ops Escalation\"\n    state: TIER_2_OPS_ESCALATION\n    description: \"Operations team escalation with evidence pack\"\n    auto_escalation:\n      enabled: true\n      trigger: \"SILENCE\"\n    required_evidence:\n      - \"OPS_EVIDENCE_PACK\"\n    document_type: \"OPS_EVIDENCE_PACK\"\n    document_mandatory: true\n    human_gate_required: false\n\n  - tier: 3\n    name: \"Compliance Notice\"\n    state: TIER_3_COMPLIANCE_NOTICE\n    description: \"Formal compliance notice\"\n    auto_escalation:\n      enabled: true\n      trigger: \"SILENCE_OR_NON_RESPONSE\"\n    required_evidence:\n      - \"COMPLIANCE_NOTICE\"\n    document_type: \"COMPLIANCE_NOTICE\"\n    document_mandatory: true\n    human_gate_required: false\n\n  - tier: 4\n    name: \"Executive Notice\"\n    state: TIER_4_EXEC_NOTICE\n    description: \"Executive-level escalation\"\n    auto_escalation:\n      enabled: true\n      trigger: \"PROLONGED_NON_RESPONSE\"\n    required_evidence:\n      - \"EXECUTIVE_BRIEF\"\n    document_type: \"EXECUTIVE_BRIEF\"\n    document_mandatory: true\n    human_gate_required: false\n\n  - tier: 5\n    name: \"Regulatory Ready Draft\"\n    state: TIER_5_REGULATORY_READY_DRAFT\n    description: \"Regulatory readiness pack - requires human approval\"\n    auto_escalation:\n      enabled: false\n      trigger: \"\"\n    required_evidence:\n      - \"REGULATORY_READINESS_PACK\"\n    document_type: \"REGULATORY_READINESS_PACK\"\n    document_mandatory: true\n    human_gate_required: true\n\nterminal_states:\n  - \"CLOSED_ACK_RECEIVED\"\n  - \"CLOSED_MANUAL\"\n  - \"SUBMITTED_TO_REGULATOR\"\n",
+    "krpt.triggers.yaml": "# KRPT (KoreNet Risk and Policy Triggering) Configuration\n# Event-driven triggers for Sentinel escalation workflow\n# Version: 1.0\n\nversion: \"1.0\"\n\ntriggers:\n  - event: \"LEDGER.POSTED\"\n    action: \"ENTER_TIER\"\n    target_tier: 0\n    description: \"Transaction posted internally starts observation\"\n    constraints:\n      - \"amount > 0\"\n      - \"ack_status == ACK_MISSING\"\n\n  - event: \"ACK.RECEIVED\"\n    action: \"CLOSE_CASE\"\n    description: \"ACK received closes the case\"\n    constraints:\n      - \"kore_id exists\"\n\n  - event: \"TIMER.SLA_BREACH\"\n    action: \"ENTER_TIER\"\n    target_tier: 1\n    description: \"Tier 0 SLA breach escalates to Tier 1\"\n    constraints:\n      - \"current_tier == 0\"\n\n  - event: \"TIMER.NO_RESPONSE\"\n    action: \"ENTER_TIER\"\n    target_tier: 2\n    description: \"Tier 1 no response escalates to Tier 2\"\n    constraints:\n      - \"current_tier == 1\"\n\n  - event: \"TIMER.NO_RESPONSE\"\n    action: \"ENTER_TIER\"\n    target_tier: 3\n    description: \"Tier 2 silence escalates to Tier 3\"\n    constraints:\n      - \"current_tier == 2\"\n\n  - event: \"TIMER.NO_RESPONSE\"\n    action: \"ENTER_TIER\"\n    target_tier: 4\n    description: \"Tier 3 silence escalates to Tier 4\"\n    constraints:\n      - \"current_tier == 3\"\n\n  - event: \"CASE.STATE\"\n    action: \"PREP_TIER5_REGULATORY_PACK\"\n    target_tier: 5\n    description: \"Tier 4 denial or silence prepares for Tier 5\"\n    constraints:\n      - \"current_tier == 4\"\n      - \"last_response_classification == WRITTEN_REFUSAL || timer_event == NO_RESPONSE\"\n\n  - event: \"HUMAN_ACK\"\n    action: \"MARK_READY_FOR_SUBMISSION\"\n    target_tier: 5\n    description: \"Human ACK at Tier 5 marks ready for submission\"\n    constraints:\n      - \"requested_action == AUTHORIZE_REGULATORY_SUBMISSION\"\n      - \"actor == bryan@korenet.cloud\"\n",
+    "sentinel.core.yaml": "# Sentinel Core Configuration\n# KoreNet Risk and Policy Triggering System\n# Version: 1.1 - Active Mode Enabled\n\nversion: \"1\"\nmodule: \"sentinel-escalation\"\ndescription: \"KoreNet Sentinel Escalation Workflow\"\n\nauthority:\n  human_gate:\n    mode: SINGLE_STEP\n    required_actor: bryan@korenet.cloud\n    allowed_actors:\n      - bryan@korenet.cloud\n    delegation_allowed: false\n\ninvariants:\n  monotonic_escalation: true\n  tier5_prep_only: true\n  evidence_required_for_escalation: true\n  sha256_hash_required: true\n\nintegration:\n  service_bus:\n    topic: \"sentinel.case.actions\"\n  storage:\n    artifact_container: \"sentinel\"\n    signed_url_expiry_minutes: 15\n\naudit:\n  log_config_hash_at_startup: true\n  emit_sev1_on_config_change: true\n",
+    "sla_overrides.yaml": "# Sentinel SLA Overrides Configuration\n# Bank-specific SLA timers and policies\n# Version: 1.0\n\nversion: \"1.0\"\n\ndefault:\n  tier0_hours: 24\n  tier1_hours: 48\n  tier2_hours: 72\n  tier3_hours: 120\n  tier4_hours: 168\n\nbanks:\n  - swift_bic: \"TRWIGB2L\"\n    bank_name: \"Wise\"\n    tier0_hours: 6\n    tier1_hours: 12\n    tier2_hours: 24\n    tier3_hours: 48\n    tier4_hours: 72\n  - swift_bic_prefix: \"CHAS\"\n    bank_name: \"JPMorgan\"\n    tier0_hours: 24\n    tier1_hours: 48\n    tier2_hours: 72\n    tier3_hours: 120\n    tier4_hours: 168\n",
+    "templates.yaml": "# Sentinel Document Templates Configuration\n# References to external markdown template files\n# Version: 1.0\n\nversion: \"1.0\"\n\ntemplates:\n  TECHNICAL_INQUIRY_PACK:\n    name: \"Technical Inquiry Pack\"\n    path: \"templates/tier1_tech_inquiry.md\"\n    description: \"Technical inquiry for missing ACK\"\n    required_fields:\n      - \"kore_id\"\n      - \"bank\"\n      - \"amount\"\n  OPS_EVIDENCE_PACK:\n    name: \"Operations Evidence Pack\"\n    path: \"templates/tier2_ops_evidence.md\"\n    description: \"Operations evidence pack for escalation\"\n    required_fields:\n      - \"kore_id\"\n      - \"bank\"\n      - \"amount\"\n      - \"ack_status\"\n  COMPLIANCE_NOTICE:\n    name: \"Compliance Notice\"\n    path: \"templates/tier3_compliance_notice.md\"\n    description: \"Formal compliance notice\"\n    required_fields:\n      - \"kore_id\"\n      - \"bank\"\n      - \"amount\"\n  EXECUTIVE_BRIEF:\n    name: \"Executive Brief\"\n    path: \"templates/tier4_executive_brief.md\"\n    description: \"Executive-level escalation brief\"\n    required_fields:\n      - \"kore_id\"\n      - \"bank\"\n      - \"amount\"\n      - \"tier\"\n  REGULATORY_READINESS_PACK:\n    name: \"Regulatory Readiness Pack\"\n    path: \"templates/tier5_regulatory_pack.md\"\n    description: \"Regulatory readiness pack for submission\"\n    required_fields:\n      - \"kore_id\"\n      - \"bank\"\n      - \"amount\"\n      - \"tier\"\n      - \"evidence_pack_uris\"\n"
+   },
+   "kind": "ConfigMap",
+   "metadata": {
+    "annotations": {
+     "meta.helm.sh/release-name": "korenet",
+     "meta.helm.sh/release-namespace": "default"
+    },
+    "labels": {
+     "app.kubernetes.io/managed-by": "Helm"
+    },
+    "name": "korenet-sentinel-yaml"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "data": {
+    "ACCOUNTS_ALIGNED": "true",
+    "ATOMIC_SETTLEMENT_REQUIRED": "true",
+    "BotAgents__52__AppId": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+    "BotAgents__52__AppPassword": "",
+    "BotAgents__52__Name": "graph-agent",
+    "BotAgents__53__AppId": "8d24ea6f-a117-424c-88e9-1cbf04b67cd3",
+    "BotAgents__53__AppPassword": "",
+    "BotAgents__53__Name": "benjii-prime-fleet",
+    "CLEARING_BATCH_ENABLED": "true",
+    "CLEARING_REALTIME_ENABLED": "true",
+    "CLEARING_SAMEDAY_ENABLED": "true",
+    "CLEARING_SETTLEMENT_ALIGNED": "true",
+    "CORRIDOR_CROSS_BORDER_ENABLED": "true",
+    "CORRIDOR_DOMESTIC_ENABLED": "true",
+    "CORRIDOR_INTERNATIONAL_ENABLED": "true",
+    "FINALITY_PROOF_REQUIRED": "true",
+    "GLOBALMESH_ALIGNED": "true",
+    "INFINITY_MESH_ALIGNED": "true",
+    "IUV_SYNC_ENABLED": "true",
+    "KOREMESH_ALIGNED": "true",
+    "PAYMENT_CLEARING_ALIGNED": "true",
+    "RAIL_ACH_ENABLED": "true",
+    "RAIL_BLOCKCHAIN_ENABLED": "true",
+    "RAIL_CHAPS_ENABLED": "true",
+    "RAIL_EFT_ENABLED": "true",
+    "RAIL_FEDWIRE_ENABLED": "true",
+    "RAIL_FPS_ENABLED": "true",
+    "RAIL_RTGS_ENABLED": "true",
+    "RAIL_SEPA_ENABLED": "true",
+    "RAIL_SWIFT_ENABLED": "true",
+    "RAIL_TARGET2_ENABLED": "true",
+    "SATELLITE_NETWORK_ALIGNED": "true",
+    "SLA_CROSS_BORDER_MINUTES": "1440",
+    "SLA_DEFAULT_MINUTES": "60",
+    "SLA_HIGH_VALUE_MINUTES": "30",
+    "SLA_URGENT_MINUTES": "15",
+    "TOPOLOGY_HYDRATION_ENABLED": "true",
+    "TWO_PHASE_COMMIT_REQUIRED": "true",
+    "UETR_PERPETUAL_SYNC_ENABLED": "true",
+    "UETR_PERPETUAL_SYNC_INTERVAL_SECONDS": "30",
+    "UETR_SYNC_ENABLED": "true",
+    "VAULTS_ALIGNED": "true"
+   },
+   "kind": "ConfigMap",
+   "metadata": {
+    "annotations": {
+     "meta.helm.sh/release-name": "korenet",
+     "meta.helm.sh/release-namespace": "default"
+    },
+    "labels": {
+     "app.kubernetes.io/component": "topology",
+     "app.kubernetes.io/managed-by": "Helm",
+     "app.kubernetes.io/name": "korenet-topology-hydration",
+     "app.kubernetes.io/part-of": "korenet",
+     "tier": "topology-hydration"
+    },
+    "name": "korenet-topology-hydration"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "data": {
+    "LICK_VARIANT_UV_ENABLED": "true",
+    "UV_CELESTIAL_ENDPOINT": "https://celestial-uv.korenet.cloud/api/v1",
+    "UV_ENABLED": "true",
+    "UV_ENDPOINT": "http://uv.korenet-umbrella.svc:80",
+    "UV_EVENT_TOPIC": "korenet.uv.events",
+    "UV_MODE_ENHANCED": "true",
+    "UV_MODE_ENTERPRISE": "true",
+    "UV_MODE_EXPERT": "true",
+    "UV_MODE_MILITARY": "true",
+    "UV_MODE_QUANTUM": "true",
+    "UV_MODE_SOVEREIGN": "true",
+    "UV_MODE_STANDARD": "true",
+    "UV_MODE_WORLD": "true",
+    "UV_PERPETUAL_SYNC_ENABLED": "true",
+    "UV_PERPETUAL_SYNC_INTERVAL_SECONDS": "30",
+    "UV_QUANTUM_ENDPOINT": "https://quantum-uv.korenet.cloud/api/v1",
+    "UV_SOVEREIGN_ENDPOINT": "https://sovereign-uv.korenet.cloud/api/v1",
+    "UV_UNIVERSAL_ENDPOINT": "https://uv.korenet.cloud/api/v1"
+   },
+   "kind": "ConfigMap",
+   "metadata": {
+    "annotations": {
+     "meta.helm.sh/release-name": "korenet",
+     "meta.helm.sh/release-namespace": "default"
+    },
+    "labels": {
+     "app.kubernetes.io/component": "uv-hydration",
+     "app.kubernetes.io/managed-by": "Helm",
+     "app.kubernetes.io/name": "korenet-uv-hydration",
+     "app.kubernetes.io/part-of": "korenet",
+     "tier": "uv-hydration"
+    },
+    "name": "korenet-uv-hydration"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "data": {
+    "ENCRYPTION_KEY": "UzI5eVpVNWxkQzFGYm5SbGNuQnlhWE5sTFVWdVkzSjVjSFJwYjI0dFMyVjVMVEl3TWpRPQ=="
+   },
+   "kind": "Secret",
+   "metadata": {
+    "annotations": {},
+    "name": "kore-security-secrets"
+   },
+   "type": "Opaque"
+  },
+  {
+   "apiVersion": "v1",
+   "data": {
+    "AZURE_SERVICEBUS_CONNECTION_STRING": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1QTEFDRUhPTERFUg==",
+    "BITCOIN_NODE_URL": "aHR0cHM6Ly9iaXRjb2luLW5vZGUua29yZW5ldC5jbG91ZDo4MzMy",
+    "BITCOIN_RPC_PASSWORD": "Yml0Y29pbjEyMw==",
+    "BITCOIN_RPC_USERNAME": "Yml0Y29pbg==",
+    "DATABASE_CONNECTION_STRING": "U2VydmVyPWtvcmVuZXRwcm9nLnBvc3RncmVzLmRhdGFiYXNlLmF6dXJlLmNvbTtEYXRhYmFzZT1wb3N0Z3JlcztQb3J0PTU0MzI7VXNlciBJZD1icnlhbmFkbWluO1Bhc3N3b3JkPVMhZXh5IUAjMTIzNDU7U3NsIE1vZGU9UmVxdWlyZTs=",
+    "ETHEREUM_INFURA_URL": "aHR0cHM6Ly9tYWlubmV0LmluZnVyYS5pby92My95b3VyLWluZnVyYS1rZXk=",
+    "ETHEREUM_PRIVATE_KEY": "OGYxZjlhM2YwOTRlYjE5NjBjMTVjYzNjOTgxZjM3NjRiMTc2NjFlYzg0NzI5NzJjZjBhYjM4OTM0OWZmNDZlZg==",
+    "INFURA_API_KEY": "ODBiMjQ1OTVhMWM3NGUwZTlkNjExYjIxOWE2NTc3OWE=",
+    "KRAKEN_API_KEY": "WkdLNjJTTXI0dS9YMm4rbTU1M1FjSW5lRlhKc3pDbXRJdk9NZHdrb1NCdUxqdVFBMWFhTlNtbFFvZnFqWEpyLzRzK3E3bkcwY1duWlkrNFFmNFcreHc9PQ==",
+    "KRAKEN_API_SECRET": "ZEpvand1eWZITjZCK1N1RVhTQ0Q1YjBLaXMxMHgzclJ2cFZPUFp5TEN1OFQ2a1ZhVm8vaHBLS053dnJEQU4wRGZXR3ZKVVdtTHl2L2JwTnZoZ1VlVGc9PQ==",
+    "REDIS_CONNECTION_STRING": "cmVkaXMta29yZW5ldC1janlyMjVwdm5ieGdtLnJlZGlzLmNhY2hlLndpbmRvd3MubmV0OjYzODAscGFzc3dvcmQ9VjBkeExWcldURlV4Wm1wV0d1eGtoY0lMWFY0ZlIyUVY1QXpDYUJvbGswOD0sc3NsPVRydWUsYWJvcnRDb25uZWN0PUZhbHNlLGNvbm5lY3RUaW1lb3V0PTE1MDAwLHN5bmNUaW1lb3V0PTE1MDAwLGFzeW5jVGltZW91dD0xNTAwMCxjb25uZWN0UmV0cnk9NSxrZWVwQWxpdmU9MzA=",
+    "SENTINEL-BEARER": "NGpPcmVGWmFIZGlVcDlnaWhxQmtCYmJJYTVZRzVpNGlyZEd1b0FvT2piaVlCWVNGdVV1ZGFUbm1tVHo3WktoTw==",
+    "ServiceBus-ConnectionString": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1QTEFDRUhPTERFUg==",
+    "TRON_API_KEY": "cGxhY2Vob2xkZXItdHJvbi1hcGkta2V5"
+   },
+   "kind": "Secret",
+   "metadata": {
+    "annotations": {
+     "meta.helm.sh/release-name": "korenet",
+     "meta.helm.sh/release-namespace": "default"
+    },
+    "labels": {
+     "app.kubernetes.io/managed-by": "Helm"
+    },
+    "name": "koreconfigsa"
+   },
+   "type": "Opaque"
+  },
+  {
+   "apiVersion": "v1",
+   "data": {
+    "VECTOR_ZULU_JWT_SECRET": "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk",
+    "VECTOR_ZULU_LICK_KEY": "VG05MFRYbERhWEpqZFNSZlRtOTBUWGxOYjI1clpYa2s="
+   },
+   "kind": "Secret",
+   "metadata": {
+    "annotations": {},
+    "labels": {
+     "secrets-store.csi.k8s.io/managed": "true"
+    },
+    "name": "korenet-api-vector-zulu-credentials"
+   },
+   "type": "Opaque"
+  },
+  {
+   "apiVersion": "v1",
+   "data": {
+    "ACCOUNTS_ORCHESTRATOR_DB_CONNECTION_STRING": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9hY2NvdW50c19vcmNoZXN0cmF0b3I7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "AZURE_AD_CLIENT_ID": "Y2U3M2FmN2UtMmNiMC00YzNlLTlmYmUtMTNjNzJiOWQzMjg4",
+    "AZURE_AD_CLIENT_SECRET": "dzZUOFF+c3NsSFdZb2YxNWRyTkVjT3hLVHpIZ0g1VWttd3lEdmFXNg==",
+    "AZURE_AD_TENANT_ID": "YzQ0Njg1YmUtZmQwMS00NDMzLWEzYjYtYzQ2ZDNlMTFiODJj",
+    "AZURE_BLOB_CONNECTION_STRING": "RGVmYXVsdEVuZHBvaW50c1Byb3RvY29sPWh0dHBzO0VuZHBvaW50U3VmZml4PWNvcmUud2luZG93cy5uZXQ7QWNjb3VudE5hbWU9a29yZW5ldHNhc3RvYWdlO0FjY291bnRLZXk9MGN2MFNMVXNlOWdUK2gzbXJLSjYxdk9TZGJWeUVZVXlaS3pyejNabGVTOXM3cDhJczZuM3ZDV1lIRWtxeFo3NWxjbDdFUlBYTlhHNStBU3RlRGxraXc9PTtCbG9iRW5kcG9pbnQ9aHR0cHM6Ly9rb3JlbmV0c2FzdG9hZ2UuYmxvYi5jb3JlLndpbmRvd3MubmV0LztGaWxlRW5kcG9pbnQ9aHR0cHM6Ly9rb3JlbmV0c2FzdG9hZ2UuZmlsZS5jb3JlLndpbmRvd3MubmV0LztRdWV1ZUVuZHBvaW50PWh0dHBzOi8va29yZW5ldHNhc3RvYWdlLnF1ZXVlLmNvcmUud2luZG93cy5uZXQvO1RhYmxlRW5kcG9pbnQ9aHR0cHM6Ly9rb3JlbmV0c2FzdG9hZ2UudGFibGUuY29yZS53aW5kb3dzLm5ldC8=",
+    "AZURE_CLIENT_ID": "ODA2YWZmYmEtOTFjZi00MjdiLWI1YmQtMjQ0MmUyNGI0OTYx",
+    "AZURE_CLIENT_SECRET": "NjBSOFF+ME91OEJ2Wll4a2c5RXpfMXNDbVdUQjNiQTlKa1VJamFOLQ==",
+    "AZURE_KEYVAULT_URI": "aHR0cHM6Ly9rb3JlY29uZmlnc2EudmF1bHQuYXp1cmUubmV0",
+    "AZURE_POSTGRESQL_CONNECTION_STRING": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJlO1RydXN0IFNlcnZlciBDZXJ0aWZpY2F0ZT10cnVl",
+    "AZURE_SERVICEBUS_CONNECTION_STRING": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "AZURE_TENANT_ID": "YzQ0Njg1YmUtZmQwMS00NDMzLWEzYjYtYzQ2ZDNlMTFiODJj",
+    "Azure__Storage__ConnectionString": "RGVmYXVsdEVuZHBvaW50c1Byb3RvY29sPWh0dHBzO0VuZHBvaW50U3VmZml4PWNvcmUud2luZG93cy5uZXQ7QWNjb3VudE5hbWU9a29yZW5ldHNhc3RvYWdlO0FjY291bnRLZXk9MGN2MFNMVXNlOWdUK2gzbXJLSjYxdk9TZGJWeUVZVXlaS3pyejNabGVTOXM3cDhJczZuM3ZDV1lIRWtxeFo3NWxjbDdFUlBYTlhHNStBU3RlRGxraXc9PTtCbG9iRW5kcG9pbnQ9aHR0cHM6Ly9rb3JlbmV0c2FzdG9hZ2UuYmxvYi5jb3JlLndpbmRvd3MubmV0LztGaWxlRW5kcG9pbnQ9aHR0cHM6Ly9rb3JlbmV0c2FzdG9hZ2UuZmlsZS5jb3JlLndpbmRvd3MubmV0LztRdWV1ZUVuZHBvaW50PWh0dHBzOi8va29yZW5ldHNhc3RvYWdlLnF1ZXVlLmNvcmUud2luZG93cy5uZXQvO1RhYmxlRW5kcG9pbnQ9aHR0cHM6Ly9rb3JlbmV0c2FzdG9hZ2UudGFibGUuY29yZS53aW5kb3dzLm5ldC8=",
+    "BITCOIN_NODE_URL": "aHR0cHM6Ly9iaXRjb2luLW5vZGUua29yZW5ldC5jbG91ZDo4MzMy",
+    "BITCOIN_RPC_PASSWORD": "Yml0Y29pbjEyMw==",
+    "BITCOIN_RPC_USERNAME": "Yml0Y29pbg==",
+    "CARD_ORCHESTRATOR_DB_CONNECTION_STRING": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9jYXJkX29yY2hlc3RyYXRvcjtQb3J0PTU0MzI7VXNlcm5hbWU9YnJ5YW5hZG1pbjtQYXNzd29yZD1TIWV4eSFAIzEyMzQ1O1NzbCBNb2RlPVJlcXVpcmU7",
+    "CRM_API_KEY": "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk",
+    "CRM_PAYROLL_SERVICE_KEY": "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk",
+    "ConnectionStrings__AccountsOrchestratorDb": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9hY2NvdW50c19vcmNoZXN0cmF0b3I7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "ConnectionStrings__CardOrchestratorDb": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9jYXJkX29yY2hlc3RyYXRvcjtQb3J0PTU0MzI7VXNlcm5hbWU9YnJ5YW5hZG1pbjtQYXNzd29yZD1TIWV4eSFAIzEyMzQ1O1NzbCBNb2RlPVJlcXVpcmU7",
+    "ConnectionStrings__DefaultConnection": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJlO1RydXN0IFNlcnZlciBDZXJ0aWZpY2F0ZT10cnVl",
+    "ConnectionStrings__FabricDb": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9cG9zdGdyZXM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "ConnectionStrings__GenesisDb": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJlO1RydXN0IFNlcnZlciBDZXJ0aWZpY2F0ZT10cnVl",
+    "ConnectionStrings__KoreId": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "ConnectionStrings__KoreNetDb": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "ConnectionStrings__LedgerFinalityDb": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9cG9zdGdyZXM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "ConnectionStrings__PostgresConnection": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207UG9ydD01NDMyO0RhdGFiYXNlPWtvcmVuZXRfZmFicmljO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJl",
+    "ConnectionStrings__RabbitMQ": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "ConnectionStrings__ReadinessDb": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJlO1RydXN0IFNlcnZlciBDZXJ0aWZpY2F0ZT10cnVl",
+    "ConnectionStrings__Redis": "cmVkaXMta29yZW5ldC1janlyMjVwdm5ieGdtLnJlZGlzLmNhY2hlLndpbmRvd3MubmV0OjYzODAscGFzc3dvcmQ9VjBkeExWcldURlV4Wm1wV0d1eGtoY0lMWFY0ZlIyUVY1QXpDYUJvbGswOD0sc3NsPVRydWUsYWJvcnRDb25uZWN0PUZhbHNlLGNvbm5lY3RUaW1lb3V0PTE1MDAwLHN5bmNUaW1lb3V0PTE1MDAwLGFzeW5jVGltZW91dD0xNTAwMCxjb25uZWN0UmV0cnk9NSxrZWVwQWxpdmU9MzA=",
+    "ConnectionStrings__SentinelDb": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJlOw==",
+    "ConnectionStrings__ServiceBus": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "Cosmos__ConnectionString": "QWNjb3VudEVuZHBvaW50PWh0dHBzOi8va29yZW5ldC1ib25kcy1jb3Ntb3MuZG9jdW1lbnRzLmF6dXJlLmNvbTo0NDMvO0FjY291bnRLZXk9MnREbk1jbGdJd2U0VGw1cVdWOXlEQ0tHQnZwT1I5TEFVakxWeElMaXFQenN0dDVPd0pBZXhDV0hUZzVLVGR6UmZFRWVoWmRWYmJnOEFDRGJZQjBNdnc9PTs=",
+    "DB_CONNECTION_STRING": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9cG9zdGdyZXM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "Database__ConnectionString": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "ETHEREUM_INFURA_URL": "aHR0cHM6Ly9tYWlubmV0LmluZnVyYS5pby92My95b3VyLWluZnVyYS1rZXk=",
+    "ETHEREUM_PRIVATE_KEY": "OGYxZjlhM2YwOTRlYjE5NjBjMTVjYzNjOTgxZjM3NjRiMTc2NjFlYzg0NzI5NzJjZjBhYjM4OTM0OWZmNDZlZg==",
+    "Entra__Audience": "ODA2YWZmYmEtOTFjZi00MjdiLWI1YmQtMjQ0MmUyNGI0OTYx",
+    "Entra__TenantId": "YzQ0Njg1YmUtZmQwMS00NDMzLWEzYjYtYzQ2ZDNlMTFiODJj",
+    "Events__ServiceBus__ConnectionString": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "FABRIC_DB_CONNECTION_STRING": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9cG9zdGdyZXM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "FNB__CorporateAccountId": "NjMxOTM3ODkxNTU=",
+    "FNB__TreasuryAccountId": "NjI3OTIxNDIwOTU=",
+    "GENESIS_DB_CONNECTION_STRING": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJlO1RydXN0IFNlcnZlciBDZXJ0aWZpY2F0ZT10cnVl",
+    "INFURA_API_KEY": "ODBiMjQ1OTVhMWM3NGUwZTlkNjExYjIxOWE2NTc3OWE=",
+    "JPM-ACCOUNT-NAME": "S09SRU5FVCBQQVlNRU5UUyBMTEM=",
+    "JPM-ACCOUNT-NUMBER": "UExBQ0VIT0xERVItTkVFRFMtUkVBTC1WQUxVRQ==",
+    "JPM-ROUTING-NUMBER": "MDIxMDAwMDIx",
+    "JPM-SWIFT-CODE": "Q0hBU1VTMzM=",
+    "JWT-API-KEY": "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ==",
+    "JWT_SECRET_KEY": "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ==",
+    "JWT__SecretKey": "Tm90TXlDaXJjdXMtTm90TXlNb25rZXlz",
+    "KORE-LICK-HMAC-KEY": "S29yZU5ldC1ITUFDLU1hc3Rlci1LZXktMjAyNC1Qcm9kdWN0aW9uLVVuaXZlcnNhbA==",
+    "KORE-RELAYER-FEDERATION-KEYS": "MHg1YWQ3NTdlMGY4N2I2NDU1ZTk0ZDMwN2Q5YTIwZTFmMzJlNjEzYzZmNTgyY2U2NDA5ZGEzZjgxNzkyMGJmYzJjLDB4ZTQ4NzBjZGU3ZWM2NDM0MWNmODgwODM3ZjZkM2E0ZWZiMDU1YjdlOGQ0NzAyYzcwNzY1ZGE3NGIwM2M0YWEwNSwweDc1NWQyM2EyYzQxY2EwZGE1YWY4YzUzY2NlMzU0NGMyYjdhOTZlNjVlMjYzNWZhYWFjZjdjYmUxNzE0ZjgxNzY=",
+    "KORE-RELAYER-SUBMITTER-KEY": "MHhmMGJhMjNkYzA2YjAxN2RkNTIxODcyMWI5ZTBjNzcxNjI5MTI0ODFiMWZhMjFjMDY5YzhhMTQ4Y2VjYjQyYWNl",
+    "KORENATION_BASE_URL": "aHR0cHM6Ly9hcGkua29yZW5ldC5jbG91ZA==",
+    "KORENET_ADMIN_PASSWORD": "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk",
+    "KORENET_CRM_PG_CONNECTION_STRING": "cG9zdGdyZXNxbDovL2JyeWFuYWRtaW46UyUyMWV4eSUyMSU0MCUyMzEyMzQ1QGtvcmVuZXRwcm9nLnBvc3RncmVzLmRhdGFiYXNlLmF6dXJlLmNvbTo1NDMyL2tvcmVuZXRfY3Jt",
+    "KORENET_PG_CONNECTION_STRING": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207UG9ydD01NDMyO0RhdGFiYXNlPWtvcmVuZXRfZmFicmljO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJl",
+    "KORENET_SERVICE_SECRET": "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk",
+    "KORENET_SIGNING_KEY": "RUNCNkQxMEE0N0Q1NzgwNzM2RjYzOTc4OTQ2MkIxQzcxOERFMUU1QzdFNzYwMDRFODhFQkFERTYwNjY2MTIxMTY2RTQwNUEwNjhBNTVENEZCMEE1QzdFOTRDNTAxQzQ2QjkzNERGMzE5NjVFOUIwQjMxQjc5MTE2MDYyQzJBQTQ=",
+    "KORENOW_BASE_URL": "aHR0cHM6Ly9hcGkua29yZW5ldC5jbG91ZA==",
+    "KORE_LICK_HMAC_KEY": "VG05MFRYbERhWEpqZFNSZlRtOTBUWGxOYjI1clpYa2s=",
+    "KRAKEN_API_KEY": "WkdLNjJTTXI0dS9YMm4rbTU1M1FjSW5lRlhKc3pDbXRJdk9NZHdrb1NCdUxqdVFBMWFhTlNtbFFvZnFqWEpyLzRzK3E3bkcwY1duWlkrNFFmNFcreHc9PQ==",
+    "KRAKEN_API_SECRET": "ZEpvand1eWZITjZCK1N1RVhTQ0Q1YjBLaXMxMHgzclJ2cFZPUFp5TEN1OFQ2a1ZhVm8vaHBLS053dnJEQU4wRGZXR3ZKVVdtTHl2L2JwTnZoZ1VlVGc9PQ==",
+    "KRAKEN_DEPOSIT_ADDRESS": "MHg2ZGU5NjdmY2E0YjA1OTAwNzYxNGM4YmNiMmZiYzA0ZDNjNjgxYjI0",
+    "LEDGER_DB_CONNECTION_STRING": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJlOw==",
+    "MessageBus__ServiceBusConnectionString": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "MicrosoftGraph__ClientId": "ODA2YWZmYmEtOTFjZi00MjdiLWI1YmQtMjQ0MmUyNGI0OTYx",
+    "MicrosoftGraph__ClientSecret": "MWlUOFF+YmcuQmw4cmVQYVlFSllNZ25pcUxGRzhCMmVybDBlcGR2Ug==",
+    "MicrosoftGraph__TenantId": "YzQ0Njg1YmUtZmQwMS00NDMzLWEzYjYtYzQ2ZDNlMTFiODJj",
+    "OVEX_JWT_TOKEN": "ZGVmYXVsdC1vdmV4LXRva2Vu",
+    "PNR_SOVEREIGN_SIGNER_NAME": "QnJ5YW4gTWFpZGVu",
+    "PNR_SOVEREIGN_SIGNER_ROLE": "Q2hpZWYgRXhlY3V0aXZlIE9mZmljZXI=",
+    "POSTGRES_PASSWORD": "UyFleHkhQCMxMjM0NQ==",
+    "PostgresConnection": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207UG9ydD01NDMyO0RhdGFiYXNlPWtvcmVuZXRfZmFicmljO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJl",
+    "REDIS_CONNECTION_STRING": "cmVkaXMta29yZW5ldC1janlyMjVwdm5ieGdtLnJlZGlzLmNhY2hlLndpbmRvd3MubmV0OjYzODAscGFzc3dvcmQ9VjBkeExWcldURlV4Wm1wV0d1eGtoY0lMWFY0ZlIyUVY1QXpDYUJvbGswOD0sc3NsPVRydWUsYWJvcnRDb25uZWN0PUZhbHNlLGNvbm5lY3RUaW1lb3V0PTE1MDAwLHN5bmNUaW1lb3V0PTE1MDAwLGFzeW5jVGltZW91dD0xNTAwMCxjb25uZWN0UmV0cnk9NSxrZWVwQWxpdmU9MzA=",
+    "REDIS_PASSWORD": "U0xLbmdlR1hvRk5wRzNWcnY4OU9qaGQzTTQxQzFHYTRTQXpDYUw0bkxyST0=",
+    "Redis-ConnectionString": "cmVkaXMta29yZW5ldC1janlyMjVwdm5ieGdtLnJlZGlzLmNhY2hlLndpbmRvd3MubmV0OjYzODAscGFzc3dvcmQ9VjBkeExWcldURlV4Wm1wV0d1eGtoY0lMWFY0ZlIyUVY1QXpDYUJvbGswOD0sc3NsPVRydWUsYWJvcnRDb25uZWN0PUZhbHNlLGNvbm5lY3RUaW1lb3V0PTE1MDAwLHN5bmNUaW1lb3V0PTE1MDAwLGFzeW5jVGltZW91dD0xNTAwMCxjb25uZWN0UmV0cnk9NSxrZWVwQWxpdmU9MzA=",
+    "Redis__ConnectionString": "cmVkaXMta29yZW5ldC1janlyMjVwdm5ieGdtLnJlZGlzLmNhY2hlLndpbmRvd3MubmV0OjYzODAscGFzc3dvcmQ9VjBkeExWcldURlV4Wm1wV0d1eGtoY0lMWFY0ZlIyUVY1QXpDYUJvbGswOD0sc3NsPVRydWUsYWJvcnRDb25uZWN0PUZhbHNlLGNvbm5lY3RUaW1lb3V0PTE1MDAwLHN5bmNUaW1lb3V0PTE1MDAwLGFzeW5jVGltZW91dD0xNTAwMCxjb25uZWN0UmV0cnk9NSxrZWVwQWxpdmU9MzA=",
+    "SENTINEL_BASE_URL": "aHR0cHM6Ly9zZW50aW5lbC5rb3JlbmV0LmNsb3Vk",
+    "SERVICEBUS_CONNECTION_STRING": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "SERVICE_BUS_CONNECTION_STRING": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "SNIFFSNIFF_BASE_URL": "aHR0cHM6Ly9zbmlmZnNuaWZmLmtvcmVuZXQuY2xvdWQ=",
+    "SOVEREIGN_DB_CONNECTION_STRING": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJlOw==",
+    "ServiceBus-ConnectionString": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "ServiceBusConnectionString": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1rb3JlbmV0LWFwaS1ydWxlO1NoYXJlZEFjY2Vzc0tleT1DMCtobllHK293WUltVnFFbDg3OElYb1o0ZFJYY2V0R3YrQVNiTXdmTDRNPQ==",
+    "ServiceBus__ConnectionString": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "TRON_API_KEY": "cGxhY2Vob2xkZXItdHJvbi1hcGkta2V5",
+    "UNIVERSAL_LICK_HMAC_KEY": "VG05MFRYbERhWEpqZFNSZlRtOTBUWGxOYjI1clpYa2s=",
+    "abn-amro-portal-credentials-upload-token": "ODQzMTk3N2ItOTgxMi00MzE0LTkxMTYtOWE0NjEwMTljNzZj",
+    "appinsights-connection-string": "SW5zdHJ1bWVudGF0aW9uS2V5PQ==",
+    "azure-client-id": "NzFhYjJiOTItYTBjMS00YzY2LWEzYzctODY4ZGY5OWE4MjJi",
+    "azure-client-secret": "NjBSOFF+ME91OEJ2Wll4a2c5RXpfMXNDbVdUQjNiQTlKa1VJamFOLQ==",
+    "azure-managed-hsm-uri": "aHR0cHM6Ly9rb3JlbmV0LW1hbmFnZWQtaHNtLmF6dXJlLm5ldA==",
+    "azure-servicebus-bond-connection-string": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LWJvbmQtc2VydmljZWJ1cy5zZXJ2aWNlYnVzLndpbmRvd3MubmV0LztTaGFyZWRBY2Nlc3NLZXlOYW1lPVJvb3RNYW5hZ2VTaGFyZWRBY2Nlc3NLZXk7U2hhcmVkQWNjZXNzS2V5PUx6NTVtNnNDdHNMUW1MZFhVYkptK1JYcDZkTFFod2RsZitBU2JLVEErZ2M9",
+    "azure-servicebus-connection-string": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "azure-tenant-id": "YzQ0Njg1YmUtZmQwMS00NDMzLWEzYjYtYzQ2ZDNlMTFiODJj",
+    "azure-vault-uri": "aHR0cHM6Ly9rb3JlY29uZmlnc2EudmF1bHQuYXp1cmUubmV0",
+    "bank-fnb-client-id": "UkVQTEFDRV9NRQ==",
+    "bank-fnb-client-secret": "UkVQTEFDRV9NRQ==",
+    "bank-onboarding-db-connection-string": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJlOw==",
+    "bot-secret-admiral-togo": "WHRIOFF+c3NBYmt6V2t4a2RzVXgtZmQ1VHh4UkouZEJ1aG1BUmNFbQ==",
+    "bot-secret-admiraltogo": "WHRIOFF+c3NBYmt6V2t4a2RzVXgtZmQ1VHh4UkouZEJ1aG1BUmNFbQ==",
+    "bot-secret-ananzi": "fkdwOFF+OUdiUlNWVXJLYlkwMzZ0Y0JrYWNoMmQ2VEZYcXJ5WWNaUA==",
+    "bot-secret-anna": "OHIxOFF+ZlNDQUFvLVVaY05YemlYUGNTdURTZlZOaTM3bGxTbmJjSg==",
+    "bot-secret-benjii": "STR1OFF+Y1BPZ3VlMnRwM3NjNkF1dGxGdk9HWFlyalIxVXg1Q2JOMg==",
+    "bot-secret-bob-the-builder": "MVRpOFF+aUNGQldRME82V291cFFFSFBjN09JSUxjdXIwLmhhSWEwcg==",
+    "bot-secret-bobthebuilder": "MVRpOFF+aUNGQldRME82V291cFFFSFBjN09JSUxjdXIwLmhhSWEwcg==",
+    "bot-secret-bryan-fury": "aDh6OFF+UGtFVkF2TFpCcDhSMGtSUk5aeUpYYkxKMG82MFZuYmFGZg==",
+    "bot-secret-bryanfury": "aDh6OFF+UGtFVkF2TFpCcDhSMGtSUk5aeUpYYkxKMG82MFZuYmFGZg==",
+    "bot-secret-bunny": "TWRYOFF+b2VGY3VoZ1BYZHpwUjBjdGhFaGl1cGguZFFkbEM4bGJyTg==",
+    "bot-secret-captain-balto": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-captain-benton": "ZWVGOFF+b2trQVBaaThzRUxHcWl2Y0FiSHU5bHV4V05iekJ0MWE4eA==",
+    "bot-secret-captainbalto": "S0dSOFF+R1U5Y2xCLl9nNVJEckNIRmcyLTdiTXNCblZKc0RibmFUSg==",
+    "bot-secret-captainbenton": "ZWVGOFF+b2trQVBaaThzRUxHcWl2Y0FiSHU5bHV4V05iekJ0MWE4eA==",
+    "bot-secret-copilot-prime": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-copilotprime": "d0NyOFF+SVJlM09uOXhoSWhsYzAzSVVkRHNlMm9sQmVLakM1cWF3dA==",
+    "bot-secret-emperor-satoshi": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-eternal-dragon-kingdom": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-eternaldragonkingdom": "SU5TOFF+V0tkS3pXR1FTNk8uSWdIb2gxTTI3anlFR0hWeHhWd2RnMw==",
+    "bot-secret-frontliners": "MVVROFF+aUpyTnhBY1htVmhrV0lyNTVEeXNWV0ctREFiSkRYc2FEWg==",
+    "bot-secret-general-benjii": "YXpwOFF+dWdhb2JEM2phZzhUWjRuZUF5QzY0Z3luM1Q1WU5UaWFnOQ==",
+    "bot-secret-generalbenjii": "YXpwOFF+dWdhb2JEM2phZzhUWjRuZUF5QzY0Z3luM1Q1WU5UaWFnOQ==",
+    "bot-secret-hachiko": "Z342OFF+Y0pxYTRpODNuMndzNE5leU1yd0FoSFF6amhZTlBzNmNmNA==",
+    "bot-secret-hardkore-team": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-hardkoreteam": "LkltOFF+SEozYnZpNzhiSFBLUGRtRlFLYlJEdnFJMm5TbXc0WGEwQg==",
+    "bot-secret-hummingbird": "M21zOFF+a1p6bkhyTWFiV0xLbGYydmhFb1VkTW5ndWdZUUNvdmNsMA==",
+    "bot-secret-inspector-gadget": "VTVrOFF+dEs3TkNRdlIxX1JuTE9hS1VpMVR1VmpsMHRZbVJmYWNvRw==",
+    "bot-secret-inspectorgadget": "VTVrOFF+dEs3TkNRdlIxX1JuTE9hS1VpMVR1VmpsMHRZbVJmYWNvRw==",
+    "bot-secret-invisible-force": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-invisible-hand": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-king-kong": "aC0zOFF+UWdZaG5NMzBHVnF0NWlQQVZKQ0JpSEpDX3FpSzFhc2Rkbg==",
+    "bot-secret-kingkong": "aC0zOFF+UWdZaG5NMzBHVnF0NWlQQVZKQ0JpSEpDX3FpSzFhc2Rkbg==",
+    "bot-secret-koredoctor": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-korehq": "NEJZOFF+SXhGX1RuZVMtcFpZU3pXTm9PNld1NXp2YnJIcGpCMmI0fg==",
+    "bot-secret-koremesh": "UzFoOFF+b013Zy5fY3JBQnY0VXNlOGpoTTkzWmtraVlPSHVwY2FfTQ==",
+    "bot-secret-korenet-fleet": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-korenetfleet": "cExROFF+eURuSGNJc3JJZzlaOGVtTG9MVnBsZU4ydzFnUEZacmFmMQ==",
+    "bot-secret-krypto": "REdHOFF+WWQtMHN4R19hUTZtLjZwdWtyeF92T2pGLWhuT1pidmFXTg==",
+    "bot-secret-lex": "WFFyOFF+M2IuSnJ6U1p5NlpjdWdkZmVWLnJyNnVsUDFTSUIwb2M0SQ==",
+    "bot-secret-livinci": "VVRZOFF+ekM0TG9zTkZqejRPWllHS3B1NUV2MXVtTUFhOTBoVGMuZQ==",
+    "bot-secret-livinci-codex": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-livincicodex": "Zm4zOFF+alIueW1CMVE4SGNGRDVaaHpWcnk2YmZpQS5RWXRKd2NXQQ==",
+    "bot-secret-lord-vader": "RTRuOFF+SVJySm1hT2ZGLld+ejNMSUMzNUtmVTY3LU9rRUx2RWFjUA==",
+    "bot-secret-lordvader": "RTRuOFF+SVJySm1hT2ZGLld+ejNMSUMzNUtmVTY3LU9rRUx2RWFjUA==",
+    "bot-secret-mass": "Z192OFF+SUE0bGZ6NzlQVnBnfjhzSk5KNGxnWUsteFc5RXh3Q2JWMQ==",
+    "bot-secret-morrison": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-quantum-satellite-mesh": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-quantumsatellitemesh": "eHFIOFF+UVIyRzlRZGp4WGV0eUhTLXVXajZXfnpnbkpiQzc1bWI4Lg==",
+    "bot-secret-sentinel": "ZVZEOFF+ZzhEdVhwRk8xRXh1d2pRZ2JUZTRmLVVXWTRiay42ZWF4dA==",
+    "bot-secret-sniff-sniff": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-sniffsniff": "eldtOFF+SHUuNn5GYllZcmk0d1htdkg0VHBWclluWVN0eXE2MmJqcQ==",
+    "bot-secret-sovereign-cloud": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-sovereigncloud": "Y1VqOFF+NnhZaU4yRWVucjRwM3d3Yi0zMDhXZWVjX0J3R3NrTGFMZw==",
+    "bot-secret-the-commander": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ=",
+    "bot-secret-the-dominatrix": "Yk5jOFF+ckkxWFk0Rk53M3hFVWgxVTI0elFwbGhfSXBvcVpjVWR4OQ==",
+    "bot-secret-the-jurist": "bXpMOFF+dUVIOGpFblRNUzZGSUF0fjNtNUItRVhrVDlVX1dnemFVbQ==",
+    "bot-secret-the-oracle": "R34uOFF+U0pZMmpSZnJKV0FPMC1oR1FBdWNCLkozRHp5NTZrWWNaQg==",
+    "bot-secret-the-scribe": "MjdjOFF+dTh1ei41eEMxU0poZnhxLnZ0SnJwa1hmMkdaMTY1eWNFSQ==",
+    "bot-secret-the-tart": "LnNKOFF+aGhvdUlVVkJUa0Z6NFFtb2ZrQ3NpQy10N0JJVkJQWGJ0Qg==",
+    "bot-secret-thecommander": "a3lQOFF+SlM0cTYyU3IzVDVPLXAubVRiUUsxNUYwYkJGa0F0amIxUA==",
+    "bot-secret-thedominatrix": "Yk5jOFF+ckkxWFk0Rk53M3hFVWgxVTI0elFwbGhfSXBvcVpjVWR4OQ==",
+    "bot-secret-thejurist": "bXpMOFF+dUVIOGpFblRNUzZGSUF0fjNtNUItRVhrVDlVX1dnemFVbQ==",
+    "bot-secret-theoracle": "R34uOFF+U0pZMmpSZnJKV0FPMC1oR1FBdWNCLkozRHp5NTZrWWNaQg==",
+    "bot-secret-thescribe": "MjdjOFF+dTh1ei41eEMxU0poZnhxLnZ0SnJwa1hmMkdaMTY1eWNFSQ==",
+    "bot-secret-thetart": "LnNKOFF+aGhvdUlVVkJUa0Z6NFFtb2ZrQ3NpQy10N0JJVkJQWGJ0Qg==",
+    "bot-secret-tokoloshe": "Mm1UOFF+RU05VlhlMEVqQnJneGJFUFVNU1BOcUNkX3Y0OFBnOWJHbg==",
+    "controlcenter-auth-token": "a29yZW5ldC1jb250cm9sLWNlbnRlci10b2tlbi12Nw==",
+    "database-connection-string": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "ecb-regulatory-credentials-upload-token": "NzA0NTAyZjYtMTVlZi00YjE5LWIzOGItOGY5Y2QzZWRmNzk4",
+    "encryption-key": "UzI5eVpVNWxkQzFGYm5SbGNuQnlhWE5sTFVWdVkzSjVjSFJwYjI0dFMyVjVMVEl3TWpRPQ==",
+    "fabricdb-connection-string": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9cG9zdGdyZXM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2wgTW9kZT1SZXF1aXJlOw==",
+    "fnb-portal-credentials-upload-token": "NjAxYTliY2YtN2YwYi00OTU4LWFhNWUtYTViNGZhMTljN2Yw",
+    "jwt-key": "",
+    "jwt-secret": "a29yZW5ldC1KV1QtU2VjcmV0LUtleS0yMDI0LVByb2R1Y3Rpb24tR3JhZGU=",
+    "jwt-secret-key": "a29yZW5ldC1KV1QtU2VjcmV0LUtleS0yMDI0LVByb2R1Y3Rpb24tR3JhZGU=",
+    "korechain-deployer-key": "ODg4MzhlMjMzNjEyZjBmODRhYTM1ZDIxMGYyNWM0NjkxY2UwOWQ5MmQ2MjI5MzFlMGExM2QxZDY0NjFlZGQwNQ==",
+    "korevault-hmac-key": "S29yZVZhdWx0LUhNQUMtS2V5LTIwMjQtUHJvZHVjdGlvbg==",
+    "korevault-jwt-secret": "S29yZVZhdWx0LUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbg==",
+    "krpt-servicebus-secret": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "ledger-finality-db-connection": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207UG9ydD01NDMyO0RhdGFiYXNlPWtvcmVuZXRfbGVkZ2VyX2ZpbmFsaXR5O1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTc2xNb2RlPVJlcXVpcmU7VHJ1c3RTZXJ2ZXJDZXJ0aWZpY2F0ZT10cnVl",
+    "lick-hmac-key": "QWIvL1IrUUxDbWJCY0lQc0hvQjFwYTdpUHZyT3B1N3hMTlBmc1EyYlNxTT0=",
+    "lick-secret-key": "S29yZU5ldC1ITUFDLU1hc3Rlci1LZXktMjAyNC1Qcm9kdWN0aW9uLVVuaXZlcnNhbA==",
+    "microsoft-fabric-sql-endpoint-server": "eDJjdW5yYWI3dXp1amk1d3lyd3Q0ZW55ZnEteW1qaDU1bGZzM25lZmRwaTRveXp4NDY1Z3UuZGF0YXdhcmVob3VzZS5mYWJyaWMubWljcm9zb2Z0LmNvbQ==",
+    "microsoft-fabric-warehouse-name": "S29yZU5ldExha2Vob3VzZQ==",
+    "msteams-bot-app-id": "cGxhY2Vob2xkZXItbXN0ZWFtcy1hcHAtaWQ=",
+    "msteams-bot-app-password": "LXJJOFF+UHFnTTB1Z1BRam1pVDh5aUhYZ0RnRUlGQUxYTUxqeGFJQw==",
+    "paylockx-api-key": "eW91ci1wYXlsb2NreC1hcGkta2V5",
+    "postgres-connection-string": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207UG9ydD01NDMyO0RhdGFiYXNlPWtvcmVuZXRfZmFicmljO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJl",
+    "postgres-password": "UyFleHkhQCMxMjM0NQ==",
+    "postgresConnectionString": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207UG9ydD01NDMyO0RhdGFiYXNlPWtvcmVuZXRfZmFicmljO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJl",
+    "redis-connection-string": "cmVkaXMta29yZW5ldC1janlyMjVwdm5ieGdtLnJlZGlzLmNhY2hlLndpbmRvd3MubmV0OjYzODAscGFzc3dvcmQ9VjBkeExWcldURlV4Wm1wV0d1eGtoY0lMWFY0ZlIyUVY1QXpDYUJvbGswOD0sc3NsPVRydWUsYWJvcnRDb25uZWN0PUZhbHNlLGNvbm5lY3RUaW1lb3V0PTE1MDAwLHN5bmNUaW1lb3V0PTE1MDAwLGFzeW5jVGltZW91dD0xNTAwMCxjb25uZWN0UmV0cnk9NSxrZWVwQWxpdmU9MzA=",
+    "redis-password": "U0xLbmdlR1hvRk5wRzNWcnY4OU9qaGQzTTQxQzFHYTRTQXpDYUw0bkxyST0=",
+    "sentinel-bearer-token": "ZVZEOFF+ZzhEdVhwRk8xRXh1d2pRZ2JUZTRmLVVXWTRiay42ZWF4dA==",
+    "servicebus-connection-string": "RW5kcG9pbnQ9c2I6Ly9rb3JlbmV0LXNlcnZpY2VidXMuc2VydmljZWJ1cy53aW5kb3dzLm5ldC87U2hhcmVkQWNjZXNzS2V5TmFtZT1Sb290TWFuYWdlU2hhcmVkQWNjZXNzS2V5O1NoYXJlZEFjY2Vzc0tleT1ZMy9YNytrWE1PZkV4VkJub1N1M1laV1Z5Nm9lTy9ISWgrQVNiRUdQTkRzPQ==",
+    "sql-connection-string": "SG9zdD1rb3JlbmV0cHJvZy5wb3N0Z3Jlcy5kYXRhYmFzZS5henVyZS5jb207RGF0YWJhc2U9a29yZW5ldF9mYWJyaWM7UG9ydD01NDMyO1VzZXJuYW1lPWJyeWFuYWRtaW47UGFzc3dvcmQ9UyFleHkhQCMxMjM0NTtTU0wgTW9kZT1SZXF1aXJlOw==",
+    "standard-bank-portal-credentials-upload-token": "bFVTRHhNS1ZNZmNWeUw2eWFNOEt5a1VVREFLN0xVMWhaRmdIZ3h1bFFqTlphUlV0",
+    "storage-connection-string": "RGVmYXVsdEVuZHBvaW50c1Byb3RvY29sPWh0dHBzO0VuZHBvaW50U3VmZml4PWNvcmUud2luZG93cy5uZXQ7QWNjb3VudE5hbWU9a29yZW5ldHNhc3RvYWdlO0FjY291bnRLZXk9MGN2MFNMVXNlOWdUK2gzbXJLSjYxdk9TZGJWeUVZVXlaS3pyejNabGVTOXM3cDhJczZuM3ZDV1lIRWtxeFo3NWxjbDdFUlBYTlhHNStBU3RlRGxraXc9PTtCbG9iRW5kcG9pbnQ9aHR0cHM6Ly9rb3JlbmV0c2FzdG9hZ2UuYmxvYi5jb3JlLndpbmRvd3MubmV0LztGaWxlRW5kcG9pbnQ9aHR0cHM6Ly9rb3JlbmV0c2FzdG9hZ2UuZmlsZS5jb3JlLndpbmRvd3MubmV0LztRdWV1ZUVuZHBvaW50PWh0dHBzOi8va29yZW5ldHNhc3RvYWdlLnF1ZXVlLmNvcmUud2luZG93cy5uZXQvO1RhYmxlRW5kcG9pbnQ9aHR0cHM6Ly9rb3JlbmV0c2FzdG9hZ2UudGFibGUuY29yZS53aW5kb3dzLm5ldC8=",
+    "swift-gpi-api-key": "cGxhY2Vob2xkZXItbm90LWNvbmZpZ3VyZWQ="
+   },
+   "kind": "Secret",
+   "metadata": {
+    "annotations": {
+     "argocd.argoproj.io/sync-options": "Prune=false",
+     "meta.helm.sh/release-name": "korenet-akskoreneet",
+     "meta.helm.sh/release-namespace": "korenet"
+    },
+    "labels": {
+     "app.kubernetes.io/managed-by": "Helm"
+    },
+    "name": "korenet-secrets"
+   },
+   "type": "Opaque"
+  }
+ ]
+}

@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 
@@ -21,7 +20,10 @@ public sealed class PostgresOracleProvenanceStore(IConfiguration configuration) 
     {
         if (string.IsNullOrWhiteSpace(dataId)) throw new ArgumentException("dataId is required", nameof(dataId));
         var connectionString = configuration.GetConnectionString("GenesisDb")
+            ?? configuration.GetConnectionString("FabricSqlDb")
             ?? configuration.GetConnectionString("PostgresConnection")
+            ?? configuration["KORENET_SQL_CONNECTION_STRING"]
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"]
             ?? configuration["KORENET_PG_CONNECTION_STRING"]
             ?? configuration["POSTGRES_CONNECTION_STRING"];
         if (string.IsNullOrWhiteSpace(connectionString)) throw new OracleProviderException("Genesis provenance database is not configured");

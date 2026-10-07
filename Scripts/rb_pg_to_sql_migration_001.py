@@ -42,6 +42,7 @@ import hashlib
 import itertools
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -96,6 +97,10 @@ SETTLEMENT_STATE_WITH_ACK = {
     "SETTLED_INTERNAL": "FINAL",
     "ACKNOWLEDGED": "ACKNOWLEDGED",
 }
+
+_UUID_RE = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 
 def fail(message: str) -> None:
@@ -183,6 +188,42 @@ DOMAIN_MIGRATIONS = {
                 "charge_bearer": "SHA",
                 "status": "MIGRATED",
                 "created_by": "pg-sql-migration",
+            },
+            "computed": {"correlation_id": "correlation_fallback"},
+        },
+        # Escrow-dispatched instructions are the real parents of the
+        # settlement.payment rows whose instruction_id/uetr never reached
+        # railsync.canonical_payment (BANK-LEG-*, DDMM-pattern internal and
+        # INTERNAL-JOINT-ESCROW refs). Migrating them as payment_instructions
+        # keeps the settlements' instruction_pk resolvable via the uetr keymap.
+        {
+            "source": "public.EscrowSettlements",
+            "target": "payments.payment_instructions",
+            "naturalKey": ["idempotency_key"],
+            "candidates": {
+                "idempotency_key": ["EscrowId"],
+                "uetr": ["Uetr"],
+                "end_to_end_id": ["Uetr"],
+                "instruction_id": ["BankInstructionReference"],
+                "external_reference": ["ClientPortalRef"],
+                "provider_reference": ["TreasuryHoldId"],
+                "status": ["FinalStatus"],
+                "amount": ["Amount"],
+                "currency": ["Currency"],
+                "creditor_name": ["BeneficiaryAccountName"],
+                "creditor_account": ["BeneficiaryAccountNumber"],
+                "creditor_bic": ["BeneficiaryRoutingNumber"],
+                "remittance_information": ["Purpose"],
+                "value_date": ["CompletedAt"],
+                "created_at": ["CreatedAt"],
+                "created_by": ["TreasurySignerName"],
+            },
+            "literals": {
+                "instruction_type": "ESCROW",
+                "tier": "UNCLASSIFIED",
+                "charge_bearer": "SHA",
+                "debtor_name": "KoreNet Treasury Escrow",
+                "source_system": "public.EscrowSettlements",
             },
             "computed": {"correlation_id": "correlation_fallback"},
         },
@@ -558,7 +599,14 @@ def resolve_map(spec: dict, src_cols: dict, tgt_cols: dict):
     mapping, literals, computed, gaps = {}, {}, {}, []
     renames = spec.get("candidates", {})
     for tcol, meta in tgt_cols.items():
-        if meta["identity"] or tcol.endswith(IDENTITY_SUFFIX):
+        if meta["identity"]:
+            continue
+        # _pk heuristic marks surrogate identity cols; a spec that explicitly
+        # declares a computed/literal remap for the column means to WRITE it
+        # (e.g. instruction_pk FK on settlement.settlements) — never skip those.
+        if (tcol.endswith(IDENTITY_SUFFIX)
+                and tcol not in spec.get("computed", {})
+                and tcol not in spec.get("literals", {})):
             continue
         src = None
         for cand in renames.get(tcol, []):
@@ -589,6 +637,11 @@ def to_param(value, tgt_meta, col, exceptions, row_id):
     """Convert a psycopg2 value for a pyodbc parameter. Float-sourced money is
     preserved via exact repr and reported — A42: never silently re-round."""
     if value is None:
+        return None
+    if value == "" and tgt_meta.get("nullable"):
+        # Source "" means "absent"; writing it into a nullable column both
+        # stores a phantom value and trips same-value CHECK guards like
+        # provider_ref/external_ref_not_internal.
         return None
     if isinstance(value, float):
         if tgt_meta.get("type") in MONEY_TYPES:
@@ -702,11 +755,17 @@ def _flush(sql_conn, tgt_schema, tgt_table, tcols_order, insert_rows, result):
     marks = ", ".join("?" for _ in tcols_order)
     sql = f"INSERT INTO [{tgt_schema}].[{tgt_table}] ({col_list}) VALUES ({marks})"
     ins_cur = sql_conn.cursor()
+    # fast_executemany stays OFF: its bulk path infers parameter types from the
+    # first row and mis-binds datetimeoffset/date mixes (observed as a phantom
+    # 22008 Datetime field overflow on rows that insert cleanly one-by-one).
+    # Plain executemany is slower but binds correctly.
     try:
-        ins_cur.fast_executemany = True
-    except Exception:
-        pass
-    ins_cur.executemany(sql, insert_rows)
+        ins_cur.executemany(sql, insert_rows)
+    except Exception as e:
+        ins_cur.close()
+        raise RuntimeError(
+            f"insert into {tgt_schema}.{tgt_table} failed on batch of "
+            f"{len(insert_rows)} rows: {e}") from e
     ins_cur.close()
     result["inserted"] += len(insert_rows)
     insert_rows.clear()
@@ -880,9 +939,25 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
                 out[pk["column"]] = new_pk
 
             if is_settlement:
-                # instruction_pk via canonical_payment uetr -> payment_instructions
+                # instruction_pk via canonical_payment uetr -> payment_instructions;
+                # internal escrow-dispatched settlements carry the instruction's
+                # UETR in end_to_end_id instead (uetr is NULL there). The target
+                # uetr column is nvarchar(36) (ISO width), so over-length
+                # internal UETRs are stored truncated there but intact in
+                # end_to_end_id — try both maps against both source values.
+                pi_uetr = ctx["keymaps"].get("payments.payment_instructions", {})
+                pi_e2e = ctx["keymaps"].get(
+                    "payments.payment_instructions_by_e2e", {})
                 uetr = str(row.get("uetr") or "")
-                ins_pk = ctx["keymaps"].get("payments.payment_instructions", {}).get((uetr,))
+                e2e = str(row.get("end_to_end_id") or "")
+                ins_pk = None
+                for k in (uetr, e2e):
+                    if not k:
+                        continue
+                    ins_pk = pi_uetr.get((k,)) or pi_e2e.get((k,))
+                    if ins_pk is not None:
+                        break
+                uetr = uetr or e2e
                 out["instruction_pk"] = ins_pk
                 if ins_pk is None:
                     exceptions.append({
@@ -890,14 +965,18 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
                         "type": "PARENT_UNRESOLVED",
                         "detail": f"no migrated payment_instructions row for uetr {uetr}"})
                     continue
-                # acknowledgement via bank_ack payment_id/uetr ->
-                # bank_acknowledgements (uetr-keyed map built in main)
+                # acknowledgement via bank_ack -> bank_acknowledgements.
+                # bank_ack carries no uetr column; the spec resolves uetr to
+                # payment_id, so the map is keyed on the child's own id —
+                # uetr/end_to_end_id remain fallbacks for rail-keyed acks.
                 ack_by_uetr = ctx["keymaps"].get(
                     "settlement.bank_acknowledgements_by_uetr", {})
-                ack_pk = ack_by_uetr.get(uetr) if uetr else None
+                ack_rec = (ack_by_uetr.get(str(row.get("id")))
+                           or (ack_by_uetr.get(uetr) if uetr else None))
+                ack_pk = ack_rec[0] if ack_rec else None
                 out["acknowledgement_pk"] = ack_pk
                 src_state = str(row.get("current_state") or row.get("status") or "").upper()
-                if ack_pk is not None:
+                if ack_rec is not None and not ack_rec[1]:
                     out["state"] = SETTLEMENT_STATE_WITH_ACK.get(src_state, "ACKNOWLEDGED")
                     if out["state"] == "FINAL" and out.get("became_final_at") is None:
                         out["became_final_at"] = row.get("created_at") or datetime.now(timezone.utc)
@@ -905,12 +984,15 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
                     mapped = SETTLEMENT_STATE_FALLBACK.get(src_state, "PENDING")
                     out["state"] = mapped
                     if src_state in ("SETTLED", "SETTLED_INTERNAL"):
+                        kind = ("with only an internally generated "
+                                "acknowledgement" if ack_rec is not None
+                                else "without linked bank acknowledgement")
                         exceptions.append({
                             "row": str(row.get("id")), "column": "state",
                             "type": "DATA_QUALITY",
-                            "detail": f"source claimed {src_state} without linked "
-                                      "bank acknowledgement; migrated as SUBMITTED "
-                                      "(target forbids FINAL without evidence)"})
+                            "detail": f"source claimed {src_state} {kind}; "
+                                      "migrated as SUBMITTED (target requires "
+                                      "external bank evidence for FINAL)"})
 
             # required-field guard — a NULL in a NOT NULL no-default target
             # column must fail closed per row (auditable), never abort the
@@ -995,29 +1077,186 @@ def row_id(row):
     return str(row.get("id") or row.get("statement_id") or sha256(row)[:12])
 
 
+def _canon_val(v):
+    """Cross-driver value normalisation for reconciliation digests. psycopg2
+    and pyodbc serialise the same stored value differently (tz-aware vs naive
+    datetimes, bit->bool, numeric scale, uuid casing); compare the stored
+    value, not the driver's repr of it."""
+    if v is None:
+        # sentinel keeps row tuples sortable alongside strings without
+        # colliding with real values
+        return "\x00"
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    if isinstance(v, datetime):
+        if v.tzinfo is not None:
+            v = v.astimezone(timezone.utc).replace(tzinfo=None)
+        return v.isoformat()
+    if isinstance(v, date):
+        return v.isoformat()
+    if isinstance(v, Decimal):
+        return format(v.normalize(), "f")
+    if isinstance(v, float):
+        return format(Decimal(str(v)).normalize(), "f")
+    if isinstance(v, (bytes, bytearray, memoryview)):
+        return bytes(v).hex()
+    s = str(v)
+    # uuid representation is case-insensitive across drivers
+    if _UUID_RE.match(s):
+        return s.lower()
+    return s
+
+
 def canonical_digest(pg_conn, sql_conn, spec, resolved):
-    """Reconciliation digest: canonical sha256 over mapped columns, both sides."""
+    """Reconciliation digest: canonical sha256 over mapped columns, both
+    sides. Multi-source targets (payment_instructions is fed by both
+    canonical_payment and EscrowSettlements) are filtered to this spec's
+    natural keys, else every spec digests the union and mismatches."""
     src_schema, src_table = spec["source"].split(".", 1)
     tgt_schema, tgt_table = spec["target"].split(".", 1)
     mapping = resolved[0]
-    scols = [mapping[c] for c in sorted(mapping)]
+    tcols = [c for c in sorted(mapping)]
+    scols = [mapping[c] for c in tcols]
+    tgt_meta = sql_columns(sql_conn, tgt_schema, tgt_table)
     with pg_conn.cursor() as cur:
         cur.execute(f'SELECT {", ".join(chr(34)+c+chr(34) for c in scols)} '
                     f'FROM "{src_schema}"."{src_table}" ORDER BY 1')
-        src_rows = [tuple(str(v) for v in r) for r in cur.fetchall()]
-    tcols = [c for c in sorted(mapping)]
+        src_rows = [tuple(r) for r in cur.fetchall()]
     cur = sql_conn.cursor()
-    cur.execute(f"SELECT {', '.join('[' + c + ']' for c in tcols)} "
+    # datetimeoffset comes back as undecodable -155 bytes in this driver
+    # build; read it as datetime2 server-side instead (instant preserved)
+    sel_t = [f"CONVERT(datetime2(6), [{c}])" if tgt_meta.get(c, {}).get("type")
+             == "datetimeoffset" else f"[{c}]" for c in tcols]
+    # extra columns needed for subset filtering but not part of the compared
+    # mapping (computed NKs, provenance hash) — appended, then stripped
+    nks = spec.get("naturalKey") or []
+    extra = [nk for nk in nks if nk not in mapping and nk in tgt_meta]
+    have_prov = "source_sha256" in tgt_meta
+    if have_prov:
+        extra.append("source_sha256")
+    sel_t = sel_t + [f"[{c}]" for c in extra]
+    cur.execute(f"SELECT {', '.join(sel_t)} "
                 f"FROM [{tgt_schema}].[{tgt_table}] ORDER BY 1")
-    tgt_rows = [tuple(str(v) for v in r) for r in cur.fetchall()]
+    tgt_rows = [tuple(r) for r in cur.fetchall()]
+    nk_pos = {nk: (tcols.index(nk) if nk in mapping
+                   else len(tcols) + extra.index(nk)) for nk in nks}
+
+    if nks and all(nk in nk_pos for nk in nks) \
+            and all(nk in mapping for nk in nks):
+        nk_src_cols = [mapping[nk] for nk in nks]
+        nk_ml = [tgt_meta.get(nk, {}).get("max_length") or 0 for nk in nks]
+        with pg_conn.cursor() as cur:
+            cur.execute("SELECT " + ", ".join(f'"{c}"' for c in nk_src_cols)
+                        + f' FROM "{src_schema}"."{src_table}"')
+            src_nk = {
+                tuple(str(v)[:ml] if ml > 0 and isinstance(v, str)
+                      else str(v) for v, ml in zip(r, nk_ml))
+                for r in cur.fetchall()}
+        tgt_rows = [r for r in tgt_rows
+                    if tuple(str(r[nk_pos[nk]]) if r[nk_pos[nk]] is not None
+                             else "None" for nk in nks) in src_nk]
+    elif nks and all(nk in nk_pos for nk in nks):
+        # NK columns are computed — materialise each source row through the
+        # same code path the insert used and extract the NK values
+        nk_ml = {nk: tgt_meta.get(nk, {}).get("max_length") or 0
+                 for nk in nks}
+        cur = pg_conn.cursor()
+        cur.execute(f'SELECT * FROM "{src_schema}"."{src_table}"')
+        cn = [d[0] for d in cur.description]
+        ctx_stub = {"keymaps": {}, "target_meta": {}}
+        src_nk = set()
+        for r in cur.fetchall():
+            out = materialise(spec, dict(zip(cn, r)), resolved,
+                              tgt_meta, ctx_stub, [])
+            nk = []
+            for c in nks:
+                v = out.get(c)
+                ml = nk_ml[c]
+                if isinstance(v, str) and ml > 0:
+                    v = v[:ml]
+                nk.append(str(v) if v is not None else "None")
+            src_nk.add(tuple(nk))
+        cur.close()
+        tgt_rows = [r for r in tgt_rows
+                    if tuple(str(r[nk_pos[nk]]) if r[nk_pos[nk]] is not None
+                             else "None" for nk in nks) in src_nk]
+    if extra:
+        tgt_rows = [r[:len(tcols)] for r in tgt_rows]
+
+    # source side: apply the same stored-form transforms the insert applied
+    # (nullable "" -> NULL, max-length truncation), then normalise both sides
+    src_norm = []
+    for r in src_rows:
+        vals = []
+        for i, v in enumerate(r):
+            meta = tgt_meta.get(tcols[i], {})
+            if v == "" and meta.get("nullable"):
+                v = None
+            elif isinstance(v, str):
+                ml = meta.get("max_length")
+                if ml and ml > 0 and len(v) > ml:
+                    v = v[:ml]
+            if meta.get("type") == "date" and isinstance(v, datetime):
+                # a timestamp landing in a date column stores its date part
+                v = v.astimezone(timezone.utc).date() if v.tzinfo else v.date()
+            vals.append(_canon_val(v))
+        src_norm.append(tuple(vals))
+    tgt_norm = [tuple(_canon_val(v) for v in r) for r in tgt_rows]
+    src_norm.sort()
+    tgt_norm.sort()
     return {
-        "sourceRows": len(src_rows), "targetRows": len(tgt_rows),
-        "sourceSha256": hashlib.sha256(canonical(src_rows)).hexdigest(),
-        "targetSha256": hashlib.sha256(canonical(tgt_rows)).hexdigest(),
-        "match": len(src_rows) == len(tgt_rows)
-                 and hashlib.sha256(canonical(src_rows)).hexdigest()
-                 == hashlib.sha256(canonical(tgt_rows)).hexdigest(),
+        "sourceRows": len(src_norm), "targetRows": len(tgt_norm),
+        "sourceSha256": hashlib.sha256(canonical(src_norm)).hexdigest(),
+        "targetSha256": hashlib.sha256(canonical(tgt_norm)).hexdigest(),
+        "match": len(src_norm) == len(tgt_norm)
+                 and hashlib.sha256(canonical(src_norm)).hexdigest()
+                 == hashlib.sha256(canonical(tgt_norm)).hexdigest(),
     }
+
+
+def backfill_settlement_links(pg_conn, sql_conn, ctx):
+    """Re-resolve acknowledgement links on already-migrated settlement rows.
+
+    Settlements copied before their bank_ack rows were resolvable keep
+    acknowledgement_pk NULL and stay state-downgraded; natural-key dedup then
+    skips them forever. This pass fills the NULL FK and applies the governed
+    state map. Idempotent: already-linked rows are untouched, and the UPDATE
+    only writes values the normal insert path would have written.
+    """
+    ack_by_uetr = ctx["keymaps"].get(
+        "settlement.bank_acknowledgements_by_uetr", {})
+    if not ack_by_uetr:
+        return 0
+    cur = pg_conn.cursor()
+    cur.execute("SELECT id, uetr, end_to_end_id, current_state, created_at "
+                "FROM settlement.payment")
+    updated = 0
+    ucur = sql_conn.cursor()
+    for pid, uetr, e2e, src_state, created_at in cur.fetchall():
+        ack_rec = (ack_by_uetr.get(str(pid))
+                   or ack_by_uetr.get(str(uetr or e2e or "")))
+        if ack_rec is None:
+            continue
+        ack_pk, ack_internal = ack_rec
+        # internal acks are real links but not external evidence — the target
+        # trigger forbids ACKNOWLEDGED/FINAL on them, so state stays at the
+        # governed fallback already stored.
+        state = (SETTLEMENT_STATE_FALLBACK.get(
+                     str(src_state or "").upper(), "PENDING")
+                 if ack_internal else
+                 SETTLEMENT_STATE_WITH_ACK.get(
+                     str(src_state or "").upper(), "ACKNOWLEDGED"))
+        ucur.execute(
+            "UPDATE [settlement].[settlements] "
+            "SET acknowledgement_pk = ?, "
+            "    state = ?, "
+            "    became_final_at = CASE WHEN ? = 'FINAL' "
+            "        THEN COALESCE(became_final_at, ?) "
+            "        ELSE became_final_at END "
+            "WHERE settlement_reference = ? AND acknowledgement_pk IS NULL",
+            ack_pk, state, state, created_at, str(pid))
+        updated += ucur.rowcount
+    return updated
 
 
 def build_keymap(sql_conn, target, key_cols, pk_col=None):
@@ -1122,16 +1361,24 @@ def main() -> None:
             try:
                 ctx["keymaps"]["payments.payment_instructions"] = build_keymap(
                     sql_conn, "payments.payment_instructions", ["uetr"])
+                # uetr is nvarchar(36) (ISO width): over-length internal UETRs
+                # store truncated there but intact in end_to_end_id, so the
+                # settlement join needs both maps.
+                ctx["keymaps"]["payments.payment_instructions_by_e2e"] = (
+                    build_keymap(sql_conn, "payments.payment_instructions",
+                                 ["end_to_end_id"]))
             except Exception:
                 ctx["keymaps"]["payments.payment_instructions"] = {}
+                ctx["keymaps"]["payments.payment_instructions_by_e2e"] = {}
         if "SETTLEMENT_STATE" in domains:
             try:
                 cur = sql_conn.cursor()
-                cur.execute("SELECT acknowledgement_pk, uetr "
+                cur.execute("SELECT acknowledgement_pk, uetr, "
+                            "is_internally_generated "
                             "FROM [settlement].[bank_acknowledgements] "
                             "WHERE uetr IS NOT NULL")
                 ctx["keymaps"]["settlement.bank_acknowledgements_by_uetr"] = {
-                    str(u): p for p, u in cur.fetchall()}
+                    str(u): (p, bool(i)) for p, u, i in cur.fetchall()}
             except Exception:
                 ctx["keymaps"]["settlement.bank_acknowledgements_by_uetr"] = {}
 
@@ -1181,34 +1428,63 @@ def main() -> None:
                         ctx["keymaps"][spec["target"]] = build_keymap(
                             sql_conn, spec["target"], spec["naturalKey"])
                     if spec["target"] == "payments.payment_instructions":
-                        # settlements join on uetr — keep the map uetr-keyed
+                        # settlements join on uetr — keep the map uetr-keyed,
+                        # plus end_to_end_id for over-length internal UETRs
                         ctx["keymaps"][spec["target"]] = build_keymap(
                             sql_conn, spec["target"], ["uetr"])
+                        ctx["keymaps"][spec["target"] + "_by_e2e"] = (
+                            build_keymap(sql_conn, spec["target"],
+                                         ["end_to_end_id"]))
                     if spec["target"] == "settlement.bank_acknowledgements":
                         cur5 = sql_conn.cursor()
                         cur5.execute(
-                            "SELECT acknowledgement_pk, uetr "
+                            "SELECT acknowledgement_pk, uetr, "
+                            "is_internally_generated "
                             "FROM [settlement].[bank_acknowledgements] "
                             "WHERE uetr IS NOT NULL")
                         ctx["keymaps"]["settlement.bank_acknowledgements_by_uetr"] = {
-                            str(u): p for p, u in cur5.fetchall()}
+                            str(u): (p, bool(i)) for p, u, i in cur5.fetchall()}
+                    if spec["target"] == "settlement.settlements":
+                        res["ackLinkBackfill"] = backfill_settlement_links(
+                            pconn, sql_conn, ctx)
+                        sql_conn.commit()
                     # stale child-join maps for this parent must be rebuilt
                     for k in list(ctx["keymaps"]):
                         if k.startswith(spec["target"] + "|"):
                             ctx["keymaps"].pop(k)
-                    report["reconciliation"][spec["target"]] = canonical_digest(
-                        pconn, sql_conn, spec, resolved)
+                    report["reconciliation"][
+                        f'{spec["source"]}->{spec["target"]}'
+                    ] = canonical_digest(pconn, sql_conn, spec, resolved)
 
         blocked = [t for t in report["tables"] if t["status"].startswith("BLOCKED")]
         exc = [e for t in report["tables"] for e in t["exceptions"]]
         report["exceptions"] = exc
         report["blockedTables"] = [f"{t['source']}->{t['target']}: {t['status']}"
                                    for t in blocked]
-        recon_fail = [k for k, v in report["reconciliation"].items() if not v["match"]]
+        tbl_by_spec = {f'{t["source"]}->{t["target"]}': t
+                       for t in report["tables"]}
+        expected_excl = set()
+        recon_fail = []
+        for k, v in report["reconciliation"].items():
+            if v["match"]:
+                continue
+            # a spec where every source row was fail-closed by exception and
+            # nothing was written is a documented exclusion, not divergence
+            t = tbl_by_spec.get(k, {})
+            n_ex = len(t.get("exceptions") or [])
+            if (v["targetRows"] == 0 and t.get("inserted", 0) == 0
+                    and t.get("alreadyPresent", 0) == 0
+                    and n_ex >= v["sourceRows"] and n_ex > 0):
+                v["expectedExclusion"] = True
+                expected_excl.add(k)
+            else:
+                recon_fail.append(k)
         report["reconciliationSummary"] = {
             "tablesChecked": len(report["reconciliation"]),
-            "matched": len(report["reconciliation"]) - len(recon_fail),
+            "matched": len(report["reconciliation"]) - len(recon_fail)
+            - len(expected_excl),
             "mismatched": recon_fail,
+            "expectedExclusions": sorted(expected_excl),
             "result": "PASS" if not recon_fail else "FAIL",
         }
         report["status"] = "APPLIED" if execute else "PLAN"

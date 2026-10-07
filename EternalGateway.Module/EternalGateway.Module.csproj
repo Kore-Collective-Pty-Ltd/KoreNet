@@ -8,6 +8,8 @@
     <RootNamespace>EternalGateway.Module</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="Data\Migrations\PostgreSql\**\*.cs" />
+
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.*" PrivateAssets="all" />

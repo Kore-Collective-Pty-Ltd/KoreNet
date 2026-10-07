@@ -413,7 +413,8 @@ builder.Services.AddScoped<global::Common.Fabric.Logging.IStructuredLogger, glob
 // the plain Service Bus MessageBus or the EventHubMirroringMessageBus decorator
 // depending on KoreNet:EventHub:Enabled. Pre-registering IMessageBus here caused
 // AddCommonFabric's TryAddScoped to silently no-op and skip the decorator (PR #4462).
-builder.Services.TryAddSingleton<global::Common.Fabric.Audit.IAuditPersistence, global::Common.Fabric.Audit.NpgsqlAuditPersistence>();
+if (!KoreNet.Common.Persistence.KoreDb.IsSqlServer(KoreNet.Common.Persistence.KoreDb.Provider(builder.Configuration)))
+    builder.Services.TryAddSingleton<global::Common.Fabric.Audit.IAuditPersistence, global::Common.Fabric.Audit.NpgsqlAuditPersistence>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdService, global::Common.Fabric.Services.KoreIdService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdDisplayGenerator, global::Common.Fabric.Services.KoreIdDisplayGenerator>();
@@ -678,16 +679,17 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 // FabricDbContext is available.
 builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
 
-// Database provider selection: "postgresql" (default — Azure Database for
-// PostgreSQL) or "sqlserver"/"mssql" (Azure SQL Database — the KoreNetProd
-// system-of-record per config/datastore/estate-datastore-authority.v1.yaml).
+// Database provider selection: "sqlserver"/"mssql" (default — Azure SQL
+// Database, the KoreNetProd system-of-record per
+// config/datastore/estate-datastore-authority.v1.yaml; PD-1 MSSQL-only owner
+// decision) or "postgresql" (legacy opt-in during WO-2026-1005 cutover).
 // Config: DbProvider / KORENET_DB_PROVIDER / DB_PROVIDER.
 var dbProviderRaw = builder.Configuration["DbProvider"]
     ?? Environment.GetEnvironmentVariable("KORENET_DB_PROVIDER")
     ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
     ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
     ?? Environment.GetEnvironmentVariable("DB_PROVIDER")
-    ?? "postgresql";
+    ?? "sqlserver";
 var useSqlServer = dbProviderRaw.Equals("sqlserver", StringComparison.OrdinalIgnoreCase)
     || dbProviderRaw.Equals("mssql", StringComparison.OrdinalIgnoreCase);
 
@@ -756,6 +758,11 @@ if (useSqlServer)
 else
     builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
         new KoreNet.API.Data.NpgsqlConnectionSource(managedDbCs));
+
+// Provider-neutral DbDataSource for the internal fabric execute path
+// (InternalFabricController postgres.execute/sqlserver.execute).
+builder.Services.AddSingleton<System.Data.Common.DbDataSource>(
+    KoreNet.Common.Persistence.KoreDb.CreateDataSource(managedDbCs, useSqlServer ? "sqlserver" : "postgresql"));
 
 // Audit persistence twins for the SqlServer provider — registered ahead of
 // AddCommonFabric's TryAdd<IAuditPersistence> (line ~2572) so the Npgsql
@@ -1099,6 +1106,26 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptSaAuditSink>(services =>
     new KoreNet.API.Messaging.KrptSaAuditSink(
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptSaRegistration.AddKrptSaTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptLibraryAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptLibraryAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptLibraryRegistration.AddKrptLibraryTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptAiAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptAiAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptAiRegistration.AddKrptAiTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptChatAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptChatAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptChatRegistration.AddKrptChatTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptVoiceAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptVoiceAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptVoiceRegistration.AddKrptVoiceTriggers(builder.Services);
+builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptRagAuditSink>(services =>
+    new KoreNet.API.Messaging.KrptRagAuditSink(
+        services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
+KoreNet.Common.Krpt.KrptRagRegistration.AddKrptRagTriggers(builder.Services);
 
 var dbCsRaw = useSqlServer
     ? koreNetDbCs

@@ -1,6 +1,6 @@
 {
- "generated": "2026-09-29T19:35:30.786925+00:00",
- "itemCount": 78,
+ "generated": "2026-10-06T20:45:33.230425+00:00",
+ "itemCount": 85,
  "note": "Evidence packs grouped by top directory; sovereign_evidence carries sealed attestations.",
  "items": [
   {
@@ -12,9 +12,9 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
-   "FileCount": 7355
+   "FileCount": 8104
   },
   {
    "LibraryItemId": "LIB-EVIDENCE-FDCEE058C871",
@@ -25,9 +25,9 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
-   "FileCount": 3966
+   "FileCount": 3965
   },
   {
    "LibraryItemId": "LIB-EVIDENCE-5A27519FBCEF",
@@ -38,9 +38,9 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
-   "FileCount": 1648
+   "FileCount": 1771
   },
   {
    "LibraryItemId": "LIB-EVIDENCE-BDB0A9FE409C",
@@ -51,22 +51,9 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
-   "FileCount": 98
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-40E88C454E89",
-   "Name": "korenet_infrastructure",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**korenet_infrastructure**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 43
+   "FileCount": 120
   },
   {
    "LibraryItemId": "LIB-EVIDENCE-5B1017C474EB",
@@ -77,9 +64,35 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
-   "FileCount": 41
+   "FileCount": 45
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-5DA9F854929E",
+   "Name": "build-stage-edge",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**build-stage-edge**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 43
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-40E88C454E89",
+   "Name": "korenet_infrastructure",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**korenet_infrastructure**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 43
   },
   {
    "LibraryItemId": "LIB-EVIDENCE-A6CFE647E179",
@@ -90,74 +103,9 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
-   "FileCount": 25
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-CB2C7EC1A7BF",
-   "Name": ".buildctx-executor",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**.buildctx-executor**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 16
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-46FEE9B885DF",
-   "Name": "tests",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**tests**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 15
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-107478E53E19",
-   "Name": "deliverables",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**deliverables**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 14
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-CF7F51D1B172",
-   "Name": "Receipts",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**Receipts**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 12
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-58EEDF52DBBE",
-   "Name": "Scripts",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**Scripts**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 12
+   "FileCount": 33
   },
   {
    "LibraryItemId": "LIB-EVIDENCE-AEB01B9E5B7D",
@@ -168,7 +116,111 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 18
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-107478E53E19",
+   "Name": "deliverables",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**deliverables**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 17
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-46FEE9B885DF",
+   "Name": "tests",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**tests**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 15
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-58EEDF52DBBE",
+   "Name": "Scripts",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**Scripts**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 13
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-CF7F51D1B172",
+   "Name": "Receipts",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**Receipts**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 12
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-4702A00D151A",
+   "Name": "config",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**config**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 11
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-B6A3781977F9",
+   "Name": "services",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**services**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 9
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-2DC0D9D941F1",
+   "Name": "assets",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**assets**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 8
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-7CFD49279B69",
+   "Name": "evidence_archive",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**evidence_archive**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 8
   },
@@ -181,46 +233,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 7
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-4702A00D151A",
-   "Name": "config",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**config**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 7
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-7CFD49279B69",
-   "Name": "evidence_archive",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**evidence_archive**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 7
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-B6A3781977F9",
-   "Name": "services",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**services**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 7
   },
@@ -233,7 +246,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 6
   },
@@ -246,7 +259,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 5
   },
@@ -259,7 +272,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 5
   },
@@ -272,7 +285,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 5
   },
@@ -285,7 +298,20 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 4
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-1958CC3B1847",
+   "Name": "Quest.Module",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**Quest.Module**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 4
   },
@@ -298,20 +324,33 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 4
   },
   {
-   "LibraryItemId": "LIB-EVIDENCE-2DC0D9D941F1",
-   "Name": "assets",
+   "LibraryItemId": "LIB-EVIDENCE-B28E9B45E692",
+   "Name": "UniversalOnboarding.Module",
    "Type": "EVIDENCE",
    "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**assets**",
+   "Path": "deployments/**UniversalOnboarding.Module**",
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 4
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-45EB88020685",
+   "Name": ".tmp-uo-build",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**.tmp-uo-build**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 3
   },
@@ -324,20 +363,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 3
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-1958CC3B1847",
-   "Name": "Quest.Module",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**Quest.Module**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 3
   },
@@ -350,7 +376,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 2
   },
@@ -363,7 +389,20 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 2
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-AA13FC2753EA",
+   "Name": "Infrastructure",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**Infrastructure**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 2
   },
@@ -376,7 +415,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 2
   },
@@ -389,7 +428,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 2
   },
@@ -402,7 +441,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 2
   },
@@ -415,7 +454,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 2
   },
@@ -428,7 +467,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 2
   },
@@ -441,7 +480,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 2
   },
@@ -454,7 +493,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 2
   },
@@ -467,9 +506,61 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 2
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-346B3C498C73",
+   "Name": "approvals_evidence_bryan_maiden_20260929.json",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**approvals_evidence_bryan_maiden_20260929.json**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 1
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-DF6E80504478",
+   "Name": "approvals_evidence_guy_vandal_20260929.json",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**approvals_evidence_guy_vandal_20260929.json**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 1
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-D083A181E84F",
+   "Name": "approvals_evidence_millicent_bozeman_20260929.json",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**approvals_evidence_millicent_bozeman_20260929.json**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 1
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-F5A01B163484",
+   "Name": "approvals_evidence_zaheer_sheikh_20260929.json",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**approvals_evidence_zaheer_sheikh_20260929.json**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 1
   },
   {
    "LibraryItemId": "LIB-EVIDENCE-E91366AA141C",
@@ -480,7 +571,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -493,7 +584,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -506,7 +597,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -519,7 +610,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -532,7 +623,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -545,7 +636,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -558,7 +649,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -571,7 +662,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -584,7 +675,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -597,7 +688,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -610,7 +701,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -623,7 +714,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -636,7 +727,33 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 1
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-D00EF610FFE9",
+   "Name": "Documentation",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**Documentation**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 1
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-BC168B1662BD",
+   "Name": "estate",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**estate**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -649,20 +766,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 1
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-F2DA29100097",
-   "Name": "gbcc_tier2_escalation_E99838C2_20260120_161704",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**gbcc_tier2_escalation_E99838C2_20260120_161704**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -675,20 +779,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 1
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-AA13FC2753EA",
-   "Name": "Infrastructure",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**Infrastructure**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -701,7 +792,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -714,7 +805,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -727,7 +818,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -740,7 +831,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -753,7 +844,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -766,7 +857,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -779,20 +870,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 1
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-4389D0965635",
-   "Name": "logicapps",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**logicapps**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -805,7 +883,33 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 1
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-A2175243AED9",
+   "Name": "OMEGAFINAL-LIBRARY",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**OMEGAFINAL-LIBRARY**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 1
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-C79BF4E32175",
+   "Name": "payment_confirmations",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**payment_confirmations**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -818,7 +922,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -831,7 +935,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -844,7 +948,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -857,20 +961,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 1
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-315D1199124D",
-   "Name": "samples",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**samples**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -883,7 +974,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -896,7 +987,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -909,7 +1000,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -922,7 +1013,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -935,7 +1026,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -948,7 +1039,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -961,7 +1052,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -974,7 +1065,20 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "FileCount": 1
+  },
+  {
+   "LibraryItemId": "LIB-EVIDENCE-A01F199D5517",
+   "Name": "UniversalOnboarding.Module.Tests",
+   "Type": "EVIDENCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "deployments/**UniversalOnboarding.Module.Tests**",
+   "Version": "0.0.0",
+   "Status": "SEALED",
+   "CertificationStatus": "VALIDATED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -987,7 +1091,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   },
@@ -1000,20 +1104,7 @@
    "Version": "0.0.0",
    "Status": "SEALED",
    "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": [],
-   "FileCount": 1
-  },
-  {
-   "LibraryItemId": "LIB-EVIDENCE-AE5C76FD3BE4",
-   "Name": "_cluster_patches",
-   "Type": "EVIDENCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "deployments/**_cluster_patches**",
-   "Version": "0.0.0",
-   "Status": "SEALED",
-   "CertificationStatus": "VALIDATED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "FileCount": 1
   }

@@ -1981,7 +1981,9 @@ namespace Fabric.Data.Data
                 // per user; partial unique index makes that idempotent across replicas.
                 entity.HasIndex(e => new { e.KoreId, e.AccountType })
                     .IsUnique()
-                    .HasFilter("\"AccountType\" IN ('koresafe_wallet', 'koresafe_vault')");
+                    .HasFilter(isSqlServer
+                        ? "[AccountType] IN ('koresafe_wallet', 'koresafe_vault')"
+                        : "\"AccountType\" IN ('koresafe_wallet', 'koresafe_vault')");
             });
             model.Entity<KmaRecentActivityEntity>(entity =>
             {
@@ -2004,7 +2006,7 @@ namespace Fabric.Data.Data
                 // binding so the identifier may be re-issued.
                 entity.HasIndex(e => new { e.FacetType, e.FacetValue })
                     .IsUnique()
-                    .HasFilter("\"Revoked\" = FALSE");
+                    .HasFilter(isSqlServer ? "[Revoked] = 0" : "\"Revoked\" = FALSE");
             });
             model.Entity<QgmKoreIdAliasEntity>(entity =>
             {
@@ -3674,6 +3676,22 @@ namespace Fabric.Data.Data
                         DeleteBehavior.SetNull => DeleteBehavior.ClientSetNull,
                         _ => fk.DeleteBehavior
                     };
+                }
+
+                // SQL Server requires FK and referenced PK columns to share
+                // length and scale (PostgreSQL text columns always match).
+                // Align every string FK column with its principal key column.
+                foreach (var fk in model.Model.GetEntityTypes().SelectMany(e => e.GetDeclaredForeignKeys()))
+                {
+                    var principal = fk.PrincipalKey.Properties;
+                    for (var i = 0; i < fk.Properties.Count && i < principal.Count; i++)
+                    {
+                        var dependent = fk.Properties[i];
+                        var principalMax = principal[i].GetMaxLength();
+                        if (dependent.ClrType == typeof(string) && principalMax.HasValue &&
+                            dependent.GetMaxLength() != principalMax)
+                            dependent.SetMaxLength(principalMax);
+                    }
                 }
             }
         }

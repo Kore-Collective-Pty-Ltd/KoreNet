@@ -312,8 +312,9 @@ def verify_unit(unit: dict[str, Any], declared: dict[str, Any]) -> dict[str, Any
     manifest = repo_root() / unit["manifest"]
     if not manifest.exists():
         raise RunbookError(f"{unit['unit']}: manifest missing at {unit['manifest']}")
-    text = manifest.read_text(encoding="utf-8")
-    actual_sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    raw = manifest.read_bytes()
+    actual_sha = hashlib.sha256(raw).hexdigest()
+    text = raw.decode("utf-8")
     declared_sha = str(declared.get("manifestSha256", "")).strip().lower()
     if not SHA256_RE.match(declared_sha):
         raise RunbookError(f"{unit['unit']}: manifestSha256 must be lowercase hex sha256")

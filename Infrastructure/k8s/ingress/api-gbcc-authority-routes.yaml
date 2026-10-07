@@ -1,0 +1,35 @@
+# Route GBCC operational-authority status probes to the live C# korenet-korenet-api
+# deployment (GBCCOperationalAuthorityController, route api/gbcc/authority).
+# Required by the fleet-sovereign-control-planes registry (gbcc-authority) used by
+# docs/runbooks/tools/golive_readiness_check.py.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api-gbcc-authority
+  namespace: default
+  annotations:
+    korenet.cloud/zero-trust: enabled
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          - path: /api/gbcc
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080

@@ -47,7 +47,7 @@
   },
   {
    "name": "CredentialLifecycle.Host",
-   "manifestSha256": "724492348a70e6a1ff8be9bc503cd45d07e083b5d4b0a1d211c5dd364d9a1a1d",
+   "manifestSha256": "4323cae68271954c829eb6640eabe67243991d9bd689a0f1fe691c251b3b8b3a",
    "imageDigest": "sha256:345457777e99e3bb7cafadc684cbef7da1fe1f9f181197c0dd4fe89efb96a08f"
   },
   {
@@ -72,7 +72,7 @@
   },
   {
    "name": "SentinelWebApp",
-   "manifestSha256": "323fc729ec2688edb9684ece9c39563fc399efb9ef78d1b87d6737ecbb22a795",
+   "manifestSha256": "b103289ca0d4d4aee1b0a1902df321d4baaa40b3d891447669076b891adf8cf7",
    "imageDigest": "sha256:04f76532e616ce1d0e51d33afe2a713369c8235b1010ae16222d1763ee991835"
   }
  ]
