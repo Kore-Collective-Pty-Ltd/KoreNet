@@ -21,7 +21,7 @@ spec:
     - nosharesock
   csi:
     driver: file.csi.azure.com
-    volumeHandle: {{ .Values.evidence.pvName }}-static
+    volumeHandle: {{ .Values.evidence.volumeHandle | default (printf "%s-static" .Values.evidence.pvName) }}
     volumeAttributes:
       shareName: {{ .Values.evidence.shareName }}
     nodeStageSecretRef:
