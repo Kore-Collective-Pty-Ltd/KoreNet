@@ -1,6 +1,6 @@
 {
   "schema": "korenet.master-quantum-sovereign-global-audit-sql/v1",
-  "generated": "2026-10-05T22:35:49.902314+00:00",
+  "generated": "2026-10-07T11:14:14.551007+00:00",
   "method": "Relational re-verification: every estate artifact was loaded into SQL tables and every published audit figure recomputed from raw rows. Comparisons run inside SQL against expected_count buckets and the JSON-published reconciliation values.",
   "engine": "sqlite 3.49.1",
   "database": "estate\\sql\\estate_audit.db",
