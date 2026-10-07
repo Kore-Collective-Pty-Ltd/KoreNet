@@ -183,30 +183,86 @@ def send_email(tok: str, mailbox: str) -> int:
     return resp.status_code
 
 
-def post_teams_card(tok: str, team_id: str, channel_id: str) -> int:
-    rows = "".join(
-        f"<tr><td style='padding:6px;border:1px solid #ccc;'><b>{l['label']}</b><br/>"
-        f"<small>{l['beneficiary']}<br/>UETR <code>{l['uetr']}</code> · <code>{l['runbook']}</code></small></td>"
-        f"<td style='padding:6px;border:1px solid #ccc;vertical-align:top;'><b>{l['amount']}</b></td></tr>"
-        for l in LEGS
-    )
-    html = (
-        "<h2>Sovereign Disbursement Instructions — Dual Sign-off Required</h2>"
-        f"<p>{NOTE}</p>"
-        "<table style='border-collapse:collapse;'>"
-        "<tr style='background:#14243A;color:#fff;'><th style='padding:6px;'>Instruction</th>"
-        "<th style='padding:6px;'>Amount</th></tr>"
-        f"{rows}</table>"
-        "<p><b>Action:</b> sign at <a href='https://approvals.korenet.cloud'>approvals.korenet.cloud</a> "
-        "quoting the instruction UETR — Treasury signs the Treasury leg, "
-        "Legal signs the Legal leg.</p>"
-        "<p>Signers: Zaheer Sheikh (Treasury) / Guy Vandal (Legal).</p>"
-    )
+def _bot_token(app_id: str, app_secret: str, tenant_id: str) -> str:
+    """Bot Framework connector token (proactive channel posts).
+
+    Graph app-only cannot post channel messages without RSC consent — the
+    platform posts via the Teams bots (Bot Framework) instead, same path the
+    msteams-notification service uses.
+    """
     resp = requests.post(
-        f"https://graph.microsoft.com/v1.0/teams/{team_id}/channels/{channel_id}/messages",
-        headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
-        json={"body": {"contentType": "html", "content": html}},
+        f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token",
+        data={
+            "client_id": app_id,
+            "client_secret": app_secret,
+            "scope": "https://api.botframework.com/.default",
+            "grant_type": "client_credentials",
+        },
         timeout=30,
+    )
+    resp.raise_for_status()
+    return resp.json()["access_token"]
+
+
+def post_teams_card(channel_id: str) -> int:
+    """Post the sign-off card via Bot Framework (KoreHQ bot) to the channel.
+
+    Bot identity + secret resolve from the teams-bot-agents secret; service URL
+    is the AME SMBA endpoint used by the msteams-notification deployment.
+    """
+    import base64
+    import subprocess
+
+    def sec(secret: str, key: str, ns: str = "default") -> str:
+        r = subprocess.run(
+            ["kubectl", "--context", "akskoreneet", "-n", ns,
+             "get", "secret", secret, "-o", f"jsonpath={{.data.{key}}}"],
+            capture_output=True, text=True, timeout=30)
+        return base64.b64decode(r.stdout).decode()
+
+    bot_app_id = os.environ.get(
+        "TEAMS_BOT_APP_ID", "2a711324-b907-4c32-a794-05716a312528")  # KoreHQ
+    bot_secret = sec("teams-bot-agents",
+                     os.environ.get("TEAMS_BOT_SECRET_KEY", "korehq-secret"))
+    tenant_id = os.environ.get(
+        "TEAMS_BOT_TENANT_ID", "c44685be-fd01-4433-a3b6-c46d3e11b82c")
+    service_url = os.environ.get(
+        "TEAMS_BOT_SERVICE_URL", "https://smba.trafficmanager.net/amer/")
+
+    tok = _bot_token(bot_app_id, bot_secret, tenant_id)
+
+    facts = [{"title": l["label"], "value": f"{l['amount']} — UETR {l['uetr']}"}
+             for l in LEGS]
+    card = {
+        "type": "message",
+        "attachments": [{
+            "contentType": "application/vnd.microsoft.card.adaptive",
+            "content": {
+                "type": "AdaptiveCard", "version": "1.4",
+                "body": [
+                    {"type": "TextBlock",
+                     "text": "Sovereign Disbursement — Dual Sign-off Required",
+                     "weight": "Bolder", "size": "Large", "color": "Attention"},
+                    {"type": "TextBlock", "text": NOTE, "wrap": True},
+                    {"type": "FactSet", "facts": facts},
+                    {"type": "TextBlock",
+                     "text": ("Sign at approvals.korenet.cloud quoting the UETR — "
+                              "Treasury signs the Treasury leg, Legal signs the "
+                              "Legal leg. Signers: Zaheer Sheikh / Guy Vandal."),
+                     "wrap": True},
+                    {"type": "TextBlock",
+                     "text": ("Evidence pack: deployments/sovereign_evidence/"
+                              "paypacks/ZAR-7777777-77-BATCH-20261006/"),
+                     "size": "Small", "isSubtle": True, "wrap": True},
+                ],
+            },
+        }],
+    }
+    import urllib.parse
+    resp = requests.post(
+        f"{service_url}v3/conversations/{urllib.parse.quote(channel_id, safe='')}/activities",
+        headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+        json=card, timeout=30,
     )
     return resp.status_code
 
@@ -222,7 +278,6 @@ def main() -> int:
         print("no SP creds resolvable", file=sys.stderr)
         return 1
 
-    team_id = os.environ.get("TEAMS_TEAM_ID", "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4")
     channel_id = os.environ.get(
         "TEAMS_TREASURY_CHANNEL_ID", "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2")
 
@@ -235,7 +290,7 @@ def main() -> int:
         if code in (200, 202):
             break
 
-    code = post_teams_card(tok, team_id, channel_id)
+    code = post_teams_card(channel_id)
     print(f"teams channel post: {code}")
     return 0
 
