@@ -802,6 +802,10 @@ customer-portal:
     hosts:
     - host: portal.korenet.cloud
       paths:
+      - path: /api/v1/tenants
+        pathType: Prefix
+        service: korenet-portal
+        port: 80
       - path: /
         pathType: Prefix
     tls:
@@ -1049,6 +1053,8 @@ kores2siban:
     - name: SLA__LatencyThresholdMs
       value: "1500"
 ledger-monitor:
+  enabled: true
+escrow-mirror-sync:
   enabled: true
 credit-reconciler:
   enabled: true
