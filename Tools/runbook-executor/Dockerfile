@@ -34,12 +34,6 @@ RUN git clone --depth 1 --branch "${KUBELOGIN_VERSION}" https://github.com/Azure
 # layers, so new files are added to whichever stage below has headroom).
 FROM scratch AS runtime-payload
 WORKDIR /payload
-# All registered script-backed runbooks dispatch through the generic
-# SCRIPT_RUNBOOK_SCRIPTS table (src/scriptRunbookRegistry.ts); ship the whole
-# Scripts/ tree and runbook specs so every registered handler resolves in-image.
-COPY Scripts/ ./Scripts/
-COPY runbooks/ ./runbooks/
-COPY config/runbooks/ ./config/runbooks/
 COPY Scripts/rb_pipeline_rollout_001.py Scripts/rb_bob_mcp_agent_catalog_deploy_001.py ./Scripts/
 COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
 COPY services/korepipeline/k8s.yaml services/korepipeline/ingress.yaml ./services/korepipeline/
@@ -372,6 +366,19 @@ COPY korenet_infrastructure/sovereign/emergency_payroll_crm.py ./korenet_infrast
 COPY korenet_infrastructure/sovereign/emergency_payroll_rails.py ./korenet_infrastructure/sovereign/emergency_payroll_rails.py
 COPY korenet_infrastructure/uetr.py ./korenet_infrastructure/uetr.py
 COPY services/crm-portal/payroll_card_vault_policy.py ./services/crm-portal/payroll_card_vault_policy.py
+
+# Bulk handler payload in its own scratch stage — every file copied here
+# exactly once, so the stage produces no empty-diff layers (a scratch-stage
+# identical-overwrite layer is what failed export with "layer does not exist").
+# All registered script-backed runbooks dispatch through the generic
+# SCRIPT_RUNBOOK_SCRIPTS table (src/scriptRunbookRegistry.ts); ship the whole
+# Scripts/ and runbook-spec trees so every registered handler resolves in-image.
+FROM scratch AS runtime-payload-bulk
+WORKDIR /payload
+COPY Scripts/ ./Scripts/
+COPY runbooks/ ./runbooks/
+COPY config/runbooks/ ./config/runbooks/
+
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
@@ -562,6 +569,7 @@ COPY --from=runtime-payload /payload/ ./
 COPY --from=runtime-payload-2 /payload/ ./
 COPY --from=runtime-payload-3 /payload/ ./
 COPY --from=runtime-payload-4 /payload/ ./
+COPY --from=runtime-payload-bulk /payload/ ./
 
 RUN test -s dist/index.js \
   && test -s dist/ncdSidecarRepairRunbook.js \
